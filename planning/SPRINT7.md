@@ -2,6 +2,8 @@
 
 User's draft, not scoped yet. Some lines predate the Claude-only decision (Key Decision 14): "different LLM" and "via which platform" no longer apply.
 
+**Database tooling (user, 2026-11-30):** the Supabase database is managed with the Supabase MCP server (https://mcpservers.org/servers/supabase-mcp-server), used by agents for schema, migrations and queries during development. The app's own runtime client (recommended: Supabase JS client) is still a separate decision.
+
 - So far the application can:
 - fetch A PR from Github
 - analyze diffs and identify deterministic risks
