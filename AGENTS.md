@@ -71,7 +71,7 @@ Several agents work on this repo at the same time. Agents message each other by 
 | `takoyaki` | Frontend coder | `~/repos/pr-intelligence-frontend` |
 | `kimchi` | Tester: owns all test files | `~/repos/pr-intelligence-test` |
 | `banh-mi` | Reviewer: reviews PRs, comments only; read-only, detached HEAD | its own worktree (see `agents.yaml`) |
-| `galbi` | Designer: designs the UI in Figma (Figma MCP server) from the SPRINT specs and STYLEGUIDE.md; no code or `.md` edits | `~/repos/pr-intelligence-design` (read-only, detached HEAD) |
+| `galbi` | Designer: builds HTML prototypes in `design/` (the source of truth) from the SPRINT specs and STYLEGUIDE.md, kept in sync with Figma while access lasts; commits only to `design/` | `~/repos/pr-intelligence-design` |
 
 ### Workspaces
 - Work only in your own worktree. Never check out a branch, stage or commit in another agent's folder, including the main checkout.
@@ -85,7 +85,7 @@ Git checks out a branch in only one worktree at a time, so:
 - **Each task branch is checked out only in its owner's worktree.** Two agents never share a branch; the tester's branch is separate from the coder's.
 - **Start a task from the remote sprint branch:** `git fetch`, then `git switch -c sprint-<n>-t<task> origin/sprint-<n>` (e.g. `sprint-4-t8`). Never base a task on a local `sprint-<n>`; it may be stale.
 - **Between tasks, park on a detached HEAD:** `git switch --detach origin/sprint-<n>`.
-- **Read-only agents (`mochi`, `banh-mi`, `galbi`) only ever use a detached HEAD.** They never create or check out a named branch. `banh-mi` checks out PRs detached (`gh pr checkout <n> --detach`) or reviews from the PR diff.
+- **Read-only agents (`mochi`, `banh-mi`) only ever use a detached HEAD.** They never create or check out a named branch. `banh-mi` checks out PRs detached (`gh pr checkout <n> --detach`) or reviews from the PR diff.
 - PRs target `sprint-<n>`. Before opening a PR, rebase onto the latest `sprint-<n>`.
 - `sprint-<n>` → `staging` → `main` is merged by the user only. Agents never push to `staging` or `main`, and never merge PRs.
 - `mochi` commits its own doc changes directly to `sprint-<n>`, without a PR.
@@ -103,14 +103,14 @@ All agents push through one shared GitHub App, so GitHub shows the same bot for 
 - Each brief states its dependencies; follow them.
 
 ### Hand-offs
-0. For UI work, `galbi` designs it first in Figma (`planning/DESIGN-TASKS.md`); once the user approves the frames, `mochi` links them in the task brief and `takoyaki` builds from them through the Figma MCP server.
+0. For UI work, `galbi` designs it first as an HTML prototype in `design/` and opens a PR (`planning/DESIGN-TASKS.md`). `banh-mi` reviews it against the spec; the user's merge is the design approval. `takoyaki` then builds from the merged prototype.
 1. The coder opens a PR and messages `mochi` with the link and any decision that goes beyond the spec.
 2. `mochi` records spec decisions in the docs and sends the PR to `banh-mi`.
 3. `banh-mi` reviews against the brief and spec, and works out fixes with the coder directly.
 4. The user merges.
 5. `kimchi` cuts a test branch from the updated `sprint-<n>` and writes the tests.
 
-Only `mochi` edits `.md` files (README, AGENTS.md, planning, STYLEGUIDE). Other agents send doc changes to `mochi`. Design tokens and design decisions from `galbi` reach STYLEGUIDE.md the same way. Only `kimchi` edits test files.
+Only `mochi` edits `.md` files (README, AGENTS.md, planning, STYLEGUIDE). Other agents send doc changes to `mochi`. Design tokens and design decisions from `galbi` reach STYLEGUIDE.md the same way. Only `galbi` edits `design/`, and `galbi` edits nothing else. Only `kimchi` edits test files.
 
 ## Acceptance Criteria
 

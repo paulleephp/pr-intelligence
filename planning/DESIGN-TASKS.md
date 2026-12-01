@@ -1,33 +1,36 @@
 # Design tasks (galbi)
 
-Designs are made in Figma through the Figma MCP server, from the specs in `planning/SPRINT<n>.md`, `planning/SPRINT<n>-TASKS.md`, `planning/PENDING_NEW_FEATURES.md` and STYLEGUIDE.md. The goal is to design to the spec rather than leave the frontend coder to improvise.
+**Source of truth (user, 2026-12-01): HTML prototypes in `design/`,** committed to the repo. Figma access lasts about a month (until early January 2027), so Figma is a working and presentation copy, kept in sync through the Figma MCP server while access lasts. After that, designs keep being edited in `design/` with no tool lock-in. Designs follow the specs in `planning/SPRINT<n>.md`, `planning/SPRINT<n>-TASKS.md`, `planning/PENDING_NEW_FEATURES.md` and STYLEGUIDE.md, so the frontend coder builds to a design instead of improvising.
 
 **Figma file:** to be added (the user shares the link; mochi records it here).
 
 ## How design fits the workflow
 1. mochi writes a design brief here, pointing to the spec it covers.
-2. galbi designs in Figma, then messages mochi with the frame links and any decision that goes beyond the spec (new copy, a new state, a new color).
-3. mochi records the links in the matching task brief and takes any spec change to the user. The user approves the design.
-4. takoyaki builds from the approved frames, reading them through the Figma MCP server, and links the frames in the PR. banh-mi reviews the PR against the brief and the frames.
+2. galbi builds the prototype in `design/` on a task branch `sprint-<n>-d<task>` (e.g. `sprint-5-d1`), syncs the Figma copy, and opens a PR into `sprint-<n>` titled `[galbi] D<task>: <summary>`. The message to mochi includes the PR link and any decision that goes beyond the spec (new copy, a new state, a new color).
+3. mochi takes any spec change to the user and sends the PR to banh-mi, who reviews it against the spec and STYLEGUIDE.md.
+4. The user merges: that is the design approval. mochi links the prototype in the matching task brief.
+5. takoyaki builds from the merged prototype and links it in the PR. banh-mi reviews that PR against the brief and the prototype.
 
 **Rules for galbi**
-- The spec wins. Exact user-facing wording in SPRINT docs (e.g. SPRINT6.md "Frontend") is used as written; a wording change is proposed to mochi, not designed in silently.
-- Colors, severity badges and the brand mark come from STYLEGUIDE.md "Colors and brand". A new color or token goes to mochi first, so it lands in STYLEGUIDE.md before it's used.
-- Never show severity or verdicts by color alone; check designs at mobile width.
-- Design every state the brief lists (empty, loading, error, disabled), not just the happy path.
-- galbi doesn't edit code or `.md` files and doesn't open PRs. Design notes and token changes go to mochi.
+- **Commit only inside `design/`.** No app code, tests, `.md` files or config. Same branch and identity rules as other agents (AGENTS.md "Branches" and "Identity"); never push to `staging` or `main`.
+- **Prototypes are static HTML and CSS,** plain files that open in a browser with no build step, like `docs/style-guide.html`. One page per screen or section (e.g. `design/analysis.html`, `design/ai-assessment.html`), shared styles in `design/tokens.css` and `design/components.css`. Keep each file under 10 KB (Biome's limit; it checks HTML and CSS) and run `npm run check` before opening a PR.
+- **Tokens:** `design/tokens.css` holds every STYLEGUIDE.md color as a CSS custom property with the same value. A new color or token goes to mochi first, so it lands in STYLEGUIDE.md before it's used.
+- **The spec wins.** Exact user-facing wording in SPRINT docs (e.g. SPRINT6.md "Frontend") is used as written; a wording change is proposed to mochi, not designed in silently.
+- Never show severity or verdicts by color alone; check every page at mobile width (375 px).
+- Design every state the brief lists (empty, loading, error, disabled), not just the happy path. Show states side by side on the page, labelled.
+- Figma mirrors the prototype, not the other way round. If they differ, `design/` is right.
 
-## D1. Current app in Figma, with the style guide palette (S)
+## D1. Current app as a prototype, with the style guide palette (S)
 **Why:** a baseline that later designs build on, and the visual target for U7 (palette) and U8 (logo), which aren't built yet.
 **Scope**
-- Figma variables (or styles) for every STYLEGUIDE.md token: anchors, severity (text, mark, badge), file status, PR state, neutral surfaces.
+- `design/tokens.css` with every STYLEGUIDE.md token (anchors, severity text, mark and badge, file status, PR state, neutral surfaces), mirrored as Figma variables.
 - Components: severity badge (solid critical, outline others), status badge, PR state badge, brand mark (`docs/brand/mark.svg`).
 - Screens: landing page, and the analysis page (overview, severity, blast radius, changed files, affected areas, findings, "Not scanned" note), redrawn with the new palette. `docs/screenshots/` shows the current app; run it locally for real data.
-**Acceptance:** every token in STYLEGUIDE.md has a matching Figma variable with the same value; the analysis page reads correctly at desktop and mobile width.
+**Acceptance:** every token in STYLEGUIDE.md has a matching custom property with the same value; the analysis page reads correctly at desktop and mobile width; `npm run check` passes.
 
 ## D2. AI assessment section (Sprint 6, S6-T4) (M)
-**Why:** the main new UI in Sprint 6. takoyaki builds S6-T4 from these frames.
+**Why:** the main new UI in Sprint 6. takoyaki builds S6-T4 from this prototype.
 **Spec:** SPRINT6.md "Frontend" 1–4 (exact wording) and SPRINT6-TASKS.md S6-T4.
 **Scope:** every state S6-T4 lists: the always-visible explanation; "Will be sent" and the two not-sent lists (security, on purpose) plus `possible-secret` and `excluded-file`; private repo; no eligible findings (no button); too large; the key form with its "Bring your own key…" text and the size against the 10,000-character cap; loading (tens of seconds); errors per status; results with each verdict next to its finding and the rule's severity unchanged (verdicts in text and icons).
 **Depends on:** D1 (components and variables).
-**Acceptance:** each S6-T4 state has a frame; the key field looks and reads as never stored; desktop and mobile widths.
+**Acceptance:** each S6-T4 state is shown and labelled; the key field looks and reads as never stored; desktop and mobile widths.
