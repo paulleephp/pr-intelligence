@@ -2,10 +2,9 @@
 
 ## Screenshots
 
-<img width="1258" height="856" alt="Screenshot 2026-11-25 at 11 51 20 AM" src="https://github.com/user-attachments/assets/6dbe69eb-49c6-4461-8e53-ae00fdddb22b" />
+![Analysis overview: PR summary, overall severity and blast radius](docs/screenshots/analysis-overview.png)
 
-<img width="1268" height="883" alt="Screenshot 2026-11-25 at 11 54 19 AM" src="https://github.com/user-attachments/assets/139219f1-4bd6-489f-a8c4-6388a39da90c" />
-
+![Analysis details: findings, affected areas and changed files](docs/screenshots/analysis-details.png)
 
 ## The problem
 
