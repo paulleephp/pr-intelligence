@@ -55,11 +55,11 @@
   <section class="card ai">
     <div class="callout inset err" role="alert"><span class="ico t-critical">!</span><div><b>Invalid API key</b><p>Anthropic didn't accept this key. Check it and try again.</p></div></div>
     <div class="callout inset err" role="alert"><span class="ico t-critical">!</span><div><b>Rate limited</b><p>Anthropic is rate limiting this key. Wait a minute and try again.</p></div></div>
+    <div class="callout inset err" role="alert"><span class="ico t-critical">!</span><div><b>Anthropic account limit reached</b><p>Anthropic is limiting requests for this key's account, for example a usage or spend limit, low credit or no model access. This limit is on your Anthropic account, not in PR Intelligence. Check your Anthropic account settings.</p></div></div>
     <div class="callout inset err" role="alert"><span class="ico t-critical">!</span><div><b>Claude declined to assess this</b><p>Security-related code can trigger Claude's safety checks. The rule results above still stand.</p></div></div>
-    <div class="callout inset err" role="alert"><span class="ico t-critical">!</span><div><b>Token limit reached</b><p>Claude ran out of output tokens before finishing. Try again.</p></div></div>
     <div class="callout inset err" role="alert"><span class="ico t-critical">!</span><div><b>Assessment failed</b><p>Claude's answer couldn't be read, even after one retry. Try again.</p></div></div>
     <div class="callout inset err" role="alert"><span class="ico t-critical">!</span><div><b>Assessment failed</b><p>Anthropic's API returned an error. Try again later.</p></div></div>
-  <p class="usage">Status: 401 invalid key · 429 rate limited · 422 declined · token limit (no error kind yet) · 502 invalid output · 502 provider error</p>
+  <p class="usage">Status: 401 invalid key · 429 rate limited · 403 usage limit · 422 declined · 502 invalid output · 502 provider error</p>
   </section>
 </main>
 </body>
