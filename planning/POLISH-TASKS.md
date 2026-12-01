@@ -207,6 +207,9 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 ## P15. Regex deep dive and readability refactor (user) — owner: the user
 **Decision (user, 2026-12-02):** the user reviews every numbered regex (`planning/REGEX-INVENTORY.md`) and refactors them to be human-readable and understandable.
 **Depends on:** P14 and P7 merged (all regexes numbered and commented).
+**Notes collected for the deep dive:**
+- `ssh_private_key` in `SSH_PATTERNS` is redundant: any name containing it also contains `private_key`, and the message doesn't name the keyword (kimchi, #50).
+
 **Scope and approach:** decided by the user. Behaviour changes found along the way go through the normal flow (mochi briefs, boba builds, kimchi tests). Once the refactor lands, the `RX-nnn` numbers can be removed or kept, the user's call.
 
 **Scope policy (user, via banh-mi, 2026-11-27):** the product is "focused on JS/TS, with a basic layer of checks for DevOps and config anti-patterns". Non-JS checks cover the common forms only; their edge cases go to KNOWN-LIMITATIONS by default, and a cheap fix for a frequent false alarm can still be approved case by case (as P11 was). Recorded in AGENTS.md (Language Scope, Key Decision 6) and README.
