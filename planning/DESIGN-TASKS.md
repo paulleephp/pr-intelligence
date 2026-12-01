@@ -2,7 +2,7 @@
 
 **Source of truth (user, 2026-12-01): HTML prototypes in `design/`,** committed to the repo. Figma access lasts about a month (until early January 2027), so Figma is a working and presentation copy, kept in sync through the Figma MCP server while access lasts. After that, designs keep being edited in `design/` with no tool lock-in. Designs follow the specs in `planning/SPRINT<n>.md`, `planning/SPRINT<n>-TASKS.md`, `planning/PENDING_NEW_FEATURES.md` and STYLEGUIDE.md, so the frontend coder builds to a design instead of improvising.
 
-**Figma file:** to be added (the user shares the link; mochi records it here).
+**Figma file:** the link is in the local `agents.yaml` (`galbi` → `figma_file`), not in this public repo.
 
 ## How design fits the workflow
 1. mochi writes a design brief here, pointing to the spec it covers.
