@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analysis · PR Intelligence prototype</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="analysis.css">
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <div class="lockup"><img src="../docs/brand/mark.svg" alt=""><span class="wordmark">PR Intelligence</span><span class="tagline">GitHub PR Analysis Tool</span></div>
+  <nav class="nav"><a href="index.html">Dashboard</a><a href="https://github.com">GitHub ↗</a></nav>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+  <h1>Analyze GitHub Pull Requests</h1>
+  <p>Automate PR review investigation. Understand what changed, where it spreads, and which changes deserve a closer look.</p>
+  </section>
+  <form class="pr-form"><div class="field">
+  <input type="url" value="https://github.com/acme/api/pull/142" aria-label="GitHub pull request URL">
+  <button class="btn" type="button">Analyze PR</button>
+  </div></form>
+
+  <div class="results">
+  <section class="card">
+  <div class="summary-head">
+  <div>
+  <p class="pr-meta">PR #142 · <span class="pr-open">Open</span></p>
+  <h2 class="pr-title">feat: session refresh tokens</h2>
+  <div class="author"><span class="avatar"></span>@octo-dev</div>
+  </div>
+  <div class="overall"><span class="label">Overall risk</span><span class="badge sev-critical">Critical</span></div>
+  </div>
+  <div class="grid-3">
+  <div class="inset tile"><p class="label">Files changed</p><p class="value">8</p></div>
+  <div class="inset tile"><p class="label">Lines changed</p><p class="value">434</p><p class="hint">+294 / −140</p></div>
+  <div class="inset tile"><p class="label">Risk findings</p><p class="value">6</p></div>
+  </div>
+  <div class="grid-2 mt">
+  <div>
+  <h3 class="label mb">Severity distribution</h3>
+  <div class="bar" role="img" aria-label="6 findings by severity">
+  <i class="m-critical" style="flex:1"></i><i class="m-high" style="flex:2"></i><i class="m-medium" style="flex:2"></i><i class="m-low" style="flex:1"></i>
+  </div>
+  <div class="legend">
+  <span><i class="dot m-critical"></i>Critical <b class="t-critical">1</b></span>
+  <span><i class="dot m-high"></i>High <b class="t-high">2</b></span>
+  <span><i class="dot m-medium"></i>Medium <b class="t-medium">2</b></span>
+  <span><i class="dot m-low"></i>Low <b class="t-low">1</b></span>
+  </div>
+  </div>
+  <div>
+  <div class="split"><h3 class="label">Blast radius</h3><span class="badge level">Wide</span></div>
+  <dl class="inset m0">
+  <div class="metric"><dt class="label">Files</dt><dd class="m0">7 files · 1 excluded</dd><span class="badge level">Contained</span></div>
+  <div class="metric"><dt class="label">Modules</dt><dd class="m0">4 modules<div class="chips"><span class="chip">(root)</span><span class="chip">db</span><span class="chip">src/auth</span><span class="chip">src/config</span></div></dd><span class="badge level">Wide</span></div>
+  <div class="metric"><dt class="label">Tests</dt><dd class="warn m0">⚠ No tests changed for 4 source files</dd></div>
+  </dl>
+  </div>
+  </div>
+  </section>
+
+  <section class="card grid-2">
+  <div>
+  <h2 class="card-title">Files by severity</h2>
+  <div class="fbs"><span class="t-critical">Critical</span><div class="track"><i class="m-critical" style="width:50%"></i></div><b class="num r">1</b></div>
+  <div class="fbs"><span class="t-high">High</span><div class="track"><i class="m-high" style="width:100%"></i></div><b class="num r">2</b></div>
+  <div class="fbs"><span class="t-medium">Medium</span><div class="track"><i class="m-medium" style="width:50%"></i></div><b class="num r">1</b></div>
+  <div class="fbs"><span class="t-low">Low</span><div class="track"><i class="m-low" style="width:50%"></i></div><b class="num r">1</b></div>
+  <div class="fbs"><span class="t-none">None</span><div class="track"><i class="m-none" style="width:100%"></i></div><b class="num r">2</b></div>
+  <p class="muted">Not scanned: 1 file (binary or no diff)</p>
+  </div>
+  <div>
+  <h2 class="card-title">Line changes</h2>
+  <div class="grid-tiles">
+  <div class="inset tile"><p class="label">Added</p><p class="value add">+294</p></div>
+  <div class="inset tile"><p class="label">Removed</p><p class="value del">−140</p></div>
+  <div class="inset tile"><p class="label">Net</p><p class="value">+154</p></div>
+  <div class="inset tile"><p class="label">Avg / file</p><p class="value">54</p><p class="hint">434 total</p></div>
+  </div>
+  <p class="muted mt-s">4 added · 3 modified · 1 removed</p>
+  </div>
+  </section>
+
+  <section class="card">
+  <h2 class="card-title">Affected areas</h2>
+  <div class="areas">
+  <div class="inset"><div class="split row m0"><b>Auth</b><span class="count">1 file</span></div>
+  <div class="row area-files"><span class="mono">src/auth/session.ts</span><span class="status st-modified">modified</span><span class="badge sev-medium">Medium</span></div></div>
+  <div class="inset"><div class="split row m0"><b>Database</b><span class="count">1 file</span></div>
+  <div class="row area-files"><span class="mono">db/migrations/0042_refresh_tokens.sql</span><span class="status st-added">added</span><span class="badge sev-medium">Medium</span></div></div>
+  <div class="inset"><div class="split row m0"><b>Configuration</b><span class="count">1 file</span></div>
+  <div class="row area-files"><span class="mono">next.config.ts</span><span class="status st-modified">modified</span><span class="badge sev-high">High</span></div></div>
+  </div>
+  </section>
+
+  <div class="lower">
+  <section class="card">
+  <h2 class="card-title">Risk indicators</h2>
+  <div class="level-group"><div class="split m0"><span class="badge sev-critical">Critical</span><span class="t-critical">1 finding</span></div>
+  <div class="inset rule"><span>Private key/api key pattern detected<span class="mono rule-id">R007</span></span><span class="count">1</span></div></div>
+  <div class="level-group"><div class="split m0"><span class="badge sev-high">High</span><span class="t-high">2 findings</span></div>
+  <div class="inset rule"><span>Authentication check potentially removed<span class="mono rule-id">R002</span></span><span class="count">1</span></div>
+  <div class="inset rule"><span>Production configuration modified<span class="mono rule-id">R009</span></span><span class="count">1</span></div></div>
+  <div class="level-group"><div class="split m0"><span class="badge sev-medium">Medium</span><span class="t-medium">2 findings</span></div>
+  <div class="inset rule"><span>Authentication files modified<span class="mono rule-id">R001</span></span><span class="count">1</span></div>
+  <div class="inset rule"><span>Database migration added or modified<span class="mono rule-id">R003</span></span><span class="count">1</span></div></div>
+  <div class="level-group"><div class="split m0"><span class="badge sev-low">Low</span><span class="t-low">1 finding</span></div>
+  <div class="inset rule"><span>Dependencies added, removed or upgraded<span class="mono rule-id">R005</span></span><span class="count">1</span></div></div>
+  </section>
+
+  <section class="card">
+  <h2 class="card-title">Changed files (8)</h2>
+  <div class="table-wrap"><table>
+  <thead class="label"><tr><th>File</th><th>Type</th><th>Status</th><th class="r">Lines</th><th>Severity</th></tr></thead>
+  <tbody>
+  <tr><td class="mono">src/config/keys.ts</td><td class="muted">Backend</td><td><span class="status st-added">added</span></td><td class="r mono"><span class="add">+24</span> <span class="del">−0</span></td><td><span class="badge sev-critical">Critical</span></td></tr>
+  <tr><td class="mono">next.config.ts</td><td class="muted">Config</td><td><span class="status st-modified">modified</span></td><td class="r mono"><span class="add">+6</span> <span class="del">−2</span></td><td><span class="badge sev-high">High</span></td></tr>
+  <tr><td class="mono">src/auth/session.ts</td><td class="muted">Backend</td><td><span class="status st-modified">modified</span></td><td class="r mono"><span class="add">+88</span> <span class="del">−41</span></td><td><span class="badge sev-high">High</span></td></tr>
+  <tr><td class="mono">db/migrations/0042_refresh_tokens.sql</td><td class="muted">Backend</td><td><span class="status st-added">added</span></td><td class="r mono"><span class="add">+31</span> <span class="del">−0</span></td><td><span class="badge sev-medium">Medium</span></td></tr>
+  <tr><td class="mono">package.json</td><td class="muted">Config</td><td><span class="status st-modified">modified</span></td><td class="r mono"><span class="add">+3</span> <span class="del">−1</span></td><td><span class="badge sev-low">Low</span></td></tr>
+  <tr><td class="mono">src/auth/refresh.ts</td><td class="muted">Backend</td><td><span class="status st-added">added</span></td><td class="r mono"><span class="add">+142</span> <span class="del">−0</span></td><td><span class="badge sev-none">None</span></td></tr>
+  <tr><td class="mono">src/auth/legacy-token.ts</td><td class="muted">Backend</td><td><span class="status st-removed">removed</span></td><td class="r mono"><span class="add">+0</span> <span class="del">−96</span></td><td><span class="badge sev-none">None</span></td></tr>
+  <tr><td class="mono">public/og-image.png</td><td class="muted">Frontend</td><td><span class="status st-added">added</span></td><td class="r mono"><span class="add">+0</span> <span class="del">−0</span></td><td><span class="badge unscanned" title="Binary file">Not scanned</span></td></tr>
+  </tbody>
+  </table></div>
+  </section>
+  </div>
+  </div>
+</main>
+
+<footer class="site-footer">PR Intelligence • GitHub PR Analysis Tool</footer>
+</body>
+</html>

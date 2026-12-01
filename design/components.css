@@ -1,0 +1,328 @@
+/* Shared components for the design prototypes. Uses tokens.css only. */
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-page);
+  color: var(--text-primary);
+  font: 14px / 1.5 var(--font-body);
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+.mono {
+  font-family: var(--font-mono);
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+.wrap {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+/* Header and footer */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid var(--surface-border);
+  background: rgb(10 14 14 / 80%);
+  backdrop-filter: blur(12px);
+}
+.site-header .wrap {
+  display: flex;
+  height: 64px;
+  align-items: center;
+  justify-content: space-between;
+}
+.lockup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lockup img {
+  width: 28px;
+  height: 28px;
+}
+.wordmark {
+  font: 700 1.2rem var(--font-display);
+  letter-spacing: -0.01em;
+  color: var(--wordmark);
+}
+.tagline {
+  font-size: 0.75rem;
+  color: var(--text-faint);
+}
+.nav {
+  display: flex;
+  gap: 24px;
+}
+.nav a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-weight: 500;
+}
+.site-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--surface-border);
+  padding: 24px 0;
+  text-align: center;
+  color: var(--text-faint);
+}
+
+/* Hero and form */
+.hero {
+  padding: 48px 0 0;
+  text-align: center;
+}
+.hero h1 {
+  font: 700 3rem / 1.15 var(--font-display);
+  background: var(--brand-gradient);
+  background-clip: text;
+  color: transparent;
+  width: fit-content;
+  margin: 0 auto;
+}
+.hero p {
+  max-width: 42rem;
+  margin: 24px auto 0;
+  font-size: 1.125rem;
+  color: var(--text-secondary);
+}
+.pr-form {
+  max-width: 48rem;
+  margin: 48px auto 0;
+}
+.field {
+  position: relative;
+}
+.field input {
+  width: 100%;
+  padding: 12px 160px 12px 16px;
+  border: 2px solid var(--surface-border);
+  border-radius: 8px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 1.125rem;
+}
+.field input::placeholder {
+  color: var(--text-faint);
+}
+.field input:focus,
+.field.is-focus input {
+  outline: none;
+  border-color: var(--cta-bg);
+}
+.field.is-error input {
+  border-color: var(--sev-critical-mark);
+}
+.btn {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 24px;
+  background: var(--cta-bg);
+  color: var(--cta-text);
+  font: 500 1rem var(--font-body);
+}
+.btn:hover {
+  background: var(--cta-bg-hover);
+}
+.btn:disabled {
+  background: var(--surface-border);
+  color: var(--text-faint);
+}
+.form-error {
+  margin-top: 16px;
+  padding-left: 4px;
+  color: var(--sev-critical-text);
+}
+
+/* Cards and tiles */
+.card {
+  background: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  border-radius: 10px;
+  padding: 24px;
+  min-width: 0;
+}
+.card-title {
+  font: 600 1.125rem var(--font-display);
+  margin-bottom: 16px;
+}
+.label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-faint);
+}
+.inset {
+  background: var(--surface-page);
+  border: 1px solid var(--surface-border);
+  border-radius: 8px;
+}
+.tile {
+  padding: 16px;
+}
+.tile .value {
+  margin-top: 4px;
+  font: 700 1.5rem var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+.tile .hint {
+  margin-top: 4px;
+  font-size: 0.75rem;
+  color: var(--text-faint);
+}
+.muted {
+  color: var(--text-faint);
+}
+.add {
+  color: var(--status-added);
+}
+.del {
+  color: var(--status-removed);
+}
+
+/* Badges (severity, status, level, not scanned, count) */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 10px;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.badge[class*="sev-"]::before,
+.dot {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: none;
+}
+.sev-critical {
+  background: var(--sev-critical-badge);
+  border-color: var(--sev-critical-badge);
+  color: var(--sev-critical-badge-text);
+}
+.sev-critical::before {
+  background: var(--sev-critical-badge-text);
+}
+.sev-high {
+  border-color: var(--sev-high-border);
+  color: var(--sev-high-text);
+}
+.sev-high::before {
+  background: var(--sev-high-mark);
+}
+.sev-medium {
+  border-color: var(--sev-medium-border);
+  color: var(--sev-medium-text);
+}
+.sev-medium::before {
+  background: var(--sev-medium-mark);
+}
+.sev-low {
+  border-color: var(--sev-low-border);
+  color: var(--sev-low-text);
+}
+.sev-low::before {
+  background: var(--sev-low-mark);
+}
+.sev-none,
+.level {
+  border-color: var(--sev-none-border);
+  color: var(--sev-none-text);
+}
+.sev-none::before {
+  background: var(--sev-none-mark);
+}
+.unscanned {
+  border: 1px dashed var(--sev-none-border);
+  color: var(--text-secondary);
+}
+.status {
+  display: inline-block;
+  padding: 0 8px;
+  border: 1px solid var(--status-border);
+  border-radius: 4px;
+  font-size: 0.75rem;
+}
+.st-added {
+  color: var(--status-added);
+}
+.st-modified {
+  color: var(--status-modified);
+}
+.st-removed {
+  color: var(--status-removed);
+}
+.st-renamed {
+  color: var(--status-renamed);
+}
+.st-copied {
+  color: var(--status-copied);
+}
+.pr-open {
+  color: var(--state-open);
+}
+.pr-merged {
+  color: var(--state-merged);
+}
+.pr-closed {
+  color: var(--state-closed);
+}
+.count {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--surface-border);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.chip {
+  padding: 1px 6px;
+  border: 1px solid var(--surface-border);
+  border-radius: 4px;
+  font: 0.75rem var(--font-mono);
+  color: var(--text-secondary);
+}
+
+@media (max-width: 640px) {
+  .wrap {
+    padding: 0 16px;
+  }
+  .tagline {
+    display: none;
+  }
+  .hero h1 {
+    font-size: 2.25rem;
+  }
+  .field input {
+    padding-right: 16px;
+  }
+  .btn {
+    position: static;
+    transform: none;
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px;
+  }
+}
