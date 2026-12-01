@@ -22,7 +22,7 @@ Config in `.prettierrc.json`:
 
 ## Colors and brand
 
-Adopted 2026-11-24. Visual reference: open [docs/style-guide.html](./docs/style-guide.html) in a browser. Implementation is tracked as U7 (colors) and U8 (logo) in `planning/PENDING_NEW_FEATURES.md`; until then, the code still uses the old palette.
+Adopted 2026-11-24. Visual reference: open [docs/style-guide.html](./docs/style-guide.html) in a browser. The design prototype in [design/](./design/) (open `design/index.html`) is the source of truth for screens and components; `design/tokens.css` holds every value below as a CSS custom property. Implementation is tracked as U7 (colors) and U8 (logo) in `planning/PENDING_NEW_FEATURES.md`; until then, the code still uses the old palette.
 
 ### Anchors (unchanged)
 
@@ -66,7 +66,32 @@ Every other color is derived from these in OKLCH: theme hue 187° (teal), comple
 
 Zinc tinted slightly toward the theme hue: page `#0a0e0e`, card `#141a19`, border `#212827`. Plain zinc remains acceptable.
 
-### Brand mark
+### Text
+
+Added 2026-12-02 (D1, #46).
+
+| Role | Value | Token |
+|------|-------|-------|
+| Primary (headings, body, wordmark) | `#f4f4f5` | `--text-primary` |
+| Secondary (labels, metadata; same as "none" severity text) | `#a1a1aa` | `--text-secondary` |
+| Faint (hints, placeholders, footnotes) | `#71717a` | `--text-faint` |
+
+### Typography
+
+| Role | Font | Token |
+|------|------|-------|
+| Body | Inter, falling back to the system UI font | `--font-body` |
+| Display (title, wordmark, section headings) | Space Grotesk | `--font-display` |
+| Code, file paths, line numbers | JetBrains Mono | `--font-mono` |
+
+### Usage rules
+
+Added 2026-12-02 (D1, #46).
+
+- **Section headings** are primary text in the display font, not cyan. Cyan appears only in the title gradient, so color stays reserved for meaning.
+- **Line counts (+/−)** use the file status colors (added `#7bbb9d`, removed `#d8969d`), not bright emerald and red, so they don't compete with severity.
+- **Form errors:** the message uses critical text (`#f7a3a9`) and the input border uses the critical mark (`#dd3858`). Critical red is the only "something is wrong" color.
+
 
 - File: [docs/brand/mark.svg](./docs/brand/mark.svg). "Diff lines": three diff lines, the middle one with a finding marker. Dark teal glyph `#06231f` on the title gradient, 8px corner radius at 32px.
 - Header: mark at 28px + wordmark "PR Intelligence" in near-white (`#f4f4f5`), bold display font. The wordmark is not theme green; the mark carries the theme.

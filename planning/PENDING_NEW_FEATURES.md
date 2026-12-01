@@ -60,7 +60,7 @@ Suggested order: **U5 (routing) first**, because it reshapes the page the other 
 - The AI assessment (Sprint 6) doesn't use the PR description; only `body_html` is needed here.
 
 ## U7. Theme-derived color palette (S–M, frontend only)
-- Adopted 2026-11-24. Values and rules: STYLEGUIDE.md "Colors and brand"; visual reference: `docs/style-guide.html`.
+- Adopted 2026-11-24. Values and rules: STYLEGUIDE.md "Colors and brand"; visual reference: `docs/style-guide.html`. **Build from the design prototype** in `design/` (D1, #46): `tokens.css`, `components.css` and the landing and analysis pages show the target. U8 (logo) is in the same prototype's header.
 - Proposal with previews: https://claude.ai/artifact/Bv7UpWUdm3ikH5jiUTgmtd (private until shared from its Share menu).
 - All colors derived in OKLCH from the anchors: title gradient (emerald-400 → cyan-400) and the CTA (emerald-500). The anchors themselves don't change.
 - **Severity:** hues on the warm arc next to teal's complement (critical 15°, high 50°, medium 80°), low analogous to the theme (232°), with a lightness ramp so the levels stay distinct under red-green color blindness (closest pair 14.7 vs 10.5 today).

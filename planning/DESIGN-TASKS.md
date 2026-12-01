@@ -20,12 +20,13 @@
 - Design every state the brief lists (empty, loading, error, disabled), not just the happy path. Show states side by side on the page, labelled.
 - Figma mirrors the prototype, not the other way round. If they differ, `design/` is right.
 
-## D1. Current app as a prototype, with the style guide palette (S)
+## D1. Current app as a prototype, with the style guide palette (S) — merged (#46, 2026-12-02)
 **Why:** a baseline that later designs build on, and the visual target for U7 (palette) and U8 (logo), which aren't built yet.
 **Scope**
 - `design/tokens.css` with every STYLEGUIDE.md token (anchors, severity text, mark and badge, file status, PR state, neutral surfaces), mirrored as Figma variables.
 - Components: severity badge (solid critical, outline others), status badge, PR state badge, brand mark (`docs/brand/mark.svg`).
 - Screens: landing page, and the analysis page (overview, severity, blast radius, changed files, affected areas, findings, "Not scanned" note), redrawn with the new palette. `docs/screenshots/` shows the current app; run it locally for real data.
+**Result:** `design/` holds `tokens.css`, `components.css`, `analysis.css`, `landing.html`, `analysis.html` (mobile below 640 px), `components.html` (form states) and `index.html`. The user approved five decisions beyond the spec, recorded in STYLEGUIDE.md (text tokens, typography, usage rules); the fifth is layout only: on mobile the Analyze button sits below the input at full width.
 **Acceptance:** every token in STYLEGUIDE.md has a matching custom property with the same value; the analysis page reads correctly at desktop and mobile width; `npm run check` passes.
 
 ## D2. AI assessment section (Sprint 6, S6-T4) (M)
