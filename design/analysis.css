@@ -225,6 +225,51 @@ th.r {
   .metric {
     grid-template-columns: 4.5rem 1fr auto;
   }
+  table {
+    min-width: 0;
+  }
+  thead {
+    display: none;
+  }
+  tbody,
+  tr {
+    display: block;
+  }
+  tr {
+    display: grid;
+    grid-template-columns: auto auto 1fr auto;
+    grid-template-areas:
+      "file file file file"
+      "status type lines sev";
+    gap: 6px 10px;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--surface-border);
+  }
+  td {
+    padding: 0;
+    border: 0;
+  }
+  td:nth-child(1) {
+    grid-area: file;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  td:nth-child(2) {
+    grid-area: type;
+    font-size: 0.75rem;
+  }
+  td:nth-child(3) {
+    grid-area: status;
+  }
+  td:nth-child(4) {
+    grid-area: lines;
+    justify-self: start;
+  }
+  td:nth-child(5) {
+    grid-area: sev;
+    justify-self: end;
+  }
 }
 .m0 {
   margin: 0;
