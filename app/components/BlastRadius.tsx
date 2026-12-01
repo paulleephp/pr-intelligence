@@ -21,7 +21,7 @@ export function BlastRadiusCard({ blastRadius }: BlastRadiusCardProps) {
   return (
     <div>
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h3 className="text-sm text-zinc-500 uppercase tracking-wide">Blast radius</h3>
+        <h3 className="text-sm text-faint uppercase tracking-wide">Blast radius</h3>
         <LevelBadge level={level} />
       </div>
       <dl className="divide-y divide-zinc-800/70 rounded-md border border-zinc-800 bg-zinc-950/40 text-sm">

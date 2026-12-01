@@ -12,7 +12,7 @@ export function RiskIndicator({ aggregate }: RiskIndicatorProps) {
       <h2 className="mb-4 font-semibold text-cyan-300 text-lg">Risk indicators</h2>
 
       {levels.length === 0 && (
-        <p className="rounded-lg border border-zinc-800 bg-zinc-950/40 p-4 text-sm text-zinc-500">
+        <p className="rounded-lg border border-zinc-800 bg-zinc-950/40 p-4 text-sm text-faint">
           No risky changes detected.
         </p>
       )}
@@ -37,9 +37,7 @@ export function RiskIndicator({ aggregate }: RiskIndicatorProps) {
                         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-sm">
                           <span className="min-w-0 text-zinc-200">
                             {rule.condition}
-                            <span className="ml-2 font-mono text-xs text-zinc-500">
-                              {rule.ruleId}
-                            </span>
+                            <span className="ml-2 font-mono text-xs text-faint">{rule.ruleId}</span>
                           </span>
                           <span className="shrink-0 rounded-full bg-zinc-800 px-2 py-0.5 font-semibold text-xs text-zinc-200 tabular-nums">
                             {rule.count}
@@ -51,7 +49,7 @@ export function RiskIndicator({ aggregate }: RiskIndicatorProps) {
                               <p className="break-all font-mono text-zinc-300">
                                 {finding.filename}
                               </p>
-                              <p className="text-zinc-500">{finding.message}</p>
+                              <p className="text-faint">{finding.message}</p>
                             </li>
                           ))}
                         </ul>
