@@ -93,7 +93,9 @@ Per finding, validated with Zod:
    - **Will be sent:** the eligible findings in this PR, each with its reason from the table above.
    - **Not sent, for security reasons:** R007, R003, R004, R009, R006 and R011 findings in this PR, stated explicitly: "For security reasons, we only send JavaScript/TypeScript code to AI. Secrets, database schema, production configuration, CI workflows and infrastructure files are never sent."
    - **Not sent, on purpose:** the deterministic findings in this PR, each with its reason.
-   - **No eligible findings:** say so plainly ("AI wouldn't add anything for this PR: all findings are deterministic") and don't offer the button.
+   - **No eligible findings:** say so plainly and don't offer the button. Which message (user, 2026-12-02):
+     - every finding is deterministic: "AI wouldn't add anything for this PR: all findings are deterministic"
+     - nothing can be sent and at least one finding is held back for security (`excluded-security`, `excluded-file` or `possible-secret`): **"Nothing in this PR can be sent to AI"**, with "Its findings are either never sent for security reasons or already fully answered by the rules. The lists below show why for each one."
 2. **Before sending:**
    - **Anthropic API key field**, with: "Bring your own key. Your key is sent with this request only and is never stored." A password-type input; not saved in the browser.
    - The number of findings, the request size against the 10 KB cap (e.g. "6.2 KB of 10 KB"), and estimated tokens.

@@ -37,9 +37,10 @@
 **Acceptance:** contrast of the new faint value is at least 4.5:1 on the card and page surfaces; no horizontal scroll on the analysis page at 375 px; `npm run check` passes.
 **Frontend follow-up:** P13 in `POLISH-TASKS.md` (takoyaki), after this merges.
 
-## D2. AI assessment section (Sprint 6, S6-T4) (M)
+## D2. AI assessment section (Sprint 6, S6-T4) (M) — merged (#48, 2026-12-02)
 **Why:** the main new UI in Sprint 6. takoyaki builds S6-T4 from this prototype.
 **Spec:** SPRINT6.md "Frontend" 1–4 (exact wording) and SPRINT6-TASKS.md S6-T4.
 **Scope:** every state S6-T4 lists: the always-visible explanation; "Will be sent" and the two not-sent lists (security, on purpose) plus `possible-secret` and `excluded-file`; private repo; no eligible findings (no button); too large; the key form with its "Bring your own key…" text and the size against the 10 KB cap (e.g. "6.2 KB of 10 KB"); loading (tens of seconds); errors per status; results with each verdict next to its finding and the rule's severity unchanged (verdicts in text and icons).
 **Depends on:** D1 (components and variables).
+**Result:** `design/ai-assessment.html` (ready), `ai-states.html`, `ai-results.html`. Approved with it (user, 2026-12-02): the new copy in the PR body (verdict labels and icons, not-sent lines, form, errors including "Anthropic account limit reached" for `usage-limit`, results footer), the 10 KB size line, the security-held "Nothing in this PR can be sent to AI" state, and dropping `not-js-ts`. Spec updated to match in SPRINT6.md and SPRINT6-TASKS.md.
 **Acceptance:** each S6-T4 state is shown and labelled; the key field looks and reads as never stored; desktop and mobile widths.

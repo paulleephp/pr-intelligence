@@ -40,13 +40,13 @@ No database this sprint: the verdict cache is deferred (SPRINT6.md "Future deliv
 - **`buildAssessmentPayload(files, findings, repoIsPrivate)`**, a pure function, applying SPRINT6.md "What is sent" in this order:
   1. Private repo → nothing is sent; status `private-repo`.
   2. Keep findings whose rule is `sent`.
-  3. Drop any finding whose file isn't JS/TS (`JS_TS_FILE_PATTERN`).
+  3. Drop any finding whose file isn't JS/TS (`JS_TS_FILE_PATTERN`), with outcome `excluded-file`. A defensive guard only: the five sent rules already run on JS/TS files only, so this shouldn't happen.
   4. Drop any finding whose file has an R003, R004, R006, R007, R009 or R011 finding, or whose path matches migration, schema, `.env*`, production-config, CI or infrastructure patterns (reuse the existing path constants).
   5. Cut the flagged line with 5 lines of context either side from its patch hunk. Keep the patch's `+`/`-`/space markers and include removed lines inside the window (R002 is about removals). Never reach outside the hunk.
      - **R002 from a removed line has no `line`** (Sprint 4 decision: no position in the new file). The payload builder must still locate it, e.g. by recording the removed line's position in the old file or in the hunk (an `oldLine` field set by `parsePatch`). Add that here as part of S6-T1; don't send R002 without context.
   6. Run the secret detectors over each snippet. **Any match → drop the finding** with status `possible-secret`. Never redact-and-send.
   7. Serialize to JSON; if over **10 KB** (10,000 bytes, measured as UTF-8 bytes, e.g. `Buffer.byteLength(json, "utf8")`), status `too-large` and nothing is sent.
-- **Per-finding outcome** for the UI: `sent`, `excluded-security`, `deterministic`, `not-js-ts`, `excluded-file`, `possible-secret`.
+- **Per-finding outcome** for the UI: `sent`, `excluded-security`, `deterministic`, `excluded-file`, `possible-secret`. (`not-js-ts` was dropped by the user on 2026-12-02: it can't occur, see step 3.)
 - **Preview in the analysis response:** add `aiAssessment: { available, reason?, findings: [{ id, outcome, reason }], payloadBytes, limitBytes: 10000 }`. It must not contain the snippets themselves. `available` is false for private repos, no eligible findings, or too-large.
 - **Private flag:** read `base.repo.private` from the `pulls.get` response the analysis route already makes. No extra request.
 
@@ -56,7 +56,7 @@ No database this sprint: the verdict cache is deferred (SPRINT6.md "Future deliv
 - An R015 finding in `src/nav.ts` → sent, snippet is lines n−5 to n+5.
 - An R016 finding in a file that also has an R007 finding → `excluded-file`, nothing from that file in the payload.
 - An R002 finding whose snippet contains an `AKIA…` key → `possible-secret`, not in the payload.
-- R016 in a `.github/workflows/` YAML → `not-js-ts`.
+- A hand-built R016 finding on a non-JS/TS file (the rules never produce one) → `excluded-file`, nothing from that file in the payload.
 - 20 eligible findings → `too-large` when the JSON is over 10,000 bytes; payload empty.
 - Private repo → `available: false`, reason `private-repo`, payload empty.
 - The preview never includes snippet text.
@@ -104,6 +104,7 @@ No database this sprint: the verdict cache is deferred (SPRINT6.md "Future deliv
 ## S6-T4. AI assessment section (frontend, M)
 **Role:** Coder (frontend)
 **Depends on:** S6-T1 (preview data); S6-T3 (sending)
+**Design:** build from the merged prototype `design/ai-assessment.html`, `design/ai-states.html` and `design/ai-results.html` (D2, #48), including its approved copy (verdict labels, not-sent lines, form, errors, results footer).
 **Files:** new `app/components/ai-assessment/` (section, key form, finding lists, verdict badge); place the section below the deterministic results; verdict display next to findings in the existing finding views
 
 **Scope** (SPRINT6.md "Frontend" 1–4, using its exact wording)
@@ -111,7 +112,7 @@ No database this sprint: the verdict cache is deferred (SPRINT6.md "Future deliv
 - **Two not-sent lists:** "For security reasons…" (with the JS/TS-only statement) and "Not sent, on purpose". Also show `possible-secret` and `excluded-file` outcomes with plain explanations.
 - **States:**
   - private repo: "AI assessment isn't available for private repositories"
-  - no eligible findings: "AI wouldn't add anything for this PR", and no button
+  - no eligible findings, no button: "AI wouldn't add anything for this PR: all findings are deterministic" when every finding is deterministic; "Nothing in this PR can be sent to AI" (with its body text, SPRINT6.md Frontend 1) when at least one is held back for security. Decide from the per-finding outcomes.
   - too large: "Too large for AI assessment (over 10 KB)"
 - **Form:**
   - password-type key input with the "Bring your own key…" text; the key is held only in component state and is never written to `localStorage`, cookies or the URL; clear it after the request
