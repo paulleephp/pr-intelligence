@@ -92,6 +92,7 @@ Added 2026-12-02 (D1, #46).
 - **Line counts (+/−)** use the file status colors (added `#7bbb9d`, removed `#d8969d`), not bright emerald and red, so they don't compete with severity.
 - **Form errors:** the message uses critical text (`#f7a3a9`) and the input border uses the critical mark (`#dd3858`). Critical red is the only "something is wrong" color.
 
+### Brand mark
 
 - File: [docs/brand/mark.svg](./docs/brand/mark.svg). "Diff lines": three diff lines, the middle one with a finding marker. Dark teal glyph `#06231f` on the title gradient, 8px corner radius at 32px.
 - Header: mark at 28px + wordmark "PR Intelligence" in near-white (`#f4f4f5`), bold display font. The wordmark is not theme green; the mark carries the theme.
