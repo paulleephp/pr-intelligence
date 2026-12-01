@@ -31,8 +31,9 @@ const toRows = ({ changedFiles, analysis }: PRAnalysisResponse): ChangedFileRow[
   );
 };
 
-// Long paths wrap after a "/" on a phone, not mid-name. Each segment keeps its trailing "/";
-// the path up to and including it is a unique key.
+// Long paths wrap after a "/" on a phone, not mid-name. The break points are off on desktop,
+// where the path truncates instead (Chrome breaks at <wbr> even under `white-space: nowrap`).
+// Each segment keeps its trailing "/"; the path up to and including it is a unique key.
 const breakablePath = (path: string) => {
   let prefix = "";
   return path.split(/(?<=\/)/).map((segment) => {
@@ -40,13 +41,13 @@ const breakablePath = (path: string) => {
     return (
       <Fragment key={prefix}>
         {segment}
-        {segment.endsWith("/") && <wbr />}
+        {segment.endsWith("/") && <wbr className="hidden phone:inline" />}
       </Fragment>
     );
   });
 };
 
-// Below 640 px each row becomes a two-line card (D1b, design/analysis.html): the path, then
+// At 640 px and below each row becomes a two-line card (D1b, design/analysis.html): the path, then
 // status, type, lines and severity, so severity shows without scrolling sideways. The header
 // stays in the accessibility tree (visually hidden), and explicit roles keep the table semantics
 // that `display: grid` on a row drops in some browsers.
@@ -54,20 +55,20 @@ export function ChangedFilesTable({ analysis }: ChangedFilesTableProps) {
   const rows = toRows(analysis);
 
   return (
-    <section className="rounded-lg border border-zinc-800 bg-zinc-900/30 p-6 backdrop-blur-sm max-sm:p-4">
+    <section className="rounded-lg border border-zinc-800 bg-zinc-900/30 p-6 backdrop-blur-sm phone:p-4">
       <h2 className="mb-4 font-semibold text-cyan-300 text-lg">Changed files ({rows.length})</h2>
 
       {rows.length === 0 ? (
         <p className="py-8 text-center text-faint">No changed files found</p>
       ) : (
-        <div className="-mx-6 max-sm:-mx-4 overflow-x-auto px-6 max-sm:px-4">
+        <div className="-mx-6 phone:-mx-4 overflow-x-auto px-6 phone:px-4">
           <table
             role="table"
-            className="w-full min-w-[36rem] text-left text-sm max-sm:block max-sm:min-w-0"
+            className="w-full min-w-[36rem] text-left text-sm phone:block phone:min-w-0"
           >
             <thead
               role="rowgroup"
-              className="border-zinc-800 border-b text-faint text-xs uppercase tracking-wide max-sm:sr-only"
+              className="border-zinc-800 border-b text-faint text-xs uppercase tracking-wide phone:sr-only"
             >
               <tr role="row">
                 <th role="columnheader" scope="col" className="py-2 pr-4 font-medium">
@@ -87,19 +88,19 @@ export function ChangedFilesTable({ analysis }: ChangedFilesTableProps) {
                 </th>
               </tr>
             </thead>
-            <tbody role="rowgroup" className="divide-y divide-zinc-800/70 max-sm:block">
+            <tbody role="rowgroup" className="divide-y divide-zinc-800/70 phone:block">
               {rows.map((row) => (
                 <tr
                   key={row.filename}
                   role="row"
-                  className="hover:bg-zinc-800/30 max-sm:grid max-sm:grid-cols-[auto_auto_1fr_auto] max-sm:items-center max-sm:gap-x-2.5 max-sm:gap-y-1.5 max-sm:py-2.5"
+                  className="hover:bg-zinc-800/30 phone:grid phone:grid-cols-[auto_auto_1fr_auto] phone:items-center phone:gap-x-2.5 phone:gap-y-1.5 phone:py-2.5"
                 >
                   <td
                     role="cell"
-                    className="max-w-[18rem] py-2.5 pr-4 max-sm:order-1 max-sm:col-span-full max-sm:max-w-none max-sm:p-0"
+                    className="max-w-[18rem] py-2.5 pr-4 phone:order-1 phone:col-span-full phone:max-w-none phone:p-0"
                   >
                     <span
-                      className="block truncate font-mono text-zinc-200 max-sm:whitespace-normal max-sm:break-words"
+                      className="block truncate font-mono text-zinc-200 phone:whitespace-normal phone:break-words"
                       title={row.filename}
                     >
                       {breakablePath(row.filename)}
@@ -107,11 +108,11 @@ export function ChangedFilesTable({ analysis }: ChangedFilesTableProps) {
                   </td>
                   <td
                     role="cell"
-                    className="py-2.5 pr-4 text-zinc-400 max-sm:order-3 max-sm:p-0 max-sm:text-xs"
+                    className="py-2.5 pr-4 text-zinc-400 phone:order-3 phone:p-0 phone:text-xs"
                   >
                     {FILE_TYPE_LABELS[row.type]}
                   </td>
-                  <td role="cell" className="py-2.5 pr-4 max-sm:order-2 max-sm:p-0">
+                  <td role="cell" className="py-2.5 pr-4 phone:order-2 phone:p-0">
                     <span
                       className={`rounded border px-2 py-0.5 text-xs ${STATUS_STYLES[row.status] ?? DEFAULT_STATUS_STYLE}`}
                     >
@@ -120,15 +121,12 @@ export function ChangedFilesTable({ analysis }: ChangedFilesTableProps) {
                   </td>
                   <td
                     role="cell"
-                    className="whitespace-nowrap py-2.5 pr-4 text-right font-mono text-xs tabular-nums max-sm:order-4 max-sm:p-0 max-sm:text-left"
+                    className="whitespace-nowrap py-2.5 pr-4 text-right font-mono text-xs tabular-nums phone:order-4 phone:p-0 phone:text-left"
                   >
                     <span className="text-emerald-400">+{row.additions}</span>{" "}
                     <span className="text-red-400">−{row.deletions}</span>
                   </td>
-                  <td
-                    role="cell"
-                    className="py-2.5 max-sm:order-5 max-sm:justify-self-end max-sm:p-0"
-                  >
+                  <td role="cell" className="py-2.5 phone:order-5 phone:justify-self-end phone:p-0">
                     <FileSeverityCell row={row} />
                   </td>
                 </tr>
