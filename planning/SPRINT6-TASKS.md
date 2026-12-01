@@ -104,7 +104,7 @@ No database this sprint: the verdict cache is deferred (SPRINT6.md "Future deliv
 ## S6-T4. AI assessment section (frontend, M)
 **Role:** Coder (frontend)
 **Depends on:** S6-T1 (preview data); S6-T3 (sending)
-**Design:** build from the merged prototype `design/ai-assessment.html`, `design/ai-states.html` and `design/ai-results.html` (D2, #48), including its approved copy (verdict labels, not-sent lines, form, errors, results footer).
+**Design:** build from the merged prototype `design/ai-assessment.html`, `design/ai-states.html` and `design/ai-results.html` (D2, #48), including its approved copy (verdict labels, not-sent lines, form, errors, results footer). The "Assess again" key form in `ai-results.html` lacks the lock icon on its "Bring your own key…" line; use the ready page's key form (with the icon) in both places.
 **Files:** new `app/components/ai-assessment/` (section, key form, finding lists, verdict badge); place the section below the deterministic results; verdict display next to findings in the existing finding views
 
 **Scope** (SPRINT6.md "Frontend" 1–4, using its exact wording)
