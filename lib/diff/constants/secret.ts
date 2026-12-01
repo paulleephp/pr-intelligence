@@ -19,6 +19,10 @@ const CONFIG_VARIABLE = String.raw`(?!["'\x60]?\$[{A-Za-z_])`;
 const SHELL_REFERENCE = String.raw`(?!["']?(?:\$[{(A-Za-z_]|\x60))`;
 export const SECRET_SCAN_LINE_LIMIT = 300;
 
+export const SECRET_MESSAGES: Readonly<Record<string, string>> = {
+  JWT: "JWT found: check whether it's a secret. Public keys, such as a Supabase anon key, are fine.",
+};
+
 const QUOTED_VALUE = String.raw`(["'\x60])[^"'\x60\n]{4,}(?:\1|$)`;
 const SHELL_QUOTED_VALUE = String.raw`(["'])[^"'\x60\n]{4,}(?:\1|$)`;
 const DOTTED_REFERENCE = String.raw`[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+(?:[\s,;#}]|$)`;
