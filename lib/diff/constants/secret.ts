@@ -17,8 +17,10 @@ const NON_LITERAL_WORDS = String.raw`(?!(?:process\.env|env\(|true|false|null|un
 const INTERPOLATION = String.raw`(?!["'\x60]?\$\{)`;
 const CONFIG_VARIABLE = String.raw`(?!["'\x60]?\$[{A-Za-z_])`;
 const SHELL_REFERENCE = String.raw`(?!["']?(?:\$[{(A-Za-z_]|\x60))`;
-const QUOTED_VALUE = String.raw`(["'\x60])[^"'\x60\n]{4,}\1`;
-const SHELL_QUOTED_VALUE = String.raw`(["'])[^"'\x60\n]{4,}\1`;
+export const SECRET_SCAN_LINE_LIMIT = 300;
+
+const QUOTED_VALUE = String.raw`(["'\x60])[^"'\x60\n]{4,}(?:\1|$)`;
+const SHELL_QUOTED_VALUE = String.raw`(["'])[^"'\x60\n]{4,}(?:\1|$)`;
 const DOTTED_REFERENCE = String.raw`[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+(?:[\s,;#}]|$)`;
 const BARE_VALUE = String.raw`(?!${DOTTED_REFERENCE})[^\s"'\x60,;(){}]{4,}(?=\s*(?:$|[,;#}]|\/\/))`;
 
@@ -31,7 +33,8 @@ const SECRET_FILE_KINDS = Object.keys(ASSIGNED_LITERAL) as SecretFileKind[];
 
 const literalAfter = (fileKind: SecretFileKind): string => {
   const { value, reference } = ASSIGNED_LITERAL[fileKind];
-  return `${reference}${NON_LITERAL_WORDS}(?:${value})${NOT_UNION}`;
+  const notUnion = fileKind === "code" ? NOT_UNION : "";
+  return `${reference}${NON_LITERAL_WORDS}(?:${value})${notUnion}`;
 };
 
 const genericRule = (fileKind: SecretFileKind): SecretScan => ({
@@ -70,6 +73,7 @@ export const SECRET_VALUE_RULES: readonly SecretScan[] = [
   valueRule("GITHUB_TOKEN", /\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})/),
   valueRule("SLACK_TOKEN", /\bxox[abposr]-[A-Za-z0-9-]{10,}/),
   valueRule("STRIPE_SECRET", /\b[sr]k_live_[A-Za-z0-9]{16,}/),
+  valueRule("JWT", /\beyJ[\w-]{10,}\.eyJ[\w-]{10,}/),
 ];
 
 export const SECRET_NAME_RULES: readonly SecretScan[] = [

@@ -14,6 +14,7 @@ import {
   KEYWORD_RULES,
   LOW_RISK_LINE,
   SECRET_NAME_RULES,
+  SECRET_SCAN_LINE_LIMIT,
   SECRET_VALUE_RULES,
   SHELL_FILE_PATTERNS,
 } from "./constants/secret";
@@ -96,11 +97,11 @@ const detectRiskyPatterns = ({
   const formatFn = dataFnMap[type];
   const fileKind = getSecretFileKind(filename);
 
-  for (const [index, rawLine] of hunks.added.entries()) {
+  for (const [index, line] of hunks.added.entries()) {
     if (claimedLines.has(index)) {
       continue;
     }
-    const match = findMatch({ rawLine, type, fileKind });
+    const match = findMatch({ rawLine: line.slice(0, SECRET_SCAN_LINE_LIMIT), type, fileKind });
     if (match) {
       claimedLines.add(index);
       return withLine(formatFn({ filename, pattern: match }), hunks.addedLineNumbers?.[index]);
