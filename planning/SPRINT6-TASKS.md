@@ -66,7 +66,7 @@ No database this sprint: the verdict cache is deferred (SPRINT6.md "Future deliv
 **Files:** new `lib/llm/claude.ts`, `lib/llm/prompt.ts`, `lib/schemas/ai-assessment.ts`; add `@anthropic-ai/sdk`
 
 **Scope**
-- One function, no provider interface (Claude is the only platform): `assess({ payload, apiKey }): Promise<AssessResult>`. `AssessResult` is either `{ ok: true, verdicts, usage: { inputTokens, outputTokens }, model }` or `{ ok: false, error: "invalid-key" | "rate-limited" | "refused" | "invalid-output" | "provider-error" }`.
+- One function, no provider interface (Claude is the only platform): `assess({ payload, apiKey }): Promise<AssessResult>`. `AssessResult` is either `{ ok: true, verdicts, usage: { inputTokens, outputTokens }, model }` or `{ ok: false, error: "invalid-key" | "rate-limited" | "usage-limit" | "refused" | "invalid-output" | "provider-error" }`.
 - **Implementation** (SPRINT6.md "Backend deliverables" 1):
   - Official SDK, client created per request with the user's key. Never read a key from the environment.
   - Model `claude-opus-5-5`; set `output_config.effort` explicitly (`"high"`); don't send `thinking: { type: "disabled" }` or `budget_tokens` (both rejected by this model).
@@ -74,6 +74,7 @@ No database this sprint: the verdict cache is deferred (SPRINT6.md "Future deliv
   - Check `stop_reason` before reading the result. Enable the server-side refusal fallback (`fallbacks: "default"` with its beta flag). A final `refusal` → `error: "refused"`.
   - Invalid output → retry once with the validation error in the prompt, then `invalid-output`.
   - Map SDK errors with the SDK's typed error classes (authentication → `invalid-key`, rate limit → `rate-limited`), not by matching message text.
+  - **`usage-limit`** (user, 2026-12-02; SPRINT6.md's "token limit"): Anthropic capped or restricted the request for the key's account, for whatever reason: spend or usage limit reached, credit balance too low, or the key not permitted to use the model. It has nothing to do with our own 10,000-character cap. Map it from the SDK's typed errors for permission and billing; check the SDK and API error documentation for which types and codes these are. If a case can only be told apart by message text, map it to `provider-error` instead and list it in the PR.
   - **Confirm every SDK call against the SDK's documentation** (structured outputs and fallbacks together on the beta messages endpoint in particular). Don't write SDK calls from memory.
 - **Prompt** (`lib/llm/prompt.ts`), versioned with a `PROMPT_VERSION` constant (returned with results; would be part of a future cache key):
   - The AI sees only diff snippets from one PR, never the whole repository, and must answer "unclear" when the snippet doesn't show enough.
@@ -93,7 +94,7 @@ No database this sprint: the verdict cache is deferred (SPRINT6.md "Future deliv
   1. Re-fetch the PR and rebuild the payload **on the server** with S6-T1. Never accept findings or snippets from the client; the security exclusions are only meaningful if the server applies them.
   2. Private repo, nothing eligible, or over 10,000 characters → 400 with the reason, no call to Claude.
   3. Call Claude and return verdicts, token usage, model, prompt version and `assessedAt`. Nothing is saved.
-- Error mapping: `invalid-key` → 401, `rate-limited` → 429, `refused` → 422 with "Claude declined to assess this", `invalid-output` / `provider-error` → 502.
+- Error mapping: `invalid-key` → 401, `rate-limited` → 429, `usage-limit` → 403, `refused` → 422 with "Claude declined to assess this", `invalid-output` / `provider-error` → 502.
 - Set the route's `maxDuration` high enough for an AI call (check `node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/02-route-segment-config/maxDuration.md` and the Vercel plan's limit).
 - `lib/api.ts`: add the endpoint to the allowlist with its own longer timeout (the 20s default is too short for AI calls) and Zod validation of the response.
 - **The key never appears in the URL, in logs or in the response.** It's read from the POST body, used once, and dropped.
@@ -125,6 +126,6 @@ No database this sprint: the verdict cache is deferred (SPRINT6.md "Future deliv
 **Role:** Tester
 **Scope**
 - S6-T1: one test per filtering step and per outcome; the 10,000-character boundary (exactly at and one over); the preview never contains snippet text. **Security tests are the priority:** for each excluded rule (R003, R004, R006, R007, R009, R011), prove nothing from that file reaches the payload, even when an eligible rule fires on the same file.
-- S6-T2: error mapping, the single retry, no key in logs (spy on `console`), refusal handling.
+- S6-T2: error mapping (including `usage-limit`), the single retry, no key in logs (spy on `console`), refusal handling.
 - S6-T3: server ignores client-sent findings; private repo rejected before any Claude call; status mapping.
 - S6-T4: every UI state; the key isn't in storage or the URL after submit.

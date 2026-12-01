@@ -97,7 +97,7 @@ Per finding, validated with Zod:
 2. **Before sending:**
    - **Anthropic API key field**, with: "Bring your own key. Your key is sent with this request only and is never stored." A password-type input; not saved in the browser.
    - The number of findings, the request size against the 10,000-character cap, and estimated tokens.
-3. **During / after:** loading state (AI is slower than the rest of the page); errors explained (invalid key, rate limit, token limit, invalid output); tokens used.
+3. **During / after:** loading state (AI is slower than the rest of the page); errors explained (invalid key, rate limit, token limit, invalid output); tokens used. **Token limit** means Anthropic capped or restricted the request for the user's account, for whatever reason (usage or spend limit, credit, access); it's unrelated to our 10,000-character cap (clarified by the user, 2026-12-02; error kind `usage-limit` in S6-T2).
 4. **Results:** each verdict shown next to its finding, with the rule's severity unchanged. Verdicts use text and icons; colors from STYLEGUIDE.md, never color alone.
 
 ## Future deliverables (not this sprint)
