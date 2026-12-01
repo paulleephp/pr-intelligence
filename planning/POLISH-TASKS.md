@@ -156,22 +156,26 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 - Still flagged: `password: "abc{{x}}"` and plain literals.
 - `npm run check`, `npx tsc --noEmit` and tests pass.
 
-## P12. R007 name matching skips comments (backend, S) — decided, two points awaiting user confirmation
-**Decision (user, via kimchi, 2026-12-01):** "yeah, if someone decided to put a real password in the comments, unfortunately, it won't be flagged. a human review would easily catch them".
-**Order:** after P11, before P7. It's its own task, not part of P7: P7 is comments-only, and its acceptance (built regexes byte-identical) has to stay a pure no-behaviour-change check.
-**Today** (`lib/diff/secret.ts` `findMatch`): the trailing comment is stripped, but the stripped code is used only for the `LOW_RISK_LINE` filter. `findNameMatch` still tests the raw line, and a fully commented line falls back to the raw line, so `// password = "hunter2xyz"` is flagged.
+## P12. R007 skips comments (backend, S) — approved
+**Decisions (user, via kimchi, 2026-12-01):**
+- "yeah, if someone decided to put a real password in the comments, unfortunately, it won't be flagged. a human review would easily catch them"
+- Value rules too: "no there is no need to flag ghp_ and AKIA.. inside comment". A comment is skipped entirely by R007.
+- Block comments: "yes, lines starting with /* * are definitely code files"
+**Order:** after P11, before P7. It's its own task, not part of P7: P7 is comments-only, and its acceptance (built regexes byte-identical) has to stay a pure no-behaviour-change check. **Prerequisite:** kimchi's small test PR moving two `# demo` cases (below) merges first.
+**Today** (`lib/diff/secret.ts` `findMatch`): the trailing comment is stripped, but the stripped code is used only for the `LOW_RISK_LINE` filter. Value rules and `findNameMatch` test the raw line, and a fully commented line falls back to the raw line, so `// password = "hunter2xyz"` is flagged.
 **Scope**
-- Name rules (named rules, generic rule, keyword rules) run on the code with the trailing comment stripped. If nothing is left, the line is all comment: skip name matching.
-- **Value rules keep running on the raw line, comments included** (`ghp_`, `AKIA`, Slack/Stripe tokens, private key header, JWT). A token in a recognised format is a leak wherever it sits. *Awaiting user confirmation; kimchi read "yeah" as agreement.*
+- Value rules, `LOW_RISK_LINE` and name rules all run on the code with the trailing comment stripped. If nothing is left, the line is all comment: R007 skips it.
 - **Comment markers by file kind** (`stripTrailingComment` treats `//` and `#` as comments everywhere today):
-  - `code`: `//` only. `#` isn't a JS/TS comment: a private field `  #password = "hunter2xyz";` must stay flagged (it's stripped to "" today, so this change would miss it).
+  - `code`: `//` only. `#` isn't a JS/TS comment: a private field `  #password = "hunter2xyz";` must stay flagged.
   - `config` and `shell`: `#` only.
-- **Block comments in code files** (*recommended, awaiting user confirmation*): a line whose trimmed text starts with `/*` or `*` counts as all comment, so JSDoc lines like ` * password: hunter2xyz` and `/* password = "hunter2xyz" */` are skipped. A comment in the middle of code (`/* x */ password = "…"`) isn't tracked and stays a known limitation, as do lines inside a multi-line `/* … */` block that don't start with `*`.
+  - Add the file kind as an **optional** parameter of `stripTrailingComment`; with no kind it keeps today's behaviour (`//` and `#`), so `lib/__tests__/strip-comment.test.ts` doesn't change.
+- **Block comments in code files:** a line whose trimmed text starts with `/*` or `*` is all comment (JSDoc ` * password: hunter2xyz`, `/* password = "hunter2xyz" */`). Not tracked, and listed as known limitations: a comment in the middle of code (`/* x */ password = "…"`), and lines inside a multi-line `/* … */` block that don't start with `*`.
 **Acceptance** (`src/a.ts` unless stated)
-- Not flagged: `// password = "hunter2xyz"`, `const a = 1; // password = "hunter2xyz"`, `# PASSWORD=hunter2xyz` in `.env`, and (if confirmed) ` * password: hunter2xyz`, `/* password = "hunter2xyz" */`.
-- Still flagged: `  #password = "hunter2xyz";` (private class field), `const password = "hunter2xyz"; // TODO`, `// token: ghp_` + 36 characters (value rule), `PASSWORD=hunter2xyz # old` in `.env`.
-- `npm run check`, `npx tsc --noEmit` and tests pass; list any test that pins the old behaviour for kimchi.
-**Docs (mochi):** add to KNOWN-LIMITATIONS: secrets written by name inside comments aren't flagged (by design; recognised token formats still are), plus the block-comment limits above.
+- Not flagged: `// password = "hunter2xyz"`, `const a = 1; // password = "hunter2xyz"`, `// const t = "<ghp_ token>";`, ` * password: hunter2xyz`, `/* password = "hunter2xyz" */`; in `.env`: `# PASSWORD=hunter2xyz`, `# AWS_KEY=<AKIA key>`.
+- Still flagged: `  #password = "hunter2xyz";` (private class field), `const password = "hunter2xyz"; // TODO`, a token in the code part followed by a `// test` comment (`formats.test.ts:93`), `PASSWORD=hunter2xyz # old` in `.env`.
+- kimchi tried this on c37f55e: 2 of 1195 backend tests fail, both `# demo` comments in `src/a.ts`, where `#` isn't a JS comment (`rules.R007.skips.test.ts:37` and `:57`). kimchi moves them to a config file (e.g. `config/app.ini`) in a small test PR before boba starts. After that, no test should change; list any that does.
+- `npm run check`, `npx tsc --noEmit` and tests pass.
+**Docs (mochi):** add to KNOWN-LIMITATIONS: secrets and tokens inside comments aren't flagged (by design), plus the block-comment limits above.
 **Tester follow-up:** kimchi adds the acceptance cases.
 
 **Boba's queue:** P8, P5, P6, P9, P10, P11, P12, then P7 last.
