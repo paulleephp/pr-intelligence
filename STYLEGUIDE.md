@@ -74,7 +74,9 @@ Added 2026-12-02 (D1, #46).
 |------|-------|-------|
 | Primary (headings, body, wordmark) | `#f4f4f5` | `--text-primary` |
 | Secondary (labels, metadata; same as "none" severity text) | `#a1a1aa` | `--text-secondary` |
-| Faint (hints, placeholders, footnotes) | `#71717a` | `--text-faint` |
+| Faint (hints, placeholders, footnotes) | `#82828b` | `--text-faint` |
+
+Faint was `#71717a` (Tailwind `zinc-500`) until D1b (#47): that is 3.65:1 on the card, under WCAG AA for small text. `#82828b` is 4.63:1 on the card and 5.10:1 on the page.
 
 ### Typography
 

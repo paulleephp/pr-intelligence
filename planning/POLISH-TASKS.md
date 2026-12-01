@@ -189,7 +189,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 
 **Scope policy (user, via banh-mi, 2026-11-27):** the product is "focused on JS/TS, with a basic layer of checks for DevOps and config anti-patterns". Non-JS checks cover the common forms only; their edge cases go to KNOWN-LIMITATIONS by default, and a cheap fix for a frequent false alarm can still be approved case by case (as P11 was). Recorded in AGENTS.md (Language Scope, Key Decision 6) and README.
 
-## P13. Mobile changed-files row and faint text contrast (frontend, S) — waiting on design D1b
+## P13. Mobile changed-files row and faint text contrast (frontend, S) — ready (D1b merged, #47)
 **Decision (user, via banh-mi, 2026-12-02):** on a phone, the changed-files table has to scroll sideways before severity is visible.
 **Order:** after galbi's D1b (`planning/DESIGN-TASKS.md`) merges; build from `design/analysis.html` as it is then.
 **Scope**
