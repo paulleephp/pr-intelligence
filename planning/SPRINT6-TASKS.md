@@ -45,9 +45,9 @@ No database this sprint: the verdict cache is deferred (SPRINT6.md "Future deliv
   5. Cut the flagged line with 5 lines of context either side from its patch hunk. Keep the patch's `+`/`-`/space markers and include removed lines inside the window (R002 is about removals). Never reach outside the hunk.
      - **R002 from a removed line has no `line`** (Sprint 4 decision: no position in the new file). The payload builder must still locate it, e.g. by recording the removed line's position in the old file or in the hunk (an `oldLine` field set by `parsePatch`). Add that here as part of S6-T1; don't send R002 without context.
   6. Run the secret detectors over each snippet. **Any match → drop the finding** with status `possible-secret`. Never redact-and-send.
-  7. Serialize to JSON; if over **10,000 characters**, status `too-large` and nothing is sent.
+  7. Serialize to JSON; if over **10 KB** (10,000 bytes, measured as UTF-8 bytes, e.g. `Buffer.byteLength(json, "utf8")`), status `too-large` and nothing is sent.
 - **Per-finding outcome** for the UI: `sent`, `excluded-security`, `deterministic`, `not-js-ts`, `excluded-file`, `possible-secret`.
-- **Preview in the analysis response:** add `aiAssessment: { available, reason?, findings: [{ id, outcome, reason }], payloadChars, limitChars: 10000 }`. It must not contain the snippets themselves. `available` is false for private repos, no eligible findings, or too-large.
+- **Preview in the analysis response:** add `aiAssessment: { available, reason?, findings: [{ id, outcome, reason }], payloadBytes, limitBytes: 10000 }`. It must not contain the snippets themselves. `available` is false for private repos, no eligible findings, or too-large.
 - **Private flag:** read `base.repo.private` from the `pulls.get` response the analysis route already makes. No extra request.
 
 **Out of scope:** calling Claude; the JSON download (future deliverable).
@@ -57,7 +57,7 @@ No database this sprint: the verdict cache is deferred (SPRINT6.md "Future deliv
 - An R016 finding in a file that also has an R007 finding → `excluded-file`, nothing from that file in the payload.
 - An R002 finding whose snippet contains an `AKIA…` key → `possible-secret`, not in the payload.
 - R016 in a `.github/workflows/` YAML → `not-js-ts`.
-- 20 eligible findings → `too-large` when the JSON is over 10,000 characters; payload empty.
+- 20 eligible findings → `too-large` when the JSON is over 10,000 bytes; payload empty.
 - Private repo → `available: false`, reason `private-repo`, payload empty.
 - The preview never includes snippet text.
 
@@ -74,7 +74,7 @@ No database this sprint: the verdict cache is deferred (SPRINT6.md "Future deliv
   - Check `stop_reason` before reading the result. Enable the server-side refusal fallback (`fallbacks: "default"` with its beta flag). A final `refusal` → `error: "refused"`.
   - Invalid output → retry once with the validation error in the prompt, then `invalid-output`.
   - Map SDK errors with the SDK's typed error classes (authentication → `invalid-key`, rate limit → `rate-limited`), not by matching message text.
-  - **`usage-limit`** (user, 2026-12-02; SPRINT6.md's "token limit"): Anthropic capped or restricted the request for the key's account, for whatever reason: spend or usage limit reached, credit balance too low, or the key not permitted to use the model. It has nothing to do with our own 10,000-character cap. Map it from the SDK's typed errors for permission and billing; check the SDK and API error documentation for which types and codes these are. If a case can only be told apart by message text, map it to `provider-error` instead and list it in the PR.
+  - **`usage-limit`** (user, 2026-12-02; SPRINT6.md's "token limit"): Anthropic capped or restricted the request for the key's account, for whatever reason: spend or usage limit reached, credit balance too low, or the key not permitted to use the model. It has nothing to do with our own 10 KB cap. Map it from the SDK's typed errors for permission and billing; check the SDK and API error documentation for which types and codes these are. If a case can only be told apart by message text, map it to `provider-error` instead and list it in the PR.
   - **Confirm every SDK call against the SDK's documentation** (structured outputs and fallbacks together on the beta messages endpoint in particular). Don't write SDK calls from memory.
 - **Prompt** (`lib/llm/prompt.ts`), versioned with a `PROMPT_VERSION` constant (returned with results; would be part of a future cache key):
   - The AI sees only diff snippets from one PR, never the whole repository, and must answer "unclear" when the snippet doesn't show enough.
@@ -92,7 +92,7 @@ No database this sprint: the verdict cache is deferred (SPRINT6.md "Future deliv
 **Scope**
 - `POST /api/pr/assessment` with body `{ url, apiKey }`, validated with Zod:
   1. Re-fetch the PR and rebuild the payload **on the server** with S6-T1. Never accept findings or snippets from the client; the security exclusions are only meaningful if the server applies them.
-  2. Private repo, nothing eligible, or over 10,000 characters → 400 with the reason, no call to Claude.
+  2. Private repo, nothing eligible, or over 10 KB → 400 with the reason, no call to Claude.
   3. Call Claude and return verdicts, token usage, model, prompt version and `assessedAt`. Nothing is saved.
 - Error mapping: `invalid-key` → 401, `rate-limited` → 429, `usage-limit` → 403, `refused` → 422 with "Claude declined to assess this", `invalid-output` / `provider-error` → 502.
 - Set the route's `maxDuration` high enough for an AI call (check `node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/02-route-segment-config/maxDuration.md` and the Vercel plan's limit).
@@ -112,7 +112,7 @@ No database this sprint: the verdict cache is deferred (SPRINT6.md "Future deliv
 - **States:**
   - private repo: "AI assessment isn't available for private repositories"
   - no eligible findings: "AI wouldn't add anything for this PR", and no button
-  - too large: "Too large for AI assessment (over 10,000 characters)"
+  - too large: "Too large for AI assessment (over 10 KB)"
 - **Form:**
   - password-type key input with the "Bring your own key…" text; the key is held only in component state and is never written to `localStorage`, cookies or the URL; clear it after the request
   - the size against the cap
@@ -125,7 +125,7 @@ No database this sprint: the verdict cache is deferred (SPRINT6.md "Future deliv
 ## S6-T5. Tests
 **Role:** Tester
 **Scope**
-- S6-T1: one test per filtering step and per outcome; the 10,000-character boundary (exactly at and one over); the preview never contains snippet text. **Security tests are the priority:** for each excluded rule (R003, R004, R006, R007, R009, R011), prove nothing from that file reaches the payload, even when an eligible rule fires on the same file.
+- S6-T1: one test per filtering step and per outcome; the 10 KB boundary (exactly 10,000 bytes and one over; include a multi-byte case, e.g. accented characters, where the character count is under 10,000 but the byte count is over); the preview never contains snippet text. **Security tests are the priority:** for each excluded rule (R003, R004, R006, R007, R009, R011), prove nothing from that file reaches the payload, even when an eligible rule fires on the same file.
 - S6-T2: error mapping (including `usage-limit`), the single retry, no key in logs (spy on `console`), refusal handling.
 - S6-T3: server ignores client-sent findings; private repo rejected before any Claude call; status mapping.
 - S6-T4: every UI state; the key isn't in storage or the URL after submit.

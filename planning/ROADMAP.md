@@ -55,12 +55,12 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 
 **Sprint 6** (`SPRINT6.md`)
 - First: CI workflow (carried from Sprint 4): check, type check and tests on every PR
-- Optional AI assessment, bring your own key: Claude only, with the user's own Anthropic API key. Flagged JS/TS lines for findings that need judgment (auth checks, crypto, password hashing, unsafe sinks) are sent for a verdict, public repositories only, capped at 10,000 characters. Only JS/TS source code is ever sent; secrets, schema, production config, CI and infrastructure files never are, for security reasons. No database: nothing is cached
+- Optional AI assessment, bring your own key: Claude only, with the user's own Anthropic API key. Flagged JS/TS lines for findings that need judgment (auth checks, crypto, password hashing, unsafe sinks) are sent for a verdict, public repositories only, capped at 10 KB. Only JS/TS source code is ever sent; secrets, schema, production config, CI and infrastructure files never are, for security reasons. No database: nothing is cached
 
 ## Later
 
 - Verdict cache (Supabase): see the Sprint 7 draft
-- Download the assessment JSON when it's over the 10,000-character send limit (up to 30,000 characters)
+- Download the assessment JSON when it's over the 10 KB send limit (up to 30 KB)
 - Review workflow that runs stages in order and retries from the failed stage (`LATER-REVIEW-WORKFLOW.md`, outdated draft)
 - Fix camelCase secret names (R007; see `docs/KNOWN-LIMITATIONS.md`)
 - R001/R014: match keywords inside names (`useAuth.ts`), all-caps acronyms (`SSOConfig.ts`) and `AccessControl`; R011: `*.tfvars.json` (see `docs/KNOWN-LIMITATIONS.md`)

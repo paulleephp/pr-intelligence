@@ -58,7 +58,7 @@ Single source of truth: one constant mapping each rule to `eligible: boolean` an
 ## What is sent
 
 - For each eligible finding: rule ID and condition, file path, and the flagged lines with 5 lines of context either side from the patch.
-- **Request cap: 10,000 characters of JSON** for the findings data (our fixed instructions don't count). Over the cap, the request isn't sent and the UI says "Too large for AI assessment (over 10,000 characters)". At about 650 characters per finding, roughly 15 findings fit. Decided 2026-11-24. Never whole files, never anything outside the PR's diff.
+- **Request cap: 10 KB of JSON** for the findings data (our fixed instructions don't count). 10 KB means 10,000 bytes, measured as UTF-8 (changed from 10,000 characters by the user, 2026-12-02, so the "10 KB" shown in the UI is literally true; for ASCII code the two are the same). Over the cap, the request isn't sent and the UI says "Too large for AI assessment (over 10 KB)". At about 650 bytes per finding, roughly 15 findings fit. Decided 2026-11-24. Never whole files, never anything outside the PR's diff.
 - **JS/TS files only:** a hunk is sent only from a file matching `JS_TS_FILE_PATTERN`.
 - **Files excluded outright:** even a JS/TS file is never sent if it has an R003, R004, R006, R007, R009 or R011 finding, or matches migration, schema, `.env*`, production-config, CI or infrastructure paths.
 - **Secret check as a second line of defence:** every remaining hunk is run through the secret detectors before sending. If anything matches, the hunk is dropped (not redacted) and the finding is listed as "not sent: possible secret".
@@ -82,7 +82,7 @@ Per finding, validated with Zod:
    - Security-related code can trigger the model's safety refusals (`stop_reason: "refusal"`). Check `stop_reason` before reading the result, enable the server-side refusal fallback (`fallbacks: "default"`), and show "Claude declined to assess this" rather than a generic error.
    - Coder: confirm SDK calls against the SDK docs; don't write them from memory.
 2. **Key handling:** bring-your-own-key, sent per request, never stored or logged (Key Decision 14).
-3. **Budget:** before sending, show the number of findings, the request size against the 10,000-character cap, and an estimated token count; after, show tokens actually used. Over the cap, don't send.
+3. **Budget:** before sending, show the number of findings, the request size against the 10 KB cap (e.g. "6.2 KB of 10 KB"), and an estimated token count; after, show tokens actually used. Over the cap, don't send.
 4. **Validation and retry:** responses validated with Zod; an invalid response is retried once with the validation error, then reported as failed.
 5. **No cache or database this sprint** (decided 2026-11-24). Each assessment calls Claude again; with bring your own key that costs the user cents. See "Future deliverables".
 
@@ -96,14 +96,14 @@ Per finding, validated with Zod:
    - **No eligible findings:** say so plainly ("AI wouldn't add anything for this PR: all findings are deterministic") and don't offer the button.
 2. **Before sending:**
    - **Anthropic API key field**, with: "Bring your own key. Your key is sent with this request only and is never stored." A password-type input; not saved in the browser.
-   - The number of findings, the request size against the 10,000-character cap, and estimated tokens.
-3. **During / after:** loading state (AI is slower than the rest of the page); errors explained (invalid key, rate limit, token limit, invalid output); tokens used. **Token limit** means Anthropic capped or restricted the request for the user's account, for whatever reason (usage or spend limit, credit, access); it's unrelated to our 10,000-character cap (clarified by the user, 2026-12-02; error kind `usage-limit` in S6-T2).
+   - The number of findings, the request size against the 10 KB cap (e.g. "6.2 KB of 10 KB"), and estimated tokens.
+3. **During / after:** loading state (AI is slower than the rest of the page); errors explained (invalid key, rate limit, token limit, invalid output); tokens used. **Token limit** means Anthropic capped or restricted the request for the user's account, for whatever reason (usage or spend limit, credit, access); it's unrelated to our 10 KB cap (clarified by the user, 2026-12-02; error kind `usage-limit` in S6-T2).
 4. **Results:** each verdict shown next to its finding, with the rule's severity unchanged. Verdicts use text and icons; colors from STYLEGUIDE.md, never color alone.
 
 ## Future deliverables (not this sprint)
 
-- **Download the assessment data instead of sending it** (decided 2026-11-24): when the findings JSON is over 10,000 characters, the user can't send it to AI from the app, but can **download the JSON** and use it however they want (e.g. paste it into their own AI tool).
-  - Hard limit for the download: **30,000 characters**. Over that, no download either; the UI says the PR is too large.
+- **Download the assessment data instead of sending it** (decided 2026-11-24): when the findings JSON is over 10 KB, the user can't send it to AI from the app, but can **download the JSON** and use it however they want (e.g. paste it into their own AI tool).
+  - Hard limit for the download: **30 KB** (30,000 bytes). Over that, no download either; the UI says the PR is too large.
   - The download contains exactly what would have been sent: the same JS/TS-only selection, the same security exclusions and the same secret check. Nothing excluded for security reasons appears in it.
 - **Verdict cache (Supabase)** (deferred 2026-11-24; reconsider only once everything else is done): store verdicts so the same PR isn't sent twice. Public repos only. Key: owner, repo, PR number, head SHA, model and prompt version. Store verdicts, explanations and token usage only: never the API key, never the code sent. The UI would then show "Assessed on <date> · <model>" instead of the form. Needs a decision on the database client (recommended: Supabase JS client with plain SQL migrations).
 
