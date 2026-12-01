@@ -55,6 +55,7 @@ A password, API key or SSH keyword is reported only when it's part of a key or v
 
 **Missed:**
 - A union type in the annotation: `const password: string | undefined = "…"`
+- An SSH secret under a name without `ssh_key`, `ssh_private_key`, `ssh_passphrase` or `private_key` (e.g. `sshSecret`). Private key blocks are still caught by their header
 - Go's typed form `var password string = "…"` (R007 follows JS/TS syntax)
 - Dockerfile's legacy `ENV DB_PASSWORD value` form (a space instead of `=`)
 - A hyphen right after the keyword, e.g. YAML `password-prod: value` (plain `password: value` is caught)
