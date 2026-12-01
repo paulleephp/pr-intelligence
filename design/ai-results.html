@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI assessment results · PR Intelligence prototype</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="ai.css">
+</head>
+<body>
+<main class="wrap ai" style="padding-block:40px 64px">
+  <p class="label">D2 · Results. The verdict sits next to the finding; the rule's severity badge never changes.</p>
+  <section class="card ai">
+    <div class="ai-head">
+      <h2>AI assessment</h2>
+      <p>Optional. The rules above already ran. For 3 findings in this PR, a rule can tell where something changed but not whether the change is harmful. AI assessment helps judge those.</p>
+    </div>
+    <div class="group">
+      <h3>Results <span>(3)</span></h3>
+      <ul class="list inset">
+        <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Dangerous code execution or DOM sink introduced<span class="mono muted">R016</span><span class="verdict v-worse"><span class="ico">↑</span>Worse than the rule suggests</span></div><span class="file">src/components/Preview.tsx:18</span><p class="explain">Line 18 passes the <code class="mono">body</code> query parameter straight into <code class="mono">dangerouslySetInnerHTML</code>. Anyone who sends a crafted link can run script in the visitor's browser.</p></li>
+        <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Unsafe navigation: window.location assigned from a dynamic value<span class="mono muted">R015</span><span class="verdict v-confirmed"><span class="ico">!</span>Confirmed</span></div><span class="file">src/nav.ts:7</span><p class="explain">Line 7 assigns <code class="mono">next</code> from the URL to <code class="mono">window.location.href</code> without checking the scheme, so a <code class="mono">javascript:</code> URL would run.</p></li>
+        <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Authentication check potentially removed<span class="mono muted">R002</span><span class="verdict v-harmless"><span class="ico">✓</span>Likely harmless</span></div><span class="file">src/auth/session.ts:42</span><p class="explain">Line 42 removes <code class="mono">requireSession()</code>, but lines 10–14 add this route to the authenticated middleware matcher. The check moved rather than disappeared.</p></li>
+      </ul>
+      <p class="usage">Assessed by claude-opus-5-5 · 1,912 input + 584 output tokens · Results aren't saved: reloading the page clears them.</p>
+    </div>
+    <div class="group">
+      <h3>Verdicts</h3>
+      <div class="item-top">
+        <span class="verdict v-confirmed"><span class="ico">!</span>Confirmed</span>
+        <span class="verdict v-worse"><span class="ico">↑</span>Worse than the rule suggests</span>
+        <span class="verdict v-harmless"><span class="ico">✓</span>Likely harmless</span>
+        <span class="verdict v-unclear"><span class="ico">?</span>Unclear</span>
+      </div>
+    </div>
+    <button class="cta" type="button" style="justify-self:start;background:var(--surface-border);color:var(--text-primary)">Assess again</button>
+  </section>
+
+  <p class="label state-label">Verdict tags are square with an icon, so they never read as a severity pill. Verdict in the existing Risk indicators view (finding expanded)</p>
+  <section class="card" style="max-width:480px">
+    <h2 class="card-title">Risk indicators</h2>
+    <div class="split m0" style="display:flex;justify-content:space-between;margin-bottom:6px"><span class="badge sev-high">High</span><span class="t-high">6 findings</span></div>
+    <div class="inset">
+      <div class="item"><div class="item-top" style="justify-content:space-between"><span>Authentication check potentially removed <span class="mono muted">R002</span></span><span class="count">1</span></div></div>
+      <div class="item"><span class="file" style="color:var(--text-primary)">src/auth/session.ts</span><span class="reason">Authentication/authorization check removed in src/auth/session.ts: "requireSession(req)"</span><span><span class="verdict v-harmless"><span class="ico">✓</span>Likely harmless</span> <span class="usage">AI assessment</span></span></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

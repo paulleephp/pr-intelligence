@@ -305,6 +305,38 @@ p {
   color: var(--text-secondary);
 }
 
+/* Severity text (t-) and mark (m-) helpers */
+.t-critical {
+  color: var(--sev-critical-text);
+}
+.t-high {
+  color: var(--sev-high-text);
+}
+.t-medium {
+  color: var(--sev-medium-text);
+}
+.t-low {
+  color: var(--sev-low-text);
+}
+.t-none {
+  color: var(--sev-none-text);
+}
+.m-critical {
+  background: var(--sev-critical-mark);
+}
+.m-high {
+  background: var(--sev-high-mark);
+}
+.m-medium {
+  background: var(--sev-medium-mark);
+}
+.m-low {
+  background: var(--sev-low-mark);
+}
+.m-none {
+  background: var(--sev-none-mark);
+}
+
 @media (max-width: 640px) {
   .wrap {
     padding: 0 16px;

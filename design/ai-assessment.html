@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI assessment · PR Intelligence prototype</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="ai.css">
+</head>
+<body>
+<main class="wrap ai" style="padding-block:40px 64px">
+  <p class="label">D2 · Ready: public repo, 3 findings can be sent. Sits below the deterministic results.</p>
+  <section class="card ai">
+    <div class="ai-head">
+      <h2>AI assessment</h2>
+      <p>Optional. The rules above already ran. For 3 findings in this PR, a rule can tell where something changed but not whether the change is harmful. AI assessment helps judge those.</p>
+    </div>
+
+    <div class="ai-grid">
+      <div class="group">
+        <h3>Will be sent <span>(3)</span></h3>
+        <ul class="list inset">
+          <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Authentication check potentially removed<span class="mono muted">R002</span></div><span class="file">src/auth/session.ts:42</span><span class="reason">Was the check removed, or moved somewhere else (e.g. middleware)?</span></li>
+          <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Dangerous code execution or DOM sink introduced<span class="mono muted">R016</span></div><span class="file">src/components/Preview.tsx:18</span><span class="reason">Is the input sanitized or constant?</span></li>
+          <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Unsafe navigation: window.location assigned from a dynamic value<span class="mono muted">R015</span></div><span class="file">src/nav.ts:7</span><span class="reason">Is the value validated or constant before it reaches <code class="mono">window.location</code>?</span></li>
+        </ul>
+      </div>
+
+      <form class="key inset" autocomplete="off">
+        <label for="key">Anthropic API key</label>
+        <input id="key" type="password" placeholder="sk-ant-…" autocomplete="off" spellcheck="false">
+        <div class="hint-row"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Bring your own key. Your key is sent with this request only and is never stored.</span></div>
+        <div class="meter" role="img" aria-label="2,140 of 10,000 characters"><i style="width:21.4%"></i></div>
+        <div class="budget"><span>3 findings · 2,140 / 10,000 characters</span><span>≈ 900 tokens (estimate)</span></div>
+        <button class="cta" type="button" disabled>Assess 3 findings</button>
+      </form>
+    </div>
+
+    <div class="ai-cols">
+      <div class="group">
+        <h3>Not sent, for security reasons <span>(5)</span></h3>
+        <p class="note">For security reasons, we only send JavaScript/TypeScript code to AI. Secrets, database schema, production configuration, CI workflows and infrastructure files are never sent.</p>
+        <ul class="list inset">
+          <li class="item"><div class="item-top"><span class="badge sev-critical">Critical</span>Private key/api key pattern detected<span class="mono muted">R007</span></div><span class="file">src/config/keys.ts</span><span class="reason">For security reasons, secrets are never sent to AI.</span></li>
+          <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Production configuration modified<span class="mono muted">R009</span></div><span class="file">next.config.ts</span><span class="reason">For security reasons, production configuration is never sent to AI.</span></li>
+          <li class="item"><div class="item-top"><span class="badge sev-medium">Medium</span>Database migration added or modified<span class="mono muted">R003</span></div><span class="file">db/migrations/0042_refresh_tokens.sql</span><span class="reason">For security reasons, database schema is never sent to AI.</span></li>
+          <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Dangerous code execution or DOM sink introduced<span class="mono muted">R016</span></div><span class="file">src/config/keys.ts:31</span><span class="outcome">Not sent: excluded file</span><span class="reason">This file also contains a finding that's never sent to AI, so nothing from it is sent.</span></li>
+          <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Crypto algo changed<span class="mono muted">R012</span></div><span class="file">src/crypto/sign.ts:12</span><span class="outcome">Not sent: possible secret</span><span class="reason">The code around this line looks like it may contain a secret, so it was left out rather than redacted.</span></li>
+        </ul>
+      </div>
+      <div class="group">
+        <h3>Not sent, on purpose <span>(2)</span></h3>
+        <p class="note">For these findings the rule's answer is complete. AI wouldn't add anything.</p>
+        <ul class="list inset">
+          <li class="item"><div class="item-top"><span class="badge sev-medium">Medium</span>Authentication files modified<span class="mono muted">R001</span></div><span class="file">src/auth/session.ts</span><span class="reason">The finding is the location itself.</span></li>
+          <li class="item"><div class="item-top"><span class="badge sev-low">Low</span>Dependencies added, removed or upgraded<span class="mono muted">R005</span></div><span class="file">package.json</span><span class="reason">AI knowledge of vulnerable versions is outdated and can be wrong.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>
