@@ -185,5 +185,15 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 
 **Scope policy (user, via banh-mi, 2026-11-27):** the product is "focused on JS/TS, with a basic layer of checks for DevOps and config anti-patterns". Non-JS checks cover the common forms only; their edge cases go to KNOWN-LIMITATIONS by default, and a cheap fix for a frequent false alarm can still be approved case by case (as P11 was). Recorded in AGENTS.md (Language Scope, Key Decision 6) and README.
 
+## P13. Mobile changed-files row and faint text contrast (frontend, S) — waiting on design D1b
+**Decision (user, via banh-mi, 2026-12-02):** on a phone, the changed-files table has to scroll sideways before severity is visible.
+**Order:** after galbi's D1b (`planning/DESIGN-TASKS.md`) merges; build from `design/analysis.html` as it is then.
+**Scope**
+- Below 640 px, render each changed file as the D1b mobile row, with the severity badge visible without horizontal scrolling. The desktop table doesn't change.
+- Faint text (`text-zinc-500` and similar, today `#71717a`) uses the new STYLEGUIDE.md "Text" faint value wherever it sits on the card or page background.
+- Not part of this task: the rest of the palette (U7) and the logo (U8).
+**Acceptance:** at 375 px the analysis page has no horizontal scroll and every changed file shows its severity; desktop unchanged; `npm run check`, `npx tsc --noEmit` and tests pass.
+**Tester follow-up:** kimchi checks the mobile row renders severity for each file.
+
 ## Site: GitHub Pages (urgent, done outside the sprint flow)
 `docs/index.html`, `docs/site.css`, `docs/.nojekyll`, served from main `/docs` at https://paulleephp.github.io/pr-intelligence/ (PR #36 into main, takoyaki). Decisions: a light mode was designed for the site (the style guide is dark-only): the header band stays dark in both modes, and light-mode severity badges use the mark color for border and dot with neutral dark text. Add these values to STYLEGUIDE.md if the app gets a light mode.

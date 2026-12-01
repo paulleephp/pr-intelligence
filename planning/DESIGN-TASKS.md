@@ -29,6 +29,14 @@
 **Result:** `design/` holds `tokens.css`, `components.css`, `analysis.css`, `landing.html`, `analysis.html` (mobile below 640 px), `components.html` (form states) and `index.html`. The user approved five decisions beyond the spec, recorded in STYLEGUIDE.md (text tokens, typography, usage rules); the fifth is layout only: on mobile the Analyze button sits below the input at full width.
 **Acceptance:** every token in STYLEGUIDE.md has a matching custom property with the same value; the analysis page reads correctly at desktop and mobile width; `npm run check` passes.
 
+## D1b. D1 follow-ups from banh-mi's review (XS)
+**Decided (user, via banh-mi, 2026-12-02).**
+- **`--text-faint` contrast:** `#71717a` is 3.65:1 on the card, under WCAG AA (4.5:1) for small text. galbi picks a lighter value (banh-mi suggested `#82828b`, 4.63:1, or `#8a8a93`, 5.15:1) and sends it to mochi for STYLEGUIDE.md "Text".
+- **`components.html` side gutter:** add one (16 px, like the other pages).
+- **Mobile changed-files row:** at 375 px the table scrolls sideways before severity shows. Redesign the mobile row so the severity badge is visible without horizontal scrolling (e.g. a stacked row: path on one line, status, +/− and severity below). The desktop table stays as it is.
+**Acceptance:** contrast of the new faint value is at least 4.5:1 on the card and page surfaces; no horizontal scroll on the analysis page at 375 px; `npm run check` passes.
+**Frontend follow-up:** P13 in `POLISH-TASKS.md` (takoyaki), after this merges.
+
 ## D2. AI assessment section (Sprint 6, S6-T4) (M)
 **Why:** the main new UI in Sprint 6. takoyaki builds S6-T4 from this prototype.
 **Spec:** SPRINT6.md "Frontend" 1–4 (exact wording) and SPRINT6-TASKS.md S6-T4.
