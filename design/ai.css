@@ -223,6 +223,24 @@
   font-size: 0.8125rem;
   color: var(--text-faint);
 }
+.again {
+  display: grid;
+  gap: 12px;
+  max-width: 456px;
+}
+.again summary {
+  width: fit-content;
+  list-style: none;
+  cursor: pointer;
+  background: var(--surface-border);
+  color: var(--text-primary);
+}
+.again summary::-webkit-details-marker {
+  display: none;
+}
+.again[open] summary {
+  display: none;
+}
 .state-label {
   margin: 8px 0 -12px;
 }
