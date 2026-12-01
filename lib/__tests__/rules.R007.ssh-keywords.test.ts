@@ -44,9 +44,11 @@ describe("R007 - SSH keyword names (P2)", () => {
     ["src/a.ts", 'const sshPrivateKey = "abcd1234efgh5678";'],
     ["src/a.ts", 'const sshPassphrase = "hunter2xyz";'],
     ["src/a.ts", 'const SSHKEY = "abcd1234efgh5678";'],
+    ["src/a.ts", 'const private_key = "abcd1234efgh5678";'],
     ["src/a.ts", 'config.private.key = "abcd1234efgh5678";'],
     [".env", "SSH_PASSPHRASE=hunter2xyz"],
     [".env", "SSH_PRIVATE_KEY=abcd1234efgh5678"],
+    [".env", "GOOGLE_PRIVATE_KEY=abcd1234efgh5678"],
     ["config/app.yml", "ssh_key: abcd1234efgh5678"],
   ])("flags %s: %s as a critical SSH key", (filename, line) => {
     expect(found(line, filename)).toEqual([SSH_FINDING]);
