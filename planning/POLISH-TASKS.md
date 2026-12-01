@@ -87,7 +87,11 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 - Now flagged: `const password = "abcdefg` (unclosed quote). Still not flagged: `{ email: "", password: "" }`.
 - A secret on a normal-length line is still flagged; all existing R007 tests pass unchanged.
 - `npm run check`, `npx tsc --noEmit` and tests pass.
-**Docs (mochi, when merged):** add to `docs/KNOWN-LIMITATIONS.md` (R007): "only the first 300 characters of each added line are checked for secrets; a secret that starts after character 300 isn't detected" (e.g. in a minified file).
+**JWT decisions (user, via banh-mi, 2026-12-02):**
+- A JWT stays critical under R007. The app never decodes JWTs: judging a JWT's role or expiry isn't this app's job, and a JWT that can't be inspected may be a long-lived Supabase `service_role` key.
+- boba rewords the JWT finding's message only, e.g. "JWT found: check whether it's a secret. Public keys, such as a Supabase anon key, are fine."
+- The Supabase anon-key false alarm is on the back burner; the user leans towards a KNOWN-LIMITATIONS entry rather than a fix.
+**Docs (mochi, when merged):** add to `docs/KNOWN-LIMITATIONS.md` (R007): "a JWT is always flagged; the app doesn't check whether it's a public key, such as a Supabase anon key", and "only the first 300 characters of each added line are checked for secrets; a secret that starts after character 300 isn't detected" (e.g. in a minified file).
 **Tester follow-up:** kimchi adds the long-line regression test, the acceptance cases and one case for the unclosed quote. The timing test asserts a loose bound (under 1 s for the 8 KB and 100 KB lines together) so it isn't flaky on shared CI runners; the 50 ms target is checked by hand and the measured time reported in the PR. A regression still fails clearly: the old behaviour takes about 2 minutes on the 100 KB line.
 
 ## P6. Named R007 rules flag a name without checking the value (backend, S) — approved for polish day
@@ -191,6 +195,8 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 **Scope**
 - Below 640 px, render each changed file as the D1b mobile row, with the severity badge visible without horizontal scrolling. The desktop table doesn't change.
 - Faint text (`text-zinc-500` and similar, today `#71717a`) uses the new STYLEGUIDE.md "Text" faint value wherever it sits on the card or page background.
+- **Keep table semantics on mobile** (banh-mi, #47 review): the prototype hides `thead` and sets `display: grid` on `tr`, which drops table roles in some browsers. Keep the roles (e.g. explicit `role` attributes, or a list with labelled items) and give type, lines and severity visually hidden labels so screen readers still announce them.
+- Optional: let long paths break after a `/` rather than mid-word.
 - Not part of this task: the rest of the palette (U7) and the logo (U8).
 **Acceptance:** at 375 px the analysis page has no horizontal scroll and every changed file shows its severity; desktop unchanged; `npm run check`, `npx tsc --noEmit` and tests pass.
 **Tester follow-up:** kimchi checks the mobile row renders severity for each file.
