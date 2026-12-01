@@ -51,10 +51,10 @@
   --surface-card: #141a19;
   --surface-border: #212827;
 
-  /* Text (proposed: primary = wordmark, secondary = none text, faint from docs/style-guide.html) */
+  /* Text (proposed: primary = wordmark, secondary = none text, faint #82828b: 4.63:1 on card, 5.10:1 on page) */
   --text-primary: #f4f4f5;
   --text-secondary: #a1a1aa;
-  --text-faint: #71717a;
+  --text-faint: #82828b;
 
   /* Type */
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
