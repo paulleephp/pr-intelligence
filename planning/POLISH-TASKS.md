@@ -53,7 +53,7 @@ Sprint 5 (renumbered 2026-11-27: polish day grew into its own sprint). Small fix
 
 **Tester follow-up:** kimchi adds the acceptance cases to the R007 tests.
 
-## P2. Narrow the `ssh` keyword in R007 (backend, S) — approved for polish day
+## P2. Narrow the `ssh` keyword in R007 (backend, S) — merged (#41)
 **Order:** after PR #34 merges (same files). boba may bundle it with P5 or do it right after; separate PRs are preferred.
 **Scope:** in `SSH_PATTERNS` (`lib/diff/constants/patterns.ts`), drop bare `ssh`, `ssh-rsa` and `ssh-ed25519` (public key prefixes); add `ssh_key`, `ssh_private_key`, `ssh_passphrase` and their joined camelCase forms `sshkey`, `sshprivatekey`, `sshpassphrase` (matched lowercased, as `apikey` already is, so `sshKey`, `sshPrivateKey`, `sshPassphrase` are flagged); keep `private_key`, `private.key`. Drop `openssh` too (user decision, via banh-mi: `opensshVersion = "9.6p1"` was critical; OpenSSH private keys are caught by `PRIVATE_KEY`). Private key blocks stay caught by the `PRIVATE_KEY` value rule.
 **Acceptance:**

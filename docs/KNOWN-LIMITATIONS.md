@@ -63,6 +63,7 @@ A password, API key or SSH keyword is reported only when it's part of a key or v
 **False alarms:**
 - **UI text and other harmless strings under a keyword name.** A name plus a literal is exactly what the rule looks for, so these are flagged as critical: `const PASSWORD_TOO_SHORT = "Password must be at least 8 characters";`, `"passwordRequired": "Password is required"` in a translation file, `const passwordResetPath = "/account/reset";`, `passwordLabel: "Your password"`, and template strings that don't start with `${`, such as `` `Bearer ${apiKey}` ``. This is common in frontend code.
 - **A TypeScript member typed as a single string literal,** such as `passwordMode: "hashed";`, reads like an object value. A union of literals (`"plain" | "hashed"`) isn't flagged.
+- **SSH key paths and tool settings:** a name that continues after `ssh_key` or `sshKey` is still flagged, such as `SSH_KEY_PATH=/home/u/.ssh/id_rsa` in `.env`, `sshKeyPath = "~/.ssh/id_rsa"`, `const sshKeys = "…"` and `const SSH_KEYGEN_ARGS = "-t ed25519";`, and so is a public key assigned by name (`ssh_key: "ssh-ed25519 AAAA… u@h"`). The plain words `ssh`, `openssh` and `ssh_host` are no longer flagged (November 2026).
 - **Rare:** `case "password": label = "Password";` reads like a TypeScript annotation (`password: string = …`) and is flagged.
 
 ### Path keywords (R001, R014) and infrastructure files (R011)
