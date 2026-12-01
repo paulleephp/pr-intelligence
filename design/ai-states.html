@@ -18,10 +18,16 @@
     <div class="callout inset"><span class="ico muted">i</span><div><b>AI assessment isn't available for private repositories</b><p>The rule results above are complete. Nothing from this PR is sent to AI.</p></div></div>
   </section>
 
-  <p class="label state-label">No eligible findings (no button)</p>
+  <p class="label state-label">No eligible findings, all deterministic (no button)</p>
   <section class="card ai">
     <div class="ai-head"><h2>AI assessment</h2></div>
     <div class="callout inset"><span class="ico muted">i</span><div><b>AI wouldn't add anything for this PR: all findings are deterministic</b></div></div>
+  </section>
+
+  <p class="label state-label">No eligible findings, some held back for security (no button)</p>
+  <section class="card ai">
+    <div class="ai-head"><h2>AI assessment</h2></div>
+    <div class="callout inset"><span class="ico muted">i</span><div><b>Nothing in this PR can be sent to AI</b><p>Its findings are either never sent for security reasons or already fully answered by the rules. The lists below show why for each one.</p></div></div>
   </section>
 
   <p class="label state-label">Too large (no button)</p>
