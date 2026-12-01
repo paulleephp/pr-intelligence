@@ -109,6 +109,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 **Tester follow-up:** kimchi updates the tests above and adds the acceptance cases, including the non-literal values.
 
 ## P7. Comment the secret regexes (backend, S) — approved for polish day
+**Also (user, 2026-12-02):** number each regex with the same `RX-nnn` tags as P14, continuing P14's numbering, and cover `lib/diff/constants/patterns.ts` (`PASSWORD_PATTERNS`, `API_KEY_PATTERNS`, `SSH_PATTERNS`) and `lib/diff/util/strip-comment.ts` as well. Comment format and the "non-trivial" test are in P14.
 **Order:** last of the R007 items, after P11, so the comments describe the final patterns. Comments only: no behaviour change. The user finds these regex sections hard to follow.
 **Scope:** in `lib/diff/constants/secret.ts`, one short comment per named piece: the fragments `QUOTED_VALUE`, `SHELL_QUOTED_VALUE`, `BARE_VALUE`, `DOTTED_REFERENCE`, `INTERPOLATION`, `CONFIG_VARIABLE`, `SHELL_REFERENCE`, `NON_LITERAL_WORDS`, `ASSIGNMENT`, `TYPE_ANNOTATION`, `NOT_UNION`, and the builders and tables `ASSIGNED_LITERAL`, `literalAfter`, `nameRule`, `valueRule`, `genericRule`, `keywordRules`, `SECRET_VALUE_RULES`, `SECRET_NAME_RULES`, `KEYWORD_RULES`, `LOW_RISK_LINE` (plus anything P5 or P6 adds, such as the JWT rule and the 300-character cut).
 - Each comment says what the piece matches, with one line it matches and one it doesn't, taken from the existing R007 tests (name the test file), so the examples are real and checked.
@@ -185,7 +186,28 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 **Docs (mochi):** add to KNOWN-LIMITATIONS: secrets and tokens inside comments aren't flagged (by design), plus the block-comment limits above.
 **Tester follow-up:** kimchi adds the acceptance cases.
 
-**Boba's queue:** P8, P5, P6, P9, P10, P11, P12, then P7 last.
+**Boba's queue:** P8, P5, P6, P14, P9, P10, P11, P12, then P7 last.
+
+## P14. Comment and number every non-trivial regex outside the secret scan (backend, S) — approved
+**Decision (user, 2026-12-02):** a developer new to the codebase spends too long working out what the regexes do. boba comments every regex that is more than a simple word match and numbers them, so the user can do a deep dive later (P15) and refactor them to be readable. The numbers are temporary: they exist to refer to each regex during that review.
+**Order:** after P6. It touches different files from the R007 work, so it won't conflict. P7 does the same for the secret scan and continues the numbering.
+**Scope:** every regex in `lib/` and `app/` (not tests) **except** the secret-scan files P7 covers (`lib/diff/constants/secret.ts` or its split files, `lib/diff/constants/patterns.ts`, `lib/diff/secret.ts`, `lib/diff/util/strip-comment.ts`). That includes path rules (`lib/diff/constants/paths.ts`), code-pattern rules (`lib/diff/change-detection.ts`, `lib/diff/code.ts`), dependency manifests, blast radius, mode change, the patch parser and `lib/constants.ts`.
+- **Non-trivial** means anything beyond a plain word or extension match: alternation, groups, lookarounds, character classes, quantifiers on more than one character, anchors that change meaning (`(^|/)`), or a regex built from pieces (`new RegExp`, template strings). `/\.md$/i` or `/^README/` don't need a comment; when in doubt, comment it.
+- **Format**, directly above the regex (or above each piece of a built one):
+  ```ts
+  // RX-012: <what it matches, in plain words>.
+  //   Matches: `<example>`  Doesn't match: `<example>`  (<test file that has these cases>)
+  ```
+  Examples come from the existing tests where one exists; otherwise write a plausible one and say "(no test)". A regex that exists for a known limitation says so (`see KNOWN-LIMITATIONS: …`).
+- **Numbering:** `RX-001` upwards, in file order (sorted by path), then line order. Number a regex built from pieces once per piece and once for the built result.
+- **Inventory for mochi:** list each number in the PR body as `RX-nnn  file:line  one-line summary`. mochi turns it into `planning/REGEX-INVENTORY.md` for P15.
+- Comments only: no regex, name or behaviour changes. Don't rename or restructure, even where it's tempting; note it in the PR for P15 instead.
+**Acceptance:** every non-trivial regex in scope has a number and a comment with a matching and a non-matching example; every built regex is byte-identical before and after (banh-mi checks, e.g. by printing each exported regex's `.source` and `.flags` before and after); `npm run check`, `npx tsc --noEmit` and tests pass, and no test changes. Files stay under Biome's 10 KB limit; if comments push one over, split it by topic and say so in the PR.
+
+## P15. Regex deep dive and readability refactor (user) — owner: the user
+**Decision (user, 2026-12-02):** the user reviews every numbered regex (`planning/REGEX-INVENTORY.md`) and refactors them to be human-readable and understandable.
+**Depends on:** P14 and P7 merged (all regexes numbered and commented).
+**Scope and approach:** decided by the user. Behaviour changes found along the way go through the normal flow (mochi briefs, boba builds, kimchi tests). Once the refactor lands, the `RX-nnn` numbers can be removed or kept, the user's call.
 
 **Scope policy (user, via banh-mi, 2026-11-27):** the product is "focused on JS/TS, with a basic layer of checks for DevOps and config anti-patterns". Non-JS checks cover the common forms only; their edge cases go to KNOWN-LIMITATIONS by default, and a cheap fix for a frequent false alarm can still be approved case by case (as P11 was). Recorded in AGENTS.md (Language Scope, Key Decision 6) and README.
 
