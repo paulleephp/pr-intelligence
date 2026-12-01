@@ -149,6 +149,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 **Scope**
 - For the SSH keywords only, the keyword must end the name. Today it may be followed by more name characters, so `SSH_KEY_PATH=/home/u/.ssh/id_rsa` (`.env`), `const SSH_KEYGEN_ARGS = "-t ed25519";`, `const sshKeys = "…"` and `sshKeyPath = "~/.ssh/id_rsa"` are flagged. Accepted trade-off: a name like `SSH_KEY_B64` is no longer flagged.
 - Skip values that start with a public-key prefix (`ssh-rsa`, `ssh-ed25519`, `ecdsa-sha2-`), so `ssh_key: "ssh-ed25519 AAAA… u@h"` isn't flagged.
+- **Remove `"ssh_private_key"` from `SSH_PATTERNS`** (user, via banh-mi, 2026-12-02; found by kimchi). It's redundant: any name containing it also contains `private_key`, which matches the same lines, and the SSH message doesn't name the keyword, so nothing visible changes. No test can tell it's there. All `ssh_private_key` / `SSH_PRIVATE_KEY` cases in `rules.R007.ssh-keywords.test.ts` and `findings.ids.test.ts` must still pass unchanged.
 **Acceptance**
 - Not flagged: the five lines above.
 - Still flagged: `ssh_key = "…"`, `sshKey: "…"`, `SSH_PRIVATE_KEY=…`, `deploy_ssh_key = "…"`, `sshPassphrase = "…"` (each with a 4+ character literal).
@@ -208,7 +209,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 **Decision (user, 2026-12-02):** the user reviews every numbered regex (`planning/REGEX-INVENTORY.md`) and refactors them to be human-readable and understandable.
 **Depends on:** P14 and P7 merged (all regexes numbered and commented).
 **Notes collected for the deep dive:**
-- `ssh_private_key` in `SSH_PATTERNS` is redundant: any name containing it also contains `private_key`, and the message doesn't name the keyword (kimchi, #50).
+- (`ssh_private_key` in `SSH_PATTERNS` was redundant; removed in P10 instead.)
 
 **Scope and approach:** decided by the user. Behaviour changes found along the way go through the normal flow (mochi briefs, boba builds, kimchi tests). Once the refactor lands, the `RX-nnn` numbers can be removed or kept, the user's call.
 
