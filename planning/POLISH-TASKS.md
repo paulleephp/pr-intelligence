@@ -319,7 +319,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 **Order:** after P17. The deploy itself waits for P6, P7, P9–P12 and P16 to merge.
 
 ## P19. Remove the CI/CD and infrastructure rules, R006 and R011 (backend, S) — in review (#64)
-**#64 (boba):** on its own, 2 type errors and 66 failing tests, all in test files (listed in the PR), including `FILES.medium` in `app/components/__tests__/fixtures.ts:45`, a workflow file that was medium only because of R006. Merges together with kimchi's test PR.
+**#64 (boba):** on its own, 2 type errors and 66 failing tests, all in test files (listed in the PR), including `FILES.medium` in `app/components/__tests__/fixtures.ts:45`, a workflow file that was medium only because of R006. Merges together with kimchi's test PR **#66** (#64 then #66; with both, 1462/0 and tsc clean). #66 deletes the R006/R011 test files, moves `FILES.medium` to `src/auth/session.ts` (R001), and adds `rules.retired.test.ts` (9 CI/infrastructure files: no finding, a key still R007, a Dockerfile still R009).
 **Decision (user, 2026-12-03):** "because we decided to focus on JS/TS we're not going to bother with CI config at all." R006 (CI/CD) and R011 (infrastructure-as-code) are removed and their IDs retired, like R017. Prompted by R006 flagging our own first CI workflow (#61) as medium.
 **Stays:** R007 secret detection keeps scanning every text file, including workflows, YAML, shell, Dockerfiles and Terraform (user: a leaked key is just as real there). R009 (production config, including the Dockerfile name in `CONFIG_FILE_PATTERNS`), R018 (script permission) and R005 stay as they are. CI and infrastructure files are still never sent to AI (only JS/TS source is).
 **Scope**
