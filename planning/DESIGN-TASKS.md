@@ -19,6 +19,7 @@
 - Never show severity or verdicts by color alone; check every page at mobile width (375 px).
 - Design every state the brief lists (empty, loading, error, disabled), not just the happy path. Show states side by side on the page, labelled.
 - Figma mirrors the prototype, not the other way round. If they differ, `design/` is right.
+- **Assets are separate files** (user, 2026-12-02): no inline `<svg>` in the HTML. Icons live in `design/icons/` and load with `<img alt="">` (decorative) or a meaningful `alt`. Whether this also applies to the app's icon components (`app/components/icons/*.tsx`) is undecided.
 
 ## D1. Current app as a prototype, with the style guide palette (S) — merged (#46, 2026-12-02)
 **Why:** a baseline that later designs build on, and the visual target for U7 (palette) and U8 (logo), which aren't built yet.
@@ -41,6 +42,7 @@
 **Decision (user, via banh-mi, 2026-12-02):** no redundant ARIA roles. D1b's stacked phone rows restyle the table (`display: grid` on `tr`), which drops table semantics in some browsers and needed explicit roles to restore them.
 **Scope:** in `design/analysis.html` and `analysis.css`, at 640 px and below, show a separate native list of changed files instead of the restyled table; above 640 px, the plain table with `display` unchanged on every table element. Hide each with `display: none` in the other's range. Each list item labels its values in text a screen reader reads without ARIA (visually hidden "Status:", "Type:", "Lines:", "Severity:" spans via a CSS class, or a `<dl>`); galbi picks the markup and shows it. The look can stay close to D1b's stacked row. Also fold in the D2 lock icon on the "Assess again" key form.
 **Added (user, via banh-mi, 2026-12-02):** in the desktop table, cut the folder part of a long path and always show the file name (`src/conf…/keys.ts`). `.dir` and `.name` spans with a `--n` length per cell, not a flex row (which breaks copied paths); no `direction: rtl`, no ARIA.
+**Added (user, 2026-12-02):** the lock icon is a separate file, `design/icons/lock.svg`, not inline SVG (also replaces D2's inline copy in `ai-assessment.html`; 1fba985). Partly shown paths for long file names are fine as designed; no further truncation work.
 **Acceptance:** no `role` attributes; no sideways scroll at 375 px; severity visible on every row; in the desktop table the folder part is cut and the file name always shows; a file name wider than the column wraps onto 2–3 lines (mostly at 1024–1200 px); `npm run check` passes.
 **Frontend follow-up:** P13b (takoyaki).
 
