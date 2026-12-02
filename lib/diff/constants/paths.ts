@@ -27,23 +27,6 @@ export const AUTH_PATHS: readonly RegExp[] = [
   ),
 ];
 
-export const CI_PATHS: readonly RegExp[] = [
-  /\/\.github\/workflows\//,
-  // RX-045: a `.gitlab-ci.yml` or `.gitlab-ci.yaml` file.
-  //   Matches: `/.gitlab-ci.yml`  (rules.R006.test.ts)  Doesn't match: `/.gitlab-ci.json` (no test)
-  /\/\.gitlab-ci\.ya?ml$/,
-  /\/\.circleci\//,
-  /\/jenkinsfile$/,
-  // RX-046: a Dockerfile, optionally with a suffix such as `.prod`.
-  //   Matches: `/dockerfile`  (rules.R006.test.ts)
-  //   Doesn't match: `/docs/dockerfile-guide.md` (no test)
-  /\/dockerfile(?:\.[\w-]+)?$/,
-  // RX-047: a docker-compose file, optionally with a suffix, ending in `.yml` or `.yaml`.
-  //   Matches: `/docker-compose.prod.yml`  (rules.R006.test.ts)
-  //   Doesn't match: `/docker-compose.json` (no test)
-  /\/docker-compose(?:\.[\w-]+)?\.ya?ml$/,
-];
-
 export const CONFIG_FILE_PATTERNS: readonly RegExp[] = [
   // RX-048: a `.env` file name, optionally with a suffix such as `.production`.
   //   Matches: `.env.production`  Doesn't match: `.envrc.example.md`  (rules.R009.test.ts)
@@ -69,21 +52,6 @@ export const SECURITY_PATHS: readonly RegExp[] = [
   //   Matches: `/src/EncryptionService.ts`  Doesn't match: `/src/securities/bond.ts`
   //   (rules.R014.test.ts)
   keywordSegment("security|cryptography|crypto|encryption"),
-];
-
-export const INFRA_PATHS: readonly RegExp[] = [
-  // RX-054: R011: a terraform, k8s, kubernetes or helm folder (RX-043).
-  //   Matches: `/deploy/k8s/deployment.yaml`  Doesn't match: `/src/k8s.ts`  (rules.R011.test.ts)
-  directory("terraform|k8s|kubernetes|helm"),
-  // RX-055: a Terraform file: `.tf`, `.tfvars` or `.tf.json`.
-  //   Matches: `/infra/prod.tfvars`  Doesn't match: `/notes/main.tf.md`  (rules.R011.test.ts)
-  //   See KNOWN-LIMITATIONS: `*.tfvars.json` isn't matched.
-  /\.(?:tf|tfvars|tf\.json)$/,
-  // RX-056: a Helm chart file under `charts/<name>/`: `chart.yaml`, `values*.yaml`/`.yml`, or a
-  //   yaml, yml, tpl or txt file under `templates/`.
-  //   Matches: `/charts/api/templates/_helpers.tpl`  Doesn't match: `/charts/values.yaml`
-  //   (rules.R011.test.ts)
-  /\/charts\/[^/]+\/(?:chart\.yaml|values[^/]*\.ya?ml|templates\/.+\.(?:ya?ml|tpl|txt))$/,
 ];
 
 export const TEST_PATHS: readonly RegExp[] = [
