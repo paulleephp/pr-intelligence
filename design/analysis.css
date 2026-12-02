@@ -194,13 +194,30 @@ td {
   border-bottom: 1px solid var(--surface-border);
   white-space: nowrap;
 }
-/* Long paths: one line, cut with an ellipsis. The file column takes whatever
-   width the other columns leave. The full path is in the title. */
+/* Long paths: the folder part is cut with an ellipsis (src/conf…/keys.ts) and
+   the file name always shows. A name wider than the column wraps.
+   --n is the length of "/name" in characters; the font is monospace, so the
+   folder gets 100% minus that, or nothing if under 2 characters are left.
+   Inline-block, not flex: flex items put a line break in copied paths. */
 td.file {
   width: 100%;
   max-width: 0;
+}
+.dir,
+.name {
+  display: inline-block;
+  vertical-align: bottom;
+}
+.dir {
+  --left: calc(100% - (var(--n) + 0.1) * 1ch);
+  max-width: clamp(0px, (var(--left) - 2ch) * 999, var(--left));
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.name {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 td.r,
 th.r {
