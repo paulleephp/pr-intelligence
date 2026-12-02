@@ -20,7 +20,7 @@ const FOUR_SECRETS = file({
     `+const github_token = "${FAKE.ghp}";`,
     '+const api_key = "abcd1234efgh5678";',
     '+const db_password = "hunter2";',
-    '+const deploy_ssh = "abcd1234efgh5678";',
+    '+const ssh_private_key = "abcd1234efgh5678";',
     " export {};",
   ),
 });
