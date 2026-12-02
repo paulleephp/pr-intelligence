@@ -358,3 +358,44 @@ p {
     padding: 12px;
   }
 }
+
+/* Text for screen readers only. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* Changed files as a list (phone). The empty string, not "none", hides the
+   bullets: Safari drops list semantics with "list-style: none". */
+.files {
+  margin: 0;
+  padding: 0;
+  list-style-type: "";
+}
+.files li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--surface-border);
+}
+.files .path {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.facts > span {
+  position: relative;
+}
+.facts .muted {
+  font-size: 0.75rem;
+}
+.facts .sev {
+  margin-left: auto;
+}

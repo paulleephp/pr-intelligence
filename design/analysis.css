@@ -165,6 +165,9 @@
   padding: 8px 12px;
   margin-top: 6px;
 }
+.rule .count {
+  align-self: start;
+}
 .rule-id {
   margin-left: 8px;
   font-size: 0.75rem;
@@ -178,7 +181,6 @@
 }
 table {
   width: 100%;
-  min-width: 36rem;
   border-collapse: collapse;
   text-align: left;
 }
@@ -191,6 +193,31 @@ td {
   padding: 10px 16px 10px 0;
   border-bottom: 1px solid var(--surface-border);
   white-space: nowrap;
+}
+/* Long paths: the folder part is cut with an ellipsis (src/conf…/keys.ts) and
+   the file name always shows. A name wider than the column wraps.
+   --n is the length of "/name" in characters; the font is monospace, so the
+   folder gets 100% minus that, or nothing if under 2 characters are left.
+   Inline-block, not flex: flex items put a line break in copied paths. */
+td.file {
+  width: 100%;
+  max-width: 0;
+}
+.dir,
+.name {
+  display: inline-block;
+  vertical-align: bottom;
+}
+.dir {
+  --left: calc(100% - (var(--n) + 0.1) * 1ch);
+  max-width: clamp(0px, (var(--left) - 2ch) * 999, var(--left));
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.name {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 td.r,
 th.r {
@@ -225,50 +252,15 @@ th.r {
   .metric {
     grid-template-columns: 4.5rem 1fr auto;
   }
-  table {
-    min-width: 0;
-  }
-  thead {
+  .table-wrap {
     display: none;
   }
-  tbody,
-  tr {
-    display: block;
-  }
-  tr {
-    display: grid;
-    grid-template-columns: auto auto 1fr auto;
-    grid-template-areas:
-      "file file file file"
-      "status type lines sev";
-    gap: 6px 10px;
-    align-items: center;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--surface-border);
-  }
-  td {
-    padding: 0;
-    border: 0;
-  }
-  td:nth-child(1) {
-    grid-area: file;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-  td:nth-child(2) {
-    grid-area: type;
-    font-size: 0.75rem;
-  }
-  td:nth-child(3) {
-    grid-area: status;
-  }
-  td:nth-child(4) {
-    grid-area: lines;
-    justify-self: start;
-  }
-  td:nth-child(5) {
-    grid-area: sev;
-    justify-self: end;
+}
+/* Changed files: the table above 640px, the list at 640px and below.
+   Only these two wrappers are hidden; table elements keep their display. */
+@media (min-width: 641px) {
+  .phone-only {
+    display: none;
   }
 }
 .m0 {
