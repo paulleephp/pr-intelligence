@@ -223,7 +223,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
   - **P13a, faint text:** the `--color-faint` / `text-faint` changes across 12 components and the URL placeholder, as reviewed. No table or layout changes; the disabled Analyze button keeps zinc-500. **Merged: #52** (2026-12-02; #49 closed in its favour).
   - **P13b, phone list:** D1c merged (#51), **in review: #54**. The `--n`/`clamp()` path CSS relies on a monospace font (the app's `font-mono`).
     - **Decisions in #54 (takoyaki):** the D1c path CSS sits in `app/globals.css`, scoped as `td.file .dir` / `td.file .name`, values copied exactly; the table's 36rem minimum width is dropped (fits from 641 px with no scroll); list paths have no `title`, since the full path is visible, so each path has one `title` in the DOM.
-    - Until kimchi's test PR merges, 2 of 185 app tests fail (the "Not scanned" tooltip tests find the text twice). The user merges the two back to back.
+    - Until kimchi's test PR (**#56**) merges, 2 of 185 app tests fail (the "Not scanned" tooltip tests find the text twice). #56 fails without #54, so the user merges #54 then #56 back to back.
 - **P13b scope:**
   - Above 640 px, the plain desktop table: `<table>`, `<thead>`, `<tr>`, `<th scope="col">`, `<td>`. No `role` attributes, no `sr-only` header, no `biome-ignore`, and `display` is never changed on table elements.
   - At 640 px and below, a separate native list (e.g. `<ul aria-label="Changed files">`, one `<li>` per file) with text labels for status, type, lines and severity (visually hidden spans via a CSS class, or a `<dl>`), following D1c's markup.
