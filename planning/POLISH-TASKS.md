@@ -280,7 +280,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 **Order:** after P13b (same frontend owner); independent of backend work.
 
 ## P17. CI workflow (backend, S) — in review (#61); moved from Sprint 6 (S6-T0), 2026-12-02
-**#61 (boba):** Node pinned in a new `.nvmrc` (26.13.1, reused by P18); actions pinned to commit SHAs; read-only token; a new push cancels the PR's older run. The five steps pass in a fresh clone (1413/0). The first Actions run waited on a GitHub Actions outage; acceptance ("runs on its own PR and passes") is confirmed once it runs. Our analyzer flags it with R006 (medium) on `ci.yml`, as expected. After merge, mochi updates README and AGENTS.md Tech Stack.
+**#61 (boba):** Node pinned in a new `.nvmrc` (26.13.1, reused by P18); actions pinned to commit SHAs; read-only token; a new push cancels the PR's older run. The five steps pass in a fresh clone (1413/0). The first Actions run passed in about 50 s (run 46930777162, #61 merged with sprint-5 at 66438f7). Our analyzer flags it with R006 (medium) on `ci.yml`, as expected. After merge, mochi updates README and AGENTS.md Tech Stack.
 **Why now (user, 2026-12-02):** the app is deployed to our own server at the end of Sprint 5 (P18), and the deploy runs from GitHub Actions, so CI comes first.
 **Brief:** as written in `planning/SPRINT6-TASKS.md` S6-T0 (`.github/workflows/ci.yml` on PRs into `sprint-*`, `staging` and `main`: `npm ci`, `npx next typegen`, `npm run check`, `npx tsc --noEmit`, `npx vitest run`; Node pinned; no secrets). Also make the checks callable from P18's deploy workflow (`on: workflow_call`), so a deploy never skips them.
 **Order:** boba's next task after opening P9's PR.
@@ -305,7 +305,8 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
    - `setup.sh`: one-time server setup the user runs as root, safe to run twice. Creates an unprivileged `pri` user to run the app and a `deploy` user for SSH (key only; sudo limited to restarting the one service); installs the pinned Node version and Caddy; adds a 2 GB swap file; firewall (`ufw`) allows 22, 80 and 443 only; creates `/etc/pr-intelligence.env` (mode 600) with an empty `GITHUB_TOKEN=` for the user to fill in.
    - `pr-intelligence.service` (systemd): runs `node server.js` from `/opt/pr-intelligence/current` as `pri`, `HOSTNAME=127.0.0.1`, `PORT=3000`, `NODE_ENV=production`, a Node heap cap that fits 1 GB (e.g. `--max-old-space-size=384`; boba measures), `EnvironmentFile=/etc/pr-intelligence.env`, restart on failure.
    - `Caddyfile`: `prrev.you` reverse proxy to `127.0.0.1:3000`, with Caddy's automatic HTTPS (Let's Encrypt) and HTTP redirected to HTTPS; `www.prrev.you`, if added, permanently redirects to `https://prrev.you`. **No access log** (so a request can never write an API key or token to disk; Sprint 6 sends the user's key in a POST body).
-4. Send mochi the runbook text (server setup, the secrets to add, first deploy, rollback, reading logs with `journalctl`), for `docs/DEPLOY.md`.
+4. **Status:** built on `polish-p18` (avatar loader in: `/_next/image` returns 404, avatar loads from GitHub with `s=48`); the PR opens once #61 merges.
+5. Send mochi the runbook text (server setup, the secrets to add, first deploy, rollback, reading logs with `journalctl`), for `docs/DEPLOY.md`.
 **From banh-mi's #61 review:** the deploy workflow's concurrency group must differ from CI's (`ci-<workflow>-<ref>`), or they block each other; if several merges land while a deploy's checks run, GitHub cancels the middle run (say so in the runbook); the required status check for branch protection is `checks`.
 **Acceptance**
 - `https://prrev.you` serves the app with a valid certificate; `http://` redirects to it.
@@ -317,7 +318,8 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 **HTTPS is required before Sprint 6 ships** (users send their Anthropic API key to the app). With the domains above it's in place from the first deploy.
 **Order:** after P17. The deploy itself waits for P6, P7, P9–P12 and P16 to merge.
 
-## P19. Remove the CI/CD and infrastructure rules, R006 and R011 (backend, S) — approved 2026-12-03
+## P19. Remove the CI/CD and infrastructure rules, R006 and R011 (backend, S) — in review (#64)
+**#64 (boba):** on its own, 2 type errors and 66 failing tests, all in test files (listed in the PR), including `FILES.medium` in `app/components/__tests__/fixtures.ts:45`, a workflow file that was medium only because of R006. Merges together with kimchi's test PR.
 **Decision (user, 2026-12-03):** "because we decided to focus on JS/TS we're not going to bother with CI config at all." R006 (CI/CD) and R011 (infrastructure-as-code) are removed and their IDs retired, like R017. Prompted by R006 flagging our own first CI workflow (#61) as medium.
 **Stays:** R007 secret detection keeps scanning every text file, including workflows, YAML, shell, Dockerfiles and Terraform (user: a leaked key is just as real there). R009 (production config, including the Dockerfile name in `CONFIG_FILE_PATTERNS`), R018 (script permission) and R005 stay as they are. CI and infrastructure files are still never sent to AI (only JS/TS source is).
 **Scope**
