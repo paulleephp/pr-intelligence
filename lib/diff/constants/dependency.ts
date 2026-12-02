@@ -3,7 +3,7 @@
 //   Matches: `^3.22.0`, `1.0`  Doesn't match: `next build`  (rules.R005.test.ts)
 const VERSION_SPEC = String.raw`[\^~><=]*\d+\.\d+[\w.+-]*`;
 // RX-030: piece: a pip version operator.
-//   Matches: `==`, `>=`, `~=`  Doesn't match: `=`  (rules.R005.test.ts)
+//   Matches: `==`, `>=`  (rules.R005.test.ts), `~=` (no test)  Doesn't match: `=` (no test)
 const PIP_OPERATOR = "(?:==|>=|<=|~=|!=|<|>)";
 
 export const DEPENDENCY_LINE_PATTERNS: readonly RegExp[] = [
