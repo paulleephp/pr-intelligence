@@ -286,7 +286,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 
 ## P18. Deploy to our own server (backend, M) — approved 2026-12-02
 **Decision (user, 2026-12-02):** the app moves from Vercel to our own VPS: RackNerd KVM, Ubuntu 24.04, **1 GB RAM, 1 CPU core** (chosen to save cost). First deploy when every P task (except P15, the user's regex deep dive) and every D task is merged; a second deploy follows P15.
-**Domain (user, bought 2026-12-02):** `prrev.you` ("PR review"). HTTPS from the first deploy. The user adds the DNS A record (and `www.` if wanted) pointing at the server.
+**Domain (user, bought 2026-12-02):** `prrev.you` ("PR review"). HTTPS from the first deploy. DNS A record, auto-renew and WHOIS privacy set by the user (2026-12-02).
 **Constraints**
 - **Don't build on the server.** `next build` can run out of memory in 1 GB. GitHub Actions builds; the server only runs the result.
 - **The repo is public.** The server IP, SSH keys and `GITHUB_TOKEN` never go in the repo, PR text or logs: the IP and deploy key are GitHub Actions secrets (`DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`), the app's env lives only on the server. The user sets all of them; agents never get server access or the secrets.
