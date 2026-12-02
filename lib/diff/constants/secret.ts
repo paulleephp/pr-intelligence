@@ -1,18 +1,12 @@
 import type { KeywordScanType, SecretFileKind, SecretScan } from "@/types/diff/secret";
 import { API_KEY_PATTERNS, PASSWORD_PATTERNS, SSH_PATTERNS } from "./patterns";
 
-const nameRule = (name: string, core: string): SecretScan => ({
-  name,
-  kind: "name",
-  regex: new RegExp(String.raw`\b[\w.]*(?:${core})[\w.]*["']?\s*(?::|=(?!=))`, "i"),
-});
-
 const valueRule = (name: string, regex: RegExp): SecretScan => ({ name, kind: "value", regex });
 
 const TYPE_ANNOTATION = String.raw`(?:\??\s*:\s*[\w.$<>[\]]+)?`;
 const ASSIGNMENT = String.raw`["']?\]?\s*(?:${TYPE_ANNOTATION}\s*(?:\?\?|\|\||&&)?=(?!=)|:=?)\s*`;
 const NOT_UNION = String.raw`(?!\s*\|(?!\|))`;
-const SECRET_NAME = String.raw`\b(?:[\w.]*[_.])?secret(?:[_.][\w.]*)?${ASSIGNMENT}`;
+const SECRET_NAME = String.raw`(?<!\btype\s+)\b(?:[\w.]*[_.])?secret(?:[_.][\w.]*)?${ASSIGNMENT}`;
 const NON_LITERAL_WORDS = String.raw`(?!(?:process\.env|env\(|true|false|null|undefined|string|number|boolean|await|new|yield|typeof|require|import)\b)`;
 const INTERPOLATION = String.raw`(?!["'\x60]?\$\{)`;
 const CONFIG_VARIABLE = String.raw`(?!["'\x60]?\$[{A-Za-z_])`;
@@ -48,20 +42,21 @@ const genericRule = (fileKind: SecretFileKind): SecretScan => ({
   regex: new RegExp(`${SECRET_NAME}${literalAfter(fileKind)}`, "i"),
 });
 
+const assignedNameRules = (name: string, core: string): SecretScan[] =>
+  SECRET_FILE_KINDS.map((fileKind) => ({
+    name,
+    kind: "name",
+    fileKind,
+    regex: new RegExp(
+      String.raw`(?<!\btype\s+)(?<![\w.])[\w.]*(?:${core})[\w.]*${ASSIGNMENT}${literalAfter(fileKind)}`,
+      "i",
+    ),
+  }));
+
 const escapeKeyword = (keyword: string): string => keyword.replaceAll(".", String.raw`\.`);
 
 const keywordRules = (keywords: readonly string[]): SecretScan[] =>
-  keywords.flatMap((keyword) =>
-    SECRET_FILE_KINDS.map((fileKind) => ({
-      name: keyword,
-      kind: "name" as const,
-      fileKind,
-      regex: new RegExp(
-        String.raw`(?<!\btype\s+)(?<![\w.])[\w.]*${escapeKeyword(keyword)}[\w.]*${ASSIGNMENT}${literalAfter(fileKind)}`,
-        "i",
-      ),
-    })),
-  );
+  keywords.flatMap((keyword) => assignedNameRules(keyword, escapeKeyword(keyword)));
 
 export const CONFIG_FILE_PATTERNS: readonly RegExp[] = [
   /^\.env(?:\.[\w-]+)?$/,
@@ -81,14 +76,14 @@ export const SECRET_VALUE_RULES: readonly SecretScan[] = [
 ];
 
 export const SECRET_NAME_RULES: readonly SecretScan[] = [
-  nameRule("GITHUB_TOKEN", String.raw`github[_.]token|gh[_.]token`),
-  nameRule("AWS_SECRET", String.raw`aws[_.]secret`),
-  nameRule("AWS_ACCESS_KEY", String.raw`aws[_.]access[_.]key`),
-  nameRule("ENCRYPTION_KEY", String.raw`encryption[_.]key`),
-  nameRule("OAUTH_TOKEN", String.raw`oauth[_.]token`),
-  nameRule("STRIPE_SECRET", String.raw`stripe[_.](?:secret|api[_.]key)`),
-  nameRule("SLACK_TOKEN", String.raw`slack[_.](?:\w+[_.])?token`),
-  nameRule("JWT_SECRET", String.raw`jwt[_.]secret`),
+  ...assignedNameRules("GITHUB_TOKEN", String.raw`github[_.]token|gh[_.]token`),
+  ...assignedNameRules("AWS_SECRET", String.raw`aws[_.]secret`),
+  ...assignedNameRules("AWS_ACCESS_KEY", String.raw`aws[_.]access[_.]key`),
+  ...assignedNameRules("ENCRYPTION_KEY", String.raw`encryption[_.]key`),
+  ...assignedNameRules("OAUTH_TOKEN", String.raw`oauth[_.]token`),
+  ...assignedNameRules("STRIPE_SECRET", String.raw`stripe[_.](?:secret|api[_.]key)`),
+  ...assignedNameRules("SLACK_TOKEN", String.raw`slack[_.](?:\w+[_.])?token`),
+  ...assignedNameRules("JWT_SECRET", String.raw`jwt[_.]secret`),
   ...SECRET_FILE_KINDS.map(genericRule),
 ];
 
