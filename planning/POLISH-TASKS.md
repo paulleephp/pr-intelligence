@@ -218,8 +218,8 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 ## P13. Mobile changed-files row and faint text contrast (frontend, S) — reworked 2026-12-02
 **Change (user, via banh-mi, 2026-12-02): no redundant ARIA roles.** #49 restyled the table on phones (`display: grid` on rows) and added explicit `role` attributes plus a `noRedundantRoles` ignore to restore the table semantics that drops. The user rejected that (W3C's first rule of ARIA). Instead:
 - **Split #49:**
-  - **P13a, faint text:** the `--color-faint` / `text-faint` changes across 12 components and the URL placeholder, as reviewed. No table or layout changes; the disabled Analyze button keeps zinc-500. **In review: #52** (#49 closed in its favour).
-  - **P13b, phone list:** after galbi's D1c (`planning/DESIGN-TASKS.md`) merges.
+  - **P13a, faint text:** the `--color-faint` / `text-faint` changes across 12 components and the URL placeholder, as reviewed. No table or layout changes; the disabled Analyze button keeps zinc-500. **Merged: #52** (2026-12-02; #49 closed in its favour).
+  - **P13b, phone list:** D1c merged (#51), ready to start. The `--n`/`clamp()` path CSS relies on a monospace font (the app's `font-mono`).
 - **P13b scope:**
   - Above 640 px, the plain desktop table: `<table>`, `<thead>`, `<tr>`, `<th scope="col">`, `<td>`. No `role` attributes, no `sr-only` header, no `biome-ignore`, and `display` is never changed on table elements.
   - At 640 px and below, a separate native list (e.g. `<ul aria-label="Changed files">`, one `<li>` per file) with text labels for status, type, lines and severity (visually hidden spans via a CSS class, or a `<dl>`), following D1c's markup.
