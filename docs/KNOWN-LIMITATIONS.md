@@ -45,11 +45,12 @@ Not fixed yet. The fix (splitting names on camelCase boundaries as well as `_` a
 
 ### Passwords, API keys and SSH keys found by name (R007)
 
-A password, API key or SSH keyword is reported only when it's part of a key or variable name that is **assigned a literal value**, such as `const password = "hunter2xyz";`, `DB_PASSWORD=supersecret` in `.env` or `password: "s3cr3t-value"` in YAML. In code the value must be quoted; in `.env`, config and shell files it may be unquoted. Until November 2026 any line that merely *contained* a keyword was reported, so names like `passwordHashingPatterns` were flagged as critical.
+A password, API key or SSH keyword is reported only when it's part of a key or variable name that is **assigned a literal value**, such as `const password = "hunter2xyz";`, `DB_PASSWORD=supersecret` in `.env` or `password: "s3cr3t-value"` in YAML. In code the value must be quoted; in `.env`, config and shell files it may be unquoted. Until November 2026 any line that merely *contained* a keyword was reported, so names like `passwordHashingPatterns` were flagged as critical. Since December 2026 the named rules (`GITHUB_TOKEN`, `AWS_SECRET`, `JWT_SECRET`, `SLACK_TOKEN` and the rest) and the `*_secret` rule work the same way, so `GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}` in a workflow is no longer flagged.
 
 **Not flagged, by design:**
 - Identifiers, type names, imports, property reads and calls that contain a keyword (`hashPassword()`, `type PasswordMode = …`, `<input type="password" />`)
-- Values that aren't literals: `process.env.X`, `$VAR`, `${…}`, variables and calls
+- Values that aren't literals: `process.env.X`, `$VAR`, `${…}`, `${{ secrets.X }}`, variables and calls
+- TypeScript type aliases: `type client_secret = "…"`
 - Values under 4 characters, and unquoted numbers in code (`password = 12345678`)
 - A bare public-key line (`ssh-rsa AAAA…`). Private key blocks are still caught by their `-----BEGIN … PRIVATE KEY-----` header
 
