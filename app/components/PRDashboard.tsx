@@ -49,7 +49,7 @@ export function PRDashboard({ analysis }: PRDashboardProps) {
           })}
         </ul>
         {unscannedCount > 0 && (
-          <p className="mt-3 text-sm text-zinc-500">
+          <p className="mt-3 text-sm text-faint">
             {NOT_SCANNED_LABEL}: {pluralize(unscannedCount, "file")} (binary or no diff)
           </p>
         )}
@@ -63,7 +63,7 @@ export function PRDashboard({ analysis }: PRDashboardProps) {
           <StatTile label="Net" value={formatSigned(netLines)} />
           <StatTile label="Avg / file" value={avgLinesPerFile} hint={`${totalLines} total`} />
         </div>
-        <p className="mt-3 text-sm text-zinc-500">
+        <p className="mt-3 text-sm text-faint">
           {summary.filesAdded} added · {summary.filesModified} modified · {summary.filesRemoved}{" "}
           removed
           {summary.filesUnchanged > 0 && ` · ${summary.filesUnchanged} unchanged`}

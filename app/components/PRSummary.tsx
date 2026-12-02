@@ -27,7 +27,7 @@ export function PRSummary({ report }: PRSummaryProps) {
             rel="noopener noreferrer"
             className="group block"
           >
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-faint">
               PR #{metadata.number} · <span className={stateStyle.text}>{stateStyle.label}</span>
             </p>
             <h2 className="font-semibold text-white text-xl transition-colors group-hover:text-emerald-400">
@@ -46,7 +46,7 @@ export function PRSummary({ report }: PRSummaryProps) {
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <span className="text-xs text-zinc-500 uppercase tracking-wide">Overall risk</span>
+          <span className="text-xs text-faint uppercase tracking-wide">Overall risk</span>
           {overallSeverity ? (
             <SeverityBadge severity={overallSeverity} />
           ) : (
@@ -67,9 +67,7 @@ export function PRSummary({ report }: PRSummaryProps) {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <div className="min-w-0">
-          <h3 className="mb-3 text-sm text-zinc-500 uppercase tracking-wide">
-            Severity distribution
-          </h3>
+          <h3 className="mb-3 text-sm text-faint uppercase tracking-wide">Severity distribution</h3>
           <SeverityBar
             counts={severityCounts}
             order={SEVERITY_ORDER}

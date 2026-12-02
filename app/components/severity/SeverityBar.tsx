@@ -31,9 +31,7 @@ export function SeverityBar({ counts, order, ariaLabel }: SeverityBarProps) {
             >
               <span className={`h-2.5 w-2.5 rounded-full ${style.dot}`} />
               <span className="text-zinc-400">{style.label}</span>
-              <span
-                className={`font-semibold tabular-nums ${count ? style.text : "text-zinc-500"}`}
-              >
+              <span className={`font-semibold tabular-nums ${count ? style.text : "text-faint"}`}>
                 {count}
               </span>
             </li>
