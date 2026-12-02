@@ -136,7 +136,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 
 ## P9. Match camelCase secret names in R007 (backend, S) — approved
 **Decision beyond the brief (user approved, via boba, 2026-12-02):** also split camelCase inside a quoted string when it's followed by `:` or `=` (optionally with `]` between), because then it's a key, not a value: `"clientSecret": "…"` (JSON), `'githubToken': '…'` (YAML) and `headers["stripeSecretKey"] = "…"` are flagged. Quoted values are still never split. P9's two new regexes get their RX numbers in P7.
-**Status:** built; #55 has merged, so boba rebases onto sprint-5 and opens the PR.
+**Status:** in review (#62). **Decision in #62 (boba):** unquoted values in config and shell files are never split either, like quoted ones. Otherwise `DB_PASSWORD=myTestPw9` (.env) became `my_Test_Pw9` and was skipped by the "test" placeholder filter, and `DB_PASSWORD=abC` became a false alarm. P9 adds 6 regexes or pieces for P7 to number (listed in #62). 1472/0 with no test changes; kimchi adds the acceptance and unquoted-value cases after merge. After merge, mochi removes "Secret names written in camelCase" from KNOWN-LIMITATIONS.
 **Decision (user, via kimchi):** fix the "Secret names written in camelCase" limitation.
 **Order:** after P6, before P7 (P7 comments the final patterns). Same files as P5, P6 and P8. Boba's queue: P8, P5, P6, P9, P7.
 **Approach (probed by kimchi, no regex changes):** before the name rules and `LOW_RISK_LINE` run, split camelCase words with `_`: `line.replace(/([a-z0-9])([A-Z])/g, "$1_$2")`. Value rules (`ghp_`, `AKIA`, private key, JWT) keep running on the raw line. **Don't split inside quoted values:** otherwise `"abC"` becomes `"ab_C"` and passes the 4-character minimum.
