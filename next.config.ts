@@ -4,17 +4,10 @@ const nextConfig: NextConfig = {
   output: "standalone",
   cacheComponents: true,
   partialPrefetching: true,
+  // Our server never processes images, so /_next/image is off (it returns 404).
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "avatars.githubusercontent.com",
-      },
-      {
-        protocol: "https",
-        hostname: "*.githubusercontent.com",
-      },
-    ],
+    loader: "custom",
+    loaderFile: "./lib/image-loader.ts",
   },
   turbopack: {
     rules: {
