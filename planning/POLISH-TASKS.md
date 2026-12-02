@@ -70,7 +70,7 @@ Found in the Pages site PR #36. Two places: the landing subtitle in `app/page.ts
 ## P4. Retake the README and site screenshots (frontend, XS)
 After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitle and PR #26's false R007 "password" finding, which P1 fixes. Replace them in the README and the Pages site.
 
-## P5. Scan only the first 300 characters of each line for secrets (backend, S) — approved; scope changed 2026-12-01
+## P5. Scan only the first 300 characters of each line for secrets (backend, S) — merged (#45)
 **Order:** after PR #34 merges (same files). Separate PR from P2; whichever merges second rebases.
 **Why:** found by banh-mi while reviewing #34, and it predates that PR. The generic `*_secret` name rules in `SECRET_NAME_RULES` (`lib/diff/constants/secret.ts`) backtrack quadratically on long dotted lines: about 0.9 s per 8 KB line. A PR with many such lines could stall the analysis request.
 **Decision (user):** don't change the regex engine. RE2 was considered and rejected as too much complexity for this project. The secret scan (R007) checks only the first 300 characters of each added line, and the limit applies to every secret check, known-token formats (`ghp_`, `AKIA`, private key header) included: "let's not bother with unreadable long lines". Past 300 characters a line is beyond human readability on screen, which is a problem of its own. A secret near the start of a long line is still caught, e.g. a Google Cloud service-account key (`"private_key": "-----BEGIN PRIVATE KEY-----\nMIIE…`, about 1,700 characters on one line).
@@ -215,7 +215,17 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 
 **Scope policy (user, via banh-mi, 2026-11-27):** the product is "focused on JS/TS, with a basic layer of checks for DevOps and config anti-patterns". Non-JS checks cover the common forms only; their edge cases go to KNOWN-LIMITATIONS by default, and a cheap fix for a frequent false alarm can still be approved case by case (as P11 was). Recorded in AGENTS.md (Language Scope, Key Decision 6) and README.
 
-## P13. Mobile changed-files row and faint text contrast (frontend, S) — ready (D1b merged, #47)
+## P13. Mobile changed-files row and faint text contrast (frontend, S) — reworked 2026-12-02
+**Change (user, via banh-mi, 2026-12-02): no redundant ARIA roles.** #49 restyled the table on phones (`display: grid` on rows) and added explicit `role` attributes plus a `noRedundantRoles` ignore to restore the table semantics that drops. The user rejected that (W3C's first rule of ARIA). Instead:
+- **Split #49:**
+  - **P13a, faint text:** the `--color-faint` / `text-faint` changes across 11 components and the URL placeholder, as reviewed. Mergeable now, without the table changes.
+  - **P13b, phone list:** after galbi's D1c (`planning/DESIGN-TASKS.md`) merges.
+- **P13b scope:**
+  - Above 640 px, the plain desktop table: `<table>`, `<thead>`, `<tr>`, `<th scope="col">`, `<td>`. No `role` attributes, no `sr-only` header, no `biome-ignore`, and `display` is never changed on table elements.
+  - At 640 px and below, a separate native list (e.g. `<ul aria-label="Changed files">`, one `<li>` per file) with text labels for status, type, lines and severity (visually hidden spans via a CSS class, or a `<dl>`), following D1c's markup.
+  - Each layout is hidden with `display: none` in the other's range, so only one is in the accessibility tree.
+  - Long paths stay truncated on one line in the desktop table (the `<wbr>` regression banh-mi and takoyaki found in #49).
+- **Tests:** jsdom ignores CSS, so both layouts are in the DOM and queries in `ChangedFilesTable.test.tsx` will find each path twice. takoyaki lists the tests that break in the PR. kimchi prepares the fix from takoyaki's branch (read only), scoping queries to the table or the list and adding list tests (each `<li>` shows path, status, type, lines and severity with labels), and opens a test PR the user merges right after P13b.
 **Decision (user, via banh-mi, 2026-12-02):** on a phone, the changed-files table has to scroll sideways before severity is visible.
 **Order:** after galbi's D1b (`planning/DESIGN-TASKS.md`) merges; build from `design/analysis.html` as it is then.
 **Scope**

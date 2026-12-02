@@ -101,6 +101,13 @@ Added 2026-12-02 (D1, #46).
 - Favicon: the same mark. Place it where the App Router expects icon files (check `node_modules/next/dist/docs/`); the old `favicon.ico` at the repo root isn't served.
 - Don't recolor the mark, place it on a light background, or pair it with an emoji.
 
+## Accessibility
+
+- **No redundant ARIA roles** (user, 2026-12-02; W3C's first rule of ARIA). Use native elements for their meaning (`<table>`, `<ul>`, `<button>`, `<dl>`) and don't add `role` attributes that repeat or restore it. Don't switch off Biome's `noRedundantRoles` or other a11y lint rules to make room for them.
+- **Don't change `display` on table elements.** A different layout at another width is a separate element (e.g. a list on phones), hidden with `display: none` outside its range, so only one is in the accessibility tree.
+- Labels a screen reader needs but the design doesn't show go in visually hidden text (a CSS class), not in ARIA attributes, where a native element can carry them.
+- Never show severity or verdicts by color alone (see "Severity").
+
 ## Next.js Image Component
 
 **Always use `<Image />` from `next/image`, never native `<img>`.**
