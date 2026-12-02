@@ -94,6 +94,34 @@ describe("R007 - secret formats", () => {
     });
   });
 
+  // P5 (PR #45): `token` isn't a keyword (it would match csrfToken, tokenizer, nextPageToken), so a
+  // JWT is found by its value: its header and payload both start with eyJ. It stays critical: the
+  // app doesn't decode it to tell a public key, such as a Supabase anon key, from a secret.
+  describe("JWTs (P5)", () => {
+    const JWT = [
+      "critical",
+      "JWT found: check whether it's a secret. Public keys, such as a Supabase anon key, are fine.",
+    ];
+    const found = (line: string, filename = "src/a.ts") =>
+      secretFindings(line, filename).map((p) => [p.severity, p.message]);
+
+    it.each([
+      ["src/a.ts", `token = "${FAKE.jwt}";`],
+      ["src/a.ts", `const csrfToken = "${FAKE.jwt}";`],
+      [".env", `AUTH_TOKEN=${FAKE.jwt}`],
+      ["config/app.yml", `access_token: "${FAKE.jwt}"`],
+    ])("flags a JWT under any name in %s: %s", (filename, line) => {
+      expect(found(line, filename)).toEqual([JWT]);
+    });
+
+    it.each([
+      ["a header with no payload", 'const header = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9";'],
+      ["a payload under 10 characters after eyJ", 'const t = "eyJhbGciOiJIUzI1.eyJzdWIi";'],
+    ])("doesn't flag %s: %s", (_, line) => {
+      expect(found(line)).toEqual([]);
+    });
+  });
+
   describe("private key headers", () => {
     it.each(["RSA ", "", "EC ", "OPENSSH ", "DSA ", "ENCRYPTED "])(
       "flags -----BEGIN %sPRIVATE KEY-----",

@@ -28,6 +28,14 @@ describe("R007 - keyword names: decided in P1", () => {
     expect(found('  passwordMode: "plain" | "hashed";', "src/types.ts")).toEqual([]);
   });
 
+  // Regression (P5, PR #45): the union skip applies to code files only. In a shell script `|` is a
+  // pipe, and after #34 this line wasn't flagged.
+  it('flags export DB_PASSWORD="hunter2xyz" | tee log in deploy.sh', () => {
+    expect(found('export DB_PASSWORD="hunter2xyz" | tee log', "deploy.sh")).toEqual([
+      PASSWORD_FINDING,
+    ]);
+  });
+
   // Fixed during the #34 review: typed declarations, ["key"] and ??= / ||= weren't flagged in the
   // first version of the PR. Other languages' syntax (e.g. Go's :=) isn't tested: JS/TS focus.
   it.each([
