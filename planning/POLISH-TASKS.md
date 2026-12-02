@@ -225,7 +225,10 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
   - At 640 px and below, a separate native list (e.g. `<ul aria-label="Changed files">`, one `<li>` per file) with text labels for status, type, lines and severity (visually hidden spans via a CSS class, or a `<dl>`), following D1c's markup.
   - Each layout is hidden with `display: none` in the other's range, so only one is in the accessibility tree.
   - Long paths stay on one line in the desktop table (the `<wbr>` regression banh-mi and takoyaki found in #49), with the full path in `title`.
-  - **Truncate the start of the path, not the end** (user, via banh-mi, 2026-12-02), so the file name always shows: `…/config/keys.ts`, not `src/config/keys.…`. At 1024–1200 px the file column is about 150 px wide and most paths showed only their folder; `title` doesn't help on touch or keyboard. Build it as in D1c's final markup (a folder part that shrinks with an ellipsis and a file-name part that doesn't, in a flex row). No `direction: rtl`, no ARIA. The cell's text still reads as the full path.
+  - **Cut the folder, never the file name** (user, via banh-mi, 2026-12-02): `src/conf…/keys.ts`, not `src/config/keys.…`. At 1024–1200 px the file column is about 150 px wide and most paths showed only their folder; `title` doesn't help on touch or keyboard. A file name wider than the column wraps onto 2–3 lines rather than being cut.
+    - Copy the `td.file`, `.dir` and `.name` rules from `design/analysis.css` and the cell markup from `design/analysis-files.html` (D1c, #51).
+    - Set `--n` on each cell to the length of "/name" in characters. Root files (`package.json`) have only a `.name` span: no "/", no `--n`.
+    - **Not a flex row:** it puts a line break into copied paths. No `direction: rtl`, no ARIA. Keep the full path in `title`.
 - **From D1c (#51; build from `design/analysis-files.html`, markup in `design/components.html` "Changed file row (phone list)"):**
   - `<ul>` with visually hidden "Status:", "Type:", "Lines:", "Severity:" spans (an `sr-only` class).
   - Set `list-style-type: ""` on the list: Tailwind's reset sets `none`, and Safari then drops list semantics.
