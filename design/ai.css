@@ -100,7 +100,7 @@
   font-size: 0.8125rem;
   color: var(--text-secondary);
 }
-.hint-row svg {
+.hint-row img {
   flex: none;
   margin-top: 2px;
 }
