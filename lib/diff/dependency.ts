@@ -11,6 +11,9 @@ import { withLine } from "./util/finding-id";
 import { RISK_RULES } from "./util/risk-scoring";
 
 const DEPENDENCY_RULE_ID = "R005";
+// RX-062: a comma and any spaces at the end of a line.
+//   Matches: `,` in `"react": "^18.2.0",`
+//   Doesn't match: `"react": "^18.2.0"`  (rules.R005.test.ts)
 const TRAILING_COMMA = /,\s*$/;
 
 export const isDependencyManifest = (filename: string): boolean => {
