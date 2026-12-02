@@ -285,7 +285,8 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 **Order:** boba's next task after opening P9's PR.
 
 ## P18. Deploy to our own server (backend, M) — approved 2026-12-02
-**Decision (user, 2026-12-02):** the app moves from Vercel to our own VPS: RackNerd KVM, Ubuntu 24.04, **1 GB RAM, 1 CPU core** (chosen to save cost). First deploy when every P task (except P15, the user's regex deep dive) and every D task is merged; a second deploy follows P15. No domain yet: plain HTTP on the server's IP for now.
+**Decision (user, 2026-12-02):** the app moves from Vercel to our own VPS: RackNerd KVM, Ubuntu 24.04, **1 GB RAM, 1 CPU core** (chosen to save cost). First deploy when every P task (except P15, the user's regex deep dive) and every D task is merged; a second deploy follows P15.
+**Domains (user, 2026-12-02):** `prrev.you` ("PR review") is the main address; `prreview.online` redirects to it. HTTPS from the first deploy. The user adds DNS A records for both (and `www.` if wanted) pointing at the server.
 **Constraints**
 - **Don't build on the server.** `next build` can run out of memory in 1 GB. GitHub Actions builds; the server only runs the result.
 - **The repo is public.** The server IP, SSH keys and `GITHUB_TOKEN` never go in the repo, PR text or logs: the IP and deploy key are GitHub Actions secrets (`DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`), the app's env lives only on the server. The user sets all of them; agents never get server access or the secrets.
@@ -299,17 +300,18 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
    - health check `http://127.0.0.1:3000/` on the server (via SSH); on failure, point `current` back to the previous release and restart, and fail the workflow;
    - keep the last 3 releases for rollback.
 3. `deploy/` folder (committed, no secrets):
-   - `setup.sh`: one-time server setup the user runs as root, safe to run twice. Creates an unprivileged `pri` user to run the app and a `deploy` user for SSH (key only; sudo limited to restarting the one service); installs the pinned Node version and Caddy; adds a 2 GB swap file; firewall (`ufw`) allows 22 and 80 only (443 later); creates `/etc/pr-intelligence.env` (mode 600) with an empty `GITHUB_TOKEN=` for the user to fill in.
+   - `setup.sh`: one-time server setup the user runs as root, safe to run twice. Creates an unprivileged `pri` user to run the app and a `deploy` user for SSH (key only; sudo limited to restarting the one service); installs the pinned Node version and Caddy; adds a 2 GB swap file; firewall (`ufw`) allows 22, 80 and 443 only; creates `/etc/pr-intelligence.env` (mode 600) with an empty `GITHUB_TOKEN=` for the user to fill in.
    - `pr-intelligence.service` (systemd): runs `node server.js` from `/opt/pr-intelligence/current` as `pri`, `HOSTNAME=127.0.0.1`, `PORT=3000`, `NODE_ENV=production`, a Node heap cap that fits 1 GB (e.g. `--max-old-space-size=384`; boba measures), `EnvironmentFile=/etc/pr-intelligence.env`, restart on failure.
-   - `Caddyfile`: `:80` reverse proxy to `127.0.0.1:3000`. **No access log** (so a request can never write an API key or token to disk; Sprint 6 sends the user's key in a POST body). When a domain arrives, replacing `:80` with the domain gives automatic HTTPS.
+   - `Caddyfile`: `prrev.you` reverse proxy to `127.0.0.1:3000`, with Caddy's automatic HTTPS (Let's Encrypt) and HTTP redirected to HTTPS; `prreview.online` (and any `www.` names) permanently redirect to `https://prrev.you`. **No access log** (so a request can never write an API key or token to disk; Sprint 6 sends the user's key in a POST body).
 4. Send mochi the runbook text (server setup, the secrets to add, first deploy, rollback, reading logs with `journalctl`), for `docs/DEPLOY.md`.
 **Acceptance**
+- `https://prrev.you` serves the app with a valid certificate; `http://` and `prreview.online` redirect to it.
 - Merging into `main` deploys without manual steps; a failing check or health check leaves the previous release running.
 - On the server, idle memory of the app plus Caddy stays well under 1 GB (boba reports the number from the user's first deploy); analyzing a large PR (e.g. 300+ files) doesn't crash the service.
 - No secret, IP or token appears in the repo, the workflow logs or the PR.
 - `npm run check`, `npx tsc --noEmit` and tests pass; `npm run dev` still works locally.
 **Tester follow-up:** none in Vitest; the user's first deploy is the check, with banh-mi reviewing the workflow and scripts.
-**Before Sprint 6 ships:** a domain and HTTPS are required. Users will send their Anthropic API key to the app, and over plain HTTP it would cross the network unencrypted. Tracked in `planning/SPRINT6.md`.
+**HTTPS is required before Sprint 6 ships** (users send their Anthropic API key to the app). With the domains above it's in place from the first deploy.
 **Order:** after P17. The deploy itself waits for P6, P7, P9–P12 and P16 to merge.
 
 ## Site: GitHub Pages (urgent, done outside the sprint flow)

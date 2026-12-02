@@ -8,7 +8,7 @@ Before the AI work, add a GitHub Actions workflow that runs `npm run check`, the
 
 ## Prerequisite: HTTPS on the server (2026-12-02)
 
-The app runs on our own VPS since P18, on plain HTTP at an IP address. **Sprint 6 can't ship until the server has a domain and HTTPS:** the user's API key travels from the browser to our server, and over HTTP it would be readable on the network. With a domain, Caddy gets a certificate automatically (`deploy/Caddyfile`: replace `:80` with the domain, open port 443).
+The app runs on our own VPS since P18, on plain HTTP at an IP address. **Sprint 6 can't ship until the server has HTTPS:** the user's API key travels from the browser to our server, and over HTTP it would be readable on the network. The domain is `prrev.you` (user, 2026-12-02), with HTTPS from P18's first deploy, so this should already be met; confirm it before shipping.
 
 ## Bring your own key (decided 2026-11-24)
 

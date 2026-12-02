@@ -56,7 +56,7 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 - CI on every PR (P17, moved from Sprint 6) and deploy to our own VPS on merge to `main` (P18). First deploy once the P and D tasks are merged (P15 excepted); a second after P15
 
 **Sprint 6** (`SPRINT6.md`)
-- First: a domain and HTTPS on the server (required before users send their API key). CI moved to Sprint 5 (P17)
+- First: confirm HTTPS on `prrev.you` (required before users send their API key). CI moved to Sprint 5 (P17)
 - Optional AI assessment, bring your own key: Claude only, with the user's own Anthropic API key. Flagged JS/TS lines for findings that need judgment (auth checks, crypto, password hashing, unsafe sinks) are sent for a verdict, public repositories only, capped at 10 KB. Only JS/TS source code is ever sent; secrets, schema, production config, CI and infrastructure files never are, for security reasons. No database: nothing is cached
 
 ## Later
