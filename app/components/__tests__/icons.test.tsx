@@ -57,7 +57,9 @@ describe.each(ICONS)("%s", (_, Icon, src) => {
 // P16 acceptance (user, 2026-12-02): graphic assets are separate files in the app too.
 // Regression: comment lines are skipped. MaskIcon's comment names "<svg>" and used to fail this.
 const drawsSvg = (source: string) =>
-  source.split("\n").some((line) => !/^\s*(\/\/|\/?\*)/.test(line) && /<svg[\s>/]/.test(line));
+  source
+    .split("\n")
+    .some((line) => !/^\s*(\/\/|\/?\*)/.test(line) && /<svg(?:[\s>/]|$)/.test(line));
 
 it("leaves no inline <svg> in the app's components", () => {
   const sources = readdirSync("app", { recursive: true, encoding: "utf8" }).filter(
@@ -72,6 +74,8 @@ it.each([
   ["a comment naming <svg>", "// what Tailwind gives an <svg>.\n * an <svg> here\n", false],
   ["an inline <svg> element", '  return <svg viewBox="0 0 16 16">\n', true],
   ["an <svg> on its own line", "    <svg>\n", true],
+  // Regression (#63 review): Biome puts each attribute on its own line, leaving `<svg` at the end.
+  ["an <svg> whose attributes wrap", '  <svg\n    viewBox="0 0 16 16"\n', true],
 ])("the inline-<svg> check gets %s right", (_, source, expected) => {
   expect(drawsSvg(source)).toBe(expected);
 });
