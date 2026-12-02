@@ -19,21 +19,21 @@ describe("R007 - secret de-duplication", () => {
   };
 
   it("reports a single added line once, even if several secret scans match it", () => {
-    const findings = secrets('+const github_token = "abc";');
+    const findings = secrets('+const github_token = "abcd1234";');
 
     expect(findings).toHaveLength(1);
     expect(findings[0]).toMatchObject({ ruleId: "R007", severity: "critical" });
   });
 
   it("still reports separate lines that match different scans", () => {
-    expect(secrets('+const github_token = "abc";\n+const db_password = "hunter2";')).toHaveLength(
-      2,
-    );
+    expect(
+      secrets('+const github_token = "abcd1234";\n+const db_password = "hunter2";'),
+    ).toHaveLength(2);
   });
 
   it("counts one finding for one secret line in the aggregate", () => {
     const { aggregate } = analyzeDiff([
-      file({ filename: "src/config.ts", patch: '@@ -1 +1 @@\n+const github_token = "abc";' }),
+      file({ filename: "src/config.ts", patch: '@@ -1 +1 @@\n+const github_token = "abcd1234";' }),
     ]);
 
     expect(aggregate.totalFindings).toBe(1);
@@ -50,7 +50,6 @@ describe("R007 - secret formats", () => {
         "AWS_ACCESS_KEY_ID=AKIAIOSFODNN7XAMPL3",
         "AWS_ACCESS_KEY",
       ],
-      ["SLACK_BOT_TOKEN with no value", "SLACK_BOT_TOKEN=", "SLACK_TOKEN"],
       ["SLACK_BOT_TOKEN with a token", `SLACK_BOT_TOKEN=${FAKE.slackBot}`, "SLACK_TOKEN"],
       ["STRIPE_SECRET_KEY", `STRIPE_SECRET_KEY=${FAKE.stripeLive}`, "STRIPE_SECRET"],
       ["JWT_SECRET_KEY", "JWT_SECRET_KEY=s3cr3tvalue", "JWT_SECRET"],

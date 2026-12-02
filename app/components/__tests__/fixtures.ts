@@ -37,7 +37,7 @@ const changed = (
 
 /** One file per severity level, plus one clean file. */
 export const FILES = {
-  critical: changed("src/config.ts", '+const github_token = "abc";', {
+  critical: changed("src/config.ts", '+const github_token = "abcd1234";', {
     additions: 10,
     deletions: 2,
   }),

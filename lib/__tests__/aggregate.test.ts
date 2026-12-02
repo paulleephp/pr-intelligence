@@ -53,7 +53,7 @@ describe("aggregateData", () => {
     const { aggregate } = analyzeDiff([
       file("src/auth/login.ts", "@@ -1 +1 @@\n+const k = sha1(pw);"),
       file(".github/workflows/ci.yml", "@@ -1 +1 @@\n+  run: build"),
-      file("src/config.ts", '@@ -1 +1 @@\n+const github_token = "abc";'),
+      file("src/config.ts", '@@ -1 +1 @@\n+const github_token = "abcd1234";'),
     ]);
 
     expect(aggregate.fileSeverity).toEqual({
@@ -120,7 +120,7 @@ describe("detector rule IDs", () => {
 
   it("scans remaining lines after a low-risk line for secrets", () => {
     const { aggregate } = analyzeDiff([
-      file("src/a.ts", '@@ -1,2 +1,2 @@\n+// TODO cleanup\n+const github_token = "x";'),
+      file("src/a.ts", '@@ -1,2 +1,2 @@\n+// TODO cleanup\n+const github_token = "abcd1234";'),
     ]);
 
     expect(aggregate.findings.map((p) => p.ruleId)).toContain("R007");
