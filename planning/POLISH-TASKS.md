@@ -279,7 +279,8 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 **Acceptance:** no inline `<svg>` left under `app/`; both icons look the same as before (color, size, spinner animation); `npx tsc --noEmit`, `npm run check` and tests pass. takoyaki lists any test that breaks; kimchi updates it.
 **Order:** after P13b (same frontend owner); independent of backend work.
 
-## P17. CI workflow (backend, S) — moved from Sprint 6 (S6-T0), 2026-12-02
+## P17. CI workflow (backend, S) — in review (#61); moved from Sprint 6 (S6-T0), 2026-12-02
+**#61 (boba):** Node pinned in a new `.nvmrc` (26.13.1, reused by P18); actions pinned to commit SHAs; read-only token; a new push cancels the PR's older run. The five steps pass in a fresh clone (1413/0). The first Actions run waited on a GitHub Actions outage; acceptance ("runs on its own PR and passes") is confirmed once it runs. Our analyzer flags it with R006 (medium) on `ci.yml`, as expected. After merge, mochi updates README and AGENTS.md Tech Stack.
 **Why now (user, 2026-12-02):** the app is deployed to our own server at the end of Sprint 5 (P18), and the deploy runs from GitHub Actions, so CI comes first.
 **Brief:** as written in `planning/SPRINT6-TASKS.md` S6-T0 (`.github/workflows/ci.yml` on PRs into `sprint-*`, `staging` and `main`: `npm ci`, `npx next typegen`, `npm run check`, `npx tsc --noEmit`, `npx vitest run`; Node pinned; no secrets). Also make the checks callable from P18's deploy workflow (`on: workflow_call`), so a deploy never skips them.
 **Order:** boba's next task after opening P9's PR.
