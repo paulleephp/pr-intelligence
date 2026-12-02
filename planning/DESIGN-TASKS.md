@@ -40,6 +40,7 @@
 ## D1c. Phone changed-files list without ARIA roles (XS) — approved
 **Decision (user, via banh-mi, 2026-12-02):** no redundant ARIA roles. D1b's stacked phone rows restyle the table (`display: grid` on `tr`), which drops table semantics in some browsers and needed explicit roles to restore them.
 **Scope:** in `design/analysis.html` and `analysis.css`, at 640 px and below, show a separate native list of changed files instead of the restyled table; above 640 px, the plain table with `display` unchanged on every table element. Hide each with `display: none` in the other's range. Each list item labels its values in text a screen reader reads without ARIA (visually hidden "Status:", "Type:", "Lines:", "Severity:" spans via a CSS class, or a `<dl>`); galbi picks the markup and shows it. The look can stay close to D1b's stacked row. Also fold in the D2 lock icon on the "Assess again" key form.
+**Added (user, via banh-mi, 2026-12-02):** in the desktop table, truncate the start of the path, not the end, so the file name always shows (`…/config/keys.ts`). Split folder and file name in a flex row; no `direction: rtl`, no ARIA.
 **Acceptance:** no `role` attributes; no sideways scroll at 375 px; severity visible on every row; long paths truncated on one line in the desktop table; `npm run check` passes.
 **Frontend follow-up:** P13b (takoyaki).
 
