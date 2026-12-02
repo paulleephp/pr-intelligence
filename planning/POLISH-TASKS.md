@@ -135,6 +135,8 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 **Also decided (user, via kimchi), no task:** UI text under a keyword name, the single-literal interface member and lines over 300 characters are accepted as known limitations.
 
 ## P9. Match camelCase secret names in R007 (backend, S) — approved
+**Decision beyond the brief (user approved, via boba, 2026-12-02):** also split camelCase inside a quoted string when it's followed by `:` or `=` (optionally with `]` between), because then it's a key, not a value: `"clientSecret": "…"` (JSON), `'githubToken': '…'` (YAML) and `headers["stripeSecretKey"] = "…"` are flagged. Quoted values are still never split. P9's two new regexes get their RX numbers in P7.
+**Status:** built; boba rebases onto sprint-5 after #55 merges and opens the PR.
 **Decision (user, via kimchi):** fix the "Secret names written in camelCase" limitation.
 **Order:** after P6, before P7 (P7 comments the final patterns). Same files as P5, P6 and P8. Boba's queue: P8, P5, P6, P9, P7.
 **Approach (probed by kimchi, no regex changes):** before the name rules and `LOW_RISK_LINE` run, split camelCase words with `_`: `line.replace(/([a-z0-9])([A-Z])/g, "$1_$2")`. Value rules (`ghp_`, `AKIA`, private key, JWT) keep running on the raw line. **Don't split inside quoted values:** otherwise `"abC"` becomes `"ab_C"` and passes the 4-character minimum.

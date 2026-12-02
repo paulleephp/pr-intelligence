@@ -103,7 +103,7 @@ Every non-trivial regex (anything beyond a plain word, a literal path or a file 
 //   Matches: <example>. Doesn't match: <example>. (<test file>)
 ```
 
-Take the next free number from `planning/REGEX-INVENTORY.md` and list it in the PR body as `RX-nnn  file:line  one-line summary`, so mochi can add it to the inventory. This holds until the regex refactor (POLISH-TASKS P15) decides whether the numbers stay.
+Take the next free number from `planning/REGEX-INVENTORY.md` and list it in the PR body as `RX-nnn  file:line  one-line summary`, so mochi can add it to the inventory. This holds until the regex refactor (POLISH-TASKS P15) decides whether the numbers stay. Exception until P7 merges: regexes in the secret scan (`lib/diff/constants/secret.ts`, `patterns.ts`, `lib/diff/util/strip-comment.ts`) are numbered by P7, in path order.
 
 ### 14. Workflow Gotchas
 
