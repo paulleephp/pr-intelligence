@@ -331,7 +331,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 - A PR touching only `.github/workflows/ci.yml`, a `Dockerfile`, `docker-compose.yml`, `main.tf` or `charts/app/values.yaml` gets no R006/R011 finding and no CI/CD or Infrastructure area. A secret added in any of them is still flagged (R007). `ENV NODE_ENV=production` in a Dockerfile is still R009.
 - No reference to R006, R011, `CI_PATHS` or `INFRA_PATHS` left in `lib/` or `app/` outside tests.
 - `npm run check`, `npx tsc --noEmit` pass. Tests that break are listed in the PR for kimchi (expected: `rules.R006.test.ts` and `rules.R011.test.ts` deleted, and R006/R011 cases in `schemas.common`, `findings.ids`, `findings.lines`, `aggregate`, `rules.R018` and `areas` tests).
-**Tester follow-up:** kimchi removes or rewrites those tests and adds the acceptance cases above. Test PR merges right after.
+**Tester follow-up:** kimchi removes or rewrites those tests and adds the acceptance cases above. Also `AffectedAreas.test.tsx` (lines 36, 41: a "CI/CD" area) and `RiskIndicator.test.tsx` (line 53: a "CI/CD workflow modified" finding): hand-built fixtures that may still pass but describe a retired rule; switch them to rules that remain. Test PR merges right after.
 **Docs (mochi, after merge):** README rule table (R006 and R011 retired), AGENTS.md Language Scope and Key Decisions 6, 13 and 16, KNOWN-LIMITATIONS (R011 section), REGEX-INVENTORY (retired numbers), SPRINT6 "never sent" list, ROADMAP, TESTING.md if it names them.
 **Order:** boba, after opening P18's PR; independent of P9 (#62).
 
