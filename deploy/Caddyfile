@@ -1,0 +1,10 @@
+# Caddy gets and renews the HTTPS certificates, and redirects HTTP to HTTPS.
+# Don't add a `log` directive: requests can carry users' API keys, so there is no access log.
+
+prrev.you {
+	reverse_proxy 127.0.0.1:3000
+}
+
+www.prrev.you {
+	redir https://prrev.you{uri} permanent
+}
