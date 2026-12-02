@@ -37,11 +37,11 @@ export function ChangedFilesTable({ analysis }: ChangedFilesTableProps) {
       <h2 className="mb-4 font-semibold text-cyan-300 text-lg">Changed files ({rows.length})</h2>
 
       {rows.length === 0 ? (
-        <p className="py-8 text-center text-zinc-500">No changed files found</p>
+        <p className="py-8 text-center text-faint">No changed files found</p>
       ) : (
         <div className="-mx-6 overflow-x-auto px-6">
           <table className="w-full min-w-[36rem] text-left text-sm">
-            <thead className="border-zinc-800 border-b text-xs text-zinc-500 uppercase tracking-wide">
+            <thead className="border-zinc-800 border-b text-xs text-faint uppercase tracking-wide">
               <tr>
                 <th scope="col" className="py-2 pr-4 font-medium">
                   File
