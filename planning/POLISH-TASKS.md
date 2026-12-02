@@ -229,6 +229,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
     - Copy the `td.file`, `.dir` and `.name` rules from `design/analysis.css` and the cell markup from `design/analysis-files.html` (D1c, #51).
     - Set `--n` on each cell to the length of "/name" in characters. Root files (`package.json`) have only a `.name` span: no "/", no `--n`.
     - **Not a flex row:** it puts a line break into copied paths. No `direction: rtl`, no ARIA. Keep the full path in `title`.
+    - **Good enough as designed** (user, via galbi, 2026-12-02): a partly shown path for a long file name is fine. Copy the prototype's CSS as it is (#51 at 8e56509); don't refine the truncation further.
 - **From D1c (#51; build from `design/analysis-files.html`, markup in `design/components.html` "Changed file row (phone list)"):**
   - `<ul>` with visually hidden "Status:", "Type:", "Lines:", "Severity:" spans (an `sr-only` class).
   - Set `list-style-type: ""` on the list: Tailwind's reset sets `none`, and Safari then drops list semantics.
