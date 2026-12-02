@@ -68,6 +68,24 @@ describe("R007 - catch-all *_secret rule (GENERIC_SECRET)", () => {
     expect(secretFindings('  client_secret: "plain" | "hashed";')).toEqual([]);
   });
 
+  // Decided in P6 (user, PR #55): a name right after `type ` is a type alias, as for the keyword and
+  // named rules. aws_secret matches both AWS_SECRET and this rule, so both must skip it.
+  it.each(['type aws_secret = "abcdefg"', 'type client_secret = "abcdefg"'])(
+    "doesn't flag the type alias %s",
+    (line) => {
+      expect(secretFindings(line)).toEqual([]);
+    },
+  );
+
+  it.each([
+    ["src/a.ts", 'const client_secret = "abcdefg"'],
+    [".env", "CLIENT_SECRET=abcdefg"],
+  ])("still flags the same name without `type` in %s: %s", (filename, line) => {
+    expect(secretFindings(line, filename).map((p) => p.message)).toEqual([
+      "Potential secret detected: GENERIC_SECRET",
+    ]);
+  });
+
   describe("does not flag", () => {
     it.each([
       ["a value shorter than 4 characters", 'secret = "abc"'],

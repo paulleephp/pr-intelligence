@@ -9,7 +9,7 @@ import { codeRuleIds, FAKE, FIXTURE_PATHS, secretFindings } from "./fixtures/rul
 describe("R007 - low-risk line filter (test / mock / demo / example / todo / fixme)", () => {
   describe("only whole words count, not substrings", () => {
     it.each([
-      ["latestToken (contains 'test')", "const latestToken = { github_token: 'abc' }"],
+      ["latestToken (contains 'test')", "const latestToken = { github_token: 'abcd1234' }"],
       ["contestApiKey (contains 'test')", 'const contestApiKey = "abc123def456";'],
       ["attestation_api_key (contains 'test')", 'attestation_api_key = "abc123def456"'],
       ["demographics_password (contains 'demo')", 'demographics_password = "hunter2"'],
@@ -72,7 +72,7 @@ describe("R007 - test paths are ignored", () => {
     ...FIXTURE_PATHS,
   ])("does not report secrets in %s", (filename) => {
     expect(
-      secretFindings(`const t = "${FAKE.ghp}"; const github_token = "abc";`, filename),
+      secretFindings(`const t = "${FAKE.ghp}"; const github_token = "abcd1234";`, filename),
     ).toEqual([]);
   });
 
