@@ -193,7 +193,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 **Docs (mochi):** add to KNOWN-LIMITATIONS: secrets and tokens inside comments aren't flagged (by design), plus the block-comment limits above.
 **Tester follow-up:** kimchi adds the acceptance cases.
 
-**Boba's queue:** P8, P5, P6, P14, P9, P17 (CI), P18 (deploy), P10, P11, P12, then P7 last.
+**Boba's queue:** P8, P5, P6, P14, P9, P17 (CI), P18 (deploy), P19 (remove R006/R011), P10, P11, P12, then P7 last.
 
 ## P14. Comment and number every non-trivial regex outside the secret scan (backend, S) — merged (#58); inventory in `planning/REGEX-INVENTORY.md`
 **#58 (boba):** comments only, 11 files under `lib/` plus `app/components/ChangedFilesTable.tsx` (RX-066, the path split #54 added); RX-001 to RX-066; `.source` and `.flags` of all 50 exported regexes identical before and after; 1402 tests pass with no test changes, so no tester follow-up. P7 continues from RX-067 (see below). Decisions beyond the brief: 8 plain word, literal-path or extension regexes stay uncommented (listed in the PR); the `keywordSegment()`/`directory()` helpers are numbered as templates (RX-042/043) and each call site gets its own number for the built regex (RX-044, 053, 054, 057, 061). The PR's inventory is now `planning/REGEX-INVENTORY.md`.
@@ -293,7 +293,8 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 - **The repo is public.** The server IP, SSH keys and `GITHUB_TOKEN` never go in the repo, PR text or logs: the IP and deploy key are GitHub Actions secrets (`DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`), the app's env lives only on the server. The user sets all of them; agents never get server access or the secrets.
 - **Agents never deploy.** A deploy runs only when the user merges into `main` (or starts the workflow by hand).
 **Scope (boba)**
-1. `next.config.ts`: `output: "standalone"`. Check `node_modules/next/dist/docs/` for this Next version's standalone output, what must be copied next to it (`.next/static`, `public/`) and whether `next/image` optimization (sharp) fits in 1 GB; if not, propose `images.unoptimized` to mochi.
+1. `next.config.ts`: `output: "standalone"`. Check `node_modules/next/dist/docs/` for this Next version's standalone output and what must be copied next to it (`.next/static`, `public/`).
+   - **No image processing on the server (user, 2026-12-03):** boba measured `/_next/image` at 323 MB peak for 8 sizes of one photo (vs 151 MB for a 731-file PR analysis), and any visitor could point it at any image on `*.githubusercontent.com`. Use `images.loader: "custom"` with a small loader that adds GitHub's size parameter (`s=48`) to the avatar URL, so the browser loads a small avatar straight from GitHub. `/_next/image` must return 404. `PRSummary.tsx` doesn't change.
 2. `.github/workflows/deploy.yml`, on push to `main` and `workflow_dispatch`:
    - run P17's checks first (`workflow_call`); stop if they fail;
    - `npm ci && npm run build` on the runner, then package the standalone server, `.next/static` and `public/`;
@@ -315,6 +316,24 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 **Tester follow-up:** none in Vitest; the user's first deploy is the check, with banh-mi reviewing the workflow and scripts.
 **HTTPS is required before Sprint 6 ships** (users send their Anthropic API key to the app). With the domains above it's in place from the first deploy.
 **Order:** after P17. The deploy itself waits for P6, P7, P9–P12 and P16 to merge.
+
+## P19. Remove the CI/CD and infrastructure rules, R006 and R011 (backend, S) — approved 2026-12-03
+**Decision (user, 2026-12-03):** "because we decided to focus on JS/TS we're not going to bother with CI config at all." R006 (CI/CD) and R011 (infrastructure-as-code) are removed and their IDs retired, like R017. Prompted by R006 flagging our own first CI workflow (#61) as medium.
+**Stays:** R007 secret detection keeps scanning every text file, including workflows, YAML, shell, Dockerfiles and Terraform (user: a leaked key is just as real there). R009 (production config, including the Dockerfile name in `CONFIG_FILE_PATTERNS`), R018 (script permission) and R005 stay as they are. CI and infrastructure files are still never sent to AI (only JS/TS source is).
+**Scope**
+- `lib/diff/categorize.ts`: remove `detectCIChanges` and `detectInfraChanges` and their calls.
+- `lib/diff/constants/paths.ts`: remove `CI_PATHS` and `INFRA_PATHS` (RX-045, 046, 047, 054, 055, 056; those numbers are retired, not reused). Keep `directory()`/`keywordSegment()` if still used elsewhere.
+- `lib/diff/util/risk-scoring.ts`: remove the R006 and R011 entries. `lib/diff/constants/rules.ts`: remove the R006 type. `lib/types/diff/pattern.ts`: remove `CI_CD` and `INFRASTRUCTURE` if nothing else uses them.
+- `app/components/_lib/areas.ts`: remove the "CI/CD" and "Infrastructure" Affected Areas.
+- `docs/index.html` (Pages site): remove R006 and R011 from its rule list, if listed.
+- Anything else the type check turns up. List removed exports in the PR.
+**Acceptance**
+- A PR touching only `.github/workflows/ci.yml`, a `Dockerfile`, `docker-compose.yml`, `main.tf` or `charts/app/values.yaml` gets no R006/R011 finding and no CI/CD or Infrastructure area. A secret added in any of them is still flagged (R007). `ENV NODE_ENV=production` in a Dockerfile is still R009.
+- No reference to R006, R011, `CI_PATHS` or `INFRA_PATHS` left in `lib/` or `app/` outside tests.
+- `npm run check`, `npx tsc --noEmit` pass. Tests that break are listed in the PR for kimchi (expected: `rules.R006.test.ts` and `rules.R011.test.ts` deleted, and R006/R011 cases in `schemas.common`, `findings.ids`, `findings.lines`, `aggregate`, `rules.R018` and `areas` tests).
+**Tester follow-up:** kimchi removes or rewrites those tests and adds the acceptance cases above. Test PR merges right after.
+**Docs (mochi, after merge):** README rule table (R006 and R011 retired), AGENTS.md Language Scope and Key Decisions 6, 13 and 16, KNOWN-LIMITATIONS (R011 section), REGEX-INVENTORY (retired numbers), SPRINT6 "never sent" list, ROADMAP, TESTING.md if it names them.
+**Order:** boba, after opening P18's PR; independent of P9 (#62).
 
 ## Site: GitHub Pages (urgent, done outside the sprint flow)
 `docs/index.html`, `docs/site.css`, `docs/.nojekyll`, served from main `/docs` at https://paulleephp.github.io/pr-intelligence/ (PR #36 into main, takoyaki). Decisions: a light mode was designed for the site (the style guide is dark-only): the header band stays dark in both modes, and light-mode severity badges use the mark color for border and dot with neutral dark text. Add these values to STYLEGUIDE.md if the app gets a light mode.

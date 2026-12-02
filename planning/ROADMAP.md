@@ -53,6 +53,7 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 - Every other non-trivial regex commented and numbered (P14), for the user's regex deep dive and readability refactor (P15)
 - App subtitle no longer claims AI or test suggestions (P3, done); new screenshots (P4)
 - GitHub Pages site, served from main `/docs` (hotfixes #36, #37, #39)
+- R006 (CI/CD) and R011 (infrastructure) removed, to focus on JS/TS; secrets are still scanned in those files (P19)
 - CI on every PR (P17, moved from Sprint 6) and deploy to our own VPS on merge to `main` (P18). First deploy once the P and D tasks are merged (P15 excepted); a second after P15
 
 **Sprint 6** (`SPRINT6.md`)
