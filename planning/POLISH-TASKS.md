@@ -193,7 +193,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 **Docs (mochi):** add to KNOWN-LIMITATIONS: secrets and tokens inside comments aren't flagged (by design), plus the block-comment limits above.
 **Tester follow-up:** kimchi adds the acceptance cases.
 
-**Boba's queue:** P8, P5, P6, P14, P9, P10, P11, P12, then P7 last.
+**Boba's queue:** P8, P5, P6, P14, P9, P17 (CI), P18 (deploy), P10, P11, P12, then P7 last.
 
 ## P14. Comment and number every non-trivial regex outside the secret scan (backend, S) — in review (#58)
 **#58 (boba):** comments only, 11 files under `lib/` plus `app/components/ChangedFilesTable.tsx` (RX-066, the path split #54 added); RX-001 to RX-066; `.source` and `.flags` of all 50 exported regexes identical before and after; 1402 tests pass with no test changes, so no tester follow-up. P7 continues from RX-067 (see below). Decisions beyond the brief: 8 plain word, literal-path or extension regexes stay uncommented (listed in the PR); the `keywordSegment()`/`directory()` helpers are numbered as templates (RX-042/043) and each call site gets its own number for the built regex (RX-044, 053, 054, 057, 061). After merge, mochi turns the PR's inventory into `planning/REGEX-INVENTORY.md`.
@@ -278,6 +278,39 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 - Any new icon (e.g. a lock icon in Sprint 6) follows the same rule.
 **Acceptance:** no inline `<svg>` left under `app/`; both icons look the same as before (color, size, spinner animation); `npx tsc --noEmit`, `npm run check` and tests pass. takoyaki lists any test that breaks; kimchi updates it.
 **Order:** after P13b (same frontend owner); independent of backend work.
+
+## P17. CI workflow (backend, S) — moved from Sprint 6 (S6-T0), 2026-12-02
+**Why now (user, 2026-12-02):** the app is deployed to our own server at the end of Sprint 5 (P18), and the deploy runs from GitHub Actions, so CI comes first.
+**Brief:** as written in `planning/SPRINT6-TASKS.md` S6-T0 (`.github/workflows/ci.yml` on PRs into `sprint-*`, `staging` and `main`: `npm ci`, `npx next typegen`, `npm run check`, `npx tsc --noEmit`, `npx vitest run`; Node pinned; no secrets). Also make the checks callable from P18's deploy workflow (`on: workflow_call`), so a deploy never skips them.
+**Order:** boba's next task after opening P9's PR.
+
+## P18. Deploy to our own server (backend, M) — approved 2026-12-02
+**Decision (user, 2026-12-02):** the app moves from Vercel to our own VPS: RackNerd KVM, Ubuntu 24.04, **1 GB RAM, 1 CPU core** (chosen to save cost). First deploy when every P task (except P15, the user's regex deep dive) and every D task is merged; a second deploy follows P15. No domain yet: plain HTTP on the server's IP for now.
+**Constraints**
+- **Don't build on the server.** `next build` can run out of memory in 1 GB. GitHub Actions builds; the server only runs the result.
+- **The repo is public.** The server IP, SSH keys and `GITHUB_TOKEN` never go in the repo, PR text or logs: the IP and deploy key are GitHub Actions secrets (`DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`), the app's env lives only on the server. The user sets all of them; agents never get server access or the secrets.
+- **Agents never deploy.** A deploy runs only when the user merges into `main` (or starts the workflow by hand).
+**Scope (boba)**
+1. `next.config.ts`: `output: "standalone"`. Check `node_modules/next/dist/docs/` for this Next version's standalone output, what must be copied next to it (`.next/static`, `public/`) and whether `next/image` optimization (sharp) fits in 1 GB; if not, propose `images.unoptimized` to mochi.
+2. `.github/workflows/deploy.yml`, on push to `main` and `workflow_dispatch`:
+   - run P17's checks first (`workflow_call`); stop if they fail;
+   - `npm ci && npm run build` on the runner, then package the standalone server, `.next/static` and `public/`;
+   - copy it over SSH to `/opt/pr-intelligence/releases/<commit sha>`, point the `current` symlink at it, restart the service;
+   - health check `http://127.0.0.1:3000/` on the server (via SSH); on failure, point `current` back to the previous release and restart, and fail the workflow;
+   - keep the last 3 releases for rollback.
+3. `deploy/` folder (committed, no secrets):
+   - `setup.sh`: one-time server setup the user runs as root, safe to run twice. Creates an unprivileged `pri` user to run the app and a `deploy` user for SSH (key only; sudo limited to restarting the one service); installs the pinned Node version and Caddy; adds a 2 GB swap file; firewall (`ufw`) allows 22 and 80 only (443 later); creates `/etc/pr-intelligence.env` (mode 600) with an empty `GITHUB_TOKEN=` for the user to fill in.
+   - `pr-intelligence.service` (systemd): runs `node server.js` from `/opt/pr-intelligence/current` as `pri`, `HOSTNAME=127.0.0.1`, `PORT=3000`, `NODE_ENV=production`, a Node heap cap that fits 1 GB (e.g. `--max-old-space-size=384`; boba measures), `EnvironmentFile=/etc/pr-intelligence.env`, restart on failure.
+   - `Caddyfile`: `:80` reverse proxy to `127.0.0.1:3000`. **No access log** (so a request can never write an API key or token to disk; Sprint 6 sends the user's key in a POST body). When a domain arrives, replacing `:80` with the domain gives automatic HTTPS.
+4. Send mochi the runbook text (server setup, the secrets to add, first deploy, rollback, reading logs with `journalctl`), for `docs/DEPLOY.md`.
+**Acceptance**
+- Merging into `main` deploys without manual steps; a failing check or health check leaves the previous release running.
+- On the server, idle memory of the app plus Caddy stays well under 1 GB (boba reports the number from the user's first deploy); analyzing a large PR (e.g. 300+ files) doesn't crash the service.
+- No secret, IP or token appears in the repo, the workflow logs or the PR.
+- `npm run check`, `npx tsc --noEmit` and tests pass; `npm run dev` still works locally.
+**Tester follow-up:** none in Vitest; the user's first deploy is the check, with banh-mi reviewing the workflow and scripts.
+**Before Sprint 6 ships:** a domain and HTTPS are required. Users will send their Anthropic API key to the app, and over plain HTTP it would cross the network unencrypted. Tracked in `planning/SPRINT6.md`.
+**Order:** after P17. The deploy itself waits for P6, P7, P9–P12 and P16 to merge.
 
 ## Site: GitHub Pages (urgent, done outside the sprint flow)
 `docs/index.html`, `docs/site.css`, `docs/.nojekyll`, served from main `/docs` at https://paulleephp.github.io/pr-intelligence/ (PR #36 into main, takoyaki). Decisions: a light mode was designed for the site (the style guide is dark-only): the header band stays dark in both modes, and light-mode severity badges use the mark color for border and dot with neutral dark text. Add these values to STYLEGUIDE.md if the app gets a light mode.

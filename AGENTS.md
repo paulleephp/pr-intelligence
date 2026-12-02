@@ -47,7 +47,8 @@ Rules and severity are fully deterministic; no AI is involved in detection or se
 | DB client / ORM | To be decided if the cache is picked up (recommended: Supabase JS client) |
 | DB management | Supabase MCP server (agents manage schema and migrations through it; see `planning/SPRINT7.md`) |
 | Testing | Vitest (Playwright planned) |
-| CI/CD | GitHub Actions (planned, no workflows yet) |
+| CI/CD | GitHub Actions: CI on PRs (P17) and deploy on merge to `main` (P18), planned in Sprint 5 |
+| Hosting | Our own VPS (Ubuntu 24.04, 1 GB RAM, 1 CPU): Next.js standalone server under systemd behind Caddy, built in GitHub Actions. Previously Vercel |
 
 ### Core Principles
 
@@ -145,6 +146,7 @@ This list is the authoritative one, including planned decisions. `docs/DESIGN-DE
 16. **AI assessment (planned) is optional and selective**: deterministic results stand on their own. Only findings where a rule can locate a change but not judge it (R002, R012, R013, R015, R016) are sent, as flagged JS/TS lines with context, public repositories only, capped at 10 KB (10,000 bytes, UTF-8) per request. Only JS/TS source code is ever sent: for security reasons, secrets, database schema, production configuration, CI workflows and infrastructure files (R007, R003, R004, R009, R006, R011) are never sent, and neither is any hunk the secret detectors match. Deterministic findings (R001, R005, R010, R014, R018) are deliberately not sent. The UI states both reasons. The AI adds a verdict next to a finding; it never changes the rule's severity
 17. **Blast radius**: computed from the changed-file list only, with no extra GitHub requests. File count excludes lockfiles, test snapshots, assets, binaries, files with no patch and 0/0 lines (binaries, empty files, content-free renames, mode-only changes) and `unchanged` files. Directory spread counts top-level modules (first folder, or first two under `src`, `lib`, `app`, `packages`, `apps`, `libs`, `services`, `modules`), ignoring case, and leaves out tests, fixtures, `*.md`/`*.mdx` and a top-level `docs/`. Levels: files 1–10/11–30/31+, modules 1/2–3/4+; the overall level is the higher of the two, with no numeric score. The test-to-code ratio (JS/TS only; added, modified or renamed files with content changes) is a separate signal and doesn't raise the level. Shown with neutral badges, not severity colors
 18. **R018 script permission change**: severity medium. A heuristic, because GitHub doesn't send file modes: status `modified`, no patch, 0/0 lines, and a runnable path (extension `sh`, `bash`, `zsh`, `ksh`, `fish`, `command`, or any file under `bin/`, `scripts/`, `.husky/`, `.githooks/`). Runs on every file, including unscanned ones; not JS/TS-gated; no Affected Area. The message always says "likely". R017 (exported signature changed) was dropped before merge: TypeScript's type check already catches broken callers, so it only helped plain JavaScript
+19. **Hosting (planned, user 2026-12-02)**: the app moves from Vercel to our own VPS (RackNerd KVM, Ubuntu 24.04, 1 GB RAM, 1 CPU, chosen for cost). GitHub Actions runs the checks and builds; the server only runs the Next.js standalone output under systemd, behind Caddy, with no access log. Deploys run only on merge to `main`, which the user does. Server IP, keys and tokens live in GitHub secrets and on the server, never in the public repo. HTTP on the IP for now; a domain with HTTPS is required before Sprint 6's bring-your-own-key feature ships
 
 <!-- BEGIN:nextjs-agent-rules -->
 

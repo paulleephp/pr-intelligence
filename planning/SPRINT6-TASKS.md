@@ -14,6 +14,7 @@ No database this sprint: the verdict cache is deferred (SPRINT6.md "Future deliv
 - Tester (S6-T5) follows each wave. Reviewer after each PR.
 
 ## S6-T0. CI workflow (backend, S; first, carried over from Sprint 4)
+**Moved to Sprint 5 as P17 (user, 2026-12-02),** together with the deploy to our own server (P18). The brief below still applies; if P17 has merged, Sprint 6 starts at Wave A.
 **Role:** Coder (backend)
 **Files:** new `.github/workflows/ci.yml`; README (Tech Stack, Contributing) and AGENTS.md Tech Stack via mochi.
 
@@ -95,7 +96,7 @@ No database this sprint: the verdict cache is deferred (SPRINT6.md "Future deliv
   2. Private repo, nothing eligible, or over 10 KB → 400 with the reason, no call to Claude.
   3. Call Claude and return verdicts, token usage, model, prompt version and `assessedAt`. Nothing is saved.
 - Error mapping: `invalid-key` → 401, `rate-limited` → 429, `usage-limit` → 403, `refused` → 422 with "Claude declined to assess this", `invalid-output` / `provider-error` → 502.
-- Set the route's `maxDuration` high enough for an AI call (check `node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/02-route-segment-config/maxDuration.md` and the Vercel plan's limit).
+- Set the route's `maxDuration` high enough for an AI call (check `node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/02-route-segment-config/maxDuration.md`). The app runs on our own server since P18, not Vercel, so there's no platform function limit; make sure Caddy's proxy timeout allows the call too.
 - `lib/api.ts`: add the endpoint to the allowlist with its own longer timeout (the 20s default is too short for AI calls) and Zod validation of the response.
 - **The key never appears in the URL, in logs or in the response.** It's read from the POST body, used once, and dropped.
 

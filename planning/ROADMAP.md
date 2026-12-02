@@ -10,7 +10,7 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 | **2** | Diff parser, file categorization, change statistics, detection rules R001–R016, severity labels, summary/table/risk UI | Done |
 | **3** | Cleanup: changed-file pagination, Zod validation, R015 narrowed to unsafe `window.location` navigation, R005 regression tests, Affected Areas section | Done |
 | **4** | Blast-radius metrics (file count, directory spread, test-to-code ratio); R018 script permission change; line numbers and IDs on findings; R001/R014/R011 path matching | Done and released 2026-11-25 (`SPRINT4.md`) |
-| **5** | Polish: R007 secret detection false alarms and slowdowns, app subtitle, screenshots, Pages site | In progress (`POLISH-TASKS.md`) |
+| **5** | Polish: R007 secret detection false alarms and slowdowns, app subtitle, screenshots, Pages site, phone layout; CI and deploy to our own server | In progress (`POLISH-TASKS.md`) |
 | **6** | Optional AI assessment of flagged JS/TS findings, bring your own key (Claude only), CI workflow first, no database | Planned (`SPRINT6.md`) |
 | **7** | Saved AI results (draft, not scoped) | Draft (`SPRINT7.md`) |
 | **8** | Release readiness: LLM response validation, docs, demos of failure cases, v1.0.0 (draft, not scoped) | Draft (`SPRINT8.md`) |
@@ -53,9 +53,10 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 - Every other non-trivial regex commented and numbered (P14), for the user's regex deep dive and readability refactor (P15)
 - App subtitle no longer claims AI or test suggestions (P3, done); new screenshots (P4)
 - GitHub Pages site, served from main `/docs` (hotfixes #36, #37, #39)
+- CI on every PR (P17, moved from Sprint 6) and deploy to our own VPS on merge to `main` (P18). First deploy once the P and D tasks are merged (P15 excepted); a second after P15
 
 **Sprint 6** (`SPRINT6.md`)
-- First: CI workflow (carried from Sprint 4): check, type check and tests on every PR
+- First: a domain and HTTPS on the server (required before users send their API key). CI moved to Sprint 5 (P17)
 - Optional AI assessment, bring your own key: Claude only, with the user's own Anthropic API key. Flagged JS/TS lines for findings that need judgment (auth checks, crypto, password hashing, unsafe sinks) are sent for a verdict, public repositories only, capped at 10 KB. Only JS/TS source code is ever sent; secrets, schema, production config, CI and infrastructure files never are, for security reasons. No database: nothing is cached
 
 ## Later

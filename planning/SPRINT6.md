@@ -4,7 +4,11 @@ Status: scoped and briefed 2026-11-24 (moved here from Sprint 4). Renumbered fro
 
 ## First: CI workflow (carried over from Sprint 4, decided 2026-11-25)
 
-Before the AI work, add a GitHub Actions workflow that runs `npm run check`, the type check and the tests on every PR, so every Sprint 6 PR is checked by CI. Brief: `SPRINT6-TASKS.md` S6-T0.
+Before the AI work, add a GitHub Actions workflow that runs `npm run check`, the type check and the tests on every PR, so every Sprint 6 PR is checked by CI. Brief: `SPRINT6-TASKS.md` S6-T0. **Moved into Sprint 5 as P17** (user, 2026-12-02), with the deploy to our own server (P18).
+
+## Prerequisite: HTTPS on the server (2026-12-02)
+
+The app runs on our own VPS since P18, on plain HTTP at an IP address. **Sprint 6 can't ship until the server has a domain and HTTPS:** the user's API key travels from the browser to our server, and over HTTP it would be readable on the network. With a domain, Caddy gets a certificate automatically (`deploy/Caddyfile`: replace `:80` with the domain, open port 443).
 
 ## Bring your own key (decided 2026-11-24)
 
