@@ -191,7 +191,8 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 
 **Boba's queue:** P8, P5, P6, P14, P9, P10, P11, P12, then P7 last.
 
-## P14. Comment and number every non-trivial regex outside the secret scan (backend, S) — approved
+## P14. Comment and number every non-trivial regex outside the secret scan (backend, S) — in review (#58)
+**#58 (boba):** comments only, 11 files under `lib/` (`app/` has no regexes); RX-001 to RX-065; `.source` and `.flags` of all 50 exported regexes identical before and after; 1402 tests pass with no test changes, so no tester follow-up. P7 continues from RX-066. Decisions beyond the brief: 8 plain word, literal-path or extension regexes stay uncommented (listed in the PR); the `keywordSegment()`/`directory()` helpers are numbered as templates (RX-042/043) and each call site gets its own number for the built regex (RX-044, 053, 054, 057, 061). After merge, mochi turns the PR's inventory into `planning/REGEX-INVENTORY.md`.
 **Decision (user, 2026-12-02):** a developer new to the codebase spends too long working out what the regexes do. boba comments every regex that is more than a simple word match and numbers them, so the user can do a deep dive later (P15) and refactor them to be readable. The numbers are temporary: they exist to refer to each regex during that review.
 **Order:** after P6. It touches different files from the R007 work, so it won't conflict. P7 does the same for the secret scan and continues the numbering.
 **Scope:** every regex in `lib/` and `app/` (not tests) **except** the secret-scan files P7 covers (`lib/diff/constants/secret.ts` or its split files, `lib/diff/constants/patterns.ts`, `lib/diff/secret.ts`, `lib/diff/util/strip-comment.ts`). That includes path rules (`lib/diff/constants/paths.ts`), code-pattern rules (`lib/diff/change-detection.ts`, `lib/diff/code.ts`), dependency manifests, blast radius, mode change, the patch parser and `lib/constants.ts`.
@@ -211,6 +212,11 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 **Decision (user, 2026-12-02):** the user reviews every numbered regex (`planning/REGEX-INVENTORY.md`) and refactors them to be human-readable and understandable.
 **Depends on:** P14 and P7 merged (all regexes numbered and commented).
 **Notes collected for the deep dive:**
+- From P14 (#58): `paths.ts` and `constants/secret.ts` both export a `CONFIG_FILE_PATTERNS`, with different contents.
+- Three overlapping test-path checks with slightly different rules: `TEST_PATHS` (RX-057/058, lowercased path, counts `fixture`/`fixtures` folders), `TEST_FILE_PATTERNS` (RX-059/060, `i` flag) and `FIXTURE_PATTERN` (RX-028).
+- RX-046 matches `dockerfile.md` (its optional suffix accepts `.md`); RX-052 repeats the same Dockerfile pattern in a second list.
+- RX-025 builds a new `RegExp` for every added line and pattern; it could be compiled once per pattern.
+- `[\w]+` in RX-058 is just `\w+`.
 - (`ssh_private_key` in `SSH_PATTERNS` was redundant; removed in P10 instead.)
 
 **Scope and approach:** decided by the user. Behaviour changes found along the way go through the normal flow (mochi briefs, boba builds, kimchi tests). Once the refactor lands, the `RX-nnn` numbers can be removed or kept, the user's call.
