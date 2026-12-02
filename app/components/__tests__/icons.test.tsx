@@ -36,11 +36,14 @@ describe.each(ICONS)("%s", (_, Icon, src) => {
   });
 
   // display is an inline style, so a caller's `inline` class (PRForm's spinner) can't drop the size.
-  it("keeps the caller's classes and stays inline-block", () => {
+  // Regression (#59 review): a <span> sits on the text baseline, about 4 px above the middle of
+  // "Analyzing…"; the old <svg> got vertical-align: middle from Tailwind's base styles.
+  it("keeps the caller's classes, stays inline-block and is aligned to the middle", () => {
     const icon = renderIcon("inline h-4 w-4 animate-spin");
 
     expect(icon).toHaveClass("inline", "h-4", "w-4", "animate-spin");
     expect(icon.style.display).toBe("inline-block");
+    expect(icon.style.verticalAlign).toBe("middle");
   });
 
   it(`has its drawing at public${src}, with no hard-coded color`, () => {
@@ -52,11 +55,23 @@ describe.each(ICONS)("%s", (_, Icon, src) => {
 });
 
 // P16 acceptance (user, 2026-12-02): graphic assets are separate files in the app too.
+// Regression: comment lines are skipped. MaskIcon's comment names "<svg>" and used to fail this.
+const drawsSvg = (source: string) =>
+  source.split("\n").some((line) => !/^\s*(\/\/|\/?\*)/.test(line) && /<svg[\s>/]/.test(line));
+
 it("leaves no inline <svg> in the app's components", () => {
   const sources = readdirSync("app", { recursive: true, encoding: "utf8" }).filter(
     (f) => /\.[jt]sx$/.test(f) && !f.includes("__tests__"),
   );
 
   expect(sources.length).toBeGreaterThan(10);
-  expect(sources.filter((f) => readFileSync(join("app", f), "utf8").includes("<svg"))).toEqual([]);
+  expect(sources.filter((f) => drawsSvg(readFileSync(join("app", f), "utf8")))).toEqual([]);
+});
+
+it.each([
+  ["a comment naming <svg>", "// what Tailwind gives an <svg>.\n * an <svg> here\n", false],
+  ["an inline <svg> element", '  return <svg viewBox="0 0 16 16">\n', true],
+  ["an <svg> on its own line", "    <svg>\n", true],
+])("the inline-<svg> check gets %s right", (_, source, expected) => {
+  expect(drawsSvg(source)).toBe(expected);
 });
