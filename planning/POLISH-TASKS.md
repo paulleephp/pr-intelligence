@@ -224,7 +224,14 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
   - Above 640 px, the plain desktop table: `<table>`, `<thead>`, `<tr>`, `<th scope="col">`, `<td>`. No `role` attributes, no `sr-only` header, no `biome-ignore`, and `display` is never changed on table elements.
   - At 640 px and below, a separate native list (e.g. `<ul aria-label="Changed files">`, one `<li>` per file) with text labels for status, type, lines and severity (visually hidden spans via a CSS class, or a `<dl>`), following D1c's markup.
   - Each layout is hidden with `display: none` in the other's range, so only one is in the accessibility tree.
-  - Long paths stay truncated on one line in the desktop table (the `<wbr>` regression banh-mi and takoyaki found in #49).
+  - Long paths stay truncated on one line in the desktop table (the `<wbr>` regression banh-mi and takoyaki found in #49), with the full path in `title`.
+- **From D1c (#51; build from `design/analysis-files.html`, markup in `design/components.html` "Changed file row (phone list)"):**
+  - `<ul>` with visually hidden "Status:", "Type:", "Lines:", "Severity:" spans (an `sr-only` class).
+  - Set `list-style-type: ""` on the list: Tailwind's reset sets `none`, and Safari then drops list semantics.
+  - The table starts at 641 px, so use `min-[641px]:` (Tailwind's `sm:` starts at 640 px).
+  - `<wbr>` after each `/` in list paths only.
+  - Drop the table's minimum width if the app has one: it cut off the severity badge just above 640 px.
+  - Check whether the risk indicator count pills stretch when a rule name wraps on phones (fixed in the prototype).
 - **Tests:** jsdom ignores CSS, so both layouts are in the DOM and queries in `ChangedFilesTable.test.tsx` will find each path twice. takoyaki lists the tests that break in the PR. kimchi prepares the fix from takoyaki's branch (read only), scoping queries to the table or the list and adding list tests (each `<li>` shows path, status, type, lines and severity with labels), and opens a test PR the user merges right after P13b.
 **Decision (user, via banh-mi, 2026-12-02):** on a phone, the changed-files table has to scroll sideways before severity is visible.
 **Order:** after galbi's D1b (`planning/DESIGN-TASKS.md`) merges; build from `design/analysis.html` as it is then.
