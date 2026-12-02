@@ -192,7 +192,7 @@ public/
 └── data/
 ```
 
-Use `<Image />` for all image types.
+Use `<Image />` for images, except single-color icons that follow the text color: those are CSS masks (below).
 
 **Graphic assets are separate files** (user, 2026-12-02), in the app and in `design/`: no inline `<svg>` markup in components or HTML. Icons live in `public/images/icons/` (app) or `design/icons/` (prototype).
 - An icon that must follow the text color (`currentColor`) is drawn as a CSS mask: the `.svg` file as `mask-image` on an element with `background-color: currentColor` (`bg-current`). An `<img>` can't inherit `currentColor`.

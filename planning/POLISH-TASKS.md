@@ -80,6 +80,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 **Scope**
 - Backend (boba): in `lib/diff/secret.ts`, run all secret checks on only the first **300 characters** of each added line. `api_key = "<400-character value>"` is still flagged (the cut value counts as a literal). Other rules are unchanged.
 - **JWT value rule (user approved, proposed by boba):** `token` isn't an R007 keyword, so `token = "eyJ…"`, `AUTH_TOKEN=eyJ…` (.env) and `access_token: "eyJ…"` aren't flagged today at any length. A `token` name keyword would over-match (`csrfToken`, `tokenizer`, `nextPageToken`, `tokenCount`), so add a value rule to `SECRET_VALUE_RULES` instead: `valueRule("JWT", /\beyJ[\w-]{10,}\.eyJ[\w-]{10,}/)` (a JWT's header and payload both start with `eyJ`, base64 for `{"`). It applies to every file kind and variable name.
+  - **Stays as is (user, via banh-mi, 2026-12-02, #53 review):** keep `{10,}`. Don't chase JWT variations: no tests pinning the minimum length or the `\b`, and no handling of variants.
 - **Shell fix from the #34 re-review:** apply `NOT_UNION` to code files only, so `export DB_PASSWORD="hunter2xyz" | tee log` is flagged again.
 **Acceptance**
 - An 8 KB and a 100 KB single added line of `a.a.a.…`, and of `password.password.…`, are scanned quickly (under 50 ms in total; boba measured 2.0 ms worst case per 100 KB line).
@@ -108,10 +109,11 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 - Why the tests missed it: no R007 test gave a named rule a non-literal value (`process.env.X`, `${{ secrets.X }}`, a call), so the tests matched the name-only behaviour.
 **Decision in #55 (boba):** the keyword rules (password, API key, SSH) now share the named rules' builder (`assignedNameRules`); their regexes are unchanged apart from a `(?:…)` group around the keyword.
 **Failing until kimchi's test PR:** 18 tests, all fixtures whose value is under 4 characters or empty (listed in #55). Beyond the R007 files above: the shared UI fixture `app/components/__tests__/fixtures.ts:40` (`github_token = "abc"`, 11 of the 18) and `aggregate.test.ts` lines 56 and 123. Test PR: **#57**; it fails without #55, so the user merges #55 then #57 back to back.
-**Tester follow-up:** kimchi updates the tests above and adds the acceptance cases, including the non-literal values.
+**Change requested (user, via banh-mi, #55 review):** add `(?<!\btype\s+)` to the start of `SECRET_NAME`, so the generic `*_secret` rule skips TypeScript type aliases like the keyword and named rules do. Not flagged: `type aws_secret = "abcdefg"`, `type client_secret = "abcdefg"`. Still flagged: `const client_secret = "abcdefg"`, `CLIENT_SECRET=abcdefg` in `.env`. Keyword rules confirmed behaviour-neutral by banh-mi (before/after `analyzeDiff` on 27,846 lines).
+**Tester follow-up:** kimchi updates the tests above and adds the acceptance cases, including the non-literal values. kimchi adds the four type-alias cases above to #57.
 
 ## P7. Comment the secret regexes (backend, S) — approved for polish day
-**Also (user, 2026-12-02):** number each regex with the same `RX-nnn` tags as P14, continuing P14's numbering, and cover `lib/diff/constants/patterns.ts` (`PASSWORD_PATTERNS`, `API_KEY_PATTERNS`, `SSH_PATTERNS`) and `lib/diff/util/strip-comment.ts` as well. Comment format and the "non-trivial" test are in P14.
+**Also (user, 2026-12-02):** number each regex with the same `RX-nnn` tags as P14, continuing P14's numbering (from RX-067), and cover `lib/diff/constants/patterns.ts` (`PASSWORD_PATTERNS`, `API_KEY_PATTERNS`, `SSH_PATTERNS`) and `lib/diff/util/strip-comment.ts` as well. Comment format and the "non-trivial" test are in P14.
 **Order:** last of the R007 items, after P11, so the comments describe the final patterns. Comments only: no behaviour change. The user finds these regex sections hard to follow.
 **Scope:** in `lib/diff/constants/secret.ts`, one short comment per named piece: the fragments `QUOTED_VALUE`, `SHELL_QUOTED_VALUE`, `BARE_VALUE`, `DOTTED_REFERENCE`, `INTERPOLATION`, `CONFIG_VARIABLE`, `SHELL_REFERENCE`, `NON_LITERAL_WORDS`, `ASSIGNMENT`, `TYPE_ANNOTATION`, `NOT_UNION`, and the builders and tables `ASSIGNED_LITERAL`, `literalAfter`, `nameRule`, `valueRule`, `genericRule`, `keywordRules`, `SECRET_VALUE_RULES`, `SECRET_NAME_RULES`, `KEYWORD_RULES`, `LOW_RISK_LINE` (plus anything P5 or P6 adds, such as the JWT rule and the 300-character cut).
 - Each comment says what the piece matches, with one line it matches and one it doesn't, taken from the existing R007 tests (name the test file), so the examples are real and checked.
@@ -133,6 +135,8 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 **Also decided (user, via kimchi), no task:** UI text under a keyword name, the single-literal interface member and lines over 300 characters are accepted as known limitations.
 
 ## P9. Match camelCase secret names in R007 (backend, S) — approved
+**Decision beyond the brief (user approved, via boba, 2026-12-02):** also split camelCase inside a quoted string when it's followed by `:` or `=` (optionally with `]` between), because then it's a key, not a value: `"clientSecret": "…"` (JSON), `'githubToken': '…'` (YAML) and `headers["stripeSecretKey"] = "…"` are flagged. Quoted values are still never split. P9's two new regexes get their RX numbers in P7.
+**Status:** built; boba rebases onto sprint-5 after #55 merges and opens the PR.
 **Decision (user, via kimchi):** fix the "Secret names written in camelCase" limitation.
 **Order:** after P6, before P7 (P7 comments the final patterns). Same files as P5, P6 and P8. Boba's queue: P8, P5, P6, P9, P7.
 **Approach (probed by kimchi, no regex changes):** before the name rules and `LOW_RISK_LINE` run, split camelCase words with `_`: `line.replace(/([a-z0-9])([A-Z])/g, "$1_$2")`. Value rules (`ghp_`, `AKIA`, private key, JWT) keep running on the raw line. **Don't split inside quoted values:** otherwise `"abC"` becomes `"ab_C"` and passes the 4-character minimum.
@@ -191,7 +195,10 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 
 **Boba's queue:** P8, P5, P6, P14, P9, P10, P11, P12, then P7 last.
 
-## P14. Comment and number every non-trivial regex outside the secret scan (backend, S) — approved
+## P14. Comment and number every non-trivial regex outside the secret scan (backend, S) — in review (#58)
+**#58 (boba):** comments only, 11 files under `lib/` (`app/` has no regexes); RX-001 to RX-065; `.source` and `.flags` of all 50 exported regexes identical before and after; 1402 tests pass with no test changes, so no tester follow-up. P7 continues from RX-067 (see below). Decisions beyond the brief: 8 plain word, literal-path or extension regexes stay uncommented (listed in the PR); the `keywordSegment()`/`directory()` helpers are numbered as templates (RX-042/043) and each call site gets its own number for the built regex (RX-044, 053, 054, 057, 061). After merge, mochi turns the PR's inventory into `planning/REGEX-INVENTORY.md`.
+**Review (banh-mi):** the code is identical with comments stripped; all 65 comments accurate. Two fixes before merge (user OK): RX-030's comment wrongly claims `~=` is tested; and #54 adds an in-scope regex, `split(/(?<=\/)/)` in `app/components/ChangedFilesTable.tsx`, which boba numbers **RX-066** after #54 merges. Merge #58 after #54.
+**Going forward:** a regex added after P14 gets its `RX-nnn` comment in its own PR (CODER.md "Regex comments").
 **Decision (user, 2026-12-02):** a developer new to the codebase spends too long working out what the regexes do. boba comments every regex that is more than a simple word match and numbers them, so the user can do a deep dive later (P15) and refactor them to be readable. The numbers are temporary: they exist to refer to each regex during that review.
 **Order:** after P6. It touches different files from the R007 work, so it won't conflict. P7 does the same for the secret scan and continues the numbering.
 **Scope:** every regex in `lib/` and `app/` (not tests) **except** the secret-scan files P7 covers (`lib/diff/constants/secret.ts` or its split files, `lib/diff/constants/patterns.ts`, `lib/diff/secret.ts`, `lib/diff/util/strip-comment.ts`). That includes path rules (`lib/diff/constants/paths.ts`), code-pattern rules (`lib/diff/change-detection.ts`, `lib/diff/code.ts`), dependency manifests, blast radius, mode change, the patch parser and `lib/constants.ts`.
@@ -211,6 +218,11 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 **Decision (user, 2026-12-02):** the user reviews every numbered regex (`planning/REGEX-INVENTORY.md`) and refactors them to be human-readable and understandable.
 **Depends on:** P14 and P7 merged (all regexes numbered and commented).
 **Notes collected for the deep dive:**
+- From P14 (#58): `paths.ts` and `constants/secret.ts` both export a `CONFIG_FILE_PATTERNS`, with different contents.
+- Three overlapping test-path checks with slightly different rules: `TEST_PATHS` (RX-057/058, lowercased path, counts `fixture`/`fixtures` folders), `TEST_FILE_PATTERNS` (RX-059/060, `i` flag) and `FIXTURE_PATTERN` (RX-028).
+- RX-046 matches `dockerfile.md` (its optional suffix accepts `.md`); RX-052 repeats the same Dockerfile pattern in a second list.
+- RX-025 builds a new `RegExp` for every added line and pattern; it could be compiled once per pattern.
+- `[\w]+` in RX-058 is just `\w+`.
 - (`ssh_private_key` in `SSH_PATTERNS` was redundant; removed in P10 instead.)
 
 **Scope and approach:** decided by the user. Behaviour changes found along the way go through the normal flow (mochi briefs, boba builds, kimchi tests). Once the refactor lands, the `RX-nnn` numbers can be removed or kept, the user's call.
@@ -223,6 +235,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
   - **P13a, faint text:** the `--color-faint` / `text-faint` changes across 12 components and the URL placeholder, as reviewed. No table or layout changes; the disabled Analyze button keeps zinc-500. **Merged: #52** (2026-12-02; #49 closed in its favour).
   - **P13b, phone list:** D1c merged (#51), **in review: #54**. The `--n`/`clamp()` path CSS relies on a monospace font (the app's `font-mono`).
     - **Decisions in #54 (takoyaki):** the D1c path CSS sits in `app/globals.css`, scoped as `td.file .dir` / `td.file .name`, values copied exactly; the table's 36rem minimum width is dropped (fits from 641 px with no scroll); list paths have no `title`, since the full path is visible, so each path has one `title` in the DOM.
+    - **Not a concern (user, via banh-mi, #54 review):** emoji and other deliberately odd file names in path handling.
     - Until kimchi's test PR (**#56**) merges, 2 of 185 app tests fail (the "Not scanned" tooltip tests find the text twice). #56 fails without #54, so the user merges #54 then #56 back to back.
 - **P13b scope:**
   - Above 640 px, the plain desktop table: `<table>`, `<thead>`, `<tr>`, `<th scope="col">`, `<td>`. No `role` attributes, no `sr-only` header, no `biome-ignore`, and `display` is never changed on table elements.
@@ -253,7 +266,9 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 **Acceptance:** at 375 px the analysis page has no horizontal scroll and every changed file shows its severity; desktop unchanged; `npm run check`, `npx tsc --noEmit` and tests pass.
 **Tester follow-up:** kimchi checks the mobile row renders severity for each file.
 
-## P16. App icons as separate SVG files (frontend, XS) — approved
+## P16. App icons as separate SVG files (frontend, XS) — in review (#59)
+**#59 (takoyaki):** a shared `MaskIcon` sets `display: inline-block` inline, because `PRForm` passes the class `inline`, which would otherwise give the span no size and hide the spinner. Chrome: old and new identical side by side (color, size, 25/75% opacity; spinner rotates at 16×16 px in the button's color). The BlastRadius warning wasn't seen live (PR #1 doesn't trigger it). 2 of 185 app tests fail (`BlastRadius.test-signal.test.tsx` queries `svg`); kimchi's test PR **#60** merges right after #59 (adds the first spinner test and a check that no app component has inline `<svg>`). STYLEGUIDE's `<Image />` line now names the mask exception.
+**Review (banh-mi):** one fix: `verticalAlign: "middle"` in `MaskIcon`'s inline style (a span sits on the baseline, about 4 px above the old SVG's position next to "Analyzing…"); kimchi adds an assertion for it to #60. The BlastRadius warning, triggered live, matches the old one.
 **Decision (user, via galbi, 2026-12-02):** graphic assets are stored as separate files, in the app as well as in `design/` (STYLEGUIDE.md "Public Assets"). Today two components draw inline SVG: `app/components/icons/WarningIcon.tsx` (used in `BlastRadius.tsx`) and `SpinnerIcon.tsx` (used in `PRForm.tsx` with `animate-spin`). `public/` has only `.gitkeep`.
 **Scope:**
 - Move each drawing to `public/images/icons/warning.svg` and `spinner.svg`.

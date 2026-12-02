@@ -33,3 +33,36 @@ body {
   --highlight-color: #374151;
   border-radius: 0.5rem;
 }
+
+/* Changed files table, long paths (D1c, design/analysis.css): the folder part is
+   cut with an ellipsis (src/conf…/keys.ts) and the file name always shows. A name
+   wider than the column wraps. --n is the length of "/name" in characters; the
+   font is monospace, so the folder gets 100% minus that, or nothing if under 2
+   characters are left. Inline-block, not flex: flex items put a line break in
+   copied paths. */
+td.file {
+  width: 100%;
+  max-width: 0;
+}
+td.file .dir,
+td.file .name {
+  display: inline-block;
+  vertical-align: bottom;
+}
+td.file .dir {
+  --left: calc(100% - (var(--n) + 0.1) * 1ch);
+  max-width: clamp(0px, (var(--left) - 2ch) * 999, var(--left));
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+td.file .name {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Changed files list (phone, D1c). The empty string, not "none", hides the
+   bullets: Safari drops list semantics with "list-style: none". */
+ul.changed-files {
+  list-style-type: "";
+}
