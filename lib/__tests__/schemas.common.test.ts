@@ -54,10 +54,10 @@ describe("patternSchema", () => {
   it("passes real findings, with and without a line, through unchanged", () => {
     const { findings } = analyzeDiff([
       file({ filename: "src/a.ts", patch: "@@ -1 +1,2 @@\n x\n+eval(code);" }),
-      file({ filename: "infra/main.tf" }),
+      file({ filename: "src/auth/login.ts" }),
     ]).aggregate;
 
-    expect(findings.map((f) => f.id).sort()).toEqual(["R011:infra/main.tf", "R016:src/a.ts:2"]);
+    expect(findings.map((f) => f.id).sort()).toEqual(["R001:src/auth/login.ts", "R016:src/a.ts:2"]);
     for (const finding of findings) {
       expect(patternSchema.parse(finding)).toEqual(finding);
     }

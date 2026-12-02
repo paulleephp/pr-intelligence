@@ -42,7 +42,11 @@ export const FILES = {
     deletions: 2,
   }),
   high: changed("src/hash.ts", "+const d = md5(input);", { additions: 4, deletions: 4 }),
-  medium: changed(".github/workflows/ci.yml", "+  run: npm test", { additions: 3, deletions: 0 }),
+  // R001 (auth path). Was a CI workflow until R006 was removed (P19).
+  medium: changed("src/auth/session.ts", "+export const maxAgeSeconds = 3600;", {
+    additions: 3,
+    deletions: 0,
+  }),
   low: changed("package.json", '+    "zod": "^3.22.0",', { additions: 1, deletions: 0 }),
   clean: changed("README.md", "+Some docs", { additions: 2, deletions: 1, status: "added" }),
 } satisfies Record<string, ChangedFile>;

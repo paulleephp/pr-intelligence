@@ -50,15 +50,17 @@ describe("RiskIndicator", () => {
   it("reveals the affected files and messages when a rule is expanded", async () => {
     const user = userEvent.setup();
     render(<RiskIndicator aggregate={mixedReport().analysis.analysis.aggregate} />);
-    const summary = screen.getByText("CI/CD workflow modified").closest("summary") as HTMLElement;
+    const summary = screen
+      .getByText("Authentication files modified")
+      .closest("summary") as HTMLElement;
     const details = summary.closest("details") as HTMLDetailsElement;
 
     expect(details.open).toBe(false);
     await user.click(summary);
 
     expect(details.open).toBe(true);
-    expect(within(details).getByText(".github/workflows/ci.yml")).toBeInTheDocument();
-    expect(within(details).getByText("CI change detected")).toBeInTheDocument();
+    expect(within(details).getByText("src/auth/session.ts")).toBeInTheDocument();
+    expect(within(details).getByText("Potential auth change detected")).toBeInTheDocument();
   });
 
   it("only lists a rule's own findings under it", () => {
