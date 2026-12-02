@@ -94,7 +94,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 **Docs (mochi, when merged):** add to `docs/KNOWN-LIMITATIONS.md` (R007): "a JWT is always flagged; the app doesn't check whether it's a public key, such as a Supabase anon key", and "only the first 300 characters of each added line are checked for secrets; a secret that starts after character 300 isn't detected" (e.g. in a minified file).
 **Tester follow-up:** kimchi adds the long-line regression test, the acceptance cases and one case for the unclosed quote. The timing test asserts a loose bound (under 1 s for the 8 KB and 100 KB lines together) so it isn't flaky on shared CI runners; the 50 ms target is checked by hand and the measured time reported in the PR. A regression still fails clearly: the old behaviour takes about 2 minutes on the 100 KB line. **In review: #53** (measured 43–45 ms for all 12 scans; 14/14 mutations caught).
 
-## P6. Named R007 rules flag a name without checking the value (backend, S) — approved for polish day
+## P6. Named R007 rules flag a name without checking the value (backend, S) — in review (#55)
 **Order:** after P5 (same file, `lib/diff/constants/secret.ts`). Found by banh-mi, confirmed on `sprint-5` at `bddf2ae`; older than #34, which doesn't touch it.
 **Cause:** the rules built by `nameRule` (`GITHUB_TOKEN`, `AWS_SECRET`, `AWS_ACCESS_KEY`, `ENCRYPTION_KEY`, `OAUTH_TOKEN`, `STRIPE_SECRET`, `SLACK_TOKEN`, `JWT_SECRET`) end at `name =` or `name:` and never check the value. It's the same false alarm P1 fixed for passwords. The worst case is the standard GitHub Actions line `GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}`, so almost any PR touching a workflow gets a critical finding.
 **Scope:** give `nameRule` the same assigned-literal check as the generic and keyword rules (`ASSIGNMENT` + `literalAfter(fileKind)`, one rule per file kind).
@@ -106,6 +106,8 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
   - `rules.R007.formats.test.ts`: the `"SLACK_BOT_TOKEN with no value", "SLACK_BOT_TOKEN="` case expects an empty value to be flagged; it should expect no finding.
   - `rules.R007.formats.test.ts` lines 22, 29, 36 expect `const github_token = "abc";` to be flagged. `rules.R007.skips.test.ts` line 12 (`const latestToken = { github_token: 'abc' }`, expects 1 finding) fails for the same reason. Line 74 keeps passing (it expects `[]` on a test path), but with `"abc"` it would no longer test the skip. `"abc"` is under the 4-character minimum; if those tests are about something else, use a 4+ character value.
 - Why the tests missed it: no R007 test gave a named rule a non-literal value (`process.env.X`, `${{ secrets.X }}`, a call), so the tests matched the name-only behaviour.
+**Decision in #55 (boba):** the keyword rules (password, API key, SSH) now share the named rules' builder (`assignedNameRules`); their regexes are unchanged apart from a `(?:…)` group around the keyword.
+**Failing until kimchi's test PR:** 18 tests, all fixtures whose value is under 4 characters or empty (listed in #55). Beyond the R007 files above: the shared UI fixture `app/components/__tests__/fixtures.ts:40` (`github_token = "abc"`, 11 of the 18) and `aggregate.test.ts` lines 56 and 123. The user merges #55 and the test PR back to back.
 **Tester follow-up:** kimchi updates the tests above and adds the acceptance cases, including the non-literal values.
 
 ## P7. Comment the secret regexes (backend, S) — approved for polish day
