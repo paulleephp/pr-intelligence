@@ -249,5 +249,16 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 **Acceptance:** at 375 px the analysis page has no horizontal scroll and every changed file shows its severity; desktop unchanged; `npm run check`, `npx tsc --noEmit` and tests pass.
 **Tester follow-up:** kimchi checks the mobile row renders severity for each file.
 
+## P16. App icons as separate SVG files (frontend, XS) — approved
+**Decision (user, via galbi, 2026-12-02):** graphic assets are stored as separate files, in the app as well as in `design/` (STYLEGUIDE.md "Public Assets"). Today two components draw inline SVG: `app/components/icons/WarningIcon.tsx` (used in `BlastRadius.tsx`) and `SpinnerIcon.tsx` (used in `PRForm.tsx` with `animate-spin`). `public/` has only `.gitkeep`.
+**Scope:**
+- Move each drawing to `public/images/icons/warning.svg` and `spinner.svg`.
+- Both use `currentColor` today. Keep that look with a CSS mask: the components render an element with `mask-image: url(/images/icons/….svg)` (plus `mask-repeat: no-repeat`, `mask-size: contain`) and `bg-current`, so the color still comes from the parent. Don't hard-code token colors into the files. (galbi's suggestion, not yet built or tested.)
+- `SpinnerIcon`'s two shapes use 25% and 75% opacity; check in the browser that the mask keeps them, and that `animate-spin` still works.
+- Keep the components' names, props and sizes, so `BlastRadius` and `PRForm` don't change. Both stay decorative (`aria-hidden="true"`).
+- Any new icon (e.g. a lock icon in Sprint 6) follows the same rule.
+**Acceptance:** no inline `<svg>` left under `app/`; both icons look the same as before (color, size, spinner animation); `npx tsc --noEmit`, `npm run check` and tests pass. takoyaki lists any test that breaks; kimchi updates it.
+**Order:** after P13b (same frontend owner); independent of backend work.
+
 ## Site: GitHub Pages (urgent, done outside the sprint flow)
 `docs/index.html`, `docs/site.css`, `docs/.nojekyll`, served from main `/docs` at https://paulleephp.github.io/pr-intelligence/ (PR #36 into main, takoyaki). Decisions: a light mode was designed for the site (the style guide is dark-only): the header band stays dark in both modes, and light-mode severity badges use the mark color for border and dot with neutral dark text. Add these values to STYLEGUIDE.md if the app gets a light mode.

@@ -192,7 +192,12 @@ public/
 └── data/
 ```
 
-Use `<Image />` for all image types. For SVGs, either import as image or component.
+Use `<Image />` for all image types.
+
+**Graphic assets are separate files** (user, 2026-12-02), in the app and in `design/`: no inline `<svg>` markup in components or HTML. Icons live in `public/images/icons/` (app) or `design/icons/` (prototype).
+- An icon that must follow the text color (`currentColor`) is drawn as a CSS mask: the `.svg` file as `mask-image` on an element with `background-color: currentColor` (`bg-current`). An `<img>` can't inherit `currentColor`.
+- An icon with a fixed color may use `<img>` / `<Image />`.
+- Decorative icons stay hidden from screen readers (`aria-hidden="true"` on the masked element, `alt=""` on an `<img>`).
 
 **Don't store**: Secrets, dynamic uploads, files >5MB, sensitive data.
 

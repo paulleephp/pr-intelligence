@@ -19,7 +19,7 @@
 - Never show severity or verdicts by color alone; check every page at mobile width (375 px).
 - Design every state the brief lists (empty, loading, error, disabled), not just the happy path. Show states side by side on the page, labelled.
 - Figma mirrors the prototype, not the other way round. If they differ, `design/` is right.
-- **Assets are separate files** (user, 2026-12-02): no inline `<svg>` in the HTML. Icons live in `design/icons/` and load with `<img alt="">` (decorative) or a meaningful `alt`. Whether this also applies to the app's icon components (`app/components/icons/*.tsx`) is undecided.
+- **Assets are separate files** (user, 2026-12-02): no inline `<svg>` in the HTML. Icons live in `design/icons/` and load with `<img alt="">` (decorative) or a meaningful `alt`. The rule covers the app's icons too (user, 2026-12-02; STYLEGUIDE.md "Public Assets", POLISH-TASKS P16).
 
 ## D1. Current app as a prototype, with the style guide palette (S) — merged (#46, 2026-12-02)
 **Why:** a baseline that later designs build on, and the visual target for U7 (palette) and U8 (logo), which aren't built yet.
