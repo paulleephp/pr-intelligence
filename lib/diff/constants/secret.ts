@@ -93,4 +93,20 @@ export const KEYWORD_RULES: Record<KeywordScanType, readonly SecretScan[]> = {
   apiKey: keywordRules(API_KEY_PATTERNS),
 };
 
+export const CAMEL_CASE_BOUNDARY = /[a-z0-9](?=[A-Z])/g;
+const QUOTED_KEY = String.raw`(["'\x60])[^"'\x60\n]*\1(?=\]?\s*(?::|=(?!=)))`;
+const QUOTED_TEXT = String.raw`(["'\x60]).*?(?:\2|$)`;
+const UNQUOTED_VALUE = String.raw`[=:]\s*[^\s"'\x60{[]\S*`;
+const WORD_BOUNDARY = CAMEL_CASE_BOUNDARY.source;
+const CODE_SEGMENTS = new RegExp(`${QUOTED_KEY}|${QUOTED_TEXT}|${WORD_BOUNDARY}`, "g");
+const CONFIG_SEGMENTS = new RegExp(
+  `${QUOTED_KEY}|${QUOTED_TEXT}|${UNQUOTED_VALUE}|${WORD_BOUNDARY}`,
+  "g",
+);
+export const CAMEL_CASE_SEGMENTS: Record<SecretFileKind, RegExp> = {
+  code: CODE_SEGMENTS,
+  config: CONFIG_SEGMENTS,
+  shell: CONFIG_SEGMENTS,
+};
+
 export const LOW_RISK_LINE = /(?<![a-z])(?:todo|fixme|example|demo|mock|test)(?![a-z])/i;

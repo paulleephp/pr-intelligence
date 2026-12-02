@@ -25,6 +25,7 @@ import {
   getSecretFoundData,
   getSSHFoundData,
 } from "./util/format-data";
+import { splitCamelCase } from "./util/split-camel-case";
 import { stripTrailingComment } from "./util/strip-comment";
 import { isTestPath } from "./util/test-path";
 
@@ -75,9 +76,10 @@ const findMatch = (context: SecretLineContext): string | null => {
   if (valueMatch) {
     return valueMatch;
   }
-  const code = stripTrailingComment(context.rawLine).trim();
-  const filterTarget = code || context.rawLine;
-  return LOW_RISK_LINE.test(filterTarget) ? null : findNameMatch(context);
+  const nameLine = splitCamelCase(context.rawLine, context.fileKind);
+  const code = stripTrailingComment(nameLine).trim();
+  const filterTarget = code || nameLine;
+  return LOW_RISK_LINE.test(filterTarget) ? null : findNameMatch({ ...context, rawLine: nameLine });
 };
 
 const getSecretFileKind = (filename: string): SecretFileKind => {
