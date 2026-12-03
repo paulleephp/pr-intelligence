@@ -153,7 +153,8 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 **Docs (mochi, done 2026-12-03):** "Secret names written in camelCase" removed from KNOWN-LIMITATIONS, TESTING.md and ROADMAP "Later". The YAML gap isn't listed (user, 2026-12-03).
 **Tester follow-up:** kimchi adds the acceptance cases.
 
-## P10. Remaining `ssh_key` false alarms (backend, S) — approved
+## P10. Remaining `ssh_key` false alarms (backend, S) — in review (#70)
+**#70 (boba):** decisions beyond the brief: (1) `ssh_key_passphrase` and `private_key_passphrase` added to `SSH_PATTERNS`, so `SSH_KEY_PASSPHRASE=…` / `PRIVATE_KEY_PASSPHRASE=…` stay flagged under "must end the name"; (2) "must end the name" also applies to `private_key`, so `PRIVATE_KEY_BASE64` and `privateKeyPem` are no longer flagged (**open, for the user**: these often hold real keys in JS deploys, and a base64-encoded key has no `-----BEGIN` header to catch). Vitest 1495/0, no existing test changes.
 **Decision (user, via banh-mi).** **Order:** after P2 (#41) merges, before P7.
 **Scope**
 - For the SSH keywords only, the keyword must end the name. Today it may be followed by more name characters, so `SSH_KEY_PATH=/home/u/.ssh/id_rsa` (`.env`), `const SSH_KEYGEN_ARGS = "-t ed25519";`, `const sshKeys = "…"` and `sshKeyPath = "~/.ssh/id_rsa"` are flagged. Accepted trade-off: a name like `SSH_KEY_B64` is no longer flagged.
@@ -331,7 +332,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 **HTTPS is required before Sprint 6 ships** (users send their Anthropic API key to the app). With the domains above it's in place from the first deploy.
 **Order:** after P17. The deploy itself waits for P6, P7, P9–P12 and P16 to merge.
 
-## P20. Automatic update PRs for Next.js and React (backend, XS) — version updates ready to merge (#69, 0cc81f9); Dependabot deferred
+## P20. Automatic update PRs for Next.js and React (backend, XS) — version updates merged (#69); Dependabot deferred
 **Status (boba, 2026-12-03):** #69 updates to Next 16.5.0 and React 19.3.1. Next 16.5.0 bundles React `19.3.0-canary-89d7b2b4-20261123`, which contains the GHSA-xqc2-xf4c-x3h3 fix. Checks, build and `npm audit` pass (Vitest 1463/0); P18's release still has no image packages. **Dependabot deferred** (user, via boba): `.github/dependabot.yml` isn't in #69. Notes for when it's picked up: without `target-branch`, an `allow` list also limits security updates; with `target-branch: staging` the config covers version updates only and security PRs still go to `main`; the config takes effect only once it's on `main`.
 **Why (user, 2026-12-03):** the worst Next.js CVEs hit the App Router core, which can't be switched off, so the main defence is patching fast. With deploy-on-merge (P18), a patched build is live minutes after the user merges.
 **Scope:** `.github/dependabot.yml` for npm: weekly version updates grouped into one PR for `next`, `react`, `react-dom` (and `eslint-config-next` / `@next/*` if present); other packages security updates only. Limit open PRs to a few. Label the PRs so they're easy to spot. Say in the PR which branch Dependabot targets (default branch `main`, or `staging`); the user decides. The user turns on Dependabot alerts and security updates in the repo settings (agents can't).
