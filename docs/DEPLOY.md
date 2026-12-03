@@ -59,6 +59,12 @@ Merge into `main` and watch the Deploy workflow in the Actions tab. Then check:
 
 After each deploy, the workflow checks the public site: the home page and both API routes with a real PR. If that fails, the workflow fails and the release gets no tag, but it stays live. Look at the failed step: a 401 means a wrong `GITHUB_TOKEN`, and a certificate or DNS error isn't the release's fault. If the release is at fault, roll back. On the server, `free -m` and `systemctl status pr-intelligence` show the memory used.
 
+To see which commit is live at any time:
+
+    curl https://prrev.you/health            # {"status":"ok","release":"<commit sha>"}
+
+The same URL is the one to give an uptime monitor, if you add one.
+
 ## Later deploys
 
 - Merging into `main` is all it takes. To deploy `main` again without a merge, start the Deploy workflow by hand (Actions → Deploy → Run workflow).
