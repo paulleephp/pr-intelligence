@@ -134,7 +134,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 
 **Also decided (user, via kimchi), no task:** UI text under a keyword name, the single-literal interface member and lines over 300 characters are accepted as known limitations.
 
-## P9. Match camelCase secret names in R007 (backend, S) — approved
+## P9. Match camelCase secret names in R007 (backend, S) — in re-review (#62)
 **Decision beyond the brief (user approved, via boba, 2026-12-02):** also split camelCase inside a quoted string when it's followed by `:` or `=` (optionally with `]` between), because then it's a key, not a value: `"clientSecret": "…"` (JSON), `'githubToken': '…'` (YAML) and `headers["stripeSecretKey"] = "…"` are flagged. Quoted values are still never split. P9's two new regexes get their RX numbers in P7.
 **Status:** in review (#62). **Decision in #62 (boba):** unquoted values in config and shell files are never split either, like quoted ones. Otherwise `DB_PASSWORD=myTestPw9` (.env) became `my_Test_Pw9` and was skipped by the "test" placeholder filter, and `DB_PASSWORD=abC` became a false alarm. P9 adds 6 regexes or pieces for P7 to number (listed in #62). 1472/0 with no test changes; kimchi adds the acceptance and unquoted-value cases after merge. **Review (banh-mi):** code files clean (8,889 real camelCase lines: 3 correct new finds, 0 lost). **User decision (c), 2026-12-03: no camelCase split in YAML files.** Kubernetes and Helm keys such as `secretName: tls-cert` and `existingSecret: my-db-secret` became critical false alarms. This overrides the YAML part of the quoted-key decision above; JS/TS is unchanged. After merge, mochi replaces "Secret names written in camelCase" in KNOWN-LIMITATIONS with one line: camelCase secret names in YAML files aren't matched.
 **Decision (user, via kimchi):** fix the "Secret names written in camelCase" limitation.
@@ -147,7 +147,8 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 - Accepted new matches (same as snake_case today): `secretName = "db-credentials"`, `isSecret = "true"`
 - `const password = "abC";` still not flagged (no split inside the value)
 - kimchi applied the split temporarily and 0 of 1187 backend tests failed, so no tests change. `npm run check`, `npx tsc --noEmit` and tests pass.
-**Docs (mochi):** remove "Secret names written in camelCase" from KNOWN-LIMITATIONS once merged.
+**Update (boba, 2026-12-03):** #62 now leaves YAML files unsplit (decision (c)); back with banh-mi for re-review. YAML cases for kimchi are in the PR body.
+**Docs (mochi):** once merged, narrow "Secret names written in camelCase" in KNOWN-LIMITATIONS to YAML files (`clientSecret: …` and `'githubToken': '…'` in YAML stay unflagged) instead of removing it.
 **Tester follow-up:** kimchi adds the acceptance cases.
 
 ## P10. Remaining `ssh_key` false alarms (backend, S) — approved
