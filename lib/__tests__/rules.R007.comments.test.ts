@@ -66,13 +66,23 @@ describe("R007 - comments (P12)", () => {
 
   // Known limits in JS/TS (#71), listed in docs/KNOWN-LIMITATIONS.md.
   describe("known limits", () => {
-    it("skips code after a block comment on the same line", () => {
-      expect(found('/* x */ password = "hunter2xyz";')).toEqual([]);
+    it.each([
+      ["src/a.ts", '/* x */ password = "hunter2xyz";'],
+      ["src/Page.tsx", '      {/* note */} <Field password="hunter2xyz" />'],
+    ])("skips code after a block comment on the same line in %s: %s", (filename, line) => {
+      expect(found(line, filename)).toEqual([]);
     });
 
     // As before P12: a // with no space before it isn't a comment, or URLs would be cut off.
     it("flags a secret after a // with no space before it", () => {
       expect(found('const a = 1;// password = "hunter2xyz"')).toEqual([
+        expect.stringContaining("Potential password detected"),
+      ]);
+    });
+
+    // The quote in the regex looks like the start of a string, so the // after it isn't seen.
+    it("still scans a comment after a regex with a quote in it", () => {
+      expect(found('const re = /\'/; // password = "hunter2xyz"')).toEqual([
         expect.stringContaining("Potential password detected"),
       ]);
     });
