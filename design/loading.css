@@ -1,0 +1,114 @@
+/* Loading state and its transition to the results (D4).
+   Uses components.css and analysis.css: the skeleton is the results markup with
+   .sk blocks in place of the data, so its cards line up with the real ones.
+   A label is real text only if it's in the same place in every result. The
+   severity parts are blocks too: a PR with no findings doesn't show them. */
+.sk {
+  display: inline-flex;
+  align-items: center;
+  width: var(--w, 4ch);
+  max-width: 100%;
+  height: 1lh; /* as tall as the line of text it stands for */
+  vertical-align: top;
+}
+.sk::before {
+  content: "";
+  width: 100%;
+  height: 0.75em;
+  border-radius: 4px;
+  background: var(--status-border);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* The skeleton and the results share one place on the page. */
+.stage {
+  position: relative;
+  margin: 48px auto;
+}
+.stage .results {
+  margin: 0;
+}
+
+/* "Analyzing PR": in front of the first card, and stays in view on scroll. */
+.analyzing-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.analyzing {
+  position: sticky;
+  top: 88px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  margin: 32px auto 0;
+  padding: 12px 20px;
+  border: 1px solid var(--status-border);
+  border-radius: 999px;
+  background: var(--surface-page);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 50%);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* Transition: the results appear at once, at full opacity and ready to use.
+   The loading layer, now on top of them, fades out in 250ms. The labels and
+   cards they share are in the same place, so only the data seems to change. */
+.loading.is-done,
+main:not(:has(#loading:checked)) > .demo + .stage > .loading {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: clip; /* not hidden: that would move the sticky spinner */
+  pointer-events: none;
+  animation: loading-out 250ms ease-out forwards;
+}
+@keyframes loading-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 640px) {
+  .analyzing {
+    margin-top: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk::before {
+    animation: none;
+  }
+  .loading.is-done,
+  main:not(:has(#loading:checked)) > .demo + .stage > .loading {
+    display: none;
+  }
+}
+
+/* loading-transition.html only: radio buttons stand in for the app's state.
+   In the app, the results are added when they arrive and the loading layer is
+   removed when its animation ends. */
+.demo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 32px;
+  border: 0;
+  padding: 0;
+}
+.demo legend {
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--text-faint);
+}
+main:not(:has(#findings:checked)) .when-findings,
+main:not(:has(#none:checked)) .when-none {
+  display: none;
+}
