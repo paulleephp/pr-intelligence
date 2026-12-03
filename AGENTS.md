@@ -48,7 +48,7 @@ Rules and severity are fully deterministic; no AI is involved in detection or se
 | DB client / ORM | To be decided if the cache is picked up (recommended: Supabase JS client) |
 | DB management | Supabase MCP server (agents manage schema and migrations through it; see `planning/SPRINT7.md`) |
 | Testing | Vitest (Playwright planned) |
-| CI/CD | GitHub Actions: CI on PRs (P17) and deploy on merge to `main` (P18), planned in Sprint 5 |
+| CI/CD | GitHub Actions: CI on every PR (`checks`, P17, #61); deploy on merge to `main` (P18) in review |
 | Hosting | Our own VPS (Ubuntu 24.04, 1 GB RAM, 1 CPU): Next.js standalone server under systemd behind Caddy, built in GitHub Actions. Previously Vercel |
 
 ### Core Principles

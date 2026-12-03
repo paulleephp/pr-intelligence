@@ -23,17 +23,6 @@ R015 matches text on changed lines only, so:
 1. **It can't tell whether a value was validated.** Any dynamic value assigned to `window.location` is flagged, even if it was checked against an allowlist elsewhere.
 2. **A bare `location = url` isn't flagged.** Only `window.`/`document.`/`self.`/`top.`/`parent.`/`globalThis.` prefixed locations, `location.href =`, and `location.assign()`/`location.replace()` are matched.
 
-### Secret names written in camelCase (R007)
-
-Secret detection was built around `snake_case`, `SCREAMING_SNAKE` and `dot.case` names. camelCase names are handled inconsistently, in both directions:
-
-1. **Some real camelCase secrets are missed.** The named rules and the catch-all `*_secret` rule need a `_` or `.` between words, so `githubToken`, `clientSecret`, `jwtSecret`, `stripeSecretKey` and `slackBotToken` aren't flagged. `github_token`, `client_secret` and the rest are. (`apiKey` and `dbPassword` *are* flagged, because the password, API key and SSH keywords may appear anywhere in a name, in any case.)
-2. **camelCase placeholders aren't recognised.** The test/mock/demo/example/todo/fixme filter needs the word to stand alone, so `mock_api_key = "…"` and `test_password = "…"` are skipped, but `mockApiKey = "…"` and `testPassword = "…"` are flagged.
-
-Token values with a known format (`ghp_…`, `AKIA…`, `xoxb-…`, `sk_live_…`, private key headers) are detected whatever the variable is called.
-
-Not fixed yet. The fix (splitting names on camelCase boundaries as well as `_` and `.`) touches every name rule and the placeholder filter.
-
 ### Passwords, API keys and SSH keys found by name (R007)
 
 A password, API key or SSH keyword is reported only when it's part of a key or variable name that is **assigned a literal value**, such as `const password = "hunter2xyz";`, `DB_PASSWORD=supersecret` in `.env` or `password: "s3cr3t-value"` in YAML. In code the value must be quoted; in `.env`, config and shell files it may be unquoted. Until November 2026 any line that merely *contained* a keyword was reported, so names like `passwordHashingPatterns` were flagged as critical. Since December 2026 the named rules (`GITHUB_TOKEN`, `AWS_SECRET`, `JWT_SECRET`, `SLACK_TOKEN` and the rest) and the `*_secret` rule work the same way, so `GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}` in a workflow is no longer flagged.
