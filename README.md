@@ -60,7 +60,7 @@ Files that aren't tied to one language get a **basic layer** of checks for DevOp
 
 CI workflows and infrastructure files (`.github/workflows/**`, `docker-compose*`, Terraform, Kubernetes, Helm) have no rules of their own: changing one isn't a finding. They're still scanned for secrets and production settings like any other text file.
 
-These checks cover the common forms only, such as `KEY=value` in `.env` and `key: value` in YAML. They stay because `.env` files, workflows and Kubernetes YAML are where JS/TS projects most often leak credentials. Unusual forms are listed in [docs/KNOWN-LIMITATIONS.md](docs/KNOWN-LIMITATIONS.md) rather than fixed.
+These checks cover the common forms only, such as `KEY=value` in `.env` and `key: value` in YAML. They stay because `.env` files, workflows and Kubernetes YAML are where JS/TS projects most often leak credentials. Unusual forms aren't covered.
 
 Files in other languages still count toward file and line statistics and path-based checks, such as a sensitive `auth/` folder.
 

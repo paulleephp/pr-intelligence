@@ -148,8 +148,8 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 - `const password = "abC";` still not flagged (no split inside the value)
 - kimchi applied the split temporarily and 0 of 1187 backend tests failed, so no tests change. `npm run check`, `npx tsc --noEmit` and tests pass.
 **Update (boba, 2026-12-03):** #62 now leaves YAML files unsplit (decision (c)); back with banh-mi for re-review. YAML cases for kimchi are in the PR body.
-**Decision (user, 2026-12-03):** "spending time on YAML config is not the focus we want." No more YAML work in P9: banh-mi reviews the JS/TS behaviour and doesn't raise YAML edge cases; kimchi's P9 tests cover JS/TS, plus one case pinning that YAML isn't split. Any YAML gap is a one-line entry in KNOWN-LIMITATIONS.
-**Docs (mochi):** once merged, narrow "Secret names written in camelCase" in KNOWN-LIMITATIONS to YAML files (`clientSecret: …` and `'githubToken': '…'` in YAML stay unflagged) instead of removing it.
+**Decision (user, 2026-12-03):** "spending time on YAML config is not the focus we want." No more YAML work in P9: banh-mi reviews the JS/TS behaviour and doesn't raise YAML edge cases; kimchi's P9 tests cover JS/TS, plus one case pinning that YAML isn't split. YAML gaps aren't listed in KNOWN-LIMITATIONS.
+**Docs (mochi):** once merged, remove "Secret names written in camelCase" from KNOWN-LIMITATIONS. The YAML gap isn't listed (user, 2026-12-03).
 **Tester follow-up:** kimchi adds the acceptance cases.
 
 ## P10. Remaining `ssh_key` false alarms (backend, S) — approved
@@ -229,7 +229,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 
 **Scope and approach:** decided by the user. Behaviour changes found along the way go through the normal flow (mochi briefs, boba builds, kimchi tests). Once the refactor lands, the `RX-nnn` numbers can be removed or kept, the user's call.
 
-**Scope policy (user, via banh-mi, 2026-11-27):** the product is "focused on JS/TS, with a basic layer of checks for DevOps and config anti-patterns". Non-JS checks cover the common forms only; their edge cases go to KNOWN-LIMITATIONS by default, and a cheap fix for a frequent false alarm can still be approved case by case (as P11 was). Recorded in AGENTS.md (Language Scope, Key Decision 6) and README.
+**Scope policy (user, via banh-mi, 2026-11-27):** the product is "focused on JS/TS, with a basic layer of checks for DevOps and config anti-patterns". Non-JS checks cover the common forms only; their edge cases aren't fixed by default, and a cheap fix for a frequent false alarm can still be approved case by case (as P11 was). **Update (user, 2026-12-03):** non-JS edge cases aren't listed in KNOWN-LIMITATIONS either; the JS/TS focus covers them. Recorded in AGENTS.md (Language Scope, Key Decision 6) and README.
 
 ## P13. Mobile changed-files row and faint text contrast (frontend, S) — merged (#52, #54, #56)
 **Change (user, via banh-mi, 2026-12-02): no redundant ARIA roles.** #49 restyled the table on phones (`display: grid` on rows) and added explicit `role` attributes plus a `noRedundantRoles` ignore to restore the table semantics that drops. The user rejected that (W3C's first rule of ARIA). Instead:
