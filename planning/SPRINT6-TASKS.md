@@ -14,7 +14,17 @@
 
 ## S6-T1. Tokens, fonts and shared styles (takoyaki, M) — U7, part 1
 **Why:** every later change reads from these, so they land first.
-- **Tokens:** the values of `design/tokens.css` as Tailwind v4 theme tokens in `app/globals.css` (`@theme`), so components use names such as `bg-card` or `text-sev-high`, not hex values. Same values as STYLEGUIDE.md. `--color-faint` already exists.
+- **Tokens:** the values of `design/tokens.css` as Tailwind v4 theme tokens in `app/globals.css` (`@theme`), so components use names such as `bg-card` or `text-sev-high`, not hex values. `--color-faint` already exists. Names in the app are shorter than in `tokens.css`, one to one (takoyaki, 2026-12-04):
+
+  | `design/tokens.css` | App |
+  |---|---|
+  | `--surface-page`, `-card`, `-border` | `page`, `card`, `border` |
+  | `--text-primary`, `-secondary`, `-faint` | `primary`, `secondary`, `faint` |
+  | `--sev-<level>-text` | `sev-<level>` |
+  | `--sev-<level>-mark`, `-border`, `-badge`, `-badge-text` | same suffixes, e.g. `sev-high-mark` |
+  | `--cta-bg`, `-bg-hover`, `-text` | `cta`, `cta-hover`, `cta-text` |
+  | `--status-*`, `--state-*`, `--brand-emerald`, `--brand-cyan`, `--mark-glyph`, `--wordmark` | unchanged |
+
 - **One theme, light (D5):** the `prefers-color-scheme` block goes; the page background and text come from the tokens, with `color-scheme: light`. Build the token names, fonts and shared maps now; the PR waits for D5's color values.
 - **Fonts:** Inter (body), Space Grotesk (display) and JetBrains Mono (mono) through `next/font/google`, replacing Geist. `next/font` serves them from our own site; don't copy the prototype's Google Fonts `@import`. Remove the `Arial` body font, which overrides the loaded one today.
 - **Shared maps:** `_lib/severity.ts` (badge styles as in D5) and `_lib/file-display.ts` (status, PR state, "Not scanned").
