@@ -41,14 +41,7 @@ export interface PRStateStyle {
   text: string;
 }
 
-export type AffectedArea =
-  | "auth"
-  | "database"
-  | "cicd"
-  | "configuration"
-  | "tests"
-  | "infrastructure"
-  | "security";
+export type AffectedArea = "auth" | "database" | "configuration" | "tests" | "security";
 
 export interface AffectedAreaFile {
   filename: string;

@@ -6,9 +6,7 @@ export type PatternCriteria =
   | "DATABASE"
   | "SECURITY"
   | "CONFIGURATION"
-  | "DEPENDENCIES"
-  | "CI_CD"
-  | "INFRASTRUCTURE";
+  | "DEPENDENCIES";
 
 export interface Pattern {
   ruleId: string;

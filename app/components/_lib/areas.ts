@@ -9,30 +9,24 @@ export const AREA_BY_RULE: Readonly<Record<string, AffectedArea>> = {
   R001: "auth",
   R003: "database",
   R004: "database",
-  R006: "cicd",
   R009: "configuration",
   R010: "tests",
-  R011: "infrastructure",
   R014: "security",
 } satisfies Partial<Record<keyof typeof RISK_RULES, AffectedArea>>;
 
 export const AREA_ORDER: readonly AffectedArea[] = [
   "auth",
   "database",
-  "cicd",
   "configuration",
   "tests",
-  "infrastructure",
   "security",
 ];
 
 export const AREA_LABELS: Readonly<Record<AffectedArea, string>> = {
   auth: "Auth",
   database: "Database",
-  cicd: "CI/CD",
   configuration: "Configuration",
   tests: "Tests",
-  infrastructure: "Infrastructure",
   security: "Security",
 };
 

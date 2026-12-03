@@ -52,7 +52,7 @@
       <li class="card"><h3>Overall severity</h3><p>The PR gets the highest severity among its findings (critical, high, medium, low or none), with a distribution of findings and files by severity.</p></li>
       <li class="card"><h3>Changed files table</h3><p>Every changed file with its type, status and severity. Binary files and files without a diff are marked "Not scanned", never shown as clean.</p></li>
       <li class="card"><h3>Blast radius</h3><p>How widely the PR spreads, separate from severity: number of changed files, how many top-level modules they touch, and whether tests changed alongside JS/TS source. The file count and module spread are each rated contained, moderate or wide, and the PR gets the higher of the two. The tests signal says whether source changed without tests.</p></li>
-      <li class="card"><h3>Affected Areas</h3><p>Changed files grouped by area (Auth, Database, CI/CD, Configuration, Tests, Infrastructure, Security), with each file's severity within that area.</p></li>
+      <li class="card"><h3>Affected Areas</h3><p>Changed files grouped by area (Auth, Database, Configuration, Tests, Security), with each file's severity within that area.</p></li>
       <li class="card"><h3>Findings by severity</h3><p>Findings grouped into critical, high, medium and low, each showing the file and what was detected.</p></li>
     </ul>
   </section>
@@ -68,12 +68,10 @@
         <tr><td class="id">R003</td><td class="flags">Database migration added or modified</td><td><span class="badge sev-medium">Medium</span></td><td class="scope">Any file (path)</td></tr>
         <tr><td class="id">R004</td><td class="flags">Database migration deleted</td><td><span class="badge sev-high">High</span></td><td class="scope">Any file (path)</td></tr>
         <tr><td class="id">R005</td><td class="flags">Dependencies added, removed or upgraded</td><td><span class="badge sev-low">Low</span></td><td class="scope">Dependency manifests</td></tr>
-        <tr><td class="id">R006</td><td class="flags">CI/CD workflow modified</td><td><span class="badge sev-medium">Medium</span></td><td class="scope">Any file (path)</td></tr>
         <tr><td class="id">R007</td><td class="flags">Private key, API key or password pattern</td><td><span class="badge sev-critical">Critical</span></td><td class="scope">Any text file</td></tr>
         <tr class="muted-row"><td class="id">R008</td><td class="flags">More than 500 lines changed</td><td><span class="badge sev-medium">Medium</span></td><td class="scope">Not implemented</td></tr>
         <tr><td class="id">R009</td><td class="flags">Production configuration modified</td><td><span class="badge sev-high">High</span></td><td class="scope">Any file</td></tr>
         <tr><td class="id">R010</td><td class="flags">Test files removed</td><td><span class="badge sev-medium">Medium</span></td><td class="scope">Any file (path)</td></tr>
-        <tr><td class="id">R011</td><td class="flags">Infrastructure changes</td><td><span class="badge sev-medium">Medium</span></td><td class="scope">Any file (path)</td></tr>
         <tr><td class="id">R012</td><td class="flags">Crypto algorithm changed</td><td><span class="badge sev-high">High</span></td><td class="scope">JS/TS</td></tr>
         <tr><td class="id">R013</td><td class="flags">Password hashing changed</td><td><span class="badge sev-high">High</span></td><td class="scope">JS/TS</td></tr>
         <tr><td class="id">R014</td><td class="flags">Security-sensitive path modified</td><td><span class="badge sev-high">High</span></td><td class="scope">Any file (path)</td></tr>
@@ -82,7 +80,7 @@
         <tr><td class="id">R018</td><td class="flags">Script changed with no content change: likely a permission change (e.g. <code>chmod +x</code>)</td><td><span class="badge sev-medium">Medium</span></td><td class="scope">Scripts (path)</td></tr>
       </tbody>
     </table>
-    <p>R017 was dropped before release and its ID is retired. Rules and severities are defined in <a href="https://github.com/paulleephp/pr-intelligence/blob/main/lib/diff/util/risk-scoring.ts"><code>lib/diff/util/risk-scoring.ts</code></a>.</p>
+    <p>R017 was dropped before release, and R006 (CI/CD) and R011 (infrastructure) were removed to keep the focus on JS/TS. Their IDs are retired. Rules and severities are defined in <a href="https://github.com/paulleephp/pr-intelligence/blob/main/lib/diff/util/risk-scoring.ts"><code>lib/diff/util/risk-scoring.ts</code></a>.</p>
   </section>
 
   <section id="scope">
@@ -90,11 +88,10 @@
     <p>Source-code analysis covers <strong>JavaScript and TypeScript only</strong> (<code>.js</code>, <code>.jsx</code>, <code>.mjs</code>, <code>.cjs</code>, <code>.ts</code>, <code>.tsx</code>, <code>.mts</code>, <code>.cts</code>). Covering every programming language isn't realistic, so language-specific rules are written for JS/TS syntax and aren't expected to work for other languages. These include code-pattern detectors (removed auth checks, unsafe navigation, dangerous code execution, crypto and password hashing).</p>
     <p>Files that aren't tied to one language get a <strong>basic layer</strong> of checks for DevOps and configuration anti-patterns:</p>
     <ul>
-      <li><strong>Configuration and infrastructure:</strong> <code>.env*</code>, <code>Dockerfile</code>, <code>docker-compose*</code>, Terraform, Kubernetes, Helm</li>
-      <li><strong>CI/CD:</strong> <code>.github/workflows/**</code></li>
+      <li><strong>Configuration:</strong> <code>.env*</code>, <code>Dockerfile</code>, <code>.npmrc</code>, and the TypeScript, webpack and Next.js config files</li>
       <li><strong>Database:</strong> migrations and schema files</li>
       <li><strong>Dependency manifests:</strong> <code>package.json</code> (R005 also checks other ecosystems' manifests, but those checks aren't maintained)</li>
-      <li><strong>Secrets:</strong> keys, tokens and passwords added to any text file</li>
+      <li><strong>Secrets:</strong> keys, tokens and passwords added to any text file, including CI workflows, Terraform and Kubernetes YAML</li>
     </ul>
     <p>These checks cover the common forms only, such as <code>KEY=value</code> in <code>.env</code>, <code>key: value</code> in YAML and the standard GitHub Actions layout. They stay because <code>.env</code> files, workflows and Kubernetes YAML are where JS/TS projects most often leak credentials. Unusual forms are listed in <a href="https://github.com/paulleephp/pr-intelligence/blob/main/docs/KNOWN-LIMITATIONS.md">docs/KNOWN-LIMITATIONS.md</a> rather than fixed.</p>
     <p>Files in other languages still count toward file and line statistics and path-based checks, such as a sensitive <code>auth/</code> folder.</p>
