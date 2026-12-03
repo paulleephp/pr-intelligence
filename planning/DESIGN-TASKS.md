@@ -127,7 +127,7 @@
 - **"Analyzing PR":** the small printing printer replaces D4's spinner ("looks great!").
 - **Dropped:** tape drive, card punch and terminal ("too distracting"). The no-findings message has no drawing, and neither do the results.
 - The three drawings keep their current style.
-- **Being rechecked (user, 2026-12-04):** the user wants to see the first landing layout, with all five machines, once more next to the two-machine one before it's final.
+- **Landing page changed (user, 2026-12-04): all five machines, but quieter.** "I really like 5 machine page but I would like it to receive less attention." This replaces the two-machine landing page above. galbi shows two or three quieter treatments next to the first version, and the user picks one. The title and form must be what people see first. The no-findings message and the results still have no drawing, and the loading printer stays as it is.
 
 ## D7. Logo for the Greenbar design (Sprint 6, S6-T3) (S) — briefed, the user picks
 **Why (user, 2026-12-04):** "the logo may have to change". The mark (diff lines on the emerald-to-cyan gradient) was made for the dark theme.

@@ -98,7 +98,7 @@ Last, once the look is final: `docs/screenshots/` for the README and the Pages s
 **Tests (kimchi, after merge):** both cases above with fake timers, the editable input during the pause, and unmounting during it. Existing tests that submit twice in a row, or check that a newer request cancels the older one, may need updating.
 
 ## S6-T9. Cartoon machines on the landing page (takoyaki, XS)
-**Depends on:** D6 and S6-T2 merged. The giant line printer and the mainframe cabinet below the form, as in D6's `landing.html`: separate SVG files under `public/images/`, decorative. Phones show only the printer. No other drawings (user, 2026-12-04); the loading printer is part of S6-T2b.
+**Depends on:** D6 and S6-T2 merged. All five machines below the form, in the quieter treatment the user picks, as in D6's `landing.html`: separate SVG files under `public/images/`, decorative. Phones show only the printer. No drawings on other pages (user, 2026-12-04); the loading printer is part of S6-T2b.
 **Acceptance:** matches D6 at 1280 px and 375 px; the drawings load from a production build; the page doesn't shift while they load; they don't show on the results or the loading state.
 
 ## P15. Regex refactor (the user)
