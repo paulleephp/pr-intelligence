@@ -288,7 +288,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 **Brief:** as written in `planning/SPRINT6-TASKS.md` S6-T0 (`.github/workflows/ci.yml` on PRs into `sprint-*`, `staging` and `main`: `npm ci`, `npx next typegen`, `npm run check`, `npx tsc --noEmit`, `npx vitest run`; Node pinned; no secrets). Also make the checks callable from P18's deploy workflow (`on: workflow_call`), so a deploy never skips them.
 **Order:** boba's next task after opening P9's PR.
 
-## P18. Deploy to our own server (backend, M) — approved 2026-12-02
+## P18. Deploy to our own server (backend, M) — in review (#68); runbook in `docs/DEPLOY.md`
 **Decision (user, 2026-12-02):** the app moves from Vercel to our own VPS: RackNerd KVM, Ubuntu 24.04, **1 GB RAM, 1 CPU core** (chosen to save cost). First deploy when every P task (except P15, the user's regex deep dive) and every D task is merged; a second deploy follows P15.
 **Domain (user, bought 2026-12-02):** `prrev.you` ("PR review"). HTTPS from the first deploy. DNS A record, auto-renew and WHOIS privacy set by the user (2026-12-02).
 **Constraints**

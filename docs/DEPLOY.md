@@ -1,0 +1,94 @@
+# Deploying
+
+> Applies once P18 ([#68](https://github.com/paulleephp/pr-intelligence/pull/68)) is merged and has reached `main`. Until then the app is still on Vercel.
+
+Every merge into `main` deploys to https://prrev.you. GitHub Actions runs the checks, builds the app and copies it to the server. The server only runs the result. Never put the server's IP, keys or tokens in this repo, in a PR or in an issue.
+
+## First-time setup
+
+Do these in order, before the first merge into `main` that contains `deploy.yml`.
+
+**1. DNS.** Add an A record for `prrev.you` pointing to the server's IP, and one for `www`. Without the `www` record, Caddy keeps retrying a certificate for it. If the domain has an AAAA record, it must point to this server too, or be removed. Check with `dig +short prrev.you`.
+
+**2. Deploy key.** On your own computer, make a key used only for deploys, with no passphrase:
+
+    ssh-keygen -t ed25519 -N "" -C pr-intelligence-deploy -f ~/.ssh/pr-intelligence-deploy
+
+Copy the public half to the server:
+
+    scp ~/.ssh/pr-intelligence-deploy.pub root@<server ip>:/root/deploy.pub
+
+**3. Server.** SSH must listen on port 22, because the firewall opens only 22, 80 and 443. As root, on a fresh Ubuntu 24.04:
+
+    apt-get update && apt-get install -y git
+    git clone -b <branch> https://github.com/paulleephp/pr-intelligence /root/pr-intelligence
+    /root/pr-intelligence/deploy/setup.sh /root/deploy.pub
+
+Use a branch that already has the `deploy/` folder: `staging` before the first deploy, `main` after it. The script is safe to run again.
+
+**4. GitHub token.** On the server, put the app's token after `GITHUB_TOKEN=` in `/etc/pr-intelligence.env` (for example with `nano`). Only root can read the file. After changing it later, run `systemctl restart pr-intelligence`.
+
+**5. GitHub secrets.** In the repo, under Settings → Environments, create `production`, limit it to the `main` branch, and add these environment secrets:
+
+| Secret | Value |
+|---|---|
+| `DEPLOY_HOST` | the server's IP |
+| `DEPLOY_USER` | `deploy` |
+| `DEPLOY_SSH_KEY` | the whole private key file, `~/.ssh/pr-intelligence-deploy` |
+| `DEPLOY_KNOWN_HOSTS` | the line printed by the command below |
+
+Run this on the server, with the same IP as `DEPLOY_HOST`:
+
+    echo "<server ip> $(cut -d' ' -f1,2 /etc/ssh/ssh_host_ed25519_key.pub)"
+
+**6. Branch protection.** Make `checks` a required status check.
+
+**7. Vercel.** Once the new site works, disconnect the repo from Vercel, or it may keep deploying there too.
+
+## First deploy
+
+Merge into `main` and watch the Deploy workflow in the Actions tab. Then check:
+
+    curl -I https://prrev.you                # 200, no x-powered-by
+    curl -I http://prrev.you                 # redirects to https
+    curl -i -X POST https://prrev.you/api/pr # 405
+
+Analyze a real PR in the browser as well: the deploy's health check only loads the home page, so it doesn't notice a wrong `GITHUB_TOKEN`. On the server, `free -m` and `systemctl status pr-intelligence` show the memory used.
+
+## Later deploys
+
+- Merging into `main` is all it takes. To deploy `main` again without a merge, start the Deploy workflow by hand (Actions → Deploy → Run workflow).
+- Only one deploy runs at a time. If several merges land while one is running, GitHub cancels the ones in the middle and deploys the newest, which contains them all. A cancelled run there is normal.
+- **Deploys don't update Caddy, the systemd service or Node.** After a change to `deploy/Caddyfile`, `deploy/pr-intelligence.service`, `deploy/setup.sh` or `.nvmrc`, run as root on the server:
+
+      cd /root/pr-intelligence && git fetch && git switch main && git pull
+      deploy/setup.sh /root/deploy.pub
+
+  This restarts the app, so expect a few seconds of downtime. If a release needs a new Node version, do this before merging, from the branch that has the new `.nvmrc`.
+
+## Rolling back
+
+If a new release doesn't answer within 30 seconds, the server goes back to the previous one by itself and the workflow fails. For a release that starts but is wrong:
+
+- **Normal way:** revert the bad commit and merge the revert into `main`.
+- **Faster:** open the last good Deploy run in the Actions tab and choose "Re-run all jobs". GitHub allows this for 30 days after the run.
+- **Fastest, on the server as root.** The last 3 releases are kept:
+
+      ls -lt /opt/pr-intelligence/releases
+      readlink /opt/pr-intelligence/current
+      sudo -u deploy ln -sfn /opt/pr-intelligence/releases/<sha> /opt/pr-intelligence/current
+      systemctl restart pr-intelligence
+
+With the last two, the bad commit is still in `main`, so the next merge deploys it again unless it's reverted.
+
+## Logs
+
+    journalctl -u pr-intelligence -f               # the app, live
+    journalctl -u pr-intelligence --since "1 hour ago"
+    journalctl -u caddy -n 100                     # HTTPS and certificate problems
+
+There is no access log on purpose: a request can carry a user's API key. Don't add a `log` directive to the Caddyfile.
+
+## If the deploy key leaks
+
+Make a new key (step 2), run `setup.sh` with its public half, which replaces the old one, and update `DEPLOY_SSH_KEY`.
