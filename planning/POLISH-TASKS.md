@@ -148,6 +148,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 - `const password = "abC";` still not flagged (no split inside the value)
 - kimchi applied the split temporarily and 0 of 1187 backend tests failed, so no tests change. `npm run check`, `npx tsc --noEmit` and tests pass.
 **Update (boba, 2026-12-03):** #62 now leaves YAML files unsplit (decision (c)); back with banh-mi for re-review. YAML cases for kimchi are in the PR body.
+**Decision (user, 2026-12-03):** "spending time on YAML config is not the focus we want." No more YAML work in P9: banh-mi reviews the JS/TS behaviour and doesn't raise YAML edge cases; kimchi's P9 tests cover JS/TS, plus one case pinning that YAML isn't split. Any YAML gap is a one-line entry in KNOWN-LIMITATIONS.
 **Docs (mochi):** once merged, narrow "Secret names written in camelCase" in KNOWN-LIMITATIONS to YAML files (`clientSecret: …` and `'githubToken': '…'` in YAML stay unflagged) instead of removing it.
 **Tester follow-up:** kimchi adds the acceptance cases.
 
