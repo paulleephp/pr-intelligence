@@ -112,8 +112,8 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 **Change requested (user, via banh-mi, #55 review):** add `(?<!\btype\s+)` to the start of `SECRET_NAME`, so the generic `*_secret` rule skips TypeScript type aliases like the keyword and named rules do. Not flagged: `type aws_secret = "abcdefg"`, `type client_secret = "abcdefg"`. Still flagged: `const client_secret = "abcdefg"`, `CLIENT_SECRET=abcdefg` in `.env`. Keyword rules confirmed behaviour-neutral by banh-mi (before/after `analyzeDiff` on 27,846 lines).
 **Tester follow-up:** kimchi updates the tests above and adds the acceptance cases, including the non-literal values. kimchi adds the four type-alias cases above to #57.
 
-## P7. Comment the secret regexes (backend, S) — ready to merge (#75, 2c09b70)
-**#75 (boba):** RX-067 to RX-118, no behaviour change (all 114 built regexes identical in source, flags and order). `constants/secret.ts` split into six files under `constants/secret/` (start with `rules.ts`). Inventory and two P15 notes in the PR body. **Docs after merge (mochi):** REGEX-INVENTORY (new rows; file paths), CODER.md and POLISH-TASKS mentions of `constants/secret.ts`. **Tester follow-up:** kimchi updates six R007 test headers that name the old file.
+## P7. Comment the secret regexes (backend, S) — merged (#75, 2026-12-03)
+**#75 (boba):** RX-067 to RX-118, no behaviour change (all 114 built regexes identical in source, flags and order). `constants/secret.ts` split into six files under `constants/secret/` (start with `rules.ts`). Inventory and two P15 notes in the PR body. **Docs (mochi, done 2026-12-03):** REGEX-INVENTORY rows RX-067–118, CODER.md §13. Older briefs above still name `lib/diff/constants/secret.ts`; it's now the folder `lib/diff/constants/secret/`. **Tester follow-up:** kimchi updates six R007 test headers that name the old file.
 **Also (user, 2026-12-02):** number each regex with the same `RX-nnn` tags as P14, continuing P14's numbering (from RX-067), and cover `lib/diff/constants/patterns.ts` (`PASSWORD_PATTERNS`, `API_KEY_PATTERNS`, `SSH_PATTERNS`) and `lib/diff/util/strip-comment.ts` as well. Comment format and the "non-trivial" test are in P14.
 **Order:** last of the R007 items, after P11, so the comments describe the final patterns. Comments only: no behaviour change. The user finds these regex sections hard to follow.
 **Scope:** in `lib/diff/constants/secret.ts`, one short comment per named piece: the fragments `QUOTED_VALUE`, `SHELL_QUOTED_VALUE`, `BARE_VALUE`, `DOTTED_REFERENCE`, `INTERPOLATION`, `CONFIG_VARIABLE`, `SHELL_REFERENCE`, `NON_LITERAL_WORDS`, `ASSIGNMENT`, `TYPE_ANNOTATION`, `NOT_UNION`, and the builders and tables `ASSIGNED_LITERAL`, `literalAfter`, `nameRule`, `valueRule`, `genericRule`, `keywordRules`, `SECRET_VALUE_RULES`, `SECRET_NAME_RULES`, `KEYWORD_RULES`, `LOW_RISK_LINE` (plus anything P5 or P6 adds, such as the JWT rule and the 300-character cut).
@@ -178,7 +178,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 - Still flagged: `password: "abc{{x}}"` and plain literals.
 - `npm run check`, `npx tsc --noEmit` and tests pass.
 
-## P12. R007 skips comments (backend, S) — merged (#71, 2026-12-03); tests ready to merge (#74)
+## P12. R007 skips comments (backend, S) — merged (#71, 2026-12-03); tests merged (#74)
 **#71 (boba):** decision beyond the brief: lines starting with `/*` or `*` are skipped only in JS/TS files, because the "code" file kind also covers Markdown, where `* token: ghp_…` is a bullet and must still be flagged. Vitest 1494/0, no test changes. JS/TS limits for KNOWN-LIMITATIONS are in the PR body. Merges cleanly with #70 in either order. P7 starts after #70 and #71 merge (both add regexes).
 **Tests (kimchi, drafted 2026-12-03):** new `rules.R007.comments.test.ts` plus 6 file-kind cases in `strip-comment.test.ts`, passing against 7c8f5b9; 5 deliberate breaks each fail 1–8 tests. Pins two JS/TS known limits: `/* x */ password = …` is skipped (the whole line counts as a comment), and `;//` with no space is still flagged. **Review (banh-mi):** one fix requested: skip JSX comment lines `{/* … */}` (`BLOCK_COMMENT_LINE = /^\s*(?:\{?\/\*|\*)/`); kimchi tests them as skipped. **Docs (mochi, done 2026-12-03):** KNOWN-LIMITATIONS got #71's four JS/TS limits, plus: a JS/TS line starting with `*` is skipped even when it's code (generator method `*items() {`, wrapped multiplication), as are lines inside a multi-line template string starting with `*` or `//`; and "code after a block comment on the same line is skipped" extends to JSX `{/* x */} …`.
 **Optional P18 tidy-ups (banh-mi, not scheduled):** `setup.sh` resets the restart file's owner and mode on every run, and removes an old `/etc/sudoers.d/pr-intelligence` itself.
@@ -226,9 +226,11 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 
 ## P15. Regex deep dive and readability refactor (user) — owner: the user
 **Decision (user, 2026-12-02):** the user reviews every numbered regex (`planning/REGEX-INVENTORY.md`) and refactors them to be human-readable and understandable.
-**Depends on:** P14 and P7 merged (all regexes numbered and commented).
+**Depends on:** P14 and P7 merged (all regexes numbered and commented). Both merged; ready for the user.
 **Notes collected for the deep dive:**
-- From P14 (#58): `paths.ts` and `constants/secret.ts` both export a `CONFIG_FILE_PATTERNS`, with different contents.
+- From P14 (#58): `paths.ts` and `constants/secret/file-kinds.ts` (was `constants/secret.ts`) both export a `CONFIG_FILE_PATTERNS`, with different contents.
+- From P7 (#75): RX-087's `env\(` only works when a letter or digit follows, because of the `\b` after the group; `env("X")` gets past it but isn't flagged anyway. RX-087 has no effect in code, where a value must start with a quote.
+- **Trivial threshold (user, 2026-12-03):** regexes under 10 characters need no comment or number (CODER.md §13); use the same line when deciding what the refactor leaves alone.
 - Three overlapping test-path checks with slightly different rules: `TEST_PATHS` (RX-057/058, lowercased path, counts `fixture`/`fixtures` folders), `TEST_FILE_PATTERNS` (RX-059/060, `i` flag) and `FIXTURE_PATTERN` (RX-028).
 - RX-046 matches `dockerfile.md` (its optional suffix accepts `.md`); RX-052 repeats the same Dockerfile pattern in a second list.
 - RX-025 builds a new `RegExp` for every added line and pattern; it could be compiled once per pattern.

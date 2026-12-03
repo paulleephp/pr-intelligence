@@ -96,14 +96,16 @@
 
 ### 13. Regex Comments
 
-Every non-trivial regex (anything beyond a plain word, a literal path or a file extension) gets a numbered comment in the same PR that adds or changes it:
+Every non-trivial regex gets a numbered comment in the same PR that adds or changes it:
 
 ```ts
 // RX-012: <what it matches, in plain words>.
 //   Matches: <example>. Doesn't match: <example>. (<test file>)
 ```
 
-Take the next free number from `planning/REGEX-INVENTORY.md` and list it in the PR body as `RX-nnn  file:line  one-line summary`, so mochi can add it to the inventory. This holds until the regex refactor (POLISH-TASKS P15) decides whether the numbers stay. Exception until P7 merges: regexes in the secret scan (`lib/diff/constants/secret.ts`, `patterns.ts`, `lib/diff/util/strip-comment.ts`) are numbered by P7, in path order.
+Take the next free number from `planning/REGEX-INVENTORY.md` and list it in the PR body as `RX-nnn  file:line  one-line summary`, so mochi can add it to the inventory. This holds until the regex refactor (POLISH-TASKS P15) decides whether the numbers stay.
+
+**Trivial, so no comment and no number:** a plain word, a literal path or file extension, or any regex under 10 characters between the slashes (user, 2026-12-03), e.g. `/\s/`, `/^\.npmrc$/`. Existing numbers on short regexes stay.
 
 ### 14. Workflow Gotchas
 
