@@ -1,7 +1,8 @@
 /**
  * R007 - SSH keys found by name (SSH_PATTERNS in lib/diff/constants/patterns.ts). Since P2 (PR #41)
- * a name counts only with ssh_key, ssh_private_key or ssh_passphrase (also joined, as in sshKey),
- * or private_key. The plain words ssh and openssh and public key prefixes don't count. Private key
+ * a name counts only with ssh_key or ssh_passphrase (also joined, as in sshKey), or private_key. The
+ * plain words ssh and openssh and public key prefixes don't count. Since P10 (#70) an SSH keyword
+ * must end the name (private_key needn't), and a public key value isn't flagged. Private key
  * blocks are caught by their header (PRIVATE_KEY, rules.R007.formats.test.ts). How a keyword name
  * is matched: rules.R007.keyword-names.test.ts.
  */
@@ -52,5 +53,52 @@ describe("R007 - SSH keyword names (P2)", () => {
     ["config/app.yml", "ssh_key: abcd1234efgh5678"],
   ])("flags %s: %s as a critical SSH key", (filename, line) => {
     expect(found(line, filename)).toEqual([SSH_FINDING]);
+  });
+});
+
+describe("R007 - an SSH keyword must end the name (P10)", () => {
+  // Regression (P10, #70): flagged as critical SSH keys while more name could follow the keyword.
+  it.each([
+    [".env", "SSH_KEY_PATH=/home/u/.ssh/id_rsa"],
+    ["src/a.ts", 'const SSH_KEYGEN_ARGS = "-t ed25519";'],
+    ["src/a.ts", 'const sshKeys = "abcd1234efgh5678";'],
+    ["src/a.ts", 'sshKeyPath = "~/.ssh/id_rsa";'],
+  ])("doesn't flag %s: %s", (filename, line) => {
+    expect(found(line, filename)).toEqual([]);
+  });
+
+  // Accepted in the P10 brief: a key under a name that goes on after the SSH keyword is missed.
+  it.each([
+    [".env", "SSH_KEY_B64=abcd1234efgh5678"],
+    ["src/a.ts", 'const sshKeyValue = "abcd1234efgh5678";'],
+  ])("misses %s: %s (accepted)", (filename, line) => {
+    expect(found(line, filename)).toEqual([]);
+  });
+
+  // ssh_key_passphrase is a keyword of its own (#70), so the passphrase stays flagged.
+  it.each([
+    ["src/a.ts", 'const deploy_ssh_key = "abcd1234efgh5678";'],
+    [".env", "SSH_KEY_PASSPHRASE=hunter2xyz"],
+    ["src/a.ts", 'const sshKeyPassphrase = "hunter2xyz";'],
+  ])("still flags %s: %s", (filename, line) => {
+    expect(found(line, filename)).toEqual([SSH_FINDING]);
+  });
+
+  // Decided (user, 2026-12-03): private_key may go on, because a base64 key has no BEGIN header for
+  // the PRIVATE_KEY rule to catch. So privateKeyPath is a known false alarm.
+  it.each([
+    [".env", "PRIVATE_KEY_BASE64=abcd1234efgh5678"],
+    ["src/a.ts", 'const privateKeyPem = "abcd1234efgh5678";'],
+    ["src/a.ts", 'const privateKeyPath = "~/.ssh/id_ed25519";'],
+  ])("still flags a private_key name that goes on: %s: %s", (filename, line) => {
+    expect(found(line, filename)).toEqual([SSH_FINDING]);
+  });
+
+  it.each([
+    ["src/a.ts", 'const cfg = { ssh_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB7 u@h" };'],
+    ["src/a.ts", "const sshKey = 'ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAy u@h';"],
+    [".env", "SSH_KEY=ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC7Q u@h"],
+  ])("doesn't flag a public key value in %s: %s", (filename, line) => {
+    expect(found(line, filename)).toEqual([]);
   });
 });
