@@ -1,5 +1,10 @@
 import type { KeywordScanType, SecretFileKind, SecretScan } from "@/types/diff/secret";
-import { API_KEY_PATTERNS, PASSWORD_PATTERNS, SSH_PATTERNS } from "./patterns";
+import {
+  API_KEY_PATTERNS,
+  PASSWORD_PATTERNS,
+  PRIVATE_KEY_PATTERNS,
+  SSH_PATTERNS,
+} from "./patterns";
 
 const valueRule = (name: string, regex: RegExp): SecretScan => ({ name, kind: "value", regex });
 
@@ -65,12 +70,17 @@ const escapeKeyword = (keyword: string): string => keyword.replaceAll(".", Strin
 const keywordRules = (keywords: readonly string[]): SecretScan[] =>
   keywords.flatMap((keyword) => assignedNameRules(keyword, escapeKeyword(keyword)));
 
-// The keyword must end the name: SSH_KEY_PATH and SSH_KEYGEN_ARGS don't hold a key.
-// A public key isn't a secret, so its value is skipped.
+// An SSH keyword must end the name: SSH_KEY_PATH and SSH_KEYGEN_ARGS don't hold a key. A private key
+// may not: PRIVATE_KEY_BASE64 does hold one. A public key isn't a secret, so its value is skipped.
 const sshKeywordRules = (keywords: readonly string[]): SecretScan[] =>
-  keywords.flatMap((keyword) =>
-    assignedNameRules(keyword, escapeKeyword(keyword), `${ASSIGNMENT}${NOT_PUBLIC_KEY}`),
-  );
+  keywords.flatMap((keyword) => {
+    const restOfName = PRIVATE_KEY_PATTERNS.includes(keyword) ? REST_OF_NAME : "";
+    return assignedNameRules(
+      keyword,
+      escapeKeyword(keyword),
+      `${restOfName}${ASSIGNMENT}${NOT_PUBLIC_KEY}`,
+    );
+  });
 
 export const CONFIG_FILE_PATTERNS: readonly RegExp[] = [
   /^\.env(?:\.[\w-]+)?$/,
