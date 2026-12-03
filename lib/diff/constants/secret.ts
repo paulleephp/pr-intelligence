@@ -42,13 +42,20 @@ const genericRule = (fileKind: SecretFileKind): SecretScan => ({
   regex: new RegExp(`${SECRET_NAME}${literalAfter(fileKind)}`, "i"),
 });
 
-const assignedNameRules = (name: string, core: string): SecretScan[] =>
+const REST_OF_NAME = String.raw`[\w.]*`;
+const NOT_PUBLIC_KEY = String.raw`(?!["'\x60]?(?:ssh-rsa|ssh-ed25519|ecdsa-sha2-))`;
+
+const assignedNameRules = (
+  name: string,
+  core: string,
+  afterCore = `${REST_OF_NAME}${ASSIGNMENT}`,
+): SecretScan[] =>
   SECRET_FILE_KINDS.map((fileKind) => ({
     name,
     kind: "name",
     fileKind,
     regex: new RegExp(
-      String.raw`(?<!\btype\s+)(?<![\w.])[\w.]*(?:${core})[\w.]*${ASSIGNMENT}${literalAfter(fileKind)}`,
+      String.raw`(?<!\btype\s+)(?<![\w.])[\w.]*(?:${core})${afterCore}${literalAfter(fileKind)}`,
       "i",
     ),
   }));
@@ -57,6 +64,13 @@ const escapeKeyword = (keyword: string): string => keyword.replaceAll(".", Strin
 
 const keywordRules = (keywords: readonly string[]): SecretScan[] =>
   keywords.flatMap((keyword) => assignedNameRules(keyword, escapeKeyword(keyword)));
+
+// The keyword must end the name: SSH_KEY_PATH and SSH_KEYGEN_ARGS don't hold a key.
+// A public key isn't a secret, so its value is skipped.
+const sshKeywordRules = (keywords: readonly string[]): SecretScan[] =>
+  keywords.flatMap((keyword) =>
+    assignedNameRules(keyword, escapeKeyword(keyword), `${ASSIGNMENT}${NOT_PUBLIC_KEY}`),
+  );
 
 export const CONFIG_FILE_PATTERNS: readonly RegExp[] = [
   /^\.env(?:\.[\w-]+)?$/,
@@ -88,7 +102,7 @@ export const SECRET_NAME_RULES: readonly SecretScan[] = [
 ];
 
 export const KEYWORD_RULES: Record<KeywordScanType, readonly SecretScan[]> = {
-  ssh: keywordRules(SSH_PATTERNS),
+  ssh: sshKeywordRules(SSH_PATTERNS),
   password: keywordRules(PASSWORD_PATTERNS),
   apiKey: keywordRules(API_KEY_PATTERNS),
 };

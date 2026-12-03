@@ -29,12 +29,13 @@ export const PASSWORD_PATTERNS = [
 ];
 
 export const SSH_PATTERNS = [
-  "ssh_private_key",
   "sshprivatekey",
   "ssh_key",
   "sshkey",
   "ssh_passphrase",
   "sshpassphrase",
+  "ssh_key_passphrase",
+  "private_key_passphrase",
   "private_key",
   "private.key",
 ];
