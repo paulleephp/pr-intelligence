@@ -99,6 +99,7 @@ No database this sprint: the verdict cache is deferred (SPRINT6.md "Future deliv
 - Set the route's `maxDuration` high enough for an AI call (check `node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/02-route-segment-config/maxDuration.md`). The app runs on our own server since P18, not Vercel, so there's no platform function limit; make sure Caddy's proxy timeout allows the call too.
 - `lib/api.ts`: add the endpoint to the allowlist with its own longer timeout (the 20s default is too short for AI calls) and Zod validation of the response.
 - **The key never appears in the URL, in logs or in the response.** It's read from the POST body, used once, and dropped.
+- **Caddy (P18 hardening):** Caddy rejects every method except GET and HEAD with 405, so add a named exception for `POST /api/pr/assessment` only in `deploy/Caddyfile`. The 16 KB body limit is fine: the body is just `{ url, apiKey }` (well under 1 KB), because the server rebuilds the payload itself; the 10 KB cap is on what goes to Claude, not on what comes in. A Caddyfile change reaches the server only when the user reruns `deploy/setup.sh` (a deploy doesn't update Caddy), so say so in the PR.
 
 **Acceptance:** with Claude mocked, the server ignores any findings in the request body; a private repo is rejected before any Claude call; each error maps to its status; no log call contains the key.
 
