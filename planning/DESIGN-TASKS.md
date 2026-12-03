@@ -127,3 +127,10 @@
 - **"Analyzing PR":** the small printing printer replaces D4's spinner ("looks great!").
 - **Dropped:** tape drive, card punch and terminal ("too distracting"). The no-findings message has no drawing, and neither do the results.
 - The three drawings keep their current style.
+- **Being rechecked (user, 2026-12-04):** the user wants to see the first landing layout, with all five machines, once more next to the two-machine one before it's final.
+
+## D7. Logo for the Greenbar design (Sprint 6, S6-T3) (S) — briefed, the user picks
+**Why (user, 2026-12-04):** "the logo may have to change". The mark (diff lines on the emerald-to-cyan gradient) was made for the dark theme.
+**Scope:** two or three options next to the current mark, each shown in the Greenbar header with the wordmark, large, and as a favicon at 16 and 32 px. At least one keeps the diff-lines idea and only changes its colors. Keeping today's mark is a valid outcome.
+**Rules:** one SVG file per option, readable at 16 px, works on the light header and on both light and dark browser tabs, no severity colors, no other company's logo or look.
+**After the pick:** galbi's PR updates the prototype (`design/`); mochi updates `docs/brand/mark.svg` and STYLEGUIDE.md "Brand mark". The README and the Pages site may use the mark too.

@@ -58,7 +58,7 @@
 **Acceptance:** matches D4 at 1280 px and 375 px; the cards don't jump when results replace the skeleton, apart from height differences that depend on the PR's data; with reduced motion, the loading layer is gone from the DOM once results show; a screen reader hears once that the analysis is running; a short screen recording in the PR.
 
 ## S6-T3. Logo, favicon and header (takoyaki, S) — U8
-**Depends on:** S6-T2 merged.
+**Depends on:** S6-T2 merged, and the user's logo pick (D7). The header links don't need the pick and can go first.
 - Header: `docs/brand/mark.svg` at 28 px and the near-white wordmark, instead of 🚀 and green text. The app's copy is a separate file under `public/images/logos/`. `/_next/image` returns 404 in production, so check that the mark loads from a production build.
 - Favicon: the same mark, where the App Router expects icon files (read the guide in `node_modules/next/dist/docs/`). Delete the unused `favicon.ico` at the repo root.
 - **Links (user, 2026-12-04):** remove the "Dashboard" link and the placeholder page `app/dashboard/page.tsx` ("we don't really have a dashboard"). "GitHub ↗" goes to the project: `https://github.com/paulleephp/pr-intelligence`.
