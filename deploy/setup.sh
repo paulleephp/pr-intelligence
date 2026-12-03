@@ -58,7 +58,7 @@ install_node() {
 }
 
 create_users() {
-  id pri >/dev/null 2>&1 || useradd --system --user-group --no-create-home --shell /usr/sbin/nologin pri
+  id app >/dev/null 2>&1 || useradd --system --user-group --no-create-home --shell /usr/sbin/nologin app
   # No password is set, so the key is the only way in.
   id deploy >/dev/null 2>&1 || useradd --create-home --user-group --shell /bin/bash deploy
   install -d -m 700 -o deploy -g deploy /home/deploy/.ssh

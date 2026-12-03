@@ -6,8 +6,8 @@ Wants=network-online.target
 StartLimitIntervalSec=0
 
 [Service]
-User=pri
-Group=pri
+User=app
+Group=app
 WorkingDirectory=/opt/pr-intelligence/current
 Environment=NODE_ENV=production HOSTNAME=127.0.0.1 PORT=3000
 EnvironmentFile=/etc/pr-intelligence.env
