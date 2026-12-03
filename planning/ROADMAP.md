@@ -61,6 +61,7 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 - Optional AI assessment, bring your own key: Claude only, with the user's own Anthropic API key. Flagged JS/TS lines for findings that need judgment (auth checks, crypto, password hashing, unsafe sinks) are sent for a verdict, public repositories only, capped at 10 KB. Only JS/TS source code is ever sent; secrets, schema, production config, CI and infrastructure files never are, for security reasons. No database: nothing is cached
 
 ## Later
+- **Static frontend, no Next.js server (to decide after the first deploy; user, 2026-12-03):** the pages already fetch through `lib/api.ts`, so the site could likely be a static export with the two API routes (`/api/pr`, `/api/pr/analysis`, later the AI route) moved to a small Node server. Removes most Next.js server CVEs without rewriting the React UI. boba to check feasibility (Cache Components, `partialPrefetching`) first.
 
 - Verdict cache (Supabase): see the Sprint 7 draft
 - Download the assessment JSON when it's over the 10 KB send limit (up to 30 KB)

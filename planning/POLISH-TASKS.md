@@ -196,7 +196,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 **Docs (mochi):** add to KNOWN-LIMITATIONS: secrets and tokens inside comments aren't flagged (by design), plus the block-comment limits above.
 **Tester follow-up:** kimchi adds the acceptance cases.
 
-**Boba's queue:** P8, P5, P6, P14, P9, P17 (CI), P18 (deploy), P19 (remove R006/R011), P10, P11, P12, then P7 last.
+**Boba's queue:** P8, P5, P6, P14, P9, P17 (CI), P18 (deploy, with hardening), P19 (remove R006/R011), P20 (update PRs), P10, P11, P12, then P7 last.
 
 ## P14. Comment and number every non-trivial regex outside the secret scan (backend, S) — merged (#58); inventory in `planning/REGEX-INVENTORY.md`
 **#58 (boba):** comments only, 11 files under `lib/` plus `app/components/ChangedFilesTable.tsx` (RX-066, the path split #54 added); RX-001 to RX-066; `.source` and `.flags` of all 50 exported regexes identical before and after; 1402 tests pass with no test changes, so no tester follow-up. P7 continues from RX-067 (see below). Decisions beyond the brief: 8 plain word, literal-path or extension regexes stay uncommented (listed in the PR); the `keywordSegment()`/`directory()` helpers are numbered as templates (RX-042/043) and each call site gets its own number for the built regex (RX-044, 053, 054, 057, 061). The PR's inventory is now `planning/REGEX-INVENTORY.md`.
@@ -309,6 +309,14 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
    - `pr-intelligence.service` (systemd): runs `node server.js` from `/opt/pr-intelligence/current` as `pri`, `HOSTNAME=127.0.0.1`, `PORT=3000`, `NODE_ENV=production`, a Node heap cap that fits 1 GB (e.g. `--max-old-space-size=384`; boba measures), `EnvironmentFile=/etc/pr-intelligence.env`, restart on failure.
    - `Caddyfile`: `prrev.you` reverse proxy to `127.0.0.1:3000`, with Caddy's automatic HTTPS (Let's Encrypt) and HTTP redirected to HTTPS; `www.prrev.you`, if added, permanently redirects to `https://prrev.you`. **No access log** (so a request can never write an API key or token to disk; Sprint 6 sends the user's key in a POST body).
 4. **Status:** built on `polish-p18` (avatar loader in: `/_next/image` returns 404, avatar loads from GitHub with `s=48`); the PR opens once #61 merges.
+4b. **Hardening: turn off what we don't use (user, 2026-12-03).** The user is wary of Next.js's CVE count but doesn't want a rewrite. Add to this PR:
+   - **Caddy allows only `GET` and `HEAD`** (respond 405 to anything else) before proxying. The app has no Server Actions and no POST routes; this keeps POST-based Next attacks (Server Actions, RSC request parsing) from reaching Node. Sprint 6's AI route will need one named exception; note that in a Caddyfile comment.
+   - **Request body limit in Caddy** (`request_body` `max_size`, e.g. 16KB).
+   - **Caddy returns 404 for `/_next/image*`**, so turning the image optimizer back on by mistake still exposes nothing.
+   - **`poweredByHeader: false`** in `next.config.ts`.
+   - **sharp not shipped:** exclude `node_modules/sharp/**` and `node_modules/@img/**` from the standalone output (`outputFileTracingExcludes`; check this Next version's `output.md`). Confirm in the built `.next/standalone` that they're gone and the avatar still loads. Don't use `npm ci --omit=optional`: it also drops native build packages Next needs.
+   - Keep the app free of middleware (`proxy.ts` in this Next version): none exists, which keeps CVE-2025-29927-style middleware bypasses off the table.
+   - **Acceptance:** `curl -X POST https://prrev.you/` and `curl -X POST https://prrev.you/api/pr` get 405 from Caddy; `curl -I` shows no `x-powered-by`; `/_next/image?url=…` gets 404; no `sharp` or `@img` folder in the release.
 5. Send mochi the runbook text (server setup, the secrets to add, first deploy, rollback, reading logs with `journalctl`), for `docs/DEPLOY.md`.
 **From banh-mi's #61 review:** the deploy workflow's concurrency group must differ from CI's (`ci-<workflow>-<ref>`), or they block each other; if several merges land while a deploy's checks run, GitHub cancels the middle run (say so in the runbook); the required status check for branch protection is `checks`.
 **Acceptance**
@@ -320,6 +328,13 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 **Tester follow-up:** none in Vitest; the user's first deploy is the check, with banh-mi reviewing the workflow and scripts.
 **HTTPS is required before Sprint 6 ships** (users send their Anthropic API key to the app). With the domains above it's in place from the first deploy.
 **Order:** after P17. The deploy itself waits for P6, P7, P9–P12 and P16 to merge.
+
+## P20. Automatic update PRs for Next.js and React (backend, XS) — approved 2026-12-03
+**Why (user, 2026-12-03):** the worst Next.js CVEs hit the App Router core, which can't be switched off, so the main defence is patching fast. With deploy-on-merge (P18), a patched build is live minutes after the user merges.
+**Scope:** `.github/dependabot.yml` for npm: weekly version updates grouped into one PR for `next`, `react`, `react-dom` (and `eslint-config-next` / `@next/*` if present); other packages security updates only. Limit open PRs to a few. Label the PRs so they're easy to spot. Say in the PR which branch Dependabot targets (default branch `main`, or `staging`); the user decides. The user turns on Dependabot alerts and security updates in the repo settings (agents can't).
+**Depends on:** P17 (#61) merged, so update PRs run CI.
+**Acceptance:** the config validates (GitHub shows no Dependabot config error on the PR); CI runs on a Dependabot PR; `npm run check` passes.
+**Tester follow-up:** none.
 
 ## P19. Remove the CI/CD and infrastructure rules, R006 and R011 (backend, S) — merged (#64, tests #66, 2026-12-03)
 **#64 (boba):** on its own, 2 type errors and 66 failing tests, all in test files (listed in the PR), including `FILES.medium` in `app/components/__tests__/fixtures.ts:45`, a workflow file that was medium only because of R006. Merges together with kimchi's test PR **#66** (#64 then #66; with both, 1462/0 and tsc clean). #66 deletes the R006/R011 test files, moves `FILES.medium` to `src/auth/session.ts` (R001), and adds `rules.retired.test.ts` (9 CI/infrastructure files: no finding, a key still R007, a Dockerfile still R009).
