@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
     "**": ["node_modules/sharp/**/*", "node_modules/@img/**/*"],
   },
   poweredByHeader: false,
+  // Built into the app, so /health tells which commit is running. GitHub Actions sets GITHUB_SHA.
+  env: { RELEASE_SHA: process.env.GITHUB_SHA ?? "local" },
   cacheComponents: true,
   partialPrefetching: true,
   // Our server never processes images, so /_next/image is off (it returns 404).

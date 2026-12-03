@@ -72,7 +72,7 @@ jobs:
         if: always()
         run: rm -rf ~/.ssh
       - name: Check the live site
-        run: deploy/check-site.sh
+        run: deploy/check-site.sh "$GITHUB_SHA"
 
   # Only a release that passed every check gets a tag. Roll back to one with rollback.yml.
   tag:

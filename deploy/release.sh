@@ -16,10 +16,11 @@ activate() {
     sudo -n /usr/bin/systemctl restart pr-intelligence.service
 }
 
+# Healthy means this release answers, not an older one that is still shutting down.
 is_healthy() {
-  local deadline=$((SECONDS + HEALTH_TIMEOUT))
+  local sha=$1 deadline=$((SECONDS + HEALTH_TIMEOUT))
   while ((SECONDS < deadline)); do
-    if curl -fsS -o /dev/null --max-time 5 http://127.0.0.1:3000/ 2>/dev/null; then
+    if curl -fsS --max-time 5 http://127.0.0.1:3000/health 2>/dev/null | grep -F "\"$sha\"" >/dev/null; then
       return 0
     fi
     sleep 1
@@ -63,7 +64,7 @@ main() {
   fi
   rm -f "$BASE/incoming/$sha.tar.gz"
 
-  if activate "$release" && is_healthy; then
+  if activate "$release" && is_healthy "$sha"; then
     remove_old_releases "$release"
     echo "Deployed $sha"
     return
@@ -74,7 +75,7 @@ main() {
     echo "There is no previous release to roll back to" >&2
     exit 1
   fi
-  if activate "$previous" && is_healthy; then
+  if activate "$previous" && is_healthy "$(basename "$previous")"; then
     echo "Rolled back to $(basename "$previous")" >&2
   else
     echo "The rollback to $(basename "$previous") is not healthy either" >&2

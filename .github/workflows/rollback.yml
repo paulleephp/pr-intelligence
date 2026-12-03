@@ -48,4 +48,6 @@ jobs:
         if: always()
         run: rm -rf ~/.ssh
       - name: Check the live site
-        run: deploy/check-site.sh
+        env:
+          SHA: ${{ steps.release.outputs.sha }}
+        run: deploy/check-site.sh "$SHA"
