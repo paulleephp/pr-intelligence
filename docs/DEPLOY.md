@@ -20,6 +20,13 @@ Do these in order, before the first merge into `main` that contains `deploy.yml`
 
 Use a branch that already has the `deploy/` folder: `staging` before the first deploy, `main` after it. The script is safe to run again.
 
+**3b. Password login off (done on the prrev.you server, 2026-12-03; repeat on any new server, e.g. a staging one).** First copy your personal public key to root (`ssh-copy-id -i ~/.ssh/<your key>.pub root@<server ip>`) and check in a new terminal that it logs in without a password, keeping the old session open. Then, on the server:
+
+    printf 'PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin prohibit-password\n' > /etc/ssh/sshd_config.d/00-hardening.conf
+    sshd -t && systemctl reload ssh
+
+The `00-` prefix matters: Ubuntu images may ship `50-cloud-init.conf` with `PasswordAuthentication yes`, and the first file read wins. Check from your computer that `ssh -o PubkeyAuthentication=no root@<server ip>` fails with "Permission denied (publickey)". If you're locked out, use the VNC console in the hosting control panel.
+
 **4. GitHub token.** On the server, put the app's token after `GITHUB_TOKEN=` in `/etc/pr-intelligence.env` (for example with `nano`). Only root can read the file. After changing it later, run `systemctl restart pr-intelligence`.
 
 **5. GitHub secrets.** In the repo, under Settings → Environments, create `production`, limit it to the `main` branch, set **Required reviewers** to yourself, and add these environment secrets:
