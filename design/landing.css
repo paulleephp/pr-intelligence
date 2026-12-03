@@ -1,0 +1,44 @@
+/* Landing page only: cartoon machines from the greenbar years (D6), standing on
+   one floor line below the form. Decoration, so every image has alt="". */
+.machines {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 2.5%;
+  max-width: 1080px;
+  margin: 72px auto 64px;
+  border-bottom: 4px solid var(--text-primary);
+}
+.machines img {
+  display: block;
+  min-width: 0;
+  height: auto;
+}
+.machines .printer {
+  width: 35%;
+}
+.machines .cabinet {
+  width: 14%;
+}
+.machines .tape {
+  width: 11.5%;
+}
+.machines .punch {
+  width: 16.5%;
+}
+.machines .terminal {
+  width: 12%;
+}
+
+/* Phones: only the printer, below the form. */
+@media (max-width: 640px) {
+  .machines {
+    margin: 48px auto 40px;
+  }
+  .machines .printer {
+    width: 220px;
+  }
+  .machines img:not(.printer) {
+    display: none;
+  }
+}
