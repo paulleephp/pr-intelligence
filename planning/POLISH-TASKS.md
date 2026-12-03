@@ -154,7 +154,8 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 **Tester follow-up:** kimchi adds the acceptance cases.
 
 ## P10. Remaining `ssh_key` false alarms (backend, S) — in review (#70)
-**#70 (boba):** decisions beyond the brief: (1) `ssh_key_passphrase` and `private_key_passphrase` added to `SSH_PATTERNS`, so `SSH_KEY_PASSPHRASE=…` / `PRIVATE_KEY_PASSPHRASE=…` stay flagged under "must end the name"; (2) "must end the name" also applies to `private_key`, so `PRIVATE_KEY_BASE64` and `privateKeyPem` are no longer flagged (**open, for the user**: these often hold real keys in JS deploys, and a base64-encoded key has no `-----BEGIN` header to catch). Vitest 1495/0, no existing test changes.
+**#70 (boba):** decisions beyond the brief: (1) `ssh_key_passphrase` and `private_key_passphrase` added to `SSH_PATTERNS`, so `SSH_KEY_PASSPHRASE=…` / `PRIVATE_KEY_PASSPHRASE=…` stay flagged under "must end the name"; (2) "must end the name" also applies to `private_key`, so `PRIVATE_KEY_BASE64` and `privateKeyPem` are no longer flagged Vitest 1495/0, no existing test changes. **Decided (user, 2026-12-03):** `private_key` names stay flagged whatever follows (`PRIVATE_KEY_BASE64`, `privateKeyPem` unchanged from sprint-5); only the SSH keywords must end the name. `private_key_passphrase` is dropped as a keyword (covered by `private_key`); `ssh_key_passphrase` stays.
+**Docs after merge (mochi):** KNOWN-LIMITATIONS R007: `SSH_KEY_B64`-style names are missed; `privateKeyPath = "…"` is still a false alarm; replace "SSH key paths and tool settings".
 **Decision (user, via banh-mi).** **Order:** after P2 (#41) merges, before P7.
 **Scope**
 - For the SSH keywords only, the keyword must end the name. Today it may be followed by more name characters, so `SSH_KEY_PATH=/home/u/.ssh/id_rsa` (`.env`), `const SSH_KEYGEN_ARGS = "-t ed25519";`, `const sshKeys = "…"` and `sshKeyPath = "~/.ssh/id_rsa"` are flagged. Accepted trade-off: a name like `SSH_KEY_B64` is no longer flagged.
@@ -166,7 +167,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 - `npm run check`, `npx tsc --noEmit` and tests pass; list any test that pins the old behaviour for kimchi.
 **Docs (mochi):** add `SSH_KEY_B64`-style names to KNOWN-LIMITATIONS.
 
-## P11. YAML template placeholders aren't secrets (backend, XS) — approved
+## P11. YAML template placeholders aren't secrets (backend, XS) — dropped (user, 2026-12-03: "nope, ignore yaml and we will not be processing them")
 **Decision (user, via banh-mi).** **Order:** before P7.
 **Problem:** `password: "{{ .Values.password }}"` in a Helm or Ansible file is critical today, for every keyword rule. `${…}` and `$VAR` are already excluded; `{{ … }}` isn't.
 **Fix:** add values that start with `{{`, quoted or not, to the reference exclusion for `config` files, next to `CONFIG_VARIABLE`.
@@ -307,7 +308,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
    - health check `http://127.0.0.1:3000/` on the server (via SSH); on failure, point `current` back to the previous release and restart, and fail the workflow;
    - keep the last 3 releases for rollback.
 3. `deploy/` folder (committed, no secrets):
-   - `setup.sh`: one-time server setup the user runs as root, safe to run twice. Creates an unprivileged `app` user to run the app and a `deploy` user for SSH (key only; sudo limited to restarting the one service); installs the pinned Node version and Caddy; adds a 2 GB swap file; firewall (`ufw`) allows 22, 80 and 443 only; creates `/etc/pr-intelligence.env` (mode 600) with an empty `GITHUB_TOKEN=` for the user to fill in.
+   - `setup.sh`: one-time server setup the user runs as root, safe to run twice. Creates an unprivileged `app` user to run the app and a `deploy` user for SSH (key only; no sudo; a systemd path unit restarts the app when `deploy` writes `/opt/pr-intelligence/restart`. **Decided (user, 2026-12-03):** neither `app` nor `deploy` can run sudo; `setup.sh` removes both from the sudo and admin groups and stops if either still can; 83a0ecd); installs the pinned Node version and Caddy; adds a 2 GB swap file; firewall (`ufw`) allows 22, 80 and 443 only; creates `/etc/pr-intelligence.env` (mode 600) with an empty `GITHUB_TOKEN=` for the user to fill in.
    - `pr-intelligence.service` (systemd): runs `node server.js` from `/opt/pr-intelligence/current` as `app` (renamed from `pri`, user 2026-12-03), `HOSTNAME=127.0.0.1`, `PORT=3000`, `NODE_ENV=production`, a Node heap cap that fits 1 GB (e.g. `--max-old-space-size=384`; boba measures), `EnvironmentFile=/etc/pr-intelligence.env`, restart on failure.
    - `Caddyfile`: `prrev.you` reverse proxy to `127.0.0.1:3000`, with Caddy's automatic HTTPS (Let's Encrypt) and HTTP redirected to HTTPS; `www.prrev.you`, if added, permanently redirects to `https://prrev.you`. **No access log** (so a request can never write an API key or token to disk; Sprint 6 sends the user's key in a POST body).
 4. **Status:** built on `polish-p18` (avatar loader in: `/_next/image` returns 404, avatar loads from GitHub with `s=48`); the PR opens once #61 merges.

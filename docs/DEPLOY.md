@@ -70,12 +70,14 @@ The same URL is the one to give an uptime monitor, if you add one.
 - Merging into `main` is all it takes. To deploy `main` again without a merge, start the Deploy workflow by hand (Actions → Deploy → Run workflow).
 - Each release that passes its checks gets a tag such as `release-2026-12-03-7`, listed on the repo's Releases page.
 - Only one deploy runs at a time. If several merges land while one is running, GitHub cancels the ones in the middle and deploys the newest, which contains them all. A cancelled run there is normal.
-- **Deploys don't update Caddy, the systemd service or Node.** After a change to `deploy/Caddyfile`, `deploy/pr-intelligence.service`, `deploy/setup.sh` or `.nvmrc`, run as root on the server:
+- **Deploys don't update Caddy, the systemd service or Node.** After a change to `deploy/Caddyfile`, `deploy/pr-intelligence.service`, `deploy/pr-intelligence-restart.service`, `deploy/pr-intelligence-restart.path`, `deploy/setup.sh` or `.nvmrc`, run as root on the server:
 
       cd /root/pr-intelligence && git fetch && git switch main && git pull
       deploy/setup.sh /root/deploy.pub
 
   This restarts the app, so expect a few seconds of downtime. If a release needs a new Node version, do this before merging, from the branch that has the new `.nvmrc`.
+
+  Neither the `app` user nor the `deploy` user can run sudo; a deploy restarts the app through a systemd path unit instead. If `setup.sh` says a user can still run sudo, remove that user's rule from `/etc/sudoers` or `/etc/sudoers.d` and run it again.
 
 ## Rolling back
 
