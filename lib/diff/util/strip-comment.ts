@@ -11,6 +11,8 @@ const COMMENT_MARKERS: Record<SecretFileKind, readonly string[]> = {
 
 const startsComment = (line: string, index: number, markers: readonly string[]): boolean => {
   const previous = index === 0 ? " " : line[index - 1];
+  // RX-118: one space or tab. A comment marker counts only after one, so the `//` in a URL doesn't.
+  //   Matches: the space in `a = 1 // x`  Doesn't match: the `1` in `a=1//x`  (strip-comment.test.ts)
   const atBoundary = /\s/.test(previous);
   return atBoundary && markers.some((marker) => line.startsWith(marker, index));
 };
