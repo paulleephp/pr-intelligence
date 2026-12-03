@@ -16,7 +16,7 @@ export type DetectRiskyPatternsArg = {
 };
 
 export interface SecretLineContext {
-  rawLine: string;
+  code: string;
   type: SecretScanType;
   fileKind: SecretFileKind;
   isYaml: boolean;
