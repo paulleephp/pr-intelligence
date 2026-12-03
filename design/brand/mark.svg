@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <title>PR Intelligence</title>
+  <rect x="1" y="1" width="30" height="30" rx="3" fill="#fcfefc" stroke="#0b6b4c" stroke-width="2"/>
+  <path d="M2 2h28v8H2zM2 22h28v8H2z" fill="#a9dcc2"/>
+  <path d="M4 6h4v4H4zM4 14h4v4H4zM4 22h4v4H4z" fill="#0b6b4c"/>
+  <path d="M12 6h14v4H12zM12 14h8v4h-8zM12 22h12v4H12z" fill="#0c3529"/>
+  <path d="M22 14h4v4h-4z" fill="#0f9a6c"/>
+</svg>
