@@ -67,6 +67,8 @@
   --hole-fill: #93ad9f;
   --hole-edge: #7c998a;
 
+  --print-ink: #8fb3a1; /* outline of the machines printed on the paper */
+
   /* Text */
   --text-primary: #0c3529;
   --text-secondary: #35584b;
