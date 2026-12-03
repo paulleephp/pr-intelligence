@@ -14,6 +14,8 @@ Do these in order, before the first merge into `main` that contains `deploy.yml`
 
     ssh-keygen -t ed25519 -N "" -C pr-intelligence-deploy -f ~/.ssh/pr-intelligence-deploy
 
+Don't reuse your personal key. Yours stays the way you log in as root; this one is only for the `deploy` user.
+
 Copy the public half to the server:
 
     scp ~/.ssh/pr-intelligence-deploy.pub root@<server ip>:/root/deploy.pub
@@ -53,11 +55,12 @@ Merge into `main` and watch the Deploy workflow in the Actions tab. Then check:
     curl -I http://prrev.you                 # redirects to https
     curl -i -X POST https://prrev.you/api/pr # 405
 
-Analyze a real PR in the browser as well: the deploy's health check only loads the home page, so it doesn't notice a wrong `GITHUB_TOKEN`. On the server, `free -m` and `systemctl status pr-intelligence` show the memory used.
+After each deploy, the workflow checks the public site: the home page and both API routes with a real PR. If that fails, the workflow fails and the release gets no tag, but it stays live. Look at the failed step: a 401 means a wrong `GITHUB_TOKEN`, and a certificate or DNS error isn't the release's fault. If the release is at fault, roll back. On the server, `free -m` and `systemctl status pr-intelligence` show the memory used.
 
 ## Later deploys
 
 - Merging into `main` is all it takes. To deploy `main` again without a merge, start the Deploy workflow by hand (Actions → Deploy → Run workflow).
+- Each release that passes its checks gets a tag such as `release-2026-12-03-7`, listed on the repo's Releases page.
 - Only one deploy runs at a time. If several merges land while one is running, GitHub cancels the ones in the middle and deploys the newest, which contains them all. A cancelled run there is normal.
 - **Deploys don't update Caddy, the systemd service or Node.** After a change to `deploy/Caddyfile`, `deploy/pr-intelligence.service`, `deploy/setup.sh` or `.nvmrc`, run as root on the server:
 
@@ -71,15 +74,10 @@ Analyze a real PR in the browser as well: the deploy's health check only loads t
 If a new release doesn't answer within 30 seconds, the server goes back to the previous one by itself and the workflow fails. For a release that starts but is wrong:
 
 - **Normal way:** revert the bad commit and merge the revert into `main`.
-- **Faster:** open the last good Deploy run in the Actions tab and choose "Re-run all jobs". GitHub allows this for 30 days after the run.
-- **Fastest, on the server as root.** The last 3 releases are kept:
+- **Quick:** Actions → Rollback → Run workflow, from `main`, with the tag to go back to. It takes seconds, without a rebuild, and works for the 3 releases kept on the server.
+- **Older releases:** open that release's Deploy run and choose "Re-run all jobs", which rebuilds it. GitHub allows this for 30 days after the run.
 
-      ls -lt /opt/pr-intelligence/releases
-      readlink /opt/pr-intelligence/current
-      sudo -u deploy ln -sfn /opt/pr-intelligence/releases/<sha> /opt/pr-intelligence/current
-      systemctl restart pr-intelligence
-
-With the last two, the bad commit is still in `main`, so the next merge deploys it again unless it's reverted.
+Either way the bad commit is still in `main`, so revert it before the next merge.
 
 ## Logs
 
