@@ -67,3 +67,15 @@
 **Beyond the brief (galbi, #79; approved by the merge):** zero counts in the severity legend use the faint text color instead of dimming the whole item; on phones, a long module name no longer pushes the blast radius level badge out of line (`analysis.css`).
 **Also in this PR:** the S6-T4 labels in `design/` become S7-T4 (the AI sprint was renumbered).
 **Acceptance:** no green or other "all clear" color; no sideways scroll at 375 px; `npm run check` passes.
+
+## D4. Loading state, transition to the results, and header links (Sprint 6, S6-T2b and S6-T3) (S) — briefed
+**Why (user, 2026-12-04):** after submitting a PR the app shows a skeleton that doesn't match the results page. The user wants an "Analyzing PR" spinner with skeletons matching the design behind it, and a smooth transition from loading to results.
+**Scope**
+- A loading page in `design/`: skeletons of the results sections (summary, files by severity and line changes, affected areas, risk indicators, changed files) with the same cards, grid and spacing as `analysis.html` and `analysis-files.html`, and the "Analyzing PR" spinner in front. Desktop and phone. The spinner must be visible without scrolling.
+- The transition, shown in the prototype with plain CSS: what fades or moves, for how long, and what happens with `prefers-reduced-motion`. It must not delay the results.
+- Decide how the spinner works with the form button, which already shows a spinner and "Analyzing..." while loading: avoid saying the same thing twice.
+- Sections that may not appear (Affected areas is hidden when empty): choose what the skeleton shows so the page moves as little as possible.
+- **Header on every prototype page:** remove "Dashboard", and point "GitHub ↗" to `https://github.com/paulleephp/pr-intelligence`.
+
+**Rules:** no inline SVG, no redundant ARIA roles, tokens only. Branch `sprint-6-d4`, PR into `sprint-6`.
+**Acceptance:** placed side by side, the skeleton's cards line up with the results' cards; no sideways scroll at 375 px; `npm run check` passes.
