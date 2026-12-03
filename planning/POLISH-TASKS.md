@@ -156,6 +156,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 ## P10. Remaining `ssh_key` false alarms (backend, S) — in review (#70)
 **#70 (boba):** decisions beyond the brief: (1) `ssh_key_passphrase` and `private_key_passphrase` added to `SSH_PATTERNS`, so `SSH_KEY_PASSPHRASE=…` / `PRIVATE_KEY_PASSPHRASE=…` stay flagged under "must end the name"; (2) "must end the name" also applies to `private_key`, so `PRIVATE_KEY_BASE64` and `privateKeyPem` are no longer flagged Vitest 1495/0, no existing test changes. **Decided (user, 2026-12-03):** `private_key` names stay flagged whatever follows (`PRIVATE_KEY_BASE64`, `privateKeyPem` unchanged from sprint-5); only the SSH keywords must end the name. `private_key_passphrase` is dropped as a keyword (covered by `private_key`); `ssh_key_passphrase` stays.
 **Docs after merge (mochi):** KNOWN-LIMITATIONS R007: `SSH_KEY_B64`-style names are missed; `privateKeyPath = "…"` is still a false alarm; replace "SSH key paths and tool settings".
+**Tests (kimchi, drafted 2026-12-03):** new block in `rules.R007.ssh-keywords.test.ts`, passing against ffc7e1e; 4 deliberate breaks each fail 2–6 tests. PR opens after #70 merges.
 **Decision (user, via banh-mi).** **Order:** after P2 (#41) merges, before P7.
 **Scope**
 - For the SSH keywords only, the keyword must end the name. Today it may be followed by more name characters, so `SSH_KEY_PATH=/home/u/.ssh/id_rsa` (`.env`), `const SSH_KEYGEN_ARGS = "-t ed25519";`, `const sshKeys = "…"` and `sshKeyPath = "~/.ssh/id_rsa"` are flagged. Accepted trade-off: a name like `SSH_KEY_B64` is no longer flagged.
@@ -178,6 +179,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 
 ## P12. R007 skips comments (backend, S) — in review (#71)
 **#71 (boba):** decision beyond the brief: lines starting with `/*` or `*` are skipped only in JS/TS files, because the "code" file kind also covers Markdown, where `* token: ghp_…` is a bullet and must still be flagged. Vitest 1494/0, no test changes. JS/TS limits for KNOWN-LIMITATIONS are in the PR body. Merges cleanly with #70 in either order. P7 starts after #70 and #71 merge (both add regexes).
+**Tests (kimchi, drafted 2026-12-03):** new `rules.R007.comments.test.ts` plus 6 file-kind cases in `strip-comment.test.ts`, passing against 7c8f5b9; 5 deliberate breaks each fail 1–8 tests. Pins two JS/TS known limits: `/* x */ password = …` is skipped (the whole line counts as a comment), and `;//` with no space is still flagged. **Open (banh-mi with boba):** a JSX comment `{/* password = "hunter2xyz" */}` in `.tsx` is still flagged; fix, or a test plus a KNOWN-LIMITATIONS line.
 **Decisions (user, via kimchi, 2026-12-01):**
 - "yeah, if someone decided to put a real password in the comments, unfortunately, it won't be flagged. a human review would easily catch them"
 - Value rules too: "no there is no need to flag ghp_ and AKIA.. inside comment". A comment is skipped entirely by R007.
