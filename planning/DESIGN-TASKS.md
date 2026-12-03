@@ -63,7 +63,9 @@
 - Body: "None of the rules matched this PR. The rules only cover known patterns, so this doesn't prove the change is safe."
 - Only when some files weren't scanned: "1 file wasn't scanned (binary or no diff)." / "3 files weren't scanned (binary or no diff)."
 
-**Unchanged:** the "No risks" badge, the 0 in "Risk findings", the severity bar with no segments, and the hidden Affected areas section.
+**No severity breakdowns (user, 2026-12-04):** "if there are 0 finding, there is no point in showing severity breakdowns". With 0 findings, "Severity distribution" (bar and legend) and "Files by severity" are both left out. galbi lays out what remains (blast radius, line changes) so there are no empty columns. The "Not scanned" count under "Files by severity" goes with it; the line in the Risk indicators card covers it.
+
+**Unchanged:** the "No risks" badge, the 0 in "Risk findings", the Severity column in the changed-files list (it also shows "Not scanned"), and the hidden Affected areas section.
 **Beyond the brief (galbi, #79; approved by the merge):** zero counts in the severity legend use the faint text color instead of dimming the whole item; on phones, a long module name no longer pushes the blast radius level badge out of line (`analysis.css`).
 **Also in this PR:** the S6-T4 labels in `design/` become S7-T4 (the AI sprint was renumbered).
 **Acceptance:** no green or other "all clear" color; no sideways scroll at 375 px; `npm run check` passes.

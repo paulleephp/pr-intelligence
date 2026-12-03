@@ -26,11 +26,11 @@
 - Section headings are primary text in the display font, not cyan. Line counts use the added and removed status colors. Form errors use critical text and the critical border.
 - On phones (640 px and below) the Analyze button sits below the input at full width.
 - `PRResultsSkeleton` only gets the new tokens here; its layout and the loading state are S6-T2b.
-- **PR with no findings (D3):** the Risk indicators card shows the message from `design/analysis-empty.html`, once D3 is merged. `RiskIndicator` also needs the count of unscanned files that `PRDashboard` computes today (`unscannedCount`); share that calculation, don't copy it. No API change.
+- **PR with no findings (D3):** the Risk indicators card shows the message from `design/analysis-empty.html`, once D3 is merged. `RiskIndicator` also needs the count of unscanned files that `PRDashboard` computes today (`unscannedCount`); share that calculation, don't copy it. No API change. With 0 findings, "Severity distribution" and "Files by severity" aren't rendered at all (user, 2026-12-04), and the remaining sections follow D3's layout. With 1 or more findings, both stay as they are.
 - **From D3 (#79), once merged:** severity legend items with a count of 0 are no longer dimmed to 40% opacity; only the 0 uses the faint text color. On phones, the blast radius rows use D3's narrower label column (4.25rem, 8 px gap), so a long module name doesn't push the level badge out of line.
 - Visible focus styles stay on every link, button, input and `<summary>`.
 
-**Acceptance:** no Tailwind palette colors (`zinc-*`, `emerald-*`, `cyan-*`, `red-*` and so on) left in `app/`, except where the PR says why; no sideways scroll at 375 px; text and behaviour unchanged, except the no-findings message (D3); before and after screenshots in the PR at 1280 px and 375 px.
+**Acceptance:** no Tailwind palette colors (`zinc-*`, `emerald-*`, `cyan-*`, `red-*` and so on) left in `app/`, except where the PR says why; no sideways scroll at 375 px; text and behaviour unchanged, except for a PR with no findings (D3); before and after screenshots in the PR at 1280 px and 375 px.
 
 ## S6-T2b. Loading state and transition to the results (takoyaki, S)
 **Depends on:** S6-T2 and D4 merged. If D4 is late, do S6-T3 first.
@@ -52,7 +52,7 @@
 ## S6-T4. Tests (kimchi, S)
 After each merge. Behaviour doesn't change, so most tests should pass as they are.
 - `BlastRadius.levels.test.tsx` checks that level badges have no `red-`, `orange-`, `yellow-` or `sky-` class. After S6-T1 those names are gone and the check can't fail, so point it at the new severity tokens.
-- After S6-T2: update the tests that check the old no-findings text, and cover zero, one and several unscanned files (D3).
+- After S6-T2: update the tests that check the old no-findings text, and cover zero, one and several unscanned files (D3). With 0 findings, "Severity distribution" and "Files by severity" aren't in the page; with 1 finding, both are. Existing tests that render them for a PR with no findings need updating.
 - After S6-T2b: the loading state shows "Analyzing PR", and both success and error remove it.
 - After S6-T3: the header has no Dashboard link, and the GitHub link goes to the project.
 - Add: critical is the only badge with a fill; "modified" and medium severity don't share a color; the header mark renders.
