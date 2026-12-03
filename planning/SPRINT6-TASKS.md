@@ -50,10 +50,12 @@
 **Why (user, 2026-12-04):** after submitting a PR, show an "Analyzing PR" spinner over skeletons that match the results design, with a smooth transition from loading to results. Today's skeleton has an older two-column layout, so the page jumps when the results arrive.
 - Build from D4's prototype (#80): the skeleton's layout, the spinner and its text, and the transition (results appear at once; the loading layer fades out over them in 250 ms).
 - The button keeps the label "Analyze PR" while disabled: its "Analyzing..." text and spinner go. The new spinner is D4's CSS ring, so delete `SpinnerIcon` and `public/images/icons/spinner.svg` if nothing else uses them.
+- The loading layer must always leave the page, also with reduced motion. If it's `display: none` or has no animation there, `animationend` never fires, so don't rely on that event alone (banh-mi, #80).
+- Accepted: for a PR with no findings, the sections below the first screen move up (about 280 px at 1280 px wide, 340 px at 375 px), because the skeleton has the layout for a PR with findings.
 - Don't delay results to play an animation. No motion with `prefers-reduced-motion`.
 - The error path still works: a failed request removes the loading state and shows the form error.
 
-**Acceptance:** matches D4 at 1280 px and 375 px; the cards don't jump when results replace the skeleton, apart from height differences that depend on the PR's data; a screen reader hears once that the analysis is running; a short screen recording in the PR.
+**Acceptance:** matches D4 at 1280 px and 375 px; the cards don't jump when results replace the skeleton, apart from height differences that depend on the PR's data; with reduced motion, the loading layer is gone from the DOM once results show; a screen reader hears once that the analysis is running; a short screen recording in the PR.
 
 ## S6-T3. Logo, favicon and header (takoyaki, S) — U8
 **Depends on:** S6-T2 merged.
