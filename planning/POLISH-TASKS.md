@@ -176,7 +176,8 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 - Still flagged: `password: "abc{{x}}"` and plain literals.
 - `npm run check`, `npx tsc --noEmit` and tests pass.
 
-## P12. R007 skips comments (backend, S) — approved
+## P12. R007 skips comments (backend, S) — in review (#71)
+**#71 (boba):** decision beyond the brief: lines starting with `/*` or `*` are skipped only in JS/TS files, because the "code" file kind also covers Markdown, where `* token: ghp_…` is a bullet and must still be flagged. Vitest 1494/0, no test changes. JS/TS limits for KNOWN-LIMITATIONS are in the PR body. Merges cleanly with #70 in either order. P7 starts after #70 and #71 merge (both add regexes).
 **Decisions (user, via kimchi, 2026-12-01):**
 - "yeah, if someone decided to put a real password in the comments, unfortunately, it won't be flagged. a human review would easily catch them"
 - Value rules too: "no there is no need to flag ghp_ and AKIA.. inside comment". A comment is skipped entirely by R007.
