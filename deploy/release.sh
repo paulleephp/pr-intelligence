@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Activates an uploaded release; rolls back if it isn't healthy. Run by .github/workflows/deploy.yml
-# as the `deploy` user: release.sh <commit sha>, with the build in incoming/<commit sha>.tar.gz.
+# Activates a release; goes back to the previous one if it isn't healthy. Run as the `deploy` user by
+# .github/workflows/deploy.yml, with the build in incoming/<commit sha>.tar.gz, and by rollback.yml,
+# with a release that is still on the server: release.sh <commit sha>
 set -euo pipefail
 umask 022
 
@@ -53,6 +54,10 @@ main() {
   previous=$(readlink "$BASE/current" || true)
 
   if [[ ! -d $release ]]; then
+    if [[ ! -f $BASE/incoming/$sha.tar.gz ]]; then
+      echo "Release $sha is no longer on the server (it keeps the last $KEEP)" >&2
+      exit 1
+    fi
     unpack "$sha" "$release"
     touch "$release"
   fi
