@@ -58,9 +58,9 @@
 **Acceptance:** matches D4 at 1280 px and 375 px; the cards don't jump when results replace the skeleton, apart from height differences that depend on the PR's data; with reduced motion, the loading layer is gone from the DOM once results show; a screen reader hears once that the analysis is running; a short screen recording in the PR.
 
 ## S6-T3. Logo, favicon and header (takoyaki, S) — U8
-**Depends on:** S6-T2 merged, and the user's logo pick (D7). The header links don't need the pick and can go first.
-- Header: `docs/brand/mark.svg` at 28 px and the near-white wordmark, instead of 🚀 and green text. The app's copy is a separate file under `public/images/logos/`. `/_next/image` returns 404 in production, so check that the mark loads from a production build.
-- Favicon: the same mark, where the App Router expects icon files (read the guide in `node_modules/next/dist/docs/`). Delete the unused `favicon.ico` at the repo root.
+**Depends on:** S6-T2 merged, and D7 (the new logo, option B) merged. The header links don't need D7 and can go first.
+- Header: D7's mark and the wordmark as in the prototype, instead of 🚀 and green text. The app's copy is a separate file under `public/images/logos/`. `/_next/image` returns 404 in production, so check that the mark loads from a production build.
+- Favicon: the same mark, or D7's simplified small version if there is one, where the App Router expects icon files (read the guide in `node_modules/next/dist/docs/`). Delete the unused `favicon.ico` at the repo root.
 - **Links (user, 2026-12-04):** remove the "Dashboard" link and the placeholder page `app/dashboard/page.tsx` ("we don't really have a dashboard"). "GitHub ↗" goes to the project: `https://github.com/paulleephp/pr-intelligence`.
 
 **Acceptance:** the header matches the prototype (its links are updated in D4); `/dashboard` returns 404; the favicon shows in a production build.
@@ -98,7 +98,7 @@ Last, once the look is final: `docs/screenshots/` for the README and the Pages s
 **Tests (kimchi, after merge):** both cases above with fake timers, the editable input during the pause, and unmounting during it. Existing tests that submit twice in a row, or check that a newer request cancels the older one, may need updating.
 
 ## S6-T9. Cartoon machines on the landing page (takoyaki, XS)
-**Depends on:** D6 and S6-T2 merged. All five machines below the form, in the quieter treatment the user picks, as in D6's `landing.html`: separate SVG files under `public/images/`, decorative. Phones show only the printer. No drawings on other pages (user, 2026-12-04); the loading printer is part of S6-T2b.
+**Depends on:** D6 and S6-T2 merged. All five machines below the form, in the pale greens the user picked (B1), as in D6's `landing.html`: separate SVG files under `public/images/`, decorative. Phones show only the printer. No drawings on other pages (user, 2026-12-04); the loading printer is part of S6-T2b.
 **Acceptance:** matches D6 at 1280 px and 375 px; the drawings load from a production build; the page doesn't shift while they load; they don't show on the results or the loading state.
 
 ## P15. Regex refactor (the user)
