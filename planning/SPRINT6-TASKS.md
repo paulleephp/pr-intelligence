@@ -35,7 +35,8 @@
 ## S6-T2b. Loading state and transition to the results (takoyaki, S)
 **Depends on:** S6-T2 and D4 merged. If D4 is late, do S6-T3 first.
 **Why (user, 2026-12-04):** after submitting a PR, show an "Analyzing PR" spinner over skeletons that match the results design, with a smooth transition from loading to results. Today's skeleton has an older two-column layout, so the page jumps when the results arrive.
-- Build from D4's prototype: the skeleton's layout, the spinner and its text, and the transition.
+- Build from D4's prototype (#80): the skeleton's layout, the spinner and its text, and the transition (results appear at once; the loading layer fades out over them in 250 ms).
+- The button keeps the label "Analyze PR" while disabled: its "Analyzing..." text and spinner go. The new spinner is D4's CSS ring, so delete `SpinnerIcon` and `public/images/icons/spinner.svg` if nothing else uses them.
 - Don't delay results to play an animation. No motion with `prefers-reduced-motion`.
 - The error path still works: a failed request removes the loading state and shows the form error.
 
@@ -53,7 +54,7 @@
 After each merge. Behaviour doesn't change, so most tests should pass as they are.
 - `BlastRadius.levels.test.tsx` checks that level badges have no `red-`, `orange-`, `yellow-` or `sky-` class. After S6-T1 those names are gone and the check can't fail, so point it at the new severity tokens.
 - After S6-T2: update the tests that check the old no-findings text, and cover zero, one and several unscanned files (D3). With 0 findings, "Severity distribution" and "Files by severity" aren't in the page; with 1 finding, both are. Existing tests that render them for a PR with no findings need updating.
-- After S6-T2b: the loading state shows "Analyzing PR", and both success and error remove it.
+- After S6-T2b: the loading state shows "Analyzing PR", and both success and error remove it. Tests that look for "Analyzing..." or the button's spinner (`PRForm`, `icons`) need updating.
 - After S6-T3: the header has no Dashboard link, and the GitHub link goes to the project.
 - Add: critical is the only badge with a fill; "modified" and medium severity don't share a color; the header mark renders.
 

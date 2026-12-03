@@ -70,7 +70,7 @@
 **Also in this PR:** the S6-T4 labels in `design/` become S7-T4 (the AI sprint was renumbered).
 **Acceptance:** no green or other "all clear" color; no sideways scroll at 375 px; `npm run check` passes.
 
-## D4. Loading state, transition to the results, and header links (Sprint 6, S6-T2b and S6-T3) (S) — briefed
+## D4. Loading state, transition to the results, and header links (Sprint 6, S6-T2b and S6-T3) (S) — in review (#80)
 **Why (user, 2026-12-04):** after submitting a PR the app shows a skeleton that doesn't match the results page. The user wants an "Analyzing PR" spinner with skeletons matching the design behind it, and a smooth transition from loading to results.
 **Scope**
 - A loading page in `design/`: skeletons of the results sections (summary, files by severity and line changes, affected areas, risk indicators, changed files) with the same cards, grid and spacing as `analysis.html` and `analysis-files.html`, and the "Analyzing PR" spinner in front. Desktop and phone. The spinner must be visible without scrolling.
@@ -81,3 +81,9 @@
 
 **Rules:** no inline SVG, no redundant ARIA roles, tokens only. Branch `sprint-6-d4`, PR into `sprint-6`.
 **Acceptance:** placed side by side, the skeleton's cards line up with the results' cards; no sideways scroll at 375 px; `npm run check` passes.
+**Decisions (galbi, #80; approved by the merge):**
+- **Transition:** the results appear at once, and the loading layer fades out on top of them in 250 ms. With `prefers-reduced-motion`, no fade and no moving parts. `design/loading-transition.html` shows it for each kind of result.
+- **Form button:** disabled while loading, and keeps the label "Analyze PR". "Analyzing PR" over the skeleton is the only loading message.
+- **Spinner:** a CSS ring (`.spin` in `components.css`), not an SVG.
+- **Affected areas** isn't in the skeleton, because many PRs don't have that section.
+- **Skeleton labels** are real text only where they stay in the same place in every result. The severity parts are plain blocks, so a PR with no findings doesn't briefly promise a breakdown.
