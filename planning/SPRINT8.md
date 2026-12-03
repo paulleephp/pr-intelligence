@@ -1,20 +1,15 @@
-# Sprint 8 (draft)
+# Sprint 8 (draft): saved AI results
 
-User's draft, not scoped yet (moved from the repo root on 2026-11-27). Already planned elsewhere: the CI workflow is Sprint 6's S6-T0, the architecture diagram is done (`docs/architecture.svg`), and new screenshots are polish item P4.
+User's draft, not scoped yet. Some lines predate the Claude-only decision (Key Decision 14): "different LLM" and "via which platform" no longer apply.
 
-- How do we validate LLM reponse?
-- Github Actions CI workflow
-- Intentionally leaving some rooms for backlogged tasks
-- complete readme
-- architecture diagram(me)
-- Installation instructions
-- Example output
-- screenshots
-- Tagged v1.0.0 release
+**Database tooling (user, 2026-11-30):** the Supabase database is managed with the Supabase MCP server (https://mcpservers.org/servers/supabase-mcp-server), used by agents for schema, migrations and queries during development. The app's own runtime client (recommended: Supabase JS client) is still a separate decision.
 
-- Demonstrate what happens when:
-  - GitHub API rate limits are reached.
-  - PR contains an unusually large diff.
-  - The LLM times out.
-  - The LLM returns invalid JSON.
-  - One analysis stage fails.
+- So far the application can:
+- fetch A PR from Github
+- analyze diffs and identify deterministic risks
+- identify potentially affected files and relevant tests with impact radius and LLM analysis for very specifc set of potentially risky patterns found
+- Error recovery: if user cannot get the result they wanted with the api key and the platform they chose, they should be able to try with different LLM
+- We finally need to save the LLM data so that if the user revits the page, they should be able to see the same data.
+- we need to store when the AI analysis was done, via which platform
+- user should have option to 'flush' ai data.
+- if LLM data retrieval fails, we should show the error

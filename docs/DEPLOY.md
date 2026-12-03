@@ -1,6 +1,6 @@
 # Deploying
 
-> Applies once P18 ([#68](https://github.com/paulleephp/pr-intelligence/pull/68)) is merged and has reached `main`. Until then the app is still on Vercel.
+First deploy: 2026-12-03 (`release-2026-12-03-1`).
 
 Every merge into `main` deploys to https://prrev.you. GitHub Actions runs the checks, builds the app and copies it to the server. The server only runs the result. Never put the server's IP, keys or tokens in this repo, in a PR or in an issue.
 
@@ -10,7 +10,7 @@ Do these in order, before the first merge into `main` that contains `deploy.yml`
 
 **1. DNS.** Add an A record for `prrev.you` pointing to the server's IP, and one for `www`. Without the `www` record, Caddy keeps retrying a certificate for it. If the domain has an AAAA record, it must point to this server too, or be removed. Check with `dig +short prrev.you`.
 
-**2. Deploy key.** Use a separate ed25519 key with no passphrase, only for deploys. Don't reuse your personal key. Yours stays the way you log in as root; this one is only for the `deploy` user. Put its public half on the server as `/root/deploy.pub`.
+**2. Deploy key.** Use a separate ed25519 key with **no passphrase**, only for deploys: the workflow can't type one, and the deploy then fails with "Permission denied (publickey)" even though the key matches. `ssh-keygen -p -f <key>` removes a passphrase without changing the key pair; paste the file into `DEPLOY_SSH_KEY` again afterwards. Don't reuse your personal key. Yours stays the way you log in as root; this one is only for the `deploy` user. Put its public half on the server as `/root/deploy.pub`.
 
 **3. Server.** SSH must listen on port 22, because the firewall opens only 22, 80 and 443. As root, on a fresh Ubuntu 24.04:
 
@@ -18,7 +18,7 @@ Do these in order, before the first merge into `main` that contains `deploy.yml`
     git clone -b <branch> https://github.com/paulleephp/pr-intelligence /root/pr-intelligence
     /root/pr-intelligence/deploy/setup.sh /root/deploy.pub
 
-Use a branch that already has the `deploy/` folder: `staging` before the first deploy, `main` after it. The script is safe to run again.
+Use a branch that already has the `deploy/` folder: `staging` before the first deploy, `main` after it. The script is safe to run again. If apt reports that `unattended-upgr` holds the lock, let it finish (it can take 10–20 minutes on a new server).
 
 **3b. Password login off (done on the prrev.you server, 2026-12-03; repeat on any new server, e.g. a staging one).** First copy your personal public key to root (`ssh-copy-id -i ~/.ssh/<your key>.pub root@<server ip>`) and check in a new terminal that it logs in without a password, keeping the old session open. Then, on the server:
 
