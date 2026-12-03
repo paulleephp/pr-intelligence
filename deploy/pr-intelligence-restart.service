@@ -1,0 +1,8 @@
+[Unit]
+Description=Restart PR Intelligence
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+# Doesn't wait, so it's ready for the next write while the app is still stopping.
+ExecStart=/usr/bin/systemctl restart --no-block pr-intelligence.service
