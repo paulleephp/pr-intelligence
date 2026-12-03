@@ -10,15 +10,7 @@ Do these in order, before the first merge into `main` that contains `deploy.yml`
 
 **1. DNS.** Add an A record for `prrev.you` pointing to the server's IP, and one for `www`. Without the `www` record, Caddy keeps retrying a certificate for it. If the domain has an AAAA record, it must point to this server too, or be removed. Check with `dig +short prrev.you`.
 
-**2. Deploy key.** On your own computer, make a key used only for deploys, with no passphrase:
-
-    ssh-keygen -t ed25519 -N "" -C pr-intelligence-deploy -f ~/.ssh/pr-intelligence-deploy
-
-Don't reuse your personal key. Yours stays the way you log in as root; this one is only for the `deploy` user.
-
-Copy the public half to the server:
-
-    scp ~/.ssh/pr-intelligence-deploy.pub root@<server ip>:/root/deploy.pub
+**2. Deploy key.** Use a separate ed25519 key with no passphrase, only for deploys. Don't reuse your personal key. Yours stays the way you log in as root; this one is only for the `deploy` user. Put its public half on the server as `/root/deploy.pub`.
 
 **3. Server.** SSH must listen on port 22, because the firewall opens only 22, 80 and 443. As root, on a fresh Ubuntu 24.04:
 
@@ -36,7 +28,7 @@ Use a branch that already has the `deploy/` folder: `staging` before the first d
 |---|---|
 | `DEPLOY_HOST` | the server's IP |
 | `DEPLOY_USER` | `deploy` |
-| `DEPLOY_SSH_KEY` | the whole private key file, `~/.ssh/pr-intelligence-deploy` |
+| `DEPLOY_SSH_KEY` | the whole private half of the deploy key |
 | `DEPLOY_KNOWN_HOSTS` | the line printed by the command below |
 
 Run this on the server, with the same IP as `DEPLOY_HOST`:
