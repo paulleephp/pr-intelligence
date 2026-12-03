@@ -28,13 +28,14 @@ export const PASSWORD_PATTERNS = [
   "secret.key",
 ];
 
+export const PRIVATE_KEY_PATTERNS = ["private_key", "private.key"];
+
 export const SSH_PATTERNS = [
-  "ssh_private_key",
   "sshprivatekey",
   "ssh_key",
   "sshkey",
   "ssh_passphrase",
   "sshpassphrase",
-  "private_key",
-  "private.key",
+  "ssh_key_passphrase",
+  ...PRIVATE_KEY_PATTERNS,
 ];
