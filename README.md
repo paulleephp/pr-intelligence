@@ -18,7 +18,7 @@ This tool automates the initial investigation. Paste a GitHub PR URL and it fetc
 - **Overall severity:** the PR gets the highest severity among its findings (critical, high, medium, low or none), with a distribution of findings and files by severity.
 - **Changed files table:** every changed file with its type, status and severity. Binary files and files without a diff are marked "Not scanned", never shown as clean.
 - **Blast radius:** how widely the PR spreads, separate from severity: number of changed files, how many top-level modules they touch, and whether tests changed alongside JS/TS source. The file count and module spread are each rated contained, moderate or wide, and the PR gets the higher of the two. The tests signal says whether source changed without tests.
-- **Affected Areas:** changed files grouped by area (Auth, Database, CI/CD, Configuration, Tests, Infrastructure, Security), with each file's severity within that area.
+- **Affected Areas:** changed files grouped by area (Auth, Database, Configuration, Tests, Security), with each file's severity within that area.
 - **Findings by severity:** findings grouped into critical, high, medium and low, each showing the file and what was detected.
 
 ## Rules
@@ -32,12 +32,10 @@ Each rule has a fixed severity. A file's severity, and the PR's, is the highest 
 | R003 | Database migration added or modified | medium | Any file (path) |
 | R004 | Database migration deleted | high | Any file (path) |
 | R005 | Dependencies added, removed or upgraded | low | Dependency manifests |
-| R006 | CI/CD workflow modified | medium | Any file (path) |
 | R007 | Private key, API key or password pattern | critical | Any text file |
 | R008 | More than 500 lines changed | medium | Not implemented |
 | R009 | Production configuration modified | high | Any file |
 | R010 | Test files removed | medium | Any file (path) |
-| R011 | Infrastructure changes | medium | Any file (path) |
 | R012 | Crypto algorithm changed | high | JS/TS |
 | R013 | Password hashing changed | high | JS/TS |
 | R014 | Security-sensitive path modified | high | Any file (path) |
@@ -45,7 +43,7 @@ Each rule has a fixed severity. A file's severity, and the PR's, is the highest 
 | R016 | Dangerous code execution or DOM sink introduced | high | JS/TS |
 | R018 | Script changed with no content change: likely a permission change (e.g. `chmod +x`) | medium | Scripts (path) |
 
-R017 was dropped before release and its ID is retired.
+R017 was dropped before release, and R006 (CI/CD) and R011 (infrastructure) were removed in December 2026 to keep the focus on JS/TS. Their IDs are retired.
 
 Rules and severities are defined in `lib/diff/util/risk-scoring.ts`.
 
@@ -55,13 +53,14 @@ Source-code analysis covers **JavaScript and TypeScript only** (`.js`, `.jsx`, `
 
 Files that aren't tied to one language get a **basic layer** of checks for DevOps and configuration anti-patterns:
 
-- **Configuration and infrastructure:** `.env*`, `Dockerfile`, `docker-compose*`, Terraform, Kubernetes, Helm
-- **CI/CD:** `.github/workflows/**`
+- **Configuration:** `.env*`, `Dockerfile`, build config (`tsconfig*.json`, `next.config.*`, `webpack.config.*`, `.npmrc`) and production settings in any file
 - **Database:** migrations and schema files
 - **Dependency manifests:** `package.json` (R005 also checks other ecosystems' manifests, but those checks aren't maintained)
 - **Secrets:** keys, tokens and passwords added to any text file
 
-These checks cover the common forms only, such as `KEY=value` in `.env`, `key: value` in YAML and the standard GitHub Actions layout. They stay because `.env` files, workflows and Kubernetes YAML are where JS/TS projects most often leak credentials. Unusual forms are listed in [docs/KNOWN-LIMITATIONS.md](docs/KNOWN-LIMITATIONS.md) rather than fixed.
+CI workflows and infrastructure files (`.github/workflows/**`, `docker-compose*`, Terraform, Kubernetes, Helm) have no rules of their own: changing one isn't a finding. They're still scanned for secrets and production settings like any other text file.
+
+These checks cover the common forms only, such as `KEY=value` in `.env` and `key: value` in YAML. They stay because `.env` files, workflows and Kubernetes YAML are where JS/TS projects most often leak credentials. Unusual forms are listed in [docs/KNOWN-LIMITATIONS.md](docs/KNOWN-LIMITATIONS.md) rather than fixed.
 
 Files in other languages still count toward file and line statistics and path-based checks, such as a sensitive `auth/` folder.
 

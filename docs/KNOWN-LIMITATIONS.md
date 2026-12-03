@@ -6,7 +6,7 @@ What PR Intelligence doesn't detect, or may flag wrongly. The analysis is determ
 
 The rules target JavaScript and TypeScript projects. Supporting other languages (Python, PHP, Go, Ruby, Rust, Java/Kotlin, etc.) is out of scope.
 
-- **Still in scope:** the non-code files a JS/TS project normally contains, such as `package.json`, `.env*`, YAML, shell scripts, `.envrc`, Dockerfiles, Terraform and CI workflows.
+- **Still in scope:** the non-code files a JS/TS project normally contains, such as `package.json`, `.env*`, YAML, shell scripts, `.envrc` and Dockerfiles. CI workflows and infrastructure files are scanned for secrets and production settings only (see below).
 - **Existing checks for other languages aren't maintained.** Some are already in place, for example Python, Go, Rust, Ruby and Gradle dependency manifests (R005), Alembic migrations (R003/R004) and `os.environ` in secret detection (R007). They still run for now, but gaps in them won't be fixed. If one of them ever needs its tests changed, for any reason, the check and its tests are removed instead of updated.
 - **Behaviour is designed around JS/TS rules.** Where languages disagree (for example, whether `"$name"` inside double quotes reads a variable), the JS/TS meaning wins.
 
@@ -71,7 +71,7 @@ A password, API key or SSH keyword is reported only when it's part of a key or v
 - **SSH key paths and tool settings:** a name that continues after `ssh_key` or `sshKey` is still flagged, such as `SSH_KEY_PATH=/home/u/.ssh/id_rsa` in `.env`, `sshKeyPath = "~/.ssh/id_rsa"`, `const sshKeys = "…"` and `const SSH_KEYGEN_ARGS = "-t ed25519";`, and so is a public key assigned by name (`ssh_key: "ssh-ed25519 AAAA… u@h"`). The plain words `ssh`, `openssh` and `ssh_host` are no longer flagged (November 2026).
 - **Rare:** `case "password": label = "Password";` reads like a TypeScript annotation (`password: string = …`) and is flagged.
 
-### Path keywords (R001, R014) and infrastructure files (R011)
+### Path keywords (R001, R014)
 
 - **R001 and R014 match keywords at the start of a path segment.** A keyword counts when it's followed by a separator (`/`, `.`, `-`, `_`), a digit (`oauth2/`), or a camelCase capital (`AuthProvider.tsx`). A lowercase letter doesn't count, so `author.ts` and `authority/` aren't flagged.
 - **Missed:**
@@ -79,7 +79,10 @@ A password, API key or SSH keyword is reported only when it's part of a key or v
   - an all-caps acronym followed by a word (`SSOConfig.ts`, `AUTHProvider.ts`)
   - `AccessControl.ts`, because the keyword is `access-control`
 - **Flagged, though not always sensitive:** camelCase names that start with a keyword, such as `sessionStorage.ts` or `loginIcon.svg`. This matches how `session-storage.ts` was already treated.
-- **R011** covers Terraform (`.tf`, `.tfvars`, `.tf.json`) and Helm charts, including charts under `charts/<name>/` (`Chart.yaml`, `values*.yaml`/`.yml`, and `yaml`, `yml`, `tpl` and `txt` files under `templates/`). Terraform's `*.tfvars.json` isn't matched.
+
+### CI workflows and infrastructure files
+
+Changing a CI workflow (`.github/workflows/**`, `.gitlab-ci.yml`), `docker-compose*`, Terraform, Kubernetes or Helm file isn't a finding. The rules for them, R006 and R011, were removed in December 2026 to keep the focus on JS/TS. These files are still scanned for secrets (R007) and production settings (R009), and a `Dockerfile` still counts as configuration (R009).
 
 ### Script permission changes (R018)
 

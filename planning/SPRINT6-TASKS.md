@@ -26,7 +26,7 @@ No database this sprint: the verdict cache is deferred (SPRINT6.md "Future deliv
   4. `npx tsc --noEmit`
   5. `npx vitest run`
 - Pin the Node version to the one the project uses. No secrets are needed: tests don't call GitHub or Claude.
-- Our own R006 will flag this PR as "CI/CD workflow modified". That's expected, and a good live check.
+- (R006 was removed in P19, so this PR gets no CI finding.)
 
 **Acceptance:** the workflow runs on its own PR and passes. `npm run check` starts green (Sprint 4 PRs #26 and #27). Biome's remaining infos (`noUselessStringRaw`) and the `docs/style-guide.html` size warning don't fail it, which the user accepted.
 
@@ -37,12 +37,12 @@ No database this sprint: the verdict cache is deferred (SPRINT6.md "Future deliv
 **Files:** new `lib/llm/eligibility.ts`, `lib/llm/payload.ts`, `lib/llm/constants.ts`; types in `lib/types/llm/`; `lib/types/pr/metadata.ts`; `lib/schemas/`; the analysis route
 
 **Scope**
-- **Eligibility constant** (single source for backend and UI): every rule R001–R018 → `{ status: "sent" | "excluded-security" | "deterministic", reason: string }`, using the exact user-facing reasons in SPRINT6.md. Sent: R002, R012, R013, R015, R016. Excluded for security: R003, R004, R006, R007, R009, R011. Everything else deterministic.
+- **Eligibility constant** (single source for backend and UI): every rule in `RISK_RULES` → `{ status: "sent" | "excluded-security" | "deterministic", reason: string }`, using the exact user-facing reasons in SPRINT6.md. Sent: R002, R012, R013, R015, R016. Excluded for security: R003, R004, R007, R009. Everything else deterministic.
 - **`buildAssessmentPayload(files, findings, repoIsPrivate)`**, a pure function, applying SPRINT6.md "What is sent" in this order:
   1. Private repo → nothing is sent; status `private-repo`.
   2. Keep findings whose rule is `sent`.
   3. Drop any finding whose file isn't JS/TS (`JS_TS_FILE_PATTERN`), with outcome `excluded-file`. A defensive guard only: the five sent rules already run on JS/TS files only, so this shouldn't happen.
-  4. Drop any finding whose file has an R003, R004, R006, R007, R009 or R011 finding, or whose path matches migration, schema, `.env*`, production-config, CI or infrastructure patterns (reuse the existing path constants).
+  4. Drop any finding whose file has an R003, R004, R007 or R009 finding, or whose path matches migration, schema, `.env*` or production-config patterns (reuse the existing path constants). CI and infrastructure files never reach this step: they aren't JS/TS (step 3).
   5. Cut the flagged line with 5 lines of context either side from its patch hunk. Keep the patch's `+`/`-`/space markers and include removed lines inside the window (R002 is about removals). Never reach outside the hunk.
      - **R002 from a removed line has no `line`** (Sprint 4 decision: no position in the new file). The payload builder must still locate it, e.g. by recording the removed line's position in the old file or in the hunk (an `oldLine` field set by `parsePatch`). Add that here as part of S6-T1; don't send R002 without context.
   6. Run the secret detectors over each snippet. **Any match → drop the finding** with status `possible-secret`. Never redact-and-send.

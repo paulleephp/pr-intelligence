@@ -46,8 +46,8 @@ Single source of truth: one constant mapping each rule to `eligible: boolean` an
 | R003 migration added/modified | For security reasons, database schema is never sent to AI. |
 | R004 migration deleted | For security reasons, database schema is never sent to AI. |
 | R009 production config | For security reasons, production configuration is never sent to AI. |
-| R006 CI workflow modified | For security reasons, CI workflows are never sent to AI. |
-| R011 infrastructure | For security reasons, infrastructure files are never sent to AI. |
+
+CI workflows and infrastructure files had their own rules, R006 and R011, until P19 removed them (2026-12-03). They're still never sent: they aren't JS/TS, and only JS/TS hunks are sent. The UI keeps naming them in the security line.
 
 **Not sent, on purpose (deterministic: the rule's answer is complete):**
 
@@ -64,7 +64,7 @@ Single source of truth: one constant mapping each rule to `eligible: boolean` an
 - For each eligible finding: rule ID and condition, file path, and the flagged lines with 5 lines of context either side from the patch.
 - **Request cap: 10 KB of JSON** for the findings data (our fixed instructions don't count). 10 KB means 10,000 bytes, measured as UTF-8 (changed from 10,000 characters by the user, 2026-12-02, so the "10 KB" shown in the UI is literally true; for ASCII code the two are the same). Over the cap, the request isn't sent and the UI says "Too large for AI assessment (over 10 KB)". At about 650 bytes per finding, roughly 15 findings fit. Decided 2026-11-24. Never whole files, never anything outside the PR's diff.
 - **JS/TS files only:** a hunk is sent only from a file matching `JS_TS_FILE_PATTERN`.
-- **Files excluded outright:** even a JS/TS file is never sent if it has an R003, R004, R006, R007, R009 or R011 finding, or matches migration, schema, `.env*`, production-config, CI or infrastructure paths.
+- **Files excluded outright:** even a JS/TS file is never sent if it has an R003, R004, R007 or R009 finding, or matches migration, schema, `.env*` or production-config paths.
 - **Secret check as a second line of defence:** every remaining hunk is run through the secret detectors before sending. If anything matches, the hunk is dropped (not redacted) and the finding is listed as "not sent: possible secret".
 - **Public repositories only** (decided 2026-11-24). AI assessment isn't offered for private repos (`base.repo.private` from `pulls.get`, no extra request); the section says "AI assessment isn't available for private repositories". Deterministic analysis is unaffected.
 - No repository source, no code from outside the PR (Key Decision 15). The AI is told it only sees the diff.
@@ -95,7 +95,7 @@ Per finding, validated with Zod:
 1. **"AI assessment" section**, below the deterministic results, always visible:
    - **Why it's offered:** "Optional. The rules above already ran. For N findings in this PR, a rule can tell where something changed but not whether the change is harmful. AI assessment helps judge those."
    - **Will be sent:** the eligible findings in this PR, each with its reason from the table above.
-   - **Not sent, for security reasons:** R007, R003, R004, R009, R006 and R011 findings in this PR, stated explicitly: "For security reasons, we only send JavaScript/TypeScript code to AI. Secrets, database schema, production configuration, CI workflows and infrastructure files are never sent."
+   - **Not sent, for security reasons:** R007, R003, R004 and R009 findings in this PR, stated explicitly: "For security reasons, we only send JavaScript/TypeScript code to AI. Secrets, database schema, production configuration, CI workflows and infrastructure files are never sent."
    - **Not sent, on purpose:** the deterministic findings in this PR, each with its reason.
    - **No eligible findings:** say so plainly and don't offer the button. Which message (user, 2026-12-02):
      - every finding is deterministic: "AI wouldn't add anything for this PR: all findings are deterministic"

@@ -3,6 +3,7 @@
 Every non-trivial regex in the app, numbered `RX-nnn` and commented in the code (`// RX-nnn: …`). Built for the user's regex deep dive and readability refactor (`POLISH-TASKS.md` P15). Source: P14 (#58), RX-001 to RX-066.
 
 - **Secret scan not included yet:** `lib/diff/constants/secret.ts`, `patterns.ts` and `lib/diff/util/strip-comment.ts` are numbered by P7, from RX-067, after P9–P12.
+- **Retired numbers:** RX-045, RX-046, RX-047, RX-054, RX-055 and RX-056 went with R006/R011 (P19, #64). Numbers aren't reused.
 - **New regexes:** the PR that adds one numbers and comments it (CODER.md "Regex Comments") and lists it for mochi to add here.
 - **Find a regex in code:** search for its number, e.g. `RX-017`. File names are listed rather than line numbers, which drift.
 
@@ -54,18 +55,18 @@ Every non-trivial regex in the app, numbered `RX-nnn` and commented in the code 
 | RX-042 | `lib/diff/constants/paths.ts` | built: `/`, then one of the names in any case (RX-041), then RX-040 |
 | RX-043 | `lib/diff/constants/paths.ts` | built: a folder whose whole name is one of the names (the path is lowercased first) |
 | RX-044 | `lib/diff/constants/paths.ts` | R001: an auth keyword starting a path segment (RX-042) |
-| RX-045 | `lib/diff/constants/paths.ts` | a `.gitlab-ci.yml` or `.gitlab-ci.yaml` file |
-| RX-046 | `lib/diff/constants/paths.ts` | a Dockerfile, optionally with a suffix such as `.prod` |
-| RX-047 | `lib/diff/constants/paths.ts` | a docker-compose file, optionally with a suffix, ending in `.yml` or `.yaml` |
+| RX-045 | retired | ~~a `.gitlab-ci.yml` or `.gitlab-ci.yaml` file~~ Removed with R006/R011 (P19, #64) |
+| RX-046 | retired | ~~a Dockerfile, optionally with a suffix such as `.prod`~~ Removed with R006/R011 (P19, #64) |
+| RX-047 | retired | ~~a docker-compose file, optionally with a suffix, ending in `.yml` or `.yaml`~~ Removed with R006/R011 (P19, #64) |
 | RX-048 | `lib/diff/constants/paths.ts` | a `.env` file name, optionally with a suffix such as `.production` |
 | RX-049 | `lib/diff/constants/paths.ts` | a `tsconfig.json` file name, optionally with a suffix such as `.build` |
 | RX-050 | `lib/diff/constants/paths.ts` | a `webpack.config` file name with a JS/TS extension |
 | RX-051 | `lib/diff/constants/paths.ts` | a `next.config` file name with a JS/TS extension |
 | RX-052 | `lib/diff/constants/paths.ts` | a Dockerfile name, optionally with a suffix such as `.dev` |
 | RX-053 | `lib/diff/constants/paths.ts` | R014: a security keyword starting a path segment (RX-042) |
-| RX-054 | `lib/diff/constants/paths.ts` | R011: a terraform, k8s, kubernetes or helm folder (RX-043) |
-| RX-055 | `lib/diff/constants/paths.ts` | a Terraform file: `.tf`, `.tfvars` or `.tf.json` |
-| RX-056 | `lib/diff/constants/paths.ts` | a Helm chart file under `charts/<name>/` |
+| RX-054 | retired | ~~a terraform, k8s, kubernetes or helm folder (RX-043)~~ Removed with R006/R011 (P19, #64) |
+| RX-055 | retired | ~~a Terraform file: `.tf`, `.tfvars` or `.tf.json`~~ Removed with R006/R011 (P19, #64) |
+| RX-056 | retired | ~~a Helm chart file under `charts/<name>/`~~ Removed with R006/R011 (P19, #64) |
 | RX-057 | `lib/diff/constants/paths.ts` | a __tests__, test, tests, e2e, fixture or fixtures folder (RX-043) |
 | RX-058 | `lib/diff/constants/paths.ts` | a `.test.` or `.spec.` file name with an extension |
 | RX-059 | `lib/diff/constants/paths.ts` | a `.test.` or `.spec.` file name (any case) |

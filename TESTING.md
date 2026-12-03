@@ -225,7 +225,7 @@ npm test -- --run && npx tsc --noEmit && npm run check && npm run build
 
 | Issue | Impact | Fix |
 |---|---|---|
-| Rule coverage incomplete | R001, R012 and R014 have only a few cases (in `aggregate.test.ts` / `rules.js-ts-scope.test.ts`); R011 has none | Add a `rules.<RULE_ID>.test.ts` file for each |
+| Rule coverage incomplete | R001, R012 and R014 have only a few cases (in `aggregate.test.ts` / `rules.js-ts-scope.test.ts`) | Add a `rules.<RULE_ID>.test.ts` file for each |
 | No browser E2E tests | Playwright isn't installed. Component and integration tests run in happy-dom, so they can't catch real layout, CSS or `next/image` behavior | Add Playwright for a smoke flow once the UI settles |
 | `.vue` / `.svelte` / `.astro` not scanned for HTML injection (KNOWN GAP) | Decided 2026-11-23: the other code-pattern rules stay off for these files, but they should be scanned for the innerHTML part of R016. 6 `it.fails` in `rules.R016.test.ts`: 3 DOM sinks in `<script>` and 3 framework raw-HTML directives (`v-html`, `{@html}`, `set:html`) | Run R016's HTML-injection patterns on these files; add patterns for the three directives |
 | Dockerfile edge cases (untested, low priority) | `Dockerfile.md` and `Dockerfile.json` count as Dockerfiles. The old `ENV KEY value` form and `*.Dockerfile` names aren't detected | Not decided |
