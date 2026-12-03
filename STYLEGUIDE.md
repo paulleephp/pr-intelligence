@@ -22,7 +22,7 @@ Config in `.prettierrc.json`:
 
 ## Colors and brand
 
-Adopted 2026-11-24. Visual reference: open [docs/style-guide.html](./docs/style-guide.html) in a browser. Implementation is tracked as U7 (colors) and U8 (logo) in `planning/PENDING_NEW_FEATURES.md`; until then, the code still uses the old palette.
+Adopted 2026-11-24. Visual reference: open [docs/style-guide.html](./docs/style-guide.html) in a browser. The design prototype in [design/](./design/) (open `design/index.html`) is the source of truth for screens and components; `design/tokens.css` holds every value below as a CSS custom property. Implementation is tracked as U7 (colors) and U8 (logo) in `planning/PENDING_NEW_FEATURES.md`; until then, the code still uses the old palette.
 
 ### Anchors (unchanged)
 
@@ -66,12 +66,47 @@ Every other color is derived from these in OKLCH: theme hue 187° (teal), comple
 
 Zinc tinted slightly toward the theme hue: page `#0a0e0e`, card `#141a19`, border `#212827`. Plain zinc remains acceptable.
 
+### Text
+
+Added 2026-12-02 (D1, #46).
+
+| Role | Value | Token |
+|------|-------|-------|
+| Primary (headings, body, wordmark) | `#f4f4f5` | `--text-primary` |
+| Secondary (labels, metadata; same as "none" severity text) | `#a1a1aa` | `--text-secondary` |
+| Faint (hints, placeholders, footnotes) | `#82828b` | `--text-faint` |
+
+Faint was `#71717a` (Tailwind `zinc-500`) until D1b (#47): that is 3.65:1 on the card, under WCAG AA for small text. `#82828b` is 4.63:1 on the card and 5.10:1 on the page.
+
+### Typography
+
+| Role | Font | Token |
+|------|------|-------|
+| Body | Inter, falling back to the system UI font | `--font-body` |
+| Display (title, wordmark, section headings) | Space Grotesk | `--font-display` |
+| Code, file paths, line numbers | JetBrains Mono | `--font-mono` |
+
+### Usage rules
+
+Added 2026-12-02 (D1, #46).
+
+- **Section headings** are primary text in the display font, not cyan. Cyan appears only in the title gradient, so color stays reserved for meaning.
+- **Line counts (+/−)** use the file status colors (added `#7bbb9d`, removed `#d8969d`), not bright emerald and red, so they don't compete with severity.
+- **Form errors:** the message uses critical text (`#f7a3a9`) and the input border uses the critical mark (`#dd3858`). Critical red is the only "something is wrong" color.
+
 ### Brand mark
 
 - File: [docs/brand/mark.svg](./docs/brand/mark.svg). "Diff lines": three diff lines, the middle one with a finding marker. Dark teal glyph `#06231f` on the title gradient, 8px corner radius at 32px.
 - Header: mark at 28px + wordmark "PR Intelligence" in near-white (`#f4f4f5`), bold display font. The wordmark is not theme green; the mark carries the theme.
 - Favicon: the same mark. Place it where the App Router expects icon files (check `node_modules/next/dist/docs/`); the old `favicon.ico` at the repo root isn't served.
 - Don't recolor the mark, place it on a light background, or pair it with an emoji.
+
+## Accessibility
+
+- **No redundant ARIA roles** (user, 2026-12-02; W3C's first rule of ARIA). Use native elements for their meaning (`<table>`, `<ul>`, `<button>`, `<dl>`) and don't add `role` attributes that repeat or restore it. Don't switch off Biome's `noRedundantRoles` or other a11y lint rules to make room for them.
+- **Don't change `display` on table elements.** A different layout at another width is a separate element (e.g. a list on phones), hidden with `display: none` outside its range, so only one is in the accessibility tree.
+- Labels a screen reader needs but the design doesn't show go in visually hidden text (a CSS class), not in ARIA attributes, where a native element can carry them.
+- Never show severity or verdicts by color alone (see "Severity").
 
 ## Next.js Image Component
 
@@ -157,7 +192,12 @@ public/
 └── data/
 ```
 
-Use `<Image />` for all image types. For SVGs, either import as image or component.
+Use `<Image />` for images, except single-color icons that follow the text color: those are CSS masks (below).
+
+**Graphic assets are separate files** (user, 2026-12-02), in the app and in `design/`: no inline `<svg>` markup in components or HTML. Icons live in `public/images/icons/` (app) or `design/icons/` (prototype).
+- An icon that must follow the text color (`currentColor`) is drawn as a CSS mask: the `.svg` file as `mask-image` on an element with `background-color: currentColor` (`bg-current`). An `<img>` can't inherit `currentColor`.
+- An icon with a fixed color may use `<img>` / `<Image />`.
+- Decorative icons stay hidden from screen readers (`aria-hidden="true"` on the masked element, `alt=""` on an `<img>`).
 
 **Don't store**: Secrets, dynamic uploads, files >5MB, sensitive data.
 

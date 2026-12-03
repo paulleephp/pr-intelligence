@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Components · PR Intelligence prototype</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+.sheet { display: grid; gap: 32px; padding-block: 40px 64px; }
+.sheet h2 { font: 600 1.25rem var(--font-display); margin-bottom: 12px; }
+.line { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.sw div { font-size: .75rem; color: var(--text-secondary); }
+.sw i { display: block; height: 32px; border-radius: 6px; border: 1px solid var(--surface-border); margin-bottom: 4px; }
+.states { display: grid; gap: 24px; }
+.states .pr-form { margin: 0; max-width: none; }
+</style>
+</head>
+<body>
+<main class="wrap sheet">
+  <section>
+    <h2>Brand</h2>
+    <div class="line"><img src="../docs/brand/mark.svg" width="64" height="64" alt="PR Intelligence mark"><img src="../docs/brand/mark.svg" width="32" height="32" alt=""><img src="../docs/brand/mark.svg" width="16" height="16" alt="">
+      <div class="lockup"><img src="../docs/brand/mark.svg" alt=""><span class="wordmark">PR Intelligence</span><span class="tagline">GitHub PR Analysis Tool</span></div></div>
+  </section>
+
+  <section>
+    <h2>Severity badge</h2>
+    <div class="line"><span class="badge sev-critical">Critical</span><span class="badge sev-high">High</span><span class="badge sev-medium">Medium</span><span class="badge sev-low">Low</span><span class="badge sev-none">None</span><span class="badge sev-none">No risks</span><span class="badge unscanned">Not scanned</span></div>
+  </section>
+
+  <section>
+    <h2>File status · PR state · level · count</h2>
+    <div class="line"><span class="status st-added">added</span><span class="status st-modified">modified</span><span class="status st-removed">removed</span><span class="status st-renamed">renamed</span><span class="status st-copied">copied</span></div>
+    <div class="line" style="margin-top:12px"><span class="pr-open">Open</span><span class="pr-merged">Merged</span><span class="pr-closed">Closed</span><span class="badge level">Contained</span><span class="badge level">Moderate</span><span class="badge level">Wide</span><span class="count">3 files</span><span class="chip">src/auth</span></div>
+  </section>
+
+  <section>
+    <h2>Analyze form states</h2>
+    <div class="states">
+      <form class="pr-form"><p class="label">Empty (button disabled)</p><div class="field"><input type="url" placeholder="https://github.com/owner/repo/pull/123" aria-label="Empty"><button class="btn" type="button" disabled>Analyze PR</button></div></form>
+      <form class="pr-form"><p class="label">Filled, focused</p><div class="field is-focus"><input type="url" value="https://github.com/acme/api/pull/142" aria-label="Filled"><button class="btn" type="button">Analyze PR</button></div></form>
+      <form class="pr-form"><p class="label">Loading</p><div class="field"><input type="url" value="https://github.com/acme/api/pull/142" aria-label="Loading" disabled><button class="btn" type="button" disabled>◌ Analyzing...</button></div></form>
+      <form class="pr-form"><p class="label">Error</p><div class="field is-error"><input type="url" value="https://github.com/acme/api/issues/9" aria-label="Error" aria-invalid="true"><button class="btn" type="button">Analyze PR</button></div><p class="form-error" role="alert">Failed to analyze PR. Please check the GitHub URL.</p></form>
+    </div>
+  </section>
+
+  <section>
+    <h2>Changed file row (phone list)</h2>
+    <div class="card" style="max-width:343px;padding:16px"><ul class="files">
+      <li>
+        <p class="path">src/<wbr>features/<wbr>billing/<wbr>components/<wbr>subscription/<wbr>PaymentMethodSelector.tsx</p>
+        <div class="facts">
+          <span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span>
+          <span class="muted"><span class="sr-only">Type: </span>Frontend</span>
+          <span class="mono"><span class="sr-only">Lines: </span><span class="add">+1204</span> <span class="del">−986</span></span>
+          <span class="sev"><span class="sr-only">Severity: </span><span class="badge sev-critical">Critical</span></span>
+        </div>
+      </li>
+      <li>
+        <p class="path">packages/<wbr>design-tokens/<wbr>assets/<wbr>illustrations/<wbr>onboarding/<wbr>welcome-dark.png</p>
+        <div class="facts">
+          <span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span>
+          <span class="muted"><span class="sr-only">Type: </span>Frontend</span>
+          <span class="mono"><span class="sr-only">Lines: </span><span class="add">+0</span> <span class="del">−0</span></span>
+          <span class="sev"><span class="sr-only">Severity: </span><span class="badge unscanned" title="Binary file">Not scanned</span></span>
+        </div>
+      </li>
+    </ul></div>
+  </section>
+
+  <section>
+    <h2>Colors (tokens.css)</h2>
+    <div class="sw">
+      <div><i style="background:var(--brand-gradient)"></i>brand-gradient</div>
+      <div><i style="background:var(--cta-bg)"></i>cta-bg #10b981</div>
+      <div><i style="background:var(--mark-glyph)"></i>mark-glyph #06231f</div>
+      <div><i style="background:var(--sev-critical-badge)"></i>sev-critical-badge</div>
+      <div><i style="background:var(--sev-critical-mark)"></i>sev-critical-mark</div>
+      <div><i style="background:var(--sev-high-mark)"></i>sev-high-mark</div>
+      <div><i style="background:var(--sev-medium-mark)"></i>sev-medium-mark</div>
+      <div><i style="background:var(--sev-low-mark)"></i>sev-low-mark</div>
+      <div><i style="background:var(--sev-none-mark)"></i>sev-none-mark</div>
+      <div><i style="background:var(--surface-page)"></i>surface-page</div>
+      <div><i style="background:var(--surface-card)"></i>surface-card</div>
+      <div><i style="background:var(--surface-border)"></i>surface-border</div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

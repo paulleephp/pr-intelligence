@@ -12,11 +12,6 @@ export interface DependencyChangeFinding extends Pattern {
   changeType: ChangeType;
 }
 
-export interface CIChangeFinding extends Pattern {
-  ruleId: "R006";
-  changeType: ChangeType;
-}
-
 export interface TestChangeFinding extends Pattern {
   ruleId: "R010";
   changeType: ChangeType;

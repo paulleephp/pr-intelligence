@@ -20,12 +20,12 @@ const FOUR_SECRETS = file({
     `+const github_token = "${FAKE.ghp}";`,
     '+const api_key = "abcd1234efgh5678";',
     '+const db_password = "hunter2";',
-    '+const deploy_ssh = "abcd1234efgh5678";',
+    '+const ssh_private_key = "abcd1234efgh5678";',
     " export {};",
   ),
 });
 
-/** R009 twice: the path rule (no line) and the content rule (line 4). Also R006. */
+/** R009 twice: the path rule (no line) and the content rule (line 4). */
 const DOCKERFILE = file({
   filename: "Dockerfile",
   patch: patchLines("@@ -3,2 +3,3 @@", " FROM node:22", "+ENV NODE_ENV=production", " RUN npm ci"),
@@ -70,11 +70,7 @@ describe("finding ids", () => {
   });
 
   it("tells R009's path finding from its content finding in the same file", () => {
-    expect(idsOf(DOCKERFILE).sort()).toEqual([
-      "R006:Dockerfile",
-      "R009:Dockerfile",
-      "R009:Dockerfile:4",
-    ]);
+    expect(idsOf(DOCKERFILE).sort()).toEqual(["R009:Dockerfile", "R009:Dockerfile:4"]);
   });
 
   it("builds every id from the finding's rule, file and line", () => {

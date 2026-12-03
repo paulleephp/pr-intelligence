@@ -1,0 +1,253 @@
+/* AI assessment section (D2, S6-T4). Uses tokens.css and components.css. */
+.ai {
+  display: grid;
+  gap: 24px;
+}
+.ai-head {
+  display: grid;
+  gap: 8px;
+}
+.ai-head h2 {
+  font: 600 1.125rem var(--font-display);
+}
+.ai-head p,
+.note {
+  max-width: 70ch;
+  color: var(--text-secondary);
+}
+.ai-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 24px;
+  align-items: start;
+}
+.group {
+  display: grid;
+  gap: 8px;
+}
+.group h3 {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.group h3 span {
+  color: var(--text-faint);
+  font-weight: 400;
+}
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.item {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+}
+.item + .item {
+  border-top: 1px solid var(--surface-border);
+}
+.item-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.file {
+  font: 0.75rem var(--font-mono);
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+.reason {
+  font-size: 0.8125rem;
+  color: var(--text-faint);
+}
+.outcome {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.ai-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+/* Key form */
+.key {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+}
+.key label {
+  font-weight: 500;
+}
+.key input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 2px solid var(--surface-border);
+  border-radius: 8px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font: 1rem var(--font-mono);
+}
+.key input:disabled {
+  color: var(--text-faint);
+}
+.hint-row {
+  display: flex;
+  gap: 8px;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+.hint-row img {
+  flex: none;
+  margin-top: 2px;
+}
+.meter {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-border);
+  overflow: hidden;
+}
+.meter i {
+  display: block;
+  height: 100%;
+  background: var(--brand-cyan);
+}
+.meter.over i {
+  background: var(--sev-critical-mark);
+}
+.budget {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+.cta {
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 16px;
+  background: var(--cta-bg);
+  color: var(--cta-text);
+  font: 500 1rem var(--font-body);
+}
+.cta:disabled {
+  background: var(--surface-border);
+  color: var(--text-faint);
+}
+
+/* Callouts: state messages, loading, errors */
+.callout {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+}
+.callout b {
+  display: block;
+  font-weight: 600;
+}
+.callout p {
+  color: var(--text-secondary);
+}
+.callout.err {
+  border-color: var(--sev-critical-mark);
+}
+.callout.err b {
+  color: var(--sev-critical-text);
+}
+.ico {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid currentcolor;
+  border-radius: 50%;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.spin {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border: 2px solid var(--surface-border);
+  border-top-color: var(--brand-cyan);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Verdicts: icon + text, never color alone */
+.verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 8px 1px 4px;
+  border: 1px solid var(--status-border);
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.verdict .ico {
+  width: 16px;
+  height: 16px;
+  font-size: 0.625rem;
+}
+.v-confirmed {
+  color: var(--sev-high-text);
+}
+.v-worse {
+  color: var(--sev-critical-text);
+}
+.v-harmless {
+  color: var(--status-added);
+}
+.v-unclear {
+  color: var(--text-secondary);
+}
+.explain {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+.usage {
+  font-size: 0.8125rem;
+  color: var(--text-faint);
+}
+.again {
+  display: grid;
+  gap: 12px;
+  max-width: 456px;
+}
+.again summary {
+  width: fit-content;
+  list-style: none;
+  cursor: pointer;
+  background: var(--surface-border);
+  color: var(--text-primary);
+}
+.again summary::-webkit-details-marker {
+  display: none;
+}
+.again[open] summary {
+  display: none;
+}
+.state-label {
+  margin: 8px 0 -12px;
+}
+
+@media (max-width: 1023px) {
+  .ai-grid,
+  .ai-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

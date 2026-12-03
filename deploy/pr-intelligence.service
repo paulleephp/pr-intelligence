@@ -1,0 +1,32 @@
+[Unit]
+Description=PR Intelligence (Next.js)
+After=network-online.target
+Wants=network-online.target
+# Never give up restarting: a crash loop must not block the restart that rolls a release back.
+StartLimitIntervalSec=0
+
+[Service]
+User=app
+Group=app
+WorkingDirectory=/opt/pr-intelligence/current
+Environment=NODE_ENV=production HOSTNAME=127.0.0.1 PORT=3000
+EnvironmentFile=/etc/pr-intelligence.env
+# Each release links .next/cache here. Emptied on start, so a release never reads an older one's cache.
+CacheDirectory=pr-intelligence
+ExecStartPre=/usr/bin/find /var/cache/pr-intelligence -mindepth 1 -delete
+ExecStart=/opt/node/bin/node --max-old-space-size=384 server.js
+Restart=on-failure
+RestartSec=2
+# The health check after a restart waits 30 s, and stopping the old release counts towards that.
+TimeoutStopSec=10
+# Keeps memory free for Caddy and SSH if the app misbehaves.
+MemoryMax=700M
+
+NoNewPrivileges=true
+PrivateDevices=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target

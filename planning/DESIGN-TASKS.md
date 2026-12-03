@@ -1,0 +1,56 @@
+# Design tasks (galbi)
+
+**Source of truth (user, 2026-12-01): HTML prototypes in `design/`,** committed to the repo. Figma access lasts about a month (until early January 2027), so Figma is a working and presentation copy, kept in sync through the Figma MCP server while access lasts. After that, designs keep being edited in `design/` with no tool lock-in. Designs follow the specs in `planning/SPRINT<n>.md`, `planning/SPRINT<n>-TASKS.md`, `planning/PENDING_NEW_FEATURES.md` and STYLEGUIDE.md, so the frontend coder builds to a design instead of improvising.
+
+**Figma file:** the link is in the local `agents.yaml` (`galbi` → `figma_file`), not in this public repo.
+
+## How design fits the workflow
+1. mochi writes a design brief here, pointing to the spec it covers.
+2. galbi builds the prototype in `design/` on a task branch `sprint-<n>-d<task>` (e.g. `sprint-5-d1`), syncs the Figma copy, and opens a PR into `sprint-<n>` titled `[galbi] D<task>: <summary>`. The message to mochi includes the PR link and any decision that goes beyond the spec (new copy, a new state, a new color).
+3. mochi takes any spec change to the user and sends the PR to banh-mi, who reviews it against the spec and STYLEGUIDE.md.
+4. The user merges: that is the design approval. mochi links the prototype in the matching task brief.
+5. takoyaki builds from the merged prototype and links it in the PR. banh-mi reviews that PR against the brief and the prototype.
+
+**Rules for galbi**
+- **Commit only inside `design/`.** No app code, tests, `.md` files or config. Same branch and identity rules as other agents (AGENTS.md "Branches" and "Identity"); never push to `staging` or `main`.
+- **Prototypes are static HTML and CSS,** plain files that open in a browser with no build step, like `docs/style-guide.html`. One page per screen or section (e.g. `design/analysis.html`, `design/ai-assessment.html`), shared styles in `design/tokens.css` and `design/components.css`. Keep each file under 10 KB (Biome's limit; it checks HTML and CSS) and run `npm run check` before opening a PR.
+- **Tokens:** `design/tokens.css` holds every STYLEGUIDE.md color as a CSS custom property with the same value. A new color or token goes to mochi first, so it lands in STYLEGUIDE.md before it's used.
+- **The spec wins.** Exact user-facing wording in SPRINT docs (e.g. SPRINT6.md "Frontend") is used as written; a wording change is proposed to mochi, not designed in silently.
+- Never show severity or verdicts by color alone; check every page at mobile width (375 px).
+- Design every state the brief lists (empty, loading, error, disabled), not just the happy path. Show states side by side on the page, labelled.
+- Figma mirrors the prototype, not the other way round. If they differ, `design/` is right.
+- **Assets are separate files** (user, 2026-12-02): no inline `<svg>` in the HTML. Icons live in `design/icons/` and load with `<img alt="">` (decorative) or a meaningful `alt`. The rule covers the app's icons too (user, 2026-12-02; STYLEGUIDE.md "Public Assets", POLISH-TASKS P16).
+
+## D1. Current app as a prototype, with the style guide palette (S) — merged (#46, 2026-12-02)
+**Why:** a baseline that later designs build on, and the visual target for U7 (palette) and U8 (logo), which aren't built yet.
+**Scope**
+- `design/tokens.css` with every STYLEGUIDE.md token (anchors, severity text, mark and badge, file status, PR state, neutral surfaces), mirrored as Figma variables.
+- Components: severity badge (solid critical, outline others), status badge, PR state badge, brand mark (`docs/brand/mark.svg`).
+- Screens: landing page, and the analysis page (overview, severity, blast radius, changed files, affected areas, findings, "Not scanned" note), redrawn with the new palette. `docs/screenshots/` shows the current app; run it locally for real data.
+**Result:** `design/` holds `tokens.css`, `components.css`, `analysis.css`, `landing.html`, `analysis.html` (mobile below 640 px), `components.html` (form states) and `index.html`. The user approved five decisions beyond the spec, recorded in STYLEGUIDE.md (text tokens, typography, usage rules); the fifth is layout only: on mobile the Analyze button sits below the input at full width.
+**Acceptance:** every token in STYLEGUIDE.md has a matching custom property with the same value; the analysis page reads correctly at desktop and mobile width; `npm run check` passes.
+
+## D1b. D1 follow-ups from banh-mi's review (XS) — merged (#47, 2026-12-02)
+**Decided (user, via banh-mi, 2026-12-02).**
+- **`--text-faint` contrast:** `#71717a` is 3.65:1 on the card, under WCAG AA (4.5:1) for small text. galbi picks a lighter value (banh-mi suggested `#82828b`, 4.63:1, or `#8a8a93`, 5.15:1) and sends it to mochi for STYLEGUIDE.md "Text".
+- **`components.html` side gutter:** add one (16 px, like the other pages).
+- **Mobile changed-files row:** at 375 px the table scrolls sideways before severity shows. Redesign the mobile row so the severity badge is visible without horizontal scrolling (e.g. a stacked row: path on one line, status, +/− and severity below). The desktop table stays as it is.
+**Acceptance:** contrast of the new faint value is at least 4.5:1 on the card and page surfaces; no horizontal scroll on the analysis page at 375 px; `npm run check` passes.
+**Frontend follow-up:** P13 in `POLISH-TASKS.md` (takoyaki), after this merges.
+
+## D1c. Phone changed-files list without ARIA roles (XS) — merged (#51, 2026-12-02)
+**Decision (user, via banh-mi, 2026-12-02):** no redundant ARIA roles. D1b's stacked phone rows restyle the table (`display: grid` on `tr`), which drops table semantics in some browsers and needed explicit roles to restore them.
+**Scope:** in `design/analysis.html` and `analysis.css`, at 640 px and below, show a separate native list of changed files instead of the restyled table; above 640 px, the plain table with `display` unchanged on every table element. Hide each with `display: none` in the other's range. Each list item labels its values in text a screen reader reads without ARIA (visually hidden "Status:", "Type:", "Lines:", "Severity:" spans via a CSS class, or a `<dl>`); galbi picks the markup and shows it. The look can stay close to D1b's stacked row. Also fold in the D2 lock icon on the "Assess again" key form.
+**Added (user, via banh-mi, 2026-12-02):** in the desktop table, cut the folder part of a long path and always show the file name (`src/conf…/keys.ts`). `.dir` and `.name` spans with a `--n` length per cell, not a flex row (which breaks copied paths); no `direction: rtl`, no ARIA.
+**Added (user, 2026-12-02):** the lock icon is a separate file, `design/icons/lock.svg`, not inline SVG (also replaces D2's inline copy in `ai-assessment.html`; 1fba985). Partly shown paths for long file names are fine as designed; no further truncation work.
+**Acceptance:** no `role` attributes; no sideways scroll at 375 px; severity visible on every row; in the desktop table the folder part is cut and the file name always shows; a file name wider than the column wraps onto 2–3 lines (mostly at 1024–1200 px); `npm run check` passes.
+**Frontend follow-up:** P13b (takoyaki).
+**Review notes (banh-mi):** `lock.svg` hard-codes its stroke to `#a1a1aa` (`--text-secondary` today), since an `<img>` can't inherit `currentColor`; if the icon must follow the token, use a CSS mask with `background: currentColor`. Open: the "key entered" form in `design/ai-states.html` (hint row) has no lock icon, while the other two key forms do (small follow-up, not scheduled).
+
+## D2. AI assessment section (Sprint 6, S6-T4) (M) — merged (#48, 2026-12-02)
+**Why:** the main new UI in Sprint 6. takoyaki builds S6-T4 from this prototype.
+**Spec:** SPRINT6.md "Frontend" 1–4 (exact wording) and SPRINT6-TASKS.md S6-T4.
+**Scope:** every state S6-T4 lists: the always-visible explanation; "Will be sent" and the two not-sent lists (security, on purpose) plus `possible-secret` and `excluded-file`; private repo; no eligible findings (no button); too large; the key form with its "Bring your own key…" text and the size against the 10 KB cap (e.g. "6.2 KB of 10 KB"); loading (tens of seconds); errors per status; results with each verdict next to its finding and the rule's severity unchanged (verdicts in text and icons).
+**Depends on:** D1 (components and variables).
+**Result:** `design/ai-assessment.html` (ready), `ai-states.html`, `ai-results.html`. Approved with it (user, 2026-12-02): the new copy in the PR body (verdict labels and icons, not-sent lines, form, errors including "Anthropic account limit reached" for `usage-limit`, results footer), the 10 KB size line, the security-held "Nothing in this PR can be sent to AI" state, and dropping `not-js-ts`. Spec updated to match in SPRINT6.md and SPRINT6-TASKS.md.
+**Acceptance:** each S6-T4 state is shown and labelled; the key field looks and reads as never stored; desktop and mobile widths.

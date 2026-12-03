@@ -130,10 +130,8 @@ describe("finding lines", () => {
       file({ filename: "src/auth/login.ts" }),
       file({ filename: "db/migrations/002_users.sql" }),
       file({ filename: "db/migrations/001_init.sql", ...removed }),
-      file({ filename: ".github/workflows/ci.yml" }),
       file({ filename: "tsconfig.json" }),
       file({ filename: "src/__tests__/format.test.ts", ...removed }),
-      file({ filename: "infra/main.tf" }),
       file({ filename: "src/security/policy.ts" }),
     );
 
@@ -141,10 +139,8 @@ describe("finding lines", () => {
       "R001",
       "R003",
       "R004",
-      "R006",
       "R009",
       "R010",
-      "R011",
       "R014",
     ]);
     for (const finding of findings) {

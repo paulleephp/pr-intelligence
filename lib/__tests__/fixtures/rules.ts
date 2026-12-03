@@ -80,6 +80,8 @@ export const FAKE = {
   githubPat: "github_pat_" + "11ABCDEFG0123456789_abcdefghijklmnop",
   slackBot: "xoxb-" + "1234567890-abcdefghij",
   stripeLive: "sk_" + "live_" + "abcdefghijklmnop1234",
+  // Header {"alg":"HS256","typ":"JWT"}, payload {"sub":"1234567890"}, made-up signature.
+  jwt: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9" + ".eyJzdWIiOiIxMjM0NTY3ODkwIn0.c2lnbmF0dXJl",
   // biome-ignore lint/style/useTemplate: kept split so secret scanners don't see a key header in this file.
   privateKey: (kind: string) => `-----BEGIN ${kind}PRIVATE` + " KEY-----",
 };

@@ -17,4 +17,7 @@ export const ERROR_MESSAGES = {
   GET_EXPECTED: "GET endpoint expected for PR analysis",
 } as const;
 
+// RX-001: a GitHub pull request URL; captures owner, repo and PR number; allows a query string.
+//   Matches: `https://github.com/owner/repo/pull/999?files=1`
+//   Doesn't match: `https://github.com/owner/repo/issues/123`  (url.test.ts)
 export const PR_URL_REGEX = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/pull\/(\d+)(?:\?[^#]*)?$/;

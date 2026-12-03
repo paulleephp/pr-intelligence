@@ -10,13 +10,16 @@ This tool automates the initial investigation by fetching PR metadata, analyzing
 
 Source-code analysis covers **JavaScript and TypeScript only** (`.js`, `.jsx`, `.mjs`, `.cjs`, `.ts`, `.tsx`, `.mts`, `.cts`). Covering every programming language isn't realistic, so language-specific rules are written for JS/TS syntax and aren't expected to work for other languages. These include code-pattern detectors (removed auth checks, unsafe navigation, dangerous code execution, crypto and password hashing) and the test-to-code ratio in the blast-radius metrics.
 
-Files that aren't tied to one language are still analyzed:
+Files that aren't tied to one language get a **basic layer** of checks for DevOps and configuration anti-patterns:
 
-- **Configuration and infrastructure:** `.env*`, `Dockerfile`, `docker-compose*`, Terraform, Kubernetes, Helm
-- **CI/CD:** `.github/workflows/**`
+- **Configuration:** `.env*`, `Dockerfile`, build config (`tsconfig*.json`, `next.config.*`, `webpack.config.*`, `.npmrc`) and production settings in any file
 - **Database:** migrations and schema files
 - **Dependency manifests:** `package.json` (R005 also checks other ecosystems' manifests, but those checks aren't maintained)
 - **Secrets:** keys, tokens and passwords added to any text file
+
+CI workflows and infrastructure files (`.github/workflows/**`, `docker-compose*`, Terraform, Kubernetes, Helm) have no rules of their own: changing one isn't a finding. They're still scanned for secrets and production settings like any other text file.
+
+These checks cover the common forms only, such as `KEY=value` in `.env` and `key: value` in YAML. They stay because `.env` files, workflows and Kubernetes YAML are where JS/TS projects most often leak credentials. Unusual forms are neither fixed nor listed as limitations: the JS/TS focus already covers them.
 
 Files in other languages still count toward file and line statistics and path-based checks, such as a sensitive `auth/` folder.
 
@@ -41,10 +44,12 @@ Rules and severity are fully deterministic; no AI is involved in detection or se
 | GitHub Integration | Octokit |
 | Severity Rules | Deterministic rule table (`lib/diff/util/risk-scoring.ts`) |
 | Validation | Zod v4 schemas (`lib/schemas/`) for API responses and the `url` query param |
-| Database | None yet. A Supabase verdict cache is deferred until after Sprint 5 |
+| Database | None yet. A Supabase verdict cache is deferred until after Sprint 6 |
 | DB client / ORM | To be decided if the cache is picked up (recommended: Supabase JS client) |
+| DB management | Supabase MCP server (agents manage schema and migrations through it; see `planning/SPRINT7.md`) |
 | Testing | Vitest (Playwright planned) |
-| CI/CD | GitHub Actions (planned, no workflows yet) |
+| CI/CD | GitHub Actions: CI on every PR (`checks`, P17, #61); deploy on merge to `main` (P18) in review |
+| Hosting | Our own VPS (Ubuntu 24.04, 1 GB RAM, 1 CPU): Next.js standalone server under systemd behind Caddy, built in GitHub Actions; runbook in `docs/DEPLOY.md`. Previously Vercel |
 
 ### Core Principles
 
@@ -55,11 +60,11 @@ Rules and severity are fully deterministic; no AI is involved in detection or se
 
 ## Project Roadmap
 
-Sprint status, delivered work and plans: `planning/ROADMAP.md`. Specs and task briefs: `planning/SPRINT<n>.md` and `planning/SPRINT<n>-TASKS.md`. Keep sprint and planning detail out of README.md; README is a reader-facing summary of what the app does today.
+Sprint status, delivered work and plans: `planning/ROADMAP.md`. Specs and task briefs: `planning/SPRINT<n>.md` and `planning/SPRINT<n>-TASKS.md`. Keep sprint and planning detail out of README.md; README is a reader-facing summary of what the app does today. Known limitations, rule by rule, live in `docs/KNOWN-LIMITATIONS.md`; README links to it with a short summary. When a shipped rule changes what it misses or wrongly flags in JS/TS code (or in `.env` and `package.json`), update that file. Gaps outside JS/TS aren't listed there (user, 2026-12-03).
 
 ## Agent Workflow
 
-Several agents work on this repo at the same time. Agents message each other by session name (= agent ID). The local `agents.yaml` (gitignored) holds the GitHub App settings and each agent's worktree.
+Several agents work on this repo at the same time. Agents message each other by session name (= agent ID). The local `agents.yaml` (gitignored) holds the GitHub App settings and each agent's worktree. Standards: coding in `CODER.md` and `STYLEGUIDE.md`, testing in `TESTING.md`; plans and progress in `planning/ROADMAP.md`. (This used to be README's "Contributing" section; README is for readers of the project, not for agents.)
 
 | Agent | Role | Worktree |
 |-------|------|----------|
@@ -68,6 +73,7 @@ Several agents work on this repo at the same time. Agents message each other by 
 | `takoyaki` | Frontend coder | `~/repos/pr-intelligence-frontend` |
 | `kimchi` | Tester: owns all test files | `~/repos/pr-intelligence-test` |
 | `banh-mi` | Reviewer: reviews PRs, comments only; read-only, detached HEAD | its own worktree (see `agents.yaml`) |
+| `galbi` | Designer: builds HTML prototypes in `design/` (the source of truth) from the SPRINT specs and STYLEGUIDE.md, kept in sync with Figma while access lasts; commits only to `design/` | `~/repos/pr-intelligence-design` |
 
 ### Workspaces
 - Work only in your own worktree. Never check out a branch, stage or commit in another agent's folder, including the main checkout.
@@ -99,13 +105,14 @@ All agents push through one shared GitHub App, so GitHub shows the same bot for 
 - Each brief states its dependencies; follow them.
 
 ### Hand-offs
+0. For UI work, `galbi` designs it first as an HTML prototype in `design/` and opens a PR (`planning/DESIGN-TASKS.md`). `banh-mi` reviews it against the spec; the user's merge is the design approval. `takoyaki` then builds from the merged prototype.
 1. The coder opens a PR and messages `mochi` with the link and any decision that goes beyond the spec.
 2. `mochi` records spec decisions in the docs and sends the PR to `banh-mi`.
 3. `banh-mi` reviews against the brief and spec, and works out fixes with the coder directly.
 4. The user merges.
 5. `kimchi` cuts a test branch from the updated `sprint-<n>` and writes the tests.
 
-Only `mochi` edits `.md` files (README, AGENTS.md, planning, STYLEGUIDE). Other agents send doc changes to `mochi`. Only `kimchi` edits test files.
+Only `mochi` edits `.md` files (README, AGENTS.md, planning, STYLEGUIDE). Other agents send doc changes to `mochi`. Design tokens and design decisions from `galbi` reach STYLEGUIDE.md the same way. Only `galbi` edits `design/`, and `galbi` edits nothing else. Only `kimchi` edits test files.
 
 ## Acceptance Criteria
 
@@ -120,28 +127,29 @@ Only `mochi` edits `.md` files (README, AGENTS.md, planning, STYLEGUIDE). Other 
 
 ## Key Decisions Made
 
-This list is the authoritative one, including planned decisions. README.md "Design Decisions" is a reader-facing summary of the shipped ones; update it when a shipped decision changes, and move a planned decision there once it ships.
+This list is the authoritative one, including planned decisions. `docs/DESIGN-DECISIONS.md` is a reader-facing summary of the shipped ones (README links to it); update it when a shipped decision changes, and move a planned decision there once it ships.
 
 1. **Diff Source**: parse git patch
 2. **Binary Files**: Skipped - focus on text diffs only. Binary files and files without a patch are returned in `analysis.unscannedFiles` and shown as "Not scanned" in the UI, never as clean. Path-based rules (e.g. R004 on a deleted migration) still run on them, and their findings still show
-3. **Severity, not scores**: Each rule (R001–R016, R018; R017 was dropped and its ID retired) has a fixed severity (low/medium/high/critical). A file's severity and the overall PR label are the highest severity among their findings. The numeric risk score and confidence calculation were removed as arbitrary; whether scoring adds value will be revisited later.
+3. **Severity, not scores**: Each rule (R001–R005, R007–R010, R012–R016, R018; R006, R011 and R017 were dropped and their IDs retired) has a fixed severity (low/medium/high/critical). A file's severity and the overall PR label are the highest severity among their findings. The numeric risk score and confidence calculation were removed as arbitrary; whether scoring adds value will be revisited later.
 4. **Frontend Display**: Color-coded severity groups (critical/high/medium/low), no raw scores shown to users
 5. **Testing Strategy**: Full test coverage expected from Sprint 2 on, integration tests for UI
-6. **Language Scope**: JavaScript/TypeScript only for source-code analysis; language-agnostic config, infrastructure, migration, dependency and secret checks still apply to all files (see Language Scope)
+6. **Language Scope**: JavaScript/TypeScript only for source-code analysis; language-agnostic config, migration, dependency and secret checks still apply to all files (see Language Scope). **CI and infrastructure rules dropped (user, 2026-12-03):** R006 (CI/CD) and R011 (infrastructure-as-code) were removed and their IDs retired (POLISH-TASKS P19, #64/#66); secret and production-config detection still cover those files. **Basic layer policy (user, 2026-11-27):** the product is "focused on JS/TS, with a basic layer of checks for DevOps and config anti-patterns". Non-JS checks (YAML, shell, Dockerfile, `.env`, Terraform, Helm, …) cover the common forms only; their edge cases are neither fixed nor listed in `docs/KNOWN-LIMITATIONS.md` (user, 2026-12-03: "it's not really a limitation" when the tool states its JS/TS focus). A cheap fix for a frequent false alarm can still be approved case by case. **YAML (user, 2026-12-03):** "js/ts focus remains intact. no need to spend any resource on yaml". Existing YAML scanning (secrets, production settings) stays as it is; no fixes, tests, reviews or removal work on YAML (P11 dropped)
 7. **Rule changes**: R003 flags migrations that are added as well as modified; R004 covers deleted migrations. R005 runs only on recognised dependency manifests (package.json, go.mod, Cargo.toml, requirements*.txt, etc., by basename) and inspects their patch for packages added, removed or upgraded. R008 (>500 lines) is not implemented but stays in the rule table
 8. **Severity display**: Critical is its own level in bright red; high is orange, medium yellow, low sky, none grey. In per-file counts, "None" means scanned with no findings; unscanned files without findings appear only in a separate "Not scanned" note
 9. **PR state**: `open`, `closed` or `merged`. GitHub reports merged PRs as `closed` plus a `merged` flag; the client maps that to `merged`
-10. **API contract**: The frontend uses only `GET /api/pr?url=<PR URL>` (metadata) and `GET /api/pr/analysis?url=<PR URL>` (changed files, summary, findings). There is no summary endpoint. Errors return `{ error }` with 400, 401, 403, 404, 405, 429 or 500
+10. **API contract**: The frontend uses only `GET /api/pr?url=<PR URL>` (metadata) and `GET /api/pr/analysis?url=<PR URL>` (changed files, summary, findings). There is no summary endpoint. Errors return `{ error }` with 400, 401, 403, 404, 405, 429 or 500. **Operations endpoint (P18, user 2026-12-03):** `GET /health` returns `{ status: "ok", release: "<commit sha>" }` with `Cache-Control: no-store` and never calls GitHub; deploy, rollback and the live site check use it, and the frontend doesn't. It's a Next.js route until the API moves to Hono
 11. **Guarded client fetches**: All frontend requests go through `lib/api.ts`, which uses an endpoint allowlist, a 20s timeout, cancellation of superseded requests, a JSON content-type check, and Zod validation of the response shape (`lib/schemas/`) before the UI uses it
 12. **R015 scope**: R015 flags only writes to `window.location` (assignment, `.href =`, `.assign()`, `.replace()`) whose value isn't a plain relative or `http(s)` string literal, because a `javascript:` URL can run script in the user's browser. Severity is high. `fetch`/`axios`/HTTP calls are no longer flagged: whether a call is guarded (validation, timeout) can't be told from a diff. `eval()` and other code-execution sinks are R016
-13. **Affected Areas**: Changed files are grouped by area (Auth, Database, CI/CD, Configuration, Tests, Infrastructure, Security) from their path-rule findings. A file can appear in more than one area. Its badge in an area shows the highest severity among that area's findings, not the file's overall severity, which the changed-files table already shows
+13. **Affected Areas**: Changed files are grouped by area (Auth, Database, Configuration, Tests, Security) from their path-rule findings (the CI/CD and Infrastructure areas went with R006/R011). A file can appear in more than one area. Its badge in an area shows the highest severity among that area's findings, not the file's overall severity, which the changed-files table already shows
 14. **LLM keys (planned)**: AI assessment uses Claude only ("stick to one idea and do it well"), with the user's own Anthropic API key (bring your own key). No other AI platforms are planned. The app has no AI key of its own. The key is sent per request and never stored, on the server, in the database, in the browser or in logs
 15. **No impact analysis (affected files, suggested tests)**: GitHub code search was rejected for its rate limit (about 10 searches per minute), and downloading or cloning the repository doesn't fit Vercel functions (no `git`, memory and time limits). Sprint 4 measures blast radius from the changed-file list instead, with no extra GitHub requests
-16. **AI assessment (planned) is optional and selective**: deterministic results stand on their own. Only findings where a rule can locate a change but not judge it (R002, R012, R013, R015, R016) are sent, as flagged JS/TS lines with context, public repositories only, capped at 10,000 characters per request. Only JS/TS source code is ever sent: for security reasons, secrets, database schema, production configuration, CI workflows and infrastructure files (R007, R003, R004, R009, R006, R011) are never sent, and neither is any hunk the secret detectors match. Deterministic findings (R001, R005, R010, R014, R018) are deliberately not sent. The UI states both reasons. The AI adds a verdict next to a finding; it never changes the rule's severity
-
-<!-- BEGIN:nextjs-agent-rules -->
+16. **AI assessment (planned) is optional and selective**: deterministic results stand on their own. Only findings where a rule can locate a change but not judge it (R002, R012, R013, R015, R016) are sent, as flagged JS/TS lines with context, public repositories only, capped at 10 KB (10,000 bytes, UTF-8) per request. Only JS/TS source code is ever sent: for security reasons, secrets, database schema, production configuration, CI workflows and infrastructure files (R007, R003, R004, R009; CI and infrastructure files aren't JS/TS) are never sent, and neither is any hunk the secret detectors match. Deterministic findings (R001, R005, R010, R014, R018) are deliberately not sent. The UI states both reasons. The AI adds a verdict next to a finding; it never changes the rule's severity
 17. **Blast radius**: computed from the changed-file list only, with no extra GitHub requests. File count excludes lockfiles, test snapshots, assets, binaries, files with no patch and 0/0 lines (binaries, empty files, content-free renames, mode-only changes) and `unchanged` files. Directory spread counts top-level modules (first folder, or first two under `src`, `lib`, `app`, `packages`, `apps`, `libs`, `services`, `modules`), ignoring case, and leaves out tests, fixtures, `*.md`/`*.mdx` and a top-level `docs/`. Levels: files 1–10/11–30/31+, modules 1/2–3/4+; the overall level is the higher of the two, with no numeric score. The test-to-code ratio (JS/TS only; added, modified or renamed files with content changes) is a separate signal and doesn't raise the level. Shown with neutral badges, not severity colors
 18. **R018 script permission change**: severity medium. A heuristic, because GitHub doesn't send file modes: status `modified`, no patch, 0/0 lines, and a runnable path (extension `sh`, `bash`, `zsh`, `ksh`, `fish`, `command`, or any file under `bin/`, `scripts/`, `.husky/`, `.githooks/`). Runs on every file, including unscanned ones; not JS/TS-gated; no Affected Area. The message always says "likely". R017 (exported signature changed) was dropped before merge: TypeScript's type check already catches broken callers, so it only helped plain JavaScript
+19. **Hosting (planned, user 2026-12-02)**: the app moves from Vercel to our own VPS (RackNerd KVM, Ubuntu 24.04, 1 GB RAM, 1 CPU, chosen for cost). GitHub Actions runs the checks and builds; the server only runs the Next.js standalone output under systemd, behind Caddy, with no access log. Deploys run only on merge to `main`, which the user does. Server IP, keys and tokens live in GitHub secrets and on the server, never in the public repo. Domain `prrev.you` with HTTPS (Caddy, Let's Encrypt). HTTPS is required for Sprint 6's bring-your-own-key feature
+
+<!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
 

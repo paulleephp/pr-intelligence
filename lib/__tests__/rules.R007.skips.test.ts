@@ -9,7 +9,7 @@ import { codeRuleIds, FAKE, FIXTURE_PATHS, secretFindings } from "./fixtures/rul
 describe("R007 - low-risk line filter (test / mock / demo / example / todo / fixme)", () => {
   describe("only whole words count, not substrings", () => {
     it.each([
-      ["latestToken (contains 'test')", "const latestToken = { github_token: 'abc' }"],
+      ["latestToken (contains 'test')", "const latestToken = { github_token: 'abcd1234' }"],
       ["contestApiKey (contains 'test')", 'const contestApiKey = "abc123def456";'],
       ["attestation_api_key (contains 'test')", 'attestation_api_key = "abc123def456"'],
       ["demographics_password (contains 'demo')", 'demographics_password = "hunter2"'],
@@ -31,12 +31,13 @@ describe("R007 - low-risk line filter (test / mock / demo / example / todo / fix
   });
 
   // The filter only looks at the code before a trailing comment (lib/diff/util/strip-comment.ts).
+  // A `#` comment is config and shell syntax, not JS/TS, so that case uses a config file.
   it.each([
-    ['password = "hunter2" // TODO rotate'],
-    ['api_key = "a1b2c3d4e5f6" // FIXME move to env'],
-    ['db_password = "Pr0dPa55!" # demo account'],
-  ])("flags a real secret with a low-risk word only in a comment: %s", (line) => {
-    expect(secretFindings(line)).toHaveLength(1);
+    ["src/a.ts", 'password = "hunter2" // TODO rotate'],
+    ["src/a.ts", 'api_key = "a1b2c3d4e5f6" // FIXME move to env'],
+    ["config/app.ini", 'db_password = "Pr0dPa55!" # demo account'],
+  ])("flags a real secret with a low-risk word only in a comment in %s: %s", (filename, line) => {
+    expect(secretFindings(line, filename)).toHaveLength(1);
   });
 });
 
@@ -53,8 +54,8 @@ describe("R007 - low-risk filter and trailing comments", () => {
     expect(secretFindings('client_secret = "abcd1234" // test fixture')).toHaveLength(1);
   });
 
-  it("does not mistake a quoted # for a comment", () => {
-    expect(secretFindings('api_key = "abc#123def" # demo')).toHaveLength(1);
+  it("does not mistake a quoted # for a comment in a config file", () => {
+    expect(secretFindings('api_key = "abc#123def" # demo', "config/app.ini")).toHaveLength(1);
   });
 });
 
@@ -71,7 +72,7 @@ describe("R007 - test paths are ignored", () => {
     ...FIXTURE_PATHS,
   ])("does not report secrets in %s", (filename) => {
     expect(
-      secretFindings(`const t = "${FAKE.ghp}"; const github_token = "abc";`, filename),
+      secretFindings(`const t = "${FAKE.ghp}"; const github_token = "abcd1234";`, filename),
     ).toEqual([]);
   });
 

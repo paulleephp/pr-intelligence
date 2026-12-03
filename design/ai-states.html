@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI assessment states · PR Intelligence prototype</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="ai.css">
+</head>
+<body>
+<main class="wrap ai" style="padding-block:40px 64px">
+  <p class="label">D2 · States. Each replaces the "Will be sent" list and key form. The explanation and the not-sent lists stay as on the ready page.</p>
+
+  <p class="label state-label">Private repository</p>
+  <section class="card ai">
+    <div class="ai-head"><h2>AI assessment</h2></div>
+    <div class="callout inset"><span class="ico muted">i</span><div><b>AI assessment isn't available for private repositories</b><p>The rule results above are complete. Nothing from this PR is sent to AI.</p></div></div>
+  </section>
+
+  <p class="label state-label">No eligible findings (no button)</p>
+  <section class="card ai">
+    <div class="ai-head"><h2>AI assessment</h2></div>
+    <div class="callout inset"><span class="ico muted">i</span><div><b>AI wouldn't add anything for this PR: all findings are deterministic</b></div></div>
+  </section>
+
+  <p class="label state-label">Too large (no button)</p>
+  <section class="card ai">
+    <div class="ai-head"><h2>AI assessment</h2><p>Optional. The rules above already ran. For 18 findings in this PR, a rule can tell where something changed but not whether the change is harmful. AI assessment helps judge those.</p></div>
+    <div class="key inset">
+      <div class="callout" style="padding:0"><span class="ico t-medium">!</span><div><b>Too large for AI assessment (over 10 KB)</b></div></div>
+      <div class="meter over" role="img" aria-label="12 KB of 10 KB"><i style="width:100%"></i></div>
+      <div class="budget"><span>18 findings · 12 KB of 10 KB</span></div>
+    </div>
+  </section>
+
+  <p class="label state-label">Key entered, ready to send</p>
+  <section class="card ai">
+    <form class="key inset" autocomplete="off">
+      <label for="k1">Anthropic API key</label>
+      <input id="k1" type="password" value="sk-ant-api03-xxxxxxxxxxxxxxxx" autocomplete="off">
+      <div class="hint-row"><span>Bring your own key. Your key is sent with this request only and is never stored.</span></div>
+      <div class="meter"><i style="width:21.4%"></i></div>
+      <div class="budget"><span>3 findings · 2.1 KB of 10 KB</span><span>≈ 900 tokens (estimate)</span></div>
+      <button class="cta" type="button">Assess 3 findings</button>
+    </form>
+  </section>
+
+  <p class="label state-label">Loading (key field cleared and disabled)</p>
+  <section class="card ai">
+    <div class="callout inset" role="status"><span class="spin"></span><div><b>Assessing 3 findings with Claude…</b><p>This can take tens of seconds. The rule results above don't change.</p></div></div>
+  </section>
+
+  <p class="label state-label">Errors, by status (key field cleared, button enabled again)</p>
+  <section class="card ai">
+    <div class="callout inset err" role="alert"><span class="ico t-critical">!</span><div><b>Invalid API key</b><p>Anthropic didn't accept this key. Check it and try again.</p></div></div>
+    <div class="callout inset err" role="alert"><span class="ico t-critical">!</span><div><b>Rate limited</b><p>Anthropic is rate limiting this key. Wait a minute and try again.</p></div></div>
+    <div class="callout inset err" role="alert"><span class="ico t-critical">!</span><div><b>Anthropic account limit reached</b><p>Anthropic is limiting requests for this key's account, for example a usage or spend limit, low credit or no model access. This limit is on your Anthropic account, not in PR Intelligence. Check your Anthropic account settings.</p></div></div>
+    <div class="callout inset err" role="alert"><span class="ico t-critical">!</span><div><b>Claude declined to assess this</b><p>Security-related code can trigger Claude's safety checks. The rule results above still stand.</p></div></div>
+    <div class="callout inset err" role="alert"><span class="ico t-critical">!</span><div><b>Assessment failed</b><p>Claude's answer couldn't be read, even after one retry. Try again.</p></div></div>
+    <div class="callout inset err" role="alert"><span class="ico t-critical">!</span><div><b>Assessment failed</b><p>Anthropic's API returned an error. Try again later.</p></div></div>
+  <p class="usage">Status: 401 invalid key · 429 rate limited · 403 usage limit · 422 declined · 502 invalid output · 502 provider error</p>
+  </section>
+</main>
+</body>
+</html>

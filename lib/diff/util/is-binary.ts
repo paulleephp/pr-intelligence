@@ -1,3 +1,6 @@
+// RX-063: git's "Binary files … differ" line, on any line of the patch (`m` flag).
+//   Matches: `Binary files a/bin/tool and b/bin/tool differ`  (blast-radius.file-count.test.ts)
+//   Doesn't match: `@@ -1 +1 @@` (no test)
 const BINARY_DIFF_MARKER = /^Binary files .* differ$/m;
 const NULL_BYTE = "\0";
 
