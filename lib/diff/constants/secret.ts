@@ -95,6 +95,9 @@ export const KEYWORD_RULES: Record<KeywordScanType, readonly SecretScan[]> = {
 
 export const YAML_FILE = /\.ya?ml$/i;
 
+// `/* …`, or ` * …` inside a JSDoc block.
+export const BLOCK_COMMENT_LINE = /^\s*(?:\/\*|\*)/;
+
 export const CAMEL_CASE_BOUNDARY = /[a-z0-9](?=[A-Z])/g;
 const QUOTED_KEY = String.raw`(["'\x60])[^"'\x60\n]*\1(?=\]?\s*(?::|=(?!=)))`;
 const QUOTED_TEXT = String.raw`(["'\x60]).*?(?:\2|$)`;
