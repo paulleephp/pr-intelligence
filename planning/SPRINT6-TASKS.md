@@ -27,6 +27,7 @@
 - On phones (640 px and below) the Analyze button sits below the input at full width.
 - `PRResultsSkeleton` uses the same surfaces, and its layout follows the current results page (it still shows an older two-column one).
 - **PR with no findings (D3):** the Risk indicators card shows the message from `design/analysis-empty.html`, once D3 is merged. `RiskIndicator` also needs the count of unscanned files that `PRDashboard` computes today (`unscannedCount`); share that calculation, don't copy it. No API change.
+- **From D3 (#79), once merged:** severity legend items with a count of 0 are no longer dimmed to 40% opacity; only the 0 uses the faint text color. On phones, the blast radius rows use D3's narrower label column (4.25rem, 8 px gap), so a long module name doesn't push the level badge out of line.
 - Visible focus styles stay on every link, button, input and `<summary>`.
 
 **Acceptance:** no Tailwind palette colors (`zinc-*`, `emerald-*`, `cyan-*`, `red-*` and so on) left in `app/`, except where the PR says why; no sideways scroll at 375 px; text and behaviour unchanged, except the no-findings message (D3); before and after screenshots in the PR at 1280 px and 375 px.

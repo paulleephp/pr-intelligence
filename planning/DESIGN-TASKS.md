@@ -55,7 +55,7 @@
 **Result:** `design/ai-assessment.html` (ready), `ai-states.html`, `ai-results.html`. Approved with it (user, 2026-12-02): the new copy in the PR body (verdict labels and icons, not-sent lines, form, errors including "Anthropic account limit reached" for `usage-limit`, results footer), the 10 KB size line, the security-held "Nothing in this PR can be sent to AI" state, and dropping `not-js-ts`. Spec updated to match in SPRINT7.md and SPRINT7-TASKS.md.
 **Acceptance:** each S7-T4 state is shown and labelled; the key field looks and reads as never stored; desktop and mobile widths.
 
-## D3. PR with no findings (Sprint 6, S6-T2) (S) — in progress
+## D3. PR with no findings (Sprint 6, S6-T2) (S) — in review (#79)
 **Why (user, via galbi, 2026-12-04):** the prototype only shows a PR with findings. The app shows "No risky changes detected." in a small box, which can read as "this PR is safe". The user agreed to improve the message; merging the design PR approves the exact wording.
 **Scope:** a new page, `design/analysis-empty.html`, linked from `design/index.html`: desktop and phone, with and without unscanned files. Branch `sprint-6-d3`, PR into `sprint-6`.
 **Proposed copy** (Risk indicators card):
@@ -64,5 +64,6 @@
 - Only when some files weren't scanned: "1 file wasn't scanned (binary or no diff)." / "3 files weren't scanned (binary or no diff)."
 
 **Unchanged:** the "No risks" badge, the 0 in "Risk findings", the severity bar with no segments, and the hidden Affected areas section.
+**Beyond the brief (galbi, #79; approved by the merge):** zero counts in the severity legend use the faint text color instead of dimming the whole item; on phones, a long module name no longer pushes the blast radius level badge out of line (`analysis.css`).
 **Also in this PR:** the S6-T4 labels in `design/` become S7-T4 (the AI sprint was renumbered).
 **Acceptance:** no green or other "all clear" color; no sideways scroll at 375 px; `npm run check` passes.
