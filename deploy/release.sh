@@ -9,11 +9,12 @@ readonly BASE=/opt/pr-intelligence
 readonly KEEP=3
 readonly HEALTH_TIMEOUT=30
 
+# Writing to the restart file makes systemd restart the app (pr-intelligence-restart.path).
 # Joined with && because `set -e` is off inside the `if` that calls this.
 activate() {
   ln -sfn "$1" "$BASE/current.new" &&
     mv -T "$BASE/current.new" "$BASE/current" &&
-    sudo -n /usr/bin/systemctl restart pr-intelligence.service
+    date >"$BASE/restart"
 }
 
 # Healthy means this release answers, not an older one that is still shutting down.

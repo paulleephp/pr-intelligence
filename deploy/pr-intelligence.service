@@ -17,6 +17,8 @@ ExecStartPre=/usr/bin/find /var/cache/pr-intelligence -mindepth 1 -delete
 ExecStart=/opt/node/bin/node --max-old-space-size=384 server.js
 Restart=on-failure
 RestartSec=2
+# The health check after a restart waits 30 s, and stopping the old release counts towards that.
+TimeoutStopSec=10
 # Keeps memory free for Caddy and SSH if the app misbehaves.
 MemoryMax=700M
 

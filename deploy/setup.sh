@@ -21,6 +21,8 @@ check_preconditions() {
   fi
   # The firewall only opens port 22, so another SSH port would lock you out.
   # Not `grep -q`: it exits early, which makes sshd fail and `pipefail` report that.
+  # sshd needs /run/sshd, which is missing until the first SSH login after a boot.
+  install -d -m 755 /run/sshd
   sshd -T | grep -x "port 22" >/dev/null || { echo "SSH must listen on port 22" >&2; exit 1; }
 }
 
@@ -66,16 +68,28 @@ create_users() {
   printf 'restrict %s\n' "$(cat "$1")" >/home/deploy/.ssh/authorized_keys
   chown deploy:deploy /home/deploy/.ssh/authorized_keys
   chmod 600 /home/deploy/.ssh/authorized_keys
+}
 
-  local rule=/etc/sudoers.d/pr-intelligence
-  echo 'deploy ALL=(root) NOPASSWD: /usr/bin/systemctl restart pr-intelligence.service' >"$rule.tmp"
-  visudo -cqf "$rule.tmp"
-  chmod 440 "$rule.tmp"
-  mv "$rule.tmp" "$rule"
+# Neither user may run anything as root. The deploy user restarts the app through
+# pr-intelligence-restart.path instead.
+forbid_sudo() {
+  local user group
+  for user in app deploy; do
+    for group in sudo admin; do
+      if id -nG "$user" | tr ' ' '\n' | grep -x "$group" >/dev/null; then
+        gpasswd -d "$user" "$group"
+      fi
+    done
+    if ! LC_ALL=C sudo -l -U "$user" | grep "is not allowed to run sudo" >/dev/null; then
+      echo "$user can still run sudo. Remove its rule from /etc/sudoers or /etc/sudoers.d, then run this again" >&2
+      exit 1
+    fi
+  done
 }
 
 create_folders() {
   install -d -m 755 -o deploy -g deploy "$BASE" "$BASE/releases" "$BASE/incoming"
+  [[ -e $BASE/restart ]] || install -m 644 -o deploy -g deploy /dev/null "$BASE/restart"
   [[ -e $ENV_FILE ]] || (umask 077 && echo "GITHUB_TOKEN=" >"$ENV_FILE")
   chown root:root "$ENV_FILE"
   chmod 600 "$ENV_FILE"
@@ -104,10 +118,10 @@ configure_firewall() {
 install_services() {
   caddy validate --adapter caddyfile --config "$SOURCE/Caddyfile"
   install -m 644 "$SOURCE/Caddyfile" /etc/caddy/Caddyfile
-  install -m 644 "$SOURCE/pr-intelligence.service" /etc/systemd/system/pr-intelligence.service
+  install -m 644 "$SOURCE"/pr-intelligence{,-restart}.service "$SOURCE/pr-intelligence-restart.path" /etc/systemd/system/
   systemctl daemon-reload
-  systemctl enable pr-intelligence.service caddy.service
-  systemctl restart caddy.service
+  systemctl enable pr-intelligence.service pr-intelligence-restart.path caddy.service
+  systemctl restart pr-intelligence-restart.path caddy.service
   # Before the first deploy there is nothing to run yet.
   if [[ -e $BASE/current ]]; then
     systemctl restart pr-intelligence.service
@@ -119,6 +133,7 @@ main() {
   install_packages
   install_node
   create_users "$1"
+  forbid_sudo
   create_folders
   add_swap
   configure_firewall
