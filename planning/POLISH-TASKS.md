@@ -230,6 +230,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 **Notes collected for the deep dive:**
 - From P14 (#58): `paths.ts` and `constants/secret/file-kinds.ts` (was `constants/secret.ts`) both export a `CONFIG_FILE_PATTERNS`, with different contents.
 - From P7 (#75): RX-087's `env\(` only works when a letter or digit follows, because of the `\b` after the group; `env("X")` gets past it but isn't flagged anyway. RX-087 has no effect in code, where a value must start with a quote.
+- RX-118's code comment says "one space or tab", but `/\s/` is any whitespace; the inventory already says "one whitespace character (in practice a space or tab)". Left as is per the user (2026-12-03); fix the wording if the refactor touches it.
 - **Trivial threshold (user, 2026-12-03):** regexes under 10 characters need no comment or number (CODER.md §13); use the same line when deciding what the refactor leaves alone.
 - Three overlapping test-path checks with slightly different rules: `TEST_PATHS` (RX-057/058, lowercased path, counts `fixture`/`fixtures` folders), `TEST_FILE_PATTERNS` (RX-059/060, `i` flag) and `FIXTURE_PATTERN` (RX-028).
 - RX-046 matches `dockerfile.md` (its optional suffix accepts `.md`); RX-052 repeats the same Dockerfile pattern in a second list.
