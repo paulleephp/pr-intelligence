@@ -71,9 +71,9 @@
   display: flex;
   height: 10px;
   gap: 2px;
-  border-radius: 999px;
+  border-radius: 1px;
   overflow: hidden;
-  background: var(--surface-border);
+  background: var(--surface-page);
 }
 .legend {
   display: flex;
@@ -121,14 +121,14 @@
 }
 .track {
   height: 10px;
-  border-radius: 999px;
-  background: var(--surface-border);
+  border-radius: 1px;
+  background: var(--surface-page);
   overflow: hidden;
 }
 .track i {
   display: block;
   height: 100%;
-  border-radius: 999px;
+  border-radius: 1px;
 }
 .areas {
   display: grid;
@@ -208,8 +208,14 @@ th {
 }
 td {
   padding: 10px 16px 10px 0;
-  border-bottom: 1px solid var(--surface-border);
   white-space: nowrap;
+}
+th:first-child,
+td:first-child {
+  padding-left: 12px;
+}
+tbody tr:nth-child(odd) {
+  background: var(--surface-inset);
 }
 /* Long paths: the folder part is cut with an ellipsis (src/conf…/keys.ts) and
    the file name always shows. A name wider than the column wraps.
