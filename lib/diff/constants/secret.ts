@@ -93,6 +93,8 @@ export const KEYWORD_RULES: Record<KeywordScanType, readonly SecretScan[]> = {
   apiKey: keywordRules(API_KEY_PATTERNS),
 };
 
+export const YAML_FILE = /\.ya?ml$/i;
+
 export const CAMEL_CASE_BOUNDARY = /[a-z0-9](?=[A-Z])/g;
 const QUOTED_KEY = String.raw`(["'\x60])[^"'\x60\n]*\1(?=\]?\s*(?::|=(?!=)))`;
 const QUOTED_TEXT = String.raw`(["'\x60]).*?(?:\2|$)`;
