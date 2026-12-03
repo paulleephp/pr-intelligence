@@ -47,6 +47,16 @@ A password, API key or SSH keyword is reported only when it's part of a key or v
 - **Paths and settings under a `private_key` name,** such as `privateKeyPath = "~/.ssh/id_rsa"`, are flagged, because any name containing `private_key` is (a base64-encoded key has no header to catch it by). Since December 2026, `ssh_key` names must end in the keyword, so `SSH_KEY_PATH=…`, `sshKeyPath`, `sshKeys` and `SSH_KEYGEN_ARGS` are no longer flagged, and neither is a public key assigned by name (`ssh_key: "ssh-ed25519 AAAA… u@h"`).
 - **Rare:** `case "password": label = "Password";` reads like a TypeScript annotation (`password: string = …`) and is flagged.
 
+### Secrets in comments (R007)
+
+Since December 2026, secrets inside comments aren't flagged, by design: a comment that mentions `password = "…"` is usually an example or a note, not a live credential. Token values with a known format (`ghp_…`, `AKIA…`, private key headers) in comments are skipped too. In JS/TS files:
+
+- **Code after a block comment on the same line is skipped too:** `/* x */ password = "…"`, or JSX `{/* note */} <Field password="…" />`.
+- **A line that starts with `*` is skipped even when it's code,** such as a generator method `*items() {` or a wrapped multiplication. So is a line inside a multi-line template string that starts with `*` or `//`.
+- **Lines inside a multi-line `/* … */` block that don't start with `*` are still scanned.**
+- **A `//` with no space before it** (`a = 1;//password = "…"`) isn't treated as a comment, because that would cut off URLs. The line is still flagged.
+- **A comment after a regex that contains a quote character** is still scanned, because the quote looks like the start of a string.
+
 ### Path keywords (R001, R014)
 
 - **R001 and R014 match keywords at the start of a path segment.** A keyword counts when it's followed by a separator (`/`, `.`, `-`, `_`), a digit (`oauth2/`), or a camelCase capital (`AuthProvider.tsx`). A lowercase letter doesn't count, so `author.ts` and `authority/` aren't flagged.
