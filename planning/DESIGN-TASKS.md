@@ -87,3 +87,15 @@
 - **Spinner:** a CSS ring (`.spin` in `components.css`), not an SVG.
 - **Affected areas** isn't in the skeleton, because many PRs don't have that section.
 - **Skeleton labels** are real text only where they stay in the same place in every result. The severity parts are plain blocks, so a PR with no findings doesn't briefly promise a breakdown.
+
+## D5. Light design instead of dark (Sprint 6) (M) — briefed
+**Why (user, 2026-12-04):** "I'm tired of seeing sass sites in dark mode. Can we design light colored design instead?" Light replaces dark: one theme, no toggle.
+**Step 1, the user picks a direction:** two clearly different light directions, each shown on the landing page and the analysis page (desktop and phone). Not a plain inversion of the dark palette, and not a generic white SaaS page. Send mochi screenshots or pages the user can open. Don't restyle the rest before the user picks.
+**Step 2, apply it:** new values in `design/tokens.css`, keeping the token names so layouts and the app's code don't change. Every page in `design/` follows, including D3, D4 and the AI pages (D2).
+**What changes from the dark palette**
+- **Severity:** every level needs new text, mark and badge values for a light background. Critical stays the loudest and stays its own level; levels stay distinct with red-green color blindness; never color alone. The "no tinted fills" rule existed because tints turn brown on a dark page, so light tints are allowed again if they work.
+- **Title gradient and brand mark:** emerald-400 to cyan-400 is too pale for text on a light page, and STYLEGUIDE.md says not to place the mark on a light background. Propose what replaces both rules. The mark's shape stays.
+- File status, PR state, button, focus, form error, skeleton and loading layer colors. Colors written outside `tokens.css` (the header background, `design/icons/lock.svg`) become tokens or get new values.
+
+**Rules:** text contrast of at least 4.5:1 on every surface it's used on, and 3:1 for input borders, icons and focus outlines; list the measured values in the PR. Branch `sprint-6-d5`, after #79 and #80 merge (step 1 can start now).
+**mochi, after the user picks:** STYLEGUIDE.md "Colors and brand" and "Text". `docs/style-guide.html` and the GitHub Pages site are dark too; whether they follow is the user's call.

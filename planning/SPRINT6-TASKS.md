@@ -4,6 +4,8 @@
 
 **Source of truth:** `design/` (`tokens.css`, `components.css`, `analysis.css`, `landing.html`, `analysis.html`, `analysis-files.html`, `components.html`), then STYLEGUIDE.md "Colors and brand". If they disagree, ask mochi.
 
+**Light design (user, 2026-12-04):** the app becomes light instead of dark, one theme with no toggle. galbi designs it as D5 (`DESIGN-TASKS.md`). Token names and layouts stay; the color values change. Where a brief below gives a dark color value or rule, D5 replaces it.
+
 **Branches:** start from `origin/sprint-6`; PRs target `sprint-6`. Branch `sprint-6-t<task>`, title `[<id>] S6-T<task>: <summary>`.
 
 **Order:** S6-T1 → S6-T2 → S6-T2b (needs D4) → S6-T3, one after the other (same files, one coder). D3 (galbi's design for a PR with no findings, `DESIGN-TASKS.md`) runs alongside S6-T1 and merges before the no-findings part of S6-T2. S6-T4 (tests) follows each merge. S6-T5 (galbi's comparison) after S6-T3, then S6-T6 (polish) and S6-T7 (screenshots). S6-T8 (repeated submits) follows S6-T2b. P15 runs alongside.
@@ -13,9 +15,9 @@
 ## S6-T1. Tokens, fonts and shared styles (takoyaki, M) — U7, part 1
 **Why:** every later change reads from these, so they land first.
 - **Tokens:** the values of `design/tokens.css` as Tailwind v4 theme tokens in `app/globals.css` (`@theme`), so components use names such as `bg-card` or `text-sev-high`, not hex values. Same values as STYLEGUIDE.md. `--color-faint` already exists.
-- **Dark only:** the light `:root` values and the `prefers-color-scheme` block go; the page background and text come from the tokens, with `color-scheme: dark`.
+- **One theme, light (D5):** the `prefers-color-scheme` block goes; the page background and text come from the tokens, with `color-scheme: light`. Build the token names, fonts and shared maps now; the PR waits for D5's color values.
 - **Fonts:** Inter (body), Space Grotesk (display) and JetBrains Mono (mono) through `next/font/google`, replacing Geist. `next/font` serves them from our own site; don't copy the prototype's Google Fonts `@import`. Remove the `Arial` body font, which overrides the loaded one today.
-- **Shared maps:** `_lib/severity.ts` (outline badges with no fill for high, medium, low and none; solid critical) and `_lib/file-display.ts` (status, PR state, "Not scanned").
+- **Shared maps:** `_lib/severity.ts` (badge styles as in D5) and `_lib/file-display.ts` (status, PR state, "Not scanned").
 - **Keep working:** `LEVEL_BADGE_STYLE` and `WARNING_TEXT_STYLE` reuse the severity maps, and the path-cutting CSS in `globals.css` needs a monospace font.
 
 **Acceptance:** each token matches `design/tokens.css`; badges, statuses and PR states match `design/components.html`; "modified" no longer looks like medium severity; checks, build and tests pass.
@@ -56,7 +58,7 @@ After each merge. Behaviour doesn't change, so most tests should pass as they ar
 - After S6-T2: update the tests that check the old no-findings text, and cover zero, one and several unscanned files (D3). With 0 findings, "Severity distribution" and "Files by severity" aren't in the page; with 1 finding, both are. Existing tests that render them for a PR with no findings need updating.
 - After S6-T2b: the loading state shows "Analyzing PR", and both success and error remove it. Tests that look for "Analyzing..." or the button's spinner (`PRForm`, `icons`) need updating.
 - After S6-T3: the header has no Dashboard link, and the GitHub link goes to the project.
-- Add: critical is the only badge with a fill; "modified" and medium severity don't share a color; the header mark renders.
+- Add: severity badges follow D5 (whether critical is still the only filled one is decided there); "modified" and medium severity don't share a color; the header mark renders.
 
 ## S6-T5. Compare the app with the prototype (galbi, S)
 After S6-T3. Run `sprint-6` locally and compare it with `design/` at 1280, 768 and 375 px, including the loading, error, "No risks" and "Not scanned" states. Send mochi a list of differences: what, where, and whether the app or the prototype should change. No app code.
