@@ -4,11 +4,15 @@ import { NOT_SCANNED_HINT } from "../_lib/file-display";
 import { ChangedFilesTable } from "../ChangedFilesTable";
 import { buildAnalysis, FILES, mixedReport, UNSCANNED } from "./fixtures";
 
-const bodyRows = () => screen.getAllByRole("row").slice(1); // drop header row
+// jsdom ignores CSS, so the phone list is in the DOM too and each path appears twice (P13b, #54).
+// These tests read the desktop table; the list is in ChangedFilesTable.list.test.tsx.
+const bodyRows = () => within(screen.getByRole("table")).getAllByRole("row").slice(1); // drop header row
 const cells = (row: HTMLElement) =>
   within(row)
     .getAllByRole("cell")
     .map((c) => c.textContent);
+const rowFor = (filename: string) =>
+  bodyRows().find((row) => cells(row)[0] === filename) as HTMLElement;
 
 describe("ChangedFilesTable", () => {
   it("shows the file count in the heading", () => {
@@ -35,21 +39,19 @@ describe("ChangedFilesTable", () => {
     expect(bodyRows().map((row) => cells(row)[0])).toEqual([
       "src/config.ts",
       "src/hash.ts",
-      ".github/workflows/ci.yml",
+      "src/auth/session.ts",
       "package.json",
       "README.md",
     ]);
   });
 
   it("breaks severity ties alphabetically", () => {
-    const a = { ...FILES.medium, filename: ".github/workflows/b.yml" };
-    const b = { ...FILES.medium, filename: ".github/workflows/a.yml" };
+    const a = { ...FILES.medium, filename: "src/auth/b.ts" };
+    const b = { ...FILES.medium, filename: "src/auth/a.ts" };
     render(<ChangedFilesTable analysis={buildAnalysis([a, b])} />);
 
-    expect(bodyRows().map((row) => cells(row)[0])).toEqual([
-      ".github/workflows/a.yml",
-      ".github/workflows/b.yml",
-    ]);
+    expect(bodyRows().map((row) => cells(row)[0])).toEqual(["src/auth/a.ts", "src/auth/b.ts"]);
+    expect(bodyRows().map((row) => cells(row).at(-1))).toEqual(["Medium", "Medium"]);
   });
 
   it("shows type, status, line counts and severity for each file", () => {
@@ -61,10 +63,12 @@ describe("ChangedFilesTable", () => {
     expect(cells(readme)).toEqual(["README.md", "Docs", "added", "+2 −1", "None"]);
   });
 
-  it("shows the full filename as a tooltip for truncated paths", () => {
+  // The list shows the whole path, so only the table's File cell has a title (P13b, #54).
+  it("shows the full path as a tooltip on the table's File cell only", () => {
     render(<ChangedFilesTable analysis={mixedReport().analysis} />);
+    const path = "src/auth/session.ts";
 
-    expect(screen.getByTitle(".github/workflows/ci.yml")).toBeInTheDocument();
+    expect(screen.getByTitle(path)).toBe(within(rowFor(path)).getAllByRole("cell")[0]);
   });
 
   it("falls back to Backend when the file type is unknown", () => {
@@ -76,9 +80,6 @@ describe("ChangedFilesTable", () => {
   });
 
   describe("unscanned files", () => {
-    const rowFor = (filename: string) =>
-      bodyRows().find((row) => cells(row)[0] === filename) as HTMLElement;
-
     it.each([
       ["binary", UNSCANNED.binary, "Binary file"],
       ["no-patch", UNSCANNED.noPatch, "No diff available"],
@@ -86,7 +87,10 @@ describe("ChangedFilesTable", () => {
       render(<ChangedFilesTable analysis={buildAnalysis([file, FILES.clean])} />);
 
       expect(cells(rowFor(file.filename)).at(-1)).toBe("Not scanned");
-      expect(screen.getByText("Not scanned")).toHaveAttribute("title", reason);
+      expect(within(rowFor(file.filename)).getByText("Not scanned")).toHaveAttribute(
+        "title",
+        reason,
+      );
       expect(cells(rowFor("README.md")).at(-1)).toBe("None");
     });
 
@@ -173,10 +177,11 @@ describe("ChangedFilesTable", () => {
     });
   });
 
-  it("shows an empty state instead of a table when no files changed", () => {
+  it("shows an empty state instead of the table and the list when no files changed", () => {
     render(<ChangedFilesTable analysis={buildAnalysis([])} />);
 
     expect(screen.getByText("No changed files found")).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    expect(screen.queryByRole("list")).not.toBeInTheDocument();
   });
 });

@@ -1,0 +1,277 @@
+/* Layout for analysis.html (sections below the form). */
+.results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  margin: 48px auto;
+}
+.summary-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+.pr-meta {
+  font-size: 0.75rem;
+  color: var(--text-faint);
+}
+.pr-title {
+  margin-top: 4px;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.author {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--text-secondary);
+}
+.avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--surface-border);
+}
+.overall {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.grid-3,
+.grid-2,
+.grid-tiles {
+  display: grid;
+  gap: 16px;
+}
+.grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 24px;
+}
+.grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+}
+.grid-tiles {
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.mt {
+  margin-top: 24px;
+}
+.split {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.bar {
+  display: flex;
+  height: 10px;
+  gap: 2px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--surface-border);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 12px;
+  color: var(--text-secondary);
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.legend .dot,
+.fbs .dot {
+  width: 10px;
+  height: 10px;
+}
+.metric {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr auto;
+  gap: 12px;
+  padding: 10px 12px;
+  align-items: start;
+}
+.metric + .metric {
+  border-top: 1px solid var(--surface-border);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.warn {
+  color: var(--sev-medium-text);
+}
+.fbs {
+  display: grid;
+  grid-template-columns: 5rem 1fr 2.5rem;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface-border);
+  overflow: hidden;
+}
+.track i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+.areas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  font-size: 0.75rem;
+}
+.row + .row,
+.area-files {
+  border-top: 1px solid var(--surface-border);
+}
+.row .mono {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lower {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 32px;
+  align-items: start;
+}
+.rule {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  margin-top: 6px;
+}
+.rule .count {
+  align-self: start;
+}
+.rule-id {
+  margin-left: 8px;
+  font-size: 0.75rem;
+  color: var(--text-faint);
+}
+.level-group + .level-group {
+  margin-top: 20px;
+}
+.table-wrap {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+th {
+  padding: 8px 16px 8px 0;
+  border-bottom: 1px solid var(--surface-border);
+  font-weight: 500;
+}
+td {
+  padding: 10px 16px 10px 0;
+  border-bottom: 1px solid var(--surface-border);
+  white-space: nowrap;
+}
+/* Long paths: the folder part is cut with an ellipsis (src/conf…/keys.ts) and
+   the file name always shows. A name wider than the column wraps.
+   --n is the length of "/name" in characters; the font is monospace, so the
+   folder gets 100% minus that, or nothing if under 2 characters are left.
+   Inline-block, not flex: flex items put a line break in copied paths. */
+td.file {
+  width: 100%;
+  max-width: 0;
+}
+.dir,
+.name {
+  display: inline-block;
+  vertical-align: bottom;
+}
+.dir {
+  --left: calc(100% - (var(--n) + 0.1) * 1ch);
+  max-width: clamp(0px, (var(--left) - 2ch) * 999, var(--left));
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.name {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+td.r,
+th.r {
+  text-align: right;
+}
+.sub-hint {
+  display: block;
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+@media (max-width: 1023px) {
+  .grid-2,
+  .lower {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .areas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .summary-head {
+    flex-direction: column;
+  }
+  .grid-3,
+  .areas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .card {
+    padding: 16px;
+  }
+  .metric {
+    grid-template-columns: 4.5rem 1fr auto;
+  }
+  .table-wrap {
+    display: none;
+  }
+}
+/* Changed files: the table above 640px, the list at 640px and below.
+   Only these two wrappers are hidden; table elements keep their display. */
+@media (min-width: 641px) {
+  .phone-only {
+    display: none;
+  }
+}
+.m0 {
+  margin: 0;
+}
+.r {
+  text-align: right;
+}
+.mb {
+  margin-bottom: 12px;
+}
+.mt-s {
+  margin-top: 12px;
+}

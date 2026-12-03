@@ -9,9 +9,7 @@ import {
 } from "./constants/file";
 import {
   AUTH_PATHS,
-  CI_PATHS,
   CONFIG_FILE_PATTERNS,
-  INFRA_PATHS,
   MIGRATION_PATHS,
   SECURITY_PATHS,
   TEST_PATHS,
@@ -42,9 +40,7 @@ export const getCategoryReport = ({
   const detections = [
     detectConfigChanges({ filename, status }),
     detectAuthChanges({ filename: casedPath, status }),
-    detectCIChanges({ filename, status }),
     detectSecurityChanges({ filename: casedPath, status }),
-    detectInfraChanges({ filename, status }),
     detectTestChanges({ filename, status }),
     detectMigrationChanges({ filename, status }),
   ];
@@ -69,19 +65,9 @@ export const detectAuthChanges = ({ filename, status }: CategorizerArg): Pattern
     ? buildFinding("R001", filename, "Potential auth change detected")
     : null;
 
-export const detectCIChanges = ({ filename, status }: CategorizerArg): Pattern | null =>
-  isChanged(status) && matchesAny(filename, CI_PATHS)
-    ? buildFinding("R006", filename, "CI change detected")
-    : null;
-
 export const detectSecurityChanges = ({ filename, status }: CategorizerArg): Pattern | null =>
   isChanged(status) && matchesAny(filename, SECURITY_PATHS)
     ? buildFinding("R014", filename, "Security change detected")
-    : null;
-
-export const detectInfraChanges = ({ filename, status }: CategorizerArg): Pattern | null =>
-  isChanged(status) && matchesAny(filename, INFRA_PATHS)
-    ? buildFinding("R011", filename, "Infrastructure change detected")
     : null;
 
 export const detectTestChanges = ({ filename, status }: CategorizerArg): Pattern | null =>

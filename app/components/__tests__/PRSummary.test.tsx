@@ -113,12 +113,13 @@ describe("PRSummary", () => {
   });
 
   // mixedReport: README.md is counted but left out of the modules; package.json is (root).
+  // The three src/ files are the JS/TS source files, none of them tests.
   it("shows the blast radius card for the PR", () => {
     render(<PRSummary report={mixedReport()} />);
 
     expect(screen.getByRole("heading", { name: "Blast radius" })).toBeInTheDocument();
     expect(screen.getByText("5 files")).toBeInTheDocument();
     expect(screen.getByText("3 modules")).toBeInTheDocument();
-    expect(screen.getByText("No tests changed for 2 source files")).toBeInTheDocument();
+    expect(screen.getByText("No tests changed for 3 source files")).toBeInTheDocument();
   });
 });

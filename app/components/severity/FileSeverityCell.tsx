@@ -27,7 +27,7 @@ export function FileSeverityCell({ row }: FileSeverityCellProps) {
   return (
     <span className="inline-flex flex-col items-start gap-0.5">
       <SeverityBadge severity={severity} />
-      <span title={reason} className="text-[11px] text-zinc-500">
+      <span title={reason} className="text-[11px] text-faint">
         {NOT_SCANNED_HINT}
       </span>
     </span>

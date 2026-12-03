@@ -7,6 +7,10 @@ import type { TestSignalState } from "@/lib/types/diff/blast-radius";
 import { SEVERITY_STYLES } from "../_lib/severity";
 import { renderCard, row } from "./blast-radius-utils";
 
+/** The decorative icon in a line: since P16 (#59) a span masked with an SVG file, not an <svg>. */
+const iconIn = (line: HTMLElement | null | undefined) =>
+  line?.querySelector<HTMLElement>('[aria-hidden="true"]');
+
 describe("BlastRadiusCard", () => {
   describe("tests row", () => {
     it.each<[TestSignalState, number, number, string]>([
@@ -19,7 +23,7 @@ describe("BlastRadiusCard", () => {
         renderCard({ tests: { state, sourceFiles, testFiles } });
         const line = row("Tests").getByText(text).parentElement;
 
-        expect(line?.querySelector("svg")).toBeNull();
+        expect(iconIn(line)).toBeNull();
         expect(line).not.toHaveClass(SEVERITY_STYLES.medium.text);
       },
     );
@@ -34,7 +38,7 @@ describe("BlastRadiusCard", () => {
         renderCard({ tests: { state: "no-tests", sourceFiles, testFiles: 0 } });
         const line = row("Tests").getByText(text).parentElement;
 
-        expect(line?.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+        expect(iconIn(line)?.style.maskImage).toBe("url(/images/icons/warning.svg)");
         expect(line).toHaveClass(SEVERITY_STYLES.medium.text);
       },
     );

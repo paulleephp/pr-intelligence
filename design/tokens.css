@@ -1,0 +1,63 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap");
+
+/* Design tokens: every color in STYLEGUIDE.md "Colors and brand", same values.
+   Mirrored as Figma variables (collection "PR Intelligence", same names without "--"). */
+:root {
+  color-scheme: dark;
+
+  /* Anchors and brand */
+  --brand-emerald: #34d399;
+  --brand-cyan: #22d3ee;
+  --brand-gradient: linear-gradient(90deg, var(--brand-emerald), var(--brand-cyan));
+  --cta-bg: #10b981;
+  --cta-bg-hover: #34d399;
+  --cta-text: #000000;
+  --mark-glyph: #06231f;
+  --wordmark: #f4f4f5;
+
+  /* Severity: text, mark (dot, bar, border), badge */
+  --sev-critical-text: #f7a3a9;
+  --sev-critical-mark: #dd3858;
+  --sev-critical-badge: #d22c50;
+  --sev-critical-badge-text: #ffffff;
+  --sev-high-text: #feb992;
+  --sev-high-mark: #fa8233;
+  --sev-high-border: rgb(250 130 51 / 55%);
+  --sev-medium-text: #fed48c;
+  --sev-medium-mark: #fecf7f;
+  --sev-medium-border: rgb(254 207 127 / 50%);
+  --sev-low-text: #8dd5fb;
+  --sev-low-mark: #37b2e8;
+  --sev-low-border: rgb(55 178 232 / 55%);
+  --sev-none-text: #a1a1aa;
+  --sev-none-mark: #52525b;
+  --sev-none-border: #3a4241;
+
+  /* File status */
+  --status-added: #7bbb9d;
+  --status-modified: #a1a1aa;
+  --status-removed: #d8969d;
+  --status-renamed: #76b4d5;
+  --status-copied: #b89ed3;
+  --status-border: #2f3a37;
+
+  /* PR state */
+  --state-open: #4ad59f;
+  --state-merged: #cb98f9;
+  --state-closed: #f2939f;
+
+  /* Neutral surfaces */
+  --surface-page: #0a0e0e;
+  --surface-card: #141a19;
+  --surface-border: #212827;
+
+  /* Text (proposed: primary = wordmark, secondary = none text, faint #82828b: 4.63:1 on card, 5.10:1 on page) */
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --text-faint: #82828b;
+
+  /* Type */
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}

@@ -1,8 +1,8 @@
 /**
  * R007 - secrets: the catch-all *_secret rule (GENERIC_SECRET) in JS/TS code, where only a quoted
  * literal counts and variables, calls and type annotations don't. Code: lib/diff/secret.ts and
- * lib/diff/constants/secret.ts. Unquoted values in config files are in
- * rules.R007.unquoted-values.test.ts; the rest of R007 is in rules.R007.*.test.ts.
+ * genericRule in lib/diff/constants/secret/rule-builders.ts. Unquoted values in config files are
+ * in rules.R007.unquoted-values.test.ts; the rest of R007 is in rules.R007.*.test.ts.
  */
 import { describe, expect, it } from "vitest";
 import { secretFindings } from "./fixtures/rules";
@@ -50,6 +50,40 @@ describe("R007 - catch-all *_secret rule (GENERIC_SECRET)", () => {
     ["aws_secret", 'aws_secret = "abcd1234"', "AWS_SECRET"],
   ])("lets the specific rule name %s win over GENERIC_SECRET", (_, line, name) => {
     expect(secretFindings(line)[0].message).toContain(name);
+  });
+
+  // Regression (P1, PR #34): the rule now shares the keyword rules' assignment forms
+  // (rules.R007.keyword-decisions.test.ts). Before, only a bare `:` or `=` counted.
+  it.each([
+    ["a typed declaration", 'const client_secret: string = "abcd1234";'],
+    ["a bracket key", 'config["client_secret"] = "abcd1234";'],
+    ["??=", 'opts.client_secret ??= "abcd1234";'],
+  ])("flags %s: %s", (_, line) => {
+    expect(secretFindings(line).map((p) => p.message)).toEqual([
+      "Potential secret detected: GENERIC_SECRET",
+    ]);
+  });
+
+  it("doesn't flag an interface member typed as a union of literals", () => {
+    expect(secretFindings('  client_secret: "plain" | "hashed";')).toEqual([]);
+  });
+
+  // Decided in P6 (user, PR #55): a name right after `type ` is a type alias, as for the keyword and
+  // named rules. aws_secret matches both AWS_SECRET and this rule, so both must skip it.
+  it.each(['type aws_secret = "abcdefg"', 'type client_secret = "abcdefg"'])(
+    "doesn't flag the type alias %s",
+    (line) => {
+      expect(secretFindings(line)).toEqual([]);
+    },
+  );
+
+  it.each([
+    ["src/a.ts", 'const client_secret = "abcdefg"'],
+    [".env", "CLIENT_SECRET=abcdefg"],
+  ])("still flags the same name without `type` in %s: %s", (filename, line) => {
+    expect(secretFindings(line, filename).map((p) => p.message)).toEqual([
+      "Potential secret detected: GENERIC_SECRET",
+    ]);
   });
 
   describe("does not flag", () => {

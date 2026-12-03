@@ -149,8 +149,8 @@ describe("R018 - script permission change", () => {
   });
 
   it("isn't limited to JS/TS files and sits with the file's other path-rule findings", () => {
-    const { category } = analyzeDiff([modeOnly(".github/workflows/scripts/deploy.sh")]);
+    const { category } = analyzeDiff([modeOnly("scripts/auth/rotate-keys.sh")]);
 
-    expect(category[0].category.map((p) => p.ruleId).sort()).toEqual(["R006", "R018"]);
+    expect(category[0].category.map((p) => p.ruleId).sort()).toEqual(["R001", "R018"]);
   });
 });

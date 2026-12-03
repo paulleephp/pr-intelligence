@@ -1,0 +1,23 @@
+# Caddy gets and renews the HTTPS certificates, and redirects HTTP to HTTPS.
+# Don't add a `log` directive: requests can carry users' API keys, so there is no access log.
+
+prrev.you {
+	request_body {
+		max_size 16KB
+	}
+
+	# The app only reads data, so other methods never reach Node.
+	# Sprint 6's AI route takes a POST: allow that one path here by name.
+	@not_read not method GET HEAD
+	header @not_read Allow "GET, HEAD"
+	respond @not_read 405
+
+	# Image processing is off in next.config.ts. This keeps it unreachable if it's turned on by mistake.
+	respond /_next/image* 404
+
+	reverse_proxy 127.0.0.1:3000
+}
+
+www.prrev.you {
+	redir https://prrev.you{uri} permanent
+}

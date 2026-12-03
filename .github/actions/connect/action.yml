@@ -1,0 +1,33 @@
+name: Connect to the server
+description: Makes `ssh server` work. Remove ~/.ssh when the job ends.
+inputs:
+  host: { description: Server address, required: true }
+  user: { description: SSH user, required: true }
+  key: { description: Private SSH key, required: true }
+  known-hosts: { description: The server's known_hosts line, required: true }
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        DEPLOY_HOST: ${{ inputs.host }}
+        DEPLOY_USER: ${{ inputs.user }}
+        DEPLOY_SSH_KEY: ${{ inputs.key }}
+        DEPLOY_KNOWN_HOSTS: ${{ inputs.known-hosts }}
+      run: |
+        umask 077
+        mkdir -p ~/.ssh
+        printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+        printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/deploy_known_hosts
+        cat > ~/.ssh/config <<EOF
+        Host server
+          HostName $DEPLOY_HOST
+          User $DEPLOY_USER
+          IdentityFile ~/.ssh/deploy_key
+          IdentitiesOnly yes
+          UserKnownHostsFile ~/.ssh/deploy_known_hosts
+          StrictHostKeyChecking yes
+          BatchMode yes
+          ConnectTimeout 15
+          ServerAliveInterval 15
+        EOF

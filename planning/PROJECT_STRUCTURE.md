@@ -40,7 +40,7 @@ usePRReport → lib/api.ts (guarded fetch) → GET /api/pr, GET /api/pr/analysis
 | `PRResults.tsx` | Loading skeleton, then the four report sections |
 | `PRSummary.tsx` | Title, author, state, overall risk, stat tiles, severity distribution |
 | `PRDashboard.tsx` | Files by severity, line-change stats, "Not scanned" note |
-| `AffectedAreas.tsx` | Files grouped by area (Auth, Database, CI/CD, …) from area rule findings; hidden when none |
+| `AffectedAreas.tsx` | Files grouped by area (Auth, Database, Configuration, …) from area rule findings; hidden when none |
 | `RiskIndicator.tsx` | Findings grouped by severity, then by rule, expandable to files and messages |
 | `ChangedFilesTable.tsx` | Per-file type, status, lines and severity, sorted by severity |
 | `severity/` | `SeverityBadge`, `SeverityBar`, `FileSeverityCell` |
@@ -64,12 +64,12 @@ usePRReport → lib/api.ts (guarded fetch) → GET /api/pr, GET /api/pr/analysis
 | `github/` | Octokit client, error mapping, metadata and changed-file fetching |
 | `diff/core.ts` | Entry point: change summary and `analyzeDiff` (skips binary files into `unscannedFiles`) |
 | `diff/secret.ts` | R007 secret detection |
-| `diff/categorize.ts` | Path-based rules (R001, R003, R004, R006, R009, R010, R011, R014) |
+| `diff/categorize.ts` | Path-based rules (R001, R003, R004, R009, R010, R014) |
 | `diff/code.ts` | Added-line code rules (R002, R009, R012, R013, R015, R016) |
 | `diff/dependency.ts` | R005 patch-based dependency change detection |
 | `diff/file-type.ts` | Classifies files as frontend, backend, tests, docs or config |
 | `diff/aggregator.ts` | Flattens findings into severity counts, rule counts and per-file severity |
-| `diff/util/risk-scoring.ts` | Rule table (R001–R016) with condition and severity |
+| `diff/util/risk-scoring.ts` | Rule table (R001–R018; R006, R011, R017 retired) with condition and severity |
 | `diff/util/parse-patch.ts`, `is-binary.ts` | Unified diff parsing and binary detection |
 | `diff/constants/` | Path, pattern, dependency, secret and file-type constants |
 | `types/` | Engine and GitHub types |

@@ -43,3 +43,22 @@ describe("stripTrailingComment", () => {
     expect(stripTrailingComment('const k = "abc";')).toBe('const k = "abc";');
   });
 });
+
+// P12 (#71): with a file kind, only that kind's marker starts a comment. Without one, both do (above).
+describe("stripTrailingComment with a file kind", () => {
+  it.each([
+    ["code", "//", 'k = "a" // x', 'k = "a" '],
+    ["config", "#", "K=a # x", "K=a "],
+    ["shell", "#", "export K=a # x", "export K=a "],
+  ] as const)("strips a %s comment starting with %s", (kind, _, line, expected) => {
+    expect(stripTrailingComment(line, kind)).toBe(expected);
+  });
+
+  it.each([
+    ["#", "code", '  #password = "x"; # y'],
+    ["//", "config", "K=a // x"],
+    ["//", "shell", "export K=a // x"],
+  ] as const)("doesn't treat %s as a comment in a %s file", (_, kind, line) => {
+    expect(stripTrailingComment(line, kind)).toBe(line);
+  });
+});

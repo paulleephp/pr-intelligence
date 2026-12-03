@@ -9,8 +9,11 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 | **1** | Foundation: Next.js app, repo structure, Octokit integration | Done |
 | **2** | Diff parser, file categorization, change statistics, detection rules R001–R016, severity labels, summary/table/risk UI | Done |
 | **3** | Cleanup: changed-file pagination, Zod validation, R015 narrowed to unsafe `window.location` navigation, R005 regression tests, Affected Areas section | Done |
-| **4** | Blast-radius metrics (file count, directory spread, test-to-code ratio); R018 script permission change; line numbers and IDs on findings; R001/R014/R011 path matching | Done 2026-11-25 (`SPRINT4.md`; on `sprint-4`, not yet released to `staging`) |
-| **5** | Optional AI assessment of flagged JS/TS findings, bring your own key (Claude only), CI workflow first, no database | Planned (`SPRINT5.md`) |
+| **4** | Blast-radius metrics (file count, directory spread, test-to-code ratio); R018 script permission change; line numbers and IDs on findings; R001/R014/R011 path matching | Done and released 2026-11-25 (`SPRINT4.md`) |
+| **5** | Polish: R007 secret detection false alarms and slowdowns, app subtitle, screenshots, Pages site, phone layout; CI and deploy to our own server | In progress (`POLISH-TASKS.md`) |
+| **6** | Optional AI assessment of flagged JS/TS findings, bring your own key (Claude only), CI workflow first, no database | Planned (`SPRINT6.md`) |
+| **7** | Saved AI results (draft, not scoped) | Draft (`SPRINT7.md`) |
+| **8** | Release readiness: LLM response validation, docs, demos of failure cases, v1.0.0 (draft, not scoped) | Draft (`SPRINT8.md`) |
 | Later | See "Later" below | Unscheduled |
 
 ## Delivered
@@ -37,7 +40,7 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 
 **Sprint 4: blast radius and rules**
 - Blast-radius card: file count (excluding lockfiles, snapshots, assets and content-free files), directory spread across top-level modules, and a separate test-to-code signal, from the changed-file list with no extra GitHub requests
-- Line numbers and stable IDs on findings (the basis for Sprint 5's AI verdicts)
+- Line numbers and stable IDs on findings (the basis for Sprint 6's AI verdicts)
 - R018: a script whose only change is likely a permission change (e.g. `chmod +x`)
 - R001/R014 keyword matching extended to camelCase names and trailing digits, `cryptography` added; R011 covers `.tfvars`, `.tf.json` and Helm charts under `charts/<name>/`
 - `npm run check` (Biome lint, formatting and import order) with the codebase formatted to pass it; rule tests for R001, R011, R012, R014 and R018
@@ -45,26 +48,34 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 
 ## Planned
 
-**Sprint 5** (`SPRINT5.md`)
-- First: CI workflow (carried from Sprint 4): check, type check and tests on every PR
-- Optional AI assessment, bring your own key: Claude only, with the user's own Anthropic API key. Flagged JS/TS lines for findings that need judgment (auth checks, crypto, password hashing, unsafe sinks) are sent for a verdict, public repositories only, capped at 10,000 characters. Only JS/TS source code is ever sent; secrets, schema, production config, CI and infrastructure files never are, for security reasons. No database: nothing is cached
+**Sprint 5: polish** (`POLISH-TASKS.md`)
+- R007 (secrets): only keyword names assigned a literal are flagged (P1, done); narrower `ssh` keyword (P2); only the first 300 characters of a line are scanned, plus a JWT value rule (P5); named rules check the value (P6); Go `name type =` form dropped (P8); camelCase names matched (P9); remaining `ssh_key` false alarms (P10); YAML `{{ … }}` placeholders skipped (P11); the secret patterns commented, numbered and split by topic (P7)
+- Every other non-trivial regex commented and numbered (P14), for the user's regex deep dive and readability refactor (P15)
+- App subtitle no longer claims AI or test suggestions (P3, done); new screenshots (P4)
+- GitHub Pages site, served from main `/docs` (hotfixes #36, #37, #39)
+- R006 (CI/CD) and R011 (infrastructure) removed, to focus on JS/TS; secrets are still scanned in those files (P19)
+- CI on every PR (P17, moved from Sprint 6) and deploy to our own VPS on merge to `main` (P18). First deploy once the P and D tasks are merged (P15 excepted); a second after P15
+
+**Sprint 6** (`SPRINT6.md`)
+- First: confirm HTTPS on `prrev.you` (required before users send their API key). CI moved to Sprint 5 (P17)
+- Optional AI assessment, bring your own key: Claude only, with the user's own Anthropic API key. Flagged JS/TS lines for findings that need judgment (auth checks, crypto, password hashing, unsafe sinks) are sent for a verdict, public repositories only, capped at 10 KB. Only JS/TS source code is ever sent; secrets, schema, production config, CI and infrastructure files never are, for security reasons. No database: nothing is cached
 
 ## Later
 
-- Verdict cache (Supabase), reconsidered only once Sprints 4 and 5 are done
-- Download the assessment JSON when it's over the 10,000-character send limit (up to 30,000 characters)
+- **Static frontend, no Next.js server (to decide after the first deploy; user, 2026-12-03):** the pages already fetch through `lib/api.ts`, so the site could likely be a static export with the two API routes (`/api/pr`, `/api/pr/analysis`, later the AI route) moved to a small Node server. Removes most Next.js server CVEs without rewriting the React UI. **API server: Hono** (user, 2026-12-03): the route handlers already use standard `Request`/`Response`, so they move almost unchanged, and Hono has no runtime dependencies; Fastify was judged more than a 3–5 route API needs. Rate limiting stays in Caddy. `GET /health` (P18) moves to Hono with the other routes. Order (user, 2026-12-03): first deploy, then boba's feasibility check (Cache Components, `partialPrefetching`), then the replacement.
+- Verdict cache (Supabase): see the Sprint 7 draft
+- Download the assessment JSON when it's over the 10 KB send limit (up to 30 KB)
 - Review workflow that runs stages in order and retries from the failed stage (`LATER-REVIEW-WORKFLOW.md`, outdated draft)
-- Fix camelCase secret names (R007; see README Known Limitations)
-- R001/R014: match keywords inside names (`useAuth.ts`), all-caps acronyms (`SSOConfig.ts`) and `AccessControl`; R011: `*.tfvars.json` (see README Known Limitations)
+- R001/R014: match keywords inside names (`useAuth.ts`), all-caps acronyms (`SSOConfig.ts`) and `AccessControl` (see `docs/KNOWN-LIMITATIONS.md`)
 - Complexity increase detection and change metrics
 - UI backlog candidates for a lighter sprint: `PENDING_NEW_FEATURES.md`
 
 ## Planned decisions (not built yet)
 
-These are also in AGENTS.md "Key Decisions" (14 and 16). They move to the README once they ship.
+These are also in AGENTS.md "Key Decisions" (14 and 16). They move to `docs/DESIGN-DECISIONS.md` once they ship.
 
 - **LLM keys:** AI assessment uses Claude only, with the user's own Anthropic API key (bring your own key). No other AI platforms are planned. The app has no AI key of its own. The key is sent per request and never stored, on the server, in a database, in the browser or in logs.
-- **AI assessment is optional and selective:** deterministic results stand on their own. Only findings where a rule can locate a change but not judge it (R002, R012, R013, R015, R016) are sent, as flagged JS/TS lines with context. Secrets, database schema, production configuration, CI workflows and infrastructure files (R007, R003, R004, R009, R006, R011) are never sent, for security reasons. The AI adds a verdict next to a finding; it never changes the rule's severity.
+- **AI assessment is optional and selective:** deterministic results stand on their own. Only findings where a rule can locate a change but not judge it (R002, R012, R013, R015, R016) are sent, as flagged JS/TS lines with context. Secrets, database schema, production configuration, CI workflows and infrastructure files (R007, R003, R004, R009; CI and infrastructure files aren't JS/TS) are never sent, for security reasons. The AI adds a verdict next to a finding; it never changes the rule's severity.
 
 ## Development process
 

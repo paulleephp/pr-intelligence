@@ -1,0 +1,8 @@
+[Unit]
+Description=Restarts PR Intelligence when the deploy user writes to the restart file
+
+[Path]
+PathChanged=/opt/pr-intelligence/restart
+
+[Install]
+WantedBy=multi-user.target

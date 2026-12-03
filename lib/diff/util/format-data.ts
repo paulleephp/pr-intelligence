@@ -1,12 +1,13 @@
 import type { Pattern } from "@/types/diff/pattern";
 import type { ApiArgs, FormatDataArgs, PassArgs, SshArgs } from "@/types/diff/util/format-data";
+import { SECRET_MESSAGES } from "../constants/secret/rules";
 import { RISK_RULES } from "./risk-scoring";
 
 export const getSecretFoundData = ({ filename, pattern }: PassArgs) => {
   return formatData({
     ruleId: "R007",
     filename,
-    message: `Potential secret detected: ${pattern}`,
+    message: SECRET_MESSAGES[pattern] ?? `Potential secret detected: ${pattern}`,
   });
 };
 

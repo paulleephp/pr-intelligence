@@ -95,6 +95,18 @@ describe("PRForm", () => {
     expect(onAnalyze).not.toHaveBeenCalled();
   });
 
+  // P16 (#59): the spinner is a decorative span masked with public/images/icons/spinner.svg.
+  it("shows a spinning icon while analyzing, and none otherwise", () => {
+    const spinner = () => button().querySelector<HTMLElement>('[aria-hidden="true"]');
+    const { rerender } = render(<Harness initialUrl={PR_URL} loading />);
+
+    expect(spinner()?.style.maskImage).toBe("url(/images/icons/spinner.svg)");
+    expect(spinner()).toHaveClass("animate-spin");
+
+    rerender(<Harness initialUrl={PR_URL} />);
+    expect(spinner()).toBeNull();
+  });
+
   it("shows the error as an alert and marks the input invalid", () => {
     render(<Harness error="PR not found" />);
 

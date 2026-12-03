@@ -23,10 +23,6 @@ export const RISK_RULES = {
     condition: "Dependencies added, removed or upgraded",
     severity: "low" as const,
   },
-  R006: {
-    condition: "CI/CD workflow modified",
-    severity: "medium" as const,
-  },
   R007: {
     condition: "Private key/api key pattern detected",
     severity: "critical" as const,
@@ -41,10 +37,6 @@ export const RISK_RULES = {
   },
   R010: {
     condition: "Test files removed",
-    severity: "medium" as const,
-  },
-  R011: {
-    condition: "Infrastructure changes",
     severity: "medium" as const,
   },
   R012: {

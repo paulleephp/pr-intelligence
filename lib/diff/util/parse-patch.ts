@@ -1,7 +1,12 @@
 import type { DiffHunks } from "@/types/diff/hunk";
 
 const HUNK_HEADER = "@@";
+// RX-064: a hunk header; captures the start line in the new file.
+//   Matches: `@@ -10,7 +10,8 @@` (captures `10`)
+//   Doesn't match: `@@@ x` (no test)  (parse-patch.test.ts)
 const NEW_FILE_START = /^@@ -\d+(?:,\d+)? \+(\d+)/;
+// RX-065: a `--- a/…`, `+++ b/…` or `/dev/null` file header line.
+//   Matches: `+++ b/src/index.ts`  (parse-patch.test.ts)  Doesn't match: `+++ counter` (no test)
 const FILE_HEADER = /^(---|\+\+\+) (a\/|b\/|\/dev\/null)/;
 const NO_NEWLINE_MARKER = "\\";
 

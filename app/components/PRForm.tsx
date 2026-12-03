@@ -24,7 +24,7 @@ export function PRForm({ url, setUrl, loading, error, onAnalyze }: PRFormProps) 
           placeholder="https://github.com/owner/repo/pull/123"
           aria-label="GitHub pull request URL"
           aria-invalid={Boolean(error)}
-          className={`w-full rounded-lg border-2 bg-zinc-900/50 py-3 pr-40 pl-4 text-lg text-white placeholder-zinc-500 backdrop-blur-sm transition-colors focus:border-emerald-500 focus:outline-none ${
+          className={`w-full rounded-lg border-2 bg-zinc-900/50 py-3 pr-40 pl-4 text-lg text-white placeholder-faint backdrop-blur-sm transition-colors focus:border-emerald-500 focus:outline-none ${
             error ? "border-red-500/60" : "border-zinc-700"
           }`}
           disabled={loading}
