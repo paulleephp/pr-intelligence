@@ -60,7 +60,8 @@
 ## S6-T3. Logo, favicon and header (takoyaki, S) — U8
 **Depends on:** S6-T2 merged, and D7 (the new logo, option B) merged. The header links don't need D7 and can go first.
 - Header: D7's mark and the wordmark as in the prototype, instead of 🚀 and green text. The app's copy is a separate file under `public/images/logos/`. `/_next/image` returns 404 in production, so check that the mark loads from a production build.
-- Favicon: the same mark, or D7's simplified small version if there is one, where the App Router expects icon files (read the guide in `node_modules/next/dist/docs/`). Delete the unused `favicon.ico` at the repo root.
+- Remove the tokens only the old logo and title gradient used, as D7 does: `brand-emerald`, `brand-cyan`, `brand-gradient`, `mark-glyph`.
+- Favicon: D7's simplified version, `design/brand/favicon.svg`, where the App Router expects icon files (read the guide in `node_modules/next/dist/docs/`). Delete the unused `favicon.ico` at the repo root.
 - **Links (user, 2026-12-04):** remove the "Dashboard" link and the placeholder page `app/dashboard/page.tsx` ("we don't really have a dashboard"). "GitHub ↗" goes to the project: `https://github.com/paulleephp/pr-intelligence`.
 
 **Acceptance:** the header matches the prototype (its links are updated in D4); `/dashboard` returns 404; the favicon shows in a production build.
