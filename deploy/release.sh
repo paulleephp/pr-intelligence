@@ -51,7 +51,7 @@ main() {
     echo "usage: release.sh <40-character commit sha>" >&2
     exit 2
   fi
-  local release="$BASE/releases/$sha" previous
+  local release="$BASE/releases/$sha" previous is_new=false
   previous=$(readlink "$BASE/current" || true)
 
   if [[ ! -d $release ]]; then
@@ -61,6 +61,7 @@ main() {
     fi
     unpack "$sha" "$release"
     touch "$release"
+    is_new=true
   fi
   rm -f "$BASE/incoming/$sha.tar.gz"
 
@@ -80,7 +81,10 @@ main() {
   else
     echo "The rollback to $(basename "$previous") is not healthy either" >&2
   fi
-  rm -rf "$release"
+  # A release that was already on the server has worked before, so it stays.
+  if [[ $is_new == true ]]; then
+    rm -rf "$release"
+  fi
   exit 1
 }
 

@@ -2,9 +2,13 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  // Only image processing needs sharp. "**" also covers the server's own file list, which "/*" misses.
+  // Only image processing needs these. "**" also covers the server's own file list, which "/*" misses.
   outputFileTracingExcludes: {
-    "**": ["node_modules/sharp/**/*", "node_modules/@img/**/*"],
+    "**": [
+      "node_modules/sharp/**/*",
+      "node_modules/@img/**/*",
+      "node_modules/@next/safe-image-optimization*/**/*",
+    ],
   },
   poweredByHeader: false,
   // Built into the app, so /health tells which commit is running. GitHub Actions sets GITHUB_SHA.
