@@ -88,7 +88,7 @@ main:not(:has(#loading:checked)) > .demo + .stage > .loading {
   }
   .loading.is-done,
   main:not(:has(#loading:checked)) > .demo + .stage > .loading {
-    display: none;
+    animation-duration: 1ms; /* not display: none, so animationend still fires */
   }
 }
 
