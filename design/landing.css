@@ -1,12 +1,12 @@
-/* Landing page only: cartoon machines from the greenbar years (D6), standing on
-   one floor line below the form. Decoration, so every image has alt="". */
+/* Landing page only: two cartoon machines from the greenbar years (D6), standing
+   on one floor line below the form. Decoration, so both images have alt="". */
 .machines {
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  gap: 2.5%;
-  max-width: 1080px;
-  margin: 72px auto 64px;
+  gap: 40px;
+  max-width: 768px; /* as wide as the form */
+  margin: 64px auto;
   border-bottom: 4px solid var(--text-primary);
 }
 .machines img {
@@ -15,22 +15,13 @@
   height: auto;
 }
 .machines .printer {
-  width: 35%;
+  width: 400px;
 }
 .machines .cabinet {
-  width: 14%;
-}
-.machines .tape {
-  width: 11.5%;
-}
-.machines .punch {
-  width: 16.5%;
-}
-.machines .terminal {
-  width: 12%;
+  width: 200px;
 }
 
-/* Phones: only the printer, below the form. */
+/* Phones: only the printer. */
 @media (max-width: 640px) {
   .machines {
     margin: 48px auto 40px;
@@ -38,7 +29,7 @@
   .machines .printer {
     width: 220px;
   }
-  .machines img:not(.printer) {
+  .machines .cabinet {
     display: none;
   }
 }
