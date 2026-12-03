@@ -4,11 +4,11 @@
 
 **Source of truth:** `design/` (`tokens.css`, `components.css`, `analysis.css`, `landing.html`, `analysis.html`, `analysis-files.html`, `components.html`), then STYLEGUIDE.md "Colors and brand". If they disagree, ask mochi.
 
-**Light design (user, 2026-12-04):** the app becomes light instead of dark, one theme with no toggle. galbi designs it as D5 (`DESIGN-TASKS.md`). Token names and layouts stay; the color values change. Where a brief below gives a dark color value or rule, D5 replaces it.
+**Light design (user, 2026-12-04):** the app becomes light instead of dark, one theme with no toggle. galbi designs it as D5 (`DESIGN-TASKS.md`). Token names and layouts stay; the color values change. Where a brief below gives a dark color value or rule, D5 replaces it. **Direction (user, 2026-12-04): Greenbar,** the striped computer paper, with feed holes down both edges of the page.
 
 **Branches:** start from `origin/sprint-6`; PRs target `sprint-6`. Branch `sprint-6-t<task>`, title `[<id>] S6-T<task>: <summary>`.
 
-**Order:** S6-T1 → S6-T2 → S6-T2b (needs D4) → S6-T3, one after the other (same files, one coder). D3 (galbi's design for a PR with no findings, `DESIGN-TASKS.md`) runs alongside S6-T1 and merges before the no-findings part of S6-T2. S6-T4 (tests) follows each merge. S6-T5 (galbi's comparison) after S6-T3, then S6-T6 (polish) and S6-T7 (screenshots). S6-T8 (repeated submits) follows S6-T2b. P15 runs alongside.
+**Order:** S6-T1 → S6-T2 → S6-T2b (needs D4) → S6-T3, one after the other (same files, one coder). D3 (galbi's design for a PR with no findings, `DESIGN-TASKS.md`) runs alongside S6-T1 and merges before the no-findings part of S6-T2. S6-T4 (tests) follows each merge. S6-T5 (galbi's comparison) after S6-T3, then S6-T6 (polish) and S6-T7 (screenshots). S6-T8 (repeated submits) and S6-T9 (cartoon machines, needs D6) follow S6-T2b and come before the screenshots. P15 runs alongside.
 
 **Out of scope:** U2–U6 and the "This is safe" idea (`PENDING_NEW_FEATURES.md`), and the AI section (D2, Sprint 7). U1 (narrower severity bar) is already covered: the bar shares its row with the blast radius in both the app and the prototype.
 
@@ -26,7 +26,7 @@
   | `--status-*`, `--state-*`, `--brand-emerald`, `--brand-cyan`, `--mark-glyph`, `--wordmark` | unchanged |
 
 - **One theme, light (D5):** the `prefers-color-scheme` block goes; the page background and text come from the tokens, with `color-scheme: light`. Build the token names, fonts and shared maps now; the PR waits for D5's color values.
-- **Fonts:** Inter (body), Space Grotesk (display) and JetBrains Mono (mono) through `next/font/google`, replacing Geist. `next/font` serves them from our own site; don't copy the prototype's Google Fonts `@import`. Remove the `Arial` body font, which overrides the loaded one today.
+- **Fonts:** IBM Plex Sans (body), IBM Plex Sans Condensed (display) and IBM Plex Mono (mono) through `next/font/google`, replacing Geist; confirm roles and weights in D5's `tokens.css`. `next/font` serves them from our own site; don't copy the prototype's Google Fonts `@import`. Remove the `Arial` body font, which overrides the loaded one today.
 - **Shared maps:** `_lib/severity.ts` (badge styles as in D5) and `_lib/file-display.ts` (status, PR state, "Not scanned").
 - **Keep working:** `LEVEL_BADGE_STYLE` and `WARNING_TEXT_STYLE` reuse the severity maps, and the path-cutting CSS in `globals.css` needs a monospace font.
 
@@ -34,6 +34,7 @@
 
 ## S6-T2. Pages and sections (takoyaki, M) — U7, part 2
 **Depends on:** S6-T1 merged.
+- Page background: D5's stripes and feed holes, on every page, desktop and phone.
 - Cards, insets, borders, headings, tiles, chips, the form, the results sections and the footer use the tokens and match the prototype's spacing and radii, on desktop and phone.
 - Section headings are primary text in the display font, not cyan. Line counts use the added and removed status colors. Form errors use critical text and the critical border.
 - On phones (640 px and below) the Analyze button sits below the input at full width.
@@ -93,6 +94,10 @@ Last, once the look is final: `docs/screenshots/` for the README and the Pages s
 **Acceptance:** ten quick clicks or Enter presses send one pair of API requests; after an error, the next submit works once 3 seconds have passed.
 
 **Tests (kimchi, after merge):** both cases above with fake timers, the editable input during the pause, and unmounting during it. Existing tests that submit twice in a row, or check that a newer request cancels the older one, may need updating.
+
+## S6-T9. Cartoon machines (takoyaki, S)
+**Depends on:** D6 and S6-T2b merged. Place D6's drawings (a line printer and other old computers) as separate SVG files under `public/images/`, decorative, as in the prototype. Movement stops with `prefers-reduced-motion` and never delays results.
+**Acceptance:** matches D6 at 1280 px and 375 px; the drawings load from a production build; the page doesn't shift while they load.
 
 ## P15. Regex refactor (the user)
 Brief in `POLISH-TASKS.md`. It works in `lib/diff/`, which no task above touches. The one overlap is RX-066 in `app/components/ChangedFilesTable.tsx`, which S6-T2 restyles.

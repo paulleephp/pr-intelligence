@@ -88,7 +88,7 @@
 - **Affected areas** isn't in the skeleton, because many PRs don't have that section.
 - **Skeleton labels** are real text only where they stay in the same place in every result. The severity parts are plain blocks, so a PR with no findings doesn't briefly promise a breakdown.
 
-## D5. Light design instead of dark (Sprint 6) (M) — briefed
+## D5. Light design instead of dark: Greenbar (Sprint 6) (M) — direction picked, step 2 in progress
 **Why (user, 2026-12-04):** "I'm tired of seeing sass sites in dark mode. Can we design light colored design instead?" Light replaces dark: one theme, no toggle.
 **Step 1, the user picks a direction:** two clearly different light directions, each shown on the landing page and the analysis page (desktop and phone). Not a plain inversion of the dark palette, and not a generic white SaaS page. Send mochi screenshots or pages the user can open. Don't restyle the rest before the user picks.
 **Step 2, apply it:** new values in `design/tokens.css`, keeping the token names so layouts and the app's code don't change. Every page in `design/` follows, including D3, D4 and the AI pages (D2).
@@ -99,3 +99,25 @@
 
 **Rules:** text contrast of at least 4.5:1 on every surface it's used on, and 3:1 for input borders, icons and focus outlines; list the measured values in the PR. Branch `sprint-6-d5`, after #79 and #80 merge (step 1 can start now).
 **mochi, after the user picks:** STYLEGUIDE.md "Colors and brand" and "Text". `docs/style-guide.html` and the GitHub Pages site are dark too; whether they follow is the user's call.
+**Picked (user, 2026-12-04): direction A, Greenbar** ("I love this idea!"), based on the green-striped continuous paper code used to be printed and reviewed on. Striped green page, white sheets, pine-green text and button, striped file rows, nearly square corners. Solid dark title; the gradient stays only in the logo, which is unchanged. Critical is the only solid badge; high, medium and low get light tints. Fonts: IBM Plex Sans, Sans Condensed and Mono.
+**Added by the user:** the paper's feed holes down both edges of the screen, "so that the whole site looks like that green bar sheet on the background".
+- The holes and stripes are one page background that scrolls with the content, on every page, with the hole spacing matching the stripes. Drawn in CSS or one small separate SVG file.
+- Content never overlaps the holes. On phones the hole strips get narrower or go away, so the content keeps its width; no sideways scroll at 375 px.
+- Text never sits on a stripe edge or a hole with less than 4.5:1 contrast, and the stripes stay quiet behind a long results page.
+
+**New tokens** (inset background, input border, focus, badge tints, stripes, holes, corner sizes) are listed in the PR. Run the color-blindness check on the severity colors in this step.
+
+## D6. Cartoon line printer and old computers (Sprint 6, S6-T9) (M) — briefed
+**Why (user, 2026-12-04):** "cartoonized version of these giant IBM printers that used to print using these sheets would be nice touch. It could also have another machineries that were used for computing around back then, also in cartoonized versions".
+**Depends on:** D5's colors. Its own PR, so it doesn't hold up D5.
+**Scope**
+- A small set of original cartoon drawings in one style: a giant line printer feeding out greenbar paper, and a few other machines of the time, e.g. a tape drive, a card punch, a mainframe cabinet with lights, a terminal.
+- Where they go is galbi's proposal. Starting points: the landing page, with the printer feeding out the page's own paper; the loading state, with the printer printing while "Analyzing PR" shows (builds on D4); the no-findings message. The results themselves stay free of decoration.
+- Show the user the drawings and placement before finishing every size.
+
+**Rules**
+- Original drawings, not traced from photos or existing artwork. No IBM name, logo or other company's branding on the machines.
+- Separate SVG files in `design/illustrations/`, no inline SVG, small files. Decorative, so `alt=""`.
+- Never severity red, orange or yellow: those colors mean something here.
+- Any movement is small, stops with `prefers-reduced-motion`, and never delays results.
+- On phones they shrink or go away before they push the form down the screen.
