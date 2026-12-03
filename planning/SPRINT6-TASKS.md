@@ -6,7 +6,7 @@
 
 **Branches:** start from `origin/sprint-6`; PRs target `sprint-6`. Branch `sprint-6-t<task>`, title `[<id>] S6-T<task>: <summary>`.
 
-**Order:** S6-T1 → S6-T2 → S6-T3, one after the other (same files, one coder). S6-T4 (tests) follows each merge. S6-T5 (galbi's comparison) after S6-T3, then S6-T6 (polish) and S6-T7 (screenshots). P15 runs alongside.
+**Order:** S6-T1 → S6-T2 → S6-T3, one after the other (same files, one coder). D3 (galbi's design for a PR with no findings, `DESIGN-TASKS.md`) runs alongside S6-T1 and merges before the no-findings part of S6-T2. S6-T4 (tests) follows each merge. S6-T5 (galbi's comparison) after S6-T3, then S6-T6 (polish) and S6-T7 (screenshots). P15 runs alongside.
 
 **Out of scope:** U2–U6 and the "This is safe" idea (`PENDING_NEW_FEATURES.md`), and the AI section (D2, Sprint 7). U1 (narrower severity bar) is already covered: the bar shares its row with the blast radius in both the app and the prototype.
 
@@ -26,9 +26,10 @@
 - Section headings are primary text in the display font, not cyan. Line counts use the added and removed status colors. Form errors use critical text and the critical border.
 - On phones (640 px and below) the Analyze button sits below the input at full width.
 - `PRResultsSkeleton` uses the same surfaces, and its layout follows the current results page (it still shows an older two-column one).
+- **PR with no findings (D3):** the Risk indicators card shows the message from `design/analysis-empty.html`, once D3 is merged. `RiskIndicator` also needs the count of unscanned files that `PRDashboard` computes today (`unscannedCount`); share that calculation, don't copy it. No API change.
 - Visible focus styles stay on every link, button, input and `<summary>`.
 
-**Acceptance:** no Tailwind palette colors (`zinc-*`, `emerald-*`, `cyan-*`, `red-*` and so on) left in `app/`, except where the PR says why; no sideways scroll at 375 px; text and behaviour unchanged; before and after screenshots in the PR at 1280 px and 375 px.
+**Acceptance:** no Tailwind palette colors (`zinc-*`, `emerald-*`, `cyan-*`, `red-*` and so on) left in `app/`, except where the PR says why; no sideways scroll at 375 px; text and behaviour unchanged, except the no-findings message (D3); before and after screenshots in the PR at 1280 px and 375 px.
 
 ## S6-T3. Logo, favicon and header (takoyaki, S) — U8
 **Depends on:** S6-T2 merged.
@@ -41,6 +42,7 @@
 ## S6-T4. Tests (kimchi, S)
 After each merge. Behaviour doesn't change, so most tests should pass as they are.
 - `BlastRadius.levels.test.tsx` checks that level badges have no `red-`, `orange-`, `yellow-` or `sky-` class. After S6-T1 those names are gone and the check can't fail, so point it at the new severity tokens.
+- After S6-T2: update the tests that check the old no-findings text, and cover zero, one and several unscanned files (D3).
 - Add: critical is the only badge with a fill; "modified" and medium severity don't share a color; the header mark renders.
 
 ## S6-T5. Compare the app with the prototype (galbi, S)
