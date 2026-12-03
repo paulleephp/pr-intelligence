@@ -19,6 +19,7 @@ export interface SecretLineContext {
   rawLine: string;
   type: SecretScanType;
   fileKind: SecretFileKind;
+  isYaml: boolean;
 }
 
 export type SecretScanKind = "name" | "value";

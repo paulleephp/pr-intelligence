@@ -17,6 +17,7 @@ import {
   SECRET_SCAN_LINE_LIMIT,
   SECRET_VALUE_RULES,
   SHELL_FILE_PATTERNS,
+  YAML_FILE,
 } from "./constants/secret";
 import { withLine } from "./util/finding-id";
 import {
@@ -25,6 +26,7 @@ import {
   getSecretFoundData,
   getSSHFoundData,
 } from "./util/format-data";
+import { splitCamelCase } from "./util/split-camel-case";
 import { stripTrailingComment } from "./util/strip-comment";
 import { isTestPath } from "./util/test-path";
 
@@ -75,9 +77,12 @@ const findMatch = (context: SecretLineContext): string | null => {
   if (valueMatch) {
     return valueMatch;
   }
-  const code = stripTrailingComment(context.rawLine).trim();
-  const filterTarget = code || context.rawLine;
-  return LOW_RISK_LINE.test(filterTarget) ? null : findNameMatch(context);
+  const { rawLine, fileKind, isYaml } = context;
+  // YAML camelCase keys mostly point to a secret (secretName: tls-cert) rather than hold one.
+  const nameLine = isYaml ? rawLine : splitCamelCase(rawLine, fileKind);
+  const code = stripTrailingComment(nameLine).trim();
+  const filterTarget = code || nameLine;
+  return LOW_RISK_LINE.test(filterTarget) ? null : findNameMatch({ ...context, rawLine: nameLine });
 };
 
 const getSecretFileKind = (filename: string): SecretFileKind => {
@@ -96,12 +101,14 @@ const detectRiskyPatterns = ({
 }: DetectRiskyPatternsArg): Pattern | null => {
   const formatFn = dataFnMap[type];
   const fileKind = getSecretFileKind(filename);
+  const isYaml = YAML_FILE.test(filename);
 
   for (const [index, line] of hunks.added.entries()) {
     if (claimedLines.has(index)) {
       continue;
     }
-    const match = findMatch({ rawLine: line.slice(0, SECRET_SCAN_LINE_LIMIT), type, fileKind });
+    const rawLine = line.slice(0, SECRET_SCAN_LINE_LIMIT);
+    const match = findMatch({ rawLine, type, fileKind, isYaml });
     if (match) {
       claimedLines.add(index);
       return withLine(formatFn({ filename, pattern: match }), hunks.addedLineNumbers?.[index]);
