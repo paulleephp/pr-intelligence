@@ -149,6 +149,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 - kimchi applied the split temporarily and 0 of 1187 backend tests failed, so no tests change. `npm run check`, `npx tsc --noEmit` and tests pass.
 **Update (boba, 2026-12-03):** #62 now leaves YAML files unsplit (decision (c)); back with banh-mi for re-review. YAML cases for kimchi are in the PR body.
 **Decision (user, 2026-12-03):** "spending time on YAML config is not the focus we want." No more YAML work in P9: banh-mi reviews the JS/TS behaviour and doesn't raise YAML edge cases; kimchi's P9 tests cover JS/TS, plus one case pinning that YAML isn't split. YAML gaps aren't listed in KNOWN-LIMITATIONS.
+**Tests (kimchi, drafted 2026-12-03):** `lib/__tests__/rules.R007.camel-case.test.ts`, 31 cases, passing against #62 (1d5895b): the JS/TS acceptance list, the approved quoted keys (JSON included), values not split; one `.env` name plus the two unquoted-value cases; one YAML case (not split); a `splitCamelCase` unit test for `SSOConfig`. Six deliberate breaks of #62's code each failed 1–7 tests. PR opens after #62 merges.
 **Docs (mochi):** once merged, remove "Secret names written in camelCase" from KNOWN-LIMITATIONS. The YAML gap isn't listed (user, 2026-12-03).
 **Tester follow-up:** kimchi adds the acceptance cases.
 
