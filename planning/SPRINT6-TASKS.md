@@ -1,12 +1,12 @@
 # Sprint 6: Task Briefs (design)
 
-**Goal (user, 2026-12-04):** "next sprint is purely applying design and leaving room for polish + my regex task". The app should look like the merged prototype in `design/`. No new features, no API changes.
+**Goal (user, 2026-12-04):** "next sprint is purely applying design and leaving room for polish + my regex task". The app should look like the merged prototype in `design/`. No new features, no API changes. One small behaviour fix was added by the user: S6-T8.
 
 **Source of truth:** `design/` (`tokens.css`, `components.css`, `analysis.css`, `landing.html`, `analysis.html`, `analysis-files.html`, `components.html`), then STYLEGUIDE.md "Colors and brand". If they disagree, ask mochi.
 
 **Branches:** start from `origin/sprint-6`; PRs target `sprint-6`. Branch `sprint-6-t<task>`, title `[<id>] S6-T<task>: <summary>`.
 
-**Order:** S6-T1 → S6-T2 → S6-T2b (needs D4) → S6-T3, one after the other (same files, one coder). D3 (galbi's design for a PR with no findings, `DESIGN-TASKS.md`) runs alongside S6-T1 and merges before the no-findings part of S6-T2. S6-T4 (tests) follows each merge. S6-T5 (galbi's comparison) after S6-T3, then S6-T6 (polish) and S6-T7 (screenshots). P15 runs alongside.
+**Order:** S6-T1 → S6-T2 → S6-T2b (needs D4) → S6-T3, one after the other (same files, one coder). D3 (galbi's design for a PR with no findings, `DESIGN-TASKS.md`) runs alongside S6-T1 and merges before the no-findings part of S6-T2. S6-T4 (tests) follows each merge. S6-T5 (galbi's comparison) after S6-T3, then S6-T6 (polish) and S6-T7 (screenshots). S6-T8 (repeated submits) follows S6-T2b. P15 runs alongside.
 
 **Out of scope:** U2–U6 and the "This is safe" idea (`PENDING_NEW_FEATURES.md`), and the AI section (D2, Sprint 7). U1 (narrower severity bar) is already covered: the bar shares its row with the blast radius in both the app and the prototype.
 
@@ -65,6 +65,21 @@ Items from S6-T5, from the live site and from the user. mochi adds each one here
 
 ## S6-T7. New screenshots (takoyaki, XS)
 Last, once the look is final: `docs/screenshots/` for the README and the Pages site.
+
+## S6-T8. Stop repeated submits (takoyaki, XS)
+**Depends on:** S6-T2b merged (same form and loading code); if D4 is late, do it after S6-T3.
+**Why (user, 2026-12-04):** "Do not let the user hammer the button to submit PR." Each analysis makes at least three GitHub requests from a limit shared by all visitors. The form is already disabled while a request runs, but the button is active again as soon as it finishes, so quick errors can be repeated without pause.
+- **While a request runs:** ignore any further submit, by click or Enter. Guard it in `usePRReport` with a ref, not only through the disabled button. Today a second `analyze` call cancels the first in the browser and starts another, but the server may still finish both.
+- **After it finishes, success or error:** the button stays disabled for 3 seconds, and Enter does nothing. The input is editable right away, so a wrong URL can be fixed meanwhile. One named constant.
+- Same disabled look as today, no countdown and no new text. Results and errors show immediately; only the next submit waits.
+- Submitting the same PR again after the pause is allowed: it may have new commits.
+- Clear the timer on unmount.
+
+**Not covered:** this stops people clicking repeatedly, not scripts that call the API directly. That needs a limit on the server.
+
+**Acceptance:** ten quick clicks or Enter presses send one pair of API requests; after an error, the next submit works once 3 seconds have passed.
+
+**Tests (kimchi, after merge):** both cases above with fake timers, the editable input during the pause, and unmounting during it. Existing tests that submit twice in a row, or check that a newer request cancels the older one, may need updating.
 
 ## P15. Regex refactor (the user)
 Brief in `POLISH-TASKS.md`. It works in `lib/diff/`, which no task above touches. The one overlap is RX-066 in `app/components/ChangedFilesTable.tsx`, which S6-T2 restyles.
