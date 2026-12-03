@@ -1,8 +1,8 @@
 /**
  * R007 - secrets: the catch-all *_secret rule (GENERIC_SECRET) in JS/TS code, where only a quoted
  * literal counts and variables, calls and type annotations don't. Code: lib/diff/secret.ts and
- * lib/diff/constants/secret.ts. Unquoted values in config files are in
- * rules.R007.unquoted-values.test.ts; the rest of R007 is in rules.R007.*.test.ts.
+ * genericRule in lib/diff/constants/secret/rule-builders.ts. Unquoted values in config files are
+ * in rules.R007.unquoted-values.test.ts; the rest of R007 is in rules.R007.*.test.ts.
  */
 import { describe, expect, it } from "vitest";
 import { secretFindings } from "./fixtures/rules";

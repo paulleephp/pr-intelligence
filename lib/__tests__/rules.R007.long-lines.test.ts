@@ -1,8 +1,9 @@
 /**
  * R007 - long lines (P5, PR #45): every secret check reads only the first 300 characters of each
  * added line, so a secret that starts after character 300 isn't found (docs/KNOWN-LIMITATIONS.md).
- * A quoted value ends at its closing quote or at the end of the cut line. Code: lib/diff/secret.ts
- * and lib/diff/constants/secret.ts. The rest of R007 is in rules.R007.*.test.ts.
+ * A quoted value ends at its closing quote or at the end of the cut line. Code: lib/diff/secret.ts,
+ * lib/diff/constants/secret/line-filters.ts (the 300-character cut) and literals.ts (quoted
+ * values). The rest of R007 is in rules.R007.*.test.ts.
  */
 import { describe, expect, it } from "vitest";
 import { getSecretsReport } from "@/lib/diff/secret";

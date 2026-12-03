@@ -1,8 +1,9 @@
 /**
  * R007 - passwords, API keys and SSH keys found by name (KEYWORD_RULES in
- * lib/diff/constants/secret.ts, keywords in lib/diff/constants/patterns.ts). Since P1 (PR #34) a
- * keyword counts only in a key or variable name that is assigned a literal: quoted in code, quoted
- * or unquoted in .env, config and shell files. Decided edge cases: rules.R007.keyword-decisions.test.ts.
+ * lib/diff/constants/secret/rules.ts, keywords in lib/diff/constants/patterns.ts). Since P1
+ * (PR #34) a keyword counts only in a key or variable name that is assigned a literal: quoted in
+ * code, quoted or unquoted in .env, config and shell files. Decided edge cases:
+ * rules.R007.keyword-decisions.test.ts.
  */
 import { describe, expect, it } from "vitest";
 import { API_KEY_PATTERNS, PASSWORD_PATTERNS, SSH_PATTERNS } from "@/lib/diff/constants/patterns";
