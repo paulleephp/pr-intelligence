@@ -1,9 +1,9 @@
 /**
- * R007 - named rules (SECRET_NAME_RULES in lib/diff/constants/secret.ts: GITHUB_TOKEN, AWS_SECRET,
- * AWS_ACCESS_KEY, ENCRYPTION_KEY, OAUTH_TOKEN, STRIPE_SECRET, SLACK_TOKEN, JWT_SECRET). Since P6
- * (PR #55) a name counts only with an assigned literal of 4+ characters, as for the keyword rules
- * (rules.R007.keyword-decisions.test.ts) and the generic *_secret rule. The rest of R007 is in
- * rules.R007.*.test.ts.
+ * R007 - named rules (SECRET_NAME_RULES in lib/diff/constants/secret/rules.ts: GITHUB_TOKEN,
+ * AWS_SECRET, AWS_ACCESS_KEY, ENCRYPTION_KEY, OAUTH_TOKEN, STRIPE_SECRET, SLACK_TOKEN, JWT_SECRET).
+ * Since P6 (PR #55) a name counts only with an assigned literal of 4+ characters, as for the
+ * keyword rules (rules.R007.keyword-decisions.test.ts) and the generic *_secret rule. The rest of
+ * R007 is in rules.R007.*.test.ts.
  */
 import { describe, expect, it } from "vitest";
 import { FAKE, secretFindings } from "./fixtures/rules";

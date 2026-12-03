@@ -1,7 +1,7 @@
 /**
  * R007 - secrets: what counts as a secret (well-known variable names, token values, private key
  * headers) and how findings are de-duplicated. Code: lib/diff/secret.ts and
- * lib/diff/constants/secret.ts. The rest of R007 is in rules.R007.*.test.ts.
+ * lib/diff/constants/secret/rules.ts. The rest of R007 is in rules.R007.*.test.ts.
  */
 import { describe, expect, it } from "vitest";
 import { analyzeDiff } from "@/lib/diff/core";

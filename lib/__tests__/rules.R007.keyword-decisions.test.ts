@@ -1,6 +1,6 @@
 /**
- * R007 - keyword names (KEYWORD_RULES in lib/diff/constants/secret.ts): the cases decided in P1
- * (PR #34, planning/POLISH-TASKS.md) and the documented limits (docs/KNOWN-LIMITATIONS.md,
+ * R007 - keyword names (KEYWORD_RULES in lib/diff/constants/secret/rules.ts): the cases decided
+ * in P1 (PR #34, planning/POLISH-TASKS.md) and the documented limits (docs/KNOWN-LIMITATIONS.md,
  * "Passwords, API keys and SSH keys found by name"). The main cases: rules.R007.keyword-names.test.ts.
  */
 import { describe, expect, it } from "vitest";
