@@ -36,7 +36,6 @@ const MAPPING: [RiskRuleId, string, string, ChangedFile][] = [
   ["R001", "auth", "Auth", file("src/auth/login.ts")],
   ["R003", "database", "Database", file("db/migrations/002_users.sql", { status: "added" })],
   ["R004", "database", "Database", UNSCANNED.deletedMigration],
-  ["R006", "cicd", "CI/CD", FILES.medium],
   ["R009", "configuration", "Configuration", file("tsconfig.json")],
   [
     "R010",
@@ -49,7 +48,6 @@ const MAPPING: [RiskRuleId, string, string, ChangedFile][] = [
       patch: "",
     }),
   ],
-  ["R011", "infrastructure", "Infrastructure", file("infra/main.tf")],
   ["R014", "security", "Security", file("src/security/policy.ts")],
 ];
 
@@ -78,13 +76,18 @@ describe("buildAffectedAreas", () => {
   });
 
   it("lists a file under every area it has a finding for", () => {
-    const dockerfile = file("Dockerfile", { patch: "@@ -1 +1 @@\n+RUN npm ci" }); // R006 + R009
+    const removedTest = file("src/auth/__tests__/session.test.ts", {
+      status: "removed",
+      additions: 0,
+      deletions: 12,
+      patch: "",
+    }); // R001 + R010
 
     expect(
-      areasOf([dockerfile]).map(({ area, files }) => [area, files.map((f) => f.filename)]),
+      areasOf([removedTest]).map(({ area, files }) => [area, files.map((f) => f.filename)]),
     ).toEqual([
-      ["cicd", ["Dockerfile"]],
-      ["configuration", ["Dockerfile"]],
+      ["auth", ["src/auth/__tests__/session.test.ts"]],
+      ["tests", ["src/auth/__tests__/session.test.ts"]],
     ]);
   });
 
@@ -149,16 +152,14 @@ describe("buildAffectedAreas", () => {
     expect(buildAffectedAreas(analysis)[0].files[0].status).toBe(UNKNOWN_STATUS);
   });
 
-  it("orders areas auth, database, CI/CD, configuration, tests, infrastructure, security", () => {
+  it("orders areas auth, database, configuration, tests, security", () => {
     const oneEach = MAPPING.map(([, , , changed]) => changed).reverse();
 
     expect(areasOf(oneEach).map((group) => group.area)).toEqual([
       "auth",
       "database",
-      "cicd",
       "configuration",
       "tests",
-      "infrastructure",
       "security",
     ]);
   });
@@ -186,6 +187,22 @@ describe("buildAffectedAreas", () => {
     ],
   ])("returns no areas for %s", (_, files) => {
     expect(areasOf(files)).toEqual([]);
+  });
+
+  // P19 (user, 2026-12-03): the CI/CD and Infrastructure areas went with R006 and R011.
+  it.each([
+    ".github/workflows/ci.yml",
+    ".gitlab-ci.yml",
+    "docker-compose.yml",
+    "main.tf",
+    "k8s/app.yaml",
+    "charts/app/values.yaml",
+  ])("returns no areas for a change to %s", (filename) => {
+    expect(areasOf([file(filename)])).toEqual([]);
+  });
+
+  it("puts a Dockerfile under Configuration only (R009)", () => {
+    expect(areasOf([file("Dockerfile")]).map((group) => group.label)).toEqual(["Configuration"]);
   });
 
   // SPRINT4.md "R018": not mapped to an Affected Area.

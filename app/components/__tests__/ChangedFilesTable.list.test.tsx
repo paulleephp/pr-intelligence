@@ -39,7 +39,7 @@ describe("ChangedFilesTable - phone list", () => {
     expect(items().map(pathOf)).toEqual([
       "src/config.ts",
       "src/hash.ts",
-      ".github/workflows/ci.yml",
+      "src/auth/session.ts",
       "package.json",
       "README.md",
     ]);
@@ -129,12 +129,12 @@ describe("ChangedFilesTable - long paths (D1c)", () => {
   // and "/name" in separate spans, and --n set to the length of "/name".
   it("splits the table's File cell into the folder and /name, with --n", () => {
     render(<ChangedFilesTable analysis={buildAnalysis([FILES.medium])} />);
-    const cell = screen.getByTitle(".github/workflows/ci.yml");
+    const cell = screen.getByTitle("src/auth/session.ts");
 
     expect(cell).toHaveClass("file");
-    expect(cell.querySelector(".dir")?.textContent).toBe(".github/workflows");
-    expect(cell.querySelector(".name")?.textContent).toBe("/ci.yml");
-    expect(cell.style.getPropertyValue("--n")).toBe("7");
+    expect(cell.querySelector(".dir")?.textContent).toBe("src/auth");
+    expect(cell.querySelector(".name")?.textContent).toBe("/session.ts");
+    expect(cell.style.getPropertyValue("--n")).toBe("11");
   });
 
   it("gives a root file only the name span, with no --n", () => {
@@ -150,9 +150,9 @@ describe("ChangedFilesTable - long paths (D1c)", () => {
   it("lets a list path break after each / and keeps the table path on one line", () => {
     render(<ChangedFilesTable analysis={buildAnalysis([FILES.medium])} />);
 
-    expect(itemFor(".github/workflows/ci.yml").querySelector("p")?.innerHTML).toBe(
-      ".github/<wbr>workflows/<wbr>ci.yml",
+    expect(itemFor("src/auth/session.ts").querySelector("p")?.innerHTML).toBe(
+      "src/<wbr>auth/<wbr>session.ts",
     );
-    expect(screen.getByTitle(".github/workflows/ci.yml").querySelector("wbr")).toBeNull();
+    expect(screen.getByTitle("src/auth/session.ts").querySelector("wbr")).toBeNull();
   });
 });

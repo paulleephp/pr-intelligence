@@ -39,21 +39,19 @@ describe("ChangedFilesTable", () => {
     expect(bodyRows().map((row) => cells(row)[0])).toEqual([
       "src/config.ts",
       "src/hash.ts",
-      ".github/workflows/ci.yml",
+      "src/auth/session.ts",
       "package.json",
       "README.md",
     ]);
   });
 
   it("breaks severity ties alphabetically", () => {
-    const a = { ...FILES.medium, filename: ".github/workflows/b.yml" };
-    const b = { ...FILES.medium, filename: ".github/workflows/a.yml" };
+    const a = { ...FILES.medium, filename: "src/auth/b.ts" };
+    const b = { ...FILES.medium, filename: "src/auth/a.ts" };
     render(<ChangedFilesTable analysis={buildAnalysis([a, b])} />);
 
-    expect(bodyRows().map((row) => cells(row)[0])).toEqual([
-      ".github/workflows/a.yml",
-      ".github/workflows/b.yml",
-    ]);
+    expect(bodyRows().map((row) => cells(row)[0])).toEqual(["src/auth/a.ts", "src/auth/b.ts"]);
+    expect(bodyRows().map((row) => cells(row).at(-1))).toEqual(["Medium", "Medium"]);
   });
 
   it("shows type, status, line counts and severity for each file", () => {
@@ -68,7 +66,7 @@ describe("ChangedFilesTable", () => {
   // The list shows the whole path, so only the table's File cell has a title (P13b, #54).
   it("shows the full path as a tooltip on the table's File cell only", () => {
     render(<ChangedFilesTable analysis={mixedReport().analysis} />);
-    const path = ".github/workflows/ci.yml";
+    const path = "src/auth/session.ts";
 
     expect(screen.getByTitle(path)).toBe(within(rowFor(path)).getAllByRole("cell")[0]);
   });

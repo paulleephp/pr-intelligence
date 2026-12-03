@@ -32,21 +32,21 @@ describe("AffectedAreas", () => {
 
     expect(screen.getByRole("heading", { level: 2, name: "Affected areas" })).toBeInTheDocument();
     expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual([
+      "Auth",
       "Database",
-      "CI/CD",
     ]);
     expect(screen.getByRole("heading", { name: "Database" }).nextElementSibling).toHaveTextContent(
       /^2 files$/,
     );
-    expect(screen.getByRole("heading", { name: "CI/CD" }).nextElementSibling).toHaveTextContent(
+    expect(screen.getByRole("heading", { name: "Auth" }).nextElementSibling).toHaveTextContent(
       /^1 file$/,
     );
     expect(
       screen.getAllByRole("listitem").map((li) => [...li.children].map((el) => el.textContent)),
     ).toEqual([
+      ["src/auth/session.ts", "modified", "Medium"],
       ["db/migrations/001_init.sql", "removed", "High"],
       ["db/migrations/002_users.sql", "added", "Medium"],
-      [".github/workflows/ci.yml", "modified", "Medium"],
     ]);
   });
 });

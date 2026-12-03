@@ -40,25 +40,25 @@ describe("aggregateData", () => {
 
   it("counts each finding exactly once", () => {
     const { aggregate } = analyzeDiff([
-      file(".github/workflows/ci.yml", "@@ -1 +1 @@\n+  run: npm test"),
+      file("src/auth/session.ts", "@@ -1 +1 @@\n+export const maxAgeSeconds = 3600;"),
     ]);
 
     expect(aggregate.totalFindings).toBe(1);
     expect(aggregate.ruleCounts).toEqual([
-      { ruleId: "R006", condition: "CI/CD workflow modified", severity: "medium", count: 1 },
+      { ruleId: "R001", condition: "Authentication files modified", severity: "medium", count: 1 },
     ]);
   });
 
   it("assigns each file its highest severity and the PR the overall highest", () => {
     const { aggregate } = analyzeDiff([
       file("src/auth/login.ts", "@@ -1 +1 @@\n+const k = sha1(pw);"),
-      file(".github/workflows/ci.yml", "@@ -1 +1 @@\n+  run: build"),
+      file("db/migrations/002_users.sql", "@@ -1 +1 @@\n+CREATE TABLE users ();"),
       file("src/config.ts", '@@ -1 +1 @@\n+const github_token = "abcd1234";'),
     ]);
 
     expect(aggregate.fileSeverity).toEqual({
       "src/auth/login.ts": "high",
-      ".github/workflows/ci.yml": "medium",
+      "db/migrations/002_users.sql": "medium",
       "src/config.ts": "critical",
     });
     expect(aggregate.fileSeverityCounts).toEqual({ low: 0, medium: 1, high: 1, critical: 1 });
@@ -67,13 +67,13 @@ describe("aggregateData", () => {
 
   it("sorts rule counts by severity, then count", () => {
     const { aggregate } = analyzeDiff([
-      file(".github/workflows/a.yml", "@@ -1 +1 @@\n+a"),
-      file(".github/workflows/b.yml", "@@ -1 +1 @@\n+b"),
+      file("src/auth/a.ts", "@@ -1 +1 @@\n+a"),
+      file("src/auth/b.ts", "@@ -1 +1 @@\n+b"),
       file("src/x.ts", "@@ -1 +1 @@\n+md5(x)"),
     ]);
 
     const ruleIds = aggregate.ruleCounts.map((r) => r.ruleId);
-    expect(ruleIds).toEqual(["R012", "R006"]);
+    expect(ruleIds).toEqual(["R012", "R001"]);
     expect(aggregate.ruleCounts[1].count).toBe(2);
   });
 });
