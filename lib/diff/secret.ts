@@ -11,16 +11,16 @@ import type {
 import type { SecretAnalysis } from "@/types/pr/metadata";
 import { JS_TS_FILE_PATTERN } from "./constants/file";
 import {
-  BLOCK_COMMENT_LINE,
   CONFIG_FILE_PATTERNS,
-  KEYWORD_RULES,
-  LOW_RISK_LINE,
-  SECRET_NAME_RULES,
-  SECRET_SCAN_LINE_LIMIT,
-  SECRET_VALUE_RULES,
   SHELL_FILE_PATTERNS,
   YAML_FILE,
-} from "./constants/secret";
+} from "./constants/secret/file-kinds";
+import {
+  BLOCK_COMMENT_LINE,
+  LOW_RISK_LINE,
+  SECRET_SCAN_LINE_LIMIT,
+} from "./constants/secret/line-filters";
+import { KEYWORD_RULES, SECRET_NAME_RULES, SECRET_VALUE_RULES } from "./constants/secret/rules";
 import { withLine } from "./util/finding-id";
 import {
   getApiKeyFoundData,

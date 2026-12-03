@@ -1,5 +1,5 @@
 import type { SecretFileKind } from "@/types/diff/secret";
-import { CAMEL_CASE_BOUNDARY, CAMEL_CASE_SEGMENTS } from "../constants/secret";
+import { CAMEL_CASE_BOUNDARY, CAMEL_CASE_SEGMENTS } from "../constants/secret/camel-case";
 
 const splitWord = (word: string): string => word.replace(CAMEL_CASE_BOUNDARY, "$&_");
 
