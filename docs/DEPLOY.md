@@ -30,7 +30,7 @@ Use a branch that already has the `deploy/` folder: `staging` before the first d
 
 **4. GitHub token.** On the server, put the app's token after `GITHUB_TOKEN=` in `/etc/pr-intelligence.env` (for example with `nano`). Only root can read the file. After changing it later, run `systemctl restart pr-intelligence`.
 
-**5. GitHub secrets.** In the repo, under Settings → Environments, create `production`, limit it to the `main` branch, and add these environment secrets:
+**5. GitHub secrets.** In the repo, under Settings → Environments, create `production`, limit it to the `main` branch, set **Required reviewers** to yourself, and add these environment secrets:
 
 | Secret | Value |
 |---|---|
@@ -43,7 +43,9 @@ Run this on the server, with the same IP as `DEPLOY_HOST`:
 
     echo "<server ip> $(cut -d' ' -f1,2 /etc/ssh/ssh_host_ed25519_key.pub)"
 
-**6. Branch protection.** Make `checks` a required status check.
+Because of the required reviewer, every Deploy and Rollback run waits for your approval (Actions → the run → Review deployments). Only you can deploy, and nobody else, including the agents' GitHub App, can start a Rollback.
+
+**6. Branch protection.** Make `checks` a required status check. Protect `main` with a ruleset as well: require a pull request, and let only you merge, push or bypass. Every agent pushes through the same GitHub App, and anything that lands on `main` runs with the deploy key.
 
 **7. Vercel.** Once the new site works, disconnect the repo from Vercel, or it may keep deploying there too.
 
@@ -78,6 +80,8 @@ If a new release doesn't answer within 30 seconds, the server goes back to the p
 - **Older releases:** open that release's Deploy run and choose "Re-run all jobs", which rebuilds it. GitHub allows this for 30 days after the run.
 
 With either of the last two, the bad commit is still in `main`, so revert it before the next merge.
+
+Deploy and Rollback share one queue, and GitHub keeps only one waiting run. A Rollback started while a deploy waits for approval replaces that deploy, and a merge during a Rollback replaces any run that was waiting. Check the Actions tab afterwards and start the replaced run again if you still want it.
 
 ## Logs
 

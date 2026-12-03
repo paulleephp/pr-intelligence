@@ -289,6 +289,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 **Order:** boba's next task after opening P9's PR.
 
 ## P18. Deploy to our own server (backend, M) — in review (#68); runbook in `docs/DEPLOY.md`
+**Review (banh-mi, 1f8f58b):** safe. Requested: check the rollback SHA against `^[0-9a-f]{40}$` in `rollback.yml` before `ssh`. Worth a look: a failed health check during a rollback deletes a kept good release. **Decided (user, 2026-12-03):** "I'm the only one that can do deploy on main. Okay with clicking." The `production` environment gets the user as required reviewer; `main` gets a ruleset (DEPLOY.md steps 5–6). Undecided: SSH password login off in `setup.sh`, outside uptime monitor.
 **Decision (user, 2026-12-02):** the app moves from Vercel to our own VPS: RackNerd KVM, Ubuntu 24.04, **1 GB RAM, 1 CPU core** (chosen to save cost). First deploy when every P task (except P15, the user's regex deep dive) and every D task is merged; a second deploy follows P15.
 **Domain (user, bought 2026-12-02):** `prrev.you` ("PR review"). HTTPS from the first deploy. DNS A record, auto-renew and WHOIS privacy set by the user (2026-12-02).
 **Constraints**
@@ -330,7 +331,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 **HTTPS is required before Sprint 6 ships** (users send their Anthropic API key to the app). With the domains above it's in place from the first deploy.
 **Order:** after P17. The deploy itself waits for P6, P7, P9–P12 and P16 to merge.
 
-## P20. Automatic update PRs for Next.js and React (backend, XS) — version updates in review (#69); Dependabot deferred
+## P20. Automatic update PRs for Next.js and React (backend, XS) — version updates approved by banh-mi (#69, 0cc81f9); Dependabot deferred
 **Status (boba, 2026-12-03):** #69 updates to Next 16.5.0 and React 19.3.1. Next 16.5.0 bundles React `19.3.0-canary-89d7b2b4-20261123`, which contains the GHSA-xqc2-xf4c-x3h3 fix. Checks, build and `npm audit` pass (Vitest 1463/0); P18's release still has no image packages. **Dependabot deferred** (user, via boba): `.github/dependabot.yml` isn't in #69. Notes for when it's picked up: without `target-branch`, an `allow` list also limits security updates; with `target-branch: staging` the config covers version updates only and security PRs still go to `main`; the config takes effect only once it's on `main`.
 **Why (user, 2026-12-03):** the worst Next.js CVEs hit the App Router core, which can't be switched off, so the main defence is patching fast. With deploy-on-merge (P18), a patched build is live minutes after the user merges.
 **Scope:** `.github/dependabot.yml` for npm: weekly version updates grouped into one PR for `next`, `react`, `react-dom` (and `eslint-config-next` / `@next/*` if present); other packages security updates only. Limit open PRs to a few. Label the PRs so they're easy to spot. Say in the PR which branch Dependabot targets (default branch `main`, or `staging`); the user decides. The user turns on Dependabot alerts and security updates in the repo settings (agents can't).
