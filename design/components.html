@@ -6,6 +6,7 @@
 <title>Components · PR Intelligence prototype</title>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="analysis.css">
 <style>
 .sheet { display: grid; gap: 32px; padding-block: 40px 64px; }
 .sheet h2 { font: 600 1.25rem var(--font-display); margin-bottom: 12px; }
@@ -28,6 +29,12 @@
   <section>
     <h2>Severity badge</h2>
     <div class="line"><span class="badge sev-critical">Critical</span><span class="badge sev-high">High</span><span class="badge sev-medium">Medium</span><span class="badge sev-low">Low</span><span class="badge sev-none">None</span><span class="badge sev-none">No risks</span><span class="badge unscanned">Not scanned</span></div>
+  </section>
+
+  <section>
+    <h2>Severity distribution with zero counts</h2>
+    <div class="bar" role="img" aria-label="3 findings by severity"><i class="m-high" style="flex:1"></i><i class="m-medium" style="flex:2"></i></div>
+    <div class="legend"><span><i class="dot m-critical"></i>Critical <b class="muted">0</b></span><span><i class="dot m-high"></i>High <b class="t-high">1</b></span><span><i class="dot m-medium"></i>Medium <b class="t-medium">2</b></span><span><i class="dot m-low"></i>Low <b class="muted">0</b></span></div>
   </section>
 
   <section>
