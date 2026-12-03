@@ -77,7 +77,7 @@ If a new release doesn't answer within 30 seconds, the server goes back to the p
 - **Quick:** Actions → Rollback → Run workflow, from `main`, with the tag to go back to. It takes seconds, without a rebuild, and works for the 3 releases kept on the server.
 - **Older releases:** open that release's Deploy run and choose "Re-run all jobs", which rebuilds it. GitHub allows this for 30 days after the run.
 
-Either way the bad commit is still in `main`, so revert it before the next merge.
+With either of the last two, the bad commit is still in `main`, so revert it before the next merge.
 
 ## Logs
 
