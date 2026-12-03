@@ -46,10 +46,10 @@
 **Acceptance:** no Tailwind palette colors (`zinc-*`, `emerald-*`, `cyan-*`, `red-*` and so on) left in `app/`, except where the PR says why; no sideways scroll at 375 px; text and behaviour unchanged, except for a PR with no findings (D3); before and after screenshots in the PR at 1280 px and 375 px.
 
 ## S6-T2b. Loading state and transition to the results (takoyaki, S)
-**Depends on:** S6-T2 and D4 merged. If D4 is late, do S6-T3 first.
-**Why (user, 2026-12-04):** after submitting a PR, show an "Analyzing PR" spinner over skeletons that match the results design, with a smooth transition from loading to results. Today's skeleton has an older two-column layout, so the page jumps when the results arrive.
+**Depends on:** S6-T2, D4 and D6 merged. If D4 or D6 is late, do S6-T3 first.
+**Why (user, 2026-12-04):** after submitting a PR, show an "Analyzing PR" spinner (now D6's printer) over skeletons that match the results design, with a smooth transition from loading to results. Today's skeleton has an older two-column layout, so the page jumps when the results arrive.
 - Build from D4's prototype (#80): the skeleton's layout, the spinner and its text, and the transition (results appear at once; the loading layer fades out over them in 250 ms).
-- The button keeps the label "Analyze PR" while disabled: its "Analyzing..." text and spinner go. The new spinner is D4's CSS ring, so delete `SpinnerIcon` and `public/images/icons/spinner.svg` if nothing else uses them.
+- The button keeps the label "Analyze PR" while disabled: its "Analyzing..." text and spinner go. In place of D4's CSS ring, the loading message shows D6's small printing printer (user, 2026-12-04), a separate SVG file under `public/images/`, decorative, still with reduced motion. Delete `SpinnerIcon` and `public/images/icons/spinner.svg` if nothing else uses them.
 - The loading layer must always leave the page, also with reduced motion. If it's `display: none` or has no animation there, `animationend` never fires, so don't rely on that event alone (banh-mi, #80).
 - Accepted: for a PR with no findings, the sections below the first screen move up (about 280 px at 1280 px wide, 340 px at 375 px), because the skeleton has the layout for a PR with findings.
 - Don't delay results to play an animation. No motion with `prefers-reduced-motion`.
@@ -97,9 +97,9 @@ Last, once the look is final: `docs/screenshots/` for the README and the Pages s
 
 **Tests (kimchi, after merge):** both cases above with fake timers, the editable input during the pause, and unmounting during it. Existing tests that submit twice in a row, or check that a newer request cancels the older one, may need updating.
 
-## S6-T9. Cartoon machines (takoyaki, S)
-**Depends on:** D6 and S6-T2b merged. Place D6's drawings (a line printer and other old computers) as separate SVG files under `public/images/`, decorative, as in the prototype. Movement stops with `prefers-reduced-motion` and never delays results.
-**Acceptance:** matches D6 at 1280 px and 375 px; the drawings load from a production build; the page doesn't shift while they load.
+## S6-T9. Cartoon machines on the landing page (takoyaki, XS)
+**Depends on:** D6 and S6-T2 merged. The giant line printer and the mainframe cabinet below the form, as in D6's `landing.html`: separate SVG files under `public/images/`, decorative. Phones show only the printer. No other drawings (user, 2026-12-04); the loading printer is part of S6-T2b.
+**Acceptance:** matches D6 at 1280 px and 375 px; the drawings load from a production build; the page doesn't shift while they load; they don't show on the results or the loading state.
 
 ## P15. Regex refactor (the user)
 Brief in `POLISH-TASKS.md`. It works in `lib/diff/`, which no task above touches. The one overlap is RX-066 in `app/components/ChangedFilesTable.tsx`, which S6-T2 restyles.

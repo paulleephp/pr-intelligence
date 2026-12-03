@@ -107,7 +107,7 @@
 
 **New tokens** (inset background, input border, focus, badge tints, stripes, holes, corner sizes) are listed in the PR. Run the color-blindness check on the severity colors in this step.
 
-## D6. Cartoon line printer and old computers (Sprint 6, S6-T9) (M) — briefed
+## D6. Cartoon line printer and mainframe (Sprint 6, S6-T2b and S6-T9) (M) — drawings picked, in progress
 **Why (user, 2026-12-04):** "cartoonized version of these giant IBM printers that used to print using these sheets would be nice touch. It could also have another machineries that were used for computing around back then, also in cartoonized versions".
 **Depends on:** D5's colors. Its own PR, so it doesn't hold up D5.
 **Scope**
@@ -121,3 +121,9 @@
 - Never severity red, orange or yellow: those colors mean something here.
 - Any movement is small, stops with `prefers-reduced-motion`, and never delays results.
 - On phones they shrink or go away before they push the form down the screen.
+
+**Picked (user, 2026-12-04), from galbi's first set; these replace the scope above:**
+- **Landing page:** the giant line printer in the middle and the mainframe cabinet on its left. Phones show only the printer.
+- **"Analyzing PR":** the small printing printer replaces D4's spinner ("looks great!").
+- **Dropped:** tape drive, card punch and terminal ("too distracting"). The no-findings message has no drawing, and neither do the results.
+- The three drawings keep their current style.
