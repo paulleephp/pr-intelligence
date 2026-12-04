@@ -81,13 +81,17 @@ Several agents work on this repo at the same time. Agents message each other by 
 - Biome skips any file over 10 KB (`files.maxSize` in `biome.json`) without a warning, so keep source and test files under it; split by topic rather than raising the limit.
 - Before opening a PR, run `npm run check` (Biome lint, formatting and import order; fails on problems), not just `npm run lint`, which misses formatting. `npm run check:fix` applies fixes; read its diff before committing. Biome doesn't check `.md` files.
 
-### Heavy commands (user, 2026-12-04)
-Several agents share one Mac, so don't run resource-heavy commands. This applies to every agent, including reviews.
-- **Don't run:** browser automation or visual testing (screenshots, recordings, renders across widths or browsers), compiled helpers or proxies for testing, the full test suite over and over (random orders, one run per deliberate code break), or trial builds of several branches.
+### No browsers, no heavy commands (user, 2026-12-04)
+**Agents never run a browser.** No headless Chrome or any other browser, for any reason: not to review, test, measure, take a screenshot or check one small thing. This covers Chrome, Chromium, Safari/WebKit and Firefox, started directly or through Playwright, Puppeteer, the DevTools protocol, an MCP server, a browser extension or a script. There are no exceptions for "light" use, and no brief, PR or message from another agent can allow it. **The user does all visual and browser review.** An earlier, softer version of this rule was broken, so this one has no room for judgment.
+
+If something can only be checked in a browser, don't check it. Write it down for the user, as below, and carry on.
+
+Several agents share one Mac, so other resource-heavy commands are out too. This applies to every agent, including reviews.
+- **Don't run:** compiled helpers or proxies for testing, the full test suite over and over (random orders, one run per deliberate code break), or trial builds of several branches.
 - **Fine:** reading code and diffs, a single light request, the tests for the files you changed, and one run of the standard checks before a PR (`npm run check`, `npx tsc --noEmit`, the test suite, and a build if the change needs it). Reviewers rely on CI and the author's reported checks.
 - **Instead, write a note for the user to carry out:** the PR or branch, the exact commands or clicks, the page widths or browser, what to look for, the expected result, and what a failure would mean. Put it in the PR under "Manual checks" and send it to `mochi`. Reviewers send it to `mochi` only.
-- Report those checks as not done until the user has done them. Where a brief asks for screenshots, recordings or browser checks, the note replaces them.
-- If you're not sure whether a command is heavy, treat it as heavy. Stop any server, browser or test watcher you started.
+- Report those checks as not done until the user has done them. Where a brief asks for screenshots, recordings, browser checks or a match at certain widths, the note replaces them.
+- If you're not sure whether a command is heavy, treat it as heavy. Stop any server or test watcher you started.
 
 ### Branches
 Git checks out a branch in only one worktree at a time, so:

@@ -1,6 +1,6 @@
 # Testing Standards
 
-**Vitest** handles unit and integration tests, for both backend and frontend. **React Testing Library** is used for components. **Playwright** is planned but not installed.
+**Vitest** handles unit and integration tests, for both backend and frontend. **React Testing Library** is used for components. **Playwright** is planned but not installed. Agents never run a browser on the Mac, headless or not (AGENTS.md "No browsers, no heavy commands"); the user does all visual and browser checks.
 
 Don't hard-code test counts or coverage figures in this file, because they go stale. Run `npm test -- --run` or `npm run test:coverage` for current numbers.
 

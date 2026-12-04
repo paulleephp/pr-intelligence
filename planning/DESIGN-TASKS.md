@@ -217,7 +217,7 @@ Differences from S6-T5 where the app's version is the right one:
 - On phones it sits between "Risk indicators" and "Changed files".
 - It also shows for a PR with no findings (`analysis-empty.html`), and as a skeleton in the loading state.
 
-**Rules:** tokens only, no new drawings. Update `analysis.html`, `analysis-files.html`, `analysis-empty.html` and the loading prototype; the numbers must match each page's file list. Branch `sprint-6-d11`. Visual checks go in the PR as a "Manual checks" note (AGENTS.md "Heavy commands").
+**Rules:** tokens only, no new drawings. Update `analysis.html`, `analysis-files.html`, `analysis-empty.html` and the loading prototype; the numbers must match each page's file list. Branch `sprint-6-d11`. Visual checks go in the PR as a "Manual checks" note (AGENTS.md "No browsers, no heavy commands").
 **Acceptance:** file counts add up to the number of changed files; no sideways scroll at 375 px; `npm run check` passes.
 
 **Checked in the browser by the user, 2026-12-04:** "everything looks good" at 915ac36, and "looks good" for Affected areas at 933bc40.

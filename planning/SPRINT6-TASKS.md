@@ -87,8 +87,8 @@ Items from S6-T5, from the live site and from the user. mochi adds each one here
 From S6-T5 (galbi), not needed for the release (the status label height moved to S6-T16):
 - **Text weight:** remove `antialiased` from `<html>` in `layout.tsx`. It makes text slightly thinner than in the prototype on Macs.
 
-## S6-T7. New screenshots (takoyaki, XS)
-Last, once the look is final: `docs/screenshots/` for the README.
+## S6-T7. New screenshots (the user, with a list from mochi, XS)
+Last, once the look is final: `docs/screenshots/` for the README. The user takes them, because agents never run a browser (AGENTS.md). mochi writes the list: page, PR, width and file name.
 
 ## S6-T8. Stop repeated submits (takoyaki, XS) — merged (#100, with tests #102, 2026-12-04); one follow-up fix in S6-T10
 **Depends on:** S6-T2b merged (same form and loading code); if D4 is late, do it after S6-T3.
@@ -110,7 +110,7 @@ Last, once the look is final: `docs/screenshots/` for the README.
 **Acceptance:** matches D6 at 1280 px and 375 px; the drawings load from a production build; the page doesn't shift while they load; they don't show on the results or the loading state.
 **Decided in #101 (takoyaki):** the machines also show after an error, because the page is then the landing page with an error under the form.
 
-## S6-T10. Instruction line, and "How it works" in a terminal (takoyaki, S) — in review (#111); tests #112 go into its branch first
+## S6-T10. Instruction line, and "How it works" in a terminal (takoyaki, S) — merged (#111, with tests #112, 2026-12-04)
 **Depends on:** D8, S6-T2b and S6-T9 merged.
 - The line under the input as in D8, in every form state. With an error, the error shows below it, and the input points to both with `aria-describedby`.
 - **Error message (S6-T5):** 16 px text with an 8 px gap above, as in `.form-hint` and `.form-error` in `design/components.css`. Today it's 14 px with a 16 px gap.
@@ -124,7 +124,7 @@ Last, once the look is final: `docs/screenshots/` for the README.
 **Decided in #111 (takoyaki):** "How it works" also shows after an error, like the machines.
 **Sprint 7:** step 2 says "No AI involved". Change it when the AI assessment ships.
 
-## S6-T16. Files by type in the results (takoyaki, S) — D11 merged (#106), waiting for S6-T10; added by the user, 2026-12-04
+## S6-T16. Files by type in the results (takoyaki, S) — ready to start: D11 (#106) and S6-T10 (#111) are merged; added by the user, 2026-12-04
 **Depends on:** D11 and S6-T10 merged. **Goes before S6-T11** (user: "placed in front of the upcoming task queue").
 **Why (user):** the left column of the results is mostly empty beside a long "Changed files" list. The card shows how the PR's changes split into frontend, backend, tests, docs and config.
 - Build the card from D11, under `RiskIndicator` in the left column of `PRResults.tsx`, with its skeleton in the loading state. It also shows for a PR with no findings.
@@ -224,7 +224,7 @@ Answer, from the guides in `node_modules/next/dist/docs/` and our code:
 5. How do local development and the existing tests work afterwards?
 6. What do we gain (dependencies, memory, security updates), and what could go wrong?
 
-**Result:** a short report to mochi: yes or no, the files that change, a size, the risks and a suggested split into tasks. At most one trial build, in boba's own worktree, not committed (AGENTS.md "Heavy commands").
+**Result:** a short report to mochi: yes or no, the files that change, a size, the risks and a suggested split into tasks. At most one trial build, in boba's own worktree, not committed (AGENTS.md "No browsers, no heavy commands").
 
 ## S6-T17. Replace the Next.js server (boba, kimchi, mochi, M) — task A merged (#108), B and C merged (#109 with #110), D done (2026-12-04); added by the user, 2026-12-04
 Static pages served by Caddy, and the API on a small Hono server. Tasks A to D, findings and risks: `STATIC-FRONTEND.md`. Order: A → B, with kimchi's tests (C) merged into B's branch first → D (docs). Runs alongside the frontend tasks.
