@@ -80,6 +80,8 @@ export interface PRFormProps {
   url: string;
   setUrl: Dispatch<SetStateAction<string>>;
   loading: boolean;
+  /** Only the button waits; the input can be edited. */
+  paused?: boolean;
   error: string | null;
   onAnalyze: (url: string) => void;
 }

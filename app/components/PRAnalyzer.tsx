@@ -9,12 +9,19 @@ import { PRResults } from "./PRResults";
 
 export function PRAnalyzer() {
   const [url, setUrl] = useState("");
-  const { report, loading, error, analyze } = usePRReport();
+  const { report, loading, paused, error, analyze } = usePRReport();
 
   return (
     <>
       <div className="mx-auto mt-6 max-w-3xl min-[641px]:mt-12">
-        <PRForm url={url} setUrl={setUrl} loading={loading} error={error} onAnalyze={analyze} />
+        <PRForm
+          url={url}
+          setUrl={setUrl}
+          loading={loading}
+          paused={paused}
+          error={error}
+          onAnalyze={analyze}
+        />
       </div>
       {/* Always on the page: a status added together with its text often isn't announced. */}
       <p role="status" className="sr-only">

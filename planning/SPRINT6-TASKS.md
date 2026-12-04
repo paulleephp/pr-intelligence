@@ -76,11 +76,17 @@ After each merge. Behaviour doesn't change, so most tests should pass as they ar
 - After S6-T3: the header has no Dashboard link, and the GitHub link goes to the project.
 - Add: severity badges follow D5 (whether critical is still the only filled one is decided there); "modified" and medium severity don't share a color; the header mark renders.
 
-## S6-T5. Compare the app with the prototype (galbi, S) — in progress
+## S6-T5. Compare the app with the prototype (galbi, S) — list received 2026-12-04; a light second look follows S6-T9 to S6-T11
 After S6-T3. Run `sprint-6` locally and compare it with `design/` at 1280, 768 and 375 px, including the loading, error, "No risks" and "Not scanned" states. Send mochi a list of differences: what, where, and whether the app or the prototype should change. No app code.
 
-## S6-T6. Polish (sized when it's known)
+**Result:** at `8589081`, in Chrome, the app nearly matches the prototype. App fixes are in S6-T10 (the form) and S6-T6. Prototype fixes are D10 in `DESIGN-TASKS.md`. Safari hasn't been checked (on hold, user).
+
+## S6-T6. Polish (takoyaki, XS so far)
 Items from S6-T5, from the live site and from the user. mochi adds each one here before work starts. Anything that adds a feature goes to the backlog instead.
+
+From S6-T5 (galbi), neither needed for the release:
+- **Text weight:** remove `antialiased` from `<html>` in `layout.tsx`. It makes text slightly thinner than in the prototype on Macs.
+- **Status labels** ("added", "modified") in Changed files, table and phone list: 17 px high, the prototype's are 20 px. `inline-block` in `statusClass` (`ChangedFilesTable.tsx`) should fix it.
 
 ## S6-T7. New screenshots (takoyaki, XS)
 Last, once the look is final: `docs/screenshots/` for the README.
@@ -100,13 +106,16 @@ Last, once the look is final: `docs/screenshots/` for the README.
 
 **Tests (kimchi, after merge):** both cases above with fake timers, the editable input during the pause, and unmounting during it. Existing tests that submit twice in a row, or check that a newer request cancels the older one, may need updating.
 
-## S6-T9. Cartoon machines on the landing page (takoyaki, XS) — in progress
+## S6-T9. Cartoon machines on the landing page (takoyaki, XS) — in review (#101)
 **Depends on:** D6 and S6-T2 merged. All five machines below the form, in the pale greens the user picked (B1), as in D6's `landing.html`: separate SVG files under `public/images/`, decorative. Phones show only the printer. No drawings on other pages (user, 2026-12-04); the loading printer is part of S6-T2b.
 **Acceptance:** matches D6 at 1280 px and 375 px; the drawings load from a production build; the page doesn't shift while they load; they don't show on the results or the loading state.
+**Decided in #101 (takoyaki):** the machines also show after an error, because the page is then the landing page with an error under the form.
 
 ## S6-T10. Instruction line, and "How it works" in a terminal (takoyaki, S)
 **Depends on:** D8, S6-T2b and S6-T9 merged.
 - The line under the input as in D8, in every form state. With an error, the error shows below it, and the input points to both with `aria-describedby`.
+- **Error message (S6-T5):** 16 px text with an 8 px gap above, as in `.form-hint` and `.form-error` in `design/components.css`. Today it's 14 px with a 16 px gap.
+- **Input with an error, while focused (S6-T5):** the border stays red with the green focus ring around it. Today `focus:border-focus` turns it green.
 - "How it works" inside the old terminal, as the last section of the landing page, after the machines. Real text, not an image. Hidden while loading and on results, like the machines.
 
 **Acceptance:** matches D8 at 1280 px and 375 px, with its exact wording; with the line in place, "Analyzing PR" is still fully visible at 375 × 667 without scrolling (banh-mi, #86); the terminal leaves the page when an analysis starts.
