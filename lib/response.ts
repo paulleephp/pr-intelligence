@@ -29,8 +29,12 @@ export function methodNotAllowedResponse(message: string) {
   return errorResponse(message, HTTP_STATUS.METHOD_NOT_ALLOWED);
 }
 
-export function rateLimitResponse(message: string) {
-  return errorResponse(message, HTTP_STATUS.TOO_MANY_REQUESTS);
+export function rateLimitResponse(message: string, retryAfterSeconds?: number) {
+  const response = errorResponse(message, HTTP_STATUS.TOO_MANY_REQUESTS);
+  if (retryAfterSeconds !== undefined) {
+    response.headers.set("Retry-After", String(retryAfterSeconds));
+  }
+  return response;
 }
 
 export function serverErrorResponse(message: string) {
