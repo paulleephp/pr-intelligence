@@ -15,6 +15,8 @@ const buildConfig: NextConfig = { output: "export" };
 
 const nextConfig: NextConfig = {
   ...(apiOrigin ? developmentConfig : buildConfig),
+  // Keeps `next dev` from adding "upgrade reminders" to AGENTS.md.
+  experimental: { agentUpgrade: false },
   // There is no server to process images, so each one needs its final URL.
   images: {
     loader: "custom",
