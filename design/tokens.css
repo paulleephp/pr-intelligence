@@ -5,14 +5,10 @@
 :root {
   color-scheme: light;
 
-  /* Brand. The gradient is only used in the logo. */
-  --brand-emerald: #34d399;
-  --brand-cyan: #22d3ee;
-  --brand-gradient: linear-gradient(90deg, var(--brand-emerald), var(--brand-cyan));
+  /* Brand. The logo has its own colors, in brand/mark.svg. */
   --cta-bg: #0b6b4c;
   --cta-bg-hover: #095a40;
   --cta-text: #ffffff;
-  --mark-glyph: #06231f;
   --wordmark: #0c3529;
 
   /* Severity: text, mark (dot, bar), badge. Critical is the only solid badge.

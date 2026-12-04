@@ -53,15 +53,16 @@ p {
 }
 .lockup {
   display: flex;
-  align-items: center;
+  align-items: baseline; /* the tagline sits on the wordmark's baseline */
   gap: 10px;
 }
 .lockup img {
+  align-self: center;
   width: 28px;
   height: 28px;
 }
 .wordmark {
-  font: 700 1.25rem var(--font-display);
+  font: 700 1.25rem / 28px var(--font-display); /* as tall as the mark */
   color: var(--wordmark);
 }
 .tagline {
