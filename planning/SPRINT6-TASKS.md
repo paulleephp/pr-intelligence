@@ -124,7 +124,7 @@ Last, once the look is final: `docs/screenshots/` for the README.
 **Acceptance:** matches D9 at 1280 px and 375 px; labelled as a sample; opening the landing page makes no API request.
 **Tests (kimchi, after merge):** the sample and its label show at first and are gone while loading and with results; each sample's counts add up; the dots move between the three and have names for screen readers, and nothing moves on its own. Existing tests that look for "Severity distribution" or "Files by severity" may now find the sample's too.
 
-## S6-T12. Limit requests per visitor (boba, S)
+## S6-T12. Limit requests per visitor (boba, S) — in review (#91)
 **Depends on:** nothing. Runs alongside the frontend tasks.
 **Why (user, 2026-12-04):** S6-T8 stops people hammering the button, but a script can still call the API directly. GitHub's request limit is shared by all visitors, so one script could use it up for everyone.
 
@@ -136,13 +136,21 @@ Last, once the look is final: `docs/screenshots/` for the README.
 - **Memory:** remove expired entries and cap how many are kept, so many different addresses can't fill the 1 GB server.
 - **Privacy:** addresses stay in memory only and are never logged.
 
+**Decided in #91 (boba):**
+- The minute starts at the visitor's first request and the count restarts when it ends, so someone who times it can get up to 80 requests through around that moment. Accepted: a rolling minute would have to remember the time of every request.
+- Requests over the limit don't extend the wait.
+- At most 10,000 visitors are kept; above that the oldest count is dropped, so a full list never blocks anyone.
+- If the header has several addresses, the last one counts. IPv4 addresses written as IPv6 are counted one by one.
+- HEAD requests count, because they call GitHub too. The limit also applies in local development.
+- Caddy replaces an `X-Forwarded-For` sent by the visitor: boba tested it with our Caddyfile in Docker, not on the live server.
+
 **Out of scope:** a limit for all visitors together, accounts, CAPTCHAs, and changes to the page.
 
 **Acceptance:** the 41st request within a minute from one address gets a 429 with `Retry-After`, and no GitHub request is made; another address isn't affected; requests work again once the minute is over.
 
 **Tests (kimchi, after merge):** the acceptance cases with fake timers, both routes sharing one count, requests that don't count, two IPv6 addresses in the same /64, a missing header, and the cap on entries.
 
-**Docs (mochi, after merge):** `docs/DESIGN-DECISIONS.md` (API) and AGENTS.md decision 10.
+**Docs (mochi, after merge):** `docs/DESIGN-DECISIONS.md` (API), AGENTS.md decision 10, and a note in `docs/DEPLOY.md`: with a CDN in front of the server, all visitors would share the CDN's addresses, so the limit would need to change.
 
 ## P15. Regex refactor (the user)
 Moved to the next iteration (user, 2026-12-04): "my regex refactor can wait. We'll deploy as soon as the rest are ready". Brief in `POLISH-TASKS.md`.
