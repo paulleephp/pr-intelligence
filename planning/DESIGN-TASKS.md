@@ -138,29 +138,13 @@
 **After the pick:** galbi's PR updates the prototype (`design/`); mochi updates `docs/brand/mark.svg` and STYLEGUIDE.md "Brand mark". The README and the Pages site may use the mark too.
 **Picked (user, 2026-12-04): option B,** the diff lines on a greenbar sheet with feed holes. It's the busiest option at 16 px, so the favicon is a simplified drawing of the same mark, without feed holes and with wider diff lines (`design/brand/favicon.svg`; approved by the merge). The mark is `design/brand/mark.svg`.
 
-## D8. Instructions on the landing page (Sprint 6, S6-T10) (S) — built; terminal version being designed
-**Why (user, 2026-12-04):** the page needs more explicit instructions. Wording approved by the user; use it exactly.
-**Depends on:** D7 (its own PR after it).
-**Scope**
-- **Line directly under the input:** "Paste the link to a public GitHub pull request, then press Analyze PR." Show it together with the form error too: both must be readable.
-- **"How it works"**, below the form and above the machines, three numbered steps:
-  1. **Paste a PR link.** Any public GitHub pull request.
-  2. **The rules check the changes.** Fixed rules look for risky patterns, mainly in JavaScript and TypeScript. No AI involved.
-  3. **See where to look first.** Findings by severity, the areas affected and how far the change spreads.
-- Three short columns on desktop, stacked on phones. The title and form stay the first thing people see, and the machines stay quiet.
-- The section and the machines show only before an analysis: they're hidden while loading, and on results. After an error with no results, they may show again.
-
-**Rules:** native markup (a heading and an ordered list), tokens only, no new drawings or icons needed. Branch `sprint-6-d8`.
-**Acceptance:** exact wording; no sideways scroll at 375 px; at 1280 × 800 the form and its line show without scrolling; `npm run check` passes.
-**Decisions (galbi, 2026-12-04; approved by the merge):**
-- The line under the input stays in every form state, also while loading and above results, so the cards below don't jump.
+## D8. Instruction line under the input (Sprint 6, S6-T10) (XS) — built, PR after D7
+**Why (user, 2026-12-04):** the page needs a more explicit instruction. Wording approved by the user; use it exactly: "Paste the link to a public GitHub pull request, then press Analyze PR."
+**Dropped (user, 2026-12-04):** a "How it works" section, designed both plain and inside an old terminal. The line "was enough"; "the terminal and the entire How it works is not needed".
+**Decisions (galbi; approved by the merge):**
+- The line stays in every form state, also while loading and above results, so the cards below don't jump.
 - With an error, the line stays in place and the error shows below it, at 16 px like the line (was 14 px). The input points to both with `aria-describedby`.
 - On phones the line sits below the button.
 
-**Terminal version (user, 2026-12-04):** "Is it possible to design something that looks like old terminal machine and have the Entire How it works inside the terminal, with green text like the actual old terminals?" galbi shows it next to the plain version, and the user picks.
-- An old terminal's case around a dark screen, with the heading and all three steps on the screen in green monospace text. Same wording. The line under the input stays where it is, outside the terminal.
-- The text is real HTML (heading and ordered list), never part of an image, with at least 4.5:1 contrast on the screen. Scan lines or glow stay faint enough to read through.
-- The dark screen will be the strongest thing on a pale page, so size and tone keep the title and form first.
-- The row of machines already has a small terminal: leave it out if two look odd.
-- On phones the case gets thinner or goes away, so the text keeps its width. No typing effect that makes people wait for the text.
-- Original drawing, no brand names.
+**The landing page otherwise stays as in D6 and D7,** with all five machines in pale greens below the form.
+**Acceptance:** exact wording; no sideways scroll at 375 px; no leftover files, styles or tokens from "How it works"; `npm run check` passes. Branch `sprint-6-d8`.
