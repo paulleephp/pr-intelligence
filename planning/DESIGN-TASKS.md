@@ -55,7 +55,7 @@
 **Result:** `design/ai-assessment.html` (ready), `ai-states.html`, `ai-results.html`. Approved with it (user, 2026-12-02): the new copy in the PR body (verdict labels and icons, not-sent lines, form, errors including "Anthropic account limit reached" for `usage-limit`, results footer), the 10 KB size line, the security-held "Nothing in this PR can be sent to AI" state, and dropping `not-js-ts`. Spec updated to match in SPRINT7.md and SPRINT7-TASKS.md.
 **Acceptance:** each S7-T4 state is shown and labelled; the key field looks and reads as never stored; desktop and mobile widths.
 
-## D3. PR with no findings (Sprint 6, S6-T2) (S) — reviewed, ready to merge (#79)
+## D3. PR with no findings (Sprint 6, S6-T2) (S) — merged (#79)
 **Why (user, via galbi, 2026-12-04):** the prototype only shows a PR with findings. The app shows "No risky changes detected." in a small box, which can read as "this PR is safe". The user agreed to improve the message; merging the design PR approves the exact wording.
 **Scope:** a new page, `design/analysis-empty.html`, linked from `design/index.html`: desktop and phone, with and without unscanned files. Branch `sprint-6-d3`, PR into `sprint-6`.
 **Proposed copy** (Risk indicators card):
@@ -70,7 +70,7 @@
 **Also in this PR:** the S6-T4 labels in `design/` become S7-T4 (the AI sprint was renumbered).
 **Acceptance:** no green or other "all clear" color; no sideways scroll at 375 px; `npm run check` passes.
 
-## D4. Loading state, transition to the results, and header links (Sprint 6, S6-T2b and S6-T3) (S) — in review (#80)
+## D4. Loading state, transition to the results, and header links (Sprint 6, S6-T2b and S6-T3) (S) — merged (#80)
 **Why (user, 2026-12-04):** after submitting a PR the app shows a skeleton that doesn't match the results page. The user wants an "Analyzing PR" spinner with skeletons matching the design behind it, and a smooth transition from loading to results.
 **Scope**
 - A loading page in `design/`: skeletons of the results sections (summary, files by severity and line changes, affected areas, risk indicators, changed files) with the same cards, grid and spacing as `analysis.html` and `analysis-files.html`, and the "Analyzing PR" spinner in front. Desktop and phone. The spinner must be visible without scrolling.
@@ -135,3 +135,18 @@
 **Rules:** one SVG file per option, readable at 16 px, works on the light header and on both light and dark browser tabs, no severity colors, no other company's logo or look.
 **After the pick:** galbi's PR updates the prototype (`design/`); mochi updates `docs/brand/mark.svg` and STYLEGUIDE.md "Brand mark". The README and the Pages site may use the mark too.
 **Picked (user, 2026-12-04): option B,** the diff lines on a greenbar sheet with feed holes. It's the busiest option at 16 px, so the favicon is a simplified drawing of the same mark, without feed holes and with wider diff lines (`design/brand/favicon.svg`; approved by the merge). The mark is `design/brand/mark.svg`.
+
+## D8. Instructions on the landing page (Sprint 6, S6-T10) (S) — briefed
+**Why (user, 2026-12-04):** the page needs more explicit instructions. Wording approved by the user; use it exactly.
+**Depends on:** D7 (its own PR after it).
+**Scope**
+- **Line directly under the input:** "Paste the link to a public GitHub pull request, then press Analyze PR." Show it together with the form error too: both must be readable.
+- **"How it works"**, below the form and above the machines, three numbered steps:
+  1. **Paste a PR link.** Any public GitHub pull request.
+  2. **The rules check the changes.** Fixed rules look for risky patterns, mainly in JavaScript and TypeScript. No AI involved.
+  3. **See where to look first.** Findings by severity, the areas affected and how far the change spreads.
+- Three short columns on desktop, stacked on phones. The title and form stay the first thing people see, and the machines stay quiet.
+- The section and the machines show only before an analysis: they're hidden while loading, and on results. After an error with no results, they may show again.
+
+**Rules:** native markup (a heading and an ordered list), tokens only, no new drawings or icons needed. Branch `sprint-6-d8`.
+**Acceptance:** exact wording; no sideways scroll at 375 px; at 1280 × 800 the form and its line show without scrolling; `npm run check` passes.
