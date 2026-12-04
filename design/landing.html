@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="components.css">
 <link rel="stylesheet" href="paper.css">
 <link rel="stylesheet" href="machines.css">
+<link rel="stylesheet" href="how.css">
 </head>
 <body>
 <header class="site-header"><div class="wrap">
@@ -22,9 +23,9 @@
     <p>Automate PR review investigation. Understand what changed, where it spreads, and which changes deserve a closer look.</p>
   </section>
   <form class="pr-form"><div class="field">
-    <input type="url" placeholder="https://github.com/owner/repo/pull/123" aria-label="GitHub pull request URL">
+    <input type="url" placeholder="https://github.com/owner/repo/pull/123" aria-label="GitHub pull request URL" aria-describedby="pr-hint">
     <button class="btn" type="button" disabled>Analyze PR</button>
-  </div></form>
+  </div><p class="form-hint" id="pr-hint">Paste the link to a public GitHub pull request, then press Analyze PR.</p></form>
   <div class="machines">
     <img class="cabinet" src="illustrations/mainframe.svg" alt="">
     <img class="tape" src="illustrations/tape-drive.svg" alt="">
@@ -32,6 +33,17 @@
     <img class="punch" src="illustrations/card-punch.svg" alt="">
     <img class="terminal" src="illustrations/terminal.svg" alt="">
   </div>
+  <section class="how">
+    <div class="terminal-case"><div class="terminal-screen">
+      <h2>How it works</h2>
+      <ol>
+        <li><strong>Paste a PR link.</strong> Any public GitHub pull request.</li>
+        <li><strong>The rules check the changes.</strong> Fixed rules look for risky patterns, mainly in JavaScript and TypeScript. No AI involved.</li>
+        <li><strong>See where to look first.</strong> Findings by severity, the areas affected and how far the change spreads.</li>
+      </ol>
+    </div></div>
+    <img class="terminal-keyboard" src="illustrations/terminal-keyboard.svg" alt="">
+  </section>
 </main>
 
 <footer class="site-footer">PR Intelligence • GitHub PR Analysis Tool</footer>

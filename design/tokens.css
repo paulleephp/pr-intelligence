@@ -65,6 +65,12 @@
 
   --print-ink: #8fb3a1; /* outline of the machines printed on the paper */
 
+  /* Terminal around "How it works": pale case, dark green screen */
+  --case: #dfede5;
+  --screen: #194b39;
+  --screen-text: #9aeac1;
+  --screen-bright: #c4f7dc;
+
   /* Text */
   --text-primary: #0c3529;
   --text-secondary: #35584b;

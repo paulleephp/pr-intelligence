@@ -18,108 +18,108 @@
 </div></header>
 
 <main class="wrap">
-  <section class="hero">
-  <h1>Analyze GitHub Pull Requests</h1>
-  <p>Automate PR review investigation. Understand what changed, where it spreads, and which changes deserve a closer look.</p>
-  </section>
-  <form class="pr-form"><div class="field">
-  <input type="url" value="https://github.com/acme/api/pull/142" aria-label="GitHub pull request URL" disabled>
-  <button class="btn" type="button" disabled>Analyze PR</button>
-  </div></form>
+<section class="hero">
+<h1>Analyze GitHub Pull Requests</h1>
+<p>Automate PR review investigation. Understand what changed, where it spreads, and which changes deserve a closer look.</p>
+</section>
+<form class="pr-form"><div class="field">
+<input type="url" value="https://github.com/acme/api/pull/142" aria-label="GitHub pull request URL" aria-describedby="pr-hint" disabled>
+<button class="btn" type="button" disabled>Analyze PR</button>
+</div><p class="form-hint" id="pr-hint">Paste the link to a public GitHub pull request, then press Analyze PR.</p></form>
 
-  <div class="stage">
-  <div class="loading">
-  <div class="analyzing-layer"><p class="analyzing" role="status"><img src="illustrations/printer-printing.svg" alt="">Analyzing PR</p></div>
-  <div class="results" aria-hidden="true">
-  <section class="card">
-  <div class="summary-head">
-  <div>
-  <p class="pr-meta"><span class="sk" style="--w:12ch"></span></p>
-  <p class="pr-title"><span class="sk" style="--w:min(26ch, 60vw)"></span></p>
-  <div class="author"><span class="avatar"></span><span class="sk" style="--w:9ch"></span></div>
-  </div>
-  <div class="overall"><span class="label"><span class="sk" style="--w:12ch"></span></span><span class="badge level"><span class="sk" style="--w:5ch"></span></span></div>
-  </div>
-  <div class="grid-3">
-  <div class="inset tile"><p class="label">Files changed</p><p class="value"><span class="sk" style="--w:2ch"></span></p></div>
-  <div class="inset tile"><p class="label">Lines changed</p><p class="value"><span class="sk" style="--w:3ch"></span></p><p class="hint"><span class="sk" style="--w:11ch"></span></p></div>
-  <div class="inset tile"><p class="label">Risk findings</p><p class="value"><span class="sk" style="--w:2ch"></span></p></div>
-  </div>
-  <div class="grid-2 mt">
-  <div>
-  <p class="label mb"><span class="sk" style="--w:20ch"></span></p>
-  <div class="bar"></div>
-  <div class="legend">
-  <span><span class="sk" style="--w:9ch"></span></span>
-  <span><span class="sk" style="--w:9ch"></span></span>
-  <span><span class="sk" style="--w:9ch"></span></span>
-  <span><span class="sk" style="--w:9ch"></span></span>
-  </div>
-  </div>
-  <div>
-  <div class="split"><h3 class="label">Blast radius</h3><span class="badge level"><span class="sk" style="--w:6ch"></span></span></div>
-  <dl class="inset m0">
-  <div class="metric"><dt class="label">Files</dt><dd class="m0"><span class="sk" style="--w:12ch"></span></dd><span class="badge level"><span class="sk" style="--w:6ch"></span></span></div>
-  <div class="metric"><dt class="label">Modules</dt><dd class="m0"><span class="sk" style="--w:9ch"></span><div class="chips"><span class="chip"><span class="sk" style="--w:8ch"></span></span></div></dd><span class="badge level"><span class="sk" style="--w:6ch"></span></span></div>
-  <div class="metric"><dt class="label">Tests</dt><dd class="m0"><span class="sk" style="--w:18ch"></span></dd></div>
-  </dl>
-  </div>
-  </div>
-  </section>
+<div class="stage">
+<div class="loading">
+<div class="analyzing-layer"><p class="analyzing" role="status"><img src="illustrations/printer-printing.svg" alt="">Analyzing PR</p></div>
+<div class="results" aria-hidden="true">
+<section class="card">
+<div class="summary-head">
+<div>
+<p class="pr-meta"><span class="sk" style="--w:12ch"></span></p>
+<p class="pr-title"><span class="sk" style="--w:min(26ch, 60vw)"></span></p>
+<div class="author"><span class="avatar"></span><span class="sk" style="--w:9ch"></span></div>
+</div>
+<div class="overall"><span class="label"><span class="sk" style="--w:12ch"></span></span><span class="badge level"><span class="sk" style="--w:5ch"></span></span></div>
+</div>
+<div class="grid-3">
+<div class="inset tile"><p class="label">Files changed</p><p class="value"><span class="sk" style="--w:2ch"></span></p></div>
+<div class="inset tile"><p class="label">Lines changed</p><p class="value"><span class="sk" style="--w:3ch"></span></p><p class="hint"><span class="sk" style="--w:11ch"></span></p></div>
+<div class="inset tile"><p class="label">Risk findings</p><p class="value"><span class="sk" style="--w:2ch"></span></p></div>
+</div>
+<div class="grid-2 mt">
+<div>
+<p class="label mb"><span class="sk" style="--w:20ch"></span></p>
+<div class="bar"></div>
+<div class="legend">
+<span><span class="sk" style="--w:9ch"></span></span>
+<span><span class="sk" style="--w:9ch"></span></span>
+<span><span class="sk" style="--w:9ch"></span></span>
+<span><span class="sk" style="--w:9ch"></span></span>
+</div>
+</div>
+<div>
+<div class="split"><h3 class="label">Blast radius</h3><span class="badge level"><span class="sk" style="--w:6ch"></span></span></div>
+<dl class="inset m0">
+<div class="metric"><dt class="label">Files</dt><dd class="m0"><span class="sk" style="--w:12ch"></span></dd><span class="badge level"><span class="sk" style="--w:6ch"></span></span></div>
+<div class="metric"><dt class="label">Modules</dt><dd class="m0"><span class="sk" style="--w:9ch"></span><div class="chips"><span class="chip"><span class="sk" style="--w:8ch"></span></span></div></dd><span class="badge level"><span class="sk" style="--w:6ch"></span></span></div>
+<div class="metric"><dt class="label">Tests</dt><dd class="m0"><span class="sk" style="--w:18ch"></span></dd></div>
+</dl>
+</div>
+</div>
+</section>
 
-  <section class="card grid-2">
-  <div>
-  <p class="card-title"><span class="sk" style="--w:13ch"></span></p>
-  <div class="fbs"><span class="sk" style="--w:7ch"></span><div class="track"></div><b class="num r"><span class="sk" style="--w:1ch"></span></b></div>
-  <div class="fbs"><span class="sk" style="--w:7ch"></span><div class="track"></div><b class="num r"><span class="sk" style="--w:1ch"></span></b></div>
-  <div class="fbs"><span class="sk" style="--w:7ch"></span><div class="track"></div><b class="num r"><span class="sk" style="--w:1ch"></span></b></div>
-  <div class="fbs"><span class="sk" style="--w:7ch"></span><div class="track"></div><b class="num r"><span class="sk" style="--w:1ch"></span></b></div>
-  <div class="fbs"><span class="sk" style="--w:7ch"></span><div class="track"></div><b class="num r"><span class="sk" style="--w:1ch"></span></b></div>
-  </div>
-  <div>
-  <p class="card-title"><span class="sk" style="--w:11ch"></span></p>
-  <div class="grid-tiles">
-  <div class="inset tile"><p class="label"><span class="sk" style="--w:6ch"></span></p><p class="value"><span class="sk" style="--w:4ch"></span></p></div>
-  <div class="inset tile"><p class="label"><span class="sk" style="--w:8ch"></span></p><p class="value"><span class="sk" style="--w:4ch"></span></p></div>
-  <div class="inset tile"><p class="label"><span class="sk" style="--w:4ch"></span></p><p class="value"><span class="sk" style="--w:4ch"></span></p></div>
-  <div class="inset tile"><p class="label"><span class="sk" style="--w:9ch"></span></p><p class="value"><span class="sk" style="--w:2ch"></span></p><p class="hint"><span class="sk" style="--w:8ch"></span></p></div>
-  </div>
-  <p class="muted mt-s"><span class="sk" style="--w:28ch"></span></p>
-  </div>
-  </section>
+<section class="card grid-2">
+<div>
+<p class="card-title"><span class="sk" style="--w:13ch"></span></p>
+<div class="fbs"><span class="sk" style="--w:7ch"></span><div class="track"></div><b class="num r"><span class="sk" style="--w:1ch"></span></b></div>
+<div class="fbs"><span class="sk" style="--w:7ch"></span><div class="track"></div><b class="num r"><span class="sk" style="--w:1ch"></span></b></div>
+<div class="fbs"><span class="sk" style="--w:7ch"></span><div class="track"></div><b class="num r"><span class="sk" style="--w:1ch"></span></b></div>
+<div class="fbs"><span class="sk" style="--w:7ch"></span><div class="track"></div><b class="num r"><span class="sk" style="--w:1ch"></span></b></div>
+<div class="fbs"><span class="sk" style="--w:7ch"></span><div class="track"></div><b class="num r"><span class="sk" style="--w:1ch"></span></b></div>
+</div>
+<div>
+<p class="card-title"><span class="sk" style="--w:11ch"></span></p>
+<div class="grid-tiles">
+<div class="inset tile"><p class="label"><span class="sk" style="--w:6ch"></span></p><p class="value"><span class="sk" style="--w:4ch"></span></p></div>
+<div class="inset tile"><p class="label"><span class="sk" style="--w:8ch"></span></p><p class="value"><span class="sk" style="--w:4ch"></span></p></div>
+<div class="inset tile"><p class="label"><span class="sk" style="--w:4ch"></span></p><p class="value"><span class="sk" style="--w:4ch"></span></p></div>
+<div class="inset tile"><p class="label"><span class="sk" style="--w:9ch"></span></p><p class="value"><span class="sk" style="--w:2ch"></span></p><p class="hint"><span class="sk" style="--w:8ch"></span></p></div>
+</div>
+<p class="muted mt-s"><span class="sk" style="--w:28ch"></span></p>
+</div>
+</section>
 
-  <div class="lower">
-  <section class="card">
-  <p class="card-title"><span class="sk" style="--w:12ch"></span></p>
-  <div class="level-group"><div class="split m0"><span class="badge level"><span class="sk" style="--w:5ch"></span></span><span class="sk" style="--w:9ch"></span></div>
-  <div class="inset rule"><span class="sk" style="--w:30ch"></span><span class="count"><span class="sk" style="--w:1ch"></span></span></div></div>
-  <div class="level-group"><div class="split m0"><span class="badge level"><span class="sk" style="--w:5ch"></span></span><span class="sk" style="--w:9ch"></span></div>
-  <div class="inset rule"><span class="sk" style="--w:34ch"></span><span class="count"><span class="sk" style="--w:1ch"></span></span></div>
-  <div class="inset rule"><span class="sk" style="--w:26ch"></span><span class="count"><span class="sk" style="--w:1ch"></span></span></div></div>
-  <div class="level-group"><div class="split m0"><span class="badge level"><span class="sk" style="--w:5ch"></span></span><span class="sk" style="--w:9ch"></span></div>
-  <div class="inset rule"><span class="sk" style="--w:28ch"></span><span class="count"><span class="sk" style="--w:1ch"></span></span></div></div>
-  </section>
-  <section class="card">
-  <p class="card-title"><span class="sk" style="--w:13ch"></span></p>
-  <div class="table-wrap"><table>
-  <thead class="label"><tr><td><span class="sk" style="--w:4ch"></span></td><td><span class="sk" style="--w:5ch"></span></td><td><span class="sk" style="--w:6ch"></span></td><td><span class="sk" style="--w:5ch"></span></td><td><span class="sk" style="--w:8ch"></span></td></tr></thead>
-  <tbody>
-  <tr><td class="mono file"><span class="sk" style="--w:18ch"></span></td><td><span class="sk" style="--w:7ch"></span></td><td><span class="status"><span class="sk" style="--w:7ch"></span></span></td><td class="r mono"><span class="sk" style="--w:7ch"></span></td><td><span class="badge level"><span class="sk" style="--w:5ch"></span></span></td></tr>
-  <tr><td class="mono file"><span class="sk" style="--w:14ch"></span></td><td><span class="sk" style="--w:7ch"></span></td><td><span class="status"><span class="sk" style="--w:7ch"></span></span></td><td class="r mono"><span class="sk" style="--w:7ch"></span></td><td><span class="badge level"><span class="sk" style="--w:5ch"></span></span></td></tr>
-  <tr><td class="mono file"><span class="sk" style="--w:26ch"></span></td><td><span class="sk" style="--w:7ch"></span></td><td><span class="status"><span class="sk" style="--w:7ch"></span></span></td><td class="r mono"><span class="sk" style="--w:7ch"></span></td><td><span class="badge level"><span class="sk" style="--w:5ch"></span></span></td></tr>
-  <tr><td class="mono file"><span class="sk" style="--w:22ch"></span></td><td><span class="sk" style="--w:7ch"></span></td><td><span class="status"><span class="sk" style="--w:7ch"></span></span></td><td class="r mono"><span class="sk" style="--w:7ch"></span></td><td><span class="badge level"><span class="sk" style="--w:5ch"></span></span></td></tr>
-  <tr><td class="mono file"><span class="sk" style="--w:16ch"></span></td><td><span class="sk" style="--w:7ch"></span></td><td><span class="status"><span class="sk" style="--w:7ch"></span></span></td><td class="r mono"><span class="sk" style="--w:7ch"></span></td><td><span class="badge level"><span class="sk" style="--w:5ch"></span></span></td></tr>
-  </tbody></table></div>
-  <ul class="files phone-only">
-  <li><p class="path"><span class="sk" style="--w:18ch"></span></p><div class="facts"><span class="status"><span class="sk" style="--w:7ch"></span></span><span class="sk" style="--w:7ch"></span><span class="sev"><span class="badge level"><span class="sk" style="--w:5ch"></span></span></span></div></li>
-  <li><p class="path"><span class="sk" style="--w:14ch"></span></p><div class="facts"><span class="status"><span class="sk" style="--w:7ch"></span></span><span class="sk" style="--w:7ch"></span><span class="sev"><span class="badge level"><span class="sk" style="--w:5ch"></span></span></span></div></li>
-  <li><p class="path"><span class="sk" style="--w:26ch"></span></p><div class="facts"><span class="status"><span class="sk" style="--w:7ch"></span></span><span class="sk" style="--w:7ch"></span><span class="sev"><span class="badge level"><span class="sk" style="--w:5ch"></span></span></span></div></li>
-  </ul>
-  </section>
-  </div>
-  </div>
-  </div>
-  </div>
+<div class="lower">
+<section class="card">
+<p class="card-title"><span class="sk" style="--w:12ch"></span></p>
+<div class="level-group"><div class="split m0"><span class="badge level"><span class="sk" style="--w:5ch"></span></span><span class="sk" style="--w:9ch"></span></div>
+<div class="inset rule"><span class="sk" style="--w:30ch"></span><span class="count"><span class="sk" style="--w:1ch"></span></span></div></div>
+<div class="level-group"><div class="split m0"><span class="badge level"><span class="sk" style="--w:5ch"></span></span><span class="sk" style="--w:9ch"></span></div>
+<div class="inset rule"><span class="sk" style="--w:34ch"></span><span class="count"><span class="sk" style="--w:1ch"></span></span></div>
+<div class="inset rule"><span class="sk" style="--w:26ch"></span><span class="count"><span class="sk" style="--w:1ch"></span></span></div></div>
+<div class="level-group"><div class="split m0"><span class="badge level"><span class="sk" style="--w:5ch"></span></span><span class="sk" style="--w:9ch"></span></div>
+<div class="inset rule"><span class="sk" style="--w:28ch"></span><span class="count"><span class="sk" style="--w:1ch"></span></span></div></div>
+</section>
+<section class="card">
+<p class="card-title"><span class="sk" style="--w:13ch"></span></p>
+<div class="table-wrap"><table>
+<thead class="label"><tr><td><span class="sk" style="--w:4ch"></span></td><td><span class="sk" style="--w:5ch"></span></td><td><span class="sk" style="--w:6ch"></span></td><td><span class="sk" style="--w:5ch"></span></td><td><span class="sk" style="--w:8ch"></span></td></tr></thead>
+<tbody>
+<tr><td class="mono file"><span class="sk" style="--w:18ch"></span></td><td><span class="sk" style="--w:7ch"></span></td><td><span class="status"><span class="sk" style="--w:7ch"></span></span></td><td class="r mono"><span class="sk" style="--w:7ch"></span></td><td><span class="badge level"><span class="sk" style="--w:5ch"></span></span></td></tr>
+<tr><td class="mono file"><span class="sk" style="--w:14ch"></span></td><td><span class="sk" style="--w:7ch"></span></td><td><span class="status"><span class="sk" style="--w:7ch"></span></span></td><td class="r mono"><span class="sk" style="--w:7ch"></span></td><td><span class="badge level"><span class="sk" style="--w:5ch"></span></span></td></tr>
+<tr><td class="mono file"><span class="sk" style="--w:26ch"></span></td><td><span class="sk" style="--w:7ch"></span></td><td><span class="status"><span class="sk" style="--w:7ch"></span></span></td><td class="r mono"><span class="sk" style="--w:7ch"></span></td><td><span class="badge level"><span class="sk" style="--w:5ch"></span></span></td></tr>
+<tr><td class="mono file"><span class="sk" style="--w:22ch"></span></td><td><span class="sk" style="--w:7ch"></span></td><td><span class="status"><span class="sk" style="--w:7ch"></span></span></td><td class="r mono"><span class="sk" style="--w:7ch"></span></td><td><span class="badge level"><span class="sk" style="--w:5ch"></span></span></td></tr>
+<tr><td class="mono file"><span class="sk" style="--w:16ch"></span></td><td><span class="sk" style="--w:7ch"></span></td><td><span class="status"><span class="sk" style="--w:7ch"></span></span></td><td class="r mono"><span class="sk" style="--w:7ch"></span></td><td><span class="badge level"><span class="sk" style="--w:5ch"></span></span></td></tr>
+</tbody></table></div>
+<ul class="files phone-only">
+<li><p class="path"><span class="sk" style="--w:18ch"></span></p><div class="facts"><span class="status"><span class="sk" style="--w:7ch"></span></span><span class="sk" style="--w:7ch"></span><span class="sev"><span class="badge level"><span class="sk" style="--w:5ch"></span></span></span></div></li>
+<li><p class="path"><span class="sk" style="--w:14ch"></span></p><div class="facts"><span class="status"><span class="sk" style="--w:7ch"></span></span><span class="sk" style="--w:7ch"></span><span class="sev"><span class="badge level"><span class="sk" style="--w:5ch"></span></span></span></div></li>
+<li><p class="path"><span class="sk" style="--w:26ch"></span></p><div class="facts"><span class="status"><span class="sk" style="--w:7ch"></span></span><span class="sk" style="--w:7ch"></span><span class="sev"><span class="badge level"><span class="sk" style="--w:5ch"></span></span></span></div></li>
+</ul>
+</section>
+</div>
+</div>
+</div>
+</div>
 </main>
 
 <footer class="site-footer">PR Intelligence • GitHub PR Analysis Tool</footer>
