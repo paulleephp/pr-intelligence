@@ -225,3 +225,7 @@ Differences from S6-T5 where the app's version is the right one:
 - **No bars (user, 2026-12-04, after looking at #106):** "the percentage bar looks unnecessary here. the rest are fine". This replaces the bar in the scope above. Without it, each type fits on one line: label, number of files, added and removed lines.
 - Ties follow the order Frontend, Backend, Tests, Docs, Config.
 - The skeleton has three rows, also without bars; the real card has one to five, so its height can differ.
+- **Labels of equal size (user, 2026-12-04, also in #106):** "can status column texts have equal sized border for the texts? Also for Severity labels, I want equal size for all labels for consistency".
+  - **Status labels** ("added", "modified", "removed" and so on) all have the same width and height, in the table and the phone list. The longest one, "unchanged", sets the width.
+  - **Severity labels** (Critical, High, Medium, Low, None, "No risks" and "Not scanned") all have the same width and height, everywhere they appear: summary, Affected areas, Risk indicators, Changed files and the landing page's sample. The longest one sets the width.
+  - Text is centered in both. Text size, colors and shape don't change. The blast radius labels aren't severities and stay as they are.

@@ -84,9 +84,8 @@ After S6-T3. Run `sprint-6` locally and compare it with `design/` at 1280, 768 a
 ## S6-T6. Polish (takoyaki, XS so far)
 Items from S6-T5, from the live site and from the user. mochi adds each one here before work starts. Anything that adds a feature goes to the backlog instead.
 
-From S6-T5 (galbi), neither needed for the release:
+From S6-T5 (galbi), not needed for the release (the status label height moved to S6-T16):
 - **Text weight:** remove `antialiased` from `<html>` in `layout.tsx`. It makes text slightly thinner than in the prototype on Macs.
-- **Status labels** ("added", "modified") in Changed files, table and phone list: 17 px high, the prototype's are 20 px. `inline-block` in `statusClass` (`ChangedFilesTable.tsx`) should fix it.
 
 ## S6-T7. New screenshots (takoyaki, XS)
 Last, once the look is final: `docs/screenshots/` for the README.
@@ -132,6 +131,7 @@ Last, once the look is final: `docs/screenshots/` for the README.
 - Unchanged files don't count (`isUnchangedFile`). Files that weren't scanned do: they have a type and did change. The file counts add up to the "files changed" number in the summary.
 - The calculation goes in its own function under `app/components/_lib/`, not in the component.
 - With no changed files, the card isn't rendered.
+- **Labels of equal size (user, 2026-12-04):** all status labels share one width and height, and so do all severity labels, including "No risks" and "Not scanned", everywhere they appear. Sizes and text position as in D11. Set each size in one place (`statusClass`, and one shared style for `SeverityBadge` and the "Not scanned" label in `FileSeverityCell`). This also fixes the status label height from S6-T5 (17 px, should be 20).
 - No bars (user, 2026-12-04). Title, row layout and tie order: D11's decisions in `DESIGN-TASKS.md`.
 
 **Known weakness:** a file the app doesn't recognize counts as Backend, as in the file list today, for example an image outside `public/`. The types themselves don't change in this task.
