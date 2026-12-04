@@ -2,7 +2,6 @@
 
 import type { FormEvent } from "react";
 import type { PRFormProps } from "@/types/ui/components";
-import { SpinnerIcon } from "./icons";
 
 export function PRForm({ url, setUrl, loading, error, onAnalyze }: PRFormProps) {
   const trimmedUrl = url.trim();
@@ -38,14 +37,7 @@ export function PRForm({ url, setUrl, loading, error, onAnalyze }: PRFormProps) 
               : "bg-cta text-cta-text hover:bg-cta-hover"
           }`}
         >
-          {loading ? (
-            <>
-              <SpinnerIcon className="mr-2 -ml-1 inline h-4 w-4 animate-spin" />
-              Analyzing...
-            </>
-          ) : (
-            "Analyze PR"
-          )}
+          Analyze PR
         </button>
       </div>
       {error && (

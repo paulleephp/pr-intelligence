@@ -76,6 +76,22 @@
   --text-sm--line-height: 1.5;
   --text-lg--line-height: 1.5;
   --text-xl--line-height: 1.5;
+
+  /* Loading state (design/loading.css). The fade lasts LOADING_FADE_MS in _lib/loading.ts. */
+  --animate-skeleton: skeleton 1.6s ease-in-out infinite;
+  --animate-loading-out: loading-out 250ms ease-out forwards;
+
+  @keyframes skeleton {
+    50% {
+      opacity: 0.5;
+    }
+  }
+  @keyframes loading-out {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
 }
 
 /* Fonts load through next/font in app/layout.tsx, which sets the --font-plex-* variables. */
@@ -140,14 +156,6 @@ body {
     outline: 3px solid var(--color-focus);
     outline-offset: 2px;
   }
-}
-
-/* React Loading Skeleton. "span" so this wins over the library's own stylesheet, which
-   loads later. */
-span.react-loading-skeleton {
-  --base-color: var(--color-border);
-  --highlight-color: var(--color-page);
-  border-radius: var(--radius-card);
 }
 
 /* Changed files table, long paths (D1c, design/analysis.css): the folder part is

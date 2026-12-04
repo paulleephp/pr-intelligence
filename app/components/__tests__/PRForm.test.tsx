@@ -82,29 +82,18 @@ describe("PRForm", () => {
     expect(onAnalyze).not.toHaveBeenCalled();
   });
 
-  it("shows a loading state and blocks input while analyzing", async () => {
+  // S6-T2b: the loading layer says "Analyzing PR", so the button keeps its label.
+  it("blocks input while analyzing, and keeps the button's label", async () => {
     const user = userEvent.setup();
     const onAnalyze = vi.fn();
     render(<Harness initialUrl={PR_URL} loading onAnalyze={onAnalyze} />);
 
-    expect(button()).toHaveTextContent("Analyzing...");
+    expect(button().textContent).toBe("Analyze PR");
     expect(button()).toBeDisabled();
     expect(input()).toBeDisabled();
 
     await user.click(button());
     expect(onAnalyze).not.toHaveBeenCalled();
-  });
-
-  // P16 (#59): the spinner is a decorative span masked with public/images/icons/spinner.svg.
-  it("shows a spinning icon while analyzing, and none otherwise", () => {
-    const spinner = () => button().querySelector<HTMLElement>('[aria-hidden="true"]');
-    const { rerender } = render(<Harness initialUrl={PR_URL} loading />);
-
-    expect(spinner()?.style.maskImage).toBe("url(/images/icons/spinner.svg)");
-    expect(spinner()).toHaveClass("animate-spin");
-
-    rerender(<Harness initialUrl={PR_URL} />);
-    expect(spinner()).toBeNull();
   });
 
   it("shows the error as an alert and marks the input invalid", () => {

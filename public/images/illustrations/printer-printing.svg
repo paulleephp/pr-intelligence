@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 102" width="120" height="102" fill="none" stroke="#0c3529" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <title>Line printer, printing</title>
+  <style>
+    .feed { animation: feed 1.2s steps(4) infinite; }
+    .head { animation: head 0.6s ease-in-out infinite alternate; }
+    @keyframes feed { to { transform: translateY(-16px); } }
+    @keyframes head { to { transform: translateX(34px); } }
+    @media (prefers-reduced-motion: reduce) { .feed, .head { animation: none; } }
+  </style>
+  <clipPath id="c"><path d="M32 46V8h56v38z"/></clipPath>
+  <g clip-path="url(#c)" stroke="none"><g class="feed">
+  <rect x="32" y="0" width="56" height="72" rx="0" fill="#fcfefc"/>
+  <rect x="39" y="0" width="42" height="8" rx="0" fill="#bfdccb"/>
+  <rect x="39" y="16" width="42" height="8" rx="0" fill="#bfdccb"/>
+  <rect x="39" y="32" width="42" height="8" rx="0" fill="#bfdccb"/>
+  <rect x="39" y="48" width="42" height="8" rx="0" fill="#bfdccb"/>
+  <rect x="39" y="64" width="42" height="8" rx="0" fill="#bfdccb"/>
+  <circle cx="35.5" cy="4" r="1.5" fill="#0c3529"/>
+  <circle cx="35.5" cy="12" r="1.5" fill="#0c3529"/>
+  <circle cx="35.5" cy="20" r="1.5" fill="#0c3529"/>
+  <circle cx="35.5" cy="28" r="1.5" fill="#0c3529"/>
+  <circle cx="35.5" cy="36" r="1.5" fill="#0c3529"/>
+  <circle cx="35.5" cy="44" r="1.5" fill="#0c3529"/>
+  <circle cx="35.5" cy="52" r="1.5" fill="#0c3529"/>
+  <circle cx="35.5" cy="60" r="1.5" fill="#0c3529"/>
+  <circle cx="35.5" cy="68" r="1.5" fill="#0c3529"/>
+  <circle cx="84.5" cy="4" r="1.5" fill="#0c3529"/>
+  <circle cx="84.5" cy="12" r="1.5" fill="#0c3529"/>
+  <circle cx="84.5" cy="20" r="1.5" fill="#0c3529"/>
+  <circle cx="84.5" cy="28" r="1.5" fill="#0c3529"/>
+  <circle cx="84.5" cy="36" r="1.5" fill="#0c3529"/>
+  <circle cx="84.5" cy="44" r="1.5" fill="#0c3529"/>
+  <circle cx="84.5" cy="52" r="1.5" fill="#0c3529"/>
+  <circle cx="84.5" cy="60" r="1.5" fill="#0c3529"/>
+  <circle cx="84.5" cy="68" r="1.5" fill="#0c3529"/>
+  <path d="M43 4h30" fill="none" stroke="#25564a" stroke-width="2.5" stroke-dasharray="6 3"/>
+  <path d="M43 12h18" fill="none" stroke="#25564a" stroke-width="2.5" stroke-dasharray="6 3"/>
+  <path d="M43 20h30" fill="none" stroke="#25564a" stroke-width="2.5" stroke-dasharray="6 3"/>
+  <path d="M43 28h18" fill="none" stroke="#25564a" stroke-width="2.5" stroke-dasharray="6 3"/>
+  <path d="M43 36h30" fill="none" stroke="#25564a" stroke-width="2.5" stroke-dasharray="6 3"/>
+  <path d="M43 44h18" fill="none" stroke="#25564a" stroke-width="2.5" stroke-dasharray="6 3"/>
+  <path d="M43 52h30" fill="none" stroke="#25564a" stroke-width="2.5" stroke-dasharray="6 3"/>
+  <path d="M43 60h18" fill="none" stroke="#25564a" stroke-width="2.5" stroke-dasharray="6 3"/>
+  </g></g>
+  <path d="M32 46V8h56v38" fill="none"/>
+  <path d="M14 50l7-10h78l7 10z" fill="#8fc2ab"/>
+  <rect x="28" y="41" width="64" height="7" rx="3" fill="#25564a" stroke-width="2"/>
+  <path d="M8 50h104l-3 42H11z" fill="#cfe5d8"/>
+  <rect x="20" y="58" width="62" height="14" rx="4" fill="#25564a"/>
+  <g class="head"><rect x="24" y="61" width="20" height="8" rx="3" fill="#34d399" stroke="none"/></g>
+  <circle cx="95" cy="62" r="3.5" fill="#34d399" stroke-width="2"/>
+  <circle cx="95" cy="73" r="3.5" fill="#fcfefc" stroke-width="2"/>
+  <path d="M22 82h58" fill="none"/>
+  <rect x="18" y="92" width="14" height="7" rx="2" fill="#25564a"/>
+  <rect x="88" y="92" width="14" height="7" rx="2" fill="#25564a"/>
+</svg>

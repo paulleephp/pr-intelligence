@@ -4,19 +4,12 @@ import { SEVERITY_SCORES } from "@/lib/diff/constants/patterns";
 import { PRResults } from "../PRResults";
 import { buildReport, cleanReport, FILES, mixedReport, UNSCANNED } from "./fixtures";
 
+// While loading, and the change to the results: PRResults.loading.test.tsx.
 describe("PRResults", () => {
   it("renders nothing before a report exists", () => {
     const { container } = render(<PRResults report={null} loading={false} />);
 
     expect(container).toBeEmptyDOMElement();
-  });
-
-  it("shows the skeleton (and no stale report) while loading", () => {
-    render(<PRResults report={mixedReport()} loading />);
-
-    expect(screen.queryByText("Test PR")).not.toBeInTheDocument();
-    expect(screen.queryByText("Risk indicators")).not.toBeInTheDocument();
-    expect(document.querySelector(".react-loading-skeleton")).toBeInTheDocument();
   });
 
   it("renders every report section once loaded", () => {
