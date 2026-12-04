@@ -32,7 +32,7 @@
 
 **Acceptance:** each token matches `design/tokens.css`; badges, statuses and PR states match `design/components.html`; "modified" no longer looks like medium severity; checks, build and tests pass.
 
-## S6-T2. Pages and sections (takoyaki, M) — U7, part 2 — in progress
+## S6-T2. Pages and sections (takoyaki, M) — U7, part 2 — merged (#88, 2026-12-04)
 **Depends on:** S6-T1 merged.
 - Page background: D5's stripes and feed holes, on every page, desktop and phone.
 - Cards, insets, borders, headings, tiles, chips, the form, the results sections and the footer use the tokens and match the prototype's spacing and radii, on desktop and phone.
@@ -45,7 +45,7 @@
 
 **Acceptance:** no Tailwind palette colors (`zinc-*`, `emerald-*`, `cyan-*`, `red-*` and so on) left in `app/`, except where the PR says why; no sideways scroll at 375 px; text and behaviour unchanged, except for a PR with no findings (D3); before and after screenshots in the PR at 1280 px and 375 px.
 
-## S6-T2b. Loading state and transition to the results (takoyaki, S)
+## S6-T2b. Loading state and transition to the results (takoyaki, S) — in progress
 **Depends on:** S6-T2, D4 and D6 merged. If D4 or D6 is late, do S6-T3 first.
 **Why (user, 2026-12-04):** after submitting a PR, show an "Analyzing PR" spinner (now D6's printer) over skeletons that match the results design, with a smooth transition from loading to results. Today's skeleton has an older two-column layout, so the page jumps when the results arrive.
 - Build from D4's prototype (#80): the skeleton's layout, the spinner and its text, and the transition (results appear at once; the loading layer fades out over them in 250 ms).
@@ -67,7 +67,7 @@
 
 **Acceptance:** the header matches the prototype (its links are updated in D4); `/dashboard` returns 404; the favicon shows in a production build.
 
-## S6-T4. Tests (kimchi, S) — part 1 (after S6-T1) merged (#85)
+## S6-T4. Tests (kimchi, S) — part 1 (after S6-T1) merged (#85); part 2 (after S6-T2) merged (#89)
 After each merge. Behaviour doesn't change, so most tests should pass as they are.
 - `BlastRadius.levels.test.tsx` checks that level badges have no `red-`, `orange-`, `yellow-` or `sky-` class. After S6-T1 those names are gone and the check can't fail, so point it at the new severity tokens.
 - After S6-T2: update the tests that check the old no-findings text, and cover zero, one and several unscanned files (D3). With 0 findings, "Severity distribution" and "Files by severity" aren't in the page; with 1 finding, both are. Existing tests that render them for a PR with no findings need updating.
@@ -116,12 +116,12 @@ Last, once the look is final: `docs/screenshots/` for the README and the Pages s
 **Depends on:** D9 and S6-T10 merged.
 - The section between the machines and the terminal, as in D9, built from the app's own components (`SeverityBar`, `SeverityBadge` and so on) with fixed sample data in one file. A later change to the results then shows in the sample too. If a component needs splitting to be reused, such as "Files by severity" in `PRDashboard`, keep its behaviour the same.
 - Use D9's data, and its small differences from the results page (heading levels, label style, legend gap), listed under D9's decisions in `DESIGN-TASKS.md`. The shared components need to allow them without changing the results page.
-- Three samples (High, Critical, no findings) in a carousel the visitor controls, as in D9: no timer, no new library, keyboard and swipe, the same height for all three, no sliding with reduced motion.
+- Three samples (High, Critical, no findings) in a carousel the visitor controls with three round dots, as in D9: no arrows or numbers, no timer, no new library, keyboard and swipe, the same height for all three, no sliding with reduced motion.
 - No request to the API or GitHub. Don't import from the test fixtures.
 - Hidden while loading and on results, like the machines and the terminal.
 
 **Acceptance:** matches D9 at 1280 px and 375 px; labelled as a sample; opening the landing page makes no API request.
-**Tests (kimchi, after merge):** the sample and its label show at first and are gone while loading and with results; each sample's counts add up; the buttons move between the three, and nothing moves on its own. Existing tests that look for "Severity distribution" or "Files by severity" may now find the sample's too.
+**Tests (kimchi, after merge):** the sample and its label show at first and are gone while loading and with results; each sample's counts add up; the dots move between the three and have names for screen readers, and nothing moves on its own. Existing tests that look for "Severity distribution" or "Files by severity" may now find the sample's too.
 
 ## P15. Regex refactor (the user)
 Brief in `POLISH-TASKS.md`. It works in `lib/diff/`, which no task above touches. The one overlap is RX-066 in `app/components/ChangedFilesTable.tsx`, which S6-T2 restyles.

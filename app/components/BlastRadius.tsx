@@ -7,6 +7,7 @@ import {
   isTestWarning,
   WARNING_TEXT_STYLE,
 } from "./_lib/blast-radius";
+import { INSET, LABEL } from "./_lib/surfaces";
 import { LevelBadge } from "./blast-radius/LevelBadge";
 import { MetricRow } from "./blast-radius/MetricRow";
 import { ModuleList } from "./blast-radius/ModuleList";
@@ -15,16 +16,16 @@ import { WarningIcon } from "./icons";
 export function BlastRadiusCard({ blastRadius }: BlastRadiusCardProps) {
   const { level, fileCount, spread, tests } = blastRadius;
   const testWarning = isTestWarning(tests);
-  const testTone = testWarning ? WARNING_TEXT_STYLE : "text-zinc-200";
+  const testTone = testWarning ? WARNING_TEXT_STYLE : "text-primary";
   const excludedHint = fileCount.excluded > 0 ? EXCLUDED_FILES_HINT : undefined;
 
   return (
     <div>
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h3 className="text-sm text-faint uppercase tracking-wide">Blast radius</h3>
+        <h3 className={`font-bold ${LABEL}`}>Blast radius</h3>
         <LevelBadge level={level} />
       </div>
-      <dl className="divide-y divide-zinc-800/70 rounded-md border border-zinc-800 bg-zinc-950/40 text-sm">
+      <dl className={`divide-y divide-border ${INSET}`}>
         <MetricRow label="Files" level={fileCount.level}>
           <span title={excludedHint}>{describeFileCount(fileCount)}</span>
         </MetricRow>

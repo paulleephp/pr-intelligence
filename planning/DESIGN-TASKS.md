@@ -156,7 +156,7 @@
 **Order on the landing page:** title, form with its line, the five machines in pale greens, the sample result (D9), the terminal, footer. The small terminal stays in the machine row unless the two look odd together.
 **Acceptance:** exact wording; no sideways scroll at 375 px; `npm run check` passes. Branch `sprint-6-d8`.
 
-## D9. Sample analysis result on the landing page (Sprint 6, S6-T11) (S) — built, PR after D8
+## D9. Sample analysis result on the landing page (Sprint 6, S6-T11) (S) — reviewed, ready to merge (#87)
 **Why (user, 2026-12-04):** "above how it works, I think we need a sample analysis result show casing what the user will see after analysis. Doesn't need to contain everything; showing a couple of serverity breakdown would be enough".
 **Depends on:** D8 (its own PR after it).
 **Scope:** a section between the machines and the terminal, with a small part of the results page:
@@ -181,7 +181,7 @@
 - **Second:** a PR with a Critical finding, so visitors see the strongest level. It isn't first, so the solid red badge doesn't compete with the form.
 - **Third:** a PR with no findings, with D3's message and "No risks" badge and no severity breakdowns (the rule for real results).
 - Data for both comes from invented PRs run through the real `analyzeDiff`, like the first.
-- **The visitor moves it, never a timer.** Previous and next buttons, plus a way to see which of the three is showing and to jump to one. Swiping works on phones. These controls are the only clickable things in the section.
+- **The visitor moves it, never a timer.** Three round dots show which sample is open and jump to one (see the carousel decisions below). Swiping works on phones. These controls are the only clickable things in the section.
 - All three take the same height, so the terminal below doesn't move when switching.
 - Works with the keyboard, with visible focus. Cards that aren't showing can't be reached by keyboard or screen reader, or all three are readable in order; galbi picks one. No sliding with `prefers-reduced-motion`.
 - The label "Example data, not a real pull request." stays visible for all three.
@@ -189,7 +189,10 @@
 
 **Carousel decisions (galbi, 2026-12-04; approved by the merge):**
 - Critical sample: "Add checkout payments", 9 files, 5 findings: 1 critical (R007), 2 high (R012, R015), 1 medium (R003), 1 low (R005); files 1/2/1/1, 4 none. No-findings sample: "Fix typos on the help page", 3 files, 7 lines, with the three summary tiles.
-- Buttons: previous, 1, 2, 3, next, 44 × 44 px. Previous and next stop at the ends with `aria-disabled`, not `disabled`, so they keep keyboard focus. The open sample's number has `aria-current`.
+- **Controls are three round dots, like the paper's feed holes (user, 2026-12-04):** "can we get rid of the arrows and numbers from the carousel controls at the bottom? they can just be round circles, matching the puncholes on the side of the screen". This replaces the previous, 1, 2, 3 and next buttons.
+  - Same shape and size as the holes on desktop. The open sample's dot is clearly different, and not by a slight color change alone (e.g. filled against empty).
+  - Each dot is a button with a 44 × 44 px click area and a name for screen readers ("Sample 1 of 3: High risk"); the open one has `aria-current`. Focus is visible.
+  - The dots need 3:1 contrast with the page. The holes' own colors are decoration and may be too pale for a control, so the outline can be darker.
 - The cards are a list, all readable in order by a screen reader, with nothing focusable inside.
 - Without JavaScript the buttons are hidden, and the row can still be swiped.
 - The no-findings card leaves out the "+4 / −3" line, and on phones its tiles are one line each, so all three cards are equally tall.
