@@ -220,7 +220,9 @@ Differences from S6-T5 where the app's version is the right one:
 **Rules:** tokens only, no new drawings. Update `analysis.html`, `analysis-files.html`, `analysis-empty.html` and the loading prototype; the numbers must match each page's file list. Branch `sprint-6-d11`. Visual checks go in the PR as a "Manual checks" note (AGENTS.md "Heavy commands").
 **Acceptance:** file counts add up to the number of changed files; no sideways scroll at 375 px; `npm run check` passes.
 
-**Decisions (galbi, 2026-12-04; approved if the user merges #106):**
+**Checked in the browser by the user at 915ac36, 2026-12-04:** "everything looks good".
+
+**Decisions (galbi, 2026-12-04; approved by the user):**
 - The name is "Files by type", not "Changes by type": it matches "Files by severity" and says what the number counts.
 - **No bars (user, 2026-12-04, after looking at #106):** "the percentage bar looks unnecessary here. the rest are fine". This replaces the bar in the scope above. Without it, each type fits on one line: label, number of files, added and removed lines.
 - Ties follow the order Frontend, Backend, Tests, Docs, Config.
