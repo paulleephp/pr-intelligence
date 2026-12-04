@@ -42,7 +42,7 @@ describe("countRequest", () => {
     }
     expect(countRequest("oldest")).toBeGreaterThan(0); // the list is full, and nobody is dropped yet
 
-    expect(countRequest("new")).toBe(0);
+    useUp("new"); // let in, and counted like anyone else
 
     expect(countRequest("second")).toBeGreaterThan(0);
     expect(countRequest("oldest")).toBe(0); // dropped, so it starts again at zero
