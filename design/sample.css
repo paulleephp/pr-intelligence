@@ -1,6 +1,6 @@
-/* Sample analysis on the landing page (D9), between the machines and the
-   terminal. Landing page only. The card uses the results page's own styles
-   (analysis.css); only the width, heading and some spacing are set here. */
+/* Sample analyses on the landing page (D9), between the machines and the
+   terminal. Landing page only. The cards use the results page's own styles
+   (analysis.css); only the width, heading, carousel and some spacing are here. */
 .sample {
   max-width: 48rem; /* as wide as the form and the terminal */
   margin: 0 auto 64px;
@@ -13,18 +13,98 @@
   font-size: 1rem;
   color: var(--text-secondary);
 }
-.sample h4 {
+
+/* Three cards in a row, one in view. The row makes them equally tall, so the
+   terminal below never moves. The visitor moves it, never a timer. */
+.samples {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style-type: "";
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.samples > li {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .samples {
+    scroll-behavior: smooth;
+  }
+}
+.samples h4 {
   margin-top: 0;
 }
-.sample .legend {
+.samples .legend {
   column-gap: 14px; /* all four fit on one line in the narrower card */
 }
-.sample .fbs:last-child {
+.samples .fbs:last-child {
   margin-bottom: 0;
+}
+
+.sample-nav {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.sample-nav[hidden] {
+  display: none;
+}
+.sample-nav button {
+  width: 44px;
+  height: 44px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--text-secondary);
+  font: 500 1rem var(--font-body);
+  cursor: pointer;
+}
+.sample-nav button:hover {
+  background: var(--surface-card);
+}
+.sample-nav [data-step] {
+  border-color: var(--input-border);
+  background: var(--surface-card);
+  color: var(--text-primary);
+}
+.sample-nav [aria-current="true"] {
+  border-color: var(--cta-bg);
+  background: var(--cta-bg);
+  color: var(--cta-text);
+}
+.sample-nav [aria-current="true"]:hover {
+  background: var(--cta-bg-hover);
+}
+.sample-nav [aria-disabled="true"] {
+  border-color: var(--surface-border);
+  background: none;
+  color: var(--text-faint);
+  cursor: default;
 }
 
 @media (max-width: 640px) {
   .sample {
     margin-bottom: 40px;
+  }
+  /* One line per tile, so the third card isn't taller than the other two. */
+  .samples .grid-3 {
+    gap: 8px;
+  }
+  .samples .tile {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 16px;
+  }
+  .samples .tile .value {
+    margin: 0;
+    font-size: 1.125rem;
   }
 }
