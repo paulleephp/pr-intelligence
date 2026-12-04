@@ -24,6 +24,8 @@ For a failed analysis: the time, the error type and the duration only, **with no
 - The user can read the numbers and delete one repository's records with a command on the server. No public page or endpoint shows them.
 - **Check before the policy is published:** whether the server's own logs (Caddy errors, and the app's error log) can contain IP addresses or PR links, and for how long. The policy has to match what really happens.
 
+**Before the footer links ship:** the S6-T8 follow-up in S6-T10 must be merged. Without it, the Analyze button can stay disabled after a visitor follows a link and comes back.
+
 **M2. Design (galbi, S).** `/privacy` and `/terms`, with footer links on every page and D6's small machines standing on the footer (B3).
 
 **M3. Pages (takoyaki, S).** Static pages with the wording below once the user approves it. The email address is shown as text, with no `mailto:` link and not in its plain form anywhere in the HTML, the JavaScript or this repository.

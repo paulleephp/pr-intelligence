@@ -68,7 +68,7 @@
 
 **Acceptance:** the header matches the prototype (its links are updated in D4); `/dashboard` returns 404; the favicon shows in a production build.
 
-## S6-T4. Tests (kimchi, S) — part 1 (after S6-T1) merged (#85); part 2 (after S6-T2) merged (#89); part 3 (S6-T2b) merged (#92, with #90); part 4 (S6-T3) in review (#99)
+## S6-T4. Tests (kimchi, S) — part 1 (after S6-T1) merged (#85); part 2 (after S6-T2) merged (#89); part 3 (S6-T2b) merged (#92, with #90); part 4 (S6-T3) merged (#99)
 After each merge. Behaviour doesn't change, so most tests should pass as they are.
 - `BlastRadius.levels.test.tsx` checks that level badges have no `red-`, `orange-`, `yellow-` or `sky-` class. After S6-T1 those names are gone and the check can't fail, so point it at the new severity tokens.
 - After S6-T2: update the tests that check the old no-findings text, and cover zero, one and several unscanned files (D3). With 0 findings, "Severity distribution" and "Files by severity" aren't in the page; with 1 finding, both are. Existing tests that render them for a PR with no findings need updating.
@@ -91,7 +91,7 @@ From S6-T5 (galbi), neither needed for the release:
 ## S6-T7. New screenshots (takoyaki, XS)
 Last, once the look is final: `docs/screenshots/` for the README.
 
-## S6-T8. Stop repeated submits (takoyaki, XS) — in review (#100); kimchi's tests go into its branch first
+## S6-T8. Stop repeated submits (takoyaki, XS) — merged (#100, with tests #102, 2026-12-04); one follow-up fix in S6-T10
 **Depends on:** S6-T2b merged (same form and loading code); if D4 is late, do it after S6-T3.
 **Why (user, 2026-12-04):** "Do not let the user hammer the button to submit PR." Each analysis makes at least three GitHub requests from a limit shared by all visitors. The form is already disabled while a request runs, but the button is active again as soon as it finishes, so quick errors can be repeated without pause.
 - **While a request runs:** ignore any further submit, by click or Enter. Guard it in `usePRReport` with a ref, not only through the disabled button. Today a second `analyze` call cancels the first in the browser and starts another, but the server may still finish both.
@@ -116,10 +116,11 @@ Last, once the look is final: `docs/screenshots/` for the README.
 - The line under the input as in D8, in every form state. With an error, the error shows below it, and the input points to both with `aria-describedby`.
 - **Error message (S6-T5):** 16 px text with an 8 px gap above, as in `.form-hint` and `.form-error` in `design/components.css`. Today it's 14 px with a 16 px gap.
 - **Input with an error, while focused (S6-T5):** the border stays red with the green focus ring around it. Today `focus:border-focus` turns it green.
+- **Follow-up to S6-T8 (banh-mi, #100):** if a visitor follows an in-app link during an analysis or the 3-second pause and comes back, the button stays disabled until a reload, because `cacheComponents` hides the page instead of removing it. banh-mi sent takoyaki the two-line fix. There are no in-app links today, but it must be in before the `/privacy` and `/terms` footer links.
 - "How it works" inside the old terminal, as the last section of the landing page, after the machines. Real text, not an image. Hidden while loading and on results, like the machines.
 
 **Acceptance:** matches D8 at 1280 px and 375 px, with its exact wording; with the line in place, "Analyzing PR" is still fully visible at 375 × 667 without scrolling (banh-mi, #86); the terminal leaves the page when an analysis starts.
-**Tests (kimchi, after merge):** the line shows before, during and after an analysis, and together with an error; the three steps show at first and are gone while loading and with results.
+**Tests (kimchi, after merge):** the line shows before, during and after an analysis, and together with an error; the button works again after leaving the page and coming back (cases from banh-mi); the three steps show at first and are gone while loading and with results.
 **Sprint 7:** step 2 says "No AI involved". Change it when the AI assessment ships.
 
 ## S6-T11. Sample analysis result on the landing page (takoyaki, S)
@@ -133,7 +134,7 @@ Last, once the look is final: `docs/screenshots/` for the README.
 **Acceptance:** matches D9 at 1280 px and 375 px; labelled as a sample; opening the landing page makes no API request.
 **Tests (kimchi, after merge):** the sample and its label show at first and are gone while loading and with results; each sample's counts add up; the dots move between the three and have names for screen readers, and nothing moves on its own. Existing tests that look for "Severity distribution" or "Files by severity" may now find the sample's too.
 
-## S6-T12. Limit requests per visitor (boba, S) — merged (#91, 2026-12-04); tests merged (#94), fixes to them in review (#98)
+## S6-T12. Limit requests per visitor (boba, S) — merged (#91, 2026-12-04); tests merged (#94), and fixed (#98)
 **Depends on:** nothing. Runs alongside the frontend tasks.
 **Why (user, 2026-12-04):** S6-T8 stops people hammering the button, but a script can still call the API directly. GitHub's request limit is shared by all visitors, so one script could use it up for everyone.
 
