@@ -183,7 +183,7 @@ Last, once the look is final: `docs/screenshots/` for the README.
 1. On https://prrev.you, analyze a public PR with more than 300 changed files. Expected: "This PR has more than 300 changed files, which is too many to analyze." and no report. A report means the new version isn't live.
 2. Wait a minute, then analyze a small PR 6 times within one minute. Expected: the first 5 work and the 6th is refused with "Too many requests. Please wait a minute and try again." If the 6th works, the lower limit isn't live.
 
-## S6-T14. Accept links to a PR's subpages (boba, XS) — in progress; added by the user, 2026-12-04
+## S6-T14. Accept links to a PR's subpages (boba, XS) — in review (#105); added by the user, 2026-12-04
 **Depends on:** nothing.
 **Why (user, 2026-12-04):** "can we support PR urls such as" `https://github.com/nodejs/node/pull/68016/changes`, `/commits` and `/checks`. People copy the address from whichever tab they're on, and today these get "Invalid GitHub URL format".
 
@@ -194,8 +194,9 @@ Last, once the look is final: `docs/screenshots/` for the README.
 
 **Acceptance:** the three links above, `/files`, `/commits/<sha>`, a trailing slash, a `#` link and `/changes?w=1#diff-1` all give the same owner, repository and number as the plain link; the refused forms still get the 400.
 **Tests (kimchi, after merge):** the cases above in `url.test.ts`.
+**Docs (mochi, after merge):** RX-001 in `REGEX-INVENTORY.md`, with the new wording from #105.
 
-## S6-T15. Check: can the Next.js server be replaced? (boba, S) — not started; approved by the user, 2026-12-04
+## S6-T15. Check: can the Next.js server be replaced? (boba, S) — in progress; approved by the user, 2026-12-04
 **Depends on:** S6-T14's PR is open. A check only: no PR, and it doesn't hold up the release.
 **Why:** the plan in `ROADMAP.md` "Later" is static pages served by Caddy, with the API routes on a small Hono server. Next.js stays as the build tool. If it works, it's done after the Sprint 6 release and before Sprint 7's AI work, so the AI route is written once.
 
