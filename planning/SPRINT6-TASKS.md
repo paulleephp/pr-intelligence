@@ -68,7 +68,7 @@
 
 **Acceptance:** the header matches the prototype (its links are updated in D4); `/dashboard` returns 404; the favicon shows in a production build.
 
-## S6-T4. Tests (kimchi, S) — part 1 (after S6-T1) merged (#85); part 2 (after S6-T2) merged (#89); part 3 (S6-T2b) merged (#92, with #90)
+## S6-T4. Tests (kimchi, S) — part 1 (after S6-T1) merged (#85); part 2 (after S6-T2) merged (#89); part 3 (S6-T2b) merged (#92, with #90); part 4 (S6-T3) in review (#99)
 After each merge. Behaviour doesn't change, so most tests should pass as they are.
 - `BlastRadius.levels.test.tsx` checks that level badges have no `red-`, `orange-`, `yellow-` or `sky-` class. After S6-T1 those names are gone and the check can't fail, so point it at the new severity tokens.
 - After S6-T2: update the tests that check the old no-findings text, and cover zero, one and several unscanned files (D3). With 0 findings, "Severity distribution" and "Files by severity" aren't in the page; with 1 finding, both are. Existing tests that render them for a PR with no findings need updating.
@@ -124,7 +124,7 @@ Last, once the look is final: `docs/screenshots/` for the README.
 **Acceptance:** matches D9 at 1280 px and 375 px; labelled as a sample; opening the landing page makes no API request.
 **Tests (kimchi, after merge):** the sample and its label show at first and are gone while loading and with results; each sample's counts add up; the dots move between the three and have names for screen readers, and nothing moves on its own. Existing tests that look for "Severity distribution" or "Files by severity" may now find the sample's too.
 
-## S6-T12. Limit requests per visitor (boba, S) — merged (#91, 2026-12-04); tests to follow
+## S6-T12. Limit requests per visitor (boba, S) — merged (#91, 2026-12-04); tests merged (#94), fixes to them in review (#98)
 **Depends on:** nothing. Runs alongside the frontend tasks.
 **Why (user, 2026-12-04):** S6-T8 stops people hammering the button, but a script can still call the API directly. GitHub's request limit is shared by all visitors, so one script could use it up for everyone.
 
