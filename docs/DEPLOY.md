@@ -98,6 +98,10 @@ Deploy and Rollback share one queue, and GitHub keeps only one waiting run. A Ro
 
 There is no access log on purpose: a request can carry a user's API key. Don't add a `log` directive to the Caddyfile.
 
+## Limit per visitor
+
+The app limits requests per visitor by the address Caddy puts in `X-Forwarded-For` (`lib/rate-limit.ts`). Caddy replaces any value the visitor sends, so it can't be faked. If a CDN or another proxy is ever put in front of the server, all visitors would share its addresses, so the limit has to change first. A restart clears the counts.
+
 ## If the deploy key leaks
 
 Make a new key (step 2), run `setup.sh` with its public half, which replaces the old one, and update `DEPLOY_SSH_KEY`.
