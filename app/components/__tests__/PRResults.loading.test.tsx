@@ -41,10 +41,12 @@ afterEach(() => {
 });
 
 describe("PRResults while loading", () => {
-  it("shows the loading layer, and no stale report", () => {
+  it("shows the loading layer with the skeleton, and no stale report", () => {
     render(<PRResults report={report} loading />);
 
-    expect(layer()).toBeInTheDocument();
+    // Two of the skeleton's fixed labels; the rest of it is gray blocks.
+    expect(layer()).toHaveTextContent("Files changed");
+    expect(layer()).toHaveTextContent("Blast radius");
     expect(results()).not.toBeInTheDocument();
     expect(screen.queryByText("Risk indicators")).not.toBeInTheDocument();
   });
@@ -90,11 +92,15 @@ describe("PRResults when loading ends", () => {
     expect(results()).toBeInTheDocument();
   });
 
-  // The layer lies over the results, so it must not catch clicks meant for them.
-  it("lets clicks through the layer while it fades", () => {
+  // happy-dom has no layout, so the classes stand in for it. Without `absolute inset-0` the results
+  // would sit below the layer and jump up when it goes.
+  it("fades the layer out over the results, and lets clicks through to them", () => {
     const { rerender } = render(LOADING);
-    rerender(DONE);
+    expect(layer()).not.toHaveClass("absolute");
+    expect(layer()).not.toHaveClass("animate-loading-out");
 
+    rerender(DONE);
+    expect(layer()).toHaveClass("absolute", "inset-0", "animate-loading-out");
     expect(layer()).toHaveClass("pointer-events-none");
   });
 
