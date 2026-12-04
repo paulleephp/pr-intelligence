@@ -14,6 +14,7 @@ export const ERROR_MESSAGES = {
   INVALID_PR_URL: "Invalid GitHub URL format",
   INTERNAL_ERROR: "Internal error. Please try again later.",
   POST_EXPECTED: "POST endpoint expected for PR analysis",
+  NOT_FOUND: "Not found",
   GET_EXPECTED: "GET endpoint expected for PR analysis",
   TOO_MANY_REQUESTS: "Too many requests. Please wait a minute and try again.",
 } as const;
