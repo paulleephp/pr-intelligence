@@ -88,6 +88,22 @@ Text needs at least 4.5:1 on every surface it's used on, including both stripes;
 | PR merged | `#7437ba` | |
 | PR closed | `#ab2b48` | |
 
+### Drawings and terminal
+
+Landing page only, except the printer, which also shows while "Analyzing PR" runs. Never on results.
+
+| Role | Value | Token |
+|------|-------|-------|
+| Outline of the machines printed on the paper | `#8fb3a1` | `--print-ink` |
+| Terminal case | `#dfede5` | `--case` |
+| Terminal screen | `#194b39` | `--screen` |
+| Text on the screen | `#9aeac1` | `--screen-text` |
+| Heading, step titles and numbers on the screen | `#c4f7dc` | `--screen-bright` |
+
+- Drawings are original, in pale greens, without brand names or severity colors. Each is its own SVG file (`design/illustrations/`), decorative, with `alt=""`.
+- Text on the terminal is real HTML, never part of an image.
+- Movement stops with `prefers-reduced-motion`.
+
 ### Typography
 
 | Role | Font | Token |
