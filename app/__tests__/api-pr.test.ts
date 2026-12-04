@@ -146,6 +146,15 @@ describe("GET /api/pr/analysis", () => {
     expect(response.status).toBe(404);
   });
 
+  it("should return 400 with the message for a PR with too many files (S6-T13)", async () => {
+    mockGetFullPRAnalysis.mockResolvedValueOnce(mockErrorResponses.tooManyFiles);
+
+    const response = await getAnalysis(createMockRequest(ANALYSIS_PATH, mockPRUrls.validPR));
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: mockErrorResponses.tooManyFiles.error });
+  });
+
   it("should reject POST with 405", async () => {
     const response = await postAnalysis();
 

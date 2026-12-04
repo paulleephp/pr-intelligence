@@ -6,7 +6,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { mockPRMetadataSuccess } from "@/app/__tests__/fixtures";
+import { mockErrorResponses, mockPRMetadataSuccess } from "@/app/__tests__/fixtures";
 import { PRAnalyzer } from "../PRAnalyzer";
 import { buildAnalysis, FILES } from "./fixtures";
 
@@ -122,6 +122,21 @@ describe("PRAnalyzer (integration)", () => {
     submitTenTimes();
     expect(mockFetch).toHaveBeenCalledTimes(4);
     await screen.findByRole("heading", { name: "Test PR" });
+  });
+
+  // S6-T13: only the analysis is refused; the PR's details still load.
+  it("shows why a PR with too many files isn't analyzed, and no report", async () => {
+    const { error, status } = mockErrorResponses.tooManyFiles;
+    routeTo({
+      metadata: () => json(mockPRMetadataSuccess),
+      analysis: () => json({ error }, status),
+    });
+    render(<PRAnalyzer />);
+
+    await submit();
+
+    expect((await screen.findByRole("alert")).textContent).toBe(error);
+    expect(screen.queryByRole("heading", { name: "Test PR" })).not.toBeInTheDocument();
   });
 
   it("shows a friendly message when the server returns an unexpected shape", async () => {

@@ -28,8 +28,8 @@ afterEach(() => {
 });
 
 // The only test with the number in it: the others read the constant.
-it("allows 40 requests a minute, which is 20 analyses", () => {
-  expect(RATE_LIMIT.MAX_REQUESTS).toBe(40);
+it("allows 10 requests a minute, which is 5 analyses", () => {
+  expect(RATE_LIMIT.MAX_REQUESTS).toBe(10);
 });
 
 describe("countRequest", () => {
