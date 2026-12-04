@@ -171,20 +171,6 @@
   font-weight: 700;
   line-height: 1;
 }
-.spin {
-  width: 20px;
-  height: 20px;
-  flex: none;
-  border: 2px solid var(--surface-border);
-  border-top-color: var(--brand-cyan);
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
 
 /* Verdicts: icon + text, never color alone */
 .verdict {

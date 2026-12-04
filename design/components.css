@@ -359,6 +359,27 @@ p {
   }
 }
 
+/* Spinner */
+.spin {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border: 2px solid var(--surface-border);
+  border-top-color: var(--brand-cyan);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}
+
 /* Text for screen readers only. */
 .sr-only {
   position: absolute;

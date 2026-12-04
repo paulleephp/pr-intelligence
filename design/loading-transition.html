@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loading transition · PR Intelligence prototype</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="analysis.css">
+<link rel="stylesheet" href="loading.css">
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <div class="lockup"><img src="../docs/brand/mark.svg" alt=""><span class="wordmark">PR Intelligence</span><span class="tagline">GitHub PR Analysis Tool</span></div>
+  <nav class="nav"><a href="https://github.com/paulleephp/pr-intelligence">GitHub ↗</a></nav>
+</div></header>
+
+<main class="wrap">
+  <fieldset class="demo">
+  <legend>Prototype control: choose a result to play the transition. Only the summary card is shown here; loading.html has the full skeleton.</legend>
+  <label><input type="radio" name="state" id="loading" checked> Loading</label>
+  <label><input type="radio" name="state" id="findings"> Results with findings</label>
+  <label><input type="radio" name="state" id="none"> Results with no findings</label>
+  </fieldset>
+  <div class="stage">
+  <div class="loading">
+  <div class="analyzing-layer"><p class="analyzing" role="status"><span class="spin"></span>Analyzing PR</p></div>
+  <div class="results" aria-hidden="true">
+  <section class="card">
+  <div class="summary-head">
+  <div>
+  <p class="pr-meta"><span class="sk" style="--w:12ch"></span></p>
+  <p class="pr-title"><span class="sk" style="--w:min(26ch, 60vw)"></span></p>
+  <div class="author"><span class="avatar"></span><span class="sk" style="--w:9ch"></span></div>
+  </div>
+  <div class="overall"><span class="label"><span class="sk" style="--w:12ch"></span></span><span class="badge level"><span class="sk" style="--w:5ch"></span></span></div>
+  </div>
+  <div class="grid-3">
+  <div class="inset tile"><p class="label">Files changed</p><p class="value"><span class="sk" style="--w:2ch"></span></p></div>
+  <div class="inset tile"><p class="label">Lines changed</p><p class="value"><span class="sk" style="--w:3ch"></span></p><p class="hint"><span class="sk" style="--w:11ch"></span></p></div>
+  <div class="inset tile"><p class="label">Risk findings</p><p class="value"><span class="sk" style="--w:2ch"></span></p></div>
+  </div>
+  <div class="grid-2 mt">
+  <div>
+  <p class="label mb"><span class="sk" style="--w:20ch"></span></p>
+  <div class="bar"></div>
+  <div class="legend">
+  <span><span class="sk" style="--w:9ch"></span></span>
+  <span><span class="sk" style="--w:9ch"></span></span>
+  <span><span class="sk" style="--w:9ch"></span></span>
+  <span><span class="sk" style="--w:9ch"></span></span>
+  </div>
+  </div>
+  <div>
+  <div class="split"><h3 class="label">Blast radius</h3><span class="badge level"><span class="sk" style="--w:6ch"></span></span></div>
+  <dl class="inset m0">
+  <div class="metric"><dt class="label">Files</dt><dd class="m0"><span class="sk" style="--w:12ch"></span></dd><span class="badge level"><span class="sk" style="--w:6ch"></span></span></div>
+  <div class="metric"><dt class="label">Modules</dt><dd class="m0"><span class="sk" style="--w:9ch"></span><div class="chips"><span class="chip"><span class="sk" style="--w:8ch"></span></span></div></dd><span class="badge level"><span class="sk" style="--w:6ch"></span></span></div>
+  <div class="metric"><dt class="label">Tests</dt><dd class="m0"><span class="sk" style="--w:18ch"></span></dd></div>
+  </dl>
+  </div>
+  </div>
+  </section>
+  </div>
+  </div>
+  <div class="results when-findings">
+  <section class="card">
+  <div class="summary-head">
+  <div>
+  <p class="pr-meta">PR #142 · <span class="pr-open">Open</span></p>
+  <h2 class="pr-title">feat: session refresh tokens</h2>
+  <div class="author"><span class="avatar"></span>@octo-dev</div>
+  </div>
+  <div class="overall"><span class="label">Overall risk</span><span class="badge sev-critical">Critical</span></div>
+  </div>
+  <div class="grid-3">
+  <div class="inset tile"><p class="label">Files changed</p><p class="value">8</p></div>
+  <div class="inset tile"><p class="label">Lines changed</p><p class="value">434</p><p class="hint">+294 / −140</p></div>
+  <div class="inset tile"><p class="label">Risk findings</p><p class="value">6</p></div>
+  </div>
+  <div class="grid-2 mt">
+  <div>
+  <h3 class="label mb">Severity distribution</h3>
+  <div class="bar" role="img" aria-label="6 findings by severity">
+  <i class="m-critical" style="flex:1"></i><i class="m-high" style="flex:2"></i><i class="m-medium" style="flex:2"></i><i class="m-low" style="flex:1"></i>
+  </div>
+  <div class="legend">
+  <span><i class="dot m-critical"></i>Critical <b class="t-critical">1</b></span>
+  <span><i class="dot m-high"></i>High <b class="t-high">2</b></span>
+  <span><i class="dot m-medium"></i>Medium <b class="t-medium">2</b></span>
+  <span><i class="dot m-low"></i>Low <b class="t-low">1</b></span>
+  </div>
+  </div>
+  <div>
+  <div class="split"><h3 class="label">Blast radius</h3><span class="badge level">Wide</span></div>
+  <dl class="inset m0">
+  <div class="metric"><dt class="label">Files</dt><dd class="m0">7 files · 1 excluded</dd><span class="badge level">Contained</span></div>
+  <div class="metric"><dt class="label">Modules</dt><dd class="m0">4 modules<div class="chips"><span class="chip">(root)</span><span class="chip">db</span><span class="chip">src/auth</span><span class="chip">src/config</span></div></dd><span class="badge level">Wide</span></div>
+  <div class="metric"><dt class="label">Tests</dt><dd class="warn m0">⚠ No tests changed for 4 source files</dd></div>
+  </dl>
+  </div>
+  </div>
+  </section>
+  </div>
+  <div class="results when-none">
+  <section class="card">
+  <div class="summary-head">
+  <div>
+  <p class="pr-meta">PR #157 · <span class="pr-open">Open</span></p>
+  <h2 class="pr-title">feat: default avatar for new accounts</h2>
+  <div class="author"><span class="avatar"></span>@octo-dev</div>
+  </div>
+  <div class="overall"><span class="label">Overall risk</span><span class="badge sev-none">No risks</span></div>
+  </div>
+  <div class="grid-3">
+  <div class="inset tile"><p class="label">Files changed</p><p class="value">4</p></div>
+  <div class="inset tile"><p class="label">Lines changed</p><p class="value">60</p><p class="hint">+54 / −6</p></div>
+  <div class="inset tile"><p class="label">Risk findings</p><p class="value">0</p></div>
+  </div>
+  <div class="grid-2 mt">
+  <div>
+  <h3 class="label mb">Line changes</h3>
+  <div class="grid-tiles">
+  <div class="inset tile"><p class="label">Added</p><p class="value add">+54</p></div>
+  <div class="inset tile"><p class="label">Removed</p><p class="value del">−6</p></div>
+  <div class="inset tile"><p class="label">Net</p><p class="value">+48</p></div>
+  <div class="inset tile"><p class="label">Avg / file</p><p class="value">15</p><p class="hint">60 total</p></div>
+  </div>
+  <p class="muted mt-s">2 added · 2 modified · 0 removed</p>
+  </div>
+  <div>
+  <div class="split"><h3 class="label">Blast radius</h3><span class="badge level">Contained</span></div>
+  <dl class="inset m0">
+  <div class="metric"><dt class="label">Files</dt><dd class="m0">3 files · 1 excluded</dd><span class="badge level">Contained</span></div>
+  <div class="metric"><dt class="label">Modules</dt><dd class="m0">1 module<div class="chips"><span class="chip">src/components</span></div></dd><span class="badge level">Contained</span></div>
+  <div class="metric"><dt class="label">Tests</dt><dd class="m0">1 test file changed for 1 source file</dd></div>
+  </dl>
+  </div>
+  </div>
+  </section>
+  </div>
+  </div>
+</main>
+
+<footer class="site-footer">PR Intelligence • GitHub PR Analysis Tool</footer>
+</body>
+</html>
