@@ -1,5 +1,5 @@
-import { act, renderHook, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, renderHook } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockPRMetadataSuccess } from "@/app/__tests__/fixtures";
 import type { PRAnalysisResponse } from "@/lib/types/pr/metadata";
 import type { PRMetadata } from "@/types/pr/metdata";
@@ -31,7 +31,14 @@ const deferred = <T>() => {
   return { promise, resolve };
 };
 
+const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
 afterEach(() => {
+  vi.useRealTimers();
   vi.resetAllMocks();
 });
 
@@ -39,7 +46,12 @@ describe("usePRReport", () => {
   it("starts idle", () => {
     const { result } = renderHook(() => usePRReport());
 
-    expect(result.current).toMatchObject({ report: null, loading: false, error: null });
+    expect(result.current).toMatchObject({
+      report: null,
+      loading: false,
+      paused: false,
+      error: null,
+    });
   });
 
   it("requests metadata and analysis in parallel with the same URL and a shared signal", async () => {
@@ -120,6 +132,7 @@ describe("usePRReport", () => {
     const { result } = renderHook(() => usePRReport());
     await act(() => result.current.analyze(PR_URL));
     expect(result.current.error).toBe("first failed");
+    wait(3000);
 
     const pending = deferred<ApiResult<PRMetadata>>();
     mockFetchPrMetadata.mockReturnValueOnce(pending.promise);
@@ -130,30 +143,6 @@ describe("usePRReport", () => {
 
     expect(result.current).toMatchObject({ report: null, loading: true, error: null });
     await act(async () => pending.resolve(ok(mockPRMetadataSuccess)));
-  });
-
-  it("aborts the previous request and ignores its late result when re-analyzing", async () => {
-    const first = deferred<ApiResult<PRMetadata>>();
-    mockFetchPrMetadata.mockReturnValueOnce(first.promise);
-    mockFetchPrAnalysis.mockResolvedValueOnce(ok(analysis));
-    const { result } = renderHook(() => usePRReport());
-
-    act(() => {
-      void result.current.analyze("https://github.com/owner/repo/pull/1");
-    });
-    const firstSignal: AbortSignal = mockFetchPrMetadata.mock.calls[0][1].signal;
-
-    const secondMetadata = { ...mockPRMetadataSuccess, number: 2 };
-    mockFetchPrMetadata.mockResolvedValueOnce(ok(secondMetadata));
-    mockFetchPrAnalysis.mockResolvedValueOnce(ok(analysis));
-    await act(() => result.current.analyze("https://github.com/owner/repo/pull/2"));
-
-    expect(firstSignal.aborted).toBe(true);
-    expect(result.current.report?.metadata.number).toBe(2);
-
-    // The first request finishes late - it must not overwrite the newer report.
-    await act(async () => first.resolve(ok({ ...mockPRMetadataSuccess, number: 1 })));
-    expect(result.current.report?.metadata.number).toBe(2);
   });
 
   it("aborts an in-flight request on unmount", async () => {
@@ -179,8 +168,73 @@ describe("usePRReport", () => {
     const firstAnalyze = result.current.analyze;
 
     await act(() => result.current.analyze(PR_URL));
-    await waitFor(() => expect(result.current.report).not.toBeNull());
+    expect(result.current.report).not.toBeNull();
 
     expect(result.current.analyze).toBe(firstAnalyze);
+  });
+
+  // S6-T8 (user, 2026-12-04): "Do not let the user hammer the button to submit PR."
+  describe("repeated submits", () => {
+    const requests = () => [
+      mockFetchPrMetadata.mock.calls.length,
+      mockFetchPrAnalysis.mock.calls.length,
+    ];
+
+    // In one act, so React hasn't rendered the disabled button yet.
+    it("sends one request to each endpoint for ten submits at once, and keeps the first", async () => {
+      const metadata = deferred<ApiResult<PRMetadata>>();
+      mockFetchPrMetadata.mockReturnValue(metadata.promise);
+      mockFetchPrAnalysis.mockResolvedValue(ok(analysis));
+      const { result } = renderHook(() => usePRReport());
+
+      act(() => {
+        for (let i = 1; i <= 10; i++) void result.current.analyze(`${PR_URL}${i}`);
+      });
+      wait(10_000); // a slow request: the pause starts only after it
+      await act(() => result.current.analyze(PR_URL));
+
+      expect(requests()).toEqual([1, 1]);
+      expect(mockFetchPrMetadata.mock.calls[0][0]).toBe(`${PR_URL}1`);
+      expect(mockFetchPrMetadata.mock.calls[0][1].signal.aborted).toBe(false);
+
+      await act(async () => metadata.resolve(ok(mockPRMetadataSuccess)));
+      expect(result.current.report).not.toBeNull();
+    });
+
+    it.each([
+      ["a result", ok(mockPRMetadataSuccess)],
+      ["an error", fail<PRMetadata>("PR not found")],
+    ])("ignores submits for 3 seconds after %s, which stays", async (_, metadata) => {
+      mockFetchPrMetadata.mockResolvedValue(metadata);
+      mockFetchPrAnalysis.mockResolvedValue(ok(analysis));
+      const { result } = renderHook(() => usePRReport());
+      await act(() => result.current.analyze(PR_URL));
+      const { report, error } = result.current;
+      expect(result.current.paused).toBe(true);
+
+      wait(2999);
+      await act(() => result.current.analyze(PR_URL));
+      expect(requests()).toEqual([1, 1]);
+      expect(result.current).toMatchObject({ report, error, loading: false, paused: true });
+
+      wait(1);
+      expect(result.current).toMatchObject({ report, error, loading: false, paused: false });
+
+      await act(() => result.current.analyze(PR_URL));
+      expect(requests()).toEqual([2, 2]);
+      expect(result.current.paused).toBe(true);
+    });
+
+    it("clears the timer on unmount during the pause", async () => {
+      mockFetchPrMetadata.mockResolvedValue(ok(mockPRMetadataSuccess));
+      mockFetchPrAnalysis.mockResolvedValue(ok(analysis));
+      const { result, unmount } = renderHook(() => usePRReport());
+      await act(() => result.current.analyze(PR_URL));
+      expect(vi.getTimerCount()).toBe(1);
+
+      unmount();
+
+      expect(vi.getTimerCount()).toBe(0);
+    });
   });
 });
