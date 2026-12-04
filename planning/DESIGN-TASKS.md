@@ -138,13 +138,19 @@
 **After the pick:** galbi's PR updates the prototype (`design/`); mochi updates `docs/brand/mark.svg` and STYLEGUIDE.md "Brand mark". The README and the Pages site may use the mark too.
 **Picked (user, 2026-12-04): option B,** the diff lines on a greenbar sheet with feed holes. It's the busiest option at 16 px, so the favicon is a simplified drawing of the same mark, without feed holes and with wider diff lines (`design/brand/favicon.svg`; approved by the merge). The mark is `design/brand/mark.svg`.
 
-## D8. Instruction line under the input (Sprint 6, S6-T10) (XS) — built, PR after D7
+## D8. Instruction line, and "How it works" in a terminal (Sprint 6, S6-T10) (S) — in progress, PR after D7
 **Why (user, 2026-12-04):** the page needs a more explicit instruction. Wording approved by the user; use it exactly: "Paste the link to a public GitHub pull request, then press Analyze PR."
-**Dropped (user, 2026-12-04):** a "How it works" section, designed both plain and inside an old terminal. The line "was enough"; "the terminal and the entire How it works is not needed".
+**"How it works" (user, 2026-12-04):** dropped at first, then brought back: "Let's keep how it works and the terminal but put it at the very end of the page". So it's the terminal version (galbi's commit 325c91c), as the last section before the footer, after the machines. Wording approved by the user:
+  1. **Paste a PR link.** Any public GitHub pull request.
+  2. **The rules check the changes.** Fixed rules look for risky patterns, mainly in JavaScript and TypeScript. No AI involved.
+  3. **See where to look first.** Findings by severity, the areas affected and how far the change spreads.
+
+- The heading and steps are real HTML (heading and ordered list) in green monospace text on a dark green screen, at least 4.5:1. Scan lines and glow stay faint, and nothing moves. On phones: a thin case, no control panel, no keyboard.
+- The section shows only on the landing page, before an analysis: hidden while loading and on results.
 **Decisions (galbi; approved by the merge):**
 - The line stays in every form state, also while loading and above results, so the cards below don't jump.
 - With an error, the line stays in place and the error shows below it, at 16 px like the line (was 14 px). The input points to both with `aria-describedby`.
 - On phones the line sits below the button.
 
-**The landing page otherwise stays as in D6 and D7,** with all five machines in pale greens below the form.
-**Acceptance:** exact wording; no sideways scroll at 375 px; no leftover files, styles or tokens from "How it works"; `npm run check` passes. Branch `sprint-6-d8`.
+**Order on the landing page:** title, form with its line, the five machines in pale greens, the terminal, footer. The small terminal stays in the machine row unless the two look odd together.
+**Acceptance:** exact wording; no sideways scroll at 375 px; `npm run check` passes. Branch `sprint-6-d8`.

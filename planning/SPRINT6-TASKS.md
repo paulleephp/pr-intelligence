@@ -102,10 +102,14 @@ Last, once the look is final: `docs/screenshots/` for the README and the Pages s
 **Depends on:** D6 and S6-T2 merged. All five machines below the form, in the pale greens the user picked (B1), as in D6's `landing.html`: separate SVG files under `public/images/`, decorative. Phones show only the printer. No drawings on other pages (user, 2026-12-04); the loading printer is part of S6-T2b.
 **Acceptance:** matches D6 at 1280 px and 375 px; the drawings load from a production build; the page doesn't shift while they load; they don't show on the results or the loading state.
 
-## S6-T10. Instruction line under the input (takoyaki, XS)
-**Depends on:** D8 and S6-T2b merged. The line under the input as in D8, with its exact wording, in every form state. With an error, the error shows below it, and the input points to both with `aria-describedby`.
-**Acceptance:** matches D8 at 1280 px and 375 px.
-**Tests (kimchi, after merge):** the line shows before, during and after an analysis, and together with an error.
+## S6-T10. Instruction line, and "How it works" in a terminal (takoyaki, S)
+**Depends on:** D8, S6-T2b and S6-T9 merged.
+- The line under the input as in D8, in every form state. With an error, the error shows below it, and the input points to both with `aria-describedby`.
+- "How it works" inside the old terminal, as the last section of the landing page, after the machines. Real text, not an image. Hidden while loading and on results, like the machines.
+
+**Acceptance:** matches D8 at 1280 px and 375 px, with its exact wording; the terminal leaves the page when an analysis starts.
+**Tests (kimchi, after merge):** the line shows before, during and after an analysis, and together with an error; the three steps show at first and are gone while loading and with results.
+**Sprint 7:** step 2 says "No AI involved". Change it when the AI assessment ships.
 
 ## P15. Regex refactor (the user)
 Brief in `POLISH-TASKS.md`. It works in `lib/diff/`, which no task above touches. The one overlap is RX-066 in `app/components/ChangedFilesTable.tsx`, which S6-T2 restyles.

@@ -105,6 +105,8 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 **Acceptance:** with Claude mocked, the server ignores any findings in the request body; a private repo is rejected before any Claude call; each error maps to its status; no log call contains the key.
 
 ## S7-T4. AI assessment section (frontend, M)
+**Also:** the landing page's "How it works" step 2 says "No AI involved" (S6-T10). Propose new wording to the user and change it with this task.
+
 **Role:** Coder (frontend)
 **Depends on:** S7-T1 (preview data); S7-T3 (sending)
 **Design:** build from the merged prototype `design/ai-assessment.html`, `design/ai-states.html` and `design/ai-results.html` (D2, #48), including its approved copy (verdict labels, not-sent lines, form, errors, results footer). The "Assess again" key form in `ai-results.html` lacks the lock icon on its "Bring your own key…" line; use the ready page's key form (with the icon) in both places.
