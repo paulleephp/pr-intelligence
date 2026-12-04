@@ -293,13 +293,16 @@ tbody td:nth-child(2) {
   color: var(--text-faint);
 }
 
+/* Three areas beside each other leave too little room for the paths. */
+@media (max-width: 1279px) {
+  .areas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 1023px) {
   .grid-2,
   .lower {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .areas {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 640px) {
