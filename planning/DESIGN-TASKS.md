@@ -156,7 +156,7 @@
 **Order on the landing page:** title, form with its line, the five machines in pale greens, the sample result (D9), the terminal, footer. The small terminal stays in the machine row unless the two look odd together.
 **Acceptance:** exact wording; no sideways scroll at 375 px; `npm run check` passes. Branch `sprint-6-d8`.
 
-## D9. Sample analysis result on the landing page (Sprint 6, S6-T11) (S) — built, PR after D8
+## D9. Sample analysis result on the landing page (Sprint 6, S6-T11) (S) — in review (#87)
 **Why (user, 2026-12-04):** "above how it works, I think we need a sample analysis result show casing what the user will see after analysis. Doesn't need to contain everything; showing a couple of serverity breakdown would be enough".
 **Depends on:** D8 (its own PR after it).
 **Scope:** a section between the machines and the terminal, with a small part of the results page:
