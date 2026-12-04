@@ -27,6 +27,9 @@
 - **Caching or compression mistakes in Caddy:** tests don't cover them, so task B needs a "Manual checks" note for the user.
 - **405:** Hono doesn't answer it by itself for other methods, so the routes keep doing that. Next.js also answers HEAD by itself today; B has to check what Hono does with HEAD and with methods that have no handler (banh-mi, #108).
 
+## Decisions
+- **Next.js upgrade reminders off (user, 2026-12-04):** `experimental.agentUpgrade: false` in `next.config.ts`, in task B. Otherwise `next dev` adds a block to AGENTS.md on every run, and the next major version is held back anyway (see Risks).
+
 ## Tasks
 - **A (boba, XS), merged (#108, 2026-12-04):** replace `NextRequest` and `NextResponse` with the standard `Request` and `Response` where the routes are now. Can ship alone.
 - **B (boba, M), in review (#109):** `server/`, the moved routes, static export, `deploy.yml`, `release.sh`, `check-site.sh`, the Caddyfile and local development, in one PR, because the export fails while the routes are in `app/`.
