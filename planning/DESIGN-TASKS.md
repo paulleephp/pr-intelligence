@@ -155,7 +155,7 @@
 **Order on the landing page:** title, form with its line, the five machines in pale greens, the sample result (D9), the terminal, footer. The small terminal stays in the machine row unless the two look odd together.
 **Acceptance:** exact wording; no sideways scroll at 375 px; `npm run check` passes. Branch `sprint-6-d8`.
 
-## D9. Sample analysis result on the landing page (Sprint 6, S6-T11) (S) — briefed
+## D9. Sample analysis result on the landing page (Sprint 6, S6-T11) (S) — built, PR after D8
 **Why (user, 2026-12-04):** "above how it works, I think we need a sample analysis result show casing what the user will see after analysis. Doesn't need to contain everything; showing a couple of serverity breakdown would be enough".
 **Depends on:** D8 (its own PR after it).
 **Scope:** a section between the machines and the terminal, with a small part of the results page:
@@ -168,3 +168,9 @@
 
 **Rules:** tokens only, no new drawings. It stays quieter than the title and form. Branch `sprint-6-d9`.
 **Acceptance:** desktop and phone; no sideways scroll at 375 px; headings in a sensible order with the rest of the page; `npm run check` passes.
+
+**Decisions (galbi, 2026-12-04; approved by the merge):**
+- One card, as wide as the form and the terminal: PR title "Add password reset by email", overall risk badge, "Severity distribution" and "Files by severity". No findings list.
+- "Sample PR" stands where the real page has the PR number and state. No author, repository or file name.
+- Data from an invented 8-file PR run through the real `analyzeDiff`: 5 findings, 1 high (R015), 3 medium (R001 twice, R003), 1 low (R005); files: 1 high, 3 medium, 1 low, 3 none. Overall High, not Critical, so the solid red badge doesn't pull attention from the form.
+- Differences from `analysis.html`: both charts share one card; "Files by severity" uses the small label style; the legend's column gap is 14 px, not 20. Headings: h2 "Sample analysis", h3 the PR title, h4 the charts.

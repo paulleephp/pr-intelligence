@@ -114,6 +114,7 @@ Last, once the look is final: `docs/screenshots/` for the README and the Pages s
 ## S6-T11. Sample analysis result on the landing page (takoyaki, S)
 **Depends on:** D9 and S6-T10 merged.
 - The section between the machines and the terminal, as in D9, built from the app's own components (`SeverityBar`, `SeverityBadge` and so on) with fixed sample data in one file. A later change to the results then shows in the sample too. If a component needs splitting to be reused, such as "Files by severity" in `PRDashboard`, keep its behaviour the same.
+- Use D9's data, and its small differences from the results page (heading levels, label style, legend gap), listed under D9's decisions in `DESIGN-TASKS.md`. The shared components need to allow them without changing the results page.
 - No request to the API or GitHub. Don't import from the test fixtures.
 - Hidden while loading and on results, like the machines and the terminal.
 
