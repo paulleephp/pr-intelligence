@@ -40,7 +40,8 @@ describe("BlastRadiusCard", () => {
       expect(rowBadge("Tests")).toBeNull();
     });
 
-    // S4-T2: levels use the neutral `none` badge, never a severity color.
+    // S4-T2: levels use the neutral `none` badge, never a severity color. Since S6-T1 the severity
+    // colors are the sev-critical, sev-high, sev-medium and sev-low theme tokens.
     it("draws every level badge in the neutral style, with no severity color", () => {
       renderCard({
         level: "wide",
@@ -52,7 +53,7 @@ describe("BlastRadiusCard", () => {
       expect(badges).toHaveLength(3);
       for (const badge of badges) {
         expect(badge).toHaveClass(...SEVERITY_STYLES.none.badge.split(" "));
-        expect(badge.className).not.toMatch(/\b(?:red|orange|yellow|sky)-/);
+        expect(badge.className).not.toMatch(/\bsev-(?:critical|high|medium|low)\b/);
       }
     });
   });
