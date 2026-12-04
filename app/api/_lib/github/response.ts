@@ -1,4 +1,3 @@
-import type { NextResponse } from "next/server";
 import { HTTP_STATUS } from "@/lib/constants";
 import {
   badRequestResponse,
@@ -11,7 +10,7 @@ import {
 } from "@/lib/response";
 import type { ServerResponse } from "@/lib/types/pr/metadata";
 
-export const toRouteResponse = <T extends object>(result: ServerResponse<T>): NextResponse => {
+export const toRouteResponse = <T extends object>(result: ServerResponse<T>): Response => {
   if (!("error" in result)) {
     return successResponse(result);
   }
