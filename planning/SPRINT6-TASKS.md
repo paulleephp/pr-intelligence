@@ -8,7 +8,7 @@
 
 **Branches:** start from `origin/sprint-6`; PRs target `sprint-6`. Branch `sprint-6-t<task>`, title `[<id>] S6-T<task>: <summary>`.
 
-**Order:** S6-T1 → S6-T2 → S6-T2b (needs D4) → S6-T3, one after the other (same files, one coder). D3 (galbi's design for a PR with no findings, `DESIGN-TASKS.md`) runs alongside S6-T1 and merges before the no-findings part of S6-T2. S6-T4 (tests) follows each merge. S6-T5 (galbi's comparison) after S6-T3, then S6-T6 (polish) and S6-T7 (screenshots). S6-T8 (repeated submits) S6-T9 (cartoon machines, needs D6) S6-T10 (instructions, needs D8), S6-T16 (files by type, needs D11) and S6-T11 (sample result, needs D9) follow S6-T2b, in this order, and come before the screenshots. S6-T12 (limit per visitor, boba) runs alongside, then S6-T13 (300-file limit, boba) and S6-T14 (PR subpage links, boba). S6-T15 (a check for later work, boba) doesn't hold up the release. **Release (user, 2026-12-04):** as soon as these tasks are done, without waiting for P15.
+**Order:** S6-T1 → S6-T2 → S6-T2b (needs D4) → S6-T3, one after the other (same files, one coder). D3 (galbi's design for a PR with no findings, `DESIGN-TASKS.md`) runs alongside S6-T1 and merges before the no-findings part of S6-T2. S6-T4 (tests) follows each merge. S6-T5 (galbi's comparison) after S6-T3, then S6-T6 (polish) and S6-T7 (screenshots). S6-T8 (repeated submits) S6-T9 (cartoon machines, needs D6) S6-T10 (instructions, needs D8), S6-T16 (files by type, needs D11) and S6-T11 (sample result, needs D9) follow S6-T2b, in this order, and come before the screenshots. S6-T12 (limit per visitor, boba) runs alongside, then S6-T13 (300-file limit, boba) and S6-T14 (PR subpage links, boba). S6-T15 (check, boba) led to S6-T17, which is part of this release (user, 2026-12-04). **Release (user, 2026-12-04):** as soon as these tasks are done, without waiting for P15.
 
 **Out of scope:** U2–U6 and the "This is safe" idea (`PENDING_NEW_FEATURES.md`), and the AI section (D2, Sprint 7). U1 (narrower severity bar) is already covered: the bar shares its row with the blast radius in both the app and the prototype.
 
@@ -223,6 +223,22 @@ Answer, from the guides in `node_modules/next/dist/docs/` and our code:
 6. What do we gain (dependencies, memory, security updates), and what could go wrong?
 
 **Result:** a short report to mochi: yes or no, the files that change, a size, the risks and a suggested split into tasks. At most one trial build, in boba's own worktree, not committed (AGENTS.md "Heavy commands").
+
+## S6-T17. Replace the Next.js server (boba, kimchi, mochi, M) — task A in review (#108); added by the user, 2026-12-04
+Static pages served by Caddy, and the API on a small Hono server. Tasks A to D, findings and risks: `STATIC-FRONTEND.md`. Order: A → B, with kimchi's tests (C) merged into B's branch first → D (docs). Runs alongside the frontend tasks.
+
+## Release
+In this order, once all tasks above are merged. The user does each step.
+1. Merge `sprint-6` into `staging`.
+2. **On the server, as root, run `setup.sh` from `staging`**, because a deploy doesn't update Caddy. Without this step, the new release has no home page:
+
+       cd /root/pr-intelligence && git fetch && git switch staging && git pull
+       deploy/setup.sh /root/deploy.pub
+
+3. Check that `https://prrev.you` still works. It's still the old release, now behind the new Caddyfile. If it doesn't, stop here.
+4. Merge `staging` into `main` and approve the deploy.
+5. Do the manual checks: S6-T13's limits, and caching and compression from S6-T17.
+6. On the server, go back to `main`: `cd /root/pr-intelligence && git switch main && git pull`.
 
 ## P15. Regex refactor (the user)
 Moved to the next iteration (user, 2026-12-04): "my regex refactor can wait. We'll deploy as soon as the rest are ready". Brief in `POLISH-TASKS.md`.

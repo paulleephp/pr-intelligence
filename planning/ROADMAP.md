@@ -62,6 +62,7 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 - Polish found while comparing the app with the prototype
 - A limit on API requests per visitor (S6-T12)
 - Links to a PR's subpages accepted, such as `/changes` and `/commits` (S6-T14)
+- The Next.js server replaced by static pages and a small Hono API server (S6-T17)
 - Files by type in the results: files and lines for frontend, backend, tests, docs and config (S6-T16)
 - GitHub Pages site removed
 - First part released 2026-12-04 (#96, #97): the new look, the logo and the limit per visitor. The rest is released as soon as it's done (user, 2026-12-04)
@@ -76,7 +77,7 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 
 ## Later
 
-- **Static frontend, no Next.js server (to decide after the first deploy; user, 2026-12-03):** the pages already fetch through `lib/api.ts`, so the site could likely be a static export with the two API routes (`/api/pr`, `/api/pr/analysis`, later the AI route) moved to a small Node server. Removes most Next.js server CVEs without rewriting the React UI. **API server: Hono** (user, 2026-12-03): the route handlers already use standard `Request`/`Response`, so they move almost unchanged, and Hono has no runtime dependencies; Fastify was judged more than a 3–5 route API needs. The per-visitor limit (S6-T12) is in the app, because standard Caddy has none, and moves with the routes. `GET /health` (P18) moves to Hono with the other routes. Order (user, 2026-12-03 and 2026-12-04): first deploy (done), then boba's feasibility check (S6-T15, done: it works, plan in `STATIC-FRONTEND.md`), then the replacement, after the Sprint 6 release and before Sprint 7's AI work.
+- **Static frontend, no Next.js server (to decide after the first deploy; user, 2026-12-03):** the pages already fetch through `lib/api.ts`, so the site could likely be a static export with the two API routes (`/api/pr`, `/api/pr/analysis`, later the AI route) moved to a small Node server. Removes most Next.js server CVEs without rewriting the React UI. **API server: Hono** (user, 2026-12-03): the route handlers already use standard `Request`/`Response`, so they move almost unchanged, and Hono has no runtime dependencies; Fastify was judged more than a 3–5 route API needs. The per-visitor limit (S6-T12) is in the app, because standard Caddy has none, and moves with the routes. `GET /health` (P18) moves to Hono with the other routes. Order (user, 2026-12-03 and 2026-12-04): first deploy (done), then boba's feasibility check (S6-T15, done: it works, plan in `STATIC-FRONTEND.md`), then the replacement, now part of the Sprint 6 release (S6-T17; user, 2026-12-04).
 - Verdict cache (Supabase): see the Sprint 8 draft
 - Download the assessment JSON when it's over the 10 KB send limit (up to 30 KB)
 - Review workflow that runs stages in order and retries from the failed stage (`LATER-REVIEW-WORKFLOW.md`, outdated draft)

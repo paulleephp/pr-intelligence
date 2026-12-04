@@ -1,6 +1,6 @@
 # Static frontend and Hono API server
 
-**Status:** checked (S6-T15, boba, 2026-12-04): it can be done. Go-ahead from the user, 2026-12-04, given to boba ("ok start the replacement"). Task A is in review (#108). Whether task B goes into the Sprint 6 release or after it is still open with the user; the plan so far is after the release and before Sprint 7's AI route, so that route is written once.
+**Status:** checked (S6-T15, boba, 2026-12-04): it can be done. Go-ahead from the user, 2026-12-04, given to boba ("ok start the replacement"). Task A is in review (#108). **Task B is part of the Sprint 6 release** (user, 2026-12-04: "b will be part of it"), so the AI route in Sprint 7 is written once, for Hono. Release steps: `SPRINT6-TASKS.md` "Release".
 
 **Goal:** Next.js no longer runs in production. Caddy serves static pages, and a small Hono server answers `/api/pr`, `/api/pr/analysis` and `/health`. Next.js stays as the build tool.
 
@@ -33,4 +33,6 @@
 - **C (kimchi, S):** the test changes, as a PR into B's branch: new imports in `api-pr.test.ts`, `api-rate-limit.test.ts`, `health.test.ts` and `test-utils.ts`, and `server/` in `vitest.config.ts`.
 - **D (mochi, S):** `docs/DEPLOY.md`, AGENTS.md (tech stack, decisions 10 and 19), the architecture text and diagram.
 
-**One `setup.sh` run:** B's Caddyfile can also include what Sprint 7 needs there: `POST /api/pr/assessment` and the HSTS header (S7-T3). If the usage metrics (`METRICS-AND-PRIVACY.md`, M1) are ready at the same time, their systemd change can go in the same run.
+**One `setup.sh` run:** B's Caddyfile also includes what Sprint 7 needs there: `POST /api/pr/assessment`, the HSTS header, and a proxy timeout long enough for an AI call (S7-T3). Until that route exists, the server answers the POST with an error and does nothing.
+
+**The new Caddyfile must work with the release that is live now.** The user runs `setup.sh` before the new release is deployed, so for a while the new Caddy serves the old Next.js server, and again after a rollback. The PR says how this was checked, and what the user should look at after running it. If the usage metrics (`METRICS-AND-PRIVACY.md`, M1) are ready at the same time, their systemd change can go in the same run.
