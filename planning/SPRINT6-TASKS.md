@@ -32,7 +32,7 @@
 
 **Acceptance:** each token matches `design/tokens.css`; badges, statuses and PR states match `design/components.html`; "modified" no longer looks like medium severity; checks, build and tests pass.
 
-## S6-T2. Pages and sections (takoyaki, M) — U7, part 2 — in progress
+## S6-T2. Pages and sections (takoyaki, M) — U7, part 2 — in review (#88)
 **Depends on:** S6-T1 merged.
 - Page background: D5's stripes and feed holes, on every page, desktop and phone.
 - Cards, insets, borders, headings, tiles, chips, the form, the results sections and the footer use the tokens and match the prototype's spacing and radii, on desktop and phone.
