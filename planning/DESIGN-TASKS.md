@@ -138,7 +138,7 @@
 **After the pick:** galbi's PR updates the prototype (`design/`); mochi updates `docs/brand/mark.svg` and STYLEGUIDE.md "Brand mark". The README and the Pages site may use the mark too.
 **Picked (user, 2026-12-04): option B,** the diff lines on a greenbar sheet with feed holes. It's the busiest option at 16 px, so the favicon is a simplified drawing of the same mark, without feed holes and with wider diff lines (`design/brand/favicon.svg`; approved by the merge). The mark is `design/brand/mark.svg`.
 
-## D8. Instructions on the landing page (Sprint 6, S6-T10) (S) — briefed
+## D8. Instructions on the landing page (Sprint 6, S6-T10) (S) — built, PR after D7
 **Why (user, 2026-12-04):** the page needs more explicit instructions. Wording approved by the user; use it exactly.
 **Depends on:** D7 (its own PR after it).
 **Scope**
@@ -152,3 +152,7 @@
 
 **Rules:** native markup (a heading and an ordered list), tokens only, no new drawings or icons needed. Branch `sprint-6-d8`.
 **Acceptance:** exact wording; no sideways scroll at 375 px; at 1280 × 800 the form and its line show without scrolling; `npm run check` passes.
+**Decisions (galbi, 2026-12-04; approved by the merge):**
+- The line under the input stays in every form state, also while loading and above results, so the cards below don't jump.
+- With an error, the line stays in place and the error shows below it, at 16 px like the line (was 14 px). The input points to both with `aria-describedby`.
+- On phones the line sits below the button.
