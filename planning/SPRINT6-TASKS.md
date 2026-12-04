@@ -32,7 +32,7 @@
 
 **Acceptance:** each token matches `design/tokens.css`; badges, statuses and PR states match `design/components.html`; "modified" no longer looks like medium severity; checks, build and tests pass.
 
-## S6-T2. Pages and sections (takoyaki, M) — U7, part 2 — in review (#88)
+## S6-T2. Pages and sections (takoyaki, M) — U7, part 2 — merged (#88, 2026-12-04)
 **Depends on:** S6-T1 merged.
 - Page background: D5's stripes and feed holes, on every page, desktop and phone.
 - Cards, insets, borders, headings, tiles, chips, the form, the results sections and the footer use the tokens and match the prototype's spacing and radii, on desktop and phone.
@@ -45,7 +45,7 @@
 
 **Acceptance:** no Tailwind palette colors (`zinc-*`, `emerald-*`, `cyan-*`, `red-*` and so on) left in `app/`, except where the PR says why; no sideways scroll at 375 px; text and behaviour unchanged, except for a PR with no findings (D3); before and after screenshots in the PR at 1280 px and 375 px.
 
-## S6-T2b. Loading state and transition to the results (takoyaki, S)
+## S6-T2b. Loading state and transition to the results (takoyaki, S) — in progress
 **Depends on:** S6-T2, D4 and D6 merged. If D4 or D6 is late, do S6-T3 first.
 **Why (user, 2026-12-04):** after submitting a PR, show an "Analyzing PR" spinner (now D6's printer) over skeletons that match the results design, with a smooth transition from loading to results. Today's skeleton has an older two-column layout, so the page jumps when the results arrive.
 - Build from D4's prototype (#80): the skeleton's layout, the spinner and its text, and the transition (results appear at once; the loading layer fades out over them in 250 ms).
