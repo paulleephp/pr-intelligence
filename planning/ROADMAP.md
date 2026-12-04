@@ -64,6 +64,9 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 - GitHub Pages site removed
 - Released as soon as these are done (user, 2026-12-04)
 
+**After the Sprint 6 deploy** (`METRICS-AND-PRIVACY.md`)
+- Usage metrics with PR links and repository names, kept on our own server, without IP addresses or tracking services; privacy and terms pages
+
 **Sprint 7** (`SPRINT7.md`)
 - P15, moved from Sprint 6 (user, 2026-12-04): the user's regex deep dive and readability refactor. Independent of the AI work
 - First: confirm HTTPS on `prrev.you` (required before users send their API key). CI moved to Sprint 5 (P17)
