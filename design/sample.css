@@ -47,46 +47,43 @@
   margin-bottom: 0;
 }
 
+/* One dot per sample, the size of the desktop feed holes. The button around it
+   is 44px, so it's easy to hit. The outline is darker than a real hole's, for
+   3:1 contrast with the page. */
 .sample-nav {
   display: flex;
   justify-content: center;
-  gap: 8px;
-  margin-top: 16px;
+  margin-top: 8px;
 }
 .sample-nav[hidden] {
   display: none;
 }
 .sample-nav button {
+  display: grid;
+  place-items: center;
   width: 44px;
   height: 44px;
-  border: 1px solid transparent;
+  padding: 0;
+  border: 0;
   border-radius: var(--radius-control);
   background: none;
-  color: var(--text-secondary);
-  font: 500 1rem var(--font-body);
   cursor: pointer;
 }
-.sample-nav button:hover {
-  background: var(--surface-card);
+.sample-nav button::before {
+  content: "";
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--input-border);
+  border-radius: 50%;
+  background: var(--strip-bg);
 }
-.sample-nav [data-step] {
-  border-color: var(--input-border);
-  background: var(--surface-card);
-  color: var(--text-primary);
+.sample-nav button:hover::before {
+  background: var(--hole-fill);
 }
-.sample-nav [aria-current="true"] {
-  border-color: var(--cta-bg);
-  background: var(--cta-bg);
-  color: var(--cta-text);
-}
-.sample-nav [aria-current="true"]:hover {
-  background: var(--cta-bg-hover);
-}
-.sample-nav [aria-disabled="true"] {
-  border-color: var(--surface-border);
-  background: none;
-  color: var(--text-faint);
-  cursor: default;
+/* Filled with border, so it also shows in high-contrast mode. */
+.sample-nav [aria-current="true"]::before {
+  border: 7px solid var(--cta-bg);
 }
 
 @media (max-width: 640px) {
