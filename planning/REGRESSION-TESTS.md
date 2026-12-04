@@ -1,6 +1,6 @@
 # Regression tests for the built app
 
-**Status:** planned, after the Sprint 6 release (the timing is mochi's and boba's suggestion; the user hasn't set one).
+**Status:** planned. RT1 comes right after the Sprint 6 release and before the staging site (`STAGING.md`); the user agreed to this order, 2026-12-04. RT2 has no date yet.
 **Why (user, 2026-12-04):** "Can we actually turn this into regression testing item ticket, possibly using playright if applicable?" "This" is the manual check of the Caddyfile in #109 (list 1). Today no test covers `deploy/Caddyfile` or the page in a real browser.
 
 **Goal:** CI tests the built app behind a real Caddy with our Caddyfile, so nobody has to repeat that check by hand. It runs in CI only, not on the Mac (AGENTS.md "Heavy commands").

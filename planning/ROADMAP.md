@@ -69,6 +69,7 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 
 **After the Sprint 6 deploy**
 - Regression tests for the built app behind Caddy, in CI: HTTP checks, then a few Playwright tests (`REGRESSION-TESTS.md`)
+- A staging site on the same server, behind a password, after the HTTP checks and before Sprint 7's AI work (`STAGING.md`; approved by the user, 2026-12-04)
 - Usage metrics with PR links and repository names, kept on our own server, without IP addresses or tracking services; privacy and terms pages (`METRICS-AND-PRIVACY.md`)
 
 **Sprint 7** (`SPRINT7.md`)
