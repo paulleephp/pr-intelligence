@@ -1,18 +1,15 @@
 /**
  * Icons (P16, #59): each drawing is a file in public/images/icons/ (STYLEGUIDE "Public Assets"),
  * shown as a CSS mask over bg-current so it keeps the parent's text color. No component draws
- * inline SVG. Where they're used: BlastRadius.test-signal.test.tsx and PRForm.test.tsx.
+ * inline SVG. Where they're used: BlastRadius.test-signal.test.tsx.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { SpinnerIcon, WarningIcon } from "../icons";
+import { WarningIcon } from "../icons";
 
-const ICONS = [
-  ["WarningIcon", WarningIcon, "/images/icons/warning.svg"],
-  ["SpinnerIcon", SpinnerIcon, "/images/icons/spinner.svg"],
-] as const;
+const ICONS = [["WarningIcon", WarningIcon, "/images/icons/warning.svg"]] as const;
 
 describe.each(ICONS)("%s", (_, Icon, src) => {
   const renderIcon = (className?: string) =>
@@ -35,9 +32,9 @@ describe.each(ICONS)("%s", (_, Icon, src) => {
     expect(icon.style.maskSize).toBe("contain");
   });
 
-  // display is an inline style, so a caller's `inline` class (PRForm's spinner) can't drop the size.
-  // Regression (#59 review): a <span> sits on the text baseline, about 4 px above the middle of
-  // "Analyzing…"; the old <svg> got vertical-align: middle from Tailwind's base styles.
+  // display is an inline style, so a caller's `inline` class can't drop the size.
+  // Regression (#59 review): a <span> sits on the text baseline, about 4 px above the middle of the
+  // text; the old <svg> got vertical-align: middle from Tailwind's base styles.
   it("keeps the caller's classes, stays inline-block and is aligned to the middle", () => {
     const icon = renderIcon("inline h-4 w-4 animate-spin");
 
