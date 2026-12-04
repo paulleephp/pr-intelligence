@@ -1,6 +1,6 @@
 # Static frontend and Hono API server
 
-**Status:** checked (S6-T15, boba, 2026-12-04): it can be done. Go-ahead from the user, 2026-12-04, given to boba ("ok start the replacement"). Task A is in review (#108). **Task B is part of the Sprint 6 release** (user, 2026-12-04: "b will be part of it"), so the AI route in Sprint 7 is written once, for Hono. Release steps: `SPRINT6-TASKS.md` "Release".
+**Status:** checked (S6-T15, boba, 2026-12-04): it can be done. Go-ahead from the user, 2026-12-04, given to boba ("ok start the replacement"). Task A is merged (#108). **Task B is part of the Sprint 6 release** (user, 2026-12-04: "b will be part of it"), so the AI route in Sprint 7 is written once, for Hono. Release steps: `SPRINT6-TASKS.md` "Release".
 
 **Goal:** Next.js no longer runs in production. Caddy serves static pages, and a small Hono server answers `/api/pr`, `/api/pr/analysis` and `/health`. Next.js stays as the build tool.
 
@@ -25,11 +25,11 @@
 - **Next major version of Next.js:** its docs say Cache Components will always be on, and static export doesn't support them. Don't take that upgrade until export works with it.
 - **`setup.sh` forgotten:** the user runs it once, from the branch with the new Caddyfile, before the merge to `main`. Otherwise the new release has no home page. Expect a few seconds of downtime.
 - **Caching or compression mistakes in Caddy:** tests don't cover them, so task B needs a "Manual checks" note for the user.
-- **405:** Hono doesn't answer it by itself for other methods, so the routes keep doing that.
+- **405:** Hono doesn't answer it by itself for other methods, so the routes keep doing that. Next.js also answers HEAD by itself today; B has to check what Hono does with HEAD and with methods that have no handler (banh-mi, #108).
 
 ## Tasks
-- **A (boba, XS), in review (#108):** replace `NextRequest` and `NextResponse` with the standard `Request` and `Response` where the routes are now. Can ship alone. After the merge, mochi updates CODER.md (`NextResponse.json()` becomes `Response.json()`).
-- **B (boba, M), after #108 is merged:** `server/`, the moved routes, static export, `deploy.yml`, `release.sh`, `check-site.sh`, the Caddyfile and local development, in one PR, because the export fails while the routes are in `app/`.
+- **A (boba, XS), merged (#108, 2026-12-04):** replace `NextRequest` and `NextResponse` with the standard `Request` and `Response` where the routes are now. Can ship alone.
+- **B (boba, M), in progress:** `server/`, the moved routes, static export, `deploy.yml`, `release.sh`, `check-site.sh`, the Caddyfile and local development, in one PR, because the export fails while the routes are in `app/`.
 - **C (kimchi, S):** the test changes, as a PR into B's branch: new imports in `api-pr.test.ts`, `api-rate-limit.test.ts`, `health.test.ts` and `test-utils.ts`, and `server/` in `vitest.config.ts`.
 - **D (mochi, S):** `docs/DEPLOY.md`, AGENTS.md (tech stack, decisions 10 and 19), the architecture text and diagram.
 

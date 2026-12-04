@@ -37,7 +37,7 @@
 ### 5. Helper Functions for Repeated Calls
 
 - Centralize repeated response patterns in `lib/response.ts`
-- Create a helper function instead of duplicating `NextResponse.json()` calls
+- Create a helper function instead of duplicating `Response.json()` calls
 - Examples: `successResponse()`, `errorResponse()`, `badRequestResponse()`, etc.
 
 ### 6. Precompute Values Before Data Object Construction
