@@ -56,7 +56,7 @@
 - Don't delay results to play an animation. No motion with `prefers-reduced-motion`.
 - The error path still works: a failed request removes the loading state and shows the form error.
 
-**Acceptance:** matches D4 at 1280 px and 375 px; the cards don't jump when results replace the skeleton, apart from height differences that depend on the PR's data; with reduced motion, the loading layer is gone from the DOM once results show; a screen reader hears once that the analysis is running; a short screen recording in the PR.
+**Acceptance:** matches D4 at 1280 px and 375 px; the cards don't jump when results replace the skeleton, apart from height differences that depend on the PR's data; with reduced motion, the loading layer is gone from the DOM once results show; at 375 × 667, "Analyzing PR" and its printer are fully visible without scrolling, leaving room for S6-T10's line; a screen reader hears once that the analysis is running; a short screen recording in the PR.
 
 ## S6-T3. Logo, favicon and header (takoyaki, S) — U8
 **Depends on:** S6-T2 merged, and D7 (the new logo, option B) merged. The header links don't need D7 and can go first.
@@ -108,7 +108,7 @@ Last, once the look is final: `docs/screenshots/` for the README and the Pages s
 - The line under the input as in D8, in every form state. With an error, the error shows below it, and the input points to both with `aria-describedby`.
 - "How it works" inside the old terminal, as the last section of the landing page, after the machines. Real text, not an image. Hidden while loading and on results, like the machines.
 
-**Acceptance:** matches D8 at 1280 px and 375 px, with its exact wording; the terminal leaves the page when an analysis starts.
+**Acceptance:** matches D8 at 1280 px and 375 px, with its exact wording; with the line in place, "Analyzing PR" is still fully visible at 375 × 667 without scrolling (banh-mi, #86); the terminal leaves the page when an analysis starts.
 **Tests (kimchi, after merge):** the line shows before, during and after an analysis, and together with an error; the three steps show at first and are gone while loading and with results.
 **Sprint 7:** step 2 says "No AI involved". Change it when the AI assessment ships.
 
