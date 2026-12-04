@@ -55,6 +55,9 @@
   --color-hole-fill: #93ad9f;
   --color-hole-edge: #7c998a;
 
+  /* Outline of the machines printed on the paper. */
+  --color-print-ink: #8fb3a1;
+
   --color-primary: #0c3529;
   --color-secondary: #35584b;
   --color-faint: #4b6a5e;
