@@ -18,7 +18,7 @@ export default defineConfig({
       provider: "v8",
       reporter: ["text", "json", "html"],
       // List source files explicitly: since Vitest 4, files no test imports are otherwise left out.
-      include: ["lib/**/*.ts", "app/**/*.{ts,tsx}"],
+      include: ["lib/**/*.ts", "app/**/*.{ts,tsx}", "server/**/*.{ts,mts}"],
       // Test helpers (fixtures, mocks, test-utils) live in __tests__ and aren't code under test.
       exclude: ["**/__tests__/**", "**/*.test.ts", "**/*.test.tsx", "**/types/**"],
     },
@@ -37,7 +37,7 @@ export default defineConfig({
         test: {
           name: "backend",
           environment: "node",
-          include: ["lib/**/*.test.ts", "app/**/*.test.ts"],
+          include: ["lib/**/*.test.ts", "app/**/*.test.ts", "server/**/*.test.ts"],
           exclude: [...FRONTEND_TESTS, "node_modules/**"],
         },
       },

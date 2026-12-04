@@ -68,9 +68,9 @@ Files in other languages still count toward file and line statistics and path-ba
 
 ## Architecture
 
-PR URL → GitHub client (Octokit) → diff parser and deterministic rules engine → Next.js route handlers → React frontend (responses validated with Zod)
+PR URL → GitHub client (Octokit) → diff parser and deterministic rules engine → API server (Hono) → React frontend (responses validated with Zod)
 
-![PR Intelligence architecture: PR URL, GitHub API, deterministic analysis engine, route handlers, React frontend](docs/architecture.svg)
+![PR Intelligence architecture: PR URL, GitHub API, deterministic analysis engine, API server, React frontend](docs/architecture.svg)
 
 Rules and severity are fully deterministic; no AI is involved in detection or severity.
 
@@ -78,11 +78,11 @@ Rules and severity are fully deterministic; no AI is involved in detection or se
 
 | Component | Technology |
 |-----------|------------|
-| Frontend Framework | Next.js App Router |
+| Frontend Framework | Next.js App Router, built to static pages |
 | UI Library | React + TypeScript |
 | Styling | Tailwind CSS |
 | Backend Runtime | Node.js |
-| API Layer | Next.js Route Handlers |
+| API Layer | Hono on Node.js |
 | Analysis Engine | TypeScript |
 | GitHub Integration | Octokit |
 | Severity Rules | Deterministic rule table (`lib/diff/util/risk-scoring.ts`) |
