@@ -362,8 +362,18 @@ p {
   .tagline {
     display: none;
   }
+  /* Tight above the form, so "Analyzing PR" fits on a 375 x 667 screen. */
+  .hero {
+    padding-top: 24px;
+  }
   .hero h1 {
     font-size: 2.6rem;
+  }
+  .hero p {
+    margin-top: 16px;
+  }
+  .pr-form {
+    margin-top: 24px;
   }
   .field input {
     padding-right: 16px;
