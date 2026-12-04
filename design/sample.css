@@ -1,0 +1,107 @@
+/* Sample analyses on the landing page (D9), between the machines and the
+   terminal. Landing page only. The cards use the results page's own styles
+   (analysis.css); only the width, heading, carousel and some spacing are here. */
+.sample {
+  max-width: 48rem; /* as wide as the form and the terminal */
+  margin: 0 auto 64px;
+}
+.sample-title {
+  font: 600 1.3rem var(--font-display);
+}
+.sample-note {
+  margin: 4px 0 16px;
+  font-size: 1rem;
+  color: var(--text-secondary);
+}
+
+/* Three cards in a row, one in view. The row makes them equally tall, so the
+   terminal below never moves. The visitor moves it, never a timer. */
+.samples {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style-type: "";
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.samples > li {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .samples {
+    scroll-behavior: smooth;
+  }
+}
+.samples h4 {
+  margin-top: 0;
+}
+.samples .legend {
+  column-gap: 14px; /* all four fit on one line in the narrower card */
+}
+.samples .fbs:last-child {
+  margin-bottom: 0;
+}
+
+/* One dot per sample, the size of the desktop feed holes. The button around it
+   is 44px, so it's easy to hit. The outline is darker than a real hole's, for
+   3:1 contrast with the page. */
+.sample-nav {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
+.sample-nav[hidden] {
+  display: none;
+}
+.sample-nav button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  cursor: pointer;
+}
+.sample-nav button::before {
+  content: "";
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--input-border);
+  border-radius: 50%;
+  background: var(--strip-bg);
+}
+.sample-nav button:hover::before {
+  background: var(--hole-fill);
+}
+/* Filled with border, so it also shows in high-contrast mode. */
+.sample-nav [aria-current="true"]::before {
+  border: 7px solid var(--cta-bg);
+}
+
+@media (max-width: 640px) {
+  .sample {
+    margin-bottom: 40px;
+  }
+  /* One line per tile, so the third card isn't taller than the other two. */
+  .samples .grid-3 {
+    gap: 8px;
+  }
+  .samples .tile {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 16px;
+  }
+  .samples .tile .value {
+    margin: 0;
+    font-size: 1.125rem;
+  }
+}

@@ -8,8 +8,11 @@
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="components.css">
 <link rel="stylesheet" href="paper.css">
+<link rel="stylesheet" href="analysis.css">
 <link rel="stylesheet" href="machines.css">
+<link rel="stylesheet" href="sample.css">
 <link rel="stylesheet" href="how.css">
+<script src="sample.js" defer></script>
 </head>
 <body>
 <header class="site-header"><div class="wrap">
@@ -33,6 +36,97 @@
     <img class="punch" src="illustrations/card-punch.svg" alt="">
     <img class="terminal" src="illustrations/terminal.svg" alt="">
   </div>
+  <section class="sample">
+    <h2 class="sample-title">Sample analysis</h2>
+    <p class="sample-note">Example data, not a real pull request.</p>
+    <ul class="samples">
+      <li class="card">
+        <div class="summary-head">
+          <div>
+            <p class="pr-meta">Sample PR</p>
+            <h3 class="pr-title">Add password reset by email</h3>
+          </div>
+          <div class="overall"><span class="label">Overall risk</span><span class="badge sev-high">High</span></div>
+        </div>
+        <div class="grid-2 mt">
+          <div>
+            <h4 class="label mb">Severity distribution</h4>
+            <div class="bar" role="img" aria-label="5 findings by severity">
+              <i class="m-high" style="flex:1"></i><i class="m-medium" style="flex:3"></i><i class="m-low" style="flex:1"></i>
+            </div>
+            <div class="legend">
+              <span><i class="dot m-critical"></i>Critical <b class="muted">0</b></span>
+              <span><i class="dot m-high"></i>High <b class="t-high">1</b></span>
+              <span><i class="dot m-medium"></i>Medium <b class="t-medium">3</b></span>
+              <span><i class="dot m-low"></i>Low <b class="t-low">1</b></span>
+            </div>
+          </div>
+          <div>
+            <h4 class="label mb">Files by severity</h4>
+            <div class="fbs"><span class="t-critical">Critical</span><div class="track"><i class="m-critical" style="width:0%"></i></div><b class="num r">0</b></div>
+            <div class="fbs"><span class="t-high">High</span><div class="track"><i class="m-high" style="width:33%"></i></div><b class="num r">1</b></div>
+            <div class="fbs"><span class="t-medium">Medium</span><div class="track"><i class="m-medium" style="width:100%"></i></div><b class="num r">3</b></div>
+            <div class="fbs"><span class="t-low">Low</span><div class="track"><i class="m-low" style="width:33%"></i></div><b class="num r">1</b></div>
+            <div class="fbs"><span class="t-none">None</span><div class="track"><i class="m-none" style="width:100%"></i></div><b class="num r">3</b></div>
+          </div>
+        </div>
+      </li>
+      <li class="card">
+        <div class="summary-head">
+          <div>
+            <p class="pr-meta">Sample PR</p>
+            <h3 class="pr-title">Add checkout payments</h3>
+          </div>
+          <div class="overall"><span class="label">Overall risk</span><span class="badge sev-critical">Critical</span></div>
+        </div>
+        <div class="grid-2 mt">
+          <div>
+            <h4 class="label mb">Severity distribution</h4>
+            <div class="bar" role="img" aria-label="5 findings by severity">
+              <i class="m-critical" style="flex:1"></i><i class="m-high" style="flex:2"></i><i class="m-medium" style="flex:1"></i><i class="m-low" style="flex:1"></i>
+            </div>
+            <div class="legend">
+              <span><i class="dot m-critical"></i>Critical <b class="t-critical">1</b></span>
+              <span><i class="dot m-high"></i>High <b class="t-high">2</b></span>
+              <span><i class="dot m-medium"></i>Medium <b class="t-medium">1</b></span>
+              <span><i class="dot m-low"></i>Low <b class="t-low">1</b></span>
+            </div>
+          </div>
+          <div>
+            <h4 class="label mb">Files by severity</h4>
+            <div class="fbs"><span class="t-critical">Critical</span><div class="track"><i class="m-critical" style="width:25%"></i></div><b class="num r">1</b></div>
+            <div class="fbs"><span class="t-high">High</span><div class="track"><i class="m-high" style="width:50%"></i></div><b class="num r">2</b></div>
+            <div class="fbs"><span class="t-medium">Medium</span><div class="track"><i class="m-medium" style="width:25%"></i></div><b class="num r">1</b></div>
+            <div class="fbs"><span class="t-low">Low</span><div class="track"><i class="m-low" style="width:25%"></i></div><b class="num r">1</b></div>
+            <div class="fbs"><span class="t-none">None</span><div class="track"><i class="m-none" style="width:100%"></i></div><b class="num r">4</b></div>
+          </div>
+        </div>
+      </li>
+      <li class="card">
+        <div class="summary-head">
+          <div>
+            <p class="pr-meta">Sample PR</p>
+            <h3 class="pr-title">Fix typos on the help page</h3>
+          </div>
+          <div class="overall"><span class="label">Overall risk</span><span class="badge sev-none">No risks</span></div>
+        </div>
+        <div class="grid-3">
+          <div class="inset tile"><p class="label">Files changed</p><p class="value">3</p></div>
+          <div class="inset tile"><p class="label">Lines changed</p><p class="value">7</p></div>
+          <div class="inset tile"><p class="label">Risk findings</p><p class="value">0</p></div>
+        </div>
+        <div class="inset no-findings mt">
+          <p class="title">No risky changes detected</p>
+          <p>None of the rules matched this PR. The rules only cover known patterns, so this doesn't prove the change is safe.</p>
+        </div>
+      </li>
+    </ul>
+    <div class="sample-nav" hidden>
+      <button type="button" aria-label="Sample 1 of 3: High risk"></button>
+      <button type="button" aria-label="Sample 2 of 3: Critical risk"></button>
+      <button type="button" aria-label="Sample 3 of 3: No risks"></button>
+    </div>
+  </section>
   <section class="how">
     <div class="terminal-case"><div class="terminal-screen">
       <h2>How it works</h2>
