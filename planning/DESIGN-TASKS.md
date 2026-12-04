@@ -222,7 +222,6 @@ Differences from S6-T5 where the app's version is the right one:
 
 **Decisions (galbi, 2026-12-04; approved if the user merges #106):**
 - The name is "Files by type", not "Changes by type": it matches "Files by severity" and says what the number counts.
-- The added and removed lines are on a second line under the bar (12 px monospace), so five-digit counts don't squeeze the bar.
-- The type with the most files fills the bar. The bar color is `--text-faint` (`faint` in the app); no new token.
+- **No bars (user, 2026-12-04, after looking at #106):** "the percentage bar looks unnecessary here. the rest are fine". This replaces the bar in the scope above. Without it, each type fits on one line: label, number of files, added and removed lines.
 - Ties follow the order Frontend, Backend, Tests, Docs, Config.
-- The skeleton has three rows; the real card has one to five, so its height can differ.
+- The skeleton has three rows, also without bars; the real card has one to five, so its height can differ.

@@ -132,7 +132,7 @@ Last, once the look is final: `docs/screenshots/` for the README.
 - Unchanged files don't count (`isUnchangedFile`). Files that weren't scanned do: they have a type and did change. The file counts add up to the "files changed" number in the summary.
 - The calculation goes in its own function under `app/components/_lib/`, not in the component.
 - With no changed files, the card isn't rendered.
-- Title, second line for the line counts, bar color and tie order: D11's decisions in `DESIGN-TASKS.md`.
+- No bars (user, 2026-12-04). Title, row layout and tie order: D11's decisions in `DESIGN-TASKS.md`.
 
 **Known weakness:** a file the app doesn't recognize counts as Backend, as in the file list today, for example an image outside `public/`. The types themselves don't change in this task.
 **Acceptance:** matches D11; every count agrees with the file list; visual checks as a "Manual checks" note.
