@@ -1,6 +1,6 @@
 # Sprint 6: Task Briefs (design)
 
-**Goal (user, 2026-12-04):** "next sprint is purely applying design and leaving room for polish + my regex task". The app should look like the merged prototype in `design/`. No new features. The user added three small behaviour changes: S6-T8 (repeated submits), S6-T12 (a limit on requests per visitor) and S6-T13 (no PRs over 300 files).
+**Goal (user, 2026-12-04):** "next sprint is purely applying design and leaving room for polish + my regex task". The app should look like the merged prototype in `design/`. No new features. The user added four small behaviour changes: S6-T8 (repeated submits), S6-T12 (a limit on requests per visitor), S6-T13 (no PRs over 300 files) and S6-T14 (links to a PR's subpages).
 
 **Source of truth:** `design/` (`tokens.css`, `components.css`, `analysis.css`, `landing.html`, `analysis.html`, `analysis-files.html`, `components.html`), then STYLEGUIDE.md "Colors and brand". If they disagree, ask mochi.
 
@@ -8,7 +8,7 @@
 
 **Branches:** start from `origin/sprint-6`; PRs target `sprint-6`. Branch `sprint-6-t<task>`, title `[<id>] S6-T<task>: <summary>`.
 
-**Order:** S6-T1 → S6-T2 → S6-T2b (needs D4) → S6-T3, one after the other (same files, one coder). D3 (galbi's design for a PR with no findings, `DESIGN-TASKS.md`) runs alongside S6-T1 and merges before the no-findings part of S6-T2. S6-T4 (tests) follows each merge. S6-T5 (galbi's comparison) after S6-T3, then S6-T6 (polish) and S6-T7 (screenshots). S6-T8 (repeated submits) S6-T9 (cartoon machines, needs D6) S6-T10 (instructions, needs D8) and S6-T11 (sample result, needs D9) follow S6-T2b and come before the screenshots. S6-T12 (limit per visitor, boba) runs alongside, then S6-T13 (300-file limit, boba). **Release (user, 2026-12-04):** as soon as these tasks are done, without waiting for P15.
+**Order:** S6-T1 → S6-T2 → S6-T2b (needs D4) → S6-T3, one after the other (same files, one coder). D3 (galbi's design for a PR with no findings, `DESIGN-TASKS.md`) runs alongside S6-T1 and merges before the no-findings part of S6-T2. S6-T4 (tests) follows each merge. S6-T5 (galbi's comparison) after S6-T3, then S6-T6 (polish) and S6-T7 (screenshots). S6-T8 (repeated submits) S6-T9 (cartoon machines, needs D6) S6-T10 (instructions, needs D8) and S6-T11 (sample result, needs D9) follow S6-T2b and come before the screenshots. S6-T12 (limit per visitor, boba) runs alongside, then S6-T13 (300-file limit, boba) and S6-T14 (PR subpage links, boba). S6-T15 (a check for later work, boba) doesn't hold up the release. **Release (user, 2026-12-04):** as soon as these tasks are done, without waiting for P15.
 
 **Out of scope:** U2–U6 and the "This is safe" idea (`PENDING_NEW_FEATURES.md`), and the AI section (D2, Sprint 7). U1 (narrower severity bar) is already covered: the bar shares its row with the blast radius in both the app and the prototype.
 
@@ -117,10 +117,11 @@ Last, once the look is final: `docs/screenshots/` for the README.
 - **Error message (S6-T5):** 16 px text with an 8 px gap above, as in `.form-hint` and `.form-error` in `design/components.css`. Today it's 14 px with a 16 px gap.
 - **Input with an error, while focused (S6-T5):** the border stays red with the green focus ring around it. Today `focus:border-focus` turns it green.
 - **Follow-up to S6-T8 (banh-mi, #100):** if a visitor follows an in-app link during an analysis or the 3-second pause and comes back, the button stays disabled until a reload, because `cacheComponents` hides the page instead of removing it. banh-mi sent takoyaki the two-line fix. There are no in-app links today, but it must be in before the `/privacy` and `/terms` footer links.
+- **Focus after an error (user, 2026-12-04):** when an analysis fails, keyboard focus goes back to the input, so the URL can be fixed right away. Today focus is lost when the input is disabled. Don't move it if the visitor has focused something else meanwhile, and not after a successful analysis.
 - "How it works" inside the old terminal, as the last section of the landing page, after the machines. Real text, not an image. Hidden while loading and on results, like the machines.
 
 **Acceptance:** matches D8 at 1280 px and 375 px, with its exact wording; with the line in place, "Analyzing PR" is still fully visible at 375 × 667 without scrolling (banh-mi, #86); the terminal leaves the page when an analysis starts.
-**Tests (kimchi, after merge):** the line shows before, during and after an analysis, and together with an error; the button works again after leaving the page and coming back (cases from banh-mi); the three steps show at first and are gone while loading and with results.
+**Tests (kimchi, after merge):** the line shows before, during and after an analysis, and together with an error; the button works again after leaving the page and coming back (cases from banh-mi); focus is on the input after an error, unless the visitor moved it, and not after a result; the three steps show at first and are gone while loading and with results.
 **Sprint 7:** step 2 says "No AI involved". Change it when the AI assessment ships.
 
 ## S6-T11. Sample analysis result on the landing page (takoyaki, S)
@@ -177,6 +178,32 @@ Last, once the look is final: `docs/screenshots/` for the README.
 **Tests (kimchi, after merge):** the cases above, and the message showing on the page.
 
 **Docs (mochi, after merge):** `docs/KNOWN-LIMITATIONS.md` ("Changed files capped at 3,000 per PR"), README "Known Limitations", `TODO.md`, AGENTS.md and `docs/DESIGN-DECISIONS.md`.
+
+## S6-T14. Accept links to a PR's subpages (boba, XS) — not started; added by the user, 2026-12-04
+**Depends on:** nothing.
+**Why (user, 2026-12-04):** "can we support PR urls such as" `https://github.com/nodejs/node/pull/68016/changes`, `/commits` and `/checks`. People copy the address from whichever tab they're on, and today these get "Invalid GitHub URL format".
+
+- Accept anything after the PR number that starts with `/`, `?` or `#`, rather than a list of tab names, so a tab GitHub adds or renames still works. This also covers `/files`, a trailing slash, `/commits/<sha>` and comment links such as `#issuecomment-1`.
+- Only `PR_URL_REGEX` (RX-001 in `lib/constants.ts`) and its comment should need to change. Owner, repository and number are read as today.
+- The whole PR is always analyzed, also for a link to one commit.
+- Still refused: `/pull/123abc`, `/pull/`, `/issues/123`, other hosts.
+
+**Acceptance:** the three links above, `/files`, `/commits/<sha>`, a trailing slash, a `#` link and `/changes?w=1#diff-1` all give the same owner, repository and number as the plain link; the refused forms still get the 400.
+**Tests (kimchi, after merge):** the cases above in `url.test.ts`.
+
+## S6-T15. Check: can the Next.js server be replaced? (boba, S) — not started; approved by the user, 2026-12-04
+**Depends on:** S6-T14's PR is open. A check only: no PR, and it doesn't hold up the release.
+**Why:** the plan in `ROADMAP.md` "Later" is static pages served by Caddy, with the API routes on a small Hono server. Next.js stays as the build tool. If it works, it's done after the Sprint 6 release and before Sprint 7's AI work, so the AI route is written once.
+
+Answer, from the guides in `node_modules/next/dist/docs/` and our code:
+1. Does `output: "export"` work with `cacheComponents` and `partialPrefetching`? If not, what do we lose by turning them off?
+2. Does anything in `app/` need a server besides the API routes and `/health`? Check fonts, `icon.svg`, the image loader and the 404 page.
+3. What moves to Hono, and what has to be rewritten because it uses `NextRequest` or `NextResponse`? Include the limit per visitor and `GET /health`.
+4. What changes in the build, deploy, rollback, the health and live site checks, systemd and Caddy? Does the user have to run `setup.sh` again?
+5. How do local development and the existing tests work afterwards?
+6. What do we gain (dependencies, memory, security updates), and what could go wrong?
+
+**Result:** a short report to mochi: yes or no, the files that change, a size, the risks and a suggested split into tasks. At most one trial build, in boba's own worktree, not committed (AGENTS.md "Heavy commands").
 
 ## P15. Regex refactor (the user)
 Moved to the next iteration (user, 2026-12-04): "my regex refactor can wait. We'll deploy as soon as the rest are ready". Brief in `POLISH-TASKS.md`.
