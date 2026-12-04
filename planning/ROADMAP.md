@@ -67,7 +67,9 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 - GitHub Pages site removed
 - First part released 2026-12-04 (#96, #97): the new look, the logo and the limit per visitor. The rest is released as soon as it's done (user, 2026-12-04)
 
-**After the Sprint 6 deploy** (`METRICS-AND-PRIVACY.md`)
+**After the Sprint 6 deploy**
+- Regression tests for the built app behind Caddy, in CI: HTTP checks, then a few Playwright tests (`REGRESSION-TESTS.md`)
+- Metrics and privacy (`METRICS-AND-PRIVACY.md`):
 - Usage metrics with PR links and repository names, kept on our own server, without IP addresses or tracking services; privacy and terms pages
 
 **Sprint 7** (`SPRINT7.md`)

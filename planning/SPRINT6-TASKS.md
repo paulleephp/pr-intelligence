@@ -225,12 +225,12 @@ Answer, from the guides in `node_modules/next/dist/docs/` and our code:
 
 **Result:** a short report to mochi: yes or no, the files that change, a size, the risks and a suggested split into tasks. At most one trial build, in boba's own worktree, not committed (AGENTS.md "Heavy commands").
 
-## S6-T17. Replace the Next.js server (boba, kimchi, mochi, M) — task A merged (#108), task B in review (#109, tests #110 go into its branch first); added by the user, 2026-12-04
+## S6-T17. Replace the Next.js server (boba, kimchi, mochi, M) — task A merged (#108), task B in review (#109, with tests #110 merged into its branch); added by the user, 2026-12-04
 Static pages served by Caddy, and the API on a small Hono server. Tasks A to D, findings and risks: `STATIC-FRONTEND.md`. Order: A → B, with kimchi's tests (C) merged into B's branch first → D (docs). Runs alongside the frontend tasks.
 
 ## Release
 In this order, once all tasks above are merged. The user does each step. The "Manual checks" lists are in #109.
-1. **Try the new Caddyfile on the Mac** (#109, list 1). It's the only check, before the live server, that the new Caddyfile works with the release that is live now; so far that was only checked by reading Caddy's docs. If its last check fails, stop: don't run `setup.sh`.
+1. **Done (user, 2026-12-04, #109 at f5c9830): "everything in #1 worked".** Repeat it only if `deploy/Caddyfile` changes before the release. Try the new Caddyfile on the Mac (#109, list 1). It's the only check, before the live server, that the new Caddyfile works with the release that is live now; before this, it was only checked by reading Caddy's docs. If its last check fails, stop: don't run `setup.sh`.
 2. Merge `sprint-6` into `staging`.
 3. **On the server, as root, run `setup.sh` from `staging`**, because a deploy doesn't update Caddy. Without this step, the new release has no home page:
 
