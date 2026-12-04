@@ -22,6 +22,14 @@
 .badge .sk {
   --w: 5ch;
 }
+/* Severity labels, as wide as the real ones. */
+td .badge,
+.overall .badge,
+.level-group .badge,
+.facts .badge {
+  justify-content: center;
+  min-width: 5.75rem;
+}
 .count .sk,
 .num .sk,
 .types b .sk {
