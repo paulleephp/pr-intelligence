@@ -5,8 +5,6 @@
  * many visitors are kept: rate-limit.test.ts (both in lib/__tests__).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { GET as getAnalysis, POST as postAnalysis } from "@/app/api/pr/analysis/route";
-import { GET as getMetadata, POST as postMetadata } from "@/app/api/pr/route";
 import { RATE_LIMIT } from "@/lib/constants";
 import { mockPRAnalysisSuccess, mockPRMetadataSuccess, mockPRUrls } from "./fixtures";
 import { createMockRequest } from "./test-utils";
@@ -21,6 +19,11 @@ vi.mock("@/lib/github/pr-metadata/get", () => ({
   getFullPRAnalysis: mockGetFullPRAnalysis,
 }));
 
+// Fresh modules per test. The counts last as long as the module, but the fake clock starts again at 0
+// for each test, so counts left by another test would end at the wrong time.
+let metadataRoute: typeof import("@/app/api/pr/route");
+let analysisRoute: typeof import("@/app/api/pr/analysis/route");
+
 const LIMIT = RATE_LIMIT.MAX_REQUESTS;
 const ANALYSES = LIMIT / 2; // the page makes two requests for each
 
@@ -28,9 +31,11 @@ const githubCalls = () =>
   mockGetPRMetadata.mock.calls.length + mockGetFullPRAnalysis.mock.calls.length;
 
 const metadata = (ip?: string, url: string = mockPRUrls.validPR) =>
-  getMetadata(createMockRequest("/api/pr", url, ip ? { "x-forwarded-for": ip } : {}));
+  metadataRoute.GET(createMockRequest("/api/pr", url, ip ? { "x-forwarded-for": ip } : {}));
 const analysis = (ip?: string, url: string = mockPRUrls.validPR) =>
-  getAnalysis(createMockRequest("/api/pr/analysis", url, ip ? { "x-forwarded-for": ip } : {}));
+  analysisRoute.GET(
+    createMockRequest("/api/pr/analysis", url, ip ? { "x-forwarded-for": ip } : {}),
+  );
 
 /** The statuses of `times` requests to /api/pr, without repeats. */
 const statusesOf = async (times: number, ip?: string) => {
@@ -41,12 +46,14 @@ const statusesOf = async (times: number, ip?: string) => {
   return [...statuses];
 };
 
-// Counts last as long as the module is loaded, so each test is a visitor of its own.
 let lastVisitor = 0;
 const newVisitor = () => `203.0.113.${++lastVisitor}`;
 
-beforeEach(() => {
+beforeEach(async () => {
   vi.useFakeTimers();
+  vi.resetModules();
+  metadataRoute = await import("@/app/api/pr/route");
+  analysisRoute = await import("@/app/api/pr/analysis/route");
   mockGetPRMetadata.mockReset().mockResolvedValue(mockPRMetadataSuccess);
   mockGetFullPRAnalysis.mockReset().mockResolvedValue(mockPRAnalysisSuccess);
 });
@@ -119,8 +126,8 @@ describe("API limit per visitor", () => {
     for (let i = 0; i <= LIMIT; i++) {
       expect((await metadata(ip, mockPRUrls.invalidDomain)).status).toBe(400);
       expect((await analysis(ip, mockPRUrls.invalidDomain)).status).toBe(400);
-      expect((await postMetadata()).status).toBe(405);
-      expect((await postAnalysis()).status).toBe(405);
+      expect((await metadataRoute.POST()).status).toBe(405);
+      expect((await analysisRoute.POST()).status).toBe(405);
     }
 
     expect(await statusesOf(LIMIT, ip)).toEqual([200]);
