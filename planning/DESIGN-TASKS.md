@@ -109,7 +109,7 @@
 
 **New tokens** (inset background, input border, focus, badge tints, stripes, holes, corner sizes) are listed in the PR. **No color-blindness checks (user, via banh-mi, 2026-12-04):** "no need to worry about red-green color blindness". This replaces the color-blindness requirement above. The darker critical and high colors galbi already chose stay, and severity still always has a text label.
 
-## D6. Cartoon line printer and mainframe (Sprint 6, S6-T2b and S6-T9) (M) — in review (#82)
+## D6. Cartoon line printer and mainframe (Sprint 6, S6-T2b and S6-T9) (M) — merged (#82, 2026-12-04)
 **Why (user, 2026-12-04):** "cartoonized version of these giant IBM printers that used to print using these sheets would be nice touch. It could also have another machineries that were used for computing around back then, also in cartoonized versions".
 **Depends on:** D5's colors. Its own PR, so it doesn't hold up D5.
 **Scope**

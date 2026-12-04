@@ -52,6 +52,7 @@
 - The button keeps the label "Analyze PR" while disabled: its "Analyzing..." text and spinner go. In place of D4's CSS ring, the loading message shows D6's small printing printer (user, 2026-12-04), a separate SVG file under `public/images/`, decorative, still with reduced motion. Delete `SpinnerIcon` and `public/images/icons/spinner.svg` if nothing else uses them.
 - The loading layer must always leave the page, also with reduced motion. If it's `display: none` or has no animation there, `animationend` never fires, so don't rely on that event alone (banh-mi, #80).
 - Accepted: for a PR with no findings, the sections below the first screen move up (about 280 px at 1280 px wide, 340 px at 375 px), because the skeleton has the layout for a PR with findings.
+- Check in Safari that the printer stands still with reduced motion: its animation is inside an SVG loaded with `<img>`, and only Chrome has been checked. If it keeps moving, show a still image under that media query (banh-mi, #82).
 - Don't delay results to play an animation. No motion with `prefers-reduced-motion`.
 - The error path still works: a failed request removes the loading state and shows the form error.
 
