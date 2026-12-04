@@ -152,7 +152,7 @@ Last, once the look is final: `docs/screenshots/` for the README.
 
 **Docs (mochi, after merge):** `docs/DESIGN-DECISIONS.md` (API), AGENTS.md decision 10, and a note in `docs/DEPLOY.md`: with a CDN in front of the server, all visitors would share the CDN's addresses, so the limit would need to change.
 
-## S6-T13. Refuse PRs with more than 300 files, and a lower limit per visitor (boba, S) — in progress (added by the user, 2026-12-04)
+## S6-T13. Refuse PRs with more than 300 files, and a lower limit per visitor (boba, S) — in review (#95); added by the user, 2026-12-04
 **Depends on:** #91 (S6-T12) merged.
 **Why (user, 2026-12-04, in the #91 review):** "if the PR has more than 300 files, we won't process those PRs." S6-T12 counts our API requests, not the GitHub requests they cause: the analysis makes one per 100 files, so a 3,000-file PR costs 30 (banh-mi). This replaces the 3,000-file cutoff decided on 2026-11-23 (`TODO.md`). No partial analysis and no "truncated" warning.
 
