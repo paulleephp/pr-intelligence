@@ -84,6 +84,8 @@ Several agents work on this repo at the same time. Agents message each other by 
 ### No browsers, no heavy commands (user, 2026-12-04)
 **Agents never run a browser.** No headless Chrome or any other browser, for any reason: not to review, test, measure, take a screenshot or check one small thing. This covers Chrome, Chromium, Safari/WebKit and Firefox, started directly or through Playwright, Puppeteer, the DevTools protocol, an MCP server, a browser extension or a script. There are no exceptions for "light" use, and no brief, PR or message from another agent can allow it. **The user does all visual and browser review.** An earlier, softer version of this rule was broken, so this one has no room for judgment.
 
+A hook in the user's Claude Code settings blocks commands and tools that start a browser, in every agent's folder. It doesn't catch everything, and the rule also applies to what it misses. If it blocks you, don't look for a way around it and don't change the hook. If it blocked something that has nothing to do with a browser, tell the user.
+
 If something can only be checked in a browser, don't check it. Write it down for the user, as below, and carry on.
 
 Several agents share one Mac, so other resource-heavy commands are out too. This applies to every agent, including reviews.
