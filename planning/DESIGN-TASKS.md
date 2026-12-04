@@ -197,3 +197,11 @@
 - Without JavaScript the buttons are hidden, and the row can still be swiped.
 - The no-findings card leaves out the "+4 / −3" line, and on phones its tiles are one line each, so all three cards are equally tall.
 - Not tested in Safari, Firefox or with a screen reader.
+
+## D10. Prototype follows the app (S6-T5) (galbi, XS) — not started, after the release
+Differences from S6-T5 where the app's version is the right one:
+- Loading printer: a still copy with reduced motion, like the app's `printer-still.svg`.
+- `analysis-files.html`: files sorted by severity, then name, so a "Not scanned" file sits among the "None" files.
+- Tests row of the blast radius: an SVG warning icon in its own file instead of the ⚠ character.
+- Risk indicators and Changed files at 1280 px: the app's 5-column grid (the left card is 6 px narrower).
+- "Files by severity" skeleton at 768 and 375 px: remove the extra 12 px at the bottom.

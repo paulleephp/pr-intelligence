@@ -59,7 +59,7 @@
 
 **Acceptance:** matches D4 at 1280 px and 375 px; the cards don't jump when results replace the skeleton, apart from height differences that depend on the PR's data; with reduced motion, the loading layer is gone from the DOM once results show; at 375 × 667, "Analyzing PR" and its printer are fully visible without scrolling, leaving room for S6-T10's line; a screen reader hears once that the analysis is running; a short screen recording in the PR.
 
-## S6-T3. Logo, favicon and header (takoyaki, S) — U8 — in progress
+## S6-T3. Logo, favicon and header (takoyaki, S) — U8 — merged (#93, 2026-12-04)
 **Depends on:** S6-T2 merged, and D7 (the new logo, option B) merged. The header links don't need D7 and can go first.
 - Header: D7's mark and the wordmark as in the prototype, instead of 🚀 and green text. The app's copy is a separate file under `public/images/logos/`. `/_next/image` returns 404 in production, so check that the mark loads from a production build.
 - Remove the tokens only the old logo and title gradient used, as D7 does: `brand-emerald`, `brand-cyan`, `brand-gradient`, `mark-glyph`.
@@ -68,7 +68,7 @@
 
 **Acceptance:** the header matches the prototype (its links are updated in D4); `/dashboard` returns 404; the favicon shows in a production build.
 
-## S6-T4. Tests (kimchi, S) — part 1 (after S6-T1) merged (#85); part 2 (after S6-T2) merged (#89); part 3 (S6-T2b) merged (#92, with #90)
+## S6-T4. Tests (kimchi, S) — part 1 (after S6-T1) merged (#85); part 2 (after S6-T2) merged (#89); part 3 (S6-T2b) merged (#92, with #90); part 4 (S6-T3) merged (#99)
 After each merge. Behaviour doesn't change, so most tests should pass as they are.
 - `BlastRadius.levels.test.tsx` checks that level badges have no `red-`, `orange-`, `yellow-` or `sky-` class. After S6-T1 those names are gone and the check can't fail, so point it at the new severity tokens.
 - After S6-T2: update the tests that check the old no-findings text, and cover zero, one and several unscanned files (D3). With 0 findings, "Severity distribution" and "Files by severity" aren't in the page; with 1 finding, both are. Existing tests that render them for a PR with no findings need updating.
@@ -76,16 +76,22 @@ After each merge. Behaviour doesn't change, so most tests should pass as they ar
 - After S6-T3: the header has no Dashboard link, and the GitHub link goes to the project.
 - Add: severity badges follow D5 (whether critical is still the only filled one is decided there); "modified" and medium severity don't share a color; the header mark renders.
 
-## S6-T5. Compare the app with the prototype (galbi, S)
+## S6-T5. Compare the app with the prototype (galbi, S) — list received 2026-12-04; a light second look follows S6-T9 to S6-T11
 After S6-T3. Run `sprint-6` locally and compare it with `design/` at 1280, 768 and 375 px, including the loading, error, "No risks" and "Not scanned" states. Send mochi a list of differences: what, where, and whether the app or the prototype should change. No app code.
 
-## S6-T6. Polish (sized when it's known)
+**Result:** at `8589081`, in Chrome, the app nearly matches the prototype. App fixes are in S6-T10 (the form) and S6-T6. Prototype fixes are D10 in `DESIGN-TASKS.md`. Safari hasn't been checked (on hold, user).
+
+## S6-T6. Polish (takoyaki, XS so far)
 Items from S6-T5, from the live site and from the user. mochi adds each one here before work starts. Anything that adds a feature goes to the backlog instead.
+
+From S6-T5 (galbi), neither needed for the release:
+- **Text weight:** remove `antialiased` from `<html>` in `layout.tsx`. It makes text slightly thinner than in the prototype on Macs.
+- **Status labels** ("added", "modified") in Changed files, table and phone list: 17 px high, the prototype's are 20 px. `inline-block` in `statusClass` (`ChangedFilesTable.tsx`) should fix it.
 
 ## S6-T7. New screenshots (takoyaki, XS)
 Last, once the look is final: `docs/screenshots/` for the README.
 
-## S6-T8. Stop repeated submits (takoyaki, XS)
+## S6-T8. Stop repeated submits (takoyaki, XS) — merged (#100, with tests #102, 2026-12-04); one follow-up fix in S6-T10
 **Depends on:** S6-T2b merged (same form and loading code); if D4 is late, do it after S6-T3.
 **Why (user, 2026-12-04):** "Do not let the user hammer the button to submit PR." Each analysis makes at least three GitHub requests from a limit shared by all visitors. The form is already disabled while a request runs, but the button is active again as soon as it finishes, so quick errors can be repeated without pause.
 - **While a request runs:** ignore any further submit, by click or Enter. Guard it in `usePRReport` with a ref, not only through the disabled button. Today a second `analyze` call cancels the first in the browser and starts another, but the server may still finish both.
@@ -100,17 +106,21 @@ Last, once the look is final: `docs/screenshots/` for the README.
 
 **Tests (kimchi, after merge):** both cases above with fake timers, the editable input during the pause, and unmounting during it. Existing tests that submit twice in a row, or check that a newer request cancels the older one, may need updating.
 
-## S6-T9. Cartoon machines on the landing page (takoyaki, XS)
+## S6-T9. Cartoon machines on the landing page (takoyaki, XS) — in review (#101)
 **Depends on:** D6 and S6-T2 merged. All five machines below the form, in the pale greens the user picked (B1), as in D6's `landing.html`: separate SVG files under `public/images/`, decorative. Phones show only the printer. No drawings on other pages (user, 2026-12-04); the loading printer is part of S6-T2b.
 **Acceptance:** matches D6 at 1280 px and 375 px; the drawings load from a production build; the page doesn't shift while they load; they don't show on the results or the loading state.
+**Decided in #101 (takoyaki):** the machines also show after an error, because the page is then the landing page with an error under the form.
 
 ## S6-T10. Instruction line, and "How it works" in a terminal (takoyaki, S)
 **Depends on:** D8, S6-T2b and S6-T9 merged.
 - The line under the input as in D8, in every form state. With an error, the error shows below it, and the input points to both with `aria-describedby`.
+- **Error message (S6-T5):** 16 px text with an 8 px gap above, as in `.form-hint` and `.form-error` in `design/components.css`. Today it's 14 px with a 16 px gap.
+- **Input with an error, while focused (S6-T5):** the border stays red with the green focus ring around it. Today `focus:border-focus` turns it green.
+- **Follow-up to S6-T8 (banh-mi, #100):** if a visitor follows an in-app link during an analysis or the 3-second pause and comes back, the button stays disabled until a reload, because `cacheComponents` hides the page instead of removing it. banh-mi sent takoyaki the two-line fix. There are no in-app links today, but it must be in before the `/privacy` and `/terms` footer links.
 - "How it works" inside the old terminal, as the last section of the landing page, after the machines. Real text, not an image. Hidden while loading and on results, like the machines.
 
 **Acceptance:** matches D8 at 1280 px and 375 px, with its exact wording; with the line in place, "Analyzing PR" is still fully visible at 375 × 667 without scrolling (banh-mi, #86); the terminal leaves the page when an analysis starts.
-**Tests (kimchi, after merge):** the line shows before, during and after an analysis, and together with an error; the three steps show at first and are gone while loading and with results.
+**Tests (kimchi, after merge):** the line shows before, during and after an analysis, and together with an error; the button works again after leaving the page and coming back (cases from banh-mi); the three steps show at first and are gone while loading and with results.
 **Sprint 7:** step 2 says "No AI involved". Change it when the AI assessment ships.
 
 ## S6-T11. Sample analysis result on the landing page (takoyaki, S)
@@ -124,7 +134,7 @@ Last, once the look is final: `docs/screenshots/` for the README.
 **Acceptance:** matches D9 at 1280 px and 375 px; labelled as a sample; opening the landing page makes no API request.
 **Tests (kimchi, after merge):** the sample and its label show at first and are gone while loading and with results; each sample's counts add up; the dots move between the three and have names for screen readers, and nothing moves on its own. Existing tests that look for "Severity distribution" or "Files by severity" may now find the sample's too.
 
-## S6-T12. Limit requests per visitor (boba, S) — merged (#91, 2026-12-04); tests to follow
+## S6-T12. Limit requests per visitor (boba, S) — merged (#91, 2026-12-04); tests merged (#94), and fixed (#98)
 **Depends on:** nothing. Runs alongside the frontend tasks.
 **Why (user, 2026-12-04):** S6-T8 stops people hammering the button, but a script can still call the API directly. GitHub's request limit is shared by all visitors, so one script could use it up for everyone.
 
@@ -152,7 +162,7 @@ Last, once the look is final: `docs/screenshots/` for the README.
 
 **Docs (mochi, after merge):** `docs/DESIGN-DECISIONS.md` (API), AGENTS.md decision 10, and a note in `docs/DEPLOY.md`: with a CDN in front of the server, all visitors would share the CDN's addresses, so the limit would need to change.
 
-## S6-T13. Refuse PRs with more than 300 files, and a lower limit per visitor (boba, S) — in progress (added by the user, 2026-12-04)
+## S6-T13. Refuse PRs with more than 300 files, and a lower limit per visitor (boba, S) — in review (#95); added by the user, 2026-12-04
 **Depends on:** #91 (S6-T12) merged.
 **Why (user, 2026-12-04, in the #91 review):** "if the PR has more than 300 files, we won't process those PRs." S6-T12 counts our API requests, not the GitHub requests they cause: the analysis makes one per 100 files, so a 3,000-file PR costs 30 (banh-mi). This replaces the 3,000-file cutoff decided on 2026-11-23 (`TODO.md`). No partial analysis and no "truncated" warning.
 
