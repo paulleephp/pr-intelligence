@@ -25,7 +25,7 @@ export const RATE_LIMIT = {
   MAX_VISITORS: 10_000, // Keeps memory use small. Above it, the oldest count is dropped.
 } as const;
 
-// RX-001: a GitHub pull request URL; captures owner, repo and PR number; allows a query string.
-//   Matches: `https://github.com/owner/repo/pull/999?files=1`
-//   Doesn't match: `https://github.com/owner/repo/issues/123`  (url.test.ts)
-export const PR_URL_REGEX = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/pull\/(\d+)(?:\?[^#]*)?$/;
+// RX-001: a GitHub pull request URL, or a link to any page under it; captures owner, repo and PR number.
+//   Matches: `https://github.com/owner/repo/pull/999/changes?w=1#diff-1`
+//   Doesn't match: `https://github.com/owner/repo/pull/123abc`
+export const PR_URL_REGEX = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/pull\/(\d+)(?:[/?#]|$)/;
