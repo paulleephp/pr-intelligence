@@ -3,12 +3,18 @@ import { ERROR_MESSAGES } from "@/lib/constants";
 import { getPRMetadata } from "@/lib/github/pr-metadata/get";
 import { methodNotAllowedResponse } from "@/lib/response";
 import { toRouteResponse } from "../_lib/github/response";
+import { checkRateLimit } from "../_lib/rate-limit";
 import { getPRUrlParam } from "../_lib/request";
 
 export async function GET(request: NextRequest) {
   const parsed = getPRUrlParam(request);
   if (parsed instanceof Response) {
     return parsed;
+  }
+
+  const rateLimited = checkRateLimit(request);
+  if (rateLimited) {
+    return rateLimited;
   }
 
   const { owner, repo, prNumber } = parsed;

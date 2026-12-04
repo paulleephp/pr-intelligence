@@ -15,6 +15,14 @@ export const ERROR_MESSAGES = {
   INTERNAL_ERROR: "Internal error. Please try again later.",
   POST_EXPECTED: "POST endpoint expected for PR analysis",
   GET_EXPECTED: "GET endpoint expected for PR analysis",
+  TOO_MANY_REQUESTS: "Too many requests. Please wait a minute and try again.",
+} as const;
+
+/** The limit per visitor, counted together across the API routes. */
+export const RATE_LIMIT = {
+  MAX_REQUESTS: 40, // 20 analyses: the page makes two requests for each.
+  WINDOW_MS: 60_000,
+  MAX_VISITORS: 10_000, // Keeps memory use small. Above it, the oldest count is dropped.
 } as const;
 
 // RX-001: a GitHub pull request URL; captures owner, repo and PR number; allows a query string.
