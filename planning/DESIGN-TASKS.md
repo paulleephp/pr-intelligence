@@ -151,6 +151,7 @@
 - The line stays in every form state, also while loading and above results, so the cards below don't jump.
 - With an error, the line stays in place and the error shows below it, at 16 px like the line (was 14 px). The input points to both with `aria-describedby`.
 - On phones the line sits below the button.
+- **Phone spacing (640 px and below, #86):** 24 px above the title (was 48), 16 above the intro (was 24) and 24 above the form (was 48), so "Analyzing PR" fits on a 375 × 667 screen with the line in place. The same on the landing, loading and results pages. Tablet and desktop don't change.
 
 **Order on the landing page:** title, form with its line, the five machines in pale greens, the sample result (D9), the terminal, footer. The small terminal stays in the machine row unless the two look odd together.
 **Acceptance:** exact wording; no sideways scroll at 375 px; `npm run check` passes. Branch `sprint-6-d8`.

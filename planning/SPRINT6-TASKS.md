@@ -37,7 +37,7 @@
 - Page background: D5's stripes and feed holes, on every page, desktop and phone.
 - Cards, insets, borders, headings, tiles, chips, the form, the results sections and the footer use the tokens and match the prototype's spacing and radii, on desktop and phone.
 - Section headings are primary text in the display font, not cyan. Line counts use the added and removed status colors. Form errors use critical text and the critical border.
-- On phones (640 px and below) the Analyze button sits below the input at full width.
+- On phones (640 px and below) the Analyze button sits below the input at full width. The spacing there is 24 px above the title, 16 above the intro and 24 above the form (D8, #86).
 - `PRResultsSkeleton` only gets the new tokens here; its layout and the loading state are S6-T2b.
 - **PR with no findings (D3):** the Risk indicators card shows the message from `design/analysis-empty.html`, once D3 is merged. `RiskIndicator` also needs the count of unscanned files that `PRDashboard` computes today (`unscannedCount`); share that calculation, don't copy it. No API change. With 0 findings, "Severity distribution" and "Files by severity" aren't rendered at all (user, 2026-12-04), and "Line changes" moves into the summary card, in the left column beside "Blast radius" (above it on phones); the separate "Files by severity / Line changes" card isn't rendered. With 1 or more findings, the layout stays as in `analysis.html`.
 - **From D3 (#79), once merged:** severity legend items with a count of 0 are no longer dimmed to 40% opacity; only the 0 uses the faint text color. On phones, the blast radius rows use D3's narrower label column (4.25rem, 8 px gap), so a long module name doesn't push the level badge out of line.
