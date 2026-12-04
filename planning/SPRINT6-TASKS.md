@@ -110,7 +110,7 @@ Last, once the look is final: `docs/screenshots/` for the README.
 **Acceptance:** matches D6 at 1280 px and 375 px; the drawings load from a production build; the page doesn't shift while they load; they don't show on the results or the loading state.
 **Decided in #101 (takoyaki):** the machines also show after an error, because the page is then the landing page with an error under the form.
 
-## S6-T10. Instruction line, and "How it works" in a terminal (takoyaki, S) — in review (#111); kimchi's fix to the machine tests goes into its branch first
+## S6-T10. Instruction line, and "How it works" in a terminal (takoyaki, S) — in review (#111); tests #112 go into its branch first
 **Depends on:** D8, S6-T2b and S6-T9 merged.
 - The line under the input as in D8, in every form state. With an error, the error shows below it, and the input points to both with `aria-describedby`.
 - **Error message (S6-T5):** 16 px text with an 8 px gap above, as in `.form-hint` and `.form-error` in `design/components.css`. Today it's 14 px with a 16 px gap.
