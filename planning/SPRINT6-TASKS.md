@@ -106,7 +106,7 @@ Last, once the look is final: `docs/screenshots/` for the README.
 
 **Tests (kimchi, after merge):** both cases above with fake timers, the editable input during the pause, and unmounting during it. Existing tests that submit twice in a row, or check that a newer request cancels the older one, may need updating.
 
-## S6-T9. Cartoon machines on the landing page (takoyaki, XS) — merged (#101, 2026-12-04); tests in review (#104)
+## S6-T9. Cartoon machines on the landing page (takoyaki, XS) — merged (#101, 2026-12-04); tests merged (#104)
 **Depends on:** D6 and S6-T2 merged. All five machines below the form, in the pale greens the user picked (B1), as in D6's `landing.html`: separate SVG files under `public/images/`, decorative. Phones show only the printer. No drawings on other pages (user, 2026-12-04); the loading printer is part of S6-T2b.
 **Acceptance:** matches D6 at 1280 px and 375 px; the drawings load from a production build; the page doesn't shift while they load; they don't show on the results or the loading state.
 **Decided in #101 (takoyaki):** the machines also show after an error, because the page is then the landing page with an error under the form.
@@ -163,7 +163,7 @@ Last, once the look is final: `docs/screenshots/` for the README.
 
 **Docs (mochi, after merge):** `docs/DESIGN-DECISIONS.md` (API), AGENTS.md decision 10, and a note in `docs/DEPLOY.md`: with a CDN in front of the server, all visitors would share the CDN's addresses, so the limit would need to change.
 
-## S6-T13. Refuse PRs with more than 300 files, and a lower limit per visitor (boba, S) — in review (#95, tests #103 go into its branch first); added by the user, 2026-12-04
+## S6-T13. Refuse PRs with more than 300 files, and a lower limit per visitor (boba, S) — merged (#95, with tests #103, 2026-12-04); added by the user, 2026-12-04
 **Depends on:** #91 (S6-T12) merged.
 **Why (user, 2026-12-04, in the #91 review):** "if the PR has more than 300 files, we won't process those PRs." S6-T12 counts our API requests, not the GitHub requests they cause: the analysis makes one per 100 files, so a 3,000-file PR costs 30 (banh-mi). This replaces the 3,000-file cutoff decided on 2026-11-23 (`TODO.md`). No partial analysis and no "truncated" warning.
 
@@ -177,7 +177,11 @@ Last, once the look is final: `docs/screenshots/` for the README.
 
 **Tests (kimchi, after merge):** the cases above, and the message showing on the page.
 
-**Docs (mochi, after merge):** `docs/KNOWN-LIMITATIONS.md` ("Changed files capped at 3,000 per PR"), README "Known Limitations", `TODO.md`, AGENTS.md and `docs/DESIGN-DECISIONS.md`.
+**Docs:** done (mochi, 2026-12-04).
+
+**Manual check (user, optional, after the deploy to `main`; from banh-mi):**
+1. On https://prrev.you, analyze a public PR with more than 300 changed files. Expected: "This PR has more than 300 changed files, which is too many to analyze." and no report. A report means the new version isn't live.
+2. Wait a minute, then analyze a small PR 6 times within one minute. Expected: the first 5 work and the 6th is refused with "Too many requests. Please wait a minute and try again." If the 6th works, the lower limit isn't live.
 
 ## S6-T14. Accept links to a PR's subpages (boba, XS) — in progress; added by the user, 2026-12-04
 **Depends on:** nothing.
