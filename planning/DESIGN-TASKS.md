@@ -155,7 +155,7 @@
 **Order on the landing page:** title, form with its line, the five machines in pale greens, the sample result (D9), the terminal, footer. The small terminal stays in the machine row unless the two look odd together.
 **Acceptance:** exact wording; no sideways scroll at 375 px; `npm run check` passes. Branch `sprint-6-d8`.
 
-## D9. Sample analysis result on the landing page (Sprint 6, S6-T11) (S) — first sample built; carousel with three in progress, PR after D8
+## D9. Sample analysis result on the landing page (Sprint 6, S6-T11) (S) — built, PR after D8
 **Why (user, 2026-12-04):** "above how it works, I think we need a sample analysis result show casing what the user will see after analysis. Doesn't need to contain everything; showing a couple of serverity breakdown would be enough".
 **Depends on:** D8 (its own PR after it).
 **Scope:** a section between the machines and the terminal, with a small part of the results page:
@@ -185,3 +185,11 @@
 - Works with the keyboard, with visible focus. Cards that aren't showing can't be reached by keyboard or screen reader, or all three are readable in order; galbi picks one. No sliding with `prefers-reduced-motion`.
 - The label "Example data, not a real pull request." stays visible for all three.
 - Prefer CSS scroll snapping over a script or library. Without JavaScript the first sample still shows.
+
+**Carousel decisions (galbi, 2026-12-04; approved by the merge):**
+- Critical sample: "Add checkout payments", 9 files, 5 findings: 1 critical (R007), 2 high (R012, R015), 1 medium (R003), 1 low (R005); files 1/2/1/1, 4 none. No-findings sample: "Fix typos on the help page", 3 files, 7 lines, with the three summary tiles.
+- Buttons: previous, 1, 2, 3, next, 44 × 44 px. Previous and next stop at the ends with `aria-disabled`, not `disabled`, so they keep keyboard focus. The open sample's number has `aria-current`.
+- The cards are a list, all readable in order by a screen reader, with nothing focusable inside.
+- Without JavaScript the buttons are hidden, and the row can still be swiped.
+- The no-findings card leaves out the "+4 / −3" line, and on phones its tiles are one line each, so all three cards are equally tall.
+- Not tested in Safari, Firefox or with a screen reader.
