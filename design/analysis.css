@@ -130,26 +130,25 @@
   height: 100%;
   border-radius: 1px;
 }
-/* Files by type (D11): the rows of "Files by severity", with the changed lines
-   under the bar so five-digit counts fit. The bar follows the number of files.
-   Neutral bars: a type isn't a risk. */
-.types .fbs {
-  gap: 2px 12px;
+/* Files by type (D11): label, number of files, changed lines. The last column is
+   fixed, so the numbers line up across rows; it fits six-digit counts. */
+.types div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.5rem 7.5rem;
+  gap: 12px;
+  align-items: center;
   color: var(--text-secondary);
 }
-.types .fbs:last-child {
-  margin-bottom: 0;
-}
-.types .track i {
-  background: var(--text-faint);
+.types div + div {
+  margin-top: 12px;
 }
 .types b {
   color: var(--text-primary);
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-.types p {
-  grid-column: 2 / -1;
+.types div p {
+  text-align: right;
   font-family: var(--font-mono);
   font-size: 0.75rem;
 }
