@@ -1,7 +1,9 @@
+import { HTTP_STATUS } from "@/lib/constants";
 import { analyzeDiff, summarizePr } from "@/lib/diff/core";
 import type { ErrorResponse, PRAnalysisResponse } from "@/lib/types/pr/metadata";
 import type { PRMetadata } from "@/types/pr/metdata";
-import { fetchChangedFiles, fetchPRMetadata } from "../client";
+import { fetchChangedFileCount, fetchChangedFiles, fetchPRMetadata } from "../client";
+import { GITHUB_ERROR_MESSAGES, MAX_CHANGED_FILES } from "../constants";
 import { toGitHubErrorResponse } from "../errors";
 
 export async function getPRMetadata(
@@ -22,6 +24,11 @@ export async function getFullPRAnalysis(
   prNumber: number,
 ): Promise<PRAnalysisResponse | ErrorResponse> {
   try {
+    const fileCount = await fetchChangedFileCount(owner, repo, prNumber);
+    if (fileCount > MAX_CHANGED_FILES) {
+      return { error: GITHUB_ERROR_MESSAGES.TOO_MANY_FILES, status: HTTP_STATUS.BAD_REQUEST };
+    }
+
     const changedFiles = await fetchChangedFiles(owner, repo, prNumber);
     const prChangeSummary = summarizePr(changedFiles);
     const analysis = analyzeDiff(changedFiles);
