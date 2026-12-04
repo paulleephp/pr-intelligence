@@ -1,63 +1,93 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap");
 
-/* Design tokens: every color in STYLEGUIDE.md "Colors and brand", same values.
-   Mirrored as Figma variables (collection "PR Intelligence", same names without "--"). */
+/* Design tokens, "Greenbar" (D5): the striped paper code was printed and
+   reviewed on. One light theme. Mirrored as Figma variables. */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* Anchors and brand */
-  --brand-emerald: #34d399;
-  --brand-cyan: #22d3ee;
-  --brand-gradient: linear-gradient(90deg, var(--brand-emerald), var(--brand-cyan));
-  --cta-bg: #10b981;
-  --cta-bg-hover: #34d399;
-  --cta-text: #000000;
-  --mark-glyph: #06231f;
-  --wordmark: #f4f4f5;
+  /* Brand. The logo has its own colors, in brand/mark.svg. */
+  --cta-bg: #0b6b4c;
+  --cta-bg-hover: #095a40;
+  --cta-text: #ffffff;
+  --wordmark: #0c3529;
 
-  /* Severity: text, mark (dot, bar, border), badge */
-  --sev-critical-text: #f7a3a9;
-  --sev-critical-mark: #dd3858;
-  --sev-critical-badge: #d22c50;
+  /* Severity: text, mark (dot, bar), badge. Critical is the only solid badge.
+     Marks get lighter from critical to medium on purpose, so they stay distinct
+     with red-green color blindness. */
+  --sev-critical-text: #a50f35;
+  --sev-critical-mark: #a80f38;
+  --sev-critical-badge: #bd1540;
   --sev-critical-badge-text: #ffffff;
-  --sev-high-text: #feb992;
-  --sev-high-mark: #fa8233;
-  --sev-high-border: rgb(250 130 51 / 55%);
-  --sev-medium-text: #fed48c;
-  --sev-medium-mark: #fecf7f;
-  --sev-medium-border: rgb(254 207 127 / 50%);
-  --sev-low-text: #8dd5fb;
-  --sev-low-mark: #37b2e8;
-  --sev-low-border: rgb(55 178 232 / 55%);
-  --sev-none-text: #a1a1aa;
-  --sev-none-mark: #52525b;
-  --sev-none-border: #3a4241;
+  --sev-high-text: #8f3a00;
+  --sev-high-mark: #c24a00;
+  --sev-high-border: #e39a68;
+  --sev-high-fill: #ffeadb;
+  --sev-medium-text: #6b4e00;
+  --sev-medium-mark: #ad8500;
+  --sev-medium-border: #d3b24a;
+  --sev-medium-fill: #fff3c4;
+  --sev-low-text: #0b5680;
+  --sev-low-mark: #2a8cc4;
+  --sev-low-border: #8fc0dd;
+  --sev-low-fill: #e2f2fb;
+  --sev-none-text: #45635a;
+  --sev-none-mark: #728f84;
+  --sev-none-border: #9dbbad;
 
   /* File status */
-  --status-added: #7bbb9d;
-  --status-modified: #a1a1aa;
-  --status-removed: #d8969d;
-  --status-renamed: #76b4d5;
-  --status-copied: #b89ed3;
-  --status-border: #2f3a37;
+  --status-added: #17653f;
+  --status-modified: #45635a;
+  --status-removed: #9c3345;
+  --status-renamed: #1b5f85;
+  --status-copied: #674791;
+  --status-border: #b3cebf;
 
   /* PR state */
-  --state-open: #4ad59f;
-  --state-merged: #cb98f9;
-  --state-closed: #f2939f;
+  --state-open: #08704a;
+  --state-merged: #7437ba;
+  --state-closed: #ab2b48;
 
-  /* Neutral surfaces */
-  --surface-page: #0a0e0e;
-  --surface-card: #141a19;
-  --surface-border: #212827;
+  /* Surfaces: page and band are the two stripes of the paper */
+  --surface-page: #d8eade;
+  --surface-band: #e3f0e8;
+  --surface-card: #fcfefc;
+  --surface-inset: #eaf4ee;
+  --surface-border: #b3cebf;
 
-  /* Text (proposed: primary = wordmark, secondary = none text, faint #82828b: 4.63:1 on card, 5.10:1 on page) */
-  --text-primary: #f4f4f5;
-  --text-secondary: #a1a1aa;
-  --text-faint: #82828b;
+  /* Paper edges: the strip with the feed holes, one hole per stripe */
+  --stripe: 40px;
+  --strip: 40px;
+  --strip-bg: #f3f9f5;
+  --strip-edge: #b3cebf;
+  --hole: 7px;
+  --hole-fill: #93ad9f;
+  --hole-edge: #7c998a;
+
+  --print-ink: #8fb3a1; /* outline of the machines printed on the paper */
+
+  /* Terminal around "How it works": pale case, dark green screen */
+  --case: #dfede5;
+  --screen: #194b39;
+  --screen-text: #9aeac1;
+  --screen-bright: #c4f7dc;
+
+  /* Text */
+  --text-primary: #0c3529;
+  --text-secondary: #35584b;
+  --text-faint: #4b6a5e;
+
+  /* Controls */
+  --input-border: #5d8674;
+  --focus: #0b6b4c;
+
+  /* Corners: nearly square, like cut paper */
+  --radius-card: 4px;
+  --radius-inset: 3px;
+  --radius-control: 4px;
+  --shadow-float: 0 6px 20px rgb(12 53 41 / 22%); /* "Analyzing PR" */
 
   /* Type */
-  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "IBM Plex Sans Condensed", "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }

@@ -1,13 +1,25 @@
 import type { Dispatch, ReactNode, SetStateAction } from "react";
 import type { BlastRadius, BlastRadiusLevel } from "@/lib/types/diff/blast-radius";
+import type { PrChangeSummary } from "@/lib/types/diff/summary";
 import type { PRAggregate, PRAnalysisResponse } from "@/lib/types/pr/metadata";
 import type { ChangedFileRow, FileSeverity, PRReport, SeverityCountMap } from "./report";
 
 export interface StatTileProps {
-  label: string;
-  value: string | number;
+  label: ReactNode;
+  value: ReactNode;
   tone?: string;
-  hint?: string;
+  hint?: ReactNode;
+}
+
+export interface SkProps {
+  /** CSS width of the block, e.g. "12ch". */
+  w: string;
+}
+
+export interface LoadingLayerProps {
+  /** The results are in: fade out, then call onGone. */
+  done: boolean;
+  onGone: () => void;
 }
 
 export interface SeverityBadgeProps {
@@ -38,6 +50,10 @@ export interface PRResultsProps {
   loading: boolean;
 }
 
+export interface PRReportProps {
+  report: PRReport;
+}
+
 export interface PRSummaryProps {
   report: PRReport;
 }
@@ -48,6 +64,16 @@ export interface AffectedAreasProps {
 
 export interface RiskIndicatorProps {
   aggregate: PRAggregate;
+  /** Changed files that weren't scanned; mentioned only when there are no findings. */
+  unscannedCount?: number;
+}
+
+export interface NoFindingsProps {
+  unscannedCount: number;
+}
+
+export interface LineChangesProps {
+  summary: PrChangeSummary;
 }
 
 export interface PRFormProps {

@@ -1,37 +1,158 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Design tokens (S6-T1): the values of design/tokens.css ("Greenbar", D5), one light
+   theme, as Tailwind theme tokens (bg-card, text-sev-high, rounded-card, ...). Names drop
+   the "surface-" and "text-" prefixes and the "-text" suffix of design/tokens.css; see the
+   S6-T1 brief. Severity: sev-<level> is the text color, -mark the dot and bar, -border and
+   -fill the badge. */
+@theme {
+  --color-cta: #0b6b4c;
+  --color-cta-hover: #095a40;
+  --color-cta-text: #ffffff;
+  --color-wordmark: #0c3529;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  /* STYLEGUIDE.md "Text" faint (D1b): 4.63:1 on the card, 5.10:1 on the page. */
-  --color-faint: #82828b;
-}
+  --color-sev-critical: #a50f35;
+  --color-sev-critical-mark: #a80f38;
+  --color-sev-critical-badge: #bd1540;
+  --color-sev-critical-badge-text: #ffffff;
+  --color-sev-high: #8f3a00;
+  --color-sev-high-mark: #c24a00;
+  --color-sev-high-border: #e39a68;
+  --color-sev-high-fill: #ffeadb;
+  --color-sev-medium: #6b4e00;
+  --color-sev-medium-mark: #ad8500;
+  --color-sev-medium-border: #d3b24a;
+  --color-sev-medium-fill: #fff3c4;
+  --color-sev-low: #0b5680;
+  --color-sev-low-mark: #2a8cc4;
+  --color-sev-low-border: #8fc0dd;
+  --color-sev-low-fill: #e2f2fb;
+  --color-sev-none: #45635a;
+  --color-sev-none-mark: #728f84;
+  --color-sev-none-border: #9dbbad;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --color-status-added: #17653f;
+  --color-status-modified: #45635a;
+  --color-status-removed: #9c3345;
+  --color-status-renamed: #1b5f85;
+  --color-status-copied: #674791;
+  --color-status-border: #b3cebf;
+
+  --color-state-open: #08704a;
+  --color-state-merged: #7437ba;
+  --color-state-closed: #ab2b48;
+
+  /* Page and band are the two stripes of the paper. */
+  --color-page: #d8eade;
+  --color-band: #e3f0e8;
+  --color-card: #fcfefc;
+  --color-inset: #eaf4ee;
+  --color-border: #b3cebf;
+
+  /* Paper edges: the strip with the feed holes. Sizes are in :root below. */
+  --color-strip-bg: #f3f9f5;
+  --color-strip-edge: #b3cebf;
+  --color-hole-fill: #93ad9f;
+  --color-hole-edge: #7c998a;
+
+  --color-primary: #0c3529;
+  --color-secondary: #35584b;
+  --color-faint: #4b6a5e;
+
+  --color-input-border: #5d8674;
+  --color-focus: #0b6b4c;
+
+  /* Nearly square corners, like cut paper. */
+  --radius-card: 4px;
+  --radius-inset: 3px;
+  --radius-control: 4px;
+  --shadow-float: 0 6px 20px rgb(12 53 41 / 22%);
+
+  /* The prototype's line height, 1.5, at every text size the app uses for running text. */
+  --text-xs--line-height: 1.5;
+  --text-sm--line-height: 1.5;
+  --text-lg--line-height: 1.5;
+  --text-xl--line-height: 1.5;
+
+  /* Loading state (design/loading.css). The fade lasts LOADING_FADE_MS in _lib/loading.ts. */
+  --animate-skeleton: skeleton 1.6s ease-in-out infinite;
+  --animate-loading-out: loading-out 250ms ease-out forwards;
+
+  @keyframes skeleton {
+    50% {
+      opacity: 0.5;
+    }
+  }
+  @keyframes loading-out {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Fonts load through next/font in app/layout.tsx, which sets the --font-plex-* variables. */
+@theme inline {
+  --font-sans: var(--font-plex-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-plex-condensed), var(--font-plex-sans), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SF Mono", Menlo, monospace;
 }
 
-/* React Loading Skeleton - Dark Theme */
-.react-loading-skeleton {
-  --base-color: #1f2937;
-  --highlight-color: #374151;
-  border-radius: 0.5rem;
+/* One light theme. Paper sizes (design/paper.css): one feed hole per stripe, narrower
+   strips on small screens. On phones they fit in the page's 16px margin. */
+:root {
+  color-scheme: light;
+  --stripe: 40px;
+  --strip: 40px;
+  --hole: 7px;
+}
+@media (max-width: 1023px) {
+  :root {
+    --strip: 28px;
+    --hole: 5.5px;
+  }
+}
+@media (max-width: 640px) {
+  :root {
+    --strip: 12px;
+    --hole: 3px;
+  }
+}
+
+/* The page is one long sheet of greenbar paper (design/paper.css): stripes, and a strip
+   with feed holes down each edge. One background on body, so it scrolls with the content. */
+body {
+  --holes: radial-gradient(
+    circle at center,
+    var(--color-hole-fill) calc(var(--hole) - 1px),
+    var(--color-hole-edge) calc(var(--hole) - 0.5px) var(--hole),
+    transparent calc(var(--hole) + 0.5px)
+  );
+  --strips: linear-gradient(
+    90deg,
+    var(--color-strip-bg) calc(var(--strip) - 1px),
+    var(--color-strip-edge) 0 var(--strip),
+    transparent 0 calc(100% - var(--strip)),
+    var(--color-strip-edge) 0 calc(100% - var(--strip) + 1px),
+    var(--color-strip-bg) 0
+  );
+  background:
+    var(--holes) left 24px / var(--strip) var(--stripe) repeat-y,
+    var(--holes) right 24px / var(--strip) var(--stripe) repeat-y,
+    var(--strips),
+    linear-gradient(var(--color-page) 50%, var(--color-band) 0) 0 24px / 100%
+    calc(2 * var(--stripe));
+  color: var(--color-primary);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* In the base layer, so a component's own focus classes win. */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
 }
 
 /* Changed files table, long paths (D1c, design/analysis.css): the folder part is

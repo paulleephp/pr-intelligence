@@ -1,0 +1,19 @@
+// Class lists several sections share (design/components.css: .card, .card-title, .label,
+// .inset, .count). Phone styles come first; 641 px and up is the desktop layout.
+export const CARD = "rounded-card border border-border bg-card p-4 min-[641px]:p-6";
+
+export const CARD_TITLE = "mb-4 font-display font-semibold text-[1.3rem] leading-[normal]";
+
+export const LABEL = "text-faint text-xs uppercase tracking-[0.06em]";
+
+export const INSET = "rounded-inset border border-border bg-inset";
+
+export const COUNT = "shrink-0 rounded-full bg-page px-2 py-px font-semibold text-xs tabular-nums";
+
+// A row of the blast radius card: label, then value and level badge.
+export const METRIC_ROW =
+  "grid grid-cols-[4.25rem_minmax(0,1fr)] gap-2 px-3 py-2.5 min-[641px]:grid-cols-[5.5rem_minmax(0,1fr)] min-[641px]:gap-3";
+
+// Page content: 1280 px at most, clear of the paper's feed holes (--strip, globals.css).
+export const PAGE_WRAP =
+  "mx-auto w-full max-w-[calc(80rem+2*var(--strip))] px-4 min-[641px]:px-[calc(var(--strip)+1.5rem)]";

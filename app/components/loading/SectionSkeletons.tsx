@@ -1,0 +1,73 @@
+import { CARD, CARD_TITLE, COUNT, INSET } from "../_lib/surfaces";
+import { StatTile } from "../report/StatTile";
+import { Sk, SkBadge } from "./Sk";
+
+const SEVERITY_ROWS = ["critical", "high", "medium", "low", "none"];
+
+// Widths of the rule names in each severity group.
+const RULE_GROUPS = [["30ch"], ["34ch", "26ch"], ["28ch"]];
+
+export function DashboardSkeleton() {
+  return (
+    <section className={`grid gap-8 lg:grid-cols-2 ${CARD}`}>
+      <div>
+        <p className={CARD_TITLE}>
+          <Sk w="13ch" />
+        </p>
+        <div className="space-y-3">
+          {SEVERITY_ROWS.map((row) => (
+            <div key={row} className="grid grid-cols-[5rem_1fr_2.5rem] items-center gap-3">
+              <Sk w="7ch" />
+              <span className="h-2.5 rounded-[1px] bg-page" />
+              <span className="text-right">
+                <Sk w="1ch" />
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div>
+        <p className={CARD_TITLE}>
+          <Sk w="11ch" />
+        </p>
+        <div className="grid grid-cols-2 gap-3">
+          <StatTile label={<Sk w="6ch" />} value={<Sk w="4ch" />} />
+          <StatTile label={<Sk w="8ch" />} value={<Sk w="4ch" />} />
+          <StatTile label={<Sk w="4ch" />} value={<Sk w="4ch" />} />
+          <StatTile label={<Sk w="9ch" />} value={<Sk w="2ch" />} hint={<Sk w="8ch" />} />
+        </div>
+        <p className="mt-3">
+          <Sk w="28ch" />
+        </p>
+      </div>
+    </section>
+  );
+}
+
+export function RiskSkeleton() {
+  return (
+    <section className={CARD}>
+      <p className={CARD_TITLE}>
+        <Sk w="12ch" />
+      </p>
+      <div className="space-y-5">
+        {RULE_GROUPS.map((rules) => (
+          <div key={rules[0]} className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <SkBadge w="5ch" />
+              <Sk w="9ch" />
+            </div>
+            {rules.map((width) => (
+              <div key={width} className={`flex justify-between gap-3 px-3 py-2 ${INSET}`}>
+                <Sk w={width} />
+                <span className={`self-start ${COUNT}`}>
+                  <Sk w="1ch" />
+                </span>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}

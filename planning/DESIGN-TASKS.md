@@ -13,9 +13,9 @@
 
 **Rules for galbi**
 - **Commit only inside `design/`.** No app code, tests, `.md` files or config. Same branch and identity rules as other agents (AGENTS.md "Branches" and "Identity"); never push to `staging` or `main`.
-- **Prototypes are static HTML and CSS,** plain files that open in a browser with no build step, like `docs/style-guide.html`. One page per screen or section (e.g. `design/analysis.html`, `design/ai-assessment.html`), shared styles in `design/tokens.css` and `design/components.css`. Keep each file under 10 KB (Biome's limit; it checks HTML and CSS) and run `npm run check` before opening a PR.
+- **Prototypes are static HTML and CSS,** plain files that open in a browser with no build step. One page per screen or section (e.g. `design/analysis.html`, `design/ai-assessment.html`), shared styles in `design/tokens.css` and `design/components.css`. Keep each file under 10 KB (Biome's limit; it checks HTML and CSS) and run `npm run check` before opening a PR.
 - **Tokens:** `design/tokens.css` holds every STYLEGUIDE.md color as a CSS custom property with the same value. A new color or token goes to mochi first, so it lands in STYLEGUIDE.md before it's used.
-- **The spec wins.** Exact user-facing wording in SPRINT docs (e.g. SPRINT6.md "Frontend") is used as written; a wording change is proposed to mochi, not designed in silently.
+- **The spec wins.** Exact user-facing wording in SPRINT docs (e.g. SPRINT7.md "Frontend") is used as written; a wording change is proposed to mochi, not designed in silently.
 - Never show severity or verdicts by color alone; check every page at mobile width (375 px).
 - Design every state the brief lists (empty, loading, error, disabled), not just the happy path. Show states side by side on the page, labelled.
 - Figma mirrors the prototype, not the other way round. If they differ, `design/` is right.
@@ -47,10 +47,153 @@
 **Frontend follow-up:** P13b (takoyaki).
 **Review notes (banh-mi):** `lock.svg` hard-codes its stroke to `#a1a1aa` (`--text-secondary` today), since an `<img>` can't inherit `currentColor`; if the icon must follow the token, use a CSS mask with `background: currentColor`. Open: the "key entered" form in `design/ai-states.html` (hint row) has no lock icon, while the other two key forms do (small follow-up, not scheduled).
 
-## D2. AI assessment section (Sprint 6, S6-T4) (M) — merged (#48, 2026-12-02)
-**Why:** the main new UI in Sprint 6. takoyaki builds S6-T4 from this prototype.
-**Spec:** SPRINT6.md "Frontend" 1–4 (exact wording) and SPRINT6-TASKS.md S6-T4.
-**Scope:** every state S6-T4 lists: the always-visible explanation; "Will be sent" and the two not-sent lists (security, on purpose) plus `possible-secret` and `excluded-file`; private repo; no eligible findings (no button); too large; the key form with its "Bring your own key…" text and the size against the 10 KB cap (e.g. "6.2 KB of 10 KB"); loading (tens of seconds); errors per status; results with each verdict next to its finding and the rule's severity unchanged (verdicts in text and icons).
+## D2. AI assessment section (Sprint 7, S7-T4) (M) — merged (#48, 2026-12-02)
+**Why:** the main new UI in Sprint 7. takoyaki builds S7-T4 from this prototype.
+**Spec:** SPRINT7.md "Frontend" 1–4 (exact wording) and SPRINT7-TASKS.md S7-T4.
+**Scope:** every state S7-T4 lists: the always-visible explanation; "Will be sent" and the two not-sent lists (security, on purpose) plus `possible-secret` and `excluded-file`; private repo; no eligible findings (no button); too large; the key form with its "Bring your own key…" text and the size against the 10 KB cap (e.g. "6.2 KB of 10 KB"); loading (tens of seconds); errors per status; results with each verdict next to its finding and the rule's severity unchanged (verdicts in text and icons).
 **Depends on:** D1 (components and variables).
-**Result:** `design/ai-assessment.html` (ready), `ai-states.html`, `ai-results.html`. Approved with it (user, 2026-12-02): the new copy in the PR body (verdict labels and icons, not-sent lines, form, errors including "Anthropic account limit reached" for `usage-limit`, results footer), the 10 KB size line, the security-held "Nothing in this PR can be sent to AI" state, and dropping `not-js-ts`. Spec updated to match in SPRINT6.md and SPRINT6-TASKS.md.
-**Acceptance:** each S6-T4 state is shown and labelled; the key field looks and reads as never stored; desktop and mobile widths.
+**Result:** `design/ai-assessment.html` (ready), `ai-states.html`, `ai-results.html`. Approved with it (user, 2026-12-02): the new copy in the PR body (verdict labels and icons, not-sent lines, form, errors including "Anthropic account limit reached" for `usage-limit`, results footer), the 10 KB size line, the security-held "Nothing in this PR can be sent to AI" state, and dropping `not-js-ts`. Spec updated to match in SPRINT7.md and SPRINT7-TASKS.md.
+**Acceptance:** each S7-T4 state is shown and labelled; the key field looks and reads as never stored; desktop and mobile widths.
+
+## D3. PR with no findings (Sprint 6, S6-T2) (S) — merged (#79)
+**Why (user, via galbi, 2026-12-04):** the prototype only shows a PR with findings. The app shows "No risky changes detected." in a small box, which can read as "this PR is safe". The user agreed to improve the message; merging the design PR approves the exact wording.
+**Scope:** a new page, `design/analysis-empty.html`, linked from `design/index.html`: desktop and phone, with and without unscanned files. Branch `sprint-6-d3`, PR into `sprint-6`.
+**Proposed copy** (Risk indicators card):
+- Title: "No risky changes detected"
+- Body: "None of the rules matched this PR. The rules only cover known patterns, so this doesn't prove the change is safe."
+- Only when some files weren't scanned: "1 file wasn't scanned (binary or no diff)." / "3 files weren't scanned (binary or no diff)."
+
+**No severity breakdowns (user, 2026-12-04):** "if there are 0 finding, there is no point in showing severity breakdowns". With 0 findings, "Severity distribution" (bar and legend) and "Files by severity" are both left out. "Line changes" moves into the summary card, in the left column beside "Blast radius" (above it on phones), and its old card isn't shown (galbi, #79). The "Not scanned" count under "Files by severity" goes with it; the line in the Risk indicators card covers it.
+
+**Unchanged:** the "No risks" badge, the 0 in "Risk findings", the Severity column in the changed-files list (it also shows "Not scanned"), and the hidden Affected areas section.
+**Beyond the brief (galbi, #79; approved by the merge):** zero counts in the severity legend use the faint text color instead of dimming the whole item; on phones, a long module name no longer pushes the blast radius level badge out of line (`analysis.css`).
+**Also in this PR:** the S6-T4 labels in `design/` become S7-T4 (the AI sprint was renumbered).
+**Acceptance:** no green or other "all clear" color; no sideways scroll at 375 px; `npm run check` passes.
+
+## D4. Loading state, transition to the results, and header links (Sprint 6, S6-T2b and S6-T3) (S) — merged (#80)
+**Why (user, 2026-12-04):** after submitting a PR the app shows a skeleton that doesn't match the results page. The user wants an "Analyzing PR" spinner with skeletons matching the design behind it, and a smooth transition from loading to results.
+**Scope**
+- A loading page in `design/`: skeletons of the results sections (summary, files by severity and line changes, affected areas, risk indicators, changed files) with the same cards, grid and spacing as `analysis.html` and `analysis-files.html`, and the "Analyzing PR" spinner in front. Desktop and phone. The spinner must be visible without scrolling.
+- The transition, shown in the prototype with plain CSS: what fades or moves, for how long, and what happens with `prefers-reduced-motion`. It must not delay the results.
+- Decide how the spinner works with the form button, which already shows a spinner and "Analyzing..." while loading: avoid saying the same thing twice.
+- Sections that may not appear (Affected areas is hidden when empty): choose what the skeleton shows so the page moves as little as possible.
+- **Header on every prototype page:** remove "Dashboard", and point "GitHub ↗" to `https://github.com/paulleephp/pr-intelligence`.
+
+**Rules:** no inline SVG, no redundant ARIA roles, tokens only. Branch `sprint-6-d4`, PR into `sprint-6`.
+**Acceptance:** placed side by side, the skeleton's cards line up with the results' cards; no sideways scroll at 375 px; `npm run check` passes.
+**Decisions (galbi, #80; approved by the merge):**
+- **Transition:** the results appear at once, and the loading layer fades out on top of them in 250 ms. With `prefers-reduced-motion`, no fade and no moving parts. `design/loading-transition.html` shows it for each kind of result.
+- **Form button:** disabled while loading, and keeps the label "Analyze PR". "Analyzing PR" over the skeleton is the only loading message.
+- **Spinner:** a CSS ring (`.spin` in `components.css`), not an SVG.
+- **Affected areas** isn't in the skeleton, because many PRs don't have that section.
+- **Skeleton labels** are real text only where they stay in the same place in every result. The severity parts are plain blocks, so a PR with no findings doesn't briefly promise a breakdown.
+
+## D5. Light design instead of dark: Greenbar (Sprint 6) (M) — merged (#81, 2026-12-04)
+**Why (user, 2026-12-04):** "I'm tired of seeing sass sites in dark mode. Can we design light colored design instead?" Light replaces dark: one theme, no toggle.
+**Step 1, the user picks a direction:** two clearly different light directions, each shown on the landing page and the analysis page (desktop and phone). Not a plain inversion of the dark palette, and not a generic white SaaS page. Send mochi screenshots or pages the user can open. Don't restyle the rest before the user picks.
+**Step 2, apply it:** new values in `design/tokens.css`, keeping the token names so layouts and the app's code don't change. Every page in `design/` follows, including D3, D4 and the AI pages (D2).
+**What changes from the dark palette**
+- **Severity:** every level needs new text, mark and badge values for a light background. Critical stays the loudest and stays its own level; levels stay distinct with red-green color blindness; never color alone. The "no tinted fills" rule existed because tints turn brown on a dark page, so light tints are allowed again if they work.
+- **Title gradient and brand mark:** emerald-400 to cyan-400 is too pale for text on a light page, and STYLEGUIDE.md says not to place the mark on a light background. Propose what replaces both rules. The mark's shape stays.
+- File status, PR state, button, focus, form error, skeleton and loading layer colors. Colors written outside `tokens.css` (the header background, `design/icons/lock.svg`) become tokens or get new values.
+
+**Rules:** text contrast of at least 4.5:1 on every surface it's used on, and 3:1 for input borders, icons and focus outlines; list the measured values in the PR. Branch `sprint-6-d5`, after #79 and #80 merge (step 1 can start now).
+**mochi, after the user picks:** STYLEGUIDE.md "Colors and brand" and "Text". The GitHub Pages site and `docs/style-guide.html` were removed instead of redesigned (user, 2026-12-04).
+**Picked (user, 2026-12-04): direction A, Greenbar** ("I love this idea!"), based on the green-striped continuous paper code used to be printed and reviewed on. Striped green page, white sheets, pine-green text and button, striped file rows, nearly square corners. Solid dark title; the gradient stays only in the logo, which is unchanged. Critical is the only solid badge; high, medium and low get light tints. Fonts: IBM Plex Sans, Sans Condensed and Mono.
+**Added by the user:** the paper's feed holes down both edges of the screen, "so that the whole site looks like that green bar sheet on the background".
+- The holes and stripes are one page background that scrolls with the content, on every page, with the hole spacing matching the stripes. Drawn in CSS or one small separate SVG file.
+- Content never overlaps the holes. On phones the hole strips get narrower or go away, so the content keeps its width; no sideways scroll at 375 px.
+- Text never sits on a stripe edge or a hole with less than 4.5:1 contrast, and the stripes stay quiet behind a long results page.
+
+**Contrast exception (#81):** the filled part of a "Files by severity" bar against its track is under 3:1 for medium, none and low (2.73 to 2.97). Accepted, because each bar's label and count are in text beside it.
+
+**New tokens** (inset background, input border, focus, badge tints, stripes, holes, corner sizes) are listed in the PR. **No color-blindness checks (user, via banh-mi, 2026-12-04):** "no need to worry about red-green color blindness". This replaces the color-blindness requirement above. The darker critical and high colors galbi already chose stay, and severity still always has a text label.
+
+## D6. Cartoon line printer and mainframe (Sprint 6, S6-T2b and S6-T9) (M) — merged (#82, 2026-12-04)
+**Why (user, 2026-12-04):** "cartoonized version of these giant IBM printers that used to print using these sheets would be nice touch. It could also have another machineries that were used for computing around back then, also in cartoonized versions".
+**Depends on:** D5's colors. Its own PR, so it doesn't hold up D5.
+**Scope**
+- A small set of original cartoon drawings in one style: a giant line printer feeding out greenbar paper, and a few other machines of the time, e.g. a tape drive, a card punch, a mainframe cabinet with lights, a terminal.
+- Where they go is galbi's proposal. Starting points: the landing page, with the printer feeding out the page's own paper; the loading state, with the printer printing while "Analyzing PR" shows (builds on D4); the no-findings message. The results themselves stay free of decoration.
+- Show the user the drawings and placement before finishing every size.
+
+**Rules**
+- Original drawings, not traced from photos or existing artwork. No IBM name, logo or other company's branding on the machines.
+- Separate SVG files in `design/illustrations/`, no inline SVG, small files. Decorative, so `alt=""`.
+- Never severity red, orange or yellow: those colors mean something here.
+- Any movement is small, stops with `prefers-reduced-motion`, and never delays results.
+- On phones they shrink or go away before they push the form down the screen.
+
+**Picked (user, 2026-12-04), from galbi's first set; these replace the scope above:**
+- **Landing page:** the giant line printer in the middle and the mainframe cabinet on its left. Phones show only the printer.
+- **"Analyzing PR":** the small printing printer replaces D4's spinner ("looks great!").
+- **Dropped:** tape drive, card punch and terminal ("too distracting"). The no-findings message has no drawing, and neither do the results.
+- The three drawings keep their current style.
+- **Landing page changed (user, 2026-12-04): all five machines, but quieter.** "I really like 5 machine page but I would like it to receive less attention." This replaces the two-machine landing page above. **Picked: B1,** the machines in pale greens close to the page's own, as if printed on the paper, at the same size and place as the first version. **B3** (B1's colors, about 30% smaller, standing on the footer) is kept for later secondary pages such as privacy, terms and contact (`PENDING_NEW_FEATURES.md` U9); no page uses it yet. The title and form must be what people see first. The no-findings message and the results still have no drawing, and the loading printer stays as it is.
+
+## D7. Logo for the Greenbar design (Sprint 6, S6-T3) (S) — merged (#84, 2026-12-04)
+**Why (user, 2026-12-04):** "the logo may have to change". The mark (diff lines on the emerald-to-cyan gradient) was made for the dark theme.
+**Scope:** two or three options next to the current mark, each shown in the Greenbar header with the wordmark, large, and as a favicon at 16 and 32 px. At least one keeps the diff-lines idea and only changes its colors. Keeping today's mark is a valid outcome.
+**Rules:** one SVG file per option, readable at 16 px, works on the light header and on both light and dark browser tabs, no severity colors, no other company's logo or look.
+**After the pick:** galbi's PR updates the prototype (`design/`); mochi updates STYLEGUIDE.md "Brand mark". The old `docs/brand/mark.svg` was removed with the GitHub Pages site.
+**Picked (user, 2026-12-04): option B,** the diff lines on a greenbar sheet with feed holes. It's the busiest option at 16 px, so the favicon is a simplified drawing of the same mark, without feed holes and with wider diff lines (`design/brand/favicon.svg`; approved by the merge). The mark is `design/brand/mark.svg`.
+
+## D8. Instruction line, and "How it works" in a terminal (Sprint 6, S6-T10) (S) — merged (#86, 2026-12-04)
+**Why (user, 2026-12-04):** the page needs a more explicit instruction. Wording approved by the user; use it exactly: "Paste the link to a public GitHub pull request, then press Analyze PR."
+**"How it works" (user, 2026-12-04):** dropped at first, then brought back: "Let's keep how it works and the terminal but put it at the very end of the page". So it's the terminal version (galbi's commit 325c91c), as the last section before the footer, after the machines. Wording approved by the user:
+  1. **Paste a PR link.** Any public GitHub pull request.
+  2. **The rules check the changes.** Fixed rules look for risky patterns, mainly in JavaScript and TypeScript. No AI involved.
+  3. **See where to look first.** Findings by severity, the areas affected and how far the change spreads.
+
+- The heading and steps are real HTML (heading and ordered list) in green monospace text on a dark green screen, at least 4.5:1. Scan lines and glow stay faint, and nothing moves. On phones: a thin case, no control panel, no keyboard.
+- The section shows only on the landing page, before an analysis: hidden while loading and on results.
+**Decisions (galbi; approved by the merge):**
+- The line stays in every form state, also while loading and above results, so the cards below don't jump.
+- With an error, the line stays in place and the error shows below it, at 16 px like the line (was 14 px). The input points to both with `aria-describedby`.
+- On phones the line sits below the button.
+- **Phone spacing (640 px and below, #86):** 24 px above the title (was 48), 16 above the intro (was 24) and 24 above the form (was 48), so "Analyzing PR" fits on a 375 × 667 screen with the line in place. The same on the landing, loading and results pages. Tablet and desktop don't change.
+
+**Order on the landing page:** title, form with its line, the five machines in pale greens, the sample result (D9), the terminal, footer. The small terminal stays in the machine row unless the two look odd together.
+**Acceptance:** exact wording; no sideways scroll at 375 px; `npm run check` passes. Branch `sprint-6-d8`.
+
+## D9. Sample analysis result on the landing page (Sprint 6, S6-T11) (S) — merged (#87, 2026-12-04)
+**Why (user, 2026-12-04):** "above how it works, I think we need a sample analysis result show casing what the user will see after analysis. Doesn't need to contain everything; showing a couple of serverity breakdown would be enough".
+**Depends on:** D8 (its own PR after it).
+**Scope:** a section between the machines and the terminal, with a small part of the results page:
+- "Severity distribution" and "Files by severity", with the overall risk badge and the sample PR's title. At most two or three findings below them if it still looks small. No tables, no blast radius.
+- The same components and styles as `analysis.html`, so it looks exactly like the real thing. Real HTML, not a screenshot.
+- **Clearly a sample:** proposed heading "Sample analysis", with the line "Example data, not a real pull request." The user approves the wording by merging.
+- Made-up data that adds up (counts, files and severities agree, and each finding is one the rules really produce). No real repository, person or company, and nothing that looks like a secret.
+- Nothing in it is clickable, and it can't be mistaken for the result of the visitor's own PR.
+- It shows only on the landing page, like the machines and the terminal.
+
+**Rules:** tokens only, no new drawings. It stays quieter than the title and form. Branch `sprint-6-d9`.
+**Acceptance:** desktop and phone; no sideways scroll at 375 px; headings in a sensible order with the rest of the page; `npm run check` passes.
+
+**Decisions (galbi, 2026-12-04; approved by the merge):**
+- One card, as wide as the form and the terminal: PR title "Add password reset by email", overall risk badge, "Severity distribution" and "Files by severity". No findings list.
+- "Sample PR" stands where the real page has the PR number and state. No author, repository or file name.
+- Data from an invented 8-file PR run through the real `analyzeDiff`: 5 findings, 1 high (R015), 3 medium (R001 twice, R003), 1 low (R005); files: 1 high, 3 medium, 1 low, 3 none. Overall High, not Critical, so the solid red badge doesn't pull attention from the form.
+- Differences from `analysis.html`: both charts share one card; "Files by severity" uses the small label style; the legend's column gap is 14 px, not 20. Headings: h2 "Sample analysis", h3 the PR title, h4 the charts.
+
+**Three samples in a carousel (user, 2026-12-04):** "Sample analysis looks good, can we add two more analysis, possibly with carousel?"
+- **First:** the High sample above, unchanged.
+- **Second:** a PR with a Critical finding, so visitors see the strongest level. It isn't first, so the solid red badge doesn't compete with the form.
+- **Third:** a PR with no findings, with D3's message and "No risks" badge and no severity breakdowns (the rule for real results).
+- Data for both comes from invented PRs run through the real `analyzeDiff`, like the first.
+- **The visitor moves it, never a timer.** Three round dots show which sample is open and jump to one (see the carousel decisions below). Swiping works on phones. These controls are the only clickable things in the section.
+- All three take the same height, so the terminal below doesn't move when switching.
+- Works with the keyboard, with visible focus. Cards that aren't showing can't be reached by keyboard or screen reader, or all three are readable in order; galbi picks one. No sliding with `prefers-reduced-motion`.
+- The label "Example data, not a real pull request." stays visible for all three.
+- Prefer CSS scroll snapping over a script or library. Without JavaScript the first sample still shows.
+
+**Carousel decisions (galbi, 2026-12-04; approved by the merge):**
+- Critical sample: "Add checkout payments", 9 files, 5 findings: 1 critical (R007), 2 high (R012, R015), 1 medium (R003), 1 low (R005); files 1/2/1/1, 4 none. No-findings sample: "Fix typos on the help page", 3 files, 7 lines, with the three summary tiles.
+- **Controls are three round dots, like the paper's feed holes (user, 2026-12-04):** "can we get rid of the arrows and numbers from the carousel controls at the bottom? they can just be round circles, matching the puncholes on the side of the screen". This replaces the previous, 1, 2, 3 and next buttons.
+  - Same shape and size as the holes on desktop. The open sample's dot is clearly different, and not by a slight color change alone (e.g. filled against empty).
+  - Each dot is a button with a 44 × 44 px click area and a name for screen readers ("Sample 1 of 3: High risk"); the open one has `aria-current`. Focus is visible.
+  - The dots need 3:1 contrast with the page. The holes' own colors are decoration and may be too pale for a control, so the outline can be darker.
+- The cards are a list, all readable in order by a screen reader, with nothing focusable inside.
+- Without JavaScript the buttons are hidden, and the row can still be swiped.
+- The no-findings card leaves out the "+4 / −3" line, and on phones its tiles are one line each, so all three cards are equally tall.
+- Not tested in Safari, Firefox or with a screen reader.

@@ -22,84 +22,109 @@ Config in `.prettierrc.json`:
 
 ## Colors and brand
 
-Adopted 2026-11-24. Visual reference: open [docs/style-guide.html](./docs/style-guide.html) in a browser. The design prototype in [design/](./design/) (open `design/index.html`) is the source of truth for screens and components; `design/tokens.css` holds every value below as a CSS custom property. Implementation is tracked as U7 (colors) and U8 (logo) in `planning/PENDING_NEW_FEATURES.md`; until then, the code still uses the old palette.
+"Greenbar" (user, 2026-12-04; D5, #81): the green-striped continuous paper that code used to be printed and reviewed on. One light theme, with no dark mode and no toggle. It replaces the dark palette adopted 2026-11-24.
 
-### Anchors (unchanged)
+The design prototype in [design/](./design/) (open `design/index.html`) is the source of truth for screens and components, and `design/tokens.css` holds every value below as a CSS custom property. The app uses the same tokens under shorter names (the mapping is in `planning/SPRINT6-TASKS.md`, S6-T1).
 
-| Role | Value |
-|------|-------|
-| Title gradient | `emerald-400` `#34d399` → `cyan-400` `#22d3ee` |
-| Primary button (CTA) | `emerald-500` `#10b981`, black text, hover `emerald-400` |
+Don't introduce new colors in a component; add a token here first.
 
-Every other color is derived from these in OKLCH: theme hue 187° (teal), complement 7°. Don't introduce new hues; add a token here first.
+### Surfaces and paper
+
+| Role | Value | Token |
+|------|-------|-------|
+| Page, darker stripe | `#d8eade` | `--surface-page` |
+| Page, lighter stripe | `#e3f0e8` | `--surface-band` |
+| Card | `#fcfefc` | `--surface-card` |
+| Inset (tiles, boxes inside a card) | `#eaf4ee` | `--surface-inset` |
+| Border | `#b3cebf` | `--surface-border` |
+
+- **The whole page is one sheet of paper:** 40 px stripes and a strip with feed holes down each edge, one hole per stripe, scrolling with the content (`design/paper.css`). Strips are 40 px wide, 28 px below 1024 px and 12 px at 640 px and below.
+- Content, header and footer never cover the holes.
+- **Corners are nearly square:** cards and controls 4 px, insets 3 px.
+
+### Text
+
+| Role | Value | Token |
+|------|-------|-------|
+| Primary (headings, body) and wordmark | `#0c3529` | `--text-primary`, `--wordmark` |
+| Secondary (labels, metadata) | `#35584b` | `--text-secondary` |
+| Faint (hints, placeholders, footnotes) | `#4b6a5e` | `--text-faint` |
+
+Text needs at least 4.5:1 on every surface it's used on, including both stripes; faint is the lowest of the three at 4.75:1. Input borders, focus outlines and severity marks need 3:1.
+
+### Controls
+
+| Role | Value | Token |
+|------|-------|-------|
+| Primary button | `#0b6b4c`, white text, hover `#095a40` | `--cta-bg`, `--cta-text`, `--cta-bg-hover` |
+| Input border | `#5d8674` | `--input-border` |
+| Focus outline | `#0b6b4c` | `--focus` |
 
 ### Severity
 
-| Level | Text | Mark (dot, bar, border) | Badge |
-|-------|------|-------------------------|-------|
-| critical | `#f7a3a9` | `#dd3858` | **Solid** `#d22c50`, white text |
-| high | `#feb992` | `#fa8233` | Outline: border = mark at ~55% opacity, transparent fill, dot + text |
-| medium | `#fed48c` | `#fecf7f` | Outline |
-| low | `#8dd5fb` | `#37b2e8` | Outline |
-| none | `#a1a1aa` | `#52525b` | Outline, border `#3a4241` |
+| Level | Text | Mark (dot, bar) | Badge |
+|-------|------|-----------------|-------|
+| critical | `#a50f35` | `#a80f38` | **Solid** `#bd1540`, white text |
+| high | `#8f3a00` | `#c24a00` | Tint `#ffeadb`, border `#e39a68` |
+| medium | `#6b4e00` | `#ad8500` | Tint `#fff3c4`, border `#d3b24a` |
+| low | `#0b5680` | `#2a8cc4` | Tint `#e2f2fb`, border `#8fc0dd` |
+| none | `#45635a` | `#728f84` | Outline, border `#9dbbad` |
 
-- **No tinted fills** on high/medium/low badges. Orange or yellow at low opacity over the dark background renders as brown or olive.
 - Critical is the only solid badge, so it reads as its own level.
 - Never show severity by color alone: badges and legends always include the label.
-- Lightness differs by level on purpose (critical darkest, medium lightest) so levels stay distinct with red-green color blindness. Don't equalize them.
+- "Files by severity" bars may be slightly under 3:1 against their track, because each has its label and count in text beside it.
 
 ### File status and PR state
 
 | Item | Text | Notes |
 |------|------|-------|
-| added | `#7bbb9d` | Muted (low chroma) so severity stays the loudest color in a row |
-| modified | `#a1a1aa` | Neutral: most common status, and must not resemble medium severity |
-| removed / deleted | `#d8969d` | |
-| renamed | `#76b4d5` | |
-| copied | `#b89ed3` | |
-| Status badge border | `#2f3a37` | Transparent fill |
-| PR open | `#4ad59f` | |
-| PR merged | `#cb98f9` | Theme triad (187° + 120°) |
-| PR closed | `#f2939f` | |
+| added | `#17653f` | |
+| modified | `#45635a` | Neutral: most common status, and must not resemble medium severity |
+| removed / deleted | `#9c3345` | |
+| renamed | `#1b5f85` | |
+| copied | `#674791` | |
+| Status badge border | `#b3cebf` | Transparent fill |
+| PR open | `#08704a` | |
+| PR merged | `#7437ba` | |
+| PR closed | `#ab2b48` | |
 
-### Neutral surfaces (optional)
+### Drawings and terminal
 
-Zinc tinted slightly toward the theme hue: page `#0a0e0e`, card `#141a19`, border `#212827`. Plain zinc remains acceptable.
-
-### Text
-
-Added 2026-12-02 (D1, #46).
+Landing page only, except the printer, which also shows while "Analyzing PR" runs. Never on results.
 
 | Role | Value | Token |
 |------|-------|-------|
-| Primary (headings, body, wordmark) | `#f4f4f5` | `--text-primary` |
-| Secondary (labels, metadata; same as "none" severity text) | `#a1a1aa` | `--text-secondary` |
-| Faint (hints, placeholders, footnotes) | `#82828b` | `--text-faint` |
+| Outline of the machines printed on the paper | `#8fb3a1` | `--print-ink` |
+| Terminal case | `#dfede5` | `--case` |
+| Terminal screen | `#194b39` | `--screen` |
+| Text on the screen | `#9aeac1` | `--screen-text` |
+| Heading, step titles and numbers on the screen | `#c4f7dc` | `--screen-bright` |
 
-Faint was `#71717a` (Tailwind `zinc-500`) until D1b (#47): that is 3.65:1 on the card, under WCAG AA for small text. `#82828b` is 4.63:1 on the card and 5.10:1 on the page.
+- Drawings are original, in pale greens, without brand names or severity colors. Each is its own SVG file (`design/illustrations/`), decorative, with `alt=""`.
+- Text on the terminal is real HTML, never part of an image.
+- Movement stops with `prefers-reduced-motion`.
 
 ### Typography
 
 | Role | Font | Token |
 |------|------|-------|
-| Body | Inter, falling back to the system UI font | `--font-body` |
-| Display (title, wordmark, section headings) | Space Grotesk | `--font-display` |
-| Code, file paths, line numbers | JetBrains Mono | `--font-mono` |
+| Body | IBM Plex Sans, falling back to the system UI font | `--font-body` |
+| Display (title, wordmark, section headings) | IBM Plex Sans Condensed | `--font-display` |
+| Code, file paths, line numbers | IBM Plex Mono | `--font-mono` |
 
 ### Usage rules
 
-Added 2026-12-02 (D1, #46).
-
-- **Section headings** are primary text in the display font, not cyan. Cyan appears only in the title gradient, so color stays reserved for meaning.
-- **Line counts (+/−)** use the file status colors (added `#7bbb9d`, removed `#d8969d`), not bright emerald and red, so they don't compete with severity.
-- **Form errors:** the message uses critical text (`#f7a3a9`) and the input border uses the critical mark (`#dd3858`). Critical red is the only "something is wrong" color.
+- **The page title and section headings** are solid primary text in the display font. No gradient text.
+- **Line counts (+/−)** use the file status colors (added, removed), so they don't compete with severity.
+- **Form errors:** the message uses critical text and the input border uses the critical mark. Critical red is the only "something is wrong" color.
+- **Severity colors are only for severity** and form errors, never decoration.
 
 ### Brand mark
 
-- File: [docs/brand/mark.svg](./docs/brand/mark.svg). "Diff lines": three diff lines, the middle one with a finding marker. Dark teal glyph `#06231f` on the title gradient, 8px corner radius at 32px.
-- Header: mark at 28px + wordmark "PR Intelligence" in near-white (`#f4f4f5`), bold display font. The wordmark is not theme green; the mark carries the theme.
-- Favicon: the same mark. Place it where the App Router expects icon files (check `node_modules/next/dist/docs/`); the old `favicon.ico` at the repo root isn't served.
-- Don't recolor the mark, place it on a light background, or pair it with an emoji.
+- **Mark:** [design/brand/mark.svg](./design/brand/mark.svg), three diff lines on a sheet of greenbar paper with feed holes (D7, #84). It has its own colors, not tokens.
+- **Tab icon:** [design/brand/favicon.svg](./design/brand/favicon.svg), a simplified version without feed holes and with wider diff lines, for 16 to 32 px. In the app it goes where the App Router expects icon files (check `node_modules/next/dist/docs/`).
+- **Header:** mark at 28px + wordmark "PR Intelligence" in primary text, bold display font. The tagline sits on the wordmark's baseline.
+- Don't recolor the mark or pair it with an emoji.
 
 ## Accessibility
 

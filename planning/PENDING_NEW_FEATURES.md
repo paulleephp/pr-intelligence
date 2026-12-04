@@ -18,7 +18,7 @@ Added 2026-11-24. Not scheduled. Sizes: S = under a day for one agent, M = one t
 
 Suggested order: **U5 (routing) first**, because it reshapes the page the other items live on. Then U2/U3/U4/U6 together, because they all extend the PR header and share one metadata change. U1 can go anytime.
 
-## U1. Narrower severity distribution bar (S, frontend only)
+## U1. Narrower severity distribution bar (S, frontend only) — already covered: the bar shares its row with the blast radius
 - Today the bar under "Severity distribution" in `PRSummary.tsx` spans the full card width, and its labels sit underneath.
 - Make the bar about half the width, with the labels/legend to its right on the same row.
 - On narrow screens, stack them again (bar full width, labels below).
@@ -57,10 +57,11 @@ Suggested order: **U5 (routing) first**, because it reshapes the page the other 
   - The alternative, `react-markdown` + `remark-gfm` + our own reference-linking, is more work and will differ from GitHub in edge cases.
 - **Security:** rendering HTML means `dangerouslySetInnerHTML`, which our own R016 flags. Sanitize with DOMPurify (or equivalent) before rendering, even though GitHub already sanitizes. Links open in a new tab with `rel="noopener noreferrer"`.
 - **Images:** images uploaded to public repos load fine. Attachments in **private** repos may need GitHub authentication and show as broken. Show a fallback instead of a broken image.
-- The AI assessment (Sprint 6) doesn't use the PR description; only `body_html` is needed here.
+- The AI assessment (Sprint 7) doesn't use the PR description; only `body_html` is needed here.
 
-## U7. Theme-derived color palette (S–M, frontend only)
-- Adopted 2026-11-24. Values and rules: STYLEGUIDE.md "Colors and brand"; visual reference: `docs/style-guide.html`. **Build from the design prototype** in `design/` (D1, #46): `tokens.css`, `components.css` and the landing and analysis pages show the target. U8 (logo) is in the same prototype's header.
+## U7. Theme-derived color palette (S–M, frontend only) — scheduled: Sprint 6, S6-T1 and S6-T2
+- **Superseded 2026-12-04:** the dark palette below was replaced by the light Greenbar design (D5) before it was built. Follow STYLEGUIDE.md and `SPRINT6-TASKS.md`.
+- Adopted 2026-11-24. Values and rules: STYLEGUIDE.md "Colors and brand". **Build from the design prototype** in `design/` (D1, #46): `tokens.css`, `components.css` and the landing and analysis pages show the target. U8 (logo) is in the same prototype's header.
 - Proposal with previews: https://claude.ai/artifact/Bv7UpWUdm3ikH5jiUTgmtd (private until shared from its Share menu).
 - All colors derived in OKLCH from the anchors: title gradient (emerald-400 → cyan-400) and the CTA (emerald-500). The anchors themselves don't change.
 - **Severity:** hues on the warm arc next to teal's complement (critical 15°, high 50°, medium 80°), low analogous to the theme (232°), with a lightness ramp so the levels stay distinct under red-green color blindness (closest pair 14.7 vs 10.5 today).
@@ -71,8 +72,13 @@ Suggested order: **U5 (routing) first**, because it reshapes the page the other 
 - Files: `app/components/_lib/severity.ts`, `app/components/_lib/file-display.ts`, plus any hardcoded colors in components. Exact token values are in the proposal's table.
 - Pairs naturally with U1 (severity bar layout).
 
-## U8. Logo and favicon (S, frontend)
+## U8. Logo and favicon (S, frontend) — scheduled: Sprint 6, S6-T3
 - Replace the 🚀 emoji header mark with an SVG mark; wordmark in near-white, theme color carried by the mark.
 - Replace the favicon (currently a light-blue clip-art magnifier). The current `favicon.ico` sits at the repo root, where Next.js doesn't serve it; the new one goes where the App Router expects it (check `node_modules/next/dist/docs/` for icon file conventions).
-- Decided 2026-11-24: concept A (diff lines), changed from B the same day because B pictured dependency mapping, which was dropped from scope. Asset: `docs/brand/mark.svg`; rules in STYLEGUIDE.md "Brand mark".
+- Decided 2026-11-24: concept A (diff lines), changed from B the same day because B pictured dependency mapping, which was dropped from scope. Replaced by the Greenbar mark (D7, `design/brand/mark.svg`); rules in STYLEGUIDE.md "Brand mark".
 - Header cleanup while there: the "Dashboard" link goes to an empty placeholder page (see U5), and "GitHub ↗" links to github.com's home page rather than the project repo.
+
+## U9. Privacy and terms pages (S, frontend; after the Sprint 6 deploy)
+- **Planned with usage metrics (user, 2026-12-04):** decisions, tasks and draft wording in `METRICS-AND-PRIVACY.md`. No separate contact page.
+- Mentioned by the user 2026-12-04 as places for D6's quietest drawing treatment (B3: pale green machines, small, standing on the footer). Pages, wording and footer links aren't decided.
+- A privacy page is most useful with Sprint 7, when users enter their own API key: it can say that the key and the code aren't stored.

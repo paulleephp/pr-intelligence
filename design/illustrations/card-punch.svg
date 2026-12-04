@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 246" width="270" height="246" fill="none" stroke="#8fb3a1" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <title>Card punch</title>
+  <path d="M26 118h218v22H26z" fill="#cde2d6"/>
+  <path d="M40 140h26l-6 92H46zM204 140h26l-6 92h-14z" fill="#bfd8ca"/>
+  <path d="M70 118l8-66h116l8 66z" fill="#dfede5"/>
+  <rect x="84" y="62" width="104" height="22" rx="5" fill="#a6c6b5"/>
+  <path d="M96 16h66l10 10v44H96z" fill="#f3f9f5"/>
+  <rect x="106" y="26" width="4" height="9" rx="1" fill="#a6c6b5" stroke="none"/>
+  <rect x="118" y="40" width="4" height="9" rx="1" fill="#a6c6b5" stroke="none"/>
+  <rect x="130" y="26" width="4" height="9" rx="1" fill="#a6c6b5" stroke="none"/>
+  <rect x="142" y="40" width="4" height="9" rx="1" fill="#a6c6b5" stroke="none"/>
+  <rect x="154" y="32" width="4" height="9" rx="1" fill="#a6c6b5" stroke="none"/>
+  <rect x="106" y="54" width="4" height="9" rx="1" fill="#a6c6b5" stroke="none"/>
+  <rect x="130" y="54" width="4" height="9" rx="1" fill="#a6c6b5" stroke="none"/>
+  <rect x="148" y="52" width="4" height="9" rx="1" fill="#a6c6b5" stroke="none"/>
+  <rect x="84" y="66" width="104" height="16" rx="5" fill="#adcdbc"/>
+  <path d="M86 118l5-22h90l5 22z" fill="#f3f9f5"/>
+  <path d="M98 104h74" fill="none" stroke-dasharray="1 9" stroke-width="6"/>
+  <path d="M95 112h82" fill="none" stroke-dasharray="1 9" stroke-width="6"/>
+  <rect x="208" y="110" width="32" height="7" rx="1" fill="#d3e6da" stroke-width="2.5"/>
+  <rect x="208" y="103" width="32" height="7" rx="1" fill="#f3f9f5" stroke-width="2.5"/>
+  <rect x="208" y="96" width="32" height="7" rx="1" fill="#d3e6da" stroke-width="2.5"/>
+  <rect x="208" y="89" width="32" height="7" rx="1" fill="#f3f9f5" stroke-width="2.5"/>
+  <rect x="208" y="82" width="32" height="7" rx="1" fill="#d3e6da" stroke-width="2.5"/>
+  <rect x="90" y="140" width="90" height="34" rx="4" fill="#dfede5"/>
+  <rect x="126" y="152" width="18" height="7" rx="3" fill="#a6c6b5" stroke="none"/>
+  <rect x="40" y="232" width="26" height="12" rx="4" fill="#a6c6b5"/>
+  <rect x="204" y="232" width="26" height="12" rx="4" fill="#a6c6b5"/>
+</svg>

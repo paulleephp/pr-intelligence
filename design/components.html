@@ -4,11 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Components · PR Intelligence prototype</title>
+<link rel="icon" href="brand/favicon.svg">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="paper.css">
+<link rel="stylesheet" href="analysis.css">
+<link rel="stylesheet" href="machines.css">
 <style>
 .sheet { display: grid; gap: 32px; padding-block: 40px 64px; }
-.sheet h2 { font: 600 1.25rem var(--font-display); margin-bottom: 12px; }
+.sheet h2 { font: 600 1.3rem var(--font-display); margin-bottom: 12px; }
 .line { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
 .sw div { font-size: .75rem; color: var(--text-secondary); }
@@ -21,13 +25,19 @@
 <main class="wrap sheet">
   <section>
     <h2>Brand</h2>
-    <div class="line"><img src="../docs/brand/mark.svg" width="64" height="64" alt="PR Intelligence mark"><img src="../docs/brand/mark.svg" width="32" height="32" alt=""><img src="../docs/brand/mark.svg" width="16" height="16" alt="">
-      <div class="lockup"><img src="../docs/brand/mark.svg" alt=""><span class="wordmark">PR Intelligence</span><span class="tagline">GitHub PR Analysis Tool</span></div></div>
+    <div class="line"><img src="brand/mark.svg" width="64" height="64" alt="PR Intelligence mark"><img src="brand/mark.svg" width="32" height="32" alt=""><img src="brand/favicon.svg" width="32" height="32" alt=""><img src="brand/favicon.svg" width="16" height="16" alt="">
+      <div class="lockup"><img src="brand/mark.svg" alt=""><span class="wordmark">PR Intelligence</span><span class="tagline">GitHub PR Analysis Tool</span></div></div>
   </section>
 
   <section>
     <h2>Severity badge</h2>
     <div class="line"><span class="badge sev-critical">Critical</span><span class="badge sev-high">High</span><span class="badge sev-medium">Medium</span><span class="badge sev-low">Low</span><span class="badge sev-none">None</span><span class="badge sev-none">No risks</span><span class="badge unscanned">Not scanned</span></div>
+  </section>
+
+  <section>
+    <h2>Severity distribution with zero counts</h2>
+    <div class="bar" role="img" aria-label="3 findings by severity"><i class="m-high" style="flex:1"></i><i class="m-medium" style="flex:2"></i></div>
+    <div class="legend"><span><i class="dot m-critical"></i>Critical <b class="muted">0</b></span><span><i class="dot m-high"></i>High <b class="t-high">1</b></span><span><i class="dot m-medium"></i>Medium <b class="t-medium">2</b></span><span><i class="dot m-low"></i>Low <b class="muted">0</b></span></div>
   </section>
 
   <section>
@@ -39,10 +49,10 @@
   <section>
     <h2>Analyze form states</h2>
     <div class="states">
-      <form class="pr-form"><p class="label">Empty (button disabled)</p><div class="field"><input type="url" placeholder="https://github.com/owner/repo/pull/123" aria-label="Empty"><button class="btn" type="button" disabled>Analyze PR</button></div></form>
-      <form class="pr-form"><p class="label">Filled, focused</p><div class="field is-focus"><input type="url" value="https://github.com/acme/api/pull/142" aria-label="Filled"><button class="btn" type="button">Analyze PR</button></div></form>
-      <form class="pr-form"><p class="label">Loading</p><div class="field"><input type="url" value="https://github.com/acme/api/pull/142" aria-label="Loading" disabled><button class="btn" type="button" disabled>◌ Analyzing...</button></div></form>
-      <form class="pr-form"><p class="label">Error</p><div class="field is-error"><input type="url" value="https://github.com/acme/api/issues/9" aria-label="Error" aria-invalid="true"><button class="btn" type="button">Analyze PR</button></div><p class="form-error" role="alert">Failed to analyze PR. Please check the GitHub URL.</p></form>
+      <form class="pr-form"><p class="label">Empty (button disabled)</p><div class="field"><input type="url" placeholder="https://github.com/owner/repo/pull/123" aria-label="Empty" aria-describedby="hint-empty"><button class="btn" type="button" disabled>Analyze PR</button></div><p class="form-hint" id="hint-empty">Paste the link to a public GitHub pull request, then press Analyze PR.</p></form>
+      <form class="pr-form"><p class="label">Filled, focused</p><div class="field is-focus"><input type="url" value="https://github.com/acme/api/pull/142" aria-label="Filled" aria-describedby="hint-filled"><button class="btn" type="button">Analyze PR</button></div><p class="form-hint" id="hint-filled">Paste the link to a public GitHub pull request, then press Analyze PR.</p></form>
+      <form class="pr-form"><p class="label">Loading</p><div class="field"><input type="url" value="https://github.com/acme/api/pull/142" aria-label="Loading" aria-describedby="hint-loading" disabled><button class="btn" type="button" disabled>Analyze PR</button></div><p class="form-hint" id="hint-loading">Paste the link to a public GitHub pull request, then press Analyze PR.</p></form>
+      <form class="pr-form"><p class="label">Error</p><div class="field is-error"><input type="url" value="https://github.com/acme/api/issues/9" aria-label="Error" aria-describedby="hint-error form-error" aria-invalid="true"><button class="btn" type="button">Analyze PR</button></div><p class="form-hint" id="hint-error">Paste the link to a public GitHub pull request, then press Analyze PR.</p><p class="form-error" id="form-error" role="alert">Failed to analyze PR. Please check the GitHub URL.</p></form>
     </div>
   </section>
 
@@ -71,11 +81,21 @@
   </section>
 
   <section>
+    <h2>Machines, small, standing on the footer (privacy, terms or contact pages, not designed yet)</h2>
+    <div class="machines machines-small">
+      <img class="cabinet" src="illustrations/mainframe.svg" alt="">
+      <img class="tape" src="illustrations/tape-drive.svg" alt="">
+      <img class="printer" src="illustrations/line-printer.svg" alt="">
+      <img class="punch" src="illustrations/card-punch.svg" alt="">
+      <img class="terminal" src="illustrations/terminal.svg" alt="">
+    </div>
+    <div class="site-footer">PR Intelligence • GitHub PR Analysis Tool</div>
+  </section>
+
+  <section>
     <h2>Colors (tokens.css)</h2>
     <div class="sw">
-      <div><i style="background:var(--brand-gradient)"></i>brand-gradient</div>
-      <div><i style="background:var(--cta-bg)"></i>cta-bg #10b981</div>
-      <div><i style="background:var(--mark-glyph)"></i>mark-glyph #06231f</div>
+      <div><i style="background:var(--cta-bg)"></i>cta-bg</div>
       <div><i style="background:var(--sev-critical-badge)"></i>sev-critical-badge</div>
       <div><i style="background:var(--sev-critical-mark)"></i>sev-critical-mark</div>
       <div><i style="background:var(--sev-high-mark)"></i>sev-high-mark</div>
@@ -83,8 +103,25 @@
       <div><i style="background:var(--sev-low-mark)"></i>sev-low-mark</div>
       <div><i style="background:var(--sev-none-mark)"></i>sev-none-mark</div>
       <div><i style="background:var(--surface-page)"></i>surface-page</div>
+      <div><i style="background:var(--surface-band)"></i>surface-band</div>
       <div><i style="background:var(--surface-card)"></i>surface-card</div>
+      <div><i style="background:var(--surface-inset)"></i>surface-inset</div>
       <div><i style="background:var(--surface-border)"></i>surface-border</div>
+      <div><i style="background:var(--sev-high-fill)"></i>sev-high-fill</div>
+      <div><i style="background:var(--sev-medium-fill)"></i>sev-medium-fill</div>
+      <div><i style="background:var(--sev-low-fill)"></i>sev-low-fill</div>
+      <div><i style="background:var(--strip-bg)"></i>strip-bg</div>
+      <div><i style="background:var(--hole-fill)"></i>hole-fill</div>
+      <div><i style="background:var(--input-border)"></i>input-border</div>
+      <div><i style="background:var(--print-ink)"></i>print-ink</div>
+      <div><i style="background:var(--case)"></i>case</div>
+      <div><i style="background:var(--screen)"></i>screen</div>
+      <div><i style="background:var(--screen-text)"></i>screen-text</div>
+      <div><i style="background:var(--screen-bright)"></i>screen-bright</div>
+      <div><i style="background:var(--focus)"></i>focus</div>
+      <div><i style="background:var(--text-primary)"></i>text-primary</div>
+      <div><i style="background:var(--text-secondary)"></i>text-secondary</div>
+      <div><i style="background:var(--text-faint)"></i>text-faint</div>
     </div>
   </section>
 </main>
