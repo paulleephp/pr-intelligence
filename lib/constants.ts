@@ -20,7 +20,7 @@ export const ERROR_MESSAGES = {
 
 /** The limit per visitor, counted together across the API routes. */
 export const RATE_LIMIT = {
-  MAX_REQUESTS: 40, // 20 analyses: the page makes two requests for each.
+  MAX_REQUESTS: 10, // 5 analyses: the page makes two requests for each.
   WINDOW_MS: 60_000,
   MAX_VISITORS: 10_000, // Keeps memory use small. Above it, the oldest count is dropped.
 } as const;
