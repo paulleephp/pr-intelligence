@@ -5,8 +5,13 @@
 import { describe, expect, it } from "vitest";
 import { summarizePr } from "@/lib/diff/core";
 import type { ChangedFile } from "@/lib/types/pr/metadata";
-import { countChangedFiles, getUnchangedFilenames, isUnchangedFile } from "../_lib/change-summary";
-import { FILES, UNSCANNED } from "./fixtures";
+import {
+  countChangedFiles,
+  getUnchangedFilenames,
+  getUnscannedChangedFiles,
+  isUnchangedFile,
+} from "../_lib/change-summary";
+import { buildAnalysis, FILES, UNSCANNED } from "./fixtures";
 
 describe("countChangedFiles", () => {
   it.each<[number, string, ChangedFile[]]>([
@@ -45,5 +50,18 @@ describe("getUnchangedFilenames", () => {
 
   it("returns an empty set when no file is unchanged", () => {
     expect(getUnchangedFilenames([FILES.high, UNSCANNED.binary]).size).toBe(0);
+  });
+});
+
+describe("getUnscannedChangedFiles", () => {
+  it("returns the unscanned files, with or without a finding, but not the unchanged ones", () => {
+    const { binary, noPatch, unchanged, deletedMigration } = UNSCANNED;
+    const analysis = buildAnalysis([FILES.clean, binary, noPatch, unchanged, deletedMigration]);
+
+    expect(getUnscannedChangedFiles(analysis).map((file) => file.filename)).toEqual([
+      binary.filename,
+      noPatch.filename,
+      deletedMigration.filename,
+    ]);
   });
 });

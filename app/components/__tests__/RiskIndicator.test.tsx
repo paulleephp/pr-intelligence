@@ -8,10 +8,43 @@ const aggregateOf = (files: Parameters<typeof buildAnalysis>[0]) =>
   buildAnalysis(files).analysis.aggregate;
 
 describe("RiskIndicator", () => {
-  it("shows an empty state when nothing was detected", () => {
-    render(<RiskIndicator aggregate={aggregateOf([FILES.clean])} />);
+  // D3: the wording is from design/analysis-empty.html.
+  describe("with no findings", () => {
+    const clean = aggregateOf([FILES.clean]);
 
-    expect(screen.getByText("No risky changes detected.")).toBeInTheDocument();
+    it("says nothing was detected, and that this doesn't prove the change is safe", () => {
+      render(<RiskIndicator aggregate={clean} />);
+
+      expect(screen.getByText("No risky changes detected")).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          "None of the rules matched this PR. The rules only cover known patterns, so this doesn't prove the change is safe.",
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it.each([
+      [1, "1 file wasn't scanned (binary or no diff)."],
+      [3, "3 files weren't scanned (binary or no diff)."],
+    ])("with %i unscanned, says: %s", (unscannedCount, note) => {
+      render(<RiskIndicator aggregate={clean} unscannedCount={unscannedCount} />);
+
+      expect(screen.getByText(note)).toBeInTheDocument();
+    });
+
+    it("has no unscanned note when every file was scanned", () => {
+      render(<RiskIndicator aggregate={clean} unscannedCount={0} />);
+
+      expect(screen.queryByText(/scanned/)).not.toBeInTheDocument();
+    });
+  });
+
+  // PRDashboard shows the unscanned count when there are findings.
+  it("shows neither the no-findings message nor the unscanned note when there are findings", () => {
+    render(<RiskIndicator aggregate={aggregateOf([FILES.low])} unscannedCount={2} />);
+
+    expect(screen.queryByText("No risky changes detected")).not.toBeInTheDocument();
+    expect(screen.queryByText(/scanned/)).not.toBeInTheDocument();
   });
 
   it("uses the plural for a level with several findings", () => {
@@ -29,7 +62,6 @@ describe("RiskIndicator", () => {
       .map((el) => el.previousSibling?.textContent);
     expect(headings).toEqual(["Critical", "Low"]);
     expect(screen.queryByText("High")).not.toBeInTheDocument();
-    expect(screen.queryByText("No risky changes detected.")).not.toBeInTheDocument();
   });
 
   it("pluralises the finding count", () => {
