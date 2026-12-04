@@ -1,0 +1,30 @@
+/* Sample analysis on the landing page (D9), between the machines and the
+   terminal. Landing page only. The card uses the results page's own styles
+   (analysis.css); only the width, heading and some spacing are set here. */
+.sample {
+  max-width: 48rem; /* as wide as the form and the terminal */
+  margin: 0 auto 64px;
+}
+.sample-title {
+  font: 600 1.3rem var(--font-display);
+}
+.sample-note {
+  margin: 4px 0 16px;
+  font-size: 1rem;
+  color: var(--text-secondary);
+}
+.sample h4 {
+  margin-top: 0;
+}
+.sample .legend {
+  column-gap: 14px; /* all four fit on one line in the narrower card */
+}
+.sample .fbs:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 640px) {
+  .sample {
+    margin-bottom: 40px;
+  }
+}
