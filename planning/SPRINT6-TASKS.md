@@ -152,5 +152,20 @@ Last, once the look is final: `docs/screenshots/` for the README.
 
 **Docs (mochi, after merge):** `docs/DESIGN-DECISIONS.md` (API), AGENTS.md decision 10, and a note in `docs/DEPLOY.md`: with a CDN in front of the server, all visitors would share the CDN's addresses, so the limit would need to change.
 
+## S6-T13. Refuse PRs with more than 300 files (boba, S) — not started, sprint to be confirmed by the user
+**Depends on:** #91 (S6-T12) merged.
+**Why (user, 2026-12-04, in the #91 review):** "if the PR has more than 300 files, we won't process those PRs." S6-T12 counts our API requests, not the GitHub requests they cause: the analysis makes one per 100 files, so a 3,000-file PR costs 30 (banh-mi). This replaces the 3,000-file cutoff decided on 2026-11-23 (`TODO.md`). No partial analysis and no "truncated" warning.
+
+- **Check first:** `GET /api/pr/analysis` reads `changed_files` from `pulls.get` and refuses the PR before any files are fetched. Don't count the `listFiles` result, which would already have cost the requests. Exactly 300 files still works. One named constant.
+- **Answer:** 400 with `{ error }`: "This PR has more than 300 changed files, which is too many to analyze." 400 keeps the API contract as it is (AGENTS.md decision 10); `toRouteResponse` doesn't map 400 yet.
+- `GET /api/pr` doesn't change. The page shows the analysis error when that request fails, so it needs no change.
+- **GitHub requests:** at most 4 per analysis request (the check and 3 pages), plus 1 for the PR details.
+
+**Acceptance:** a PR with 301 files gets the 400 and no `listFiles` request; a PR with 300 files is analyzed in full; a missing PR, a bad token and GitHub's own limit give the same errors as today.
+
+**Tests (kimchi, after merge):** the cases above, and the message showing on the page.
+
+**Docs (mochi, after merge):** `docs/KNOWN-LIMITATIONS.md` ("Changed files capped at 3,000 per PR"), README "Known Limitations", `TODO.md`, AGENTS.md and `docs/DESIGN-DECISIONS.md`.
+
 ## P15. Regex refactor (the user)
 Moved to the next iteration (user, 2026-12-04): "my regex refactor can wait. We'll deploy as soon as the rest are ready". Brief in `POLISH-TASKS.md`.
