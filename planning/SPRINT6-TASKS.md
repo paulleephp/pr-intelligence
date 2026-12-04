@@ -59,7 +59,7 @@
 
 **Acceptance:** matches D4 at 1280 px and 375 px; the cards don't jump when results replace the skeleton, apart from height differences that depend on the PR's data; with reduced motion, the loading layer is gone from the DOM once results show; at 375 × 667, "Analyzing PR" and its printer are fully visible without scrolling, leaving room for S6-T10's line; a screen reader hears once that the analysis is running; a short screen recording in the PR.
 
-## S6-T3. Logo, favicon and header (takoyaki, S) — U8 — in review (#93)
+## S6-T3. Logo, favicon and header (takoyaki, S) — U8 — merged (#93, 2026-12-04)
 **Depends on:** S6-T2 merged, and D7 (the new logo, option B) merged. The header links don't need D7 and can go first.
 - Header: D7's mark and the wordmark as in the prototype, instead of 🚀 and green text. The app's copy is a separate file under `public/images/logos/`. `/_next/image` returns 404 in production, so check that the mark loads from a production build.
 - Remove the tokens only the old logo and title gradient used, as D7 does: `brand-emerald`, `brand-cyan`, `brand-gradient`, `mark-glyph`.
@@ -76,7 +76,7 @@ After each merge. Behaviour doesn't change, so most tests should pass as they ar
 - After S6-T3: the header has no Dashboard link, and the GitHub link goes to the project.
 - Add: severity badges follow D5 (whether critical is still the only filled one is decided there); "modified" and medium severity don't share a color; the header mark renders.
 
-## S6-T5. Compare the app with the prototype (galbi, S)
+## S6-T5. Compare the app with the prototype (galbi, S) — in progress
 After S6-T3. Run `sprint-6` locally and compare it with `design/` at 1280, 768 and 375 px, including the loading, error, "No risks" and "Not scanned" states. Send mochi a list of differences: what, where, and whether the app or the prototype should change. No app code.
 
 ## S6-T6. Polish (sized when it's known)
@@ -85,7 +85,7 @@ Items from S6-T5, from the live site and from the user. mochi adds each one here
 ## S6-T7. New screenshots (takoyaki, XS)
 Last, once the look is final: `docs/screenshots/` for the README.
 
-## S6-T8. Stop repeated submits (takoyaki, XS)
+## S6-T8. Stop repeated submits (takoyaki, XS) — in progress
 **Depends on:** S6-T2b merged (same form and loading code); if D4 is late, do it after S6-T3.
 **Why (user, 2026-12-04):** "Do not let the user hammer the button to submit PR." Each analysis makes at least three GitHub requests from a limit shared by all visitors. The form is already disabled while a request runs, but the button is active again as soon as it finishes, so quick errors can be repeated without pause.
 - **While a request runs:** ignore any further submit, by click or Enter. Guard it in `usePRReport` with a ref, not only through the disabled button. Today a second `analyze` call cancels the first in the browser and starts another, but the server may still finish both.
