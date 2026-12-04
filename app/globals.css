@@ -1,30 +1,108 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Design tokens (S6-T1): the values of design/tokens.css ("Greenbar", D5), one light
+   theme, as Tailwind theme tokens (bg-card, text-sev-high, rounded-card, ...). Names drop
+   the "surface-" and "text-" prefixes and the "-text" suffix of design/tokens.css; see the
+   S6-T1 brief. Severity: sev-<level> is the text color, -mark the dot and bar, -border and
+   -fill the badge. */
+@theme {
+  --color-brand-emerald: #34d399;
+  --color-brand-cyan: #22d3ee;
+  --color-cta: #0b6b4c;
+  --color-cta-hover: #095a40;
+  --color-cta-text: #ffffff;
+  --color-mark-glyph: #06231f;
+  --color-wordmark: #0c3529;
+
+  --color-sev-critical: #a50f35;
+  --color-sev-critical-mark: #a80f38;
+  --color-sev-critical-badge: #bd1540;
+  --color-sev-critical-badge-text: #ffffff;
+  --color-sev-high: #8f3a00;
+  --color-sev-high-mark: #c24a00;
+  --color-sev-high-border: #e39a68;
+  --color-sev-high-fill: #ffeadb;
+  --color-sev-medium: #6b4e00;
+  --color-sev-medium-mark: #ad8500;
+  --color-sev-medium-border: #d3b24a;
+  --color-sev-medium-fill: #fff3c4;
+  --color-sev-low: #0b5680;
+  --color-sev-low-mark: #2a8cc4;
+  --color-sev-low-border: #8fc0dd;
+  --color-sev-low-fill: #e2f2fb;
+  --color-sev-none: #45635a;
+  --color-sev-none-mark: #728f84;
+  --color-sev-none-border: #9dbbad;
+
+  --color-status-added: #17653f;
+  --color-status-modified: #45635a;
+  --color-status-removed: #9c3345;
+  --color-status-renamed: #1b5f85;
+  --color-status-copied: #674791;
+  --color-status-border: #b3cebf;
+
+  --color-state-open: #08704a;
+  --color-state-merged: #7437ba;
+  --color-state-closed: #ab2b48;
+
+  /* Page and band are the two stripes of the paper. */
+  --color-page: #d8eade;
+  --color-band: #e3f0e8;
+  --color-card: #fcfefc;
+  --color-inset: #eaf4ee;
+  --color-border: #b3cebf;
+
+  /* Paper edges: the strip with the feed holes. Sizes are in :root below. */
+  --color-strip-bg: #f3f9f5;
+  --color-strip-edge: #b3cebf;
+  --color-hole-fill: #93ad9f;
+  --color-hole-edge: #7c998a;
+
+  --color-primary: #0c3529;
+  --color-secondary: #35584b;
+  --color-faint: #4b6a5e;
+
+  --color-input-border: #5d8674;
+  --color-focus: #0b6b4c;
+
+  /* Nearly square corners, like cut paper. */
+  --radius-card: 4px;
+  --radius-inset: 3px;
+  --radius-control: 4px;
+  --shadow-float: 0 6px 20px rgb(12 53 41 / 22%);
 }
 
+/* Fonts load through next/font in app/layout.tsx, which sets the --font-plex-* variables. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  /* STYLEGUIDE.md "Text" faint (D1b): 4.63:1 on the card, 5.10:1 on the page. */
-  --color-faint: #82828b;
+  --font-sans: var(--font-plex-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-plex-condensed), var(--font-plex-sans), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SF Mono", Menlo, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
+/* One light theme. Paper sizes (design/paper.css; the page background is S6-T2): one
+   feed hole per stripe, narrower strips on small screens. */
+:root {
+  color-scheme: light;
+  --stripe: 40px;
+  --strip: 40px;
+  --hole: 7px;
+}
+@media (max-width: 1023px) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --strip: 28px;
+    --hole: 5.5px;
+  }
+}
+@media (max-width: 640px) {
+  :root {
+    --strip: 12px;
+    --hole: 3px;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-page);
+  color: var(--color-primary);
 }
 
 /* React Loading Skeleton - Dark Theme */
