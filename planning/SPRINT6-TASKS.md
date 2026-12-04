@@ -197,7 +197,7 @@ Last, once the look is final: `docs/screenshots/` for the README.
 1. On https://prrev.you, analyze a public PR with more than 300 changed files. Expected: "This PR has more than 300 changed files, which is too many to analyze." and no report. A report means the new version isn't live.
 2. Wait a minute, then analyze a small PR 6 times within one minute. Expected: the first 5 work and the 6th is refused with "Too many requests. Please wait a minute and try again." If the 6th works, the lower limit isn't live.
 
-## S6-T14. Accept links to a PR's subpages (boba, XS) — merged (#105, 2026-12-04), tests in review (#107); added by the user, 2026-12-04
+## S6-T14. Accept links to a PR's subpages (boba, XS) — merged (#105, with tests #107, 2026-12-04); added by the user, 2026-12-04
 **Depends on:** nothing.
 **Why (user, 2026-12-04):** "can we support PR urls such as" `https://github.com/nodejs/node/pull/68016/changes`, `/commits` and `/checks`. People copy the address from whichever tab they're on, and today these get "Invalid GitHub URL format".
 
