@@ -5,10 +5,21 @@ import type { PRAggregate, PRAnalysisResponse } from "@/lib/types/pr/metadata";
 import type { ChangedFileRow, FileSeverity, PRReport, SeverityCountMap } from "./report";
 
 export interface StatTileProps {
-  label: string;
-  value: string | number;
+  label: ReactNode;
+  value: ReactNode;
   tone?: string;
-  hint?: string;
+  hint?: ReactNode;
+}
+
+export interface SkProps {
+  /** CSS width of the block, e.g. "12ch". */
+  w: string;
+}
+
+export interface LoadingLayerProps {
+  /** The results are in: fade out, then call onGone. */
+  done: boolean;
+  onGone: () => void;
 }
 
 export interface SeverityBadgeProps {
@@ -37,6 +48,10 @@ export interface PRDashboardProps {
 export interface PRResultsProps {
   report: PRReport | null;
   loading: boolean;
+}
+
+export interface PRReportProps {
+  report: PRReport;
 }
 
 export interface PRSummaryProps {
