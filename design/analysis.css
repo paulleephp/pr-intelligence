@@ -293,7 +293,8 @@ tbody td:nth-child(2) {
   color: var(--text-faint);
 }
 
-/* Three areas beside each other leave too little room for the paths. */
+/* Areas: three columns from 1280px, two from 1024px, one below, so the paths
+   have room beside the labels. */
 @media (max-width: 1279px) {
   .areas {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -301,7 +302,8 @@ tbody td:nth-child(2) {
 }
 @media (max-width: 1023px) {
   .grid-2,
-  .lower {
+  .lower,
+  .areas {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -309,8 +311,7 @@ tbody td:nth-child(2) {
   .summary-head {
     flex-direction: column;
   }
-  .grid-3,
-  .areas {
+  .grid-3 {
     grid-template-columns: minmax(0, 1fr);
   }
   .card {
