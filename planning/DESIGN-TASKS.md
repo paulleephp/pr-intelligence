@@ -155,7 +155,7 @@
 **Order on the landing page:** title, form with its line, the five machines in pale greens, the sample result (D9), the terminal, footer. The small terminal stays in the machine row unless the two look odd together.
 **Acceptance:** exact wording; no sideways scroll at 375 px; `npm run check` passes. Branch `sprint-6-d8`.
 
-## D9. Sample analysis result on the landing page (Sprint 6, S6-T11) (S) — built, PR after D8
+## D9. Sample analysis result on the landing page (Sprint 6, S6-T11) (S) — first sample built; carousel with three in progress, PR after D8
 **Why (user, 2026-12-04):** "above how it works, I think we need a sample analysis result show casing what the user will see after analysis. Doesn't need to contain everything; showing a couple of serverity breakdown would be enough".
 **Depends on:** D8 (its own PR after it).
 **Scope:** a section between the machines and the terminal, with a small part of the results page:
@@ -174,3 +174,14 @@
 - "Sample PR" stands where the real page has the PR number and state. No author, repository or file name.
 - Data from an invented 8-file PR run through the real `analyzeDiff`: 5 findings, 1 high (R015), 3 medium (R001 twice, R003), 1 low (R005); files: 1 high, 3 medium, 1 low, 3 none. Overall High, not Critical, so the solid red badge doesn't pull attention from the form.
 - Differences from `analysis.html`: both charts share one card; "Files by severity" uses the small label style; the legend's column gap is 14 px, not 20. Headings: h2 "Sample analysis", h3 the PR title, h4 the charts.
+
+**Three samples in a carousel (user, 2026-12-04):** "Sample analysis looks good, can we add two more analysis, possibly with carousel?"
+- **First:** the High sample above, unchanged.
+- **Second:** a PR with a Critical finding, so visitors see the strongest level. It isn't first, so the solid red badge doesn't compete with the form.
+- **Third:** a PR with no findings, with D3's message and "No risks" badge and no severity breakdowns (the rule for real results).
+- Data for both comes from invented PRs run through the real `analyzeDiff`, like the first.
+- **The visitor moves it, never a timer.** Previous and next buttons, plus a way to see which of the three is showing and to jump to one. Swiping works on phones. These controls are the only clickable things in the section.
+- All three take the same height, so the terminal below doesn't move when switching.
+- Works with the keyboard, with visible focus. Cards that aren't showing can't be reached by keyboard or screen reader, or all three are readable in order; galbi picks one. No sliding with `prefers-reduced-motion`.
+- The label "Example data, not a real pull request." stays visible for all three.
+- Prefer CSS scroll snapping over a script or library. Without JavaScript the first sample still shows.
