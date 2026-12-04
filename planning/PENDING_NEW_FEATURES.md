@@ -60,6 +60,7 @@ Suggested order: **U5 (routing) first**, because it reshapes the page the other 
 - The AI assessment (Sprint 7) doesn't use the PR description; only `body_html` is needed here.
 
 ## U7. Theme-derived color palette (S–M, frontend only) — scheduled: Sprint 6, S6-T1 and S6-T2
+- **Superseded 2026-12-04:** the dark palette below was replaced by the light Greenbar design (D5) before it was built. Follow STYLEGUIDE.md and `SPRINT6-TASKS.md`.
 - Adopted 2026-11-24. Values and rules: STYLEGUIDE.md "Colors and brand"; visual reference: `docs/style-guide.html`. **Build from the design prototype** in `design/` (D1, #46): `tokens.css`, `components.css` and the landing and analysis pages show the target. U8 (logo) is in the same prototype's header.
 - Proposal with previews: https://claude.ai/artifact/Bv7UpWUdm3ikH5jiUTgmtd (private until shared from its Share menu).
 - All colors derived in OKLCH from the anchors: title gradient (emerald-400 → cyan-400) and the CTA (emerald-500). The anchors themselves don't change.

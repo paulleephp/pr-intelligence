@@ -88,7 +88,7 @@
 - **Affected areas** isn't in the skeleton, because many PRs don't have that section.
 - **Skeleton labels** are real text only where they stay in the same place in every result. The severity parts are plain blocks, so a PR with no findings doesn't briefly promise a breakdown.
 
-## D5. Light design instead of dark: Greenbar (Sprint 6) (M) — reviewed, ready to merge (#81)
+## D5. Light design instead of dark: Greenbar (Sprint 6) (M) — merged (#81, 2026-12-04)
 **Why (user, 2026-12-04):** "I'm tired of seeing sass sites in dark mode. Can we design light colored design instead?" Light replaces dark: one theme, no toggle.
 **Step 1, the user picks a direction:** two clearly different light directions, each shown on the landing page and the analysis page (desktop and phone). Not a plain inversion of the dark palette, and not a generic white SaaS page. Send mochi screenshots or pages the user can open. Don't restyle the rest before the user picks.
 **Step 2, apply it:** new values in `design/tokens.css`, keeping the token names so layouts and the app's code don't change. Every page in `design/` follows, including D3, D4 and the AI pages (D2).
