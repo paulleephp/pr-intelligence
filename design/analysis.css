@@ -94,7 +94,7 @@
 }
 .metric {
   display: grid;
-  grid-template-columns: 5.5rem 1fr auto;
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
   gap: 12px;
   padding: 10px 12px;
   align-items: start;
@@ -107,6 +107,7 @@
   flex-wrap: wrap;
   gap: 6px;
   margin-top: 8px;
+  overflow-wrap: anywhere;
 }
 .warn {
   color: var(--sev-medium-text);
@@ -175,6 +176,22 @@
 }
 .level-group + .level-group {
   margin-top: 20px;
+}
+/* Risk indicators when no rule matched. Neutral colors only: no findings
+   doesn't mean the change is safe. */
+.no-findings {
+  padding: 16px;
+  color: var(--text-secondary);
+}
+.no-findings .title {
+  margin-bottom: 4px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.unscanned-note {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--surface-border);
 }
 .table-wrap {
   overflow-x: auto;
@@ -250,7 +267,8 @@ th.r {
     padding: 16px;
   }
   .metric {
-    grid-template-columns: 4.5rem 1fr auto;
+    grid-template-columns: 4.25rem minmax(0, 1fr) auto;
+    gap: 8px;
   }
   .table-wrap {
     display: none;
