@@ -5,8 +5,8 @@
  * many visitors are kept: rate-limit.test.ts (both in lib/__tests__).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { mockPRAnalysisSuccess, mockPRMetadataSuccess, mockPRUrls } from "@/app/__tests__/fixtures";
 import { RATE_LIMIT } from "@/lib/constants";
-import { mockPRAnalysisSuccess, mockPRMetadataSuccess, mockPRUrls } from "./fixtures";
 import { createMockRequest } from "./test-utils";
 
 const { mockGetPRMetadata, mockGetFullPRAnalysis } = vi.hoisted(() => ({
@@ -21,8 +21,7 @@ vi.mock("@/lib/github/pr-metadata/get", () => ({
 
 // Fresh modules per test. The counts last as long as the module, but the fake clock starts again at 0
 // for each test, so counts left by another test would end at the wrong time.
-let metadataRoute: typeof import("@/app/api/pr/route");
-let analysisRoute: typeof import("@/app/api/pr/analysis/route");
+let app: typeof import("../app").app;
 
 const LIMIT = RATE_LIMIT.MAX_REQUESTS;
 const ANALYSES = LIMIT / 2; // the page makes two requests for each
@@ -31,11 +30,12 @@ const githubCalls = () =>
   mockGetPRMetadata.mock.calls.length + mockGetFullPRAnalysis.mock.calls.length;
 
 const metadata = (ip?: string, url: string = mockPRUrls.validPR) =>
-  metadataRoute.GET(createMockRequest("/api/pr", url, ip ? { "x-forwarded-for": ip } : {}));
+  app.request(createMockRequest("/api/pr", url, ip ? { "x-forwarded-for": ip } : {}));
 const analysis = (ip?: string, url: string = mockPRUrls.validPR) =>
-  analysisRoute.GET(
-    createMockRequest("/api/pr/analysis", url, ip ? { "x-forwarded-for": ip } : {}),
-  );
+  app.request(createMockRequest("/api/pr/analysis", url, ip ? { "x-forwarded-for": ip } : {}));
+
+const post = (path: string, ip: string) =>
+  app.request(path, { method: "POST", headers: { "x-forwarded-for": ip } });
 
 /** The statuses of `times` requests to /api/pr, without repeats. */
 const statusesOf = async (times: number, ip?: string) => {
@@ -52,8 +52,7 @@ const newVisitor = () => `203.0.113.${++lastVisitor}`;
 beforeEach(async () => {
   vi.useFakeTimers();
   vi.resetModules();
-  metadataRoute = await import("@/app/api/pr/route");
-  analysisRoute = await import("@/app/api/pr/analysis/route");
+  ({ app } = await import("../app"));
   mockGetPRMetadata.mockReset().mockResolvedValue(mockPRMetadataSuccess);
   mockGetFullPRAnalysis.mockReset().mockResolvedValue(mockPRAnalysisSuccess);
 });
@@ -126,11 +125,23 @@ describe("API limit per visitor", () => {
     for (let i = 0; i <= LIMIT; i++) {
       expect((await metadata(ip, mockPRUrls.invalidDomain)).status).toBe(400);
       expect((await analysis(ip, mockPRUrls.invalidDomain)).status).toBe(400);
-      expect((await metadataRoute.POST()).status).toBe(405);
-      expect((await analysisRoute.POST()).status).toBe(405);
+      expect((await post("/api/pr", ip)).status).toBe(405);
+      expect((await post("/api/pr/analysis", ip)).status).toBe(405);
     }
 
     expect(await statusesOf(LIMIT, ip)).toEqual([200]);
+  });
+
+  // A HEAD request calls GitHub like a GET does.
+  it("counts HEAD requests too", async () => {
+    const ip = newVisitor();
+    const path = `/api/pr?url=${encodeURIComponent(mockPRUrls.validPR)}`;
+    const init = { method: "HEAD", headers: { "x-forwarded-for": ip } };
+    for (let i = 0; i < LIMIT; i++) {
+      expect((await app.request(path, init)).status).toBe(200);
+    }
+
+    expect((await metadata(ip)).status).toBe(429);
   });
 
   it("still answers an invalid URL with 400 when the visitor is over the limit", async () => {

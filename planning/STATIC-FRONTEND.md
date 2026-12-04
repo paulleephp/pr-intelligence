@@ -1,6 +1,6 @@
 # Static frontend and Hono API server
 
-**Status:** checked (S6-T15, boba, 2026-12-04): it can be done. Go-ahead from the user, 2026-12-04, given to boba ("ok start the replacement"). Task A is merged (#108). **Task B is part of the Sprint 6 release** (user, 2026-12-04: "b will be part of it"), so the AI route in Sprint 7 is written once, for Hono. Release steps: `SPRINT6-TASKS.md` "Release".
+**Status: merged into `sprint-6` (#108, #109 with #110, docs), 2026-12-04; not released yet.** Checked first in S6-T15 (boba): it can be done. Go-ahead from the user, 2026-12-04, given to boba ("ok start the replacement"). Task A is merged (#108). **Task B is part of the Sprint 6 release** (user, 2026-12-04: "b will be part of it"), so the AI route in Sprint 7 is written once, for Hono. Release steps: `SPRINT6-TASKS.md` "Release".
 
 **Goal:** Next.js no longer runs in production. Caddy serves static pages, and a small Hono server answers `/api/pr`, `/api/pr/analysis` and `/health`. Next.js stays as the build tool.
 
@@ -32,9 +32,9 @@
 
 ## Tasks
 - **A (boba, XS), merged (#108, 2026-12-04):** replace `NextRequest` and `NextResponse` with the standard `Request` and `Response` where the routes are now. Can ship alone.
-- **B (boba, M), in review (#109):** `server/`, the moved routes, static export, `deploy.yml`, `release.sh`, `check-site.sh`, the Caddyfile and local development, in one PR, because the export fails while the routes are in `app/`.
+- **B (boba, M), merged (#109):** `server/`, the moved routes, static export, `deploy.yml`, `release.sh`, `check-site.sh`, the Caddyfile and local development, in one PR, because the export fails while the routes are in `app/`.
 - **C (kimchi, S), merged into B's branch (#110):** the test changes, as a PR into B's branch: new imports in `api-pr.test.ts`, `api-rate-limit.test.ts`, `health.test.ts` and `test-utils.ts`, and `server/` in `vitest.config.ts`.
-- **D (mochi, S):** `docs/DEPLOY.md`, AGENTS.md (tech stack, decisions 10 and 19), the architecture text and diagram.
+- **D (mochi, S), done:** `docs/DEPLOY.md`, AGENTS.md (tech stack, decisions 10 and 19), the architecture text and diagram.
 
 **One `setup.sh` run:** B's Caddyfile also includes what Sprint 7 needs there: `POST /api/pr/assessment`, the HSTS header, and a proxy timeout long enough for an AI call (S7-T3). Until that route exists, the server answers the POST with an error and does nothing.
 

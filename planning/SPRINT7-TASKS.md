@@ -88,7 +88,7 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 ## S7-T3. Assessment route (backend, M)
 **Role:** Coder (backend)
 **Depends on:** S7-T1, S7-T2
-**Files:** new `app/api/pr/assessment/route.ts`; `lib/schemas/request.ts`; `lib/api.ts` and `lib/api-constants.ts` (allowlist, timeout); AGENTS.md Key Decision 10 and README "Design Decisions" (API)
+**Files:** new `server/routes/assessment.ts`, mapped in `server/app.ts`; `lib/schemas/request.ts`; `lib/api.ts` and `lib/api-constants.ts` (allowlist, timeout); AGENTS.md Key Decision 10 and README "Design Decisions" (API)
 
 **Scope**
 - `POST /api/pr/assessment` with body `{ url, apiKey }`, validated with Zod:
@@ -100,7 +100,7 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 - `lib/api.ts`: add the endpoint to the allowlist with its own longer timeout (the 20s default is too short for AI calls) and Zod validation of the response.
 - **The key never appears in the URL, in logs or in the response.** It's read from the POST body, used once, and dropped.
 - **Caddy (P18 hardening):** Caddy rejects every method except GET and HEAD with 405, so add a named exception for `POST /api/pr/assessment` only in `deploy/Caddyfile`. The 16 KB body limit is fine: the body is just `{ url, apiKey }` (well under 1 KB), because the server rebuilds the payload itself; the 10 KB cap is on what goes to Claude, not on what comes in. A Caddyfile change reaches the server only when the user reruns `deploy/setup.sh` (a deploy doesn't update Caddy), so say so in the PR.
-- **Already done in S6-T17, once merged:** the Caddy exception above, the HSTS header below and the proxy timeout. The route itself goes into the Hono server in `server/`, not `app/api/`, so `maxDuration` doesn't apply (`STATIC-FRONTEND.md`).
+- **Already done in S6-T17 (#109):** the Caddy exception above and the HSTS header below. Caddy has no time limit on answers by default, so an AI call isn't cut off. The route runs on Hono, so `maxDuration` doesn't apply.
 - **HSTS (banh-mi, #68 review):** in the same Caddyfile change, add `header Strict-Transport-Security "max-age=31536000"` to `prrev.you`, before users send API keys.
 
 **Acceptance:** with Claude mocked, the server ignores any findings in the request body; a private repo is rejected before any Claude call; each error maps to its status; no log call contains the key.

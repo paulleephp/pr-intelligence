@@ -34,8 +34,6 @@ unpack() {
   rm -rf "$partial"
   mkdir -p "$partial"
   tar -xzf "$archive" -C "$partial" --no-same-owner
-  rm -rf "$partial/.next/cache"
-  ln -s /var/cache/pr-intelligence "$partial/.next/cache"
   mv -T "$partial" "$release"
 }
 
