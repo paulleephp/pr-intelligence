@@ -59,7 +59,7 @@
 
 **Acceptance:** matches D4 at 1280 px and 375 px; the cards don't jump when results replace the skeleton, apart from height differences that depend on the PR's data; with reduced motion, the loading layer is gone from the DOM once results show; at 375 × 667, "Analyzing PR" and its printer are fully visible without scrolling, leaving room for S6-T10's line; a screen reader hears once that the analysis is running; a short screen recording in the PR.
 
-## S6-T3. Logo, favicon and header (takoyaki, S) — U8 — in progress
+## S6-T3. Logo, favicon and header (takoyaki, S) — U8 — in review (#93)
 **Depends on:** S6-T2 merged, and D7 (the new logo, option B) merged. The header links don't need D7 and can go first.
 - Header: D7's mark and the wordmark as in the prototype, instead of 🚀 and green text. The app's copy is a separate file under `public/images/logos/`. `/_next/image` returns 404 in production, so check that the mark loads from a production build.
 - Remove the tokens only the old logo and title gradient used, as D7 does: `brand-emerald`, `brand-cyan`, `brand-gradient`, `mark-glyph`.
