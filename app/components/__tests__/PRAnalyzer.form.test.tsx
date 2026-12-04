@@ -141,8 +141,8 @@ describe("focus after an analysis", () => {
   });
 });
 
-// Next.js can hide a page instead of removing it when the visitor follows a link, and shows it again
-// with its state when they come back. React's Activity does the same here (banh-mi, #100).
+// With cacheComponents (off since #109), Next.js hides a page instead of removing it when the visitor
+// follows a link, and shows it again with its state. React's Activity does the same (banh-mi, #100).
 describe("leaving the page and coming back", () => {
   const page = (mode: "visible" | "hidden") => (
     <Activity mode={mode}>
