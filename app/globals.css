@@ -6,12 +6,9 @@
    S6-T1 brief. Severity: sev-<level> is the text color, -mark the dot and bar, -border and
    -fill the badge. */
 @theme {
-  --color-brand-emerald: #34d399;
-  --color-brand-cyan: #22d3ee;
   --color-cta: #0b6b4c;
   --color-cta-hover: #095a40;
   --color-cta-text: #ffffff;
-  --color-mark-glyph: #06231f;
   --color-wordmark: #0c3529;
 
   --color-sev-critical: #a50f35;
