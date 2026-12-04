@@ -1,9 +1,7 @@
-import { ERROR_MESSAGES } from "@/lib/constants";
 import { getFullPRAnalysis } from "@/lib/github/pr-metadata/get";
-import { methodNotAllowedResponse } from "@/lib/response";
-import { toRouteResponse } from "../../_lib/github/response";
-import { checkRateLimit } from "../../_lib/rate-limit";
-import { getPRUrlParam } from "../../_lib/request";
+import { toRouteResponse } from "../lib/github/response";
+import { checkRateLimit } from "../lib/rate-limit";
+import { getPRUrlParam } from "../lib/request";
 
 export async function GET(request: Request) {
   const parsed = getPRUrlParam(request);
@@ -20,8 +18,4 @@ export async function GET(request: Request) {
   const result = await getFullPRAnalysis(owner, repo, prNumber);
 
   return toRouteResponse(result);
-}
-
-export async function POST() {
-  return methodNotAllowedResponse(ERROR_MESSAGES.GET_EXPECTED);
 }
