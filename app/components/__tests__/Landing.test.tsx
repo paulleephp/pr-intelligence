@@ -1,10 +1,11 @@
 /**
- * The cartoon machines on the landing page (S6-T9, D6): decorative, below the form, and only there
- * while there's no report to show. Phones show only the printer, which is CSS and isn't checked here.
+ * The landing page below the form: the cartoon machines (S6-T9, D6) and "How it works" on the screen
+ * of an old terminal (S6-T10, D8). Both are only there while there's no report to show. What phones
+ * leave out is CSS and isn't checked here.
  */
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockPRMetadataSuccess } from "@/app/__tests__/fixtures";
 import type { PRMetadata } from "@/types/pr/metdata";
@@ -27,13 +28,22 @@ const MACHINES = ["mainframe", "tape-drive", "line-printer", "card-punch", "term
   (name) => `${FOLDER}${name}.svg`,
 );
 
-/** Every illustration but the printer of the loading state, which is in the same folder. */
+const illustrations = () =>
+  [...document.querySelectorAll("img")].filter((img) => img.getAttribute("src")?.includes(FOLDER));
 const machines = () =>
-  [...document.querySelectorAll("img")].filter((img) => {
-    const src = img.getAttribute("src") ?? "";
-    return src.includes("illustrations") && !src.includes("printer-printing");
-  });
-const sources = () => machines().map((img) => img.getAttribute("src"));
+  illustrations()
+    .map((img) => img.getAttribute("src") ?? "")
+    .filter((src) => MACHINES.includes(src));
+const howItWorks = () => screen.queryByRole("heading", { level: 2, name: "How it works" });
+
+const expectLanding = () => {
+  expect(machines()).toEqual(MACHINES);
+  expect(howItWorks()).toBeInTheDocument();
+};
+const expectNoLanding = () => {
+  expect(machines()).toEqual([]);
+  expect(howItWorks()).not.toBeInTheDocument();
+};
 
 /** Submits a PR whose metadata request waits until the returned function gives its result. */
 const submit = () => {
@@ -61,45 +71,51 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 
-describe("landing page machines", () => {
-  it("shows the five machines in order, hidden from screen readers", () => {
+describe("landing page", () => {
+  it("shows the five machines in order, then how it works in three steps", () => {
     render(<PRAnalyzer />);
 
-    expect(sources()).toEqual(MACHINES);
-    for (const img of machines()) {
-      expect(img).toHaveAttribute("alt", "");
-    }
+    expectLanding();
+    const steps = within(screen.getByRole("list")).getAllByRole("listitem");
+    expect(screen.getByRole("list").tagName).toBe("OL");
+    expect(steps.map((step) => step.querySelector("strong")?.textContent)).toEqual([
+      "Paste a PR link.",
+      "The rules check the changes.",
+      "See where to look first.",
+    ]);
   });
 
-  it("uses files that exist, and reserves their space before they load", () => {
+  it("uses pictures that exist, are decorative and have their space reserved", () => {
     render(<PRAnalyzer />);
 
-    expect(MACHINES.filter((src) => !existsSync(join(process.cwd(), "public", src)))).toEqual([]);
-    for (const img of machines()) {
+    expect(illustrations()).toHaveLength(MACHINES.length + 2); // and the terminal's panel and keyboard
+    for (const img of illustrations()) {
+      expect(existsSync(join(process.cwd(), "public", img.getAttribute("src") ?? ""))).toBe(true);
+      expect(img).toHaveAttribute("alt", "");
       expect(Number(img.getAttribute("width"))).toBeGreaterThan(0);
       expect(Number(img.getAttribute("height"))).toBeGreaterThan(0);
     }
   });
 
-  it("hides them while loading and on the results", async () => {
+  it("is gone while loading and on the results", async () => {
     render(<PRAnalyzer />);
 
     const finish = submit();
-    expect(sources()).toEqual([]);
+    expectNoLanding();
 
     await finish({ ok: true, error: null, data: mockPRMetadataSuccess });
     expect(screen.getByRole("heading", { name: "Test PR" })).toBeInTheDocument();
-    expect(sources()).toEqual([]);
+    expectNoLanding();
   });
 
-  it("shows them again after an error", async () => {
+  it("shows again after an error", async () => {
     render(<PRAnalyzer />);
 
     const finish = submit();
-    expect(sources()).toEqual([]);
+    expectNoLanding();
 
     await finish({ ok: false, error: "PR not found", data: null });
     expect(screen.getByRole("alert")).toHaveTextContent("PR not found");
-    expect(sources()).toEqual(MACHINES);
+    expectLanding();
   });
 });
