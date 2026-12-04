@@ -45,7 +45,7 @@
 
 **Acceptance:** no Tailwind palette colors (`zinc-*`, `emerald-*`, `cyan-*`, `red-*` and so on) left in `app/`, except where the PR says why; no sideways scroll at 375 px; text and behaviour unchanged, except for a PR with no findings (D3); before and after screenshots in the PR at 1280 px and 375 px.
 
-## S6-T2b. Loading state and transition to the results (takoyaki, S) — in progress
+## S6-T2b. Loading state and transition to the results (takoyaki, S) — in review (#90)
 **Depends on:** S6-T2, D4 and D6 merged. If D4 or D6 is late, do S6-T3 first.
 **Why (user, 2026-12-04):** after submitting a PR, show an "Analyzing PR" spinner (now D6's printer) over skeletons that match the results design, with a smooth transition from loading to results. Today's skeleton has an older two-column layout, so the page jumps when the results arrive.
 - Build from D4's prototype (#80): the skeleton's layout, the spinner and its text, and the transition (results appear at once; the loading layer fades out over them in 250 ms).
@@ -53,6 +53,7 @@
 - The loading layer must always leave the page, also with reduced motion. If it's `display: none` or has no animation there, `animationend` never fires, so don't rely on that event alone (banh-mi, #80).
 - Accepted: for a PR with no findings, the sections below the first screen move up (about 280 px at 1280 px wide, 340 px at 375 px), because the skeleton has the layout for a PR with findings.
 - Check in Safari that the printer stands still with reduced motion: its animation is inside an SVG loaded with `<img>`, and only Chrome has been checked. If it keeps moving, show a still image under that media query (banh-mi, #82).
+- **Done in #90:** with emulated reduced motion in Chrome the animated SVG kept moving, so the app shows a still copy (`printer-still.svg`) then. The screen reader text is a hidden `role="status"` line that is always on the page, not the visible card. `react-loading-skeleton` is removed.
 - Don't delay results to play an animation. No motion with `prefers-reduced-motion`.
 - The error path still works: a failed request removes the loading state and shows the form error.
 
