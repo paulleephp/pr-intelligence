@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analysis: no findings · PR Intelligence prototype</title>
+<link rel="icon" href="brand/favicon.svg">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="paper.css">
+<link rel="stylesheet" href="analysis.css">
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <div class="lockup"><img src="brand/mark.svg" alt=""><span class="wordmark">PR Intelligence</span><span class="tagline">GitHub PR Analysis Tool</span></div>
+  <nav class="nav"><a href="https://github.com/paulleephp/pr-intelligence">GitHub ↗</a></nav>
+</div></header>
+
+<main class="wrap">
+  <div class="results">
+  <section class="card">
+  <div class="summary-head">
+  <div>
+  <p class="pr-meta">PR #157 · <span class="pr-open">Open</span></p>
+  <h2 class="pr-title">feat: default avatar for new accounts</h2>
+  <div class="author"><span class="avatar"></span>@octo-dev</div>
+  </div>
+  <div class="overall"><span class="label">Overall risk</span><span class="badge sev-none">No risks</span></div>
+  </div>
+  <div class="grid-3">
+  <div class="inset tile"><p class="label">Files changed</p><p class="value">4</p></div>
+  <div class="inset tile"><p class="label">Lines changed</p><p class="value">60</p><p class="hint">+54 / −6</p></div>
+  <div class="inset tile"><p class="label">Risk findings</p><p class="value">0</p></div>
+  </div>
+  <div class="grid-2 mt">
+  <div>
+  <h3 class="label mb">Line changes</h3>
+  <div class="grid-tiles">
+  <div class="inset tile"><p class="label">Added</p><p class="value add">+54</p></div>
+  <div class="inset tile"><p class="label">Removed</p><p class="value del">−6</p></div>
+  <div class="inset tile"><p class="label">Net</p><p class="value">+48</p></div>
+  <div class="inset tile"><p class="label">Avg / file</p><p class="value">15</p><p class="hint">60 total</p></div>
+  </div>
+  <p class="muted mt-s">2 added · 2 modified · 0 removed</p>
+  </div>
+  <div>
+  <div class="split"><h3 class="label">Blast radius</h3><span class="badge level">Contained</span></div>
+  <dl class="inset m0">
+  <div class="metric"><dt class="label">Files</dt><dd class="m0">3 files · 1 excluded</dd><span class="badge level">Contained</span></div>
+  <div class="metric"><dt class="label">Modules</dt><dd class="m0">1 module<div class="chips"><span class="chip">src/components</span></div></dd><span class="badge level">Contained</span></div>
+  <div class="metric"><dt class="label">Tests</dt><dd class="m0">1 test file changed for 1 source file</dd></div>
+  </dl>
+  </div>
+  </div>
+  </section>
+
+  <div class="lower">
+  <section class="card">
+  <h2 class="card-title">Risk indicators</h2>
+  <div class="inset no-findings">
+  <p class="title">No risky changes detected</p>
+  <p>None of the rules matched this PR. The rules only cover known patterns, so this doesn't prove the change is safe.</p>
+  <p class="unscanned-note">1 file wasn't scanned (binary or no diff).</p>
+  </div>
+  </section>
+
+  <section class="card">
+  <h2 class="card-title">Changed files (4)</h2>
+  <div class="table-wrap"><table>
+  <thead class="label"><tr><th>File</th><th>Type</th><th>Status</th><th class="r">Lines</th><th>Severity</th></tr></thead>
+  <tbody>
+  <tr><td class="mono file" title="docs/avatars.md" style="--n:11"><span class="dir">docs</span><span class="name">/avatars.md</span></td><td class="muted">Docs</td><td><span class="status st-added">added</span></td><td class="r mono"><span class="add">+14</span> <span class="del">−0</span></td><td><span class="badge sev-none">None</span></td></tr>
+  <tr><td class="mono file" title="public/images/avatar-default.png" style="--n:19"><span class="dir">public/images</span><span class="name">/avatar-default.png</span></td><td class="muted">Frontend</td><td><span class="status st-added">added</span></td><td class="r mono"><span class="add">+0</span> <span class="del">−0</span></td><td><span class="badge unscanned" title="Binary file">Not scanned</span></td></tr>
+  <tr><td class="mono file" title="src/components/Avatar.test.tsx" style="--n:16"><span class="dir">src/components</span><span class="name">/Avatar.test.tsx</span></td><td class="muted">Tests</td><td><span class="status st-modified">modified</span></td><td class="r mono"><span class="add">+22</span> <span class="del">−0</span></td><td><span class="badge sev-none">None</span></td></tr>
+  <tr><td class="mono file" title="src/components/Avatar.tsx" style="--n:11"><span class="dir">src/components</span><span class="name">/Avatar.tsx</span></td><td class="muted">Frontend</td><td><span class="status st-modified">modified</span></td><td class="r mono"><span class="add">+18</span> <span class="del">−6</span></td><td><span class="badge sev-none">None</span></td></tr>
+  </tbody></table></div>
+  <ul class="files phone-only">
+  <li><p class="path">docs/<wbr>avatars.md</p><div class="facts">
+  <span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="muted"><span class="sr-only">Type: </span>Docs</span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+14</span> <span class="del">−0</span></span> <span class="sev"><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+  <li><p class="path">public/<wbr>images/<wbr>avatar-default.png</p><div class="facts">
+  <span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="muted"><span class="sr-only">Type: </span>Frontend</span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+0</span> <span class="del">−0</span></span> <span class="sev"><span class="sr-only">Severity: </span><span class="badge unscanned" title="Binary file">Not scanned</span></span></div></li>
+  <li><p class="path">src/<wbr>components/<wbr>Avatar.test.tsx</p><div class="facts">
+  <span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="muted"><span class="sr-only">Type: </span>Tests</span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+22</span> <span class="del">−0</span></span> <span class="sev"><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+  <li><p class="path">src/<wbr>components/<wbr>Avatar.tsx</p><div class="facts">
+  <span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="muted"><span class="sr-only">Type: </span>Frontend</span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+18</span> <span class="del">−6</span></span> <span class="sev"><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+  </ul>
+  </section>
+  </div>
+
+  <p class="muted">Prototype note: the Risk indicators card when every file was scanned, and when several weren't.</p>
+  <div class="grid-2">
+  <section class="card">
+  <h2 class="card-title">Risk indicators</h2>
+  <div class="inset no-findings">
+  <p class="title">No risky changes detected</p>
+  <p>None of the rules matched this PR. The rules only cover known patterns, so this doesn't prove the change is safe.</p>
+  </div>
+  </section>
+  <section class="card">
+  <h2 class="card-title">Risk indicators</h2>
+  <div class="inset no-findings">
+  <p class="title">No risky changes detected</p>
+  <p>None of the rules matched this PR. The rules only cover known patterns, so this doesn't prove the change is safe.</p>
+  <p class="unscanned-note">3 files weren't scanned (binary or no diff).</p>
+  </div>
+  </section>
+  </div>
+  </div>
+</main>
+
+<footer class="site-footer">PR Intelligence • GitHub PR Analysis Tool</footer>
+</body>
+</html>

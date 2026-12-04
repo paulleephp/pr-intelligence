@@ -1,30 +1,48 @@
-import type { RiskIndicatorProps } from "@/types/ui/components";
+import type { NoFindingsProps, RiskIndicatorProps } from "@/types/ui/components";
+import { NOT_SCANNED_REASONS } from "./_lib/file-display";
 import { pluralize } from "./_lib/format";
 import { SEVERITY_ORDER, SEVERITY_STYLES } from "./_lib/severity";
+import { CARD, CARD_TITLE, COUNT, INSET } from "./_lib/surfaces";
 import { SeverityBadge } from "./severity/SeverityBadge";
 
-export function RiskIndicator({ aggregate }: RiskIndicatorProps) {
+// Neutral colors only: no findings doesn't mean the change is safe (D3).
+function NoFindings({ unscannedCount }: NoFindingsProps) {
+  const verb = unscannedCount === 1 ? "wasn't" : "weren't";
+
+  return (
+    <div className={`p-4 text-secondary ${INSET}`}>
+      <p className="mb-1 font-semibold text-primary">No risky changes detected</p>
+      <p>
+        None of the rules matched this PR. The rules only cover known patterns, so this doesn't
+        prove the change is safe.
+      </p>
+      {unscannedCount > 0 && (
+        <p className="mt-3 border-border border-t pt-3">
+          {pluralize(unscannedCount, "file")} {verb} scanned {NOT_SCANNED_REASONS}.
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function RiskIndicator({ aggregate, unscannedCount = 0 }: RiskIndicatorProps) {
   const { ruleCounts, findings, severityCounts } = aggregate;
   const levels = SEVERITY_ORDER.filter((level) => severityCounts[level] > 0);
 
   return (
-    <section className="rounded-lg border border-zinc-800 bg-zinc-900/30 p-6 backdrop-blur-sm">
-      <h2 className="mb-4 font-semibold text-cyan-300 text-lg">Risk indicators</h2>
+    <section className={CARD}>
+      <h2 className={CARD_TITLE}>Risk indicators</h2>
 
-      {levels.length === 0 && (
-        <p className="rounded-lg border border-zinc-800 bg-zinc-950/40 p-4 text-sm text-faint">
-          No risky changes detected.
-        </p>
-      )}
+      {levels.length === 0 && <NoFindings unscannedCount={unscannedCount} />}
 
       <div className="space-y-5">
         {levels.map((level) => {
           const rules = ruleCounts.filter((rule) => rule.severity === level);
           return (
-            <div key={level} className="space-y-2">
+            <div key={level} className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <SeverityBadge severity={level} />
-                <span className={`text-sm tabular-nums ${SEVERITY_STYLES[level].text}`}>
+                <span className={`tabular-nums ${SEVERITY_STYLES[level].text}`}>
                   {pluralize(severityCounts[level], "finding")}
                 </span>
               </div>
@@ -33,22 +51,18 @@ export function RiskIndicator({ aggregate }: RiskIndicatorProps) {
                   const ruleFindings = findings.filter((f) => f.ruleId === rule.ruleId);
                   return (
                     <li key={rule.ruleId}>
-                      <details className="group rounded-md border border-zinc-800 bg-zinc-950/40">
-                        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-sm">
-                          <span className="min-w-0 text-zinc-200">
+                      <details className={INSET}>
+                        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2">
+                          <span className="min-w-0">
                             {rule.condition}
-                            <span className="ml-2 font-mono text-xs text-faint">{rule.ruleId}</span>
+                            <span className="ml-2 font-mono text-faint text-xs">{rule.ruleId}</span>
                           </span>
-                          <span className="shrink-0 rounded-full bg-zinc-800 px-2 py-0.5 font-semibold text-xs text-zinc-200 tabular-nums">
-                            {rule.count}
-                          </span>
+                          <span className={`self-start ${COUNT}`}>{rule.count}</span>
                         </summary>
-                        <ul className="space-y-2 border-zinc-800 border-t px-3 py-2">
+                        <ul className="space-y-2 border-border border-t px-3 py-2">
                           {ruleFindings.map((finding) => (
                             <li key={`${finding.filename}-${finding.message}`} className="text-xs">
-                              <p className="break-all font-mono text-zinc-300">
-                                {finding.filename}
-                              </p>
+                              <p className="break-all font-mono">{finding.filename}</p>
                               <p className="text-faint">{finding.message}</p>
                             </li>
                           ))}

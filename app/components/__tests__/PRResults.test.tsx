@@ -2,21 +2,14 @@ import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { SEVERITY_SCORES } from "@/lib/diff/constants/patterns";
 import { PRResults } from "../PRResults";
-import { buildReport, FILES, mixedReport, UNSCANNED } from "./fixtures";
+import { buildReport, cleanReport, FILES, mixedReport, UNSCANNED } from "./fixtures";
 
+// While loading, and the change to the results: PRResults.loading.test.tsx.
 describe("PRResults", () => {
   it("renders nothing before a report exists", () => {
     const { container } = render(<PRResults report={null} loading={false} />);
 
     expect(container).toBeEmptyDOMElement();
-  });
-
-  it("shows the skeleton (and no stale report) while loading", () => {
-    render(<PRResults report={mixedReport()} loading />);
-
-    expect(screen.queryByText("Test PR")).not.toBeInTheDocument();
-    expect(screen.queryByText("Risk indicators")).not.toBeInTheDocument();
-    expect(document.querySelector(".react-loading-skeleton")).toBeInTheDocument();
   });
 
   it("renders every report section once loaded", () => {
@@ -36,6 +29,59 @@ describe("PRResults", () => {
     expect(screen.queryByRole("heading", { name: "Affected areas" })).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Risk indicators" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Changed files (2)" })).toBeInTheDocument();
+  });
+
+  // D3 (user, 2026-12-04): severity breakdowns say nothing about a PR with no findings, so they
+  // aren't rendered. Line changes moves into the summary card, and the unscanned count into Risk
+  // indicators. Each unscanned file also has its own "Not scanned" badge, so the notes are matched
+  // in full.
+  describe("severity breakdowns", () => {
+    const BREAKDOWNS = ["Severity distribution", "Files by severity"];
+    const OLD_NOTE = "Not scanned: 2 files (binary or no diff)";
+    const NEW_NOTE = "2 files weren't scanned (binary or no diff).";
+    // The unchanged file has no patch either, but isn't counted as unscanned.
+    const unscanned = [UNSCANNED.binary, UNSCANNED.noPatch, UNSCANNED.unchanged];
+
+    it("leaves them out with 0 findings, and counts the unscanned files once", () => {
+      render(<PRResults report={buildReport([FILES.clean, ...unscanned])} loading={false} />);
+
+      for (const name of BREAKDOWNS) {
+        expect(screen.queryByRole("heading", { name })).not.toBeInTheDocument();
+      }
+      expect(screen.getByText(NEW_NOTE)).toBeInTheDocument();
+      expect(screen.queryByText(OLD_NOTE)).not.toBeInTheDocument();
+    });
+
+    it("shows them with 1 finding, with the unscanned count under Files by severity", () => {
+      render(<PRResults report={buildReport([FILES.low, ...unscanned])} loading={false} />);
+
+      for (const name of BREAKDOWNS) {
+        expect(screen.getByRole("heading", { name })).toBeInTheDocument();
+      }
+      expect(screen.getByText(OLD_NOTE)).toBeInTheDocument();
+      expect(screen.queryByText(NEW_NOTE)).not.toBeInTheDocument();
+    });
+
+    it("has no unscanned note with 0 findings when every file was scanned", () => {
+      render(<PRResults report={cleanReport()} loading={false} />);
+
+      expect(screen.getByText("No risky changes detected")).toBeInTheDocument();
+      expect(document.body.textContent).not.toMatch(/scanned/i);
+    });
+
+    // getByRole fails on a second match, so this also checks that the section isn't shown twice.
+    it.each([
+      ["0 findings", "in the summary card", FILES.clean, 3, "+2"],
+      ["1 finding", "in its own card", FILES.low, 2, "+1"],
+    ])("with %s, shows Line changes once, %s", (_, _place, file, level, added) => {
+      render(<PRResults report={buildReport([file])} loading={false} />);
+      const section = screen.getByRole("heading", { name: "Line changes" });
+
+      expect(section.tagName).toBe(`H${level}`);
+      expect(
+        within(section.parentElement as HTMLElement).getByText("Added").nextElementSibling,
+      ).toHaveTextContent(added);
+    });
   });
 
   // Key decision (AGENTS.md): color-coded severity groups, NO raw scores shown to users.

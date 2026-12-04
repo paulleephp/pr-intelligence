@@ -17,7 +17,7 @@ export function FileSeverityCell({ row }: FileSeverityCellProps) {
     return (
       <span
         title={reason}
-        className={`inline-flex whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs ${NOT_SCANNED_BADGE}`}
+        className={`inline-flex whitespace-nowrap rounded-full border px-2.5 py-px font-medium text-xs ${NOT_SCANNED_BADGE}`}
       >
         {NOT_SCANNED_LABEL}
       </span>

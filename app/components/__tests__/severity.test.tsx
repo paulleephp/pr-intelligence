@@ -1,6 +1,11 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { FILE_SEVERITY_ORDER, SEVERITY_ORDER, severityRank } from "../_lib/severity";
+import {
+  FILE_SEVERITY_ORDER,
+  SEVERITY_ORDER,
+  SEVERITY_STYLES,
+  severityRank,
+} from "../_lib/severity";
 import { SeverityBadge } from "../severity/SeverityBadge";
 import { SeverityBar } from "../severity/SeverityBar";
 
@@ -52,6 +57,17 @@ describe("SeverityBar", () => {
     const items = screen.getAllByRole("listitem");
 
     expect(items.map((li) => li.textContent)).toEqual(["Critical2", "High0", "Medium0", "Low1"]);
+  });
+
+  // D3: the whole item used to be dimmed to 40% opacity, which made its label hard to read.
+  it("makes only the 0 faint in the legend entry of a level with no findings", () => {
+    renderBar({ critical: 2 });
+    const [critical, high] = screen.getAllByRole("listitem");
+
+    expect(high.outerHTML).not.toMatch(/opacity-/);
+    expect(within(high).getByText("0")).toHaveClass("text-faint");
+    expect(within(high).getByText("High")).not.toHaveClass("text-faint");
+    expect(within(critical).getByText("2")).toHaveClass(SEVERITY_STYLES.critical.text);
   });
 
   it("renders one proportional segment per non-zero level", () => {

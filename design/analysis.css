@@ -71,9 +71,9 @@
   display: flex;
   height: 10px;
   gap: 2px;
-  border-radius: 999px;
+  border-radius: 1px;
   overflow: hidden;
-  background: var(--surface-border);
+  background: var(--surface-page);
 }
 .legend {
   display: flex;
@@ -94,7 +94,7 @@
 }
 .metric {
   display: grid;
-  grid-template-columns: 5.5rem 1fr auto;
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
   gap: 12px;
   padding: 10px 12px;
   align-items: start;
@@ -107,6 +107,7 @@
   flex-wrap: wrap;
   gap: 6px;
   margin-top: 8px;
+  overflow-wrap: anywhere;
 }
 .warn {
   color: var(--sev-medium-text);
@@ -120,14 +121,14 @@
 }
 .track {
   height: 10px;
-  border-radius: 999px;
-  background: var(--surface-border);
+  border-radius: 1px;
+  background: var(--surface-page);
   overflow: hidden;
 }
 .track i {
   display: block;
   height: 100%;
-  border-radius: 999px;
+  border-radius: 1px;
 }
 .areas {
   display: grid;
@@ -176,6 +177,22 @@
 .level-group + .level-group {
   margin-top: 20px;
 }
+/* Risk indicators when no rule matched. Neutral colors only: no findings
+   doesn't mean the change is safe. */
+.no-findings {
+  padding: 16px;
+  color: var(--text-secondary);
+}
+.no-findings .title {
+  margin-bottom: 4px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.unscanned-note {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--surface-border);
+}
 .table-wrap {
   overflow-x: auto;
 }
@@ -191,8 +208,14 @@ th {
 }
 td {
   padding: 10px 16px 10px 0;
-  border-bottom: 1px solid var(--surface-border);
   white-space: nowrap;
+}
+th:first-child,
+td:first-child {
+  padding-left: 12px;
+}
+tbody tr:nth-child(odd) {
+  background: var(--surface-inset);
 }
 /* Long paths: the folder part is cut with an ellipsis (src/conf…/keys.ts) and
    the file name always shows. A name wider than the column wraps.
@@ -250,7 +273,8 @@ th.r {
     padding: 16px;
   }
   .metric {
-    grid-template-columns: 4.5rem 1fr auto;
+    grid-template-columns: 4.25rem minmax(0, 1fr) auto;
+    gap: 8px;
   }
   .table-wrap {
     display: none;

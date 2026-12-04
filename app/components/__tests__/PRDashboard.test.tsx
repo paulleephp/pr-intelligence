@@ -36,11 +36,12 @@ describe("PRDashboard", () => {
     });
   });
 
+  // PRResults shows this card only for a PR with findings (D3), so every case has one.
   describe("unscanned files", () => {
     it("lists unscanned files separately and leaves them out of None", () => {
       render(
         <PRDashboard
-          analysis={buildAnalysis([UNSCANNED.binary, UNSCANNED.noPatch, FILES.clean])}
+          analysis={buildAnalysis([UNSCANNED.binary, UNSCANNED.noPatch, FILES.clean, FILES.low])}
         />,
       );
 
@@ -49,7 +50,7 @@ describe("PRDashboard", () => {
     });
 
     it("uses the singular for one unscanned file", () => {
-      render(<PRDashboard analysis={buildAnalysis([UNSCANNED.binary])} />);
+      render(<PRDashboard analysis={buildAnalysis([UNSCANNED.binary, FILES.low])} />);
 
       expect(screen.getByText(/Not scanned: 1 file \(/)).toBeInTheDocument();
       expect(severityRow("None")).toHaveTextContent(/0$/);
@@ -73,7 +74,7 @@ describe("PRDashboard", () => {
     it("leaves unchanged files out of the 'Not scanned' note and out of None", () => {
       render(
         <PRDashboard
-          analysis={buildAnalysis([UNSCANNED.binary, UNSCANNED.unchanged, FILES.clean])}
+          analysis={buildAnalysis([UNSCANNED.binary, UNSCANNED.unchanged, FILES.clean, FILES.low])}
         />,
       );
 

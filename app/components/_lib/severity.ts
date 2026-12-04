@@ -5,41 +5,48 @@ export const SEVERITY_ORDER: readonly PatternSeverity[] = ["critical", "high", "
 
 export const FILE_SEVERITY_ORDER: readonly FileSeverity[] = [...SEVERITY_ORDER, "none"];
 
+// design/components.css (D5): critical is the only solid badge; high, medium and low have
+// a light tint; none is an outline with no fill.
 export const SEVERITY_STYLES: Record<FileSeverity, SeverityStyle> = {
   critical: {
     label: "Critical",
-    badge: "border-red-500 bg-red-600 text-white",
-    dot: "bg-red-500",
-    bar: "bg-red-500",
-    text: "text-red-500",
+    badge: "border-sev-critical-badge bg-sev-critical-badge text-sev-critical-badge-text",
+    badgeDot: "bg-sev-critical-badge-text",
+    dot: "bg-sev-critical-mark",
+    bar: "bg-sev-critical-mark",
+    text: "text-sev-critical",
   },
   high: {
     label: "High",
-    badge: "border-orange-500/40 bg-orange-500/15 text-orange-300",
-    dot: "bg-orange-400",
-    bar: "bg-orange-400",
-    text: "text-orange-300",
+    badge: "border-sev-high-border bg-sev-high-fill text-sev-high",
+    badgeDot: "bg-sev-high-mark",
+    dot: "bg-sev-high-mark",
+    bar: "bg-sev-high-mark",
+    text: "text-sev-high",
   },
   medium: {
     label: "Medium",
-    badge: "border-yellow-500/40 bg-yellow-500/15 text-yellow-300",
-    dot: "bg-yellow-400",
-    bar: "bg-yellow-400",
-    text: "text-yellow-300",
+    badge: "border-sev-medium-border bg-sev-medium-fill text-sev-medium",
+    badgeDot: "bg-sev-medium-mark",
+    dot: "bg-sev-medium-mark",
+    bar: "bg-sev-medium-mark",
+    text: "text-sev-medium",
   },
   low: {
     label: "Low",
-    badge: "border-sky-500/40 bg-sky-500/15 text-sky-300",
-    dot: "bg-sky-400",
-    bar: "bg-sky-400",
-    text: "text-sky-300",
+    badge: "border-sev-low-border bg-sev-low-fill text-sev-low",
+    badgeDot: "bg-sev-low-mark",
+    dot: "bg-sev-low-mark",
+    bar: "bg-sev-low-mark",
+    text: "text-sev-low",
   },
   none: {
     label: "None",
-    badge: "border-zinc-700 bg-zinc-800/60 text-zinc-400",
-    dot: "bg-zinc-600",
-    bar: "bg-zinc-700",
-    text: "text-zinc-400",
+    badge: "border-sev-none-border bg-transparent text-sev-none",
+    badgeDot: "bg-sev-none-mark",
+    dot: "bg-sev-none-mark",
+    bar: "bg-sev-none-mark",
+    text: "text-sev-none",
   },
 };
 

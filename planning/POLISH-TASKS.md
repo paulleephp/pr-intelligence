@@ -1,6 +1,6 @@
 # Polish day: Task Briefs
 
-Sprint 5 (renumbered 2026-11-27: polish day grew into its own sprint). Small fixes found by the user before Sprint 6's AI work. Branch from `origin/sprint-5`; PRs target `sprint-5`. PR titles: `[<id>] P<n>: <summary>`.
+Sprint 5 (renumbered 2026-11-27: polish day grew into its own sprint). Small fixes found by the user before Sprint 7's AI work. Branch from `origin/sprint-5`; PRs target `sprint-5`. PR titles: `[<id>] P<n>: <summary>`.
 
 ## P1. R007 flags identifiers that only contain "password" (backend, S) — merged (#34, 2026-11-27)
 **Role:** Coder (backend)
@@ -224,7 +224,8 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 - Comments only: no regex, name or behaviour changes. Don't rename or restructure, even where it's tempting; note it in the PR for P15 instead.
 **Acceptance:** every non-trivial regex in scope has a number and a comment with a matching and a non-matching example; every built regex is byte-identical before and after (banh-mi checks, e.g. by printing each exported regex's `.source` and `.flags` before and after); `npm run check`, `npx tsc --noEmit` and tests pass, and no test changes. Files stay under Biome's 10 KB limit; if comments push one over, split it by topic and say so in the PR.
 
-## P15. Regex deep dive and readability refactor (user) — owner: the user
+## P15. Regex deep dive and readability refactor (user) — owner: the user; moved to the iteration after Sprint 6 (2026-12-04)
+**Branch:** off `staging` or `sprint-6`; the PR targets `sprint-6`.
 **Decision (user, 2026-12-02):** the user reviews every numbered regex (`planning/REGEX-INVENTORY.md`) and refactors them to be human-readable and understandable.
 **Depends on:** P14 and P7 merged (all regexes numbered and commented). Both merged; ready for the user.
 **Notes collected for the deep dive:**
@@ -288,14 +289,14 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 - Both use `currentColor` today. Keep that look with a CSS mask: the components render an element with `mask-image: url(/images/icons/….svg)` (plus `mask-repeat: no-repeat`, `mask-size: contain`) and `bg-current`, so the color still comes from the parent. Don't hard-code token colors into the files. (galbi's suggestion, not yet built or tested.)
 - `SpinnerIcon`'s two shapes use 25% and 75% opacity; check in the browser that the mask keeps them, and that `animate-spin` still works.
 - Keep the components' names, props and sizes, so `BlastRadius` and `PRForm` don't change. Both stay decorative (`aria-hidden="true"`).
-- Any new icon (e.g. a lock icon in Sprint 6) follows the same rule.
+- Any new icon (e.g. a lock icon in Sprint 7) follows the same rule.
 **Acceptance:** no inline `<svg>` left under `app/`; both icons look the same as before (color, size, spinner animation); `npx tsc --noEmit`, `npm run check` and tests pass. takoyaki lists any test that breaks; kimchi updates it.
 **Order:** after P13b (same frontend owner); independent of backend work.
 
-## P17. CI workflow (backend, S) — merged (#61, 2026-12-03); moved from Sprint 6 (S6-T0), 2026-12-02
+## P17. CI workflow (backend, S) — merged (#61, 2026-12-03); moved from Sprint 7 (S7-T0), 2026-12-02
 **#61 (boba):** Node pinned in a new `.nvmrc` (26.13.1, reused by P18); actions pinned to commit SHAs; read-only token; a new push cancels the PR's older run. The five steps pass in a fresh clone (1413/0). The first Actions run passed in about 50 s (run 46930777162, #61 merged with sprint-5 at 66438f7). Our analyzer flags it with R006 (medium) on `ci.yml`, as expected. After merge, mochi updates README and AGENTS.md Tech Stack.
 **Why now (user, 2026-12-02):** the app is deployed to our own server at the end of Sprint 5 (P18), and the deploy runs from GitHub Actions, so CI comes first.
-**Brief:** as written in `planning/SPRINT6-TASKS.md` S6-T0 (`.github/workflows/ci.yml` on PRs into `sprint-*`, `staging` and `main`: `npm ci`, `npx next typegen`, `npm run check`, `npx tsc --noEmit`, `npx vitest run`; Node pinned; no secrets). Also make the checks callable from P18's deploy workflow (`on: workflow_call`), so a deploy never skips them.
+**Brief:** as written in `planning/SPRINT7-TASKS.md` S7-T0 (`.github/workflows/ci.yml` on PRs into `sprint-*`, `staging` and `main`: `npm ci`, `npx next typegen`, `npm run check`, `npx tsc --noEmit`, `npx vitest run`; Node pinned; no secrets). Also make the checks callable from P18's deploy workflow (`on: workflow_call`), so a deploy never skips them.
 **Order:** boba's next task after opening P9's PR.
 
 ## P18. Deploy to our own server (backend, M) — merged (#68, 2026-12-03); tests merged (#72); runbook in `docs/DEPLOY.md`
@@ -318,10 +319,10 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 3. `deploy/` folder (committed, no secrets):
    - `setup.sh`: one-time server setup the user runs as root, safe to run twice. Creates an unprivileged `app` user to run the app and a `deploy` user for SSH (key only; no sudo; a systemd path unit restarts the app when `deploy` writes `/opt/pr-intelligence/restart`. **Decided (user, 2026-12-03):** neither `app` nor `deploy` can run sudo; `setup.sh` removes both from the sudo and admin groups and stops if either still can; 83a0ecd); installs the pinned Node version and Caddy; adds a 2 GB swap file; firewall (`ufw`) allows 22, 80 and 443 only; creates `/etc/pr-intelligence.env` (mode 600) with an empty `GITHUB_TOKEN=` for the user to fill in.
    - `pr-intelligence.service` (systemd): runs `node server.js` from `/opt/pr-intelligence/current` as `app` (renamed from `pri`, user 2026-12-03), `HOSTNAME=127.0.0.1`, `PORT=3000`, `NODE_ENV=production`, a Node heap cap that fits 1 GB (e.g. `--max-old-space-size=384`; boba measures), `EnvironmentFile=/etc/pr-intelligence.env`, restart on failure.
-   - `Caddyfile`: `prrev.you` reverse proxy to `127.0.0.1:3000`, with Caddy's automatic HTTPS (Let's Encrypt) and HTTP redirected to HTTPS; `www.prrev.you`, if added, permanently redirects to `https://prrev.you`. **No access log** (so a request can never write an API key or token to disk; Sprint 6 sends the user's key in a POST body).
+   - `Caddyfile`: `prrev.you` reverse proxy to `127.0.0.1:3000`, with Caddy's automatic HTTPS (Let's Encrypt) and HTTP redirected to HTTPS; `www.prrev.you`, if added, permanently redirects to `https://prrev.you`. **No access log** (so a request can never write an API key or token to disk; Sprint 7 sends the user's key in a POST body).
 4. **Status:** built on `polish-p18` (avatar loader in: `/_next/image` returns 404, avatar loads from GitHub with `s=48`); the PR opens once #61 merges.
 4b. **Hardening: turn off what we don't use (user, 2026-12-03).** The user is wary of Next.js's CVE count but doesn't want a rewrite. Add to this PR:
-   - **Caddy allows only `GET` and `HEAD`** (respond 405 to anything else) before proxying. The app has no Server Actions and no POST routes; this keeps POST-based Next attacks (Server Actions, RSC request parsing) from reaching Node. Sprint 6's AI route will need one named exception; note that in a Caddyfile comment.
+   - **Caddy allows only `GET` and `HEAD`** (respond 405 to anything else) before proxying. The app has no Server Actions and no POST routes; this keeps POST-based Next attacks (Server Actions, RSC request parsing) from reaching Node. Sprint 7's AI route will need one named exception; note that in a Caddyfile comment.
    - **Request body limit in Caddy** (`request_body` `max_size`, e.g. 16KB).
    - **Caddy returns 404 for `/_next/image*`**, so turning the image optimizer back on by mistake still exposes nothing.
    - **`poweredByHeader: false`** in `next.config.ts`.
@@ -338,7 +339,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 - No secret, IP or token appears in the repo, the workflow logs or the PR.
 - `npm run check`, `npx tsc --noEmit` and tests pass; `npm run dev` still works locally.
 **Tester follow-up:** none in Vitest; the user's first deploy is the check, with banh-mi reviewing the workflow and scripts.
-**HTTPS is required before Sprint 6 ships** (users send their Anthropic API key to the app). With the domains above it's in place from the first deploy.
+**HTTPS is required before Sprint 7 ships** (users send their Anthropic API key to the app). With the domains above it's in place from the first deploy.
 **Order:** after P17. The deploy itself waits for P6, P7, P9–P12 and P16 to merge.
 
 ## P20. Automatic update PRs for Next.js and React (backend, XS) — version updates merged (#69); Dependabot deferred
@@ -366,8 +367,10 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 - No reference to R006, R011, `CI_PATHS` or `INFRA_PATHS` left in `lib/` or `app/` outside tests.
 - `npm run check`, `npx tsc --noEmit` pass. Tests that break are listed in the PR for kimchi (expected: `rules.R006.test.ts` and `rules.R011.test.ts` deleted, and R006/R011 cases in `schemas.common`, `findings.ids`, `findings.lines`, `aggregate`, `rules.R018` and `areas` tests).
 **Tester follow-up:** kimchi removes or rewrites those tests and adds the acceptance cases above. Also `AffectedAreas.test.tsx` (lines 36, 41: a "CI/CD" area) and `RiskIndicator.test.tsx` (line 53: a "CI/CD workflow modified" finding): hand-built fixtures that may still pass but describe a retired rule; switch them to rules that remain. Test PR merges right after.
-**Docs (mochi, done 2026-12-03):** README rule table (R006 and R011 retired), AGENTS.md Language Scope and Key Decisions 6, 13 and 16, KNOWN-LIMITATIONS (R011 section), REGEX-INVENTORY (retired numbers), SPRINT6 "never sent" list, ROADMAP, TESTING.md if it names them.
+**Docs (mochi, done 2026-12-03):** README rule table (R006 and R011 retired), AGENTS.md Language Scope and Key Decisions 6, 13 and 16, KNOWN-LIMITATIONS (R011 section), REGEX-INVENTORY (retired numbers), SPRINT7 "never sent" list, ROADMAP, TESTING.md if it names them.
 **Order:** boba, after opening P18's PR; independent of P9 (#62).
 
 ## Site: GitHub Pages (urgent, done outside the sprint flow)
+**Removed 2026-12-04 (user):** "github pages can now go since we have live site." The files are deleted on `sprint-6`; the user unpublishes the site in the repo settings.
+
 `docs/index.html`, `docs/site.css`, `docs/.nojekyll`, served from main `/docs` at https://paulleephp.github.io/pr-intelligence/ (PR #36 into main, takoyaki). Decisions: a light mode was designed for the site (the style guide is dark-only): the header band stays dark in both modes, and light-mode severity badges use the mark color for border and dot with neutral dark text. Add these values to STYLEGUIDE.md if the app gets a light mode.

@@ -10,6 +10,7 @@ import {
   STATUS_STYLES,
 } from "./_lib/file-display";
 import { severityRank } from "./_lib/severity";
+import { CARD, CARD_TITLE, LABEL } from "./_lib/surfaces";
 import { FileSeverityCell } from "./severity/FileSeverityCell";
 
 const toRows = ({ changedFiles, analysis }: PRAnalysisResponse): ChangedFileRow[] => {
@@ -33,18 +34,18 @@ const toRows = ({ changedFiles, analysis }: PRAnalysisResponse): ChangedFileRow[
 type RowsProps = { rows: ChangedFileRow[] };
 
 const statusClass = (status: string) =>
-  `rounded border px-2 py-0.5 text-xs ${STATUS_STYLES[status] ?? DEFAULT_STATUS_STYLE}`;
+  `rounded border px-2 text-xs ${STATUS_STYLES[status] ?? DEFAULT_STATUS_STYLE}`;
 
 function LineCounts({ row }: { row: ChangedFileRow }) {
   return (
     <>
-      <span className="text-emerald-400">+{row.additions}</span>{" "}
-      <span className="text-red-400">−{row.deletions}</span>
+      <span className="text-status-added">+{row.additions}</span>{" "}
+      <span className="text-status-removed">−{row.deletions}</span>
     </>
   );
 }
 
-const PATH_CELL = "file whitespace-nowrap py-2.5 pr-4 font-mono text-zinc-200";
+const PATH_CELL = "file whitespace-nowrap py-2.5 pr-4 pl-3 font-mono";
 
 // D1c: the folder and "/name" in separate spans. --n (the length of "/name") lets the
 // CSS in globals.css cut the folder, never the file name. Root files have no folder.
@@ -87,10 +88,10 @@ function BreakablePath({ filename }: { filename: string }) {
 function FilesTable({ rows }: RowsProps) {
   return (
     <div className="-mx-6 hidden overflow-x-auto px-6 min-[641px]:block">
-      <table className="w-full text-left text-sm">
-        <thead className="border-zinc-800 border-b text-xs text-faint uppercase tracking-wide">
+      <table className="w-full text-left">
+        <thead className={`border-border border-b ${LABEL}`}>
           <tr>
-            <th scope="col" className="py-2 pr-4 font-medium">
+            <th scope="col" className="py-2 pr-4 pl-3 font-medium">
               File
             </th>
             <th scope="col" className="py-2 pr-4 font-medium">
@@ -102,25 +103,25 @@ function FilesTable({ rows }: RowsProps) {
             <th scope="col" className="py-2 pr-4 text-right font-medium">
               Lines
             </th>
-            <th scope="col" className="py-2 font-medium">
+            <th scope="col" className="py-2 pr-4 font-medium">
               Severity
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-zinc-800/70">
+        <tbody>
           {rows.map((row) => (
-            <tr key={row.filename} className="hover:bg-zinc-800/30">
+            <tr key={row.filename} className="odd:bg-inset">
               <PathCell filename={row.filename} />
-              <td className="whitespace-nowrap py-2.5 pr-4 text-zinc-400">
+              <td className="whitespace-nowrap py-2.5 pr-4 text-faint">
                 {FILE_TYPE_LABELS[row.type]}
               </td>
               <td className="py-2.5 pr-4">
                 <span className={statusClass(row.status)}>{row.status}</span>
               </td>
-              <td className="whitespace-nowrap py-2.5 pr-4 text-right font-mono text-xs tabular-nums">
+              <td className="whitespace-nowrap py-2.5 pr-4 text-right font-mono tabular-nums">
                 <LineCounts row={row} />
               </td>
-              <td className="py-2.5">
+              <td className="py-2.5 pr-4">
                 <FileSeverityCell row={row} />
               </td>
             </tr>
@@ -135,11 +136,11 @@ function FilesList({ rows }: RowsProps) {
   return (
     <ul aria-label="Changed files" className="changed-files min-[641px]:hidden">
       {rows.map((row) => (
-        <li key={row.filename} className="border-zinc-800/70 border-b py-2.5 last:border-b-0">
-          <p className="mb-1.5 font-mono text-sm text-zinc-200 [overflow-wrap:anywhere]">
+        <li key={row.filename} className="px-2 py-2.5 odd:bg-inset">
+          <p className="mb-1.5 font-mono [overflow-wrap:anywhere]">
             <BreakablePath filename={row.filename} />
           </p>
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
             <span>
               <span className="sr-only">Status: </span>
               <span className={statusClass(row.status)}>{row.status}</span>
@@ -148,7 +149,7 @@ function FilesList({ rows }: RowsProps) {
               <span className="sr-only">Type: </span>
               {FILE_TYPE_LABELS[row.type]}
             </span>{" "}
-            <span className="font-mono text-xs tabular-nums">
+            <span className="font-mono tabular-nums">
               <span className="sr-only">Lines: </span>
               <LineCounts row={row} />
             </span>{" "}
@@ -169,8 +170,8 @@ export function ChangedFilesTable({ analysis }: ChangedFilesTableProps) {
   const rows = toRows(analysis);
 
   return (
-    <section className="rounded-lg border border-zinc-800 bg-zinc-900/30 p-6 backdrop-blur-sm">
-      <h2 className="mb-4 font-semibold text-cyan-300 text-lg">Changed files ({rows.length})</h2>
+    <section className={CARD}>
+      <h2 className={CARD_TITLE}>Changed files ({rows.length})</h2>
 
       {rows.length === 0 ? (
         <p className="py-8 text-center text-faint">No changed files found</p>

@@ -3,14 +3,18 @@ import type { UnscannedReason } from "@/lib/types/pr/metadata";
 import type { PRStatus } from "@/types/pr/metdata";
 import type { PRStateStyle } from "@/types/ui/report";
 
+// design/components.css: status text on a transparent badge, so severity stays the
+// loudest color in a row. "modified" is neutral and doesn't look like medium severity.
+const STATUS_BADGE = "border-status-border bg-transparent";
+
 export const STATUS_STYLES: Record<string, string> = {
-  added: "border-emerald-500/30 bg-emerald-500/10 text-emerald-400",
-  removed: "border-red-500/30 bg-red-500/10 text-red-400",
-  deleted: "border-red-500/30 bg-red-500/10 text-red-400",
-  modified: "border-amber-500/30 bg-amber-500/10 text-amber-400",
-  renamed: "border-blue-500/30 bg-blue-500/10 text-blue-400",
-  copied: "border-purple-500/30 bg-purple-500/10 text-purple-400",
-  changed: "border-zinc-600 bg-zinc-800/60 text-zinc-300",
+  added: `${STATUS_BADGE} text-status-added`,
+  removed: `${STATUS_BADGE} text-status-removed`,
+  deleted: `${STATUS_BADGE} text-status-removed`,
+  modified: `${STATUS_BADGE} text-status-modified`,
+  renamed: `${STATUS_BADGE} text-status-renamed`,
+  copied: `${STATUS_BADGE} text-status-copied`,
+  changed: `${STATUS_BADGE} text-secondary`,
 };
 
 export const DEFAULT_STATUS_STYLE = STATUS_STYLES.changed;
@@ -28,9 +32,9 @@ export const FILE_TYPE_LABELS: Record<FileType, string> = {
 };
 
 export const PR_STATE_STYLES: Record<PRStatus, PRStateStyle> = {
-  open: { label: "Open", text: "text-emerald-400" },
-  merged: { label: "Merged", text: "text-purple-400" },
-  closed: { label: "Closed", text: "text-red-400" },
+  open: { label: "Open", text: "text-state-open" },
+  merged: { label: "Merged", text: "text-state-merged" },
+  closed: { label: "Closed", text: "text-state-closed" },
 };
 
 export const UNSCANNED_REASON_LABELS: Record<UnscannedReason, string> = {
@@ -42,4 +46,7 @@ export const NOT_SCANNED_LABEL = "Not scanned";
 
 export const NOT_SCANNED_HINT = "diff not scanned";
 
-export const NOT_SCANNED_BADGE = "border-zinc-600 border-dashed bg-transparent text-zinc-400";
+export const NOT_SCANNED_REASONS = "(binary or no diff)";
+
+export const NOT_SCANNED_BADGE =
+  "border-sev-none-border border-dashed bg-transparent text-secondary";

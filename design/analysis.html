@@ -4,14 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Analysis · PR Intelligence prototype</title>
+<link rel="icon" href="brand/favicon.svg">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="paper.css">
 <link rel="stylesheet" href="analysis.css">
 </head>
 <body>
 <header class="site-header"><div class="wrap">
-  <div class="lockup"><img src="../docs/brand/mark.svg" alt=""><span class="wordmark">PR Intelligence</span><span class="tagline">GitHub PR Analysis Tool</span></div>
-  <nav class="nav"><a href="index.html">Dashboard</a><a href="https://github.com">GitHub ↗</a></nav>
+  <div class="lockup"><img src="brand/mark.svg" alt=""><span class="wordmark">PR Intelligence</span><span class="tagline">GitHub PR Analysis Tool</span></div>
+  <nav class="nav"><a href="https://github.com/paulleephp/pr-intelligence">GitHub ↗</a></nav>
 </div></header>
 
 <main class="wrap">
@@ -20,9 +22,9 @@
   <p>Automate PR review investigation. Understand what changed, where it spreads, and which changes deserve a closer look.</p>
   </section>
   <form class="pr-form"><div class="field">
-  <input type="url" value="https://github.com/acme/api/pull/142" aria-label="GitHub pull request URL">
+  <input type="url" value="https://github.com/acme/api/pull/142" aria-label="GitHub pull request URL" aria-describedby="pr-hint">
   <button class="btn" type="button">Analyze PR</button>
-  </div></form>
+  </div><p class="form-hint" id="pr-hint">Paste the link to a public GitHub pull request, then press Analyze PR.</p></form>
 
   <div class="results">
   <section class="card">

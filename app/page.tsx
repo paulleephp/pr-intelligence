@@ -1,18 +1,19 @@
+import { PAGE_WRAP } from "./components/_lib/surfaces";
 import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
 import { PRAnalyzer } from "./components/PRAnalyzer";
 
 export default function Home() {
   return (
-    <div className="flex min-h-screen flex-col bg-black text-white">
+    <div className="flex min-h-screen flex-col">
       <Header />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-12 sm:px-6 lg:px-8">
-        <div className="space-y-6 text-center">
-          <h1 className="bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text font-bold text-4xl text-transparent md:text-5xl">
+      <main className={`flex-1 pt-6 pb-12 min-[641px]:pt-12 ${PAGE_WRAP}`}>
+        <div className="space-y-4 text-center min-[641px]:space-y-6">
+          <h1 className="font-bold font-display text-[2.6rem] leading-[1.15] tracking-[-0.01em] min-[641px]:text-[3.5rem]">
             Analyze GitHub Pull Requests
           </h1>
-          <p className="mx-auto max-w-2xl text-lg text-zinc-400">
+          <p className="mx-auto max-w-2xl text-lg text-secondary">
             Automate PR review investigation. Understand what changed, where it spreads, and which
             changes deserve a closer look.
           </p>
