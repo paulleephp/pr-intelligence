@@ -235,7 +235,12 @@ In this order, once all tasks above are merged. The user does each step.
        cd /root/pr-intelligence && git fetch && git switch staging && git pull
        deploy/setup.sh /root/deploy.pub
 
-3. Check that `https://prrev.you` still works. It's still the old release, now behind the new Caddyfile. If it doesn't, stop here.
+3. Check that `https://prrev.you` still works. It's still the old release, now behind the new Caddyfile. If it doesn't, don't go on to step 4. Put the old Caddyfile back, which `main` still has at this point:
+
+       cd /root/pr-intelligence && git switch main && git pull
+       deploy/setup.sh /root/deploy.pub
+
+   This undoes step 2, except HSTS: browsers that visited in between insist on HTTPS for a year. The site already redirects to HTTPS, so that shouldn't matter.
 4. Merge `staging` into `main` and approve the deploy.
 5. Do the manual checks: S6-T13's limits, and caching and compression from S6-T17.
 6. On the server, go back to `main`: `cd /root/pr-intelligence && git switch main && git pull`.
