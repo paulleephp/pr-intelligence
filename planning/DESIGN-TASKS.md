@@ -152,5 +152,19 @@
 - With an error, the line stays in place and the error shows below it, at 16 px like the line (was 14 px). The input points to both with `aria-describedby`.
 - On phones the line sits below the button.
 
-**Order on the landing page:** title, form with its line, the five machines in pale greens, the terminal, footer. The small terminal stays in the machine row unless the two look odd together.
+**Order on the landing page:** title, form with its line, the five machines in pale greens, the sample result (D9), the terminal, footer. The small terminal stays in the machine row unless the two look odd together.
 **Acceptance:** exact wording; no sideways scroll at 375 px; `npm run check` passes. Branch `sprint-6-d8`.
+
+## D9. Sample analysis result on the landing page (Sprint 6, S6-T11) (S) — briefed
+**Why (user, 2026-12-04):** "above how it works, I think we need a sample analysis result show casing what the user will see after analysis. Doesn't need to contain everything; showing a couple of serverity breakdown would be enough".
+**Depends on:** D8 (its own PR after it).
+**Scope:** a section between the machines and the terminal, with a small part of the results page:
+- "Severity distribution" and "Files by severity", with the overall risk badge and the sample PR's title. At most two or three findings below them if it still looks small. No tables, no blast radius.
+- The same components and styles as `analysis.html`, so it looks exactly like the real thing. Real HTML, not a screenshot.
+- **Clearly a sample:** proposed heading "Sample analysis", with the line "Example data, not a real pull request." The user approves the wording by merging.
+- Made-up data that adds up (counts, files and severities agree, and each finding is one the rules really produce). No real repository, person or company, and nothing that looks like a secret.
+- Nothing in it is clickable, and it can't be mistaken for the result of the visitor's own PR.
+- It shows only on the landing page, like the machines and the terminal.
+
+**Rules:** tokens only, no new drawings. It stays quieter than the title and form. Branch `sprint-6-d9`.
+**Acceptance:** desktop and phone; no sideways scroll at 375 px; headings in a sensible order with the rest of the page; `npm run check` passes.

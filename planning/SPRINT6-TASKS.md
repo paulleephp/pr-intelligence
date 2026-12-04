@@ -8,7 +8,7 @@
 
 **Branches:** start from `origin/sprint-6`; PRs target `sprint-6`. Branch `sprint-6-t<task>`, title `[<id>] S6-T<task>: <summary>`.
 
-**Order:** S6-T1 → S6-T2 → S6-T2b (needs D4) → S6-T3, one after the other (same files, one coder). D3 (galbi's design for a PR with no findings, `DESIGN-TASKS.md`) runs alongside S6-T1 and merges before the no-findings part of S6-T2. S6-T4 (tests) follows each merge. S6-T5 (galbi's comparison) after S6-T3, then S6-T6 (polish) and S6-T7 (screenshots). S6-T8 (repeated submits) S6-T9 (cartoon machines, needs D6) and S6-T10 (instructions, needs D8) follow S6-T2b and come before the screenshots. P15 runs alongside.
+**Order:** S6-T1 → S6-T2 → S6-T2b (needs D4) → S6-T3, one after the other (same files, one coder). D3 (galbi's design for a PR with no findings, `DESIGN-TASKS.md`) runs alongside S6-T1 and merges before the no-findings part of S6-T2. S6-T4 (tests) follows each merge. S6-T5 (galbi's comparison) after S6-T3, then S6-T6 (polish) and S6-T7 (screenshots). S6-T8 (repeated submits) S6-T9 (cartoon machines, needs D6) S6-T10 (instructions, needs D8) and S6-T11 (sample result, needs D9) follow S6-T2b and come before the screenshots. P15 runs alongside.
 
 **Out of scope:** U2–U6 and the "This is safe" idea (`PENDING_NEW_FEATURES.md`), and the AI section (D2, Sprint 7). U1 (narrower severity bar) is already covered: the bar shares its row with the blast radius in both the app and the prototype.
 
@@ -110,6 +110,15 @@ Last, once the look is final: `docs/screenshots/` for the README and the Pages s
 **Acceptance:** matches D8 at 1280 px and 375 px, with its exact wording; the terminal leaves the page when an analysis starts.
 **Tests (kimchi, after merge):** the line shows before, during and after an analysis, and together with an error; the three steps show at first and are gone while loading and with results.
 **Sprint 7:** step 2 says "No AI involved". Change it when the AI assessment ships.
+
+## S6-T11. Sample analysis result on the landing page (takoyaki, S)
+**Depends on:** D9 and S6-T10 merged.
+- The section between the machines and the terminal, as in D9, built from the app's own components (`SeverityBar`, `SeverityBadge` and so on) with fixed sample data in one file. A later change to the results then shows in the sample too. If a component needs splitting to be reused, such as "Files by severity" in `PRDashboard`, keep its behaviour the same.
+- No request to the API or GitHub. Don't import from the test fixtures.
+- Hidden while loading and on results, like the machines and the terminal.
+
+**Acceptance:** matches D9 at 1280 px and 375 px; labelled as a sample; opening the landing page makes no API request.
+**Tests (kimchi, after merge):** the sample and its label show at first and are gone while loading and with results; its counts add up. Existing tests that look for "Severity distribution" or "Files by severity" may now find the sample's too.
 
 ## P15. Regex refactor (the user)
 Brief in `POLISH-TASKS.md`. It works in `lib/diff/`, which no task above touches. The one overlap is RX-066 in `app/components/ChangedFilesTable.tsx`, which S6-T2 restyles.
