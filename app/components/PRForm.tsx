@@ -3,9 +3,9 @@
 import type { FormEvent } from "react";
 import type { PRFormProps } from "@/types/ui/components";
 
-export function PRForm({ url, setUrl, loading, error, onAnalyze }: PRFormProps) {
+export function PRForm({ url, setUrl, loading, paused = false, error, onAnalyze }: PRFormProps) {
   const trimmedUrl = url.trim();
-  const isDisabled = !trimmedUrl || loading;
+  const isDisabled = !trimmedUrl || loading || paused;
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();

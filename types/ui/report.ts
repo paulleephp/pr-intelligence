@@ -11,6 +11,8 @@ export interface PRReport {
 export interface PRReportState {
   report: PRReport | null;
   loading: boolean;
+  /** The short wait after a result or an error, before the next submit. */
+  paused: boolean;
   error: string | null;
 }
 
