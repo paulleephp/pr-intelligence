@@ -69,8 +69,7 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 
 **After the Sprint 6 deploy**
 - Regression tests for the built app behind Caddy, in CI: HTTP checks, then a few Playwright tests (`REGRESSION-TESTS.md`)
-- Metrics and privacy (`METRICS-AND-PRIVACY.md`):
-- Usage metrics with PR links and repository names, kept on our own server, without IP addresses or tracking services; privacy and terms pages
+- Usage metrics with PR links and repository names, kept on our own server, without IP addresses or tracking services; privacy and terms pages (`METRICS-AND-PRIVACY.md`)
 
 **Sprint 7** (`SPRINT7.md`)
 - P15, moved from Sprint 6 (user, 2026-12-04): the user's regex deep dive and readability refactor. Independent of the AI work

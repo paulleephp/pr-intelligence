@@ -206,7 +206,7 @@ Differences from S6-T5 where the app's version is the right one:
 - Risk indicators and Changed files at 1280 px: the app's 5-column grid (the left card is 6 px narrower).
 - "Files by severity" skeleton at 768 and 375 px: remove the extra 12 px at the bottom.
 
-## D11. Files by type (Sprint 6, S6-T16) (galbi, XS) — in review (#106); before D10
+## D11. Files by type (Sprint 6, S6-T16) (galbi, XS) — merged (#106, 2026-12-04)
 **Why (user, 2026-12-04):** "Since left side of the view has a lot of empty space, perhaps we can add metrics such as how many of the code changes are tests, how many are backend, how many are config, and etc."
 **Scope:** a card in the results, in the left column under "Risk indicators", beside the long "Changed files" list. Working title "Changes by type".
 - One row per file type, with the labels the file list uses: Frontend, Backend, Tests, Docs, Config. Each row has the number of files, a bar for that number, and the lines added and removed ("+120 −8").

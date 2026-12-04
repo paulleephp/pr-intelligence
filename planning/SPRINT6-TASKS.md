@@ -123,7 +123,7 @@ Last, once the look is final: `docs/screenshots/` for the README.
 **Tests (kimchi, after merge):** the line shows before, during and after an analysis, and together with an error; the button works again after leaving the page and coming back (cases from banh-mi); focus is on the input after an error, unless the visitor moved it, and not after a result; the three steps show at first and are gone while loading and with results.
 **Sprint 7:** step 2 says "No AI involved". Change it when the AI assessment ships.
 
-## S6-T16. Files by type in the results (takoyaki, S) — waiting for D11; added by the user, 2026-12-04
+## S6-T16. Files by type in the results (takoyaki, S) — D11 merged (#106), waiting for S6-T10; added by the user, 2026-12-04
 **Depends on:** D11 and S6-T10 merged. **Goes before S6-T11** (user: "placed in front of the upcoming task queue").
 **Why (user):** the left column of the results is mostly empty beside a long "Changed files" list. The card shows how the PR's changes split into frontend, backend, tests, docs and config.
 - Build the card from D11, under `RiskIndicator` in the left column of `PRResults.tsx`, with its skeleton in the loading state. It also shows for a PR with no findings.
