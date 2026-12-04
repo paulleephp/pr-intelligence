@@ -132,12 +132,12 @@ Last, once the look is final: `docs/screenshots/` for the README.
 - The calculation goes in its own function under `app/components/_lib/`, not in the component.
 - With no changed files, the card isn't rendered.
 - **Labels of equal size (user, 2026-12-04):** all status labels share one width and height, and so do all severity labels, including "No risks" and "Not scanned", everywhere they appear. Sizes and text position as in D11. Set each size in one place (`statusClass`, and one shared style for `SeverityBadge` and the "Not scanned" label in `FileSeverityCell`). This also fixes the status label height from S6-T5 (17 px, should be 20).
-- **Because of the larger labels (D11):** the phone file list gets a new layout, and Affected areas shows two columns up to 1279 px (`AffectedAreas.tsx`, `lg:grid-cols-3` today). The skeleton's labels get the same sizes.
+- **Because of the larger labels (D11):** the phone file list no longer shows the file type (the table still does), and Affected areas shows two columns up to 1279 px (`AffectedAreas.tsx`, `lg:grid-cols-3` today). The skeleton's labels get the same sizes.
 - No bars (user, 2026-12-04). Title, row layout and tie order: D11's decisions in `DESIGN-TASKS.md`.
 
 **Known weakness:** a file the app doesn't recognize counts as Backend, as in the file list today, for example an image outside `public/`. The types themselves don't change in this task.
 **Acceptance:** matches D11; every count agrees with the file list; visual checks as a "Manual checks" note.
-**Tests (kimchi, after merge):** counts and lines per type, order, types with no files left out, unchanged files left out, unscanned files counted, a PR with no findings, and a PR with no changed files.
+**Tests (kimchi, after merge):** counts and lines per type, order, types with no files left out, unchanged files left out, unscanned files counted, a PR with no findings, and a PR with no changed files. Existing tests that look for the type in the phone file list need updating.
 
 ## S6-T11. Sample analysis result on the landing page (takoyaki, S)
 **Depends on:** D9, S6-T10 and S6-T16 merged.

@@ -230,6 +230,6 @@ Differences from S6-T5 where the app's version is the right one:
   - **Severity labels** (Critical, High, Medium, Low, None, "No risks" and "Not scanned") all have the same width and height, everywhere they appear: summary, Affected areas, Risk indicators, Changed files and the landing page's sample. The longest one sets the width.
   - Text is centered in both. Text size, colors and shape don't change. The blast radius labels aren't severities and stay as they are.
   - **Sizes (galbi, #106):** status labels 5rem (80 px) wide and 20 px high; severity labels 5.75rem (92 px) wide and 22 px high.
-  - **Phone file list, new layout:** the larger labels no longer fit on one line at 375 px. Status on the left, type above the line counts (12 px, was 14) in the middle, severity on the right. Each file is about 15 px taller.
-  - **Table at 1024 px:** the last column's right padding is 12 px instead of 16; paths get about 92 px instead of 103, so more file names wrap.
-  - **Affected areas:** two columns up to 1279 px, three from 1280 px, because three columns at 1024 px leave only about 8 characters of the path. With three areas, one spot stays empty (mochi; approved if the user merges #106).
+  - **Phone file list: no file type (user, 2026-12-04):** "file type can be hidden on mobile in case of insufficient space". The larger labels don't fit beside it at 375 px. Each file shows status, line counts and severity on one line. The table still shows the type, and "Files by type" shows the totals on phones.
+  - **Table at 1024 px:** the last column's right padding is 12 px instead of 16; paths get about 92 px instead of 103, so more file names wrap (user: "file name wraps are also fine").
+  - **Affected areas:** two columns up to 1279 px, three from 1280 px, because three columns at 1024 px leave only about 8 characters of the path. With three areas, one spot stays empty (user, 2026-12-04: "smaller laptop screens are fine").
