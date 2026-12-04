@@ -225,26 +225,27 @@ Answer, from the guides in `node_modules/next/dist/docs/` and our code:
 
 **Result:** a short report to mochi: yes or no, the files that change, a size, the risks and a suggested split into tasks. At most one trial build, in boba's own worktree, not committed (AGENTS.md "Heavy commands").
 
-## S6-T17. Replace the Next.js server (boba, kimchi, mochi, M) — task A merged (#108), task B in progress; added by the user, 2026-12-04
+## S6-T17. Replace the Next.js server (boba, kimchi, mochi, M) — task A merged (#108), task B in review (#109, kimchi's tests go into its branch first); added by the user, 2026-12-04
 Static pages served by Caddy, and the API on a small Hono server. Tasks A to D, findings and risks: `STATIC-FRONTEND.md`. Order: A → B, with kimchi's tests (C) merged into B's branch first → D (docs). Runs alongside the frontend tasks.
 
 ## Release
-In this order, once all tasks above are merged. The user does each step.
-1. Merge `sprint-6` into `staging`.
-2. **On the server, as root, run `setup.sh` from `staging`**, because a deploy doesn't update Caddy. Without this step, the new release has no home page:
+In this order, once all tasks above are merged. The user does each step. The "Manual checks" lists are in #109.
+1. **Try the new Caddyfile on the Mac** (#109, list 1). It's the only check, before the live server, that the new Caddyfile works with the release that is live now; so far that was only checked by reading Caddy's docs. If its last check fails, stop: don't run `setup.sh`.
+2. Merge `sprint-6` into `staging`.
+3. **On the server, as root, run `setup.sh` from `staging`**, because a deploy doesn't update Caddy. Without this step, the new release has no home page:
 
        cd /root/pr-intelligence && git fetch && git switch staging && git pull
        deploy/setup.sh /root/deploy.pub
 
-3. Check that `https://prrev.you` still works. It's still the old release, now behind the new Caddyfile. If it doesn't, don't go on to step 4. Put the old Caddyfile back, which `main` still has at this point:
+4. Check that `https://prrev.you` still works (#109, list 2). It's still the old release, now behind the new Caddyfile. If it doesn't, don't go on to step 5. Put the old Caddyfile back, which `main` still has at this point:
 
        cd /root/pr-intelligence && git switch main && git pull
        deploy/setup.sh /root/deploy.pub
 
-   This undoes step 2, except HSTS: browsers that visited in between insist on HTTPS for a year. The site already redirects to HTTPS, so that shouldn't matter.
-4. Merge `staging` into `main` and approve the deploy.
-5. Do the manual checks: S6-T13's limits; caching and compression from S6-T17; and S6-T14: paste https://github.com/nodejs/node/pull/68016/changes into the site. Expected: the PR is analyzed. "Invalid GitHub URL format" means the new version isn't live.
-6. On the server, go back to `main`: `cd /root/pr-intelligence && git switch main && git pull`.
+   This undoes step 3, except HSTS: browsers that visited in between insist on HTTPS for a year. The site already redirects to HTTPS, so that shouldn't matter.
+5. Merge `staging` into `main` and approve the deploy.
+6. Do the manual checks: pages, caching and compression (#109, list 3); S6-T13's limits; and S6-T14: paste https://github.com/nodejs/node/pull/68016/changes into the site. Expected: the PR is analyzed. "Invalid GitHub URL format" means the new version isn't live. If the page or an analysis fails, roll back.
+7. On the server, go back to `main`: `cd /root/pr-intelligence && git switch main && git pull`.
 
 ## P15. Regex refactor (the user)
 Moved to the next iteration (user, 2026-12-04): "my regex refactor can wait. We'll deploy as soon as the rest are ready". Brief in `POLISH-TASKS.md`.

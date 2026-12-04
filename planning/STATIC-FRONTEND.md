@@ -29,8 +29,8 @@
 
 ## Tasks
 - **A (boba, XS), merged (#108, 2026-12-04):** replace `NextRequest` and `NextResponse` with the standard `Request` and `Response` where the routes are now. Can ship alone.
-- **B (boba, M), in progress:** `server/`, the moved routes, static export, `deploy.yml`, `release.sh`, `check-site.sh`, the Caddyfile and local development, in one PR, because the export fails while the routes are in `app/`.
-- **C (kimchi, S):** the test changes, as a PR into B's branch: new imports in `api-pr.test.ts`, `api-rate-limit.test.ts`, `health.test.ts` and `test-utils.ts`, and `server/` in `vitest.config.ts`.
+- **B (boba, M), in review (#109):** `server/`, the moved routes, static export, `deploy.yml`, `release.sh`, `check-site.sh`, the Caddyfile and local development, in one PR, because the export fails while the routes are in `app/`.
+- **C (kimchi, S), in progress:** the test changes, as a PR into B's branch: new imports in `api-pr.test.ts`, `api-rate-limit.test.ts`, `health.test.ts` and `test-utils.ts`, and `server/` in `vitest.config.ts`.
 - **D (mochi, S):** `docs/DEPLOY.md`, AGENTS.md (tech stack, decisions 10 and 19), the architecture text and diagram.
 
 **One `setup.sh` run:** B's Caddyfile also includes what Sprint 7 needs there: `POST /api/pr/assessment`, the HSTS header, and a proxy timeout long enough for an AI call (S7-T3). Until that route exists, the server answers the POST with an error and does nothing.
