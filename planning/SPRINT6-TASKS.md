@@ -12,7 +12,7 @@
 
 **Out of scope:** U2–U6 and the "This is safe" idea (`PENDING_NEW_FEATURES.md`), and the AI section (D2, Sprint 7). U1 (narrower severity bar) is already covered: the bar shares its row with the blast radius in both the app and the prototype.
 
-## S6-T1. Tokens, fonts and shared styles (takoyaki, M) — U7, part 1
+## S6-T1. Tokens, fonts and shared styles (takoyaki, M) — U7, part 1 — merged (#83, 2026-12-04)
 **Why:** every later change reads from these, so they land first.
 - **Tokens:** the values of `design/tokens.css` as Tailwind v4 theme tokens in `app/globals.css` (`@theme`), so components use names such as `bg-card` or `text-sev-high`, not hex values. `--color-faint` already exists. Names in the app are shorter than in `tokens.css`, one to one (takoyaki, 2026-12-04):
 
@@ -32,7 +32,7 @@
 
 **Acceptance:** each token matches `design/tokens.css`; badges, statuses and PR states match `design/components.html`; "modified" no longer looks like medium severity; checks, build and tests pass.
 
-## S6-T2. Pages and sections (takoyaki, M) — U7, part 2
+## S6-T2. Pages and sections (takoyaki, M) — U7, part 2 — in progress
 **Depends on:** S6-T1 merged.
 - Page background: D5's stripes and feed holes, on every page, desktop and phone.
 - Cards, insets, borders, headings, tiles, chips, the form, the results sections and the footer use the tokens and match the prototype's spacing and radii, on desktop and phone.

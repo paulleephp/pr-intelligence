@@ -105,11 +105,11 @@ Text needs at least 4.5:1 on every surface it's used on, including both stripes;
 
 ### Brand mark
 
-**Being replaced (D7):** the user picked a new mark on 2026-12-04, the diff lines on a greenbar sheet with feed holes. Until D7 merges, `docs/brand/mark.svg` is the old one: three diff lines on the emerald-to-cyan gradient (`#34d399` → `#22d3ee`), which is used nowhere else.
-
-- Header: mark at 28px + wordmark "PR Intelligence" in primary text, bold display font.
-- Favicon: a simplified version of the new mark (D7), placed where the App Router expects icon files (check `node_modules/next/dist/docs/`). The old `favicon.ico` at the repo root isn't served.
+- **Mark:** [design/brand/mark.svg](./design/brand/mark.svg), three diff lines on a sheet of greenbar paper with feed holes (D7, #84). It has its own colors, not tokens.
+- **Tab icon:** [design/brand/favicon.svg](./design/brand/favicon.svg), a simplified version without feed holes and with wider diff lines, for 16 to 32 px. In the app it goes where the App Router expects icon files (check `node_modules/next/dist/docs/`).
+- **Header:** mark at 28px + wordmark "PR Intelligence" in primary text, bold display font. The tagline sits on the wordmark's baseline.
 - Don't recolor the mark or pair it with an emoji.
+- `docs/brand/mark.svg` is still the old mark, used only by the GitHub Pages site and `docs/style-guide.html`, which are still dark.
 
 ## Accessibility
 

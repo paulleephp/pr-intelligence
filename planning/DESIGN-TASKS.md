@@ -131,7 +131,7 @@
 - The three drawings keep their current style.
 - **Landing page changed (user, 2026-12-04): all five machines, but quieter.** "I really like 5 machine page but I would like it to receive less attention." This replaces the two-machine landing page above. **Picked: B1,** the machines in pale greens close to the page's own, as if printed on the paper, at the same size and place as the first version. **B3** (B1's colors, about 30% smaller, standing on the footer) is kept for later secondary pages such as privacy, terms and contact (`PENDING_NEW_FEATURES.md` U9); no page uses it yet. The title and form must be what people see first. The no-findings message and the results still have no drawing, and the loading printer stays as it is.
 
-## D7. Logo for the Greenbar design (Sprint 6, S6-T3) (S) — in review (#84)
+## D7. Logo for the Greenbar design (Sprint 6, S6-T3) (S) — merged (#84, 2026-12-04)
 **Why (user, 2026-12-04):** "the logo may have to change". The mark (diff lines on the emerald-to-cyan gradient) was made for the dark theme.
 **Scope:** two or three options next to the current mark, each shown in the Greenbar header with the wordmark, large, and as a favicon at 16 and 32 px. At least one keeps the diff-lines idea and only changes its colors. Keeping today's mark is a valid outcome.
 **Rules:** one SVG file per option, readable at 16 px, works on the light header and on both light and dark browser tabs, no severity colors, no other company's logo or look.
