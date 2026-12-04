@@ -79,7 +79,7 @@ After each merge. Behaviour doesn't change, so most tests should pass as they ar
 ## S6-T5. Compare the app with the prototype (galbi, S) — list received 2026-12-04; a light second look follows S6-T9 to S6-T11
 After S6-T3. Run `sprint-6` locally and compare it with `design/` at 1280, 768 and 375 px, including the loading, error, "No risks" and "Not scanned" states. Send mochi a list of differences: what, where, and whether the app or the prototype should change. No app code.
 
-**Result:** at `8589081`, in Chrome, the app nearly matches the prototype. App fixes are in S6-T10 (the form) and S6-T6. Prototype fixes are D10 in `DESIGN-TASKS.md`. Safari hasn't been checked (on hold, user).
+**Result:** at `8589081`, in Chrome, the app nearly matches the prototype. App fixes are in S6-T10 (the form) and S6-T6. Prototype fixes are D10 in `DESIGN-TASKS.md`. Safari: checked by the user, 2026-12-04, "app looks good on Safari, no noticable issues found" (widths and states not recorded). Firefox hasn't been checked (optional).
 
 ## S6-T6. Polish (takoyaki, XS so far)
 Items from S6-T5, from the live site and from the user. mochi adds each one here before work starts. Anything that adds a feature goes to the backlog instead.
