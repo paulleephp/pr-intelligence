@@ -206,7 +206,7 @@ Differences from S6-T5 where the app's version is the right one:
 - Risk indicators and Changed files at 1280 px: the app's 5-column grid (the left card is 6 px narrower).
 - "Files by severity" skeleton at 768 and 375 px: remove the extra 12 px at the bottom.
 
-## D11. Changes by type (Sprint 6, S6-T16) (galbi, XS) — in progress; before D10
+## D11. Files by type (Sprint 6, S6-T16) (galbi, XS) — in review (#106); before D10
 **Why (user, 2026-12-04):** "Since left side of the view has a lot of empty space, perhaps we can add metrics such as how many of the code changes are tests, how many are backend, how many are config, and etc."
 **Scope:** a card in the results, in the left column under "Risk indicators", beside the long "Changed files" list. Working title "Changes by type".
 - One row per file type, with the labels the file list uses: Frontend, Backend, Tests, Docs, Config. Each row has the number of files, a bar for that number, and the lines added and removed ("+120 −8").
@@ -219,3 +219,10 @@ Differences from S6-T5 where the app's version is the right one:
 
 **Rules:** tokens only, no new drawings. Update `analysis.html`, `analysis-files.html`, `analysis-empty.html` and the loading prototype; the numbers must match each page's file list. Branch `sprint-6-d11`. Visual checks go in the PR as a "Manual checks" note (AGENTS.md "Heavy commands").
 **Acceptance:** file counts add up to the number of changed files; no sideways scroll at 375 px; `npm run check` passes.
+
+**Decisions (galbi, 2026-12-04; approved if the user merges #106):**
+- The name is "Files by type", not "Changes by type": it matches "Files by severity" and says what the number counts.
+- The added and removed lines are on a second line under the bar (12 px monospace), so five-digit counts don't squeeze the bar.
+- The type with the most files fills the bar. The bar color is `--text-faint` (`faint` in the app); no new token.
+- Ties follow the order Frontend, Backend, Tests, Docs, Config.
+- The skeleton has three rows; the real card has one to five, so its height can differ.
