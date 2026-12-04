@@ -130,6 +130,28 @@
   height: 100%;
   border-radius: 1px;
 }
+/* Files by type (D11): label, number of files, changed lines. The last column is
+   fixed, so the numbers line up across rows; it fits six-digit counts. */
+.types div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.5rem 7.5rem;
+  gap: 12px;
+  align-items: center;
+  color: var(--text-secondary);
+}
+.types div + div {
+  margin-top: 12px;
+}
+.types b {
+  color: var(--text-primary);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.types div p {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
 .areas {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -159,6 +181,11 @@
   gap: 32px;
   align-items: start;
 }
+.lower-left {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
 .rule {
   display: flex;
   justify-content: space-between;
@@ -171,6 +198,7 @@
 }
 .rule-id {
   margin-left: 8px;
+  font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--text-faint);
 }
@@ -214,6 +242,10 @@ th:first-child,
 td:first-child {
   padding-left: 12px;
 }
+th:last-child,
+td:last-child {
+  padding-right: 12px;
+}
 tbody tr:nth-child(odd) {
   background: var(--surface-inset);
 }
@@ -242,9 +274,18 @@ td.file {
   white-space: normal;
   overflow-wrap: anywhere;
 }
-td.r,
 th.r {
   text-align: right;
+}
+td.file,
+tbody td:nth-child(4) {
+  font-family: var(--font-mono);
+}
+tbody td:nth-child(4) {
+  text-align: right;
+}
+tbody td:nth-child(2) {
+  color: var(--text-faint);
 }
 .sub-hint {
   display: block;
@@ -252,21 +293,25 @@ th.r {
   color: var(--text-faint);
 }
 
-@media (max-width: 1023px) {
-  .grid-2,
-  .lower {
-    grid-template-columns: minmax(0, 1fr);
-  }
+/* Areas: three columns from 1280px, two from 1024px, one below, so the paths
+   have room beside the labels. */
+@media (max-width: 1279px) {
   .areas {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1023px) {
+  .grid-2,
+  .lower,
+  .areas {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 640px) {
   .summary-head {
     flex-direction: column;
   }
-  .grid-3,
-  .areas {
+  .grid-3 {
     grid-template-columns: minmax(0, 1fr);
   }
   .card {
