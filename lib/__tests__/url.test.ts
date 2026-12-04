@@ -38,6 +38,42 @@ describe("parsePRUrl", () => {
     });
   });
 
+  // S6-T14 (user, 2026-12-04): people copy the address of whichever tab they're on. Anything after
+  // the number is accepted, so a tab that GitHub adds or renames works too.
+  describe("links to a PR's subpages", () => {
+    it.each([
+      "/changes",
+      "/commits",
+      "/checks",
+      "/files",
+      "/commits/4ed4c3a0c1b2d3e4f5061728394a5b6c7d8e9f00",
+      "/a-tab-github-adds-later",
+      "/",
+      "#issuecomment-1",
+      "?w=1#diff-1",
+      "/changes?w=1#diff-1",
+    ])("reads the same PR from a link ending in %s", (ending) => {
+      expect(parsePRUrl(`https://github.com/nodejs/node/pull/68016${ending}`)).toEqual({
+        owner: "nodejs",
+        repo: "node",
+        prNumber: 68016,
+      });
+    });
+
+    it.each([
+      "https://github.com/owner/repo/pull/123abc",
+      "https://github.com/owner/repo/pull/123abc/changes",
+      "https://github.com/owner/repo/pull/",
+      "https://github.com/owner/repo/pull//changes",
+      "https://github.com/owner/repo/issues/123#issuecomment-1",
+      "https://gitlab.com/owner/repo/pull/123/changes",
+      "https://github.com.example.com/owner/repo/pull/123/changes",
+      "https://example.com/https://github.com/owner/repo/pull/123/changes",
+    ])("still refuses %s", (url) => {
+      expect(parsePRUrl(url)).toBeNull();
+    });
+  });
+
   describe("invalid URLs", () => {
     it("should return null for non-GitHub URLs", () => {
       const url = "https://gitlab.com/owner/repo/pull/123";
