@@ -81,6 +81,14 @@ Several agents work on this repo at the same time. Agents message each other by 
 - Biome skips any file over 10 KB (`files.maxSize` in `biome.json`) without a warning, so keep source and test files under it; split by topic rather than raising the limit.
 - Before opening a PR, run `npm run check` (Biome lint, formatting and import order; fails on problems), not just `npm run lint`, which misses formatting. `npm run check:fix` applies fixes; read its diff before committing. Biome doesn't check `.md` files.
 
+### Heavy commands (user, 2026-12-04)
+Several agents share one Mac, so don't run resource-heavy commands. This applies to every agent, including reviews.
+- **Don't run:** browser automation or visual testing (screenshots, recordings, renders across widths or browsers), compiled helpers or proxies for testing, the full test suite over and over (random orders, one run per deliberate code break), or trial builds of several branches.
+- **Fine:** reading code and diffs, a single light request, the tests for the files you changed, and one run of the standard checks before a PR (`npm run check`, `npx tsc --noEmit`, the test suite, and a build if the change needs it). Reviewers rely on CI and the author's reported checks.
+- **Instead, write a note for the user to carry out:** the PR or branch, the exact commands or clicks, the page widths or browser, what to look for, the expected result, and what a failure would mean. Put it in the PR under "Manual checks" and send it to `mochi`. Reviewers send it to `mochi` only.
+- Report those checks as not done until the user has done them. Where a brief asks for screenshots, recordings or browser checks, the note replaces them.
+- If you're not sure whether a command is heavy, treat it as heavy. Stop any server, browser or test watcher you started.
+
 ### Branches
 Git checks out a branch in only one worktree at a time, so:
 - **No worktree keeps the sprint branch `sprint-<n>` checked out.** Work that only reads it, or adds commits on top of it, uses a detached HEAD at `origin/sprint-<n>`. `mochi` works this way in the main checkout and pushes doc commits with `git push origin HEAD:sprint-<n>`.
