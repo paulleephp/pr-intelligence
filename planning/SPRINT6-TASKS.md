@@ -1,6 +1,6 @@
 # Sprint 6: Task Briefs (design)
 
-**Goal (user, 2026-12-04):** "next sprint is purely applying design and leaving room for polish + my regex task". The app should look like the merged prototype in `design/`. No new features. The user added two small behaviour changes: S6-T8 (repeated submits) and S6-T12 (a limit on requests per visitor).
+**Goal (user, 2026-12-04):** "next sprint is purely applying design and leaving room for polish + my regex task". The app should look like the merged prototype in `design/`. No new features. The user added three small behaviour changes: S6-T8 (repeated submits), S6-T12 (a limit on requests per visitor) and S6-T13 (no PRs over 300 files).
 
 **Source of truth:** `design/` (`tokens.css`, `components.css`, `analysis.css`, `landing.html`, `analysis.html`, `analysis-files.html`, `components.html`), then STYLEGUIDE.md "Colors and brand". If they disagree, ask mochi.
 
@@ -8,7 +8,7 @@
 
 **Branches:** start from `origin/sprint-6`; PRs target `sprint-6`. Branch `sprint-6-t<task>`, title `[<id>] S6-T<task>: <summary>`.
 
-**Order:** S6-T1 → S6-T2 → S6-T2b (needs D4) → S6-T3, one after the other (same files, one coder). D3 (galbi's design for a PR with no findings, `DESIGN-TASKS.md`) runs alongside S6-T1 and merges before the no-findings part of S6-T2. S6-T4 (tests) follows each merge. S6-T5 (galbi's comparison) after S6-T3, then S6-T6 (polish) and S6-T7 (screenshots). S6-T8 (repeated submits) S6-T9 (cartoon machines, needs D6) S6-T10 (instructions, needs D8) and S6-T11 (sample result, needs D9) follow S6-T2b and come before the screenshots. S6-T12 (limit per visitor, boba) runs alongside. **Release (user, 2026-12-04):** as soon as these tasks are done, without waiting for P15.
+**Order:** S6-T1 → S6-T2 → S6-T2b (needs D4) → S6-T3, one after the other (same files, one coder). D3 (galbi's design for a PR with no findings, `DESIGN-TASKS.md`) runs alongside S6-T1 and merges before the no-findings part of S6-T2. S6-T4 (tests) follows each merge. S6-T5 (galbi's comparison) after S6-T3, then S6-T6 (polish) and S6-T7 (screenshots). S6-T8 (repeated submits) S6-T9 (cartoon machines, needs D6) S6-T10 (instructions, needs D8) and S6-T11 (sample result, needs D9) follow S6-T2b and come before the screenshots. S6-T12 (limit per visitor, boba) runs alongside, then S6-T13 (300-file limit, boba). **Release (user, 2026-12-04):** as soon as these tasks are done, without waiting for P15.
 
 **Out of scope:** U2–U6 and the "This is safe" idea (`PENDING_NEW_FEATURES.md`), and the AI section (D2, Sprint 7). U1 (narrower severity bar) is already covered: the bar shares its row with the blast radius in both the app and the prototype.
 
@@ -128,7 +128,7 @@ Last, once the look is final: `docs/screenshots/` for the README.
 **Depends on:** nothing. Runs alongside the frontend tasks.
 **Why (user, 2026-12-04):** S6-T8 stops people hammering the button, but a script can still call the API directly. GitHub's request limit is shared by all visitors, so one script could use it up for everyone.
 
-- **Limit:** 20 analyses per minute per visitor. The page makes two API requests per analysis, so that is 40 requests per minute, counted together across `GET /api/pr` and `GET /api/pr/analysis`. Named constants.
+- **Limit (lowered to 5 analyses, 10 requests, by S6-T13):** 20 analyses per minute per visitor. The page makes two API requests per analysis, so that is 40 requests per minute, counted together across `GET /api/pr` and `GET /api/pr/analysis`. Named constants.
 - **Over the limit:** 429 with the usual `{ error }` body, a `Retry-After` header in seconds, and no GitHub request. Text: "Too many requests. Please wait a minute and try again." The form already shows the server's message.
 - **What counts:** requests with a valid PR URL, checked after the URL and before GitHub. Invalid URLs (400), other methods (405) and `GET /health` don't count.
 - **Where:** in the app, in memory, shared by both routes. The app runs as one process, so no database or package is needed, and a restart clearing the counts is fine. Standard Caddy has no rate limiting. Keep the counting separate from Next.js, since the routes may move to Hono.
@@ -152,16 +152,17 @@ Last, once the look is final: `docs/screenshots/` for the README.
 
 **Docs (mochi, after merge):** `docs/DESIGN-DECISIONS.md` (API), AGENTS.md decision 10, and a note in `docs/DEPLOY.md`: with a CDN in front of the server, all visitors would share the CDN's addresses, so the limit would need to change.
 
-## S6-T13. Refuse PRs with more than 300 files (boba, S) — not started, sprint to be confirmed by the user
+## S6-T13. Refuse PRs with more than 300 files, and a lower limit per visitor (boba, S) — in this sprint (user, 2026-12-04)
 **Depends on:** #91 (S6-T12) merged.
 **Why (user, 2026-12-04, in the #91 review):** "if the PR has more than 300 files, we won't process those PRs." S6-T12 counts our API requests, not the GitHub requests they cause: the analysis makes one per 100 files, so a 3,000-file PR costs 30 (banh-mi). This replaces the 3,000-file cutoff decided on 2026-11-23 (`TODO.md`). No partial analysis and no "truncated" warning.
 
 - **Check first:** `GET /api/pr/analysis` reads `changed_files` from `pulls.get` and refuses the PR before any files are fetched. Don't count the `listFiles` result, which would already have cost the requests. Exactly 300 files still works. One named constant.
 - **Answer:** 400 with `{ error }`: "This PR has more than 300 changed files, which is too many to analyze." 400 keeps the API contract as it is (AGENTS.md decision 10); `toRouteResponse` doesn't map 400 yet.
 - `GET /api/pr` doesn't change. The page shows the analysis error when that request fails, so it needs no change.
-- **GitHub requests:** at most 4 per analysis request (the check and 3 pages), plus 1 for the PR details.
+- **Lower limit per visitor (user, 2026-12-04):** 5 analyses per minute instead of S6-T12's 20, so 10 API requests per minute. Only the constants change.
+- **GitHub requests:** at most 4 per analysis request (the check and 3 pages), plus 1 for the PR details. A visitor using the page at the full limit costs at most 25 a minute (1,500 an hour); a script that calls only the analysis route, at most 40 a minute (2,400 an hour), about half of GitHub's usual 5,000.
 
-**Acceptance:** a PR with 301 files gets the 400 and no `listFiles` request; a PR with 300 files is analyzed in full; a missing PR, a bad token and GitHub's own limit give the same errors as today.
+**Acceptance:** the 11th API request within a minute from one address gets a 429; a PR with 301 files gets the 400 and no `listFiles` request; a PR with 300 files is analyzed in full; a missing PR, a bad token and GitHub's own limit give the same errors as today.
 
 **Tests (kimchi, after merge):** the cases above, and the message showing on the page.
 
