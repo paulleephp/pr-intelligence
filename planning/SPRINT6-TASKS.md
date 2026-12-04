@@ -196,7 +196,7 @@ Last, once the look is final: `docs/screenshots/` for the README.
 **Tests (kimchi, after merge):** the cases above in `url.test.ts`.
 **Docs (mochi, after merge):** RX-001 in `REGEX-INVENTORY.md`, with the new wording from #105.
 
-## S6-T15. Check: can the Next.js server be replaced? (boba, S) — in progress; approved by the user, 2026-12-04
+## S6-T15. Check: can the Next.js server be replaced? (boba, S) — done 2026-12-04: yes, size M, plan in `STATIC-FRONTEND.md`
 **Depends on:** S6-T14's PR is open. A check only: no PR, and it doesn't hold up the release.
 **Why:** the plan in `ROADMAP.md` "Later" is static pages served by Caddy, with the API routes on a small Hono server. Next.js stays as the build tool. If it works, it's done after the Sprint 6 release and before Sprint 7's AI work, so the AI route is written once.
 

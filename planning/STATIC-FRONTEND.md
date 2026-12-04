@@ -1,0 +1,36 @@
+# Static frontend and Hono API server
+
+**Status:** checked (S6-T15, boba, 2026-12-04): it can be done. Waiting for the user's go-ahead. Planned after the Sprint 6 release and before Sprint 7's AI route, so that route is written once.
+
+**Goal:** Next.js no longer runs in production. Caddy serves static pages, and a small Hono server answers `/api/pr`, `/api/pr/analysis` and `/health`. Next.js stays as the build tool.
+
+**What was tested:** one trial build with `output: "export"` and the routes moved aside passed, with type checking off, because the tests import the moved routes. The Hono server and the Caddy setup come from reading code and docs, not from a test.
+
+## Findings
+- **Static export:** it doesn't work with `cacheComponents` and `partialPrefetching`, so both go off. Nothing is lost today: one page, no `use cache`, no `next/link`.
+- **What needs a server:** only the three routes. The export has the page, `404.html`, `icon.svg`, fonts and images (1.2 MB).
+- **Moves to `server/`:** the routes and `app/api/_lib/`, with small rewrites to the standard `Request` and `Response`. `lib/rate-limit.ts`, `lib/visitor.ts`, `lib/github`, `lib/diff`, the schemas and the frontend don't change.
+- **`RELEASE_SHA`** comes from `next.config.ts` today; the server's build has to fill it in.
+- **New packages:** `hono` and `@hono/node-server`, neither with runtime dependencies. Vite, already installed, should be able to bundle the server into one file.
+- **Caddy takes over:** compression, long caching for `/_next/static`, no long caching for HTML, and `/privacy` → `privacy.html`. It serves a file from `/opt/pr-intelligence/current/site` if it exists, and otherwise passes the request to Node. Old releases have no `site/`, so rollback should keep working across the switch.
+- **Deploy:** `deploy.yml` packages `server.js` and `site/`; `release.sh` drops the `.next/cache` link; `check-site.sh` also loads one `/_next/static` file. systemd, `rollback.yml` and the health check stay the same.
+- **Local development:** `next dev` plus Hono on another port, with a development-only rewrite for `/api` and `/health`.
+
+## Gains
+- Next.js server security fixes stop being urgent.
+- A small bundle instead of the 16 MB standalone folder; probably less memory (not measured).
+- The page stays up while the API restarts.
+
+## Risks
+- **Next major version of Next.js:** its docs say Cache Components will always be on, and static export doesn't support them. Don't take that upgrade until export works with it.
+- **`setup.sh` forgotten:** the user runs it once, from the branch with the new Caddyfile, before the merge to `main`. Otherwise the new release has no home page. Expect a few seconds of downtime.
+- **Caching or compression mistakes in Caddy:** tests don't cover them, so task B needs a "Manual checks" note for the user.
+- **405:** Hono doesn't answer it by itself for other methods, so the routes keep doing that.
+
+## Tasks
+- **A (boba, XS):** replace `NextRequest` and `NextResponse` with the standard `Request` and `Response` where the routes are now. Can ship alone.
+- **B (boba, M):** `server/`, the moved routes, static export, `deploy.yml`, `release.sh`, `check-site.sh`, the Caddyfile and local development, in one PR, because the export fails while the routes are in `app/`.
+- **C (kimchi, S):** the test changes, as a PR into B's branch: new imports in `api-pr.test.ts`, `api-rate-limit.test.ts`, `health.test.ts` and `test-utils.ts`, and `server/` in `vitest.config.ts`.
+- **D (mochi, S):** `docs/DEPLOY.md`, AGENTS.md (tech stack, decisions 10 and 19), the architecture text and diagram.
+
+**One `setup.sh` run:** B's Caddyfile can also include what Sprint 7 needs there: `POST /api/pr/assessment` and the HSTS header (S7-T3). If the usage metrics (`METRICS-AND-PRIVACY.md`, M1) are ready at the same time, their systemd change can go in the same run.
