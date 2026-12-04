@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 100" width="640" height="100" fill="none" stroke="#8fb3a1" stroke-width="4" stroke-linejoin="round">
+  <title>Terminal keyboard</title>
+  <path d="M34 2H606L632 82H8z" fill="#cde2d6"/>
+  <path d="M50 20H590" stroke="#f3f9f5" stroke-width="10" stroke-dasharray="24 12.857"/>
+  <path d="M44 37H596" stroke="#f3f9f5" stroke-width="10" stroke-dasharray="24 13.714"/>
+  <path d="M38 54H602" stroke="#f3f9f5" stroke-width="10" stroke-dasharray="24 14.571"/>
+  <path d="M190 71H450" stroke="#f3f9f5" stroke-width="10"/>
+  <rect x="4" y="82" width="632" height="14" rx="5" fill="#a6c6b5"/>
+</svg>

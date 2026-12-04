@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ANALYZING_LABEL } from "./_lib/loading";
 import { usePRReport } from "./_lib/use-pr-report";
+import { HowItWorks } from "./landing/HowItWorks";
 import { Machines } from "./landing/Machines";
 import { PRForm } from "./PRForm";
 import { PRResults } from "./PRResults";
@@ -28,7 +29,12 @@ export function PRAnalyzer() {
         {loading ? ANALYZING_LABEL : ""}
       </p>
       <PRResults report={report} loading={loading} />
-      {!loading && !report && <Machines />}
+      {!loading && !report && (
+        <>
+          <Machines />
+          <HowItWorks />
+        </>
+      )}
     </>
   );
 }

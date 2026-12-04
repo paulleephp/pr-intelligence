@@ -15,10 +15,14 @@ export function usePRReport() {
   // come before React has rendered the disabled button.
   const blockedRef = useRef(false);
 
+  // Also runs when Next.js hides the page instead of removing it (cacheComponents). The
+  // state survives that, so it's reset here, or the button would stay disabled.
   useEffect(
     () => () => {
       controllerRef.current?.abort();
       clearTimeout(pauseTimerRef.current);
+      blockedRef.current = false;
+      setState((current) => ({ ...current, loading: false, paused: false }));
     },
     [],
   );
