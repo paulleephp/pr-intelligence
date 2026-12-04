@@ -1,6 +1,6 @@
 # Sprint 6: Task Briefs (design)
 
-**Goal (user, 2026-12-04):** "next sprint is purely applying design and leaving room for polish + my regex task". The app should look like the merged prototype in `design/`. No new features, no API changes. One small behaviour fix was added by the user: S6-T8.
+**Goal (user, 2026-12-04):** "next sprint is purely applying design and leaving room for polish + my regex task". The app should look like the merged prototype in `design/`. No new features. The user added two small behaviour changes: S6-T8 (repeated submits) and S6-T12 (a limit on requests per visitor).
 
 **Source of truth:** `design/` (`tokens.css`, `components.css`, `analysis.css`, `landing.html`, `analysis.html`, `analysis-files.html`, `components.html`), then STYLEGUIDE.md "Colors and brand". If they disagree, ask mochi.
 
@@ -8,7 +8,7 @@
 
 **Branches:** start from `origin/sprint-6`; PRs target `sprint-6`. Branch `sprint-6-t<task>`, title `[<id>] S6-T<task>: <summary>`.
 
-**Order:** S6-T1 → S6-T2 → S6-T2b (needs D4) → S6-T3, one after the other (same files, one coder). D3 (galbi's design for a PR with no findings, `DESIGN-TASKS.md`) runs alongside S6-T1 and merges before the no-findings part of S6-T2. S6-T4 (tests) follows each merge. S6-T5 (galbi's comparison) after S6-T3, then S6-T6 (polish) and S6-T7 (screenshots). S6-T8 (repeated submits) S6-T9 (cartoon machines, needs D6) S6-T10 (instructions, needs D8) and S6-T11 (sample result, needs D9) follow S6-T2b and come before the screenshots. P15 runs alongside.
+**Order:** S6-T1 → S6-T2 → S6-T2b (needs D4) → S6-T3, one after the other (same files, one coder). D3 (galbi's design for a PR with no findings, `DESIGN-TASKS.md`) runs alongside S6-T1 and merges before the no-findings part of S6-T2. S6-T4 (tests) follows each merge. S6-T5 (galbi's comparison) after S6-T3, then S6-T6 (polish) and S6-T7 (screenshots). S6-T8 (repeated submits) S6-T9 (cartoon machines, needs D6) S6-T10 (instructions, needs D8) and S6-T11 (sample result, needs D9) follow S6-T2b and come before the screenshots. S6-T12 (limit per visitor, boba) runs alongside. **Release (user, 2026-12-04):** as soon as these tasks are done, without waiting for P15.
 
 **Out of scope:** U2–U6 and the "This is safe" idea (`PENDING_NEW_FEATURES.md`), and the AI section (D2, Sprint 7). U1 (narrower severity bar) is already covered: the bar shares its row with the blast radius in both the app and the prototype.
 
@@ -82,7 +82,7 @@ After S6-T3. Run `sprint-6` locally and compare it with `design/` at 1280, 768 a
 Items from S6-T5, from the live site and from the user. mochi adds each one here before work starts. Anything that adds a feature goes to the backlog instead.
 
 ## S6-T7. New screenshots (takoyaki, XS)
-Last, once the look is final: `docs/screenshots/` for the README and the Pages site.
+Last, once the look is final: `docs/screenshots/` for the README.
 
 ## S6-T8. Stop repeated submits (takoyaki, XS)
 **Depends on:** S6-T2b merged (same form and loading code); if D4 is late, do it after S6-T3.
@@ -93,7 +93,7 @@ Last, once the look is final: `docs/screenshots/` for the README and the Pages s
 - Submitting the same PR again after the pause is allowed: it may have new commits.
 - Clear the timer on unmount.
 
-**Not covered:** this stops people clicking repeatedly, not scripts that call the API directly. That needs a limit on the server.
+**Not covered:** this stops people clicking repeatedly, not scripts that call the API directly. S6-T12 covers those with a limit on the server.
 
 **Acceptance:** ten quick clicks or Enter presses send one pair of API requests; after an error, the next submit works once 3 seconds have passed.
 
@@ -123,5 +123,25 @@ Last, once the look is final: `docs/screenshots/` for the README and the Pages s
 **Acceptance:** matches D9 at 1280 px and 375 px; labelled as a sample; opening the landing page makes no API request.
 **Tests (kimchi, after merge):** the sample and its label show at first and are gone while loading and with results; each sample's counts add up; the dots move between the three and have names for screen readers, and nothing moves on its own. Existing tests that look for "Severity distribution" or "Files by severity" may now find the sample's too.
 
+## S6-T12. Limit requests per visitor (boba, S)
+**Depends on:** nothing. Runs alongside the frontend tasks.
+**Why (user, 2026-12-04):** S6-T8 stops people hammering the button, but a script can still call the API directly. GitHub's request limit is shared by all visitors, so one script could use it up for everyone.
+
+- **Limit:** 20 analyses per minute per visitor. The page makes two API requests per analysis, so that is 40 requests per minute, counted together across `GET /api/pr` and `GET /api/pr/analysis`. Named constants.
+- **Over the limit:** 429 with the usual `{ error }` body, a `Retry-After` header in seconds, and no GitHub request. Text: "Too many requests. Please wait a minute and try again." The form already shows the server's message.
+- **What counts:** requests with a valid PR URL, checked after the URL and before GitHub. Invalid URLs (400), other methods (405) and `GET /health` don't count.
+- **Where:** in the app, in memory, shared by both routes. The app runs as one process, so no database or package is needed, and a restart clearing the counts is fine. Standard Caddy has no rate limiting. Keep the counting separate from Next.js, since the routes may move to Hono.
+- **Who the visitor is:** the address in `X-Forwarded-For`. Confirm that Caddy replaces any value the visitor sends with the real address, and say in the PR how you checked: if it doesn't, the limit is easy to get around. Count an IPv6 visitor by the first 64 bits, because one connection usually has that whole range. Without the header, skip the limit; production always has it.
+- **Memory:** remove expired entries and cap how many are kept, so many different addresses can't fill the 1 GB server.
+- **Privacy:** addresses stay in memory only and are never logged.
+
+**Out of scope:** a limit for all visitors together, accounts, CAPTCHAs, and changes to the page.
+
+**Acceptance:** the 41st request within a minute from one address gets a 429 with `Retry-After`, and no GitHub request is made; another address isn't affected; requests work again once the minute is over.
+
+**Tests (kimchi, after merge):** the acceptance cases with fake timers, both routes sharing one count, requests that don't count, two IPv6 addresses in the same /64, a missing header, and the cap on entries.
+
+**Docs (mochi, after merge):** `docs/DESIGN-DECISIONS.md` (API) and AGENTS.md decision 10.
+
 ## P15. Regex refactor (the user)
-Brief in `POLISH-TASKS.md`. It works in `lib/diff/`, which no task above touches. The one overlap is RX-066 in `app/components/ChangedFilesTable.tsx`, which S6-T2 restyles.
+Moved to the next iteration (user, 2026-12-04): "my regex refactor can wait. We'll deploy as soon as the rest are ready". Brief in `POLISH-TASKS.md`.

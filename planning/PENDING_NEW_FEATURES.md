@@ -61,7 +61,7 @@ Suggested order: **U5 (routing) first**, because it reshapes the page the other 
 
 ## U7. Theme-derived color palette (S–M, frontend only) — scheduled: Sprint 6, S6-T1 and S6-T2
 - **Superseded 2026-12-04:** the dark palette below was replaced by the light Greenbar design (D5) before it was built. Follow STYLEGUIDE.md and `SPRINT6-TASKS.md`.
-- Adopted 2026-11-24. Values and rules: STYLEGUIDE.md "Colors and brand"; visual reference: `docs/style-guide.html`. **Build from the design prototype** in `design/` (D1, #46): `tokens.css`, `components.css` and the landing and analysis pages show the target. U8 (logo) is in the same prototype's header.
+- Adopted 2026-11-24. Values and rules: STYLEGUIDE.md "Colors and brand". **Build from the design prototype** in `design/` (D1, #46): `tokens.css`, `components.css` and the landing and analysis pages show the target. U8 (logo) is in the same prototype's header.
 - Proposal with previews: https://claude.ai/artifact/Bv7UpWUdm3ikH5jiUTgmtd (private until shared from its Share menu).
 - All colors derived in OKLCH from the anchors: title gradient (emerald-400 → cyan-400) and the CTA (emerald-500). The anchors themselves don't change.
 - **Severity:** hues on the warm arc next to teal's complement (critical 15°, high 50°, medium 80°), low analogous to the theme (232°), with a lightness ramp so the levels stay distinct under red-green color blindness (closest pair 14.7 vs 10.5 today).
@@ -75,7 +75,7 @@ Suggested order: **U5 (routing) first**, because it reshapes the page the other 
 ## U8. Logo and favicon (S, frontend) — scheduled: Sprint 6, S6-T3
 - Replace the 🚀 emoji header mark with an SVG mark; wordmark in near-white, theme color carried by the mark.
 - Replace the favicon (currently a light-blue clip-art magnifier). The current `favicon.ico` sits at the repo root, where Next.js doesn't serve it; the new one goes where the App Router expects it (check `node_modules/next/dist/docs/` for icon file conventions).
-- Decided 2026-11-24: concept A (diff lines), changed from B the same day because B pictured dependency mapping, which was dropped from scope. Asset: `docs/brand/mark.svg`; rules in STYLEGUIDE.md "Brand mark".
+- Decided 2026-11-24: concept A (diff lines), changed from B the same day because B pictured dependency mapping, which was dropped from scope. Replaced by the Greenbar mark (D7, `design/brand/mark.svg`); rules in STYLEGUIDE.md "Brand mark".
 - Header cleanup while there: the "Dashboard" link goes to an empty placeholder page (see U5), and "GitHub ↗" links to github.com's home page rather than the project repo.
 
 ## U9. Privacy, terms and contact pages (S, frontend; not scheduled)

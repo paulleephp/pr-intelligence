@@ -24,7 +24,7 @@ Config in `.prettierrc.json`:
 
 "Greenbar" (user, 2026-12-04; D5, #81): the green-striped continuous paper that code used to be printed and reviewed on. One light theme, with no dark mode and no toggle. It replaces the dark palette adopted 2026-11-24.
 
-The design prototype in [design/](./design/) (open `design/index.html`) is the source of truth for screens and components, and `design/tokens.css` holds every value below as a CSS custom property. The app uses the same tokens under shorter names (the mapping is in `planning/SPRINT6-TASKS.md`, S6-T1). [docs/style-guide.html](./docs/style-guide.html) still shows the old dark palette.
+The design prototype in [design/](./design/) (open `design/index.html`) is the source of truth for screens and components, and `design/tokens.css` holds every value below as a CSS custom property. The app uses the same tokens under shorter names (the mapping is in `planning/SPRINT6-TASKS.md`, S6-T1).
 
 Don't introduce new colors in a component; add a token here first.
 
@@ -125,7 +125,6 @@ Landing page only, except the printer, which also shows while "Analyzing PR" run
 - **Tab icon:** [design/brand/favicon.svg](./design/brand/favicon.svg), a simplified version without feed holes and with wider diff lines, for 16 to 32 px. In the app it goes where the App Router expects icon files (check `node_modules/next/dist/docs/`).
 - **Header:** mark at 28px + wordmark "PR Intelligence" in primary text, bold display font. The tagline sits on the wordmark's baseline.
 - Don't recolor the mark or pair it with an emoji.
-- `docs/brand/mark.svg` is still the old mark, used only by the GitHub Pages site and `docs/style-guide.html`, which are still dark.
 
 ## Accessibility
 

@@ -10,8 +10,8 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 | **2** | Diff parser, file categorization, change statistics, detection rules R001–R016, severity labels, summary/table/risk UI | Done |
 | **3** | Cleanup: changed-file pagination, Zod validation, R015 narrowed to unsafe `window.location` navigation, R005 regression tests, Affected Areas section | Done |
 | **4** | Blast-radius metrics (file count, directory spread, test-to-code ratio); R018 script permission change; line numbers and IDs on findings; R001/R014/R011 path matching | Done and released 2026-11-25 (`SPRINT4.md`) |
-| **5** | Polish: R007 secret detection false alarms and slowdowns, app subtitle, screenshots, Pages site, phone layout; CI and deploy to our own server | Done and released 2026-12-03, the first deploy to `prrev.you` (`release-2026-12-03-1`). P15 (user's regex refactor) moved to Sprint 6 (`POLISH-TASKS.md`) |
-| **6** | Design: the approved prototype applied to the app (palette, fonts, logo, favicon), with room for polish and the user's regex refactor (P15) | Scoped 2026-12-04 (`SPRINT6-TASKS.md`) |
+| **5** | Polish: R007 secret detection false alarms and slowdowns, app subtitle, screenshots, Pages site, phone layout; CI and deploy to our own server | Done and released 2026-12-03, the first deploy to `prrev.you` (`release-2026-12-03-1`). P15 (user's regex refactor) moved to the iteration after Sprint 6 (`POLISH-TASKS.md`) |
+| **6** | Design: the approved prototype applied to the app (palette, fonts, logo, favicon), with room for polish, and a limit on requests per visitor | In progress (`SPRINT6-TASKS.md`) |
 | **7** | Optional AI assessment of flagged JS/TS findings, bring your own key (Claude only), no database (CI moved to Sprint 5) | Planned (`SPRINT7.md`) |
 | **8** | Saved AI results (draft, not scoped) | Draft (`SPRINT8.md`) |
 | **9** | Release readiness: LLM response validation, docs, demos of failure cases, v1.0.0 (draft, not scoped) | Draft (`SPRINT9.md`) |
@@ -53,22 +53,25 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 - R007 (secrets): only keyword names assigned a literal are flagged (P1, done); narrower `ssh` keyword (P2); only the first 300 characters of a line are scanned, plus a JWT value rule (P5); named rules check the value (P6); Go `name type =` form dropped (P8); camelCase names matched (P9); remaining `ssh_key` false alarms (P10); YAML `{{ … }}` placeholders skipped (P11); the secret patterns commented, numbered and split by topic (P7)
 - Every other non-trivial regex commented and numbered (P14), for the user's regex deep dive and readability refactor (P15)
 - App subtitle no longer claims AI or test suggestions (P3, done); new screenshots (P4)
-- GitHub Pages site, served from main `/docs` (hotfixes #36, #37, #39)
+- GitHub Pages site, served from main `/docs` (hotfixes #36, #37, #39); removed in Sprint 6, since `prrev.you` is live
 - R006 (CI/CD) and R011 (infrastructure) removed, to focus on JS/TS; secrets are still scanned in those files (P19)
 - CI on every PR (P17, moved from Sprint 7) and deploy to our own VPS on merge to `main` (P18). First deploy once the P and D tasks are merged (P15 excepted); a second after P15
 
 **Sprint 6: design** (`SPRINT6-TASKS.md`)
 - The merged prototype in `design/` (D1, D1b, D1c) applied to the app: U7 (palette) and U8 (logo and favicon), plus the fonts. No new features
 - Polish found while comparing the app with the prototype
-- P15: the user's regex deep dive and readability refactor
+- A limit on API requests per visitor (S6-T12)
+- GitHub Pages site removed
+- Released as soon as these are done (user, 2026-12-04)
 
 **Sprint 7** (`SPRINT7.md`)
+- P15, moved from Sprint 6 (user, 2026-12-04): the user's regex deep dive and readability refactor. Independent of the AI work
 - First: confirm HTTPS on `prrev.you` (required before users send their API key). CI moved to Sprint 5 (P17)
 - Optional AI assessment, bring your own key: Claude only, with the user's own Anthropic API key. Flagged JS/TS lines for findings that need judgment (auth checks, crypto, password hashing, unsafe sinks) are sent for a verdict, public repositories only, capped at 10 KB. Only JS/TS source code is ever sent; secrets, schema, production config, CI and infrastructure files never are, for security reasons. No database: nothing is cached
 
 ## Later
 
-- **Static frontend, no Next.js server (to decide after the first deploy; user, 2026-12-03):** the pages already fetch through `lib/api.ts`, so the site could likely be a static export with the two API routes (`/api/pr`, `/api/pr/analysis`, later the AI route) moved to a small Node server. Removes most Next.js server CVEs without rewriting the React UI. **API server: Hono** (user, 2026-12-03): the route handlers already use standard `Request`/`Response`, so they move almost unchanged, and Hono has no runtime dependencies; Fastify was judged more than a 3–5 route API needs. Rate limiting stays in Caddy. `GET /health` (P18) moves to Hono with the other routes. Order (user, 2026-12-03): first deploy, then boba's feasibility check (Cache Components, `partialPrefetching`), then the replacement.
+- **Static frontend, no Next.js server (to decide after the first deploy; user, 2026-12-03):** the pages already fetch through `lib/api.ts`, so the site could likely be a static export with the two API routes (`/api/pr`, `/api/pr/analysis`, later the AI route) moved to a small Node server. Removes most Next.js server CVEs without rewriting the React UI. **API server: Hono** (user, 2026-12-03): the route handlers already use standard `Request`/`Response`, so they move almost unchanged, and Hono has no runtime dependencies; Fastify was judged more than a 3–5 route API needs. The per-visitor limit (S6-T12) is in the app, because standard Caddy has none, and moves with the routes. `GET /health` (P18) moves to Hono with the other routes. Order (user, 2026-12-03): first deploy, then boba's feasibility check (Cache Components, `partialPrefetching`), then the replacement.
 - Verdict cache (Supabase): see the Sprint 8 draft
 - Download the assessment JSON when it's over the 10 KB send limit (up to 30 KB)
 - Review workflow that runs stages in order and retries from the failed stage (`LATER-REVIEW-WORKFLOW.md`, outdated draft)

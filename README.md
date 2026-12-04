@@ -1,5 +1,7 @@
 # PR Intelligence
 
+Live at **[prrev.you](https://prrev.you)**.
+
 ## Screenshots
 
 ![Analysis overview: PR summary, overall severity and blast radius](docs/screenshots/analysis-overview.png)

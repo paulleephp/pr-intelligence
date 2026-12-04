@@ -13,7 +13,7 @@
 
 **Rules for galbi**
 - **Commit only inside `design/`.** No app code, tests, `.md` files or config. Same branch and identity rules as other agents (AGENTS.md "Branches" and "Identity"); never push to `staging` or `main`.
-- **Prototypes are static HTML and CSS,** plain files that open in a browser with no build step, like `docs/style-guide.html`. One page per screen or section (e.g. `design/analysis.html`, `design/ai-assessment.html`), shared styles in `design/tokens.css` and `design/components.css`. Keep each file under 10 KB (Biome's limit; it checks HTML and CSS) and run `npm run check` before opening a PR.
+- **Prototypes are static HTML and CSS,** plain files that open in a browser with no build step. One page per screen or section (e.g. `design/analysis.html`, `design/ai-assessment.html`), shared styles in `design/tokens.css` and `design/components.css`. Keep each file under 10 KB (Biome's limit; it checks HTML and CSS) and run `npm run check` before opening a PR.
 - **Tokens:** `design/tokens.css` holds every STYLEGUIDE.md color as a CSS custom property with the same value. A new color or token goes to mochi first, so it lands in STYLEGUIDE.md before it's used.
 - **The spec wins.** Exact user-facing wording in SPRINT docs (e.g. SPRINT7.md "Frontend") is used as written; a wording change is proposed to mochi, not designed in silently.
 - Never show severity or verdicts by color alone; check every page at mobile width (375 px).
@@ -98,7 +98,7 @@
 - File status, PR state, button, focus, form error, skeleton and loading layer colors. Colors written outside `tokens.css` (the header background, `design/icons/lock.svg`) become tokens or get new values.
 
 **Rules:** text contrast of at least 4.5:1 on every surface it's used on, and 3:1 for input borders, icons and focus outlines; list the measured values in the PR. Branch `sprint-6-d5`, after #79 and #80 merge (step 1 can start now).
-**mochi, after the user picks:** STYLEGUIDE.md "Colors and brand" and "Text". `docs/style-guide.html` and the GitHub Pages site are dark too; whether they follow is the user's call.
+**mochi, after the user picks:** STYLEGUIDE.md "Colors and brand" and "Text". The GitHub Pages site and `docs/style-guide.html` were removed instead of redesigned (user, 2026-12-04).
 **Picked (user, 2026-12-04): direction A, Greenbar** ("I love this idea!"), based on the green-striped continuous paper code used to be printed and reviewed on. Striped green page, white sheets, pine-green text and button, striped file rows, nearly square corners. Solid dark title; the gradient stays only in the logo, which is unchanged. Critical is the only solid badge; high, medium and low get light tints. Fonts: IBM Plex Sans, Sans Condensed and Mono.
 **Added by the user:** the paper's feed holes down both edges of the screen, "so that the whole site looks like that green bar sheet on the background".
 - The holes and stripes are one page background that scrolls with the content, on every page, with the hole spacing matching the stripes. Drawn in CSS or one small separate SVG file.
@@ -135,7 +135,7 @@
 **Why (user, 2026-12-04):** "the logo may have to change". The mark (diff lines on the emerald-to-cyan gradient) was made for the dark theme.
 **Scope:** two or three options next to the current mark, each shown in the Greenbar header with the wordmark, large, and as a favicon at 16 and 32 px. At least one keeps the diff-lines idea and only changes its colors. Keeping today's mark is a valid outcome.
 **Rules:** one SVG file per option, readable at 16 px, works on the light header and on both light and dark browser tabs, no severity colors, no other company's logo or look.
-**After the pick:** galbi's PR updates the prototype (`design/`); mochi updates `docs/brand/mark.svg` and STYLEGUIDE.md "Brand mark". The README and the Pages site may use the mark too.
+**After the pick:** galbi's PR updates the prototype (`design/`); mochi updates STYLEGUIDE.md "Brand mark". The old `docs/brand/mark.svg` was removed with the GitHub Pages site.
 **Picked (user, 2026-12-04): option B,** the diff lines on a greenbar sheet with feed holes. It's the busiest option at 16 px, so the favicon is a simplified drawing of the same mark, without feed holes and with wider diff lines (`design/brand/favicon.svg`; approved by the merge). The mark is `design/brand/mark.svg`.
 
 ## D8. Instruction line, and "How it works" in a terminal (Sprint 6, S6-T10) (S) — merged (#86, 2026-12-04)

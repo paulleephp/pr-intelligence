@@ -224,7 +224,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 - Comments only: no regex, name or behaviour changes. Don't rename or restructure, even where it's tempting; note it in the PR for P15 instead.
 **Acceptance:** every non-trivial regex in scope has a number and a comment with a matching and a non-matching example; every built regex is byte-identical before and after (banh-mi checks, e.g. by printing each exported regex's `.source` and `.flags` before and after); `npm run check`, `npx tsc --noEmit` and tests pass, and no test changes. Files stay under Biome's 10 KB limit; if comments push one over, split it by topic and say so in the PR.
 
-## P15. Regex deep dive and readability refactor (user) — owner: the user; moved to Sprint 6 (2026-12-04)
+## P15. Regex deep dive and readability refactor (user) — owner: the user; moved to the iteration after Sprint 6 (2026-12-04)
 **Branch:** off `staging` or `sprint-6`; the PR targets `sprint-6`.
 **Decision (user, 2026-12-02):** the user reviews every numbered regex (`planning/REGEX-INVENTORY.md`) and refactors them to be human-readable and understandable.
 **Depends on:** P14 and P7 merged (all regexes numbered and commented). Both merged; ready for the user.
@@ -371,4 +371,6 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 **Order:** boba, after opening P18's PR; independent of P9 (#62).
 
 ## Site: GitHub Pages (urgent, done outside the sprint flow)
+**Removed 2026-12-04 (user):** "github pages can now go since we have live site." The files are deleted on `sprint-6`; the user unpublishes the site in the repo settings.
+
 `docs/index.html`, `docs/site.css`, `docs/.nojekyll`, served from main `/docs` at https://paulleephp.github.io/pr-intelligence/ (PR #36 into main, takoyaki). Decisions: a light mode was designed for the site (the style guide is dark-only): the header band stays dark in both modes, and light-mode severity badges use the mark color for border and dot with neutral dark text. Add these values to STYLEGUIDE.md if the app gets a light mode.
