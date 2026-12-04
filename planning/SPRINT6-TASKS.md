@@ -85,7 +85,7 @@ Items from S6-T5, from the live site and from the user. mochi adds each one here
 ## S6-T7. New screenshots (takoyaki, XS)
 Last, once the look is final: `docs/screenshots/` for the README.
 
-## S6-T8. Stop repeated submits (takoyaki, XS) — in progress
+## S6-T8. Stop repeated submits (takoyaki, XS) — in review (#100); kimchi's tests go into its branch first
 **Depends on:** S6-T2b merged (same form and loading code); if D4 is late, do it after S6-T3.
 **Why (user, 2026-12-04):** "Do not let the user hammer the button to submit PR." Each analysis makes at least three GitHub requests from a limit shared by all visitors. The form is already disabled while a request runs, but the button is active again as soon as it finishes, so quick errors can be repeated without pause.
 - **While a request runs:** ignore any further submit, by click or Enter. Guard it in `usePRReport` with a ref, not only through the disabled button. Today a second `analyze` call cancels the first in the browser and starts another, but the server may still finish both.
@@ -100,7 +100,7 @@ Last, once the look is final: `docs/screenshots/` for the README.
 
 **Tests (kimchi, after merge):** both cases above with fake timers, the editable input during the pause, and unmounting during it. Existing tests that submit twice in a row, or check that a newer request cancels the older one, may need updating.
 
-## S6-T9. Cartoon machines on the landing page (takoyaki, XS)
+## S6-T9. Cartoon machines on the landing page (takoyaki, XS) — in progress
 **Depends on:** D6 and S6-T2 merged. All five machines below the form, in the pale greens the user picked (B1), as in D6's `landing.html`: separate SVG files under `public/images/`, decorative. Phones show only the printer. No drawings on other pages (user, 2026-12-04); the loading printer is part of S6-T2b.
 **Acceptance:** matches D6 at 1280 px and 375 px; the drawings load from a production build; the page doesn't shift while they load; they don't show on the results or the loading state.
 
