@@ -67,7 +67,7 @@
 
 **Acceptance:** the header matches the prototype (its links are updated in D4); `/dashboard` returns 404; the favicon shows in a production build.
 
-## S6-T4. Tests (kimchi, S)
+## S6-T4. Tests (kimchi, S) — part 1 (after S6-T1) in review (#85)
 After each merge. Behaviour doesn't change, so most tests should pass as they are.
 - `BlastRadius.levels.test.tsx` checks that level badges have no `red-`, `orange-`, `yellow-` or `sky-` class. After S6-T1 those names are gone and the check can't fail, so point it at the new severity tokens.
 - After S6-T2: update the tests that check the old no-findings text, and cover zero, one and several unscanned files (D3). With 0 findings, "Severity distribution" and "Files by severity" aren't in the page; with 1 finding, both are. Existing tests that render them for a PR with no findings need updating.

@@ -138,7 +138,7 @@
 **After the pick:** galbi's PR updates the prototype (`design/`); mochi updates `docs/brand/mark.svg` and STYLEGUIDE.md "Brand mark". The README and the Pages site may use the mark too.
 **Picked (user, 2026-12-04): option B,** the diff lines on a greenbar sheet with feed holes. It's the busiest option at 16 px, so the favicon is a simplified drawing of the same mark, without feed holes and with wider diff lines (`design/brand/favicon.svg`; approved by the merge). The mark is `design/brand/mark.svg`.
 
-## D8. Instruction line, and "How it works" in a terminal (Sprint 6, S6-T10) (S) — in progress, PR after D7
+## D8. Instruction line, and "How it works" in a terminal (Sprint 6, S6-T10) (S) — in review (#86)
 **Why (user, 2026-12-04):** the page needs a more explicit instruction. Wording approved by the user; use it exactly: "Paste the link to a public GitHub pull request, then press Analyze PR."
 **"How it works" (user, 2026-12-04):** dropped at first, then brought back: "Let's keep how it works and the terminal but put it at the very end of the page". So it's the terminal version (galbi's commit 325c91c), as the last section before the footer, after the machines. Wording approved by the user:
   1. **Paste a PR link.** Any public GitHub pull request.
