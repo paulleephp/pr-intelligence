@@ -45,7 +45,7 @@
 
 **Acceptance:** no Tailwind palette colors (`zinc-*`, `emerald-*`, `cyan-*`, `red-*` and so on) left in `app/`, except where the PR says why; no sideways scroll at 375 px; text and behaviour unchanged, except for a PR with no findings (D3); before and after screenshots in the PR at 1280 px and 375 px.
 
-## S6-T2b. Loading state and transition to the results (takoyaki, S) — in review (#90)
+## S6-T2b. Loading state and transition to the results (takoyaki, S) — merged (#90, 2026-12-04)
 **Depends on:** S6-T2, D4 and D6 merged. If D4 or D6 is late, do S6-T3 first.
 **Why (user, 2026-12-04):** after submitting a PR, show an "Analyzing PR" spinner (now D6's printer) over skeletons that match the results design, with a smooth transition from loading to results. Today's skeleton has an older two-column layout, so the page jumps when the results arrive.
 - Build from D4's prototype (#80): the skeleton's layout, the spinner and its text, and the transition (results appear at once; the loading layer fades out over them in 250 ms).
@@ -59,7 +59,7 @@
 
 **Acceptance:** matches D4 at 1280 px and 375 px; the cards don't jump when results replace the skeleton, apart from height differences that depend on the PR's data; with reduced motion, the loading layer is gone from the DOM once results show; at 375 × 667, "Analyzing PR" and its printer are fully visible without scrolling, leaving room for S6-T10's line; a screen reader hears once that the analysis is running; a short screen recording in the PR.
 
-## S6-T3. Logo, favicon and header (takoyaki, S) — U8
+## S6-T3. Logo, favicon and header (takoyaki, S) — U8 — in progress
 **Depends on:** S6-T2 merged, and D7 (the new logo, option B) merged. The header links don't need D7 and can go first.
 - Header: D7's mark and the wordmark as in the prototype, instead of 🚀 and green text. The app's copy is a separate file under `public/images/logos/`. `/_next/image` returns 404 in production, so check that the mark loads from a production build.
 - Remove the tokens only the old logo and title gradient used, as D7 does: `brand-emerald`, `brand-cyan`, `brand-gradient`, `mark-glyph`.
@@ -68,7 +68,7 @@
 
 **Acceptance:** the header matches the prototype (its links are updated in D4); `/dashboard` returns 404; the favicon shows in a production build.
 
-## S6-T4. Tests (kimchi, S) — part 1 (after S6-T1) merged (#85); part 2 (after S6-T2) merged (#89); part 3 (S6-T2b) in review (#92, into `sprint-6-t2b`, merged before #90)
+## S6-T4. Tests (kimchi, S) — part 1 (after S6-T1) merged (#85); part 2 (after S6-T2) merged (#89); part 3 (S6-T2b) merged (#92, with #90)
 After each merge. Behaviour doesn't change, so most tests should pass as they are.
 - `BlastRadius.levels.test.tsx` checks that level badges have no `red-`, `orange-`, `yellow-` or `sky-` class. After S6-T1 those names are gone and the check can't fail, so point it at the new severity tokens.
 - After S6-T2: update the tests that check the old no-findings text, and cover zero, one and several unscanned files (D3). With 0 findings, "Severity distribution" and "Files by severity" aren't in the page; with 1 finding, both are. Existing tests that render them for a PR with no findings need updating.
