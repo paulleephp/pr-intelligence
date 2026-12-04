@@ -21,6 +21,8 @@ export type SeverityCountMap = Partial<Record<FileSeverity, number>>;
 export interface SeverityStyle {
   label: string;
   badge: string;
+  /** Dot inside the badge: the mark color, or the badge text on the solid critical badge. */
+  badgeDot: string;
   dot: string;
   bar: string;
   text: string;
