@@ -36,6 +36,14 @@ describe("pr-metadata/get", () => {
       });
     });
 
+    // S6-T13 refuses only the analysis of such a PR.
+    it("returns the metadata of a PR with more than 300 files", async () => {
+      const { data } = octokit.pullsGetSuccess;
+      mockPullsGet.mockResolvedValueOnce({ data: { ...data, changed_files: 301 } });
+
+      expect(await getPRMetadata("owner", "repo", 123)).toMatchObject({ number: 123 });
+    });
+
     it("returns an ErrorResponse instead of throwing", async () => {
       mockPullsGet.mockRejectedValueOnce(errors.notFound);
 
@@ -48,7 +56,7 @@ describe("pr-metadata/get", () => {
 
   describe("getFullPRAnalysis", () => {
     it("returns changed files, the change summary and the analysis", async () => {
-      mockListFiles.mockResolvedValueOnce(octokit.listFilesWithFinding);
+      serveFiles(octokit.listFilesWithFinding.data);
 
       const result = await getFullPRAnalysis("owner", "repo", 123);
 
@@ -61,7 +69,7 @@ describe("pr-metadata/get", () => {
     });
 
     it("handles a deleted file with no patch (removed / binary)", async () => {
-      mockListFiles.mockResolvedValueOnce(octokit.listFilesNoPatch);
+      serveFiles(octokit.listFilesNoPatch.data);
 
       const result = await getFullPRAnalysis("owner", "repo", 123);
 
@@ -81,7 +89,7 @@ describe("pr-metadata/get", () => {
     });
 
     it("handles a PR with no changed files", async () => {
-      mockListFiles.mockResolvedValueOnce({ data: [] });
+      serveFiles([]);
 
       const result = await getFullPRAnalysis("owner", "repo", 123);
 
@@ -107,13 +115,74 @@ describe("pr-metadata/get", () => {
       expect(Object.keys(result.analysis.aggregate.fileSeverity)).toEqual(["src/hash.ts"]);
     });
 
-    it("returns an ErrorResponse instead of throwing", async () => {
+    it("returns an ErrorResponse when fetching the files fails", async () => {
+      serveFiles([rawFile(0)]);
       mockListFiles.mockRejectedValueOnce({ status: 401 });
 
       expect(await getFullPRAnalysis("owner", "repo", 123)).toEqual({
         status: HTTP_STATUS.UNAUTHORIZED,
         error: GITHUB_ERROR_MESSAGES.BAD_TOKEN,
       });
+    });
+
+    // S6-T13 (user, 2026-12-04): every 100 files cost a GitHub request, so a PR with more than 300
+    // is refused, after one request that only reads how many it has.
+    describe("the limit of 300 files", () => {
+      const manyFiles = (count: number) => Array.from({ length: count }, (_, i) => rawFile(i));
+
+      it("analyzes a PR with 300 files in full", async () => {
+        serveFiles(manyFiles(300));
+
+        const result = await getFullPRAnalysis("owner", "repo", 123);
+
+        if (!("analysis" in result))
+          throw new Error(`expected analysis, got ${JSON.stringify(result)}`);
+        expect(result.changedFiles).toHaveLength(300);
+        expect(mockPullsGet).toHaveBeenCalledExactlyOnceWith({
+          owner: "owner",
+          repo: "repo",
+          pull_number: 123,
+        });
+      });
+
+      it("refuses a PR with 301 files, without fetching them", async () => {
+        serveFiles(manyFiles(301));
+
+        expect(await getFullPRAnalysis("owner", "repo", 123)).toEqual({
+          status: HTTP_STATUS.BAD_REQUEST,
+          error: "This PR has more than 300 changed files, which is too many to analyze.",
+        });
+        expect(mockListFiles).not.toHaveBeenCalled();
+      });
+
+      // The check is the first request now, so GitHub's errors show up there.
+      it.each([
+        [
+          "a missing PR",
+          errors.notFound,
+          HTTP_STATUS.NOT_FOUND,
+          GITHUB_ERROR_MESSAGES.PR_NOT_FOUND,
+        ],
+        ["a bad token", { status: 401 }, HTTP_STATUS.UNAUTHORIZED, GITHUB_ERROR_MESSAGES.BAD_TOKEN],
+        [
+          "GitHub's own limit",
+          errors.quotaExhausted,
+          HTTP_STATUS.TOO_MANY_REQUESTS,
+          GITHUB_ERROR_MESSAGES.RATE_LIMIT,
+        ],
+      ] as const)(
+        "gives the usual error for %s, without fetching files",
+        async (_, error, status, message) => {
+          serveFiles([rawFile(0)]);
+          mockPullsGet.mockRejectedValueOnce(error);
+
+          expect(await getFullPRAnalysis("owner", "repo", 123)).toEqual({
+            status,
+            error: message,
+          });
+          expect(mockListFiles).not.toHaveBeenCalled();
+        },
+      );
     });
   });
 });
