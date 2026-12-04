@@ -62,6 +62,7 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 - Polish found while comparing the app with the prototype
 - A limit on API requests per visitor (S6-T12)
 - Links to a PR's subpages accepted, such as `/changes` and `/commits` (S6-T14)
+- Changes by type in the results: files and lines for frontend, backend, tests, docs and config (S6-T16)
 - GitHub Pages site removed
 - First part released 2026-12-04 (#96, #97): the new look, the logo and the limit per visitor. The rest is released as soon as it's done (user, 2026-12-04)
 

@@ -205,3 +205,17 @@ Differences from S6-T5 where the app's version is the right one:
 - Tests row of the blast radius: an SVG warning icon in its own file instead of the ⚠ character.
 - Risk indicators and Changed files at 1280 px: the app's 5-column grid (the left card is 6 px narrower).
 - "Files by severity" skeleton at 768 and 375 px: remove the extra 12 px at the bottom.
+
+## D11. Changes by type (Sprint 6, S6-T16) (galbi, XS) — in progress; before D10
+**Why (user, 2026-12-04):** "Since left side of the view has a lot of empty space, perhaps we can add metrics such as how many of the code changes are tests, how many are backend, how many are config, and etc."
+**Scope:** a card in the results, in the left column under "Risk indicators", beside the long "Changed files" list. Working title "Changes by type".
+- One row per file type, with the labels the file list uses: Frontend, Backend, Tests, Docs, Config. Each row has the number of files, a bar for that number, and the lines added and removed ("+120 −8").
+- The bar follows the number of files, not lines: a lockfile counts as Config and can have thousands of lines, which would dwarf everything else.
+- Most files first. Types with no files aren't shown.
+- Neutral bars, no severity colors: a type isn't a risk. Line counts use the added and removed colors, as elsewhere.
+- Same row style as "Files by severity". It has to fit the narrow left column at 1280 px, and 375 px, also with five-digit line counts.
+- On phones it sits between "Risk indicators" and "Changed files".
+- It also shows for a PR with no findings (`analysis-empty.html`), and as a skeleton in the loading state.
+
+**Rules:** tokens only, no new drawings. Update `analysis.html`, `analysis-files.html`, `analysis-empty.html` and the loading prototype; the numbers must match each page's file list. Branch `sprint-6-d11`. Visual checks go in the PR as a "Manual checks" note (AGENTS.md "Heavy commands").
+**Acceptance:** file counts add up to the number of changed files; no sideways scroll at 375 px; `npm run check` passes.

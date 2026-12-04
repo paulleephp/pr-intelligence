@@ -1,6 +1,6 @@
 # Sprint 6: Task Briefs (design)
 
-**Goal (user, 2026-12-04):** "next sprint is purely applying design and leaving room for polish + my regex task". The app should look like the merged prototype in `design/`. No new features. The user added four small behaviour changes: S6-T8 (repeated submits), S6-T12 (a limit on requests per visitor), S6-T13 (no PRs over 300 files) and S6-T14 (links to a PR's subpages).
+**Goal (user, 2026-12-04):** "next sprint is purely applying design and leaving room for polish + my regex task". The app should look like the merged prototype in `design/`. No new features. The user added four small behaviour changes: S6-T8 (repeated submits), S6-T12 (a limit on requests per visitor), S6-T13 (no PRs over 300 files) and S6-T14 (links to a PR's subpages), and one small addition to the results, S6-T16 (changes by type).
 
 **Source of truth:** `design/` (`tokens.css`, `components.css`, `analysis.css`, `landing.html`, `analysis.html`, `analysis-files.html`, `components.html`), then STYLEGUIDE.md "Colors and brand". If they disagree, ask mochi.
 
@@ -8,7 +8,7 @@
 
 **Branches:** start from `origin/sprint-6`; PRs target `sprint-6`. Branch `sprint-6-t<task>`, title `[<id>] S6-T<task>: <summary>`.
 
-**Order:** S6-T1 → S6-T2 → S6-T2b (needs D4) → S6-T3, one after the other (same files, one coder). D3 (galbi's design for a PR with no findings, `DESIGN-TASKS.md`) runs alongside S6-T1 and merges before the no-findings part of S6-T2. S6-T4 (tests) follows each merge. S6-T5 (galbi's comparison) after S6-T3, then S6-T6 (polish) and S6-T7 (screenshots). S6-T8 (repeated submits) S6-T9 (cartoon machines, needs D6) S6-T10 (instructions, needs D8) and S6-T11 (sample result, needs D9) follow S6-T2b and come before the screenshots. S6-T12 (limit per visitor, boba) runs alongside, then S6-T13 (300-file limit, boba) and S6-T14 (PR subpage links, boba). S6-T15 (a check for later work, boba) doesn't hold up the release. **Release (user, 2026-12-04):** as soon as these tasks are done, without waiting for P15.
+**Order:** S6-T1 → S6-T2 → S6-T2b (needs D4) → S6-T3, one after the other (same files, one coder). D3 (galbi's design for a PR with no findings, `DESIGN-TASKS.md`) runs alongside S6-T1 and merges before the no-findings part of S6-T2. S6-T4 (tests) follows each merge. S6-T5 (galbi's comparison) after S6-T3, then S6-T6 (polish) and S6-T7 (screenshots). S6-T8 (repeated submits) S6-T9 (cartoon machines, needs D6) S6-T10 (instructions, needs D8), S6-T16 (changes by type, needs D11) and S6-T11 (sample result, needs D9) follow S6-T2b, in this order, and come before the screenshots. S6-T12 (limit per visitor, boba) runs alongside, then S6-T13 (300-file limit, boba) and S6-T14 (PR subpage links, boba). S6-T15 (a check for later work, boba) doesn't hold up the release. **Release (user, 2026-12-04):** as soon as these tasks are done, without waiting for P15.
 
 **Out of scope:** U2–U6 and the "This is safe" idea (`PENDING_NEW_FEATURES.md`), and the AI section (D2, Sprint 7). U1 (narrower severity bar) is already covered: the bar shares its row with the blast radius in both the app and the prototype.
 
@@ -124,8 +124,21 @@ Last, once the look is final: `docs/screenshots/` for the README.
 **Tests (kimchi, after merge):** the line shows before, during and after an analysis, and together with an error; the button works again after leaving the page and coming back (cases from banh-mi); focus is on the input after an error, unless the visitor moved it, and not after a result; the three steps show at first and are gone while loading and with results.
 **Sprint 7:** step 2 says "No AI involved". Change it when the AI assessment ships.
 
+## S6-T16. Changes by type in the results (takoyaki, S) — waiting for D11; added by the user, 2026-12-04
+**Depends on:** D11 and S6-T10 merged. **Goes before S6-T11** (user: "placed in front of the upcoming task queue").
+**Why (user):** the left column of the results is mostly empty beside a long "Changed files" list. The card shows how the PR's changes split into frontend, backend, tests, docs and config.
+- Build the card from D11, under `RiskIndicator` in the left column of `PRResults.tsx`, with its skeleton in the loading state. It also shows for a PR with no findings.
+- **No API change:** the response already has each file's type (`analysis.fileTypes`) and its added and removed lines (`changedFiles`). Use `FILE_TYPE_LABELS` and `FALLBACK_FILE_TYPE`, as the file list does.
+- Unchanged files don't count (`isUnchangedFile`). Files that weren't scanned do: they have a type and did change. The file counts add up to the "files changed" number in the summary.
+- The calculation goes in its own function under `app/components/_lib/`, not in the component.
+- With no changed files, the card isn't rendered.
+
+**Known weakness:** a file the app doesn't recognize counts as Backend, as in the file list today, for example an image outside `public/`. The types themselves don't change in this task.
+**Acceptance:** matches D11; every count agrees with the file list; visual checks as a "Manual checks" note.
+**Tests (kimchi, after merge):** counts and lines per type, order, types with no files left out, unchanged files left out, unscanned files counted, a PR with no findings, and a PR with no changed files.
+
 ## S6-T11. Sample analysis result on the landing page (takoyaki, S)
-**Depends on:** D9 and S6-T10 merged.
+**Depends on:** D9, S6-T10 and S6-T16 merged.
 - The section between the machines and the terminal, as in D9, built from the app's own components (`SeverityBar`, `SeverityBadge` and so on) with fixed sample data in one file. A later change to the results then shows in the sample too. If a component needs splitting to be reused, such as "Files by severity" in `PRDashboard`, keep its behaviour the same.
 - Use D9's data, and its small differences from the results page (heading levels, label style, legend gap), listed under D9's decisions in `DESIGN-TASKS.md`. The shared components need to allow them without changing the results page.
 - Three samples (High, Critical, no findings) in a carousel the visitor controls with three round dots, as in D9: no arrows or numbers, no timer, no new library, keyboard and swipe, the same height for all three, no sliding with reduced motion.
