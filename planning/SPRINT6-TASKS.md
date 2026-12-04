@@ -100,9 +100,10 @@ Last, once the look is final: `docs/screenshots/` for the README.
 
 **Tests (kimchi, after merge):** both cases above with fake timers, the editable input during the pause, and unmounting during it. Existing tests that submit twice in a row, or check that a newer request cancels the older one, may need updating.
 
-## S6-T9. Cartoon machines on the landing page (takoyaki, XS) — in progress
+## S6-T9. Cartoon machines on the landing page (takoyaki, XS) — in review (#101)
 **Depends on:** D6 and S6-T2 merged. All five machines below the form, in the pale greens the user picked (B1), as in D6's `landing.html`: separate SVG files under `public/images/`, decorative. Phones show only the printer. No drawings on other pages (user, 2026-12-04); the loading printer is part of S6-T2b.
 **Acceptance:** matches D6 at 1280 px and 375 px; the drawings load from a production build; the page doesn't shift while they load; they don't show on the results or the loading state.
+**Decided in #101 (takoyaki):** the machines also show after an error, because the page is then the landing page with an error under the form.
 
 ## S6-T10. Instruction line, and "How it works" in a terminal (takoyaki, S)
 **Depends on:** D8, S6-T2b and S6-T9 merged.
