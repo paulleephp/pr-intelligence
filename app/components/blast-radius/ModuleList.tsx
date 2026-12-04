@@ -2,7 +2,7 @@ import type { ModuleListProps } from "@/types/ui/components";
 import { SHOW_LESS_LABEL, splitModules } from "../_lib/blast-radius";
 
 const CHIP_STYLE =
-  "block max-w-full truncate rounded border border-zinc-800 bg-zinc-900/60 px-1.5 py-0.5 font-mono text-xs text-zinc-300";
+  "block max-w-full truncate rounded border border-border px-1.5 py-px font-mono text-secondary text-xs leading-[normal]";
 
 const renderChips = (modules: readonly string[]) =>
   modules.map((name) => (
@@ -25,7 +25,7 @@ export function ModuleList({ modules }: ModuleListProps) {
       <ul className="flex flex-wrap gap-1.5">{renderChips(shown)}</ul>
       {hidden.length > 0 && (
         <details className="group">
-          <summary className="cursor-pointer text-xs text-zinc-400 hover:text-zinc-200 group-open:mb-1.5">
+          <summary className="cursor-pointer text-secondary text-xs hover:text-primary group-open:mb-1.5">
             <span className="group-open:hidden">+{hidden.length} more</span>
             <span className="hidden group-open:inline">{SHOW_LESS_LABEL}</span>
           </summary>

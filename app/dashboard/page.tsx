@@ -1,16 +1,17 @@
 import Link from "next/link";
+import { CARD, PAGE_WRAP } from "@/app/components/_lib/surfaces";
 import { Footer } from "@/app/components/Footer";
 import { Header } from "@/app/components/Header";
 
 export default function Dashboard() {
   return (
-    <div className="flex min-h-screen flex-col bg-black text-white">
+    <div className="flex min-h-screen flex-col">
       <Header />
 
-      <main className="mx-auto max-w-7xl flex-1 px-4 py-12 sm:px-6 lg:px-8">
+      <main className={`flex-1 py-12 ${PAGE_WRAP}`}>
         <div className="space-y-6 text-center">
-          <h1 className="text-3xl font-bold text-white md:text-4xl">Dashboard</h1>
-          <p className="mx-auto max-w-2xl text-zinc-400">
+          <h1 className="font-bold font-display text-3xl md:text-4xl">Dashboard</h1>
+          <p className="mx-auto max-w-2xl text-secondary">
             Welcome to the PR Intelligence dashboard. Navigate back to analyze pull requests.
           </p>
         </div>
@@ -18,7 +19,7 @@ export default function Dashboard() {
         <div className="mx-auto mt-8 max-w-2xl">
           <Link
             href="/"
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-500 px-8 py-3 font-semibold text-black transition-colors hover:bg-emerald-400"
+            className="inline-flex items-center justify-center gap-2 rounded-control bg-cta px-8 py-3 font-semibold text-cta-text transition-colors hover:bg-cta-hover"
           >
             Analyze a Pull Request
           </Link>
@@ -35,22 +36,22 @@ export default function Dashboard() {
 function QuickTips() {
   return (
     <div className="mt-12 grid gap-6 md:grid-cols-3">
-      <TipCard title="Supported PR URLs" color="emerald">
-        <code className="block rounded bg-zinc-950/50 px-3 py-2 text-sm text-zinc-300">
+      <TipCard title="Supported PR URLs">
+        <code className="block rounded-inset bg-inset px-3 py-2 text-secondary text-sm">
           https://github.com/owner/repo/pull/123
         </code>
       </TipCard>
 
-      <TipCard title="What to Expect" color="cyan">
-        <ul className="space-y-1 text-sm text-zinc-400">
+      <TipCard title="What to Expect">
+        <ul className="space-y-1 text-secondary text-sm">
           <li>• PR metadata & labels</li>
           <li>• Changed files list</li>
           <li>• Code analysis insights</li>
         </ul>
       </TipCard>
 
-      <TipCard title="API Documentation" color="purple">
-        <p className="text-sm text-zinc-400">
+      <TipCard title="API Documentation">
+        <p className="text-secondary text-sm">
           Coming soon: Full API docs, rate limit handling, and caching strategies.
         </p>
       </TipCard>
@@ -60,20 +61,13 @@ function QuickTips() {
 
 interface TipCardProps {
   title: string;
-  color: "emerald" | "cyan" | "purple";
   children: React.ReactNode;
 }
 
-function TipCard({ title, color, children }: TipCardProps) {
-  const colorMap = {
-    emerald: "text-emerald-400",
-    cyan: "text-cyan-400",
-    purple: "text-purple-400",
-  };
-
+function TipCard({ title, children }: TipCardProps) {
   return (
-    <div className="rounded-lg border border-zinc-800 bg-zinc-900/30 p-6 backdrop-blur-sm">
-      <h3 className={`mb-2 text-lg font-semibold ${colorMap[color]}`}>{title}</h3>
+    <div className={CARD}>
+      <h3 className="mb-2 font-display font-semibold text-lg">{title}</h3>
       {children}
     </div>
   );

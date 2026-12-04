@@ -2,14 +2,15 @@
 
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
+import { CARD, INSET } from "./_lib/surfaces";
 
 export function PRResultsSkeleton() {
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 mt-12 duration-500">
       <div className="grid gap-8 lg:grid-cols-3">
         {/* PR Info Skeleton */}
-        <div className="rounded-lg border border-zinc-800 bg-zinc-900/30 p-6 backdrop-blur-sm">
-          <h2 className="mb-4 text-xl font-bold text-emerald-400">
+        <div className={CARD}>
+          <h2 className="mb-4 text-xl font-bold">
             <Skeleton width="60%" />
           </h2>
 
@@ -32,17 +33,14 @@ export function PRResultsSkeleton() {
         </div>
 
         {/* Changed Files Skeleton */}
-        <div className="rounded-lg border border-zinc-800 bg-zinc-900/30 p-6 backdrop-blur-sm lg:col-span-2">
-          <h2 className="mb-4 text-xl font-bold text-cyan-400">
+        <div className={`lg:col-span-2 ${CARD}`}>
+          <h2 className="mb-4 text-xl font-bold">
             <Skeleton width="40%" />
           </h2>
 
           <div className="space-y-3">
             {[1, 2, 3, 4, 5].map((i) => (
-              <div
-                key={i}
-                className="rounded-lg border border-zinc-800 bg-zinc-900/50 p-4 backdrop-blur-sm"
-              >
+              <div key={i} className={`p-4 ${INSET}`}>
                 <div className="mb-2 flex items-center justify-between">
                   <Skeleton width="50%" />
                   <Skeleton width="20%" />
