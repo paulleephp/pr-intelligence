@@ -24,18 +24,18 @@ export function PRForm({ url, setUrl, loading, error, onAnalyze }: PRFormProps) 
           placeholder="https://github.com/owner/repo/pull/123"
           aria-label="GitHub pull request URL"
           aria-invalid={Boolean(error)}
-          className={`w-full rounded-lg border-2 bg-zinc-900/50 py-3 pr-40 pl-4 text-lg text-white placeholder-faint backdrop-blur-sm transition-colors focus:border-emerald-500 focus:outline-none ${
-            error ? "border-red-500/60" : "border-zinc-700"
+          className={`w-full rounded-control border-2 bg-card px-4 py-3 text-lg placeholder-faint transition-colors focus:border-focus focus:outline-3 focus:outline-focus focus:outline-offset-1 min-[641px]:pr-40 ${
+            error ? "border-sev-critical-mark" : "border-input-border"
           }`}
           disabled={loading}
         />
         <button
           type="submit"
           disabled={isDisabled}
-          className={`absolute top-1/2 right-2 -translate-y-1/2 rounded-lg px-6 py-2 font-medium transition-all ${
+          className={`mt-3 w-full rounded-control p-3 font-medium text-base leading-[normal] transition-colors min-[641px]:absolute min-[641px]:top-1/2 min-[641px]:right-2 min-[641px]:mt-0 min-[641px]:w-auto min-[641px]:-translate-y-1/2 min-[641px]:px-6 min-[641px]:py-2 ${
             isDisabled
-              ? "cursor-not-allowed bg-zinc-700 text-zinc-500"
-              : "bg-emerald-500 text-black hover:bg-emerald-400"
+              ? "cursor-not-allowed bg-border text-secondary"
+              : "bg-cta text-cta-text hover:bg-cta-hover"
           }`}
         >
           {loading ? (
@@ -49,7 +49,7 @@ export function PRForm({ url, setUrl, loading, error, onAnalyze }: PRFormProps) 
         </button>
       </div>
       {error && (
-        <p role="alert" className="pl-1 text-red-400 text-sm">
+        <p role="alert" className="pl-1 text-sev-critical">
           {error}
         </p>
       )}

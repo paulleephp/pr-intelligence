@@ -11,7 +11,7 @@ export function PRAnalyzer() {
 
   return (
     <>
-      <div className="mx-auto mt-12 max-w-3xl">
+      <div className="mx-auto mt-6 max-w-3xl min-[641px]:mt-12">
         <PRForm url={url} setUrl={setUrl} loading={loading} error={error} onAnalyze={analyze} />
       </div>
       <PRResults report={report} loading={loading} />

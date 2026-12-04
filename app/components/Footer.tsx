@@ -2,9 +2,9 @@
 
 export function Footer() {
   return (
-    <footer className="mt-auto border-t border-zinc-800">
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-        <p className="text-center text-sm text-faint">PR Intelligence • GitHub PR Analysis Tool</p>
+    <footer className="mx-[var(--strip)] mt-auto border-border border-t bg-card">
+      <div className="px-4 py-6">
+        <p className="text-center text-faint">PR Intelligence • GitHub PR Analysis Tool</p>
       </div>
     </footer>
   );

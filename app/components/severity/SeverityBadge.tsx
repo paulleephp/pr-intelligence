@@ -6,9 +6,9 @@ export function SeverityBadge({ severity, label }: SeverityBadgeProps) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 font-medium text-xs ${style.badge}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-px font-medium text-xs ${style.badge}`}
     >
-      <span className={`h-1.5 w-1.5 rounded-full ${style.badgeDot}`} />
+      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${style.badgeDot}`} />
       {label ?? style.label}
     </span>
   );
