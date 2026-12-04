@@ -130,6 +130,29 @@
   height: 100%;
   border-radius: 1px;
 }
+/* Files by type (D11): the rows of "Files by severity", with the changed lines
+   under the bar so five-digit counts fit. The bar follows the number of files.
+   Neutral bars: a type isn't a risk. */
+.types .fbs {
+  gap: 2px 12px;
+  color: var(--text-secondary);
+}
+.types .fbs:last-child {
+  margin-bottom: 0;
+}
+.types .track i {
+  background: var(--text-faint);
+}
+.types b {
+  color: var(--text-primary);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.types p {
+  grid-column: 2 / -1;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
 .areas {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -159,6 +182,11 @@
   gap: 32px;
   align-items: start;
 }
+.lower-left {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
 .rule {
   display: flex;
   justify-content: space-between;
@@ -171,6 +199,7 @@
 }
 .rule-id {
   margin-left: 8px;
+  font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--text-faint);
 }
@@ -242,9 +271,18 @@ td.file {
   white-space: normal;
   overflow-wrap: anywhere;
 }
-td.r,
 th.r {
   text-align: right;
+}
+td.file,
+tbody td:nth-child(4) {
+  font-family: var(--font-mono);
+}
+tbody td:nth-child(4) {
+  text-align: right;
+}
+tbody td:nth-child(2) {
+  color: var(--text-faint);
 }
 .sub-hint {
   display: block;

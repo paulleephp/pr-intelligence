@@ -17,58 +17,67 @@
 </div></header>
 
 <main class="wrap">
-  <div class="results">
-  <div class="lower">
-  <section class="card">
-  <h2 class="card-title">Risk indicators</h2>
-  <div class="level-group"><div class="split m0"><span class="badge sev-critical">Critical</span><span class="t-critical">1 finding</span></div>
-  <div class="inset rule"><span>Private key/api key pattern detected<span class="mono rule-id">R007</span></span><span class="count">1</span></div></div>
-  <div class="level-group"><div class="split m0"><span class="badge sev-high">High</span><span class="t-high">2 findings</span></div>
-  <div class="inset rule"><span>Authentication check potentially removed<span class="mono rule-id">R002</span></span><span class="count">1</span></div>
-  <div class="inset rule"><span>Production configuration modified<span class="mono rule-id">R009</span></span><span class="count">1</span></div></div>
-  <div class="level-group"><div class="split m0"><span class="badge sev-medium">Medium</span><span class="t-medium">2 findings</span></div>
-  <div class="inset rule"><span>Authentication files modified<span class="mono rule-id">R001</span></span><span class="count">1</span></div>
-  <div class="inset rule"><span>Database migration added or modified<span class="mono rule-id">R003</span></span><span class="count">1</span></div></div>
-  <div class="level-group"><div class="split m0"><span class="badge sev-low">Low</span><span class="t-low">1 finding</span></div>
-  <div class="inset rule"><span>Dependencies added, removed or upgraded<span class="mono rule-id">R005</span></span><span class="count">1</span></div></div>
-  </section>
+<div class="results">
+<div class="lower">
+<div class="lower-left">
+<section class="card">
+<h2 class="card-title">Risk indicators</h2>
+<div class="level-group"><div class="split m0"><span class="badge sev-critical">Critical</span><span class="t-critical">1 finding</span></div>
+<div class="inset rule"><span>Private key/api key pattern detected<span class="rule-id">R007</span></span><span class="count">1</span></div></div>
+<div class="level-group"><div class="split m0"><span class="badge sev-high">High</span><span class="t-high">2 findings</span></div>
+<div class="inset rule"><span>Authentication check potentially removed<span class="rule-id">R002</span></span><span class="count">1</span></div>
+<div class="inset rule"><span>Production configuration modified<span class="rule-id">R009</span></span><span class="count">1</span></div></div>
+<div class="level-group"><div class="split m0"><span class="badge sev-medium">Medium</span><span class="t-medium">2 findings</span></div>
+<div class="inset rule"><span>Authentication files modified<span class="rule-id">R001</span></span><span class="count">1</span></div>
+<div class="inset rule"><span>Database migration added or modified<span class="rule-id">R003</span></span><span class="count">1</span></div></div>
+<div class="level-group"><div class="split m0"><span class="badge sev-low">Low</span><span class="t-low">1 finding</span></div>
+<div class="inset rule"><span>Dependencies added, removed or upgraded<span class="rule-id">R005</span></span><span class="count">1</span></div></div>
+</section>
 
-  <section class="card">
-  <h2 class="card-title">Changed files (8)</h2>
-  <div class="table-wrap"><table>
-  <thead class="label"><tr><th>File</th><th>Type</th><th>Status</th><th class="r">Lines</th><th>Severity</th></tr></thead>
-  <tbody>
-  <tr><td class="mono file" title="src/config/keys.ts" style="--n:8"><span class="dir">src/config</span><span class="name">/keys.ts</span></td><td class="muted">Backend</td><td><span class="status st-added">added</span></td><td class="r mono"><span class="add">+24</span> <span class="del">−0</span></td><td><span class="badge sev-critical">Critical</span></td></tr>
-  <tr><td class="mono file" title="next.config.ts"><span class="name">next.config.ts</span></td><td class="muted">Config</td><td><span class="status st-modified">modified</span></td><td class="r mono"><span class="add">+6</span> <span class="del">−2</span></td><td><span class="badge sev-high">High</span></td></tr>
-  <tr><td class="mono file" title="src/auth/session.ts" style="--n:11"><span class="dir">src/auth</span><span class="name">/session.ts</span></td><td class="muted">Backend</td><td><span class="status st-modified">modified</span></td><td class="r mono"><span class="add">+88</span> <span class="del">−41</span></td><td><span class="badge sev-high">High</span></td></tr>
-  <tr><td class="mono file" title="db/migrations/0042_refresh_tokens.sql" style="--n:24"><span class="dir">db/migrations</span><span class="name">/0042_refresh_tokens.sql</span></td><td class="muted">Backend</td><td><span class="status st-added">added</span></td><td class="r mono"><span class="add">+31</span> <span class="del">−0</span></td><td><span class="badge sev-medium">Medium</span></td></tr>
-  <tr><td class="mono file" title="package.json"><span class="name">package.json</span></td><td class="muted">Config</td><td><span class="status st-modified">modified</span></td><td class="r mono"><span class="add">+3</span> <span class="del">−1</span></td><td><span class="badge sev-low">Low</span></td></tr>
-  <tr><td class="mono file" title="src/auth/refresh.ts" style="--n:11"><span class="dir">src/auth</span><span class="name">/refresh.ts</span></td><td class="muted">Backend</td><td><span class="status st-added">added</span></td><td class="r mono"><span class="add">+142</span> <span class="del">−0</span></td><td><span class="badge sev-none">None</span></td></tr>
-  <tr><td class="mono file" title="src/auth/legacy-token.ts" style="--n:16"><span class="dir">src/auth</span><span class="name">/legacy-token.ts</span></td><td class="muted">Backend</td><td><span class="status st-removed">removed</span></td><td class="r mono"><span class="add">+0</span> <span class="del">−96</span></td><td><span class="badge sev-none">None</span></td></tr>
-  <tr><td class="mono file" title="public/images/marketing/social/open-graph/session-refresh-launch-og-image.png" style="--n:36"><span class="dir">public/images/marketing/social/open-graph</span><span class="name">/session-refresh-launch-og-image.png</span></td><td class="muted">Frontend</td><td><span class="status st-added">added</span></td><td class="r mono"><span class="add">+0</span> <span class="del">−0</span></td><td><span class="badge unscanned" title="Binary file">Not scanned</span></td></tr>
-  </tbody>
-  </table></div>
-  <ul class="files phone-only">
-  <li><p class="path">src/<wbr>config/<wbr>keys.ts</p><div class="facts">
-  <span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="muted"><span class="sr-only">Type: </span>Backend</span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+24</span> <span class="del">−0</span></span> <span class="sev"><span class="sr-only">Severity: </span><span class="badge sev-critical">Critical</span></span></div></li>
-  <li><p class="path">next.config.ts</p><div class="facts">
-  <span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="muted"><span class="sr-only">Type: </span>Config</span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+6</span> <span class="del">−2</span></span> <span class="sev"><span class="sr-only">Severity: </span><span class="badge sev-high">High</span></span></div></li>
-  <li><p class="path">src/<wbr>auth/<wbr>session.ts</p><div class="facts">
-  <span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="muted"><span class="sr-only">Type: </span>Backend</span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+88</span> <span class="del">−41</span></span> <span class="sev"><span class="sr-only">Severity: </span><span class="badge sev-high">High</span></span></div></li>
-  <li><p class="path">db/<wbr>migrations/<wbr>0042_refresh_tokens.sql</p><div class="facts">
-  <span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="muted"><span class="sr-only">Type: </span>Backend</span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+31</span> <span class="del">−0</span></span> <span class="sev"><span class="sr-only">Severity: </span><span class="badge sev-medium">Medium</span></span></div></li>
-  <li><p class="path">package.json</p><div class="facts">
-  <span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="muted"><span class="sr-only">Type: </span>Config</span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+3</span> <span class="del">−1</span></span> <span class="sev"><span class="sr-only">Severity: </span><span class="badge sev-low">Low</span></span></div></li>
-  <li><p class="path">src/<wbr>auth/<wbr>refresh.ts</p><div class="facts">
-  <span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="muted"><span class="sr-only">Type: </span>Backend</span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+142</span> <span class="del">−0</span></span> <span class="sev"><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
-  <li><p class="path">src/<wbr>auth/<wbr>legacy-token.ts</p><div class="facts">
-  <span><span class="sr-only">Status: </span><span class="status st-removed">removed</span></span> <span class="muted"><span class="sr-only">Type: </span>Backend</span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+0</span> <span class="del">−96</span></span> <span class="sev"><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
-  <li><p class="path">public/<wbr>images/<wbr>marketing/<wbr>social/<wbr>open-graph/<wbr>session-refresh-launch-og-image.png</p><div class="facts">
-  <span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="muted"><span class="sr-only">Type: </span>Frontend</span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+0</span> <span class="del">−0</span></span> <span class="sev"><span class="sr-only">Severity: </span><span class="badge unscanned" title="Binary file">Not scanned</span></span></div></li>
-  </ul>
-  </section>
-  </div>
-  </div>
+<section class="card types">
+<h2 class="card-title">Files by type</h2>
+<div class="fbs"><span>Backend</span><div class="track"><i style="width:100%"></i></div><b>5</b><p><span class="add">+285</span> <span class="del">−137</span></p></div>
+<div class="fbs"><span>Config</span><div class="track"><i style="width:40%"></i></div><b>2</b><p><span class="add">+9</span> <span class="del">−3</span></p></div>
+<div class="fbs"><span>Frontend</span><div class="track"><i style="width:20%"></i></div><b>1</b><p><span class="add">+0</span> <span class="del">−0</span></p></div>
+</section>
+</div>
+
+<section class="card">
+<h2 class="card-title">Changed files (8)</h2>
+<div class="table-wrap"><table>
+<thead class="label"><tr><th>File</th><th>Type</th><th>Status</th><th class="r">Lines</th><th>Severity</th></tr></thead>
+<tbody>
+<tr><td class="file" title="src/config/keys.ts" style="--n:8"><span class="dir">src/config</span><span class="name">/keys.ts</span></td><td>Backend</td><td><span class="status st-added">added</span></td><td><span class="add">+24</span> <span class="del">−0</span></td><td><span class="badge sev-critical">Critical</span></td></tr>
+<tr><td class="file" title="next.config.ts"><span class="name">next.config.ts</span></td><td>Config</td><td><span class="status st-modified">modified</span></td><td><span class="add">+6</span> <span class="del">−2</span></td><td><span class="badge sev-high">High</span></td></tr>
+<tr><td class="file" title="src/auth/session.ts" style="--n:11"><span class="dir">src/auth</span><span class="name">/session.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+88</span> <span class="del">−41</span></td><td><span class="badge sev-high">High</span></td></tr>
+<tr><td class="file" title="db/migrations/0042_refresh_tokens.sql" style="--n:24"><span class="dir">db/migrations</span><span class="name">/0042_refresh_tokens.sql</span></td><td>Backend</td><td><span class="status st-added">added</span></td><td><span class="add">+31</span> <span class="del">−0</span></td><td><span class="badge sev-medium">Medium</span></td></tr>
+<tr><td class="file" title="package.json"><span class="name">package.json</span></td><td>Config</td><td><span class="status st-modified">modified</span></td><td><span class="add">+3</span> <span class="del">−1</span></td><td><span class="badge sev-low">Low</span></td></tr>
+<tr><td class="file" title="src/auth/refresh.ts" style="--n:11"><span class="dir">src/auth</span><span class="name">/refresh.ts</span></td><td>Backend</td><td><span class="status st-added">added</span></td><td><span class="add">+142</span> <span class="del">−0</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="src/auth/legacy-token.ts" style="--n:16"><span class="dir">src/auth</span><span class="name">/legacy-token.ts</span></td><td>Backend</td><td><span class="status st-removed">removed</span></td><td><span class="add">+0</span> <span class="del">−96</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="public/images/marketing/social/open-graph/session-refresh-launch-og-image.png" style="--n:36"><span class="dir">public/images/marketing/social/open-graph</span><span class="name">/session-refresh-launch-og-image.png</span></td><td>Frontend</td><td><span class="status st-added">added</span></td><td><span class="add">+0</span> <span class="del">−0</span></td><td><span class="badge unscanned" title="Binary file">Not scanned</span></td></tr>
+</tbody>
+</table></div>
+<ul class="files phone-only">
+<li><p class="path">src/<wbr>config/<wbr>keys.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="muted"><span class="sr-only">Type: </span>Backend</span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+24</span> <span class="del">−0</span></span> <span class="sev"><span class="sr-only">Severity: </span><span class="badge sev-critical">Critical</span></span></div></li>
+<li><p class="path">next.config.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="muted"><span class="sr-only">Type: </span>Config</span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+6</span> <span class="del">−2</span></span> <span class="sev"><span class="sr-only">Severity: </span><span class="badge sev-high">High</span></span></div></li>
+<li><p class="path">src/<wbr>auth/<wbr>session.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="muted"><span class="sr-only">Type: </span>Backend</span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+88</span> <span class="del">−41</span></span> <span class="sev"><span class="sr-only">Severity: </span><span class="badge sev-high">High</span></span></div></li>
+<li><p class="path">db/<wbr>migrations/<wbr>0042_refresh_tokens.sql</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="muted"><span class="sr-only">Type: </span>Backend</span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+31</span> <span class="del">−0</span></span> <span class="sev"><span class="sr-only">Severity: </span><span class="badge sev-medium">Medium</span></span></div></li>
+<li><p class="path">package.json</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="muted"><span class="sr-only">Type: </span>Config</span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+3</span> <span class="del">−1</span></span> <span class="sev"><span class="sr-only">Severity: </span><span class="badge sev-low">Low</span></span></div></li>
+<li><p class="path">src/<wbr>auth/<wbr>refresh.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="muted"><span class="sr-only">Type: </span>Backend</span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+142</span> <span class="del">−0</span></span> <span class="sev"><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">src/<wbr>auth/<wbr>legacy-token.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-removed">removed</span></span> <span class="muted"><span class="sr-only">Type: </span>Backend</span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+0</span> <span class="del">−96</span></span> <span class="sev"><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">public/<wbr>images/<wbr>marketing/<wbr>social/<wbr>open-graph/<wbr>session-refresh-launch-og-image.png</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="muted"><span class="sr-only">Type: </span>Frontend</span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+0</span> <span class="del">−0</span></span> <span class="sev"><span class="sr-only">Severity: </span><span class="badge unscanned" title="Binary file">Not scanned</span></span></div></li>
+</ul>
+</section>
+</div>
+</div>
 </main>
 
 <footer class="site-footer">PR Intelligence • GitHub PR Analysis Tool</footer>
