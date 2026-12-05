@@ -8,15 +8,15 @@ export function PRResultsSkeleton() {
     <div className="space-y-8">
       <SummarySkeleton />
       <DashboardSkeleton />
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-5">
-        <div className="grid min-w-0 grid-cols-1 gap-8 lg:col-span-2">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2">
+        <div className="min-w-0">
           <RiskSkeleton />
+        </div>
+        <div className="min-w-0">
           <FileTypesSkeleton />
         </div>
-        <div className="min-w-0 lg:col-span-3">
-          <FilesSkeleton />
-        </div>
       </div>
+      <FilesSkeleton />
     </div>
   );
 }

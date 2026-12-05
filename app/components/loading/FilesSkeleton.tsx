@@ -12,7 +12,7 @@ const CELL = "whitespace-nowrap py-2.5 pr-4";
 
 function SkStatus() {
   return (
-    <span className={statusClass("")}>
+    <span className={statusClass("changed")}>
       <Sk w="7ch" />
     </span>
   );
