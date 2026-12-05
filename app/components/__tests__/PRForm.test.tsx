@@ -128,6 +128,13 @@ describe("PRForm", () => {
     expect(input()).toHaveAttribute("aria-invalid", "true");
   });
 
+  // S6-T18: the old example URL looked like a URL already entered, on phones.
+  it("shows 'Enter your PR URL' as the placeholder", () => {
+    render(<Harness />);
+
+    expect(input()).toHaveAttribute("placeholder", "Enter your PR URL");
+  });
+
   it("renders no alert when there is no error", () => {
     render(<Harness />);
 
