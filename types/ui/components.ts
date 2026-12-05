@@ -2,13 +2,21 @@ import type { Dispatch, ReactNode, SetStateAction } from "react";
 import type { BlastRadius, BlastRadiusLevel } from "@/lib/types/diff/blast-radius";
 import type { PrChangeSummary } from "@/lib/types/diff/summary";
 import type { PRAggregate, PRAnalysisResponse } from "@/lib/types/pr/metadata";
-import type { ChangedFileRow, FileSeverity, PRReport, SeverityCountMap } from "./report";
+import type {
+  ChangedFileRow,
+  FileSeverity,
+  PRReport,
+  SampleAnalysis,
+  SeverityCountMap,
+} from "./report";
 
 export interface StatTileProps {
   label: ReactNode;
   value: ReactNode;
   tone?: string;
   hint?: ReactNode;
+  /** Phones: label and value on one line (the landing page's sample, D9). */
+  inline?: boolean;
 }
 
 export interface SkProps {
@@ -31,6 +39,8 @@ export interface SeverityBarProps {
   counts: SeverityCountMap;
   order: readonly FileSeverity[];
   ariaLabel: string;
+  /** Column gap of the legend; the landing page's sample uses a tighter one (D9). */
+  legendGap?: string;
 }
 
 export interface FileSeverityCellProps {
@@ -106,4 +116,13 @@ export interface ModuleListProps {
 
 export interface FilesByTypeProps {
   analysis: PRAnalysisResponse;
+}
+
+export interface FileSeverityBarsProps {
+  /** Files per severity, "none" included. */
+  counts: SeverityCountMap;
+}
+
+export interface SampleCardProps {
+  sample: SampleAnalysis;
 }
