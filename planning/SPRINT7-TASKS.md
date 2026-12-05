@@ -10,6 +10,7 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 - **Before everything else: D13, then S7-T6** (after submit: scroll to the results, hide the input, analyze another PR; user, 2026-12-05, "higher priority than the rest"). Independent of the AI work.
 - **Next: the results page in reading order (user, 2026-12-05, "second prioritized task"):** D16 (galbi, layout, includes the D15 tooltip) and S7-T8 (boba, repository info) in parallel, then S7-T9 (takoyaki, the new layout), then S7-T7 (the Blast radius tooltip, on the heading where S7-T9 puts it).
 - All of these come before the AI work.
+- **Any time, alongside (boba, XS): S7-T10**, no CI run for a PR that only changes docs (user, 2026-12-06).
 - First: S7-T0 (CI workflow, carried from Sprint 4), so every later Sprint 7 PR is checked by CI.
 - Wave A, in parallel: S7-T1 (payload builder), S7-T2 (Claude client)
 - Wave B: S7-T3 (route, needs S7-T1 and S7-T2)
@@ -193,4 +194,13 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 - The skeleton follows the new order, so nothing jumps when the results arrive.
 **Acceptance:** matches D16; the order above at every width; "Manual checks" note (375, 768, 1024, 1280 px; a PR with findings, one without, a repository with no release, no website and no topics).
 **Tests (kimchi, after merge):** section order; project and created date in the summary; empty project fields left out; blast radius level only in the summary and details in the Blast radius section; no-findings layout; skeleton order.
+
+## S7-T10. Skip CI for doc-only PRs (boba, XS) — any time in Sprint 7; added by the user, 2026-12-06
+**Why (user, 2026-12-06):** "dont run ci if the PR is just doc changes".
+- In `.github/workflows/ci.yml`, add `paths-ignore` to the `pull_request` trigger: `**/*.md` and `docs/**` (all of `docs/` is text and images the build doesn't use). `design/` stays checked (Biome lints its HTML, CSS and JS), and so does every other path.
+- A PR that changes docs **and** anything else still runs CI, because `paths-ignore` only skips when every changed file matches.
+- The `workflow_call` trigger is unchanged, so a deploy still runs the full checks before it builds.
+- **Safe today:** no branch has protection rules or required checks (checked 2026-12-06). If required checks are added later, a skipped run would leave the PR waiting forever; then switch to a small job that always reports success for doc-only PRs.
+- Not in scope: skipping the deploy when a merge into `main` only changes docs (the deploy is then a no-op rebuild). Ask the user if wanted.
+**Acceptance:** a PR that touches only `.md` files or `docs/` shows no CI run; one that also touches code runs CI. The user can see this on the next doc-only and code PRs; no test files needed.
 
