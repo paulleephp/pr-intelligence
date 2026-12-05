@@ -124,7 +124,7 @@ Last, once the look is final: `docs/screenshots/` for the README. The user takes
 **Decided in #111 (takoyaki):** "How it works" also shows after an error, like the machines.
 **Sprint 7:** step 2 says "No AI involved". Change it when the AI assessment ships.
 
-## S6-T16. Files by type in the results (takoyaki, S) — ready to start: D11 (#106) and S6-T10 (#111) are merged; added by the user, 2026-12-04
+## S6-T16. Files by type in the results (takoyaki, S) — in review (#115); added by the user, 2026-12-04
 **Depends on:** D11 and S6-T10 merged. **Goes before S6-T11** (user: "placed in front of the upcoming task queue").
 **Why (user):** the left column of the results is mostly empty beside a long "Changed files" list. The card shows how the PR's changes split into frontend, backend, tests, docs and config.
 - Build the card from D11, under `RiskIndicator` in the left column of `PRResults.tsx`, with its skeleton in the loading state. It also shows for a PR with no findings.
@@ -135,6 +135,8 @@ Last, once the look is final: `docs/screenshots/` for the README. The user takes
 - **Labels of equal size (user, 2026-12-04):** all status labels share one width and height, and so do all severity labels, including "No risks" and "Not scanned", everywhere they appear. Sizes and text position as in D11. Set each size in one place (`statusClass`, and one shared style for `SeverityBadge` and the "Not scanned" label in `FileSeverityCell`). This also fixes the status label height from S6-T5 (17 px, should be 20).
 - **Because of the larger labels (D11):** the phone file list no longer shows the file type (the table still does), and Affected areas shows one column up to 1023 px, two from 1024 px and three from 1280 px. Today `AffectedAreas.tsx` has two from 641 px and three from 1024 px. This has to be in the same PR as the labels, or the file paths there become unreadable. The skeleton's labels get the same sizes.
 - No bars (user, 2026-12-04). Title, row layout and tie order: D11's decisions in `DESIGN-TASKS.md`.
+
+**Decisions in #115 (takoyaki):** `statusClass` moved to `_lib/file-display.ts`, because Affected areas had its own status style and now uses the same one (80 × 20 px). The severity size is `SEVERITY_LABEL` in `_lib/severity.ts` (92 × 22 px). A new `SkSeverity` skeleton is used for severity labels; the blast-radius level skeletons keep `SkBadge` at the old size, because those levels aren't severities. The row grid `FILE_TYPE_ROW` in `_lib/surfaces.ts` is shared by the card and its skeleton. The card has screen-reader text ("N file(s)", "Lines:"). The table's last column has 12 px right padding (was 16). Five tests in `ChangedFilesTable.list.test.tsx` look for the removed "Type:" field; kimchi updates them on a branch merged into `sprint-6-t16`, so CI on #115 passes.
 
 **Known weakness:** a file the app doesn't recognize counts as Backend, as in the file list today, for example an image outside `public/`. The types themselves don't change in this task.
 **Acceptance:** matches D11; every count agrees with the file list; visual checks as a "Manual checks" note.
