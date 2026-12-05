@@ -41,7 +41,8 @@ export function SampleCard({ sample }: SampleCardProps) {
           <p className="text-faint text-xs">Sample PR</p>
           <h3 className="mt-1 font-semibold text-xl">{sample.title}</h3>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        {/* Right-aligned on phones too, where the head is a column (user, #121). */}
+        <div className="flex shrink-0 items-center gap-2 self-end min-[641px]:self-start">
           <span className={LABEL}>Overall risk</span>
           {sample.kind === "findings" ? (
             <SeverityBadge severity={sample.overallSeverity} />
