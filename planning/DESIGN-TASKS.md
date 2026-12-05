@@ -206,6 +206,9 @@ Differences from S6-T5 where the app's version is the right one:
 - Risk indicators and Changed files at 1280 px: the app's 5-column grid (the left card is 6 px narrower).
 - "Files by severity" skeleton at 768 and 375 px: remove the extra 12 px at the bottom.
 
+## D12. Placeholder in the PR input (Sprint 6, S6-T18) (galbi, XS) — ready to start; added by the user, 2026-12-05
+The user's change, no design choice left: the PR input's placeholder becomes "Enter your PR URL" (was `https://github.com/owner/repo/pull/123`, which on a phone looks like an entered URL), in a new, lighter token `--text-placeholder: #577b6d` (4.65:1 on `--surface-card`; nothing lighter, because text needs 4.5:1). Change `design/tokens.css`, `.field input::placeholder` in `design/components.css`, and the placeholder in `landing.html` and `components.html`. The API key inputs (`sk-ant-…`) keep their text and use the new color too. takoyaki builds S6-T18 alongside, without waiting.
+
 ## D11. Files by type (Sprint 6, S6-T16) (galbi, XS) — merged (#106, 2026-12-04)
 **Why (user, 2026-12-04):** "Since left side of the view has a lot of empty space, perhaps we can add metrics such as how many of the code changes are tests, how many are backend, how many are config, and etc."
 **Scope:** a card in the results, in the left column under "Risk indicators", beside the long "Changed files" list. Working title "Changes by type".

@@ -48,9 +48,10 @@ Don't introduce new colors in a component; add a token here first.
 |------|-------|-------|
 | Primary (headings, body) and wordmark | `#0c3529` | `--text-primary`, `--wordmark` |
 | Secondary (labels, metadata) | `#35584b` | `--text-secondary` |
-| Faint (hints, placeholders, footnotes) | `#4b6a5e` | `--text-faint` |
+| Faint (hints, footnotes) | `#4b6a5e` | `--text-faint` |
+| Placeholder in inputs (always on the card color) | `#577b6d` | `--text-placeholder` |
 
-Text needs at least 4.5:1 on every surface it's used on, including both stripes; faint is the lowest of the three at 4.75:1. Input borders, focus outlines and severity marks need 3:1.
+Text needs at least 4.5:1 on every surface it's used on, including both stripes; faint is the lowest of the three at 4.75:1. The placeholder color is only used inside inputs, on the card color, at 4.65:1 (user, 2026-12-05: lighter, so it doesn't look like an entered URL). Input borders, focus outlines and severity marks need 3:1.
 
 ### Controls
 

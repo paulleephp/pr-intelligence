@@ -142,6 +142,15 @@ Last, once the look is final: `docs/screenshots/` for the README. The user takes
 **Acceptance:** matches D11; every count agrees with the file list; visual checks as a "Manual checks" note.
 **Tests (kimchi, after merge):** counts and lines per type, order, types with no files left out, unchanged files left out, unscanned files counted, a PR with no findings, and a PR with no changed files. Existing tests that look for the type in the phone file list need updating.
 
+## S6-T18. Placeholder in the PR input (takoyaki, XS) — ready to start; added by the user, 2026-12-05
+**Why (user):** "In the input to enter pr url, let's change it to enter your PR URL and make it lighter. On mobile view, it looks like the URL is already entered in the input."
+- **Text:** "Enter your PR URL" instead of `https://github.com/owner/repo/pull/123` (`PRForm.tsx`). The `aria-label` and the hint under the input stay.
+- **Color:** a new token for placeholders only, `#577b6d` (`--color-placeholder`, utility `placeholder-placeholder` or similar), 4.65:1 on the card color `#fcfefc`, which is always the input's background. It replaces `placeholder-faint` (`#4b6a5e`, 5.88:1). It doesn't go lighter: the style guide needs 4.5:1 for all text, placeholders included. Faint stays as it is for hints and footnotes.
+- Independent of S6-T16: different files, so it can run alongside #115 on its own branch (`sprint-6-t18`).
+- **Design:** galbi makes the same change in `design/` (D12) at the same time; the user already decided it, so the app doesn't wait for D12.
+**Acceptance:** the placeholder reads "Enter your PR URL" in the new color, on phone and desktop. Visual check as a "Manual checks" note.
+**Tests (kimchi, after merge):** no test uses the placeholder today. One test that the input's placeholder is "Enter your PR URL".
+
 ## S6-T11. Sample analysis result on the landing page (takoyaki, S)
 **Depends on:** D9, S6-T10 and S6-T16 merged.
 - The section between the machines and the terminal, as in D9, built from the app's own components (`SeverityBar`, `SeverityBadge` and so on) with fixed sample data in one file. A later change to the results then shows in the sample too. If a component needs splitting to be reused, such as "Files by severity" in `PRDashboard`, keep its behaviour the same.
