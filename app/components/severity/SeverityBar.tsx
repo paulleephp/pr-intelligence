@@ -1,7 +1,7 @@
 import type { SeverityBarProps } from "@/types/ui/components";
 import { SEVERITY_STYLES } from "../_lib/severity";
 
-export function SeverityBar({ counts, order, ariaLabel }: SeverityBarProps) {
+export function SeverityBar({ counts, order, ariaLabel, legendGap = "gap-x-5" }: SeverityBarProps) {
   const total = order.reduce((sum, level) => sum + (counts[level] ?? 0), 0);
   const segments = order.filter((level) => (counts[level] ?? 0) > 0);
 
@@ -20,7 +20,7 @@ export function SeverityBar({ counts, order, ariaLabel }: SeverityBarProps) {
           />
         ))}
       </div>
-      <ul className="flex flex-wrap gap-x-5 gap-y-2">
+      <ul className={`flex flex-wrap gap-y-2 ${legendGap}`}>
         {order.map((level) => {
           const count = counts[level] ?? 0;
           const style = SEVERITY_STYLES[level];
