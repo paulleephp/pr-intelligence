@@ -7,6 +7,7 @@ Spec: `SPRINT7.md`. Read the whole spec before starting any of these tasks, espe
 No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliverables").
 
 **Order**
+- **Before everything else: D13, then S7-T6** (after submit: scroll to the results, hide the input, analyze another PR; user, 2026-12-05, "higher priority than the rest"). Independent of the AI work.
 - First: S7-T0 (CI workflow, carried from Sprint 4), so every later Sprint 7 PR is checked by CI.
 - Wave A, in parallel: S7-T1 (payload builder), S7-T2 (Claude client)
 - Wave B: S7-T3 (route, needs S7-T1 and S7-T2)
@@ -136,3 +137,19 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 - S7-T2: error mapping (including `usage-limit`), the single retry, no key in logs (spy on `console`), refusal handling.
 - S7-T3: server ignores client-sent findings; private repo rejected before any Claude call; status mapping.
 - S7-T4: every UI state; the key isn't in storage or the URL after submit.
+
+## S7-T6. After submit: scroll to the results, hide the input, analyze another PR (takoyaki, S) — first in Sprint 7; added by the user, 2026-12-05
+**Why (user, 2026-12-05):** "Also, on mobile, after clicking analyzing PR, the page should scroll to below; it currently looks like nothing happened. We can also Hide the input after entering the PR URL and give user option to analyze another PR after the analysis is complete. This can be put on next sprint, but with higher priority than the rest"
+**Depends on:** D13 merged (galbi designs it first). Built from the merged prototype.
+
+**Behavior** (the look is D13's):
+1. **Scroll on submit:** when an analysis starts, the page scrolls so the start of the results area (the loading skeleton) is at the top of the screen, if it isn't already in view. On a phone that is always the case today; on wide screens it usually isn't needed. Smooth scrolling, but instant with `prefers-reduced-motion`. Don't move focus; the existing status line already announces "Analyzing…".
+2. **Input hidden after submit:** once a valid URL is submitted, the form is replaced by a compact line that names the PR being analyzed (D13 decides what it shows). It stays hidden while loading and after the results arrive.
+3. **"Analyze another PR":** shown when the analysis is complete (results or the no-findings result). It brings the input back, empty and focused. The current results stay until the next analysis starts, then the steps above repeat.
+4. **Errors keep the input:** if the request fails (400, 404, 429, the 300-file limit, timeout, network), the input comes back with the URL still in it and the error under it, as today, so it can be corrected. The 3-second wait after an analysis (S6-T8) still applies.
+5. The landing sections (machines, How it works) still hide while there is a result, as today.
+
+**Out of scope:** the URL in the page address and the browser's back button (not asked for).
+**Acceptance:** matches D13; all five points; no browser checks by agents, "Manual checks" note in the PR (375 and 1280 px; submit, loading, result, Analyze another PR, an error case; reduced motion on and off).
+**Tests (kimchi, after merge):** input hidden after submit and while loading; "Analyze another PR" shown only when complete, brings back an empty, focused input; results kept until the next submit; input and URL kept on each error; scroll called on submit (mocked `scrollIntoView`) with `behavior` depending on reduced motion.
+
