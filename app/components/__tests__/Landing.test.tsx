@@ -76,8 +76,11 @@ describe("landing page", () => {
     render(<PRAnalyzer />);
 
     expectLanding();
-    const steps = within(screen.getByRole("list")).getAllByRole("listitem");
-    expect(screen.getByRole("list").tagName).toBe("OL");
+    // The steps list is in the How it works screen; the landing page also has the sample's list.
+    const screenEl = screen.getByRole("heading", { name: "How it works" }).parentElement;
+    const list = within(screenEl as HTMLElement).getByRole("list");
+    const steps = within(list).getAllByRole("listitem");
+    expect(list.tagName).toBe("OL");
     expect(steps.map((step) => step.querySelector("strong")?.textContent)).toEqual([
       "Paste a PR link.",
       "The rules check the changes.",
