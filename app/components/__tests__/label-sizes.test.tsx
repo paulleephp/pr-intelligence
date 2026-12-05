@@ -12,6 +12,7 @@ import { AffectedAreas } from "../AffectedAreas";
 import { ChangedFilesTable } from "../ChangedFilesTable";
 import { PRResultsSkeleton } from "../PRResultsSkeleton";
 import { PRSummary } from "../PRSummary";
+import { RiskIndicator } from "../RiskIndicator";
 import { buildAnalysis, cleanReport, FILES, mixedReport, UNSCANNED } from "./fixtures";
 
 const STATUS_SIZE = ["inline-block", "min-w-20", "border", "px-2", "text-center", "text-xs"];
@@ -112,12 +113,28 @@ describe("severity labels use SEVERITY_LABEL everywhere", () => {
 
   it("in the skeleton", () => {
     const { container } = render(<PRResultsSkeleton />);
-    const labels = severityLabels(container).filter((el) =>
-      el.classList.contains("min-w-[5.75rem]"),
-    );
+    // Every round label except the three blast-radius levels (SkBadge, no font-medium), which
+    // aren't severities. A severity skeleton that went back to SkBadge would make that 4.
+    const all = severityLabels(container);
+    const levels = all.filter((el) => !el.classList.contains("font-medium"));
+    const labels = all.filter((el) => el.classList.contains("font-medium"));
 
-    // Summary (1), Risk indicators (one per group) and the table and list rows.
-    expect(labels.length).toBeGreaterThan(3);
+    expect(levels).toHaveLength(3);
+
+    // 12: summary 1, Risk indicators 3 (RULE_GROUPS), table 5 (PATHS), phone list 3 (PHONE_PATHS).
+    expect(labels).toHaveLength(12);
+    for (const label of labels) {
+      expect(label).toHaveClass(...SEVERITY_SIZE);
+    }
+  });
+
+  it("in Risk indicators", () => {
+    const { container } = render(
+      <RiskIndicator aggregate={mixedReport().analysis.analysis.aggregate} />,
+    );
+    const labels = severityLabels(container);
+
+    expect(labels.map((label) => label.textContent)).toEqual(["Critical", "High", "Medium", "Low"]);
     for (const label of labels) {
       expect(label).toHaveClass(...SEVERITY_SIZE);
     }
