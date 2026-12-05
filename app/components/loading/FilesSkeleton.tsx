@@ -1,5 +1,6 @@
+import { statusClass } from "../_lib/file-display";
 import { CARD, CARD_TITLE, LABEL } from "../_lib/surfaces";
-import { Sk, SkBadge } from "./Sk";
+import { Sk, SkSeverity } from "./Sk";
 
 const HEADINGS = ["4ch", "5ch", "6ch", "5.1ch", "8ch"];
 
@@ -11,7 +12,7 @@ const CELL = "whitespace-nowrap py-2.5 pr-4";
 
 function SkStatus() {
   return (
-    <span className="inline-block rounded border border-status-border px-2 text-xs">
+    <span className={statusClass("")}>
       <Sk w="7ch" />
     </span>
   );
@@ -28,7 +29,7 @@ export function FilesSkeleton() {
         <thead className={`border-border border-b ${LABEL}`}>
           <tr>
             {HEADINGS.map((width) => (
-              <td key={width} className="py-2 pr-4 first:pl-3">
+              <td key={width} className="py-2 pr-4 first:pl-3 last:pr-3">
                 <Sk w={width} />
               </td>
             ))}
@@ -49,8 +50,8 @@ export function FilesSkeleton() {
               <td className={`font-mono ${CELL}`}>
                 <Sk w="7ch" />
               </td>
-              <td className={CELL}>
-                <SkBadge w="5ch" />
+              <td className="whitespace-nowrap py-2.5 pr-3">
+                <SkSeverity />
               </td>
             </tr>
           ))}
@@ -62,12 +63,10 @@ export function FilesSkeleton() {
             <p className="mb-1.5 font-mono">
               <Sk w={width} />
             </p>
-            <div className="flex items-center gap-x-2.5">
+            <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 text-xs">
               <SkStatus />
               <Sk w="7ch" />
-              <span className="ml-auto">
-                <SkBadge w="5ch" />
-              </span>
+              <SkSeverity />
             </div>
           </div>
         ))}

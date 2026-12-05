@@ -14,6 +14,11 @@ export const COUNT = "shrink-0 rounded-full bg-page px-2 py-px font-semibold tex
 export const METRIC_ROW =
   "grid grid-cols-[4.25rem_minmax(0,1fr)] gap-2 px-3 py-2.5 min-[641px]:grid-cols-[5.5rem_minmax(0,1fr)] min-[641px]:gap-3";
 
+// A row of "Files by type" (D11): label, number of files, lines. The fixed last column
+// keeps the numbers in line across rows and fits six-digit counts.
+export const FILE_TYPE_ROW =
+  "grid grid-cols-[minmax(0,1fr)_2.5rem_7.5rem] items-center gap-3 text-secondary";
+
 // Page content: 1280 px at most, clear of the paper's feed holes (--strip, globals.css).
 export const PAGE_WRAP =
   "mx-auto w-full max-w-[calc(80rem+2*var(--strip))] px-4 min-[641px]:px-[calc(var(--strip)+1.5rem)]";

@@ -3,6 +3,7 @@ import type { PRReportProps, PRResultsProps } from "@/types/ui/components";
 import { getUnscannedChangedFiles } from "./_lib/change-summary";
 import { AffectedAreas } from "./AffectedAreas";
 import { ChangedFilesTable } from "./ChangedFilesTable";
+import { FilesByType } from "./FilesByType";
 import { LoadingLayer } from "./loading/LoadingLayer";
 import { PRDashboard } from "./PRDashboard";
 import { PRSummary } from "./PRSummary";
@@ -46,8 +47,10 @@ function PRReportSections({ report }: PRReportProps) {
       {aggregate.totalFindings > 0 && <PRDashboard analysis={analysis} />}
       <AffectedAreas analysis={analysis} />
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-5">
-        <div className="min-w-0 lg:col-span-2">
+        {/* On phones Files by type sits between Risk indicators and Changed files (D11). */}
+        <div className="grid min-w-0 grid-cols-1 gap-8 lg:col-span-2">
           <RiskIndicator aggregate={aggregate} unscannedCount={unscannedCount} />
+          <FilesByType analysis={analysis} />
         </div>
         <div className="min-w-0 lg:col-span-3">
           <ChangedFilesTable analysis={analysis} />

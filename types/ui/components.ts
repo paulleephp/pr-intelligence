@@ -103,3 +103,7 @@ export interface MetricRowProps {
 export interface ModuleListProps {
   modules: readonly string[];
 }
+
+export interface FilesByTypeProps {
+  analysis: PRAnalysisResponse;
+}
