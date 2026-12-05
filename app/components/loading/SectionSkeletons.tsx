@@ -81,7 +81,7 @@ export function FileTypesSkeleton() {
       <p className={CARD_TITLE}>
         <Sk w="10ch" />
       </p>
-      <div className="space-y-3">
+      <div>
         {FILE_TYPE_ROWS.map((row) => (
           <div key={row} className={FILE_TYPE_ROW}>
             <Sk w="7ch" />

@@ -14,7 +14,7 @@ export function FilesByType({ analysis }: FilesByTypeProps) {
   return (
     <section className={CARD}>
       <h2 className={CARD_TITLE}>Files by type</h2>
-      <ul className="space-y-3">
+      <ul aria-label="Files by type" className="file-types">
         {rows.map((row) => (
           <li key={row.type} className={FILE_TYPE_ROW}>
             <span>{FILE_TYPE_LABELS[row.type]}</span>
