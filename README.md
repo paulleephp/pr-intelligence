@@ -4,9 +4,9 @@ Live at **[prrev.you](https://prrev.you)**.
 
 ## Screenshots
 
-![Analysis overview: PR summary, overall severity and blast radius](docs/screenshots/analysis-overview.png)
+![Analysis overview: PR summary with overall risk, severity distribution and blast radius, then files by severity and line changes](docs/screenshots/analysis-overview.png)
 
-![Analysis details: findings, affected areas and changed files](docs/screenshots/analysis-details.png)
+![Analysis details: affected areas, risk indicators beside files by type, and the changed files table](docs/screenshots/analysis-details.png)
 
 ## The problem
 

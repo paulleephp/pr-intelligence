@@ -87,7 +87,7 @@ Items from S6-T5, from the live site and from the user. mochi adds each one here
 From S6-T5 (galbi), not needed for the release (the status label height moved to S6-T16):
 - **Text weight:** remove `antialiased` from `<html>` in `layout.tsx`. It makes text slightly thinner than in the prototype on Macs.
 
-## S6-T7. New screenshots (the user, with a list from mochi, XS) — list ready (2026-12-06)
+## S6-T7. New screenshots (the user, with a list from mochi, XS) — `analysis-overview.png` and `analysis-details.png` replaced (2026-12-06, PR #109 at 1280 px); `landing.png` and `phone.png` not taken
 Last, once the look is final: `docs/screenshots/` for the README. The user takes them, because agents never run a browser (AGENTS.md). mochi writes the list: page, PR, width and file name.
 
 **The list.** Take them on `sprint-6` with `npm run dev` (the live site still has the old look until the release), in a normal browser window, PNG. The PR: `https://github.com/paulleephp/pr-intelligence/pull/109` (High overall, 3 findings, 24 files, Wide blast radius; checked on the live API 2026-12-06).
