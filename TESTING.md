@@ -1,6 +1,6 @@
 # Testing Standards
 
-**Vitest** handles unit and integration tests, for both backend and frontend. **React Testing Library** is used for components. **Playwright** is planned but not installed.
+**Vitest** handles unit and integration tests, for both backend and frontend. **React Testing Library** is used for components. **Playwright** is planned but not installed. Agents never run a browser on the Mac, headless or not (AGENTS.md "No browsers, no heavy commands"); the user does all visual and browser checks.
 
 Don't hard-code test counts or coverage figures in this file, because they go stale. Run `npm test -- --run` or `npm run test:coverage` for current numbers.
 
@@ -54,9 +54,14 @@ lib/__tests__/
       └── octokit.ts             # vi.fn() mock of @octokit/rest (pulls.get, listFiles, paginate, serveFiles)
 
 app/__tests__/
-  ├── api-pr.test.ts             # GET /api/pr and GET /api/pr/analysis route handlers
-  ├── fixtures.ts                # Route-level mocks (PR metadata, errors, PR URLs)
-  └── test-utils.ts              # createMockRequest() → real NextRequest
+  └── fixtures.ts                # Route-level mocks (PR metadata, errors, PR URLs), used by server/__tests__
+
+server/__tests__/
+  ├── api-pr.test.ts             # GET /api/pr and GET /api/pr/analysis routes
+  ├── api-rate-limit.test.ts     # limit per visitor, shared by both routes
+  ├── app.test.ts                # the Hono app: HEAD, 405s, JSON 404, 500
+  ├── health.test.ts             # GET /health
+  └── test-utils.ts              # createMockRequest() → standard Request
 
 app/components/__tests__/
   ├── fixtures.ts                # buildReport()/buildAnalysis() via the REAL engine; FILES per severity
@@ -156,9 +161,9 @@ Keep test files readable: move large mock data out of them.
 - **Builders** that make inputs and run the engine go in a `fixtures/` file too, e.g. `file()` in `lib/__tests__/fixtures/rules.ts`, which returns a typed `ChangedFile` with defaults.
 - Keep short inputs and the expected values a test is about inline, so a reader can see what's being checked.
 
-## Testing Route Handlers
+## Testing API Routes
 
-The route handlers are `GET` handlers that read the PR URL from the `?url=` query param, so tests need a real `NextRequest`: use `createMockRequest(path, prUrl)` from `app/__tests__/test-utils.ts`.
+The routes in `server/routes/` are `GET` functions that take a standard `Request` and read the PR URL from the `?url=` query param: use `createMockRequest(path, prUrl)` from `server/__tests__/test-utils.ts`. Other methods and unknown paths are answered by `server/app.ts`, so test those with `app.request(path, { method: "POST" })`.
 
 Mock the data layer (`@/lib/github/pr-metadata/get`), not Octokit, so the tests cover parsing, validation, and error-to-status mapping in the route. Each route should have tests for a valid URL (200); a missing, empty or invalid URL (400); 404, 429 and 500 errors from GitHub; and `POST` returning 405.
 
@@ -192,7 +197,7 @@ vi.mock("@octokit/rest", () => ({ Octokit: mockOctokit }));
 
 ## Coverage
 
-Target: >80% statements, >75% branches, >80% functions/lines. The report covers every source file in `lib/` and `app/`, including files no test imports (`coverage.include`). Test helpers in `__tests__/` and type files are left out.
+Target: >80% statements, >75% branches, >80% functions/lines. The report covers every source file in `lib/`, `app/` and `server/`, including files no test imports (`coverage.include`). Test helpers in `__tests__/` and type files are left out.
 
 ## Pre-Commit
 

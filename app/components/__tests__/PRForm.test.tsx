@@ -10,16 +10,27 @@ const PR_URL = "https://github.com/owner/repo/pull/123";
 function Harness({
   initialUrl = "",
   loading = false,
+  paused = false,
   error = null,
   onAnalyze = vi.fn(),
 }: {
   initialUrl?: string;
   loading?: boolean;
+  paused?: boolean;
   error?: string | null;
   onAnalyze?: (url: string) => void;
 }) {
   const [url, setUrl] = useState(initialUrl);
-  return <PRForm url={url} setUrl={setUrl} loading={loading} error={error} onAnalyze={onAnalyze} />;
+  return (
+    <PRForm
+      url={url}
+      setUrl={setUrl}
+      loading={loading}
+      paused={paused}
+      error={error}
+      onAnalyze={onAnalyze}
+    />
+  );
 }
 
 const input = () => screen.getByRole("textbox", { name: "GitHub pull request URL" });
@@ -96,11 +107,32 @@ describe("PRForm", () => {
     expect(onAnalyze).not.toHaveBeenCalled();
   });
 
+  // S6-T8: a wrong URL can be fixed during the pause after an error.
+  it("blocks submitting during the pause, but not editing", async () => {
+    const user = userEvent.setup();
+    const onAnalyze = vi.fn();
+    render(<Harness initialUrl={PR_URL} paused onAnalyze={onAnalyze} />);
+
+    await user.type(input(), "4{Enter}");
+    await user.click(button());
+
+    expect(input()).toHaveValue(`${PR_URL}4`);
+    expect(button()).toBeDisabled();
+    expect(onAnalyze).not.toHaveBeenCalled();
+  });
+
   it("shows the error as an alert and marks the input invalid", () => {
     render(<Harness error="PR not found" />);
 
     expect(screen.getByRole("alert")).toHaveTextContent("PR not found");
     expect(input()).toHaveAttribute("aria-invalid", "true");
+  });
+
+  // S6-T18: the old example URL looked like a URL already entered, on phones.
+  it("shows 'Enter your PR URL' as the placeholder", () => {
+    render(<Harness />);
+
+    expect(input()).toHaveAttribute("placeholder", "Enter your PR URL");
   });
 
   it("renders no alert when there is no error", () => {

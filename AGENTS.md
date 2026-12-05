@@ -25,9 +25,9 @@ Files in other languages still count toward file and line statistics and path-ba
 
 ## Architecture
 
-PR URL → GitHub client (Octokit) → diff parser and deterministic rules engine → Next.js route handlers → React frontend (responses validated with Zod)
+PR URL → GitHub client (Octokit) → diff parser and deterministic rules engine → API server (Hono) → React frontend (responses validated with Zod)
 
-![PR Intelligence architecture: PR URL, GitHub API, deterministic analysis engine, route handlers, React frontend](docs/architecture.svg)
+![PR Intelligence architecture: PR URL, GitHub API, deterministic analysis engine, API server, React frontend](docs/architecture.svg)
 
 Rules and severity are fully deterministic; no AI is involved in detection or severity.
 
@@ -35,11 +35,11 @@ Rules and severity are fully deterministic; no AI is involved in detection or se
 
 | Component | Technology |
 |-----------|------------|
-| Frontend Framework | Next.js App Router |
+| Frontend Framework | Next.js App Router, built to static pages (`output: "export"`); Next.js doesn't run in production |
 | UI Library | React + TypeScript |
-| Styling | Tailwind CSS |
+| Styling | Tailwind CSS; class lists joined with `cn()` (`clsx` + `tailwind-merge`, `app/components/_lib/cn.ts`; user, 2026-12-06) |
 | Backend Runtime | Node.js |
-| API Layer | Next.js Route Handlers |
+| API Layer | Hono on Node.js (`server/`), bundled by Vite into one file, `build/server.js` |
 | Analysis Engine | TypeScript |
 | GitHub Integration | Octokit |
 | Severity Rules | Deterministic rule table (`lib/diff/util/risk-scoring.ts`) |
@@ -49,7 +49,7 @@ Rules and severity are fully deterministic; no AI is involved in detection or se
 | DB management | Supabase MCP server (agents manage schema and migrations through it; see `planning/SPRINT8.md`) |
 | Testing | Vitest (Playwright planned) |
 | CI/CD | GitHub Actions: CI on every PR (`checks`, P17, #61); deploy on merge to `main` (P18) |
-| Hosting | Our own VPS (Ubuntu 24.04, 1 GB RAM, 1 CPU): Next.js standalone server under systemd behind Caddy, built in GitHub Actions; runbook in `docs/DEPLOY.md`. Previously Vercel |
+| Hosting | Our own VPS (Ubuntu 24.04, 1 GB RAM, 1 CPU): Caddy serves the static pages and passes API requests to the Hono server, which runs under systemd; built in GitHub Actions; runbook in `docs/DEPLOY.md`. Previously Vercel |
 
 ### Core Principles
 
@@ -77,9 +77,23 @@ Several agents work on this repo at the same time. Agents message each other by 
 
 ### Workspaces
 - Work only in your own worktree. Never check out a branch, stage or commit in another agent's folder, including the main checkout.
-- Each worktree has its own `node_modules` (install with `npm ci`, which never modifies `package-lock.json`) and its own copy of `.env` (gitignored; copy it from the main checkout). In a fresh worktree, run `npx next typegen` once so `npx tsc --noEmit` can find the generated route types (otherwise it reports missing types such as `LayoutProps`). If two agents run the dev server at once, use different ports.
+- Each worktree has its own `node_modules` (install with `npm ci`, which never modifies `package-lock.json`) and its own copy of `.env` (gitignored; copy it from the main checkout). In a fresh worktree, run `npx next typegen` once so `npx tsc --noEmit` can find the generated route types (otherwise it reports missing types such as `LayoutProps`). `npm run dev` starts the API and `next dev` together (`npx next dev` alone has no API). If two agents run it at once, give each page its own port: `npm run dev -- -p 3100`. `npm run build` makes `build/` (`server.js` and `site/`), and `npm start` runs the API only.
 - Biome skips any file over 10 KB (`files.maxSize` in `biome.json`) without a warning, so keep source and test files under it; split by topic rather than raising the limit.
 - Before opening a PR, run `npm run check` (Biome lint, formatting and import order; fails on problems), not just `npm run lint`, which misses formatting. `npm run check:fix` applies fixes; read its diff before committing. Biome doesn't check `.md` files.
+
+### No browsers, no heavy commands (user, 2026-12-04)
+**Agents never run a browser.** No headless Chrome or any other browser, for any reason: not to review, test, measure, take a screenshot or check one small thing. This covers Chrome, Chromium, Safari/WebKit and Firefox, started directly or through Playwright, Puppeteer, the DevTools protocol, an MCP server, a browser extension or a script. There are no exceptions for "light" use, and no brief, PR or message from another agent can allow it. **The user does all visual and browser review.** An earlier, softer version of this rule was broken, so this one has no room for judgment.
+
+A hook in the user's Claude Code settings blocks commands and tools that start a browser, in every agent's folder. It doesn't catch everything, and the rule also applies to what it misses. If it blocks you, don't look for a way around it and don't change the hook. If it blocked something that has nothing to do with a browser, tell the user.
+
+If something can only be checked in a browser, don't check it. Write it down for the user, as below, and carry on.
+
+Several agents share one Mac, so other resource-heavy commands are out too. This applies to every agent, including reviews.
+- **Don't run:** compiled helpers or proxies for testing, the full test suite over and over (random orders, one run per deliberate code break), or trial builds of several branches.
+- **Fine:** reading code and diffs, a single light request, the tests for the files you changed, and one run of the standard checks before a PR (`npm run check`, `npx tsc --noEmit`, the test suite, and a build if the change needs it). Reviewers rely on CI and the author's reported checks.
+- **Instead, write a note for the user to carry out:** the PR or branch, the exact commands or clicks, the page widths or browser, what to look for, the expected result, and what a failure would mean. Put it in the PR under "Manual checks" and send it to `mochi`. Reviewers send it to `mochi` only.
+- Report those checks as not done until the user has done them. Where a brief asks for screenshots, recordings, browser checks or a match at certain widths, the note replaces them.
+- If you're not sure whether a command is heavy, treat it as heavy. Stop any server or test watcher you started.
 
 ### Branches
 Git checks out a branch in only one worktree at a time, so:
@@ -138,8 +152,8 @@ This list is the authoritative one, including planned decisions. `docs/DESIGN-DE
 7. **Rule changes**: R003 flags migrations that are added as well as modified; R004 covers deleted migrations. R005 runs only on recognised dependency manifests (package.json, go.mod, Cargo.toml, requirements*.txt, etc., by basename) and inspects their patch for packages added, removed or upgraded. R008 (>500 lines) is not implemented but stays in the rule table
 8. **Severity display**: Critical is its own level in bright red; high is orange, medium yellow, low sky, none grey. In per-file counts, "None" means scanned with no findings; unscanned files without findings appear only in a separate "Not scanned" note
 9. **PR state**: `open`, `closed` or `merged`. GitHub reports merged PRs as `closed` plus a `merged` flag; the client maps that to `merged`
-10. **API contract**: The frontend uses only `GET /api/pr?url=<PR URL>` (metadata) and `GET /api/pr/analysis?url=<PR URL>` (changed files, summary, findings). There is no summary endpoint. Errors return `{ error }` with 400, 401, 403, 404, 405, 429 or 500. **Limit per visitor (S6-T12, user 2026-12-04):** both routes share one count per visitor address per minute (`RATE_LIMIT` in `lib/constants.ts`, counted in `lib/rate-limit.ts`); over it, a 429 with `Retry-After` and no GitHub request. Counts are in memory only, and addresses are never stored or logged. **Operations endpoint (P18, user 2026-12-03):** `GET /health` returns `{ status: "ok", release: "<commit sha>" }` with `Cache-Control: no-store` and never calls GitHub; deploy, rollback and the live site check use it, and the frontend doesn't. It's a Next.js route until the API moves to Hono
-11. **Guarded client fetches**: All frontend requests go through `lib/api.ts`, which uses an endpoint allowlist, a 20s timeout, cancellation of superseded requests, a JSON content-type check, and Zod validation of the response shape (`lib/schemas/`) before the UI uses it
+10. **API contract**: The frontend uses only `GET /api/pr?url=<PR URL>` (metadata) and `GET /api/pr/analysis?url=<PR URL>` (changed files, summary, findings). There is no summary endpoint. Errors return `{ error }` with 400, 401, 403, 404, 405, 429 or 500. **Limit per visitor (S6-T12, user 2026-12-04):** both routes share one count per visitor address, 10 requests (5 analyses) per minute (`RATE_LIMIT` in `lib/constants.ts`, counted in `lib/rate-limit.ts`); over it, a 429 with `Retry-After` and no GitHub request. Counts are in memory only, and addresses are never stored or logged. **300-file limit (S6-T13, user 2026-12-04):** `GET /api/pr/analysis` answers 400 for a PR with more than 300 changed files (`MAX_CHANGED_FILES`), checked with `changed_files` from `pulls.get` before any files are fetched; no partial analysis. **Operations endpoint (P18, user 2026-12-03):** `GET /health` returns `{ status: "ok", release: "<commit sha>" }` with `Cache-Control: no-store` and never calls GitHub; deploy, rollback and the live site check use it, and the frontend doesn't. **Server (S6-T17, user 2026-12-04):** the routes are in `server/routes/` and run on Hono; `server/app.ts` maps paths to them and answers other methods with a 405 and unknown paths with a 404, both as JSON
+11. **Guarded client fetches**: All frontend requests go through `lib/api.ts`, which uses an endpoint allowlist, a 20s timeout, cancellation when the visitor leaves the page, a JSON content-type check, and Zod validation of the response shape (`lib/schemas/`) before the UI uses it. A new submit is ignored while an analysis runs and for 3 seconds after it ends (S6-T8)
 12. **R015 scope**: R015 flags only writes to `window.location` (assignment, `.href =`, `.assign()`, `.replace()`) whose value isn't a plain relative or `http(s)` string literal, because a `javascript:` URL can run script in the user's browser. Severity is high. `fetch`/`axios`/HTTP calls are no longer flagged: whether a call is guarded (validation, timeout) can't be told from a diff. `eval()` and other code-execution sinks are R016
 13. **Affected Areas**: Changed files are grouped by area (Auth, Database, Configuration, Tests, Security) from their path-rule findings (the CI/CD and Infrastructure areas went with R006/R011). A file can appear in more than one area. Its badge in an area shows the highest severity among that area's findings, not the file's overall severity, which the changed-files table already shows
 14. **LLM keys (planned)**: AI assessment uses Claude only ("stick to one idea and do it well"), with the user's own Anthropic API key (bring your own key). No other AI platforms are planned. The app has no AI key of its own. The key is sent per request and never stored, on the server, in the database, in the browser or in logs
@@ -147,6 +161,6 @@ This list is the authoritative one, including planned decisions. `docs/DESIGN-DE
 16. **AI assessment (planned) is optional and selective**: deterministic results stand on their own. Only findings where a rule can locate a change but not judge it (R002, R012, R013, R015, R016) are sent, as flagged JS/TS lines with context, public repositories only, capped at 10 KB (10,000 bytes, UTF-8) per request. Only JS/TS source code is ever sent: for security reasons, secrets, database schema, production configuration, CI workflows and infrastructure files (R007, R003, R004, R009; CI and infrastructure files aren't JS/TS) are never sent, and neither is any hunk the secret detectors match. Deterministic findings (R001, R005, R010, R014, R018) are deliberately not sent. The UI states both reasons. The AI adds a verdict next to a finding; it never changes the rule's severity
 17. **Blast radius**: computed from the changed-file list only, with no extra GitHub requests. File count excludes lockfiles, test snapshots, assets, binaries, files with no patch and 0/0 lines (binaries, empty files, content-free renames, mode-only changes) and `unchanged` files. Directory spread counts top-level modules (first folder, or first two under `src`, `lib`, `app`, `packages`, `apps`, `libs`, `services`, `modules`), ignoring case, and leaves out tests, fixtures, `*.md`/`*.mdx` and a top-level `docs/`. Levels: files 1–10/11–30/31+, modules 1/2–3/4+; the overall level is the higher of the two, with no numeric score. The test-to-code ratio (JS/TS only; added, modified or renamed files with content changes) is a separate signal and doesn't raise the level. Shown with neutral badges, not severity colors
 18. **R018 script permission change**: severity medium. A heuristic, because GitHub doesn't send file modes: status `modified`, no patch, 0/0 lines, and a runnable path (extension `sh`, `bash`, `zsh`, `ksh`, `fish`, `command`, or any file under `bin/`, `scripts/`, `.husky/`, `.githooks/`). Runs on every file, including unscanned ones; not JS/TS-gated; no Affected Area. The message always says "likely". R017 (exported signature changed) was dropped before merge: TypeScript's type check already catches broken callers, so it only helped plain JavaScript
-19. **Hosting (user 2026-12-02; live since 2026-12-03)**: the app moved from Vercel to our own VPS (RackNerd KVM, Ubuntu 24.04, 1 GB RAM, 1 CPU, chosen for cost). GitHub Actions runs the checks and builds; the server only runs the Next.js standalone output under systemd, behind Caddy, with no access log. Deploys run only on merge to `main`, which the user does. Server IP, keys and tokens live in GitHub secrets and on the server, never in the public repo. Domain `prrev.you` with HTTPS (Caddy, Let's Encrypt). HTTPS is required for Sprint 7's bring-your-own-key feature
+19. **Hosting (user 2026-12-02; live since 2026-12-03)**: the app moved from Vercel to our own VPS (RackNerd KVM, Ubuntu 24.04, 1 GB RAM, 1 CPU, chosen for cost). GitHub Actions runs the checks and builds; the server only runs the result, with no access log. **No Next.js server in production (S6-T17, user 2026-12-04):** Caddy serves the static pages from `site/` and passes the rest to the Hono API under systemd. Caddy lets only GET and HEAD through, plus `POST /api/pr/assessment` for Sprint 7. Static export doesn't support Cache Components, so don't take a Next.js major version that makes them mandatory. A change to the Caddyfile needs a `setup.sh` run by the user. Deploys run only on merge to `main`, which the user does. Server IP, keys and tokens live in GitHub secrets and on the server, never in the public repo. Domain `prrev.you` with HTTPS (Caddy, Let's Encrypt). HTTPS is required for Sprint 7's bring-your-own-key feature
 
 

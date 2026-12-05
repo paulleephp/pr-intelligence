@@ -3,10 +3,10 @@
  * Only the network (global fetch) is stubbed; it returns what the API routes would return,
  * with the analysis produced by the real deterministic engine.
  */
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { mockPRMetadataSuccess } from "@/app/__tests__/fixtures";
+import { mockErrorResponses, mockPRMetadataSuccess } from "@/app/__tests__/fixtures";
 import { PRAnalyzer } from "../PRAnalyzer";
 import { buildAnalysis, FILES } from "./fixtures";
 
@@ -44,12 +44,20 @@ const submit = async (url = PR_URL) => {
   await user.click(screen.getByRole("button", { name: "Analyze PR" }));
 };
 
+const button = () => screen.getByRole("button", { name: "Analyze PR" });
+
+/** Ends the 3-second pause after a result or an error (S6-T8). */
+const endPause = () => act(() => vi.advanceTimersByTime(3000));
+
 beforeEach(() => {
+  // Time still passes by itself, so findBy and user-event work as usual.
+  vi.useFakeTimers({ shouldAdvanceTime: true });
   vi.stubGlobal("fetch", mockFetch);
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   mockFetch.mockReset();
@@ -84,7 +92,51 @@ describe("PRAnalyzer (integration)", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("PR not found");
     expect(screen.queryByRole("heading", { name: "Test PR" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Analyze PR" })).toBeEnabled();
+    expect(button()).toBeDisabled();
+    expect(screen.getByRole("textbox")).toBeEnabled();
+
+    endPause();
+    expect(button()).toBeEnabled();
+    expect(screen.getByRole("alert")).toHaveTextContent("PR not found");
+  });
+
+  it("sends one pair of requests for ten quick submits, and none during the pause", async () => {
+    routeTo({
+      metadata: () => json(mockPRMetadataSuccess),
+      analysis: () => json(buildAnalysis([FILES.high])),
+    });
+    render(<PRAnalyzer />);
+    const input = screen.getByRole("textbox");
+    const submitTenTimes = () =>
+      act(() => {
+        for (let i = 0; i < 10; i++) fireEvent.submit(input.closest("form") as HTMLFormElement);
+      });
+    fireEvent.change(input, { target: { value: PR_URL } });
+
+    submitTenTimes();
+    await screen.findByRole("heading", { name: "Test PR" });
+    submitTenTimes();
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+
+    endPause();
+    submitTenTimes();
+    expect(mockFetch).toHaveBeenCalledTimes(4);
+    await screen.findByRole("heading", { name: "Test PR" });
+  });
+
+  // S6-T13: only the analysis is refused; the PR's details still load.
+  it("shows why a PR with too many files isn't analyzed, and no report", async () => {
+    const { error, status } = mockErrorResponses.tooManyFiles;
+    routeTo({
+      metadata: () => json(mockPRMetadataSuccess),
+      analysis: () => json({ error }, status),
+    });
+    render(<PRAnalyzer />);
+
+    await submit();
+
+    expect((await screen.findByRole("alert")).textContent).toBe(error);
+    expect(screen.queryByRole("heading", { name: "Test PR" })).not.toBeInTheDocument();
   });
 
   it("shows a friendly message when the server returns an unexpected shape", async () => {
@@ -114,7 +166,8 @@ describe("PRAnalyzer (integration)", () => {
       metadata: () => json(mockPRMetadataSuccess),
       analysis: () => json(buildAnalysis([FILES.clean])),
     });
-    await userEvent.setup().click(screen.getByRole("button", { name: "Analyze PR" }));
+    endPause();
+    await userEvent.setup().click(button());
 
     expect(await screen.findByRole("heading", { name: "Test PR" })).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();

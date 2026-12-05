@@ -1,21 +1,23 @@
 import type { NextConfig } from "next";
 
+// Set by server/dev.mts. A build has no server: Caddy sends these paths to the API (deploy/Caddyfile).
+const apiOrigin = process.env.API_ORIGIN;
+
+const developmentConfig: NextConfig = {
+  rewrites: async () => [
+    { source: "/api/:path*", destination: `${apiOrigin}/api/:path*` },
+    { source: "/health", destination: `${apiOrigin}/health` },
+  ],
+};
+
+// Static pages in out/. cacheComponents and partialPrefetching don't work with this.
+const buildConfig: NextConfig = { output: "export" };
+
 const nextConfig: NextConfig = {
-  output: "standalone",
-  // Only image processing needs these. "**" also covers the server's own file list, which "/*" misses.
-  outputFileTracingExcludes: {
-    "**": [
-      "node_modules/sharp/**/*",
-      "node_modules/@img/**/*",
-      "node_modules/@next/safe-image-optimization*/**/*",
-    ],
-  },
-  poweredByHeader: false,
-  // Built into the app, so /health tells which commit is running. GitHub Actions sets GITHUB_SHA.
-  env: { RELEASE_SHA: process.env.GITHUB_SHA ?? "local" },
-  cacheComponents: true,
-  partialPrefetching: true,
-  // Our server never processes images, so /_next/image is off (it returns 404).
+  ...(apiOrigin ? developmentConfig : buildConfig),
+  // Keeps `next dev` from adding "upgrade reminders" to AGENTS.md.
+  experimental: { agentUpgrade: false },
+  // There is no server to process images, so each one needs its final URL.
   images: {
     loader: "custom",
     loaderFile: "./lib/image-loader.ts",

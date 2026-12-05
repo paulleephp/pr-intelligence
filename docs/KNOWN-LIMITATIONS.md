@@ -12,9 +12,9 @@ The rules target JavaScript and TypeScript projects. Supporting other languages 
 - **Existing checks for other languages aren't maintained.** Some are already in place, for example Python, Go, Rust, Ruby and Gradle dependency manifests (R005), Alembic migrations (R003/R004) and `os.environ` in secret detection (R007). They still run for now, but gaps in them won't be fixed. If one of them ever needs its tests changed, for any reason, the check and its tests are removed instead of updated.
 - **Behaviour is designed around JS/TS rules.** Where languages disagree (for example, whether `"$name"` inside double quotes reads a variable), the JS/TS meaning wins.
 
-### Changed files capped at 3,000 per PR
+### PRs with more than 300 changed files aren't analyzed
 
-`fetchChangedFiles` in `lib/github/client.ts` pages through `pulls.listFiles` 100 files at a time, but GitHub returns at most 3,000 files per PR. Files beyond that aren't analyzed, and the report doesn't warn that the list was cut short.
+A larger PR gets an error message instead of a report, and there is no partial analysis. Every 100 files cost a request to GitHub, and GitHub's request limit is shared by everyone using the app. The number is `MAX_CHANGED_FILES` in `lib/github/constants.ts`.
 
 ### Unsafe navigation (R015)
 

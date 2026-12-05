@@ -4,15 +4,9 @@
  * when GitHub is down.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { GET } from "@/app/health/route";
+import { app } from "../app";
 
-// connection() throws outside a real request; here it only needs to have been awaited.
-const { mockConnection } = vi.hoisted(() => ({ mockConnection: vi.fn(async () => {}) }));
-
-vi.mock("next/server", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("next/server")>()),
-  connection: mockConnection,
-}));
+const getHealth = () => app.request("/health");
 
 describe("GET /health", () => {
   // Rejects, so a call fails the test instead of reaching the network.
@@ -21,7 +15,6 @@ describe("GET /health", () => {
   beforeEach(() => {
     vi.stubEnv("RELEASE_SHA", "5c858e2a1b");
     fetchSpy.mockClear();
-    mockConnection.mockClear();
   });
 
   afterEach(() => {
@@ -29,7 +22,7 @@ describe("GET /health", () => {
   });
 
   it("returns 200 with status ok and the running commit", async () => {
-    const response = await GET();
+    const response = await getHealth();
 
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toContain("application/json");
@@ -37,18 +30,11 @@ describe("GET /health", () => {
   });
 
   it("is never cached", async () => {
-    expect((await GET()).headers.get("cache-control")).toBe("no-store");
-  });
-
-  // Without connection(), Next.js runs the handler once at build time and serves that response.
-  it("runs on each request, not once at build time", async () => {
-    await GET();
-
-    expect(mockConnection).toHaveBeenCalledOnce();
+    expect((await getHealth()).headers.get("cache-control")).toBe("no-store");
   });
 
   it("doesn't call GitHub (or anything else over the network)", async () => {
-    await GET();
+    await getHealth();
 
     expect(fetchSpy).not.toHaveBeenCalled();
   });

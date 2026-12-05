@@ -61,20 +61,29 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 - The merged prototype in `design/` (D1, D1b, D1c) applied to the app: U7 (palette) and U8 (logo and favicon), plus the fonts. No new features
 - Polish found while comparing the app with the prototype
 - A limit on API requests per visitor (S6-T12)
+- Links to a PR's subpages accepted, such as `/changes` and `/commits` (S6-T14)
+- The Next.js server replaced by static pages and a small Hono API server (S6-T17)
+- Files by type in the results: files and lines for frontend, backend, tests, docs and config (S6-T16)
 - GitHub Pages site removed
-- Released as soon as these are done (user, 2026-12-04)
+- First part released 2026-12-04 (#96, #97): the new look, the logo and the limit per visitor. The rest is released as soon as it's done (user, 2026-12-04)
 
-**After the Sprint 6 deploy** (`METRICS-AND-PRIVACY.md`)
-- Usage metrics with PR links and repository names, kept on our own server, without IP addresses or tracking services; privacy and terms pages
+**After the Sprint 6 deploy**
+- Regression tests for the built app behind Caddy, in CI: HTTP checks, then a few Playwright tests (`REGRESSION-TESTS.md`)
+- A staging site on the same server, behind a password, after the HTTP checks and before Sprint 7's AI work (`STAGING.md`; approved by the user, 2026-12-04)
+- Usage metrics with PR links and repository names, kept on our own server, without IP addresses or tracking services; privacy and terms pages (`METRICS-AND-PRIVACY.md`)
 
 **Sprint 7** (`SPRINT7.md`)
+- **First (user, 2026-12-05, higher priority than the rest):** after submit, scroll to the results on phones, hide the input, and offer "Analyze another PR" when the analysis is complete (D13, then S7-T6)
+- **Then (user, 2026-12-05, prioritized):** a question-mark tooltip next to the "Blast radius" heading that explains it, on hover, focus or tap (D15, then S7-T7)
+- **Then (user, 2026-12-05, second prioritized task):** the results page in reading order: summary (now with the project and the created date; blast radius as a level only), then project info (stars, forks, description, website, topics, latest release), Risk indicators, Line changes, Files by severity, Files by type, Blast radius with Affected areas, Changed files (D16, S7-T8, S7-T9; the tooltip follows the new layout)
+- Any time: no CI run for PRs that only change docs (S7-T10; user, 2026-12-06)
 - P15, moved from Sprint 6 (user, 2026-12-04): the user's regex deep dive and readability refactor. Independent of the AI work
 - First: confirm HTTPS on `prrev.you` (required before users send their API key). CI moved to Sprint 5 (P17)
 - Optional AI assessment, bring your own key: Claude only, with the user's own Anthropic API key. Flagged JS/TS lines for findings that need judgment (auth checks, crypto, password hashing, unsafe sinks) are sent for a verdict, public repositories only, capped at 10 KB. Only JS/TS source code is ever sent; secrets, schema, production config, CI and infrastructure files never are, for security reasons. No database: nothing is cached
 
 ## Later
 
-- **Static frontend, no Next.js server (to decide after the first deploy; user, 2026-12-03):** the pages already fetch through `lib/api.ts`, so the site could likely be a static export with the two API routes (`/api/pr`, `/api/pr/analysis`, later the AI route) moved to a small Node server. Removes most Next.js server CVEs without rewriting the React UI. **API server: Hono** (user, 2026-12-03): the route handlers already use standard `Request`/`Response`, so they move almost unchanged, and Hono has no runtime dependencies; Fastify was judged more than a 3–5 route API needs. The per-visitor limit (S6-T12) is in the app, because standard Caddy has none, and moves with the routes. `GET /health` (P18) moves to Hono with the other routes. Order (user, 2026-12-03): first deploy, then boba's feasibility check (Cache Components, `partialPrefetching`), then the replacement.
+- **Static frontend, no Next.js server (to decide after the first deploy; user, 2026-12-03):** the pages already fetch through `lib/api.ts`, so the site could likely be a static export with the two API routes (`/api/pr`, `/api/pr/analysis`, later the AI route) moved to a small Node server. Removes most Next.js server CVEs without rewriting the React UI. **API server: Hono** (user, 2026-12-03): the route handlers already use standard `Request`/`Response`, so they move almost unchanged, and Hono has no runtime dependencies; Fastify was judged more than a 3–5 route API needs. The per-visitor limit (S6-T12) is in the app, because standard Caddy has none, and moves with the routes. `GET /health` (P18) moves to Hono with the other routes. Order (user, 2026-12-03 and 2026-12-04): first deploy (done), then boba's feasibility check (S6-T15, done: it works, plan in `STATIC-FRONTEND.md`), then the replacement, now part of the Sprint 6 release (S6-T17; user, 2026-12-04).
 - Verdict cache (Supabase): see the Sprint 8 draft
 - Download the assessment JSON when it's over the 10 KB send limit (up to 30 KB)
 - Review workflow that runs stages in order and retries from the failed stage (`LATER-REVIEW-WORKFLOW.md`, outdated draft)

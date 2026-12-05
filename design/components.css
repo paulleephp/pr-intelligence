@@ -120,7 +120,7 @@ p {
   font-size: 1.125rem;
 }
 .field input::placeholder {
-  color: var(--text-faint);
+  color: var(--text-placeholder);
 }
 .field input:focus,
 .field.is-focus input {
@@ -222,6 +222,12 @@ p {
   font-weight: 500;
   white-space: nowrap;
 }
+/* Severity labels, all as wide as the longest, "Not scanned". .level isn't one. */
+.badge[class*="sev-"],
+.unscanned {
+  justify-content: center;
+  min-width: 5.75rem;
+}
 .badge[class*="sev-"]::before,
 .dot {
   content: "";
@@ -274,9 +280,12 @@ p {
   border: 1px dashed var(--sev-none-border);
   color: var(--text-secondary);
 }
+/* All as wide as the longest, "unchanged". */
 .status {
   display: inline-block;
+  min-width: 5rem;
   padding: 0 8px;
+  text-align: center;
   border: 1px solid var(--status-border);
   border-radius: 4px;
   font-size: 0.75rem;
@@ -435,18 +444,15 @@ p {
   font-family: var(--font-mono);
   overflow-wrap: anywhere;
 }
+/* Status, lines, severity. No type: with the equal-sized labels there's no room
+   for it at 375px. At 12px, five-digit line counts fit there. */
 .facts {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: 10px;
   align-items: center;
-  gap: 6px 10px;
+  font-size: 0.75rem;
 }
 .facts > span {
   position: relative;
-}
-.facts .muted {
-  font-size: 0.75rem;
-}
-.facts .sev {
-  margin-left: auto;
 }

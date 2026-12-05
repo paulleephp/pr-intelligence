@@ -1,6 +1,6 @@
 # Sprint 6: Task Briefs (design)
 
-**Goal (user, 2026-12-04):** "next sprint is purely applying design and leaving room for polish + my regex task". The app should look like the merged prototype in `design/`. No new features. The user added three small behaviour changes: S6-T8 (repeated submits), S6-T12 (a limit on requests per visitor) and S6-T13 (no PRs over 300 files).
+**Goal (user, 2026-12-04):** "next sprint is purely applying design and leaving room for polish + my regex task". The app should look like the merged prototype in `design/`. No new features. The user added four small behaviour changes: S6-T8 (repeated submits), S6-T12 (a limit on requests per visitor), S6-T13 (no PRs over 300 files) and S6-T14 (links to a PR's subpages), and one small addition to the results, S6-T16 (files by type).
 
 **Source of truth:** `design/` (`tokens.css`, `components.css`, `analysis.css`, `landing.html`, `analysis.html`, `analysis-files.html`, `components.html`), then STYLEGUIDE.md "Colors and brand". If they disagree, ask mochi.
 
@@ -8,7 +8,7 @@
 
 **Branches:** start from `origin/sprint-6`; PRs target `sprint-6`. Branch `sprint-6-t<task>`, title `[<id>] S6-T<task>: <summary>`.
 
-**Order:** S6-T1 → S6-T2 → S6-T2b (needs D4) → S6-T3, one after the other (same files, one coder). D3 (galbi's design for a PR with no findings, `DESIGN-TASKS.md`) runs alongside S6-T1 and merges before the no-findings part of S6-T2. S6-T4 (tests) follows each merge. S6-T5 (galbi's comparison) after S6-T3, then S6-T6 (polish) and S6-T7 (screenshots). S6-T8 (repeated submits) S6-T9 (cartoon machines, needs D6) S6-T10 (instructions, needs D8) and S6-T11 (sample result, needs D9) follow S6-T2b and come before the screenshots. S6-T12 (limit per visitor, boba) runs alongside, then S6-T13 (300-file limit, boba). **Release (user, 2026-12-04):** as soon as these tasks are done, without waiting for P15.
+**Order:** S6-T1 → S6-T2 → S6-T2b (needs D4) → S6-T3, one after the other (same files, one coder). D3 (galbi's design for a PR with no findings, `DESIGN-TASKS.md`) runs alongside S6-T1 and merges before the no-findings part of S6-T2. S6-T4 (tests) follows each merge. S6-T5 (galbi's comparison) after S6-T3, then S6-T6 (polish) and S6-T7 (screenshots). S6-T8 (repeated submits) S6-T9 (cartoon machines, needs D6) S6-T10 (instructions, needs D8), S6-T16 (files by type, needs D11) and S6-T11 (sample result, needs D9) follow S6-T2b, in this order, and come before the screenshots. S6-T12 (limit per visitor, boba) runs alongside, then S6-T13 (300-file limit, boba) and S6-T14 (PR subpage links, boba). S6-T15 (check, boba) led to S6-T17, which is part of this release (user, 2026-12-04). **Release (user, 2026-12-04):** as soon as these tasks are done, without waiting for P15.
 
 **Out of scope:** U2–U6 and the "This is safe" idea (`PENDING_NEW_FEATURES.md`), and the AI section (D2, Sprint 7). U1 (narrower severity bar) is already covered: the bar shares its row with the blast radius in both the app and the prototype.
 
@@ -68,7 +68,7 @@
 
 **Acceptance:** the header matches the prototype (its links are updated in D4); `/dashboard` returns 404; the favicon shows in a production build.
 
-## S6-T4. Tests (kimchi, S) — part 1 (after S6-T1) merged (#85); part 2 (after S6-T2) merged (#89); part 3 (S6-T2b) merged (#92, with #90)
+## S6-T4. Tests (kimchi, S) — part 1 (after S6-T1) merged (#85); part 2 (after S6-T2) merged (#89); part 3 (S6-T2b) merged (#92, with #90); part 4 (S6-T3) merged (#99)
 After each merge. Behaviour doesn't change, so most tests should pass as they are.
 - `BlastRadius.levels.test.tsx` checks that level badges have no `red-`, `orange-`, `yellow-` or `sky-` class. After S6-T1 those names are gone and the check can't fail, so point it at the new severity tokens.
 - After S6-T2: update the tests that check the old no-findings text, and cover zero, one and several unscanned files (D3). With 0 findings, "Severity distribution" and "Files by severity" aren't in the page; with 1 finding, both are. Existing tests that render them for a PR with no findings need updating.
@@ -76,16 +76,32 @@ After each merge. Behaviour doesn't change, so most tests should pass as they ar
 - After S6-T3: the header has no Dashboard link, and the GitHub link goes to the project.
 - Add: severity badges follow D5 (whether critical is still the only filled one is decided there); "modified" and medium severity don't share a color; the header mark renders.
 
-## S6-T5. Compare the app with the prototype (galbi, S) — in progress
+## S6-T5. Compare the app with the prototype (galbi, S) — list received 2026-12-04; a light second look follows S6-T9 to S6-T11
 After S6-T3. Run `sprint-6` locally and compare it with `design/` at 1280, 768 and 375 px, including the loading, error, "No risks" and "Not scanned" states. Send mochi a list of differences: what, where, and whether the app or the prototype should change. No app code.
 
-## S6-T6. Polish (sized when it's known)
+**Result:** at `8589081`, in Chrome, the app nearly matches the prototype. App fixes are in S6-T10 (the form) and S6-T6. Prototype fixes are D10 in `DESIGN-TASKS.md`. Safari: checked by the user, 2026-12-04, "app looks good on Safari, no noticable issues found" (widths and states not recorded). Firefox hasn't been checked (optional).
+
+## S6-T6. Polish (takoyaki, XS so far)
 Items from S6-T5, from the live site and from the user. mochi adds each one here before work starts. Anything that adds a feature goes to the backlog instead.
 
-## S6-T7. New screenshots (takoyaki, XS)
-Last, once the look is final: `docs/screenshots/` for the README.
+From S6-T5 (galbi), not needed for the release (the status label height moved to S6-T16):
+- **Text weight:** remove `antialiased` from `<html>` in `layout.tsx`. It makes text slightly thinner than in the prototype on Macs.
 
-## S6-T8. Stop repeated submits (takoyaki, XS) — in progress
+## S6-T7. New screenshots (the user, with a list from mochi, XS) — `analysis-overview.png` and `analysis-details.png` replaced (2026-12-06, PR #109 at 1280 px); `landing.png` and `phone.png` not taken
+Last, once the look is final: `docs/screenshots/` for the README. The user takes them, because agents never run a browser (AGENTS.md). mochi writes the list: page, PR, width and file name.
+
+**The list.** Take them on `sprint-6` with `npm run dev` (the live site still has the old look until the release), in a normal browser window, PNG. The PR: `https://github.com/paulleephp/pr-intelligence/pull/109` (High overall, 3 findings, 24 files, Wide blast radius; checked on the live API 2026-12-06).
+| File in `docs/screenshots/` | Page | Width | What's in the picture |
+|---|---|---|---|
+| `landing.png` (new) | Landing page, before any analysis | 1280 px | Header, the input with "Enter your PR URL", the machines and the first sample card (High) |
+| `analysis-overview.png` (replaces) | Results for #109 | 1280 px | From the PR title down to the end of Files by severity and Line changes: summary, severity distribution, blast radius |
+| `analysis-details.png` (replaces) | Results for #109 | 1280 px | Affected areas, Risk indicators and Files by type side by side, and the top of Changed files |
+| `phone.png` (new, optional) | Results for #109 | 375 px | The summary card and the first sections, as on a phone |
+- Crop to the page content; no browser frame, no address bar. No other private tabs or data in the picture.
+- Then send mochi the file names; mochi updates the README's Screenshots section (two new images, new alt text). Commit the PNGs yourself or hand them to mochi.
+- Sprint 7 reorders the results page (S7-T9), so `analysis-*.png` will be retaken after that.
+
+## S6-T8. Stop repeated submits (takoyaki, XS) — merged (#100, with tests #102, 2026-12-04); one follow-up fix in S6-T10
 **Depends on:** S6-T2b merged (same form and loading code); if D4 is late, do it after S6-T3.
 **Why (user, 2026-12-04):** "Do not let the user hammer the button to submit PR." Each analysis makes at least three GitHub requests from a limit shared by all visitors. The form is already disabled while a request runs, but the button is active again as soon as it finishes, so quick errors can be repeated without pause.
 - **While a request runs:** ignore any further submit, by click or Enter. Guard it in `usePRReport` with a ref, not only through the disabled button. Today a second `analyze` call cancels the first in the browser and starts another, but the server may still finish both.
@@ -100,21 +116,63 @@ Last, once the look is final: `docs/screenshots/` for the README.
 
 **Tests (kimchi, after merge):** both cases above with fake timers, the editable input during the pause, and unmounting during it. Existing tests that submit twice in a row, or check that a newer request cancels the older one, may need updating.
 
-## S6-T9. Cartoon machines on the landing page (takoyaki, XS)
+## S6-T9. Cartoon machines on the landing page (takoyaki, XS) — merged (#101, 2026-12-04); tests merged (#104)
 **Depends on:** D6 and S6-T2 merged. All five machines below the form, in the pale greens the user picked (B1), as in D6's `landing.html`: separate SVG files under `public/images/`, decorative. Phones show only the printer. No drawings on other pages (user, 2026-12-04); the loading printer is part of S6-T2b.
 **Acceptance:** matches D6 at 1280 px and 375 px; the drawings load from a production build; the page doesn't shift while they load; they don't show on the results or the loading state.
+**Decided in #101 (takoyaki):** the machines also show after an error, because the page is then the landing page with an error under the form.
 
-## S6-T10. Instruction line, and "How it works" in a terminal (takoyaki, S)
+## S6-T10. Instruction line, and "How it works" in a terminal (takoyaki, S) — merged (#111, with tests #112, 2026-12-04)
 **Depends on:** D8, S6-T2b and S6-T9 merged.
 - The line under the input as in D8, in every form state. With an error, the error shows below it, and the input points to both with `aria-describedby`.
+- **Error message (S6-T5):** 16 px text with an 8 px gap above, as in `.form-hint` and `.form-error` in `design/components.css`. Today it's 14 px with a 16 px gap.
+- **Input with an error, while focused (S6-T5):** the border stays red with the green focus ring around it. Today `focus:border-focus` turns it green.
+- **Follow-up to S6-T8 (banh-mi, #100):** if a visitor follows an in-app link during an analysis or the 3-second pause and comes back, the button stays disabled until a reload, because `cacheComponents` hides the page instead of removing it. banh-mi sent takoyaki the two-line fix. There are no in-app links today, but it must be in before the `/privacy` and `/terms` footer links.
+- **Focus after an error (user, 2026-12-04):** when an analysis fails, keyboard focus goes back to the input, so the URL can be fixed right away. Today focus is lost when the input is disabled. Don't move it if the visitor has focused something else meanwhile, and not after a successful analysis.
 - "How it works" inside the old terminal, as the last section of the landing page, after the machines. Real text, not an image. Hidden while loading and on results, like the machines.
 
 **Acceptance:** matches D8 at 1280 px and 375 px, with its exact wording; with the line in place, "Analyzing PR" is still fully visible at 375 × 667 without scrolling (banh-mi, #86); the terminal leaves the page when an analysis starts.
-**Tests (kimchi, after merge):** the line shows before, during and after an analysis, and together with an error; the three steps show at first and are gone while loading and with results.
+**Tests (kimchi, after merge):** the line shows before, during and after an analysis, and together with an error; the button works again after leaving the page and coming back (cases from banh-mi); focus is on the input after an error, unless the visitor moved it, and not after a result; the three steps show at first and are gone while loading and with results.
+**Decided in #111 (takoyaki):** "How it works" also shows after an error, like the machines.
 **Sprint 7:** step 2 says "No AI involved". Change it when the AI assessment ships.
 
-## S6-T11. Sample analysis result on the landing page (takoyaki, S)
-**Depends on:** D9 and S6-T10 merged.
+## S6-T16. Files by type in the results (takoyaki, S) — merged (#115, with #116, 2026-12-05); tests merged (#120); added by the user, 2026-12-04
+**Depends on:** D11 and S6-T10 merged. **Goes before S6-T11** (user: "placed in front of the upcoming task queue").
+**Why (user):** the left column of the results is mostly empty beside a long "Changed files" list. The card shows how the PR's changes split into frontend, backend, tests, docs and config.
+- Build the card from D11, under `RiskIndicator` in the left column of `PRResults.tsx`, with its skeleton in the loading state. It also shows for a PR with no findings.
+- **No API change:** the response already has each file's type (`analysis.fileTypes`) and its added and removed lines (`changedFiles`). Use `FILE_TYPE_LABELS` and `FALLBACK_FILE_TYPE`, as the file list does.
+- Unchanged files don't count (`isUnchangedFile`). Files that weren't scanned do: they have a type and did change. The file counts add up to the "files changed" number in the summary.
+- The calculation goes in its own function under `app/components/_lib/`, not in the component.
+- With no changed files, the card isn't rendered.
+- **Labels of equal size (user, 2026-12-04):** all status labels share one width and height, and so do all severity labels, including "No risks" and "Not scanned", everywhere they appear. Sizes and text position as in D11. Set each size in one place (`statusClass`, and one shared style for `SeverityBadge` and the "Not scanned" label in `FileSeverityCell`). This also fixes the status label height from S6-T5 (17 px, should be 20).
+- **Because of the larger labels (D11):** the phone file list no longer shows the file type (the table still does), and Affected areas shows one column up to 1023 px, two from 1024 px and three from 1280 px. Today `AffectedAreas.tsx` has two from 641 px and three from 1024 px. This has to be in the same PR as the labels, or the file paths there become unreadable. The skeleton's labels get the same sizes.
+- No bars (user, 2026-12-04). Title, row layout and tie order: D11's decisions in `DESIGN-TASKS.md`.
+
+**Decisions in #115 (takoyaki):** `statusClass` moved to `_lib/file-display.ts`, because Affected areas had its own status style and now uses the same one (80 × 20 px). The severity size is `SEVERITY_LABEL` in `_lib/severity.ts` (92 × 22 px). A new `SkSeverity` skeleton is used for severity labels; the blast-radius level skeletons keep `SkBadge` at the old size, because those levels aren't severities. The row grid `FILE_TYPE_ROW` in `_lib/surfaces.ts` is shared by the card and its skeleton. The card has screen-reader text ("N file(s)", "Lines:"). The table's last column has 12 px right padding (was 16). Five tests in `ChangedFilesTable.list.test.tsx` look for the removed "Type:" field; kimchi updated them in #116 (merged into `sprint-6-t16`).
+
+**Layout from 1024 px (user, 2026-12-05, after a browser check; departs from D11):** the changed-files list was "very difficult to read" at 1024 px beside the left column. From 1024 px up, Risk indicators and Files by type sit side by side, with Changed files at full width below. Below 1024 px nothing changes. Done in #115 (`PRResults.tsx`, `PRResultsSkeleton.tsx`), because the wider labels caused it. The user also said "The labels looked fine in all res": manual checks 3 and 4 pass. **Stripes (user, 2026-12-05, after the next browser check):** Changed files reads well at 1023 and 1024 px, but below that the text in Files by type is "far apart", so its rows alternate colors like the Changed files list (`odd:bg-inset`), at every width, skeleton included. Also in #115. galbi updates the prototypes (D14); kimchi's S6-T16 tests cover the new column structure and the stripes.
+
+**Known weakness:** a file the app doesn't recognize counts as Backend, as in the file list today, for example an image outside `public/`. The types themselves don't change in this task.
+**Acceptance:** matches D11; every count agrees with the file list; visual checks as a "Manual checks" note.
+**Tests (kimchi, after merge):** counts and lines per type, order, types with no files left out, unchanged files left out, unscanned files counted, a PR with no findings, and a PR with no changed files. Existing tests that look for the type in the phone file list need updating.
+
+## S6-T18. Placeholder in the PR input (takoyaki, XS) — merged (#118, 2026-12-05); test merged (#120); added by the user, 2026-12-05
+**Why (user):** "In the input to enter pr url, let's change it to enter your PR URL and make it lighter. On mobile view, it looks like the URL is already entered in the input."
+- **Text:** "Enter your PR URL" instead of `https://github.com/owner/repo/pull/123` (`PRForm.tsx`). The `aria-label` and the hint under the input stay.
+- **Color:** a new token for placeholders only, `#577b6d` (`--color-placeholder`, utility `placeholder-placeholder` or similar), 4.65:1 on the card color `#fcfefc`, which is always the input's background. It replaces `placeholder-faint` (`#4b6a5e`, 5.88:1). It doesn't go lighter: the style guide needs 4.5:1 for all text, placeholders included. Faint stays as it is for hints and footnotes.
+- Independent of S6-T16: different files, so it can run alongside #115 on its own branch (`sprint-6-t18`).
+- **Design:** galbi makes the same change in `design/` (D12) at the same time; the user already decided it, so the app doesn't wait for D12.
+**Acceptance:** the placeholder reads "Enter your PR URL" in the new color, on phone and desktop. Visual check as a "Manual checks" note.
+**Tests (kimchi, after merge):** no test uses the placeholder today. One test that the input's placeholder is "Enter your PR URL".
+
+## S6-T19. Load the machine images at once (takoyaki, XS) — merged (#123, 2026-12-06); test merged (#124); found in the user's testing, 2026-12-05
+`next dev` warns that `/images/illustrations/line-printer.svg` is the Largest Contentful Paint and asks for `loading="eager"`. `Machines.tsx` renders the five machine SVGs with `next/image`, which lazy-loads by default, although they sit right under the form, above the fold. The static export keeps `loading="lazy"`, so the live site waits for its largest image too.
+- Add `loading="eager"` to the `<Image>` in `Machines.tsx` (covers all five). They're small `unoptimized` SVGs, so there is no cost. Not `preload`: eager is what the warning asks for, and enough.
+- **All five, not only the printer (user, 2026-12-05):** the five SVGs are 12.4 KB (about 3 KB compressed); phones now also download the four machines they hide, about 2 KB compressed, which the user accepted.
+**Acceptance:** with `npm run dev`, the landing page shows no LCP warning in the console (user's check).
+**Tests (kimchi, after merge):** the machine images have `loading="eager"`.
+
+## S6-T11. Sample analysis result on the landing page (takoyaki, S) — merged (#121 with #122, 2026-12-06); tests merged (#124)
+**Depends on:** D9, S6-T10 and S6-T16 merged.
 - The section between the machines and the terminal, as in D9, built from the app's own components (`SeverityBar`, `SeverityBadge` and so on) with fixed sample data in one file. A later change to the results then shows in the sample too. If a component needs splitting to be reused, such as "Files by severity" in `PRDashboard`, keep its behaviour the same.
 - Use D9's data, and its small differences from the results page (heading levels, label style, legend gap), listed under D9's decisions in `DESIGN-TASKS.md`. The shared components need to allow them without changing the results page.
 - Three samples (High, Critical, no findings) in a carousel the visitor controls with three round dots, as in D9: no arrows or numbers, no timer, no new library, keyboard and swipe, the same height for all three, no sliding with reduced motion.
@@ -122,9 +180,12 @@ Last, once the look is final: `docs/screenshots/` for the README.
 - Hidden while loading and on results, like the machines and the terminal.
 
 **Acceptance:** matches D9 at 1280 px and 375 px; labelled as a sample; opening the landing page makes no API request.
+**Decisions in #121 (takoyaki):** the Files by severity bars are now `severity/FileSeverityBars.tsx` (counts in, same markup); `PRDashboard` keeps its counting and the "Not scanned" note, so the results page is unchanged. Optional props with unchanged defaults: `SeverityBar` `legendGap` (the sample uses 14 px) and `StatTile` `inline` (label and value on one line on phones, for the no-findings sample). `NoFindings` is exported from `RiskIndicator.tsx`. Sample data is plain counts in `landing/samples.ts`, with D9's numbers. The dots are hidden in the static HTML and appear after hydration, so without JavaScript there are no dead controls. After a swipe, the filled dot updates once scrolling settles (120 ms). `ul.sample-list` joins the Safari list-semantics rule. One existing test (`Landing.test.tsx`, "five machines in order, then how it works") finds the sample's list too; kimchi fixed it in #122 (into `sprint-6-t11`).
+**After the user's browser check (2026-12-05):** "Overall risk" and its badge are right-aligned in the sample cards at 375 px too, as at the other widths (they were left-aligned and looked out of place). "Rest is good": the other manual checks pass. A small departure from D9 at phone width; the prototype follows in D10.
+**New dependencies (user, 2026-12-06, overriding "no new library" for this case):** `clsx` and `tailwind-merge`, for a `cn()` helper (`app/components/_lib/cn.ts`, `twMerge(clsx(...))`), its first use in the repo. The user asked for the dot button to be its own component (`landing/SampleDot.tsx`) and for long class strings to use `cn()`. **Rule since 2026-12-06 (user):** new components use `cn()`, and so does any component whose styles are edited (CODER.md §14).
 **Tests (kimchi, after merge):** the sample and its label show at first and are gone while loading and with results; each sample's counts add up; the dots move between the three and have names for screen readers, and nothing moves on its own. Existing tests that look for "Severity distribution" or "Files by severity" may now find the sample's too.
 
-## S6-T12. Limit requests per visitor (boba, S) — merged (#91, 2026-12-04); tests to follow
+## S6-T12. Limit requests per visitor (boba, S) — merged (#91, 2026-12-04); tests merged (#94), and fixed (#98)
 **Depends on:** nothing. Runs alongside the frontend tasks.
 **Why (user, 2026-12-04):** S6-T8 stops people hammering the button, but a script can still call the API directly. GitHub's request limit is shared by all visitors, so one script could use it up for everyone.
 
@@ -152,7 +213,7 @@ Last, once the look is final: `docs/screenshots/` for the README.
 
 **Docs (mochi, after merge):** `docs/DESIGN-DECISIONS.md` (API), AGENTS.md decision 10, and a note in `docs/DEPLOY.md`: with a CDN in front of the server, all visitors would share the CDN's addresses, so the limit would need to change.
 
-## S6-T13. Refuse PRs with more than 300 files, and a lower limit per visitor (boba, S) — in review (#95); added by the user, 2026-12-04
+## S6-T13. Refuse PRs with more than 300 files, and a lower limit per visitor (boba, S) — merged (#95, with tests #103, 2026-12-04); added by the user, 2026-12-04
 **Depends on:** #91 (S6-T12) merged.
 **Why (user, 2026-12-04, in the #91 review):** "if the PR has more than 300 files, we won't process those PRs." S6-T12 counts our API requests, not the GitHub requests they cause: the analysis makes one per 100 files, so a 3,000-file PR costs 30 (banh-mi). This replaces the 3,000-file cutoff decided on 2026-11-23 (`TODO.md`). No partial analysis and no "truncated" warning.
 
@@ -166,7 +227,60 @@ Last, once the look is final: `docs/screenshots/` for the README.
 
 **Tests (kimchi, after merge):** the cases above, and the message showing on the page.
 
-**Docs (mochi, after merge):** `docs/KNOWN-LIMITATIONS.md` ("Changed files capped at 3,000 per PR"), README "Known Limitations", `TODO.md`, AGENTS.md and `docs/DESIGN-DECISIONS.md`.
+**Docs:** done (mochi, 2026-12-04).
+
+**Manual check (user, optional, after the deploy to `main`; from banh-mi):**
+1. On https://prrev.you, analyze a public PR with more than 300 changed files. Expected: "This PR has more than 300 changed files, which is too many to analyze." and no report. A report means the new version isn't live.
+2. Wait a minute, then analyze a small PR 6 times within one minute. Expected: the first 5 work and the 6th is refused with "Too many requests. Please wait a minute and try again." If the 6th works, the lower limit isn't live.
+
+## S6-T14. Accept links to a PR's subpages (boba, XS) — merged (#105, with tests #107, 2026-12-04); added by the user, 2026-12-04
+**Depends on:** nothing.
+**Why (user, 2026-12-04):** "can we support PR urls such as" `https://github.com/nodejs/node/pull/68016/changes`, `/commits` and `/checks`. People copy the address from whichever tab they're on, and today these get "Invalid GitHub URL format".
+
+- Accept anything after the PR number that starts with `/`, `?` or `#`, rather than a list of tab names, so a tab GitHub adds or renames still works. This also covers `/files`, a trailing slash, `/commits/<sha>` and comment links such as `#issuecomment-1`.
+- Only `PR_URL_REGEX` (RX-001 in `lib/constants.ts`) and its comment should need to change. Owner, repository and number are read as today.
+- The whole PR is always analyzed, also for a link to one commit.
+- Still refused: `/pull/123abc`, `/pull/`, `/issues/123`, other hosts.
+
+**Acceptance:** the three links above, `/files`, `/commits/<sha>`, a trailing slash, a `#` link and `/changes?w=1#diff-1` all give the same owner, repository and number as the plain link; the refused forms still get the 400.
+**Tests (kimchi, after merge):** the cases above in `url.test.ts`.
+**Docs:** done (mochi, 2026-12-04).
+
+## S6-T15. Check: can the Next.js server be replaced? (boba, S) — done 2026-12-04: yes, size M, plan in `STATIC-FRONTEND.md`
+**Depends on:** S6-T14's PR is open. A check only: no PR, and it doesn't hold up the release.
+**Why:** the plan in `ROADMAP.md` "Later" is static pages served by Caddy, with the API routes on a small Hono server. Next.js stays as the build tool. If it works, it's done after the Sprint 6 release and before Sprint 7's AI work, so the AI route is written once.
+
+Answer, from the guides in `node_modules/next/dist/docs/` and our code:
+1. Does `output: "export"` work with `cacheComponents` and `partialPrefetching`? If not, what do we lose by turning them off?
+2. Does anything in `app/` need a server besides the API routes and `/health`? Check fonts, `icon.svg`, the image loader and the 404 page.
+3. What moves to Hono, and what has to be rewritten because it uses `NextRequest` or `NextResponse`? Include the limit per visitor and `GET /health`.
+4. What changes in the build, deploy, rollback, the health and live site checks, systemd and Caddy? Does the user have to run `setup.sh` again?
+5. How do local development and the existing tests work afterwards?
+6. What do we gain (dependencies, memory, security updates), and what could go wrong?
+
+**Result:** a short report to mochi: yes or no, the files that change, a size, the risks and a suggested split into tasks. At most one trial build, in boba's own worktree, not committed (AGENTS.md "No browsers, no heavy commands").
+
+## S6-T17. Replace the Next.js server (boba, kimchi, mochi, M) — task A merged (#108), B and C merged (#109 with #110), D done (2026-12-04); added by the user, 2026-12-04
+Static pages served by Caddy, and the API on a small Hono server. Tasks A to D, findings and risks: `STATIC-FRONTEND.md`. Order: A → B, with kimchi's tests (C) merged into B's branch first → D (docs). Runs alongside the frontend tasks.
+
+## Release
+**All release tasks merged (2026-12-06).** `deploy/Caddyfile` hasn't changed since the Mac check at f5c9830, so step 1 stands. In this order, once all tasks above are merged. The user does each step. The "Manual checks" lists are in #109.
+1. **Done (user, 2026-12-04, #109 at f5c9830): "everything in #1 worked".** Repeat it only if `deploy/Caddyfile` changes before the release. Try the new Caddyfile on the Mac (#109, list 1). It's the only check, before the live server, that the new Caddyfile works with the release that is live now; before this, it was only checked by reading Caddy's docs. If its last check fails, stop: don't run `setup.sh`.
+2. Merge `sprint-6` into `staging`.
+3. **On the server, as root, run `setup.sh` from `staging`**, because a deploy doesn't update Caddy. Without this step, the new release has no home page:
+
+       cd /root/pr-intelligence && git fetch && git switch staging && git pull
+       deploy/setup.sh /root/deploy.pub
+
+4. Check that `https://prrev.you` still works (#109, list 2). It's still the old release, now behind the new Caddyfile. If it doesn't, don't go on to step 5. Put the old Caddyfile back, which `main` still has at this point:
+
+       cd /root/pr-intelligence && git switch main && git pull
+       deploy/setup.sh /root/deploy.pub
+
+   This undoes step 3, except HSTS: browsers that visited in between insist on HTTPS for a year. The site already redirects to HTTPS, so that shouldn't matter.
+5. Merge `staging` into `main` and approve the deploy.
+6. Do the manual checks: pages, caching and compression (#109, list 3); S6-T13's limits; and S6-T14: paste https://github.com/nodejs/node/pull/68016/changes into the site. Expected: the PR is analyzed. "Invalid GitHub URL format" means the new version isn't live. If the page or an analysis fails, roll back.
+7. On the server, go back to `main`: `cd /root/pr-intelligence && git switch main && git pull`.
 
 ## P15. Regex refactor (the user)
 Moved to the next iteration (user, 2026-12-04): "my regex refactor can wait. We'll deploy as soon as the rest are ready". Brief in `POLISH-TASKS.md`.

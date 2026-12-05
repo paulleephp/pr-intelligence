@@ -37,7 +37,7 @@
 ### 5. Helper Functions for Repeated Calls
 
 - Centralize repeated response patterns in `lib/response.ts`
-- Create a helper function instead of duplicating `NextResponse.json()` calls
+- Create a helper function instead of duplicating `Response.json()` calls
 - Examples: `successResponse()`, `errorResponse()`, `badRequestResponse()`, etc.
 
 ### 6. Precompute Values Before Data Object Construction
@@ -107,7 +107,13 @@ Take the next free number from `planning/REGEX-INVENTORY.md` and list it in the 
 
 **Trivial, so no comment and no number:** a plain word, a literal path or file extension, or any regex under 10 characters between the slashes (user, 2026-12-03), e.g. `/\s/`, `/^\.npmrc$/`. Existing numbers on short regexes stay.
 
-### 14. Workflow Gotchas
+### 14. Class Names with `cn()` (user, 2026-12-06)
+- **New components** build their `className` with `cn()` from `app/components/_lib/cn.ts` (`clsx` + `tailwind-merge`), not template strings.
+- **When you edit a component's styles,** switch that component to `cn()` in the same change. Don't rewrite components whose styles you aren't touching.
+- Long class lists go in short, commented groups. Conditional classes use `cn()`'s `cond && "…"` form.
+- `tailwind-merge` doesn't know this project's custom tokens (`border-7`, `bg-inset`, `rounded-control`, …). When a list mixes custom tokens with classes that could clash, check that none is dropped (the reviewer checks too).
+
+### 15. Workflow Gotchas
 
 - Commit and stage only when asked. Delete files with plain `rm`, not `git rm --cached` (that stages the deletion); check `git diff --cached --name-only` is empty afterwards
 - For full test results run `npx vitest run --reporter=json --outputFile=<tmp>/r.json` and parse the JSON. Console output inside tests is suppressed, so a throwaway probe test must write to a file and be deleted afterwards

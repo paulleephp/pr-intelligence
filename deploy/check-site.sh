@@ -21,7 +21,12 @@ if [[ $health != *"\"$sha\""* ]]; then
   echo "Expected release $sha, got: $health" >&2
   exit 1
 fi
-check /
+home=$(load /)
+if [[ ! $home =~ /_next/static/[^\"]+\.js ]]; then
+  echo "The home page has no scripts" >&2
+  exit 1
+fi
+check "${BASH_REMATCH[0]}"
 check "/api/pr?url=$SAMPLE_PR"
 check "/api/pr/analysis?url=$SAMPLE_PR"
 echo "The site is healthy"

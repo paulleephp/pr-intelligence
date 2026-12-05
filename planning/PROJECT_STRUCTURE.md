@@ -20,16 +20,27 @@ usePRReport → lib/api.ts (guarded fetch) → GET /api/pr, GET /api/pr/analysis
   → lib/schemas (Zod shape validation) → components
 ```
 
+## server/
+
+The API, on Hono. It doesn't run inside Next.js.
+
+| Path | Purpose |
+|------|---------|
+| `app.ts` | Maps paths to routes; 405 for other methods, 404 and 500 as JSON |
+| `index.ts` | Starts the server in production (bundled into `build/server.js`) |
+| `dev.mts` | `npm run dev`: the API and `next dev` together |
+| `routes/pr.ts` | `GET /api/pr?url=` returns PR metadata |
+| `routes/analysis.ts` | `GET /api/pr/analysis?url=` returns changed files, change summary and analysis |
+| `routes/health.ts` | `GET /health` returns the running release |
+| `lib/request.ts` | Reads and validates the `url` query param |
+| `lib/rate-limit.ts` | Applies the limit per visitor to a request |
+| `lib/github/response.ts` | Maps service results to HTTP responses |
+
 ## app/
 
 | Path | Purpose |
 |------|---------|
 | `page.tsx` | Home page. Server Component that renders the hero and `PRAnalyzer` |
-| `dashboard/page.tsx` | Placeholder; the dashboard currently renders on the home page |
-| `api/pr/route.ts` | `GET /api/pr?url=` returns PR metadata |
-| `api/pr/analysis/route.ts` | `GET /api/pr/analysis?url=` returns changed files, change summary and analysis |
-| `api/_lib/request.ts` | Reads and validates the `url` query param |
-| `api/_lib/github/response.ts` | Maps service results to HTTP responses (200/401/403/404/429/500) |
 
 ## app/components/
 
