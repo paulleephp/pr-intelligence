@@ -38,11 +38,11 @@ export function PRForm({ url, setUrl, loading, paused = false, error, onAnalyze 
           type="url"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
-          placeholder="https://github.com/owner/repo/pull/123"
+          placeholder="Enter your PR URL"
           aria-label="GitHub pull request URL"
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${hintId} ${errorId}` : hintId}
-          className={`w-full rounded-control border-2 bg-card px-4 py-3 text-lg placeholder-faint transition-colors focus:outline-3 focus:outline-focus focus:outline-offset-1 min-[641px]:pr-40 ${
+          className={`w-full rounded-control border-2 bg-card px-4 py-3 text-lg placeholder-placeholder transition-colors focus:outline-3 focus:outline-focus focus:outline-offset-1 min-[641px]:pr-40 ${
             error ? "border-sev-critical-mark" : "border-input-border focus:border-focus"
           }`}
           disabled={loading}
