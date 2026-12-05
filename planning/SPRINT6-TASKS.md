@@ -153,7 +153,7 @@ Last, once the look is final: `docs/screenshots/` for the README. The user takes
 **Acceptance:** the placeholder reads "Enter your PR URL" in the new color, on phone and desktop. Visual check as a "Manual checks" note.
 **Tests (kimchi, after merge):** no test uses the placeholder today. One test that the input's placeholder is "Enter your PR URL".
 
-## S6-T11. Sample analysis result on the landing page (takoyaki, S) — in progress (2026-12-05)
+## S6-T11. Sample analysis result on the landing page (takoyaki, S) — in review (#121)
 **Depends on:** D9, S6-T10 and S6-T16 merged.
 - The section between the machines and the terminal, as in D9, built from the app's own components (`SeverityBar`, `SeverityBadge` and so on) with fixed sample data in one file. A later change to the results then shows in the sample too. If a component needs splitting to be reused, such as "Files by severity" in `PRDashboard`, keep its behaviour the same.
 - Use D9's data, and its small differences from the results page (heading levels, label style, legend gap), listed under D9's decisions in `DESIGN-TASKS.md`. The shared components need to allow them without changing the results page.
@@ -162,6 +162,7 @@ Last, once the look is final: `docs/screenshots/` for the README. The user takes
 - Hidden while loading and on results, like the machines and the terminal.
 
 **Acceptance:** matches D9 at 1280 px and 375 px; labelled as a sample; opening the landing page makes no API request.
+**Decisions in #121 (takoyaki):** the Files by severity bars are now `severity/FileSeverityBars.tsx` (counts in, same markup); `PRDashboard` keeps its counting and the "Not scanned" note, so the results page is unchanged. Optional props with unchanged defaults: `SeverityBar` `legendGap` (the sample uses 14 px) and `StatTile` `inline` (label and value on one line on phones, for the no-findings sample). `NoFindings` is exported from `RiskIndicator.tsx`. Sample data is plain counts in `landing/samples.ts`, with D9's numbers. The dots are hidden in the static HTML and appear after hydration, so without JavaScript there are no dead controls. After a swipe, the filled dot updates once scrolling settles (120 ms). `ul.sample-list` joins the Safari list-semantics rule. One existing test (`Landing.test.tsx`, "five machines in order, then how it works") finds the sample's list too; kimchi fixes it on a branch merged into `sprint-6-t11`.
 **Tests (kimchi, after merge):** the sample and its label show at first and are gone while loading and with results; each sample's counts add up; the dots move between the three and have names for screen readers, and nothing moves on its own. Existing tests that look for "Severity distribution" or "Files by severity" may now find the sample's too.
 
 ## S6-T12. Limit requests per visitor (boba, S) — merged (#91, 2026-12-04); tests merged (#94), and fixed (#98)
