@@ -37,7 +37,7 @@ Rules and severity are fully deterministic; no AI is involved in detection or se
 |-----------|------------|
 | Frontend Framework | Next.js App Router, built to static pages (`output: "export"`); Next.js doesn't run in production |
 | UI Library | React + TypeScript |
-| Styling | Tailwind CSS |
+| Styling | Tailwind CSS; class lists joined with `cn()` (`clsx` + `tailwind-merge`, `app/components/_lib/cn.ts`; user, 2026-12-06) |
 | Backend Runtime | Node.js |
 | API Layer | Hono on Node.js (`server/`), bundled by Vite into one file, `build/server.js` |
 | Analysis Engine | TypeScript |
