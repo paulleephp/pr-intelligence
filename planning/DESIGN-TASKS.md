@@ -209,6 +209,17 @@ Differences from S6-T5 where the app's version is the right one:
 ## D14. Results layout from 1024 px (Sprint 6, S6-T16) (galbi, XS) — after #115 is merged; added by the user, 2026-12-05
 The prototype follows the app: from 1024 px up, Risk indicators and Files by type side by side, Changed files at full width below; below 1024 px unchanged (user, after a browser check of #115: the file list was "very difficult to read" at 1024 px). Update `analysis.html`, `analysis-files.html`, `analysis-empty.html` and the loading page to match `PRResults.tsx` and `PRResultsSkeleton.tsx` as merged in #115. No new design choices.
 
+## D16. Results page in reading order (Sprint 7, S7-T8 and S7-T9) (galbi, M) — prioritized, after D13; added by the user, 2026-12-05
+**Why (user):** "I think we need to organize the way the information is presented on the analysis result page. Currently the result page looks visually appealing because there is right mix of text and visual elements however, when you actually use the anlaysis results, I find that I have to jump between each sections a lot of times to really comprehend the results."
+The order, the new fields and the reasons are in `SPRINT7-TASKS.md` S7-T9. Design:
+- **The summary** with the project (`owner/repo`) and the created date added, and Blast radius reduced to its level.
+- **The new Project info card**, about the size of Risk indicators: project name and link, stars, forks, description, website, topics and the latest release link. Also show it with no description, no website, no topics and no release.
+- **The grid.** Top to bottom and left to right: Project info, Risk indicators, Line changes, Files by severity, Files by type, then Blast radius (details plus Affected areas, one section), then Changed files. Two columns from 1024 px, one below, unless a different split reads better. If it does, say so in the PR.
+- **The no-findings result** (D3) in the new order.
+- The loading skeleton in the new order.
+- The D15 tooltip, on the Blast radius heading in its new place, can be done in the same PR.
+Pages: `analysis.html`, `analysis-files.html`, `analysis-empty.html` and the loading page, at 375 and 1280 px. This replaces D14 (the Sprint 6 layout tweak) for those pages once merged. No browser for agents: visual check as a "Manual checks" note.
+
 ## D15. "What is blast radius?" tooltip (Sprint 7, S7-T7) (galbi, XS) — prioritized, after D13; added by the user, 2026-12-05
 **Why (user):** "Another prioritized task for next sprint. Add tooltip with question mark icon next to Blast radius header. It should explain what blast radius is when clicked or hovered over it"
 Behavior and draft text: `SPRINT7-TASKS.md` S7-T7. Design: the question-mark icon (a new file in `design/icons/`, sized and colored to sit after the "Blast radius" heading without competing with the level badge), its hover and focus states, and the popup (width, position, arrow or none, how it stays on screen at 375 px). States in `analysis.html` at 375 and 1280 px, plus the button and popup in `components.html`. No browser for agents: visual check as a "Manual checks" note.

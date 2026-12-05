@@ -8,7 +8,8 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 
 **Order**
 - **Before everything else: D13, then S7-T6** (after submit: scroll to the results, hide the input, analyze another PR; user, 2026-12-05, "higher priority than the rest"). Independent of the AI work.
-- **Next: D15, then S7-T7** (a question-mark tooltip that explains Blast radius; user, 2026-12-05, "another prioritized task"). After S7-T6, before the AI work.
+- **Next: the results page in reading order (user, 2026-12-05, "second prioritized task"):** D16 (galbi, layout, includes the D15 tooltip) and S7-T8 (boba, repository info) in parallel, then S7-T9 (takoyaki, the new layout), then S7-T7 (the Blast radius tooltip, on the heading where S7-T9 puts it).
+- All of these come before the AI work.
 - First: S7-T0 (CI workflow, carried from Sprint 4), so every later Sprint 7 PR is checked by CI.
 - Wave A, in parallel: S7-T1 (payload builder), S7-T2 (Claude client)
 - Wave B: S7-T3 (route, needs S7-T1 and S7-T2)
@@ -157,11 +158,39 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 ## S7-T7. "What is blast radius?" tooltip (takoyaki, S) — prioritized, after S7-T6; added by the user, 2026-12-05
 **Why (user, 2026-12-05):** "Another prioritized task for next sprint. Add tooltip with question mark icon next to Blast radius header. It should explain what blast radius is when clicked or hovered over it"
 **Depends on:** D15 merged (galbi designs it first).
-- A question-mark icon button right after the "Blast radius" heading in `BlastRadius.tsx` (and a placeholder of the same size in the skeleton, so nothing moves). Icon in its own SVG file, like the other icons.
+- A question-mark icon button right after the "Blast radius" heading. After S7-T9 that heading is in the Blast radius section (blast radius details and Affected areas); if the summary keeps a "Blast radius" label next to the level, it gets the same button (and a placeholder of the same size in the skeleton, so nothing moves). Icon in its own SVG file, like the other icons.
 - **Opens on hover, on keyboard focus and on click or tap.** Click or tap toggles it, which is what makes it work on phones. It closes on Escape, on a click or tap outside, and when the pointer or focus leaves (unless it was opened by a click).
 - **Accessible:** a real `<button>` with an accessible name ("What is blast radius?"), `aria-expanded`, and the text tied to it with `aria-describedby` or as a disclosure. At least 24 × 24 px touch target. Doesn't cover the heading, stays on screen at 375 px.
 - **Text** (draft by mochi from Key Decision 17; the user may edit it in review): "How far this PR's changes reach. It counts the changed files (lockfiles, snapshots, images and files with no real change are left out) and the top-level modules they touch. The level is the higher of the two: Low is up to 10 files in 1 module, Medium 11–30 files or 2–3 modules, High 31 or more files or 4 or more modules. It's worked out from the list of changed files only, so it doesn't follow imports into code the PR didn't change. The test line is shown separately and doesn't change the level." Keep the level numbers in one place: build them from the same constants the blast-radius levels use, so the text can't go out of date.
 - No new dependency for the popup.
 **Acceptance:** matches D15; works with mouse, keyboard and touch; "Manual checks" note (375 and 1280 px; hover, Tab + Escape, tap and tap outside).
 **Tests (kimchi, after merge):** the button's name and `aria-expanded`; opens on click, focus and hover, closes on Escape and outside click; the text's level numbers match the blast-radius constants.
+
+## S7-T8. Repository info for the PR (boba, S) — prioritized, with D16; added by the user, 2026-12-05
+**Why (user, 2026-12-05):** the results need to say which project the PR belongs to: "project name, url, stars, forks, description, website and list of tags with latest release link".
+- `GET /api/pr` adds a `repository` object: `fullName` (`owner/repo`), `url`, `stars`, `forks`, `description` (nullable), `website` (GitHub's `homepage`, nullable), `topics` (array), and `latestRelease` (`{ name, tag, url, publishedAt }` or null).
+- **Two more GitHub requests** per PR: `repos.get` and `repos.getLatestRelease`. No release (404) gives `latestRelease: null` and isn't an error. If either request fails for another reason, the PR still loads and `repository` has what's known (at least `fullName` and `url`, which come from the PR itself). Requests run in parallel with `pulls.get`. Our per-visitor limit is unchanged.
+- **"Tags" are the repository's topics** (mochi's reading: the labels under the description on GitHub; they come with `repos.get`, so no extra request). If the user meant version tags, that's one more request, decided in review.
+- **Website** is shown as a link only if it is an `http:` or `https:` URL; otherwise null (it's free text set by the repo owner). Zod schema in `lib/schemas/`, type under `lib/types/`, both updated.
+- Not a conflict-prone file this time, but `lib/schemas/pr-metadata.ts` and the metadata type change: S7-T9 starts after this is merged.
+**Tests (kimchi, after merge):** all fields mapped; no release gives null; a failed `repos.get` still returns the PR; a website that isn't http(s) gives null; the schema rejects a malformed `repository`.
+
+## S7-T9. Results page in reading order (takoyaki, M) — prioritized, after D16 and S7-T8; added by the user, 2026-12-05
+**Why (user, 2026-12-05):** "I think we need to organize the way the information is presented on the analysis result page. Currently the result page looks visually appealing because there is right mix of text and visual elements however, when you actually use the anlaysis results, I find that I have to jump between each sections a lot of times to really comprehend the results."
+**Depends on:** D16 (layout) and S7-T8 (repository info) merged. Built from the merged prototype.
+**Order, top to bottom, left to right (user):**
+1. **Summary** stays at the top, as the aggregate of all findings, with three additions:
+   - The project, for example `nodejs/node`, linked to the repository.
+   - When the PR was created (`createdAt`, already in the response), as a date with the full timestamp on hover and in a `<time>` element.
+   - Blast radius shows only its level (for example "Wide"); the details move to section 5.
+2. **Project info**, about the size of Risk indicators: project name and link, stars, forks, description, website, topics and a link to the latest release. Fields that are empty are left out.
+3. **Risk indicators.**
+4. **Line changes** (user: "it will go after Risk indicators"; it appears once).
+5. **Files by severity**, then **Files by type**.
+6. **Blast radius**: the blast radius details (files, modules, tests) and **Affected areas** together, as one section (user: "the blast radius from summary and the affected areas are actually one related topic").
+7. **Changed files**, as now.
+- With no findings, sections that have nothing to show follow D3 and D16 (for example, no Risk indicators list); the order stays the same.
+- The skeleton follows the new order, so nothing jumps when the results arrive.
+**Acceptance:** matches D16; the order above at every width; "Manual checks" note (375, 768, 1024, 1280 px; a PR with findings, one without, a repository with no release, no website and no topics).
+**Tests (kimchi, after merge):** section order; project and created date in the summary; empty project fields left out; blast radius level only in the summary and details in the Blast radius section; no-findings layout; skeleton order.
 
