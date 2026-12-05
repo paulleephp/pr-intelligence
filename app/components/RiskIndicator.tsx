@@ -6,7 +6,7 @@ import { CARD, CARD_TITLE, COUNT, INSET } from "./_lib/surfaces";
 import { SeverityBadge } from "./severity/SeverityBadge";
 
 // Neutral colors only: no findings doesn't mean the change is safe (D3).
-function NoFindings({ unscannedCount }: NoFindingsProps) {
+export function NoFindings({ unscannedCount }: NoFindingsProps) {
   const verb = unscannedCount === 1 ? "wasn't" : "weren't";
 
   return (

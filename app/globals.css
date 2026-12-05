@@ -197,6 +197,7 @@ td.file .name {
 /* Changed files list (phone, D1c) and Files by type. The empty string, not "none",
    hides the bullets: Safari drops list semantics with "list-style: none". */
 ul.changed-files,
-ul.file-types {
+ul.file-types,
+ul.sample-list {
   list-style-type: "";
 }

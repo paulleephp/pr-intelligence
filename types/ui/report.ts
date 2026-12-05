@@ -71,3 +71,25 @@ export interface FileTypeRow {
   additions: number;
   deletions: number;
 }
+
+/** A made-up analysis for the landing page's sample (D9). */
+interface SampleBase {
+  title: string;
+  /** What the dot that opens it says to screen readers, after "Sample n of 3: ". */
+  dotLabel: string;
+}
+
+export interface SampleWithFindings extends SampleBase {
+  kind: "findings";
+  overallSeverity: PatternSeverity;
+  severityCounts: SeverityCountMap;
+  filesBySeverity: SeverityCountMap;
+}
+
+export interface SampleWithoutFindings extends SampleBase {
+  kind: "no-findings";
+  filesChanged: number;
+  linesChanged: number;
+}
+
+export type SampleAnalysis = SampleWithFindings | SampleWithoutFindings;
