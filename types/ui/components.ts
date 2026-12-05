@@ -126,3 +126,11 @@ export interface FileSeverityBarsProps {
 export interface SampleCardProps {
   sample: SampleAnalysis;
 }
+
+export interface SampleDotProps {
+  /** Name for screen readers, e.g. "Sample 1 of 3: High risk". */
+  label: string;
+  /** The sample this dot opens is the one in view. */
+  current: boolean;
+  onSelect: () => void;
+}
