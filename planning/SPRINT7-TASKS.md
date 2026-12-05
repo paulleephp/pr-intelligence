@@ -7,6 +7,9 @@ Spec: `SPRINT7.md`. Read the whole spec before starting any of these tasks, espe
 No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliverables").
 
 **Order**
+- **Before everything else: D13, then S7-T6** (after submit: scroll to the results, hide the input, analyze another PR; user, 2026-12-05, "higher priority than the rest"). Independent of the AI work.
+- **Next: the results page in reading order (user, 2026-12-05, "second prioritized task"):** D16 (galbi, layout, includes the D15 tooltip) and S7-T8 (boba, repository info) in parallel, then S7-T9 (takoyaki, the new layout), then S7-T7 (the Blast radius tooltip, on the heading where S7-T9 puts it).
+- All of these come before the AI work.
 - First: S7-T0 (CI workflow, carried from Sprint 4), so every later Sprint 7 PR is checked by CI.
 - Wave A, in parallel: S7-T1 (payload builder), S7-T2 (Claude client)
 - Wave B: S7-T3 (route, needs S7-T1 and S7-T2)
@@ -88,7 +91,7 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 ## S7-T3. Assessment route (backend, M)
 **Role:** Coder (backend)
 **Depends on:** S7-T1, S7-T2
-**Files:** new `app/api/pr/assessment/route.ts`; `lib/schemas/request.ts`; `lib/api.ts` and `lib/api-constants.ts` (allowlist, timeout); AGENTS.md Key Decision 10 and README "Design Decisions" (API)
+**Files:** new `server/routes/assessment.ts`, mapped in `server/app.ts`; `lib/schemas/request.ts`; `lib/api.ts` and `lib/api-constants.ts` (allowlist, timeout); AGENTS.md Key Decision 10 and README "Design Decisions" (API)
 
 **Scope**
 - `POST /api/pr/assessment` with body `{ url, apiKey }`, validated with Zod:
@@ -100,6 +103,7 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 - `lib/api.ts`: add the endpoint to the allowlist with its own longer timeout (the 20s default is too short for AI calls) and Zod validation of the response.
 - **The key never appears in the URL, in logs or in the response.** It's read from the POST body, used once, and dropped.
 - **Caddy (P18 hardening):** Caddy rejects every method except GET and HEAD with 405, so add a named exception for `POST /api/pr/assessment` only in `deploy/Caddyfile`. The 16 KB body limit is fine: the body is just `{ url, apiKey }` (well under 1 KB), because the server rebuilds the payload itself; the 10 KB cap is on what goes to Claude, not on what comes in. A Caddyfile change reaches the server only when the user reruns `deploy/setup.sh` (a deploy doesn't update Caddy), so say so in the PR.
+- **Already done in S6-T17 (#109):** the Caddy exception above and the HSTS header below. Caddy has no time limit on answers by default, so an AI call isn't cut off. The route runs on Hono, so `maxDuration` doesn't apply.
 - **HSTS (banh-mi, #68 review):** in the same Caddyfile change, add `header Strict-Transport-Security "max-age=31536000"` to `prrev.you`, before users send API keys.
 
 **Acceptance:** with Claude mocked, the server ignores any findings in the request body; a private repo is rejected before any Claude call; each error maps to its status; no log call contains the key.
@@ -135,3 +139,58 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 - S7-T2: error mapping (including `usage-limit`), the single retry, no key in logs (spy on `console`), refusal handling.
 - S7-T3: server ignores client-sent findings; private repo rejected before any Claude call; status mapping.
 - S7-T4: every UI state; the key isn't in storage or the URL after submit.
+
+## S7-T6. After submit: scroll to the results, hide the input, analyze another PR (takoyaki, S) — first in Sprint 7; added by the user, 2026-12-05
+**Why (user, 2026-12-05):** "Also, on mobile, after clicking analyzing PR, the page should scroll to below; it currently looks like nothing happened. We can also Hide the input after entering the PR URL and give user option to analyze another PR after the analysis is complete. This can be put on next sprint, but with higher priority than the rest"
+**Depends on:** D13 merged (galbi designs it first). Built from the merged prototype.
+
+**Behavior** (the look is D13's):
+1. **Scroll on submit:** when an analysis starts, the page scrolls so the start of the results area (the loading skeleton) is at the top of the screen, if it isn't already in view. On a phone that is always the case today; on wide screens it usually isn't needed. Smooth scrolling, but instant with `prefers-reduced-motion`. Don't move focus; the existing status line already announces "Analyzing…".
+2. **Input hidden after submit:** once a valid URL is submitted, the form is replaced by a compact line that names the PR being analyzed (D13 decides what it shows). It stays hidden while loading and after the results arrive.
+3. **"Analyze another PR":** shown when the analysis is complete (results or the no-findings result). It brings the input back, empty and focused. The current results stay until the next analysis starts, then the steps above repeat.
+4. **Errors keep the input:** if the request fails (400, 404, 429, the 300-file limit, timeout, network), the input comes back with the URL still in it and the error under it, as today, so it can be corrected. The 3-second wait after an analysis (S6-T8) still applies.
+5. The landing sections (machines, How it works) still hide while there is a result, as today.
+
+**Out of scope:** the URL in the page address and the browser's back button (not asked for).
+**Acceptance:** matches D13; all five points; no browser checks by agents, "Manual checks" note in the PR (375 and 1280 px; submit, loading, result, Analyze another PR, an error case; reduced motion on and off).
+**Tests (kimchi, after merge):** input hidden after submit and while loading; "Analyze another PR" shown only when complete, brings back an empty, focused input; results kept until the next submit; input and URL kept on each error; scroll called on submit (mocked `scrollIntoView`) with `behavior` depending on reduced motion.
+
+## S7-T7. "What is blast radius?" tooltip (takoyaki, S) — prioritized, after S7-T6; added by the user, 2026-12-05
+**Why (user, 2026-12-05):** "Another prioritized task for next sprint. Add tooltip with question mark icon next to Blast radius header. It should explain what blast radius is when clicked or hovered over it"
+**Depends on:** D15 merged (galbi designs it first).
+- A question-mark icon button right after the "Blast radius" heading. After S7-T9 that heading is in the Blast radius section (blast radius details and Affected areas); if the summary keeps a "Blast radius" label next to the level, it gets the same button (and a placeholder of the same size in the skeleton, so nothing moves). Icon in its own SVG file, like the other icons.
+- **Opens on hover, on keyboard focus and on click or tap.** Click or tap toggles it, which is what makes it work on phones. It closes on Escape, on a click or tap outside, and when the pointer or focus leaves (unless it was opened by a click).
+- **Accessible:** a real `<button>` with an accessible name ("What is blast radius?"), `aria-expanded`, and the text tied to it with `aria-describedby` or as a disclosure. At least 24 × 24 px touch target. Doesn't cover the heading, stays on screen at 375 px.
+- **Text** (draft by mochi from Key Decision 17; the user may edit it in review): "How far this PR's changes reach. It counts the changed files (lockfiles, snapshots, images and files with no real change are left out) and the top-level modules they touch. The level is the higher of the two: Low is up to 10 files in 1 module, Medium 11–30 files or 2–3 modules, High 31 or more files or 4 or more modules. It's worked out from the list of changed files only, so it doesn't follow imports into code the PR didn't change. The test line is shown separately and doesn't change the level." Keep the level numbers in one place: build them from the same constants the blast-radius levels use, so the text can't go out of date.
+- No new dependency for the popup.
+**Acceptance:** matches D15; works with mouse, keyboard and touch; "Manual checks" note (375 and 1280 px; hover, Tab + Escape, tap and tap outside).
+**Tests (kimchi, after merge):** the button's name and `aria-expanded`; opens on click, focus and hover, closes on Escape and outside click; the text's level numbers match the blast-radius constants.
+
+## S7-T8. Repository info for the PR (boba, S) — prioritized, with D16; added by the user, 2026-12-05
+**Why (user, 2026-12-05):** the results need to say which project the PR belongs to: "project name, url, stars, forks, description, website and list of tags with latest release link".
+- `GET /api/pr` adds a `repository` object: `fullName` (`owner/repo`), `url`, `stars`, `forks`, `description` (nullable), `website` (GitHub's `homepage`, nullable), `topics` (array), and `latestRelease` (`{ name, tag, url, publishedAt }` or null).
+- **Two more GitHub requests** per PR: `repos.get` and `repos.getLatestRelease`. No release (404) gives `latestRelease: null` and isn't an error. If either request fails for another reason, the PR still loads and `repository` has what's known (at least `fullName` and `url`, which come from the PR itself). Requests run in parallel with `pulls.get`. Our per-visitor limit is unchanged.
+- **"Tags" are the repository's topics** (mochi's reading: the labels under the description on GitHub; they come with `repos.get`, so no extra request). If the user meant version tags, that's one more request, decided in review.
+- **Website** is shown as a link only if it is an `http:` or `https:` URL; otherwise null (it's free text set by the repo owner). Zod schema in `lib/schemas/`, type under `lib/types/`, both updated.
+- Not a conflict-prone file this time, but `lib/schemas/pr-metadata.ts` and the metadata type change: S7-T9 starts after this is merged.
+**Tests (kimchi, after merge):** all fields mapped; no release gives null; a failed `repos.get` still returns the PR; a website that isn't http(s) gives null; the schema rejects a malformed `repository`.
+
+## S7-T9. Results page in reading order (takoyaki, M) — prioritized, after D16 and S7-T8; added by the user, 2026-12-05
+**Why (user, 2026-12-05):** "I think we need to organize the way the information is presented on the analysis result page. Currently the result page looks visually appealing because there is right mix of text and visual elements however, when you actually use the anlaysis results, I find that I have to jump between each sections a lot of times to really comprehend the results."
+**Depends on:** D16 (layout) and S7-T8 (repository info) merged. Built from the merged prototype.
+**Order, top to bottom, left to right (user):**
+1. **Summary** stays at the top, as the aggregate of all findings, with three additions:
+   - The project, for example `nodejs/node`, linked to the repository.
+   - When the PR was created (`createdAt`, already in the response), as a date with the full timestamp on hover and in a `<time>` element.
+   - Blast radius shows only its level (for example "Wide"); the details move to section 5.
+2. **Project info**, about the size of Risk indicators: project name and link, stars, forks, description, website, topics and a link to the latest release. Fields that are empty are left out.
+3. **Risk indicators.**
+4. **Line changes** (user: "it will go after Risk indicators"; it appears once).
+5. **Files by severity**, then **Files by type**.
+6. **Blast radius**: the blast radius details (files, modules, tests) and **Affected areas** together, as one section (user: "the blast radius from summary and the affected areas are actually one related topic").
+7. **Changed files**, as now.
+- With no findings, sections that have nothing to show follow D3 and D16 (for example, no Risk indicators list); the order stays the same.
+- The skeleton follows the new order, so nothing jumps when the results arrive.
+**Acceptance:** matches D16; the order above at every width; "Manual checks" note (375, 768, 1024, 1280 px; a PR with findings, one without, a repository with no release, no website and no topics).
+**Tests (kimchi, after merge):** section order; project and created date in the summary; empty project fields left out; blast radius level only in the summary and details in the Blast radius section; no-findings layout; skeleton order.
+

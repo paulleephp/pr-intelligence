@@ -49,6 +49,15 @@ export async function fetchPRMetadata(
   };
 }
 
+export async function fetchChangedFileCount(
+  owner: string,
+  repo: string,
+  prNumber: number,
+): Promise<number> {
+  const response = await githubClient.pulls.get({ owner, repo, pull_number: prNumber });
+  return response.data.changed_files;
+}
+
 export async function fetchChangedFiles(
   owner: string,
   repo: string,

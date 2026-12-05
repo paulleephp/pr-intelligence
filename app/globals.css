@@ -55,9 +55,21 @@
   --color-hole-fill: #93ad9f;
   --color-hole-edge: #7c998a;
 
+  /* Outline of the machines printed on the paper. */
+  --color-print-ink: #8fb3a1;
+
+  /* Terminal around "How it works": pale case, dark green screen. */
+  --color-case: #dfede5;
+  --color-screen: #194b39;
+  --color-screen-text: #9aeac1;
+  --color-screen-bright: #c4f7dc;
+
   --color-primary: #0c3529;
   --color-secondary: #35584b;
   --color-faint: #4b6a5e;
+  /* Placeholders only: lighter than faint, so an empty input doesn't look filled in.
+     4.65:1 on the card, the input's background; don't go lighter (4.5:1 for all text). */
+  --color-placeholder: #577b6d;
 
   --color-input-border: #5d8674;
   --color-focus: #0b6b4c;
@@ -182,8 +194,9 @@ td.file .name {
   overflow-wrap: anywhere;
 }
 
-/* Changed files list (phone, D1c). The empty string, not "none", hides the
-   bullets: Safari drops list semantics with "list-style: none". */
-ul.changed-files {
+/* Changed files list (phone, D1c) and Files by type. The empty string, not "none",
+   hides the bullets: Safari drops list semantics with "list-style: none". */
+ul.changed-files,
+ul.file-types {
   list-style-type: "";
 }

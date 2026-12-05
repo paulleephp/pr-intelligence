@@ -67,7 +67,7 @@
 
   <!-- 4. API -->
   <rect class="box" x="40" y="544" width="640" height="60" rx="10"/>
-  <text class="h" x="360" y="569" text-anchor="middle">Next.js route handlers</text>
+  <text class="h" x="360" y="569" text-anchor="middle">API server (Hono)</text>
   <text class="s" x="360" y="589" text-anchor="middle">GET /api/pr · GET /api/pr/analysis · responses validated with Zod</text>
   <line class="flow" x1="360" y1="604" x2="360" y2="626"/>
 

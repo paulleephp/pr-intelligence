@@ -5,17 +5,63 @@ prrev.you {
 	request_body {
 		max_size 16KB
 	}
+	header Strict-Transport-Security "max-age=31536000"
+	encode zstd gzip
 
-	# The app only reads data, so other methods never reach Node.
-	# Sprint 6's AI route takes a POST: allow that one path here by name.
-	@not_read not method GET HEAD
-	header @not_read Allow "GET, HEAD"
-	respond @not_read 405
+	# `route` runs these from top to bottom. Without it, Caddy uses its own order.
+	route {
+		# Other methods never reach Node. The AI route is the only one that takes a POST.
+		@not_allowed {
+			not method GET HEAD
+			not {
+				method POST
+				path /api/pr/assessment
+			}
+		}
+		header @not_allowed Allow "GET, HEAD"
+		respond @not_allowed 405
 
-	# Image processing is off in next.config.ts. This keeps it unreachable if it's turned on by mistake.
-	respond /_next/image* 404
+		# Only releases from before the static pages could process images.
+		respond /_next/image* 404
 
-	reverse_proxy 127.0.0.1:3000
+		# The pages and their files. Those older releases have no site/ folder: nothing matches here,
+		# so the app answers everything, and a rollback to one still works.
+		@file {
+			not path_regexp /.+/$
+			file {
+				root /opt/pr-intelligence/current/site
+				try_files {path}/index.html {path}.html {path}
+			}
+		}
+		route @file {
+			rewrite {file_match.relative}
+			header Cache-Control no-cache
+			# These have a hash in their name, so they never change.
+			header /_next/static/* Cache-Control "public, max-age=31536000, immutable"
+			file_server {
+				root /opt/pr-intelligence/current/site
+			}
+		}
+
+		@missing_page {
+			not path /api/* /health
+			file {
+				root /opt/pr-intelligence/current/site
+				try_files /404.html
+			}
+		}
+		route @missing_page {
+			rewrite /404.html
+			header Cache-Control no-cache
+			file_server {
+				root /opt/pr-intelligence/current/site
+				status 404
+			}
+		}
+
+		# No time limit on answers by default, so a slow AI request isn't cut off.
+		reverse_proxy 127.0.0.1:3000
+	}
 }
 
 www.prrev.you {

@@ -46,3 +46,6 @@ next-env.d.ts
 #local dev files
 dev-sample-data
 agents.yaml
+
+# scratch files: test scripts, results, drafts
+/.scratch/

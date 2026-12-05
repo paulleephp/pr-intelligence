@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "dev": "node server/dev.mts",
+    "build": "vite build --config vite.server.config.mts && next build && cp -r out build/site",
+    "start": "node --env-file-if-exists=.env build/server.js",
     "lint": "biome lint",
     "lint:fix": "biome lint --write",
     "format": "biome format --write",
@@ -18,7 +18,9 @@
     "test:coverage": "vitest --coverage"
   },
   "dependencies": {
+    "@hono/node-server": "^2.1.11",
     "@octokit/rest": "^22.0.1",
+    "hono": "^4.13.23",
     "http-status-codes": "^2.3.0",
     "next": "16.5.0",
     "react": "19.3.1",

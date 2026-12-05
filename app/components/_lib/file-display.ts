@@ -19,6 +19,11 @@ export const STATUS_STYLES: Record<string, string> = {
 
 export const DEFAULT_STATUS_STYLE = STATUS_STYLES.changed;
 
+// Every status label as wide as the longest, "unchanged", and 20 px high (D11): inline-block,
+// so the box takes the 18 px line height plus its border.
+export const statusClass = (status: string) =>
+  `inline-block min-w-20 rounded border px-2 text-center text-xs ${STATUS_STYLES[status] ?? DEFAULT_STATUS_STYLE}`;
+
 export const UNKNOWN_STATUS = "unknown";
 
 export const FALLBACK_FILE_TYPE: FileType = "backend";

@@ -82,3 +82,6 @@ Suggested order: **U5 (routing) first**, because it reshapes the page the other 
 - **Planned with usage metrics (user, 2026-12-04):** decisions, tasks and draft wording in `METRICS-AND-PRIVACY.md`. No separate contact page.
 - Mentioned by the user 2026-12-04 as places for D6's quietest drawing treatment (B3: pale green machines, small, standing on the footer). Pages, wording and footer links aren't decided.
 - A privacy page is most useful with Sprint 7, when users enter their own API key: it can say that the key and the code aren't stored.
+
+## U10. Show that Risk indicators rows can be opened (XS, design + frontend)
+- Found in S6-T5 (galbi, 2026-12-04): the rows have no arrow or other sign that they open. Needs a small design first.

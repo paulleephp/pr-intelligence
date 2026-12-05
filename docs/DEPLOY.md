@@ -2,7 +2,7 @@
 
 First deploy: 2026-12-03 (`release-2026-12-03-1`).
 
-Every merge into `main` deploys to https://prrev.you. GitHub Actions runs the checks, builds the app and copies it to the server. The server only runs the result. Never put the server's IP, keys or tokens in this repo, in a PR or in an issue.
+Every merge into `main` deploys to https://prrev.you. GitHub Actions runs the checks, builds the app and copies it to the server. The server only runs the result: Caddy serves the pages from the release's `site/` folder and passes API requests to `server.js` (Hono, under systemd). Never put the server's IP, keys or tokens in this repo, in a PR or in an issue.
 
 ## First-time setup
 
@@ -74,7 +74,7 @@ The same URL is the one to give an uptime monitor, if you add one.
       cd /root/pr-intelligence && git fetch && git switch main && git pull
       deploy/setup.sh /root/deploy.pub
 
-  This restarts the app, so expect a few seconds of downtime. If a release needs a new Node version, do this before merging, from the branch that has the new `.nvmrc`.
+  This restarts the app, so expect a few seconds of downtime. If a release needs the new Caddyfile or a new Node version, do this **before** merging into `main`, from `staging`, and check that the live site still works. To undo it, run the same two commands from `main`, which still has the old files.
 
   Neither the `app` user nor the `deploy` user can run sudo; a deploy restarts the app through a systemd path unit instead. If `setup.sh` says a user can still run sudo, remove that user's rule from `/etc/sudoers` or `/etc/sudoers.d` and run it again.
 
@@ -83,7 +83,7 @@ The same URL is the one to give an uptime monitor, if you add one.
 If a new release doesn't answer within 30 seconds, the server goes back to the previous one by itself and the workflow fails. For a release that starts but is wrong:
 
 - **Normal way:** revert the bad commit and merge the revert into `main`.
-- **Quick:** Actions → Rollback → Run workflow, from `main`, with the tag to go back to. It takes seconds, without a rebuild, and works for the 3 releases kept on the server.
+- **Quick:** Actions → Rollback → Run workflow, from `main`, with the tag to go back to. It takes seconds, without a rebuild, and works for the 3 releases kept on the server. Releases from before the static pages have no `site/` folder; the Caddyfile then passes everything to the app, so they work too.
 - **Older releases:** open that release's Deploy run and choose "Re-run all jobs", which rebuilds it. GitHub allows this for 30 days after the run.
 
 With either of the last two, the bad commit is still in `main`, so revert it before the next merge.

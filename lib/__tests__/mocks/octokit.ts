@@ -47,10 +47,15 @@ export const rawFile = (i: number): RawFile => ({
   patch: "@@ -1 +1,2 @@\n+const x = 1;",
 });
 
-/** Makes listFiles behave like GitHub: honours page/per_page (default 30) over a fixed file list. */
-export const serveFiles = (files: RawFile[]) =>
+/**
+ * Makes GitHub answer for a PR with these files: pulls.get gives their number (all the analysis
+ * reads from it), and listFiles honours page/per_page (default 30).
+ */
+export const serveFiles = (files: RawFile[]) => {
+  mockPullsGet.mockResolvedValue({ data: { changed_files: files.length } });
   mockListFiles.mockImplementation(
     async ({ page = 1, per_page = 30 }: { page?: number; per_page?: number }) => ({
       data: files.slice((page - 1) * per_page, page * per_page),
     }),
   );
+};

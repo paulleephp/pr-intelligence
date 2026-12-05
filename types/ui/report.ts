@@ -11,6 +11,8 @@ export interface PRReport {
 export interface PRReportState {
   report: PRReport | null;
   loading: boolean;
+  /** The short wait after a result or an error, before the next submit. */
+  paused: boolean;
   error: string | null;
 }
 
@@ -60,4 +62,12 @@ export interface AffectedAreaGroup {
 export interface ModuleSplit {
   shown: string[];
   hidden: string[];
+}
+
+/** One row of "Files by type": the changed files of one type and their lines. */
+export interface FileTypeRow {
+  type: FileType;
+  files: number;
+  additions: number;
+  deletions: number;
 }
