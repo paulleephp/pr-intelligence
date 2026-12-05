@@ -153,7 +153,13 @@ Last, once the look is final: `docs/screenshots/` for the README. The user takes
 **Acceptance:** the placeholder reads "Enter your PR URL" in the new color, on phone and desktop. Visual check as a "Manual checks" note.
 **Tests (kimchi, after merge):** no test uses the placeholder today. One test that the input's placeholder is "Enter your PR URL".
 
-## S6-T11. Sample analysis result on the landing page (takoyaki, S) — in review (#121)
+## S6-T19. Load the machine images at once (takoyaki, XS) — ready to start; found in the user's testing, 2026-12-05
+`next dev` warns that `/images/illustrations/line-printer.svg` is the Largest Contentful Paint and asks for `loading="eager"`. `Machines.tsx` renders the five machine SVGs with `next/image`, which lazy-loads by default, although they sit right under the form, above the fold. The static export keeps `loading="lazy"`, so the live site waits for its largest image too.
+- Add `loading="eager"` to the `<Image>` in `Machines.tsx` (covers all five). They're small `unoptimized` SVGs, so there is no cost. Not `preload`: eager is what the warning asks for, and enough.
+**Acceptance:** with `npm run dev`, the landing page shows no LCP warning in the console (user's check).
+**Tests (kimchi, after merge):** the machine images have `loading="eager"`.
+
+## S6-T11. Sample analysis result on the landing page (takoyaki, S) — approved, user checked in the browser (#121 with #122)
 **Depends on:** D9, S6-T10 and S6-T16 merged.
 - The section between the machines and the terminal, as in D9, built from the app's own components (`SeverityBar`, `SeverityBadge` and so on) with fixed sample data in one file. A later change to the results then shows in the sample too. If a component needs splitting to be reused, such as "Files by severity" in `PRDashboard`, keep its behaviour the same.
 - Use D9's data, and its small differences from the results page (heading levels, label style, legend gap), listed under D9's decisions in `DESIGN-TASKS.md`. The shared components need to allow them without changing the results page.
