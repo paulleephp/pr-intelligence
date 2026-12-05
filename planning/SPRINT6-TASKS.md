@@ -153,9 +153,10 @@ Last, once the look is final: `docs/screenshots/` for the README. The user takes
 **Acceptance:** the placeholder reads "Enter your PR URL" in the new color, on phone and desktop. Visual check as a "Manual checks" note.
 **Tests (kimchi, after merge):** no test uses the placeholder today. One test that the input's placeholder is "Enter your PR URL".
 
-## S6-T19. Load the machine images at once (takoyaki, XS) — ready to start; found in the user's testing, 2026-12-05
+## S6-T19. Load the machine images at once (takoyaki, XS) — in review (#123); found in the user's testing, 2026-12-05
 `next dev` warns that `/images/illustrations/line-printer.svg` is the Largest Contentful Paint and asks for `loading="eager"`. `Machines.tsx` renders the five machine SVGs with `next/image`, which lazy-loads by default, although they sit right under the form, above the fold. The static export keeps `loading="lazy"`, so the live site waits for its largest image too.
 - Add `loading="eager"` to the `<Image>` in `Machines.tsx` (covers all five). They're small `unoptimized` SVGs, so there is no cost. Not `preload`: eager is what the warning asks for, and enough.
+- **All five, not only the printer (user, 2026-12-05):** the five SVGs are 12.4 KB (about 3 KB compressed); phones now also download the four machines they hide, about 2 KB compressed, which the user accepted.
 **Acceptance:** with `npm run dev`, the landing page shows no LCP warning in the console (user's check).
 **Tests (kimchi, after merge):** the machine images have `loading="eager"`.
 
