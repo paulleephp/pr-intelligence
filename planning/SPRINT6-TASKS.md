@@ -164,14 +164,14 @@ Last, once the look is final: `docs/screenshots/` for the README. The user takes
 **Acceptance:** the placeholder reads "Enter your PR URL" in the new color, on phone and desktop. Visual check as a "Manual checks" note.
 **Tests (kimchi, after merge):** no test uses the placeholder today. One test that the input's placeholder is "Enter your PR URL".
 
-## S6-T19. Load the machine images at once (takoyaki, XS) — merged (#123, 2026-12-06); test in progress (kimchi); found in the user's testing, 2026-12-05
+## S6-T19. Load the machine images at once (takoyaki, XS) — merged (#123, 2026-12-06); test merged (#124); found in the user's testing, 2026-12-05
 `next dev` warns that `/images/illustrations/line-printer.svg` is the Largest Contentful Paint and asks for `loading="eager"`. `Machines.tsx` renders the five machine SVGs with `next/image`, which lazy-loads by default, although they sit right under the form, above the fold. The static export keeps `loading="lazy"`, so the live site waits for its largest image too.
 - Add `loading="eager"` to the `<Image>` in `Machines.tsx` (covers all five). They're small `unoptimized` SVGs, so there is no cost. Not `preload`: eager is what the warning asks for, and enough.
 - **All five, not only the printer (user, 2026-12-05):** the five SVGs are 12.4 KB (about 3 KB compressed); phones now also download the four machines they hide, about 2 KB compressed, which the user accepted.
 **Acceptance:** with `npm run dev`, the landing page shows no LCP warning in the console (user's check).
 **Tests (kimchi, after merge):** the machine images have `loading="eager"`.
 
-## S6-T11. Sample analysis result on the landing page (takoyaki, S) — merged (#121 with #122, 2026-12-06); tests in progress (kimchi)
+## S6-T11. Sample analysis result on the landing page (takoyaki, S) — merged (#121 with #122, 2026-12-06); tests merged (#124)
 **Depends on:** D9, S6-T10 and S6-T16 merged.
 - The section between the machines and the terminal, as in D9, built from the app's own components (`SeverityBar`, `SeverityBadge` and so on) with fixed sample data in one file. A later change to the results then shows in the sample too. If a component needs splitting to be reused, such as "Files by severity" in `PRDashboard`, keep its behaviour the same.
 - Use D9's data, and its small differences from the results page (heading levels, label style, legend gap), listed under D9's decisions in `DESIGN-TASKS.md`. The shared components need to allow them without changing the results page.
@@ -264,7 +264,7 @@ Answer, from the guides in `node_modules/next/dist/docs/` and our code:
 Static pages served by Caddy, and the API on a small Hono server. Tasks A to D, findings and risks: `STATIC-FRONTEND.md`. Order: A → B, with kimchi's tests (C) merged into B's branch first → D (docs). Runs alongside the frontend tasks.
 
 ## Release
-In this order, once all tasks above are merged. The user does each step. The "Manual checks" lists are in #109.
+**All release tasks merged (2026-12-06).** `deploy/Caddyfile` hasn't changed since the Mac check at f5c9830, so step 1 stands. In this order, once all tasks above are merged. The user does each step. The "Manual checks" lists are in #109.
 1. **Done (user, 2026-12-04, #109 at f5c9830): "everything in #1 worked".** Repeat it only if `deploy/Caddyfile` changes before the release. Try the new Caddyfile on the Mac (#109, list 1). It's the only check, before the live server, that the new Caddyfile works with the release that is live now; before this, it was only checked by reading Caddy's docs. If its last check fails, stop: don't run `setup.sh`.
 2. Merge `sprint-6` into `staging`.
 3. **On the server, as root, run `setup.sh` from `staging`**, because a deploy doesn't update Caddy. Without this step, the new release has no home page:
