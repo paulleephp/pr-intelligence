@@ -8,6 +8,7 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 
 **Order**
 - **Before everything else: D13, then S7-T6** (after submit: scroll to the results, hide the input, analyze another PR; user, 2026-12-05, "higher priority than the rest"). Independent of the AI work.
+- **Next: D15, then S7-T7** (a question-mark tooltip that explains Blast radius; user, 2026-12-05, "another prioritized task"). After S7-T6, before the AI work.
 - First: S7-T0 (CI workflow, carried from Sprint 4), so every later Sprint 7 PR is checked by CI.
 - Wave A, in parallel: S7-T1 (payload builder), S7-T2 (Claude client)
 - Wave B: S7-T3 (route, needs S7-T1 and S7-T2)
@@ -152,4 +153,15 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 **Out of scope:** the URL in the page address and the browser's back button (not asked for).
 **Acceptance:** matches D13; all five points; no browser checks by agents, "Manual checks" note in the PR (375 and 1280 px; submit, loading, result, Analyze another PR, an error case; reduced motion on and off).
 **Tests (kimchi, after merge):** input hidden after submit and while loading; "Analyze another PR" shown only when complete, brings back an empty, focused input; results kept until the next submit; input and URL kept on each error; scroll called on submit (mocked `scrollIntoView`) with `behavior` depending on reduced motion.
+
+## S7-T7. "What is blast radius?" tooltip (takoyaki, S) — prioritized, after S7-T6; added by the user, 2026-12-05
+**Why (user, 2026-12-05):** "Another prioritized task for next sprint. Add tooltip with question mark icon next to Blast radius header. It should explain what blast radius is when clicked or hovered over it"
+**Depends on:** D15 merged (galbi designs it first).
+- A question-mark icon button right after the "Blast radius" heading in `BlastRadius.tsx` (and a placeholder of the same size in the skeleton, so nothing moves). Icon in its own SVG file, like the other icons.
+- **Opens on hover, on keyboard focus and on click or tap.** Click or tap toggles it, which is what makes it work on phones. It closes on Escape, on a click or tap outside, and when the pointer or focus leaves (unless it was opened by a click).
+- **Accessible:** a real `<button>` with an accessible name ("What is blast radius?"), `aria-expanded`, and the text tied to it with `aria-describedby` or as a disclosure. At least 24 × 24 px touch target. Doesn't cover the heading, stays on screen at 375 px.
+- **Text** (draft by mochi from Key Decision 17; the user may edit it in review): "How far this PR's changes reach. It counts the changed files (lockfiles, snapshots, images and files with no real change are left out) and the top-level modules they touch. The level is the higher of the two: Low is up to 10 files in 1 module, Medium 11–30 files or 2–3 modules, High 31 or more files or 4 or more modules. It's worked out from the list of changed files only, so it doesn't follow imports into code the PR didn't change. The test line is shown separately and doesn't change the level." Keep the level numbers in one place: build them from the same constants the blast-radius levels use, so the text can't go out of date.
+- No new dependency for the popup.
+**Acceptance:** matches D15; works with mouse, keyboard and touch; "Manual checks" note (375 and 1280 px; hover, Tab + Escape, tap and tap outside).
+**Tests (kimchi, after merge):** the button's name and `aria-expanded`; opens on click, focus and hover, closes on Escape and outside click; the text's level numbers match the blast-radius constants.
 

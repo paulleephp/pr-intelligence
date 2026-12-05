@@ -209,6 +209,10 @@ Differences from S6-T5 where the app's version is the right one:
 ## D14. Results layout from 1024 px (Sprint 6, S6-T16) (galbi, XS) — after #115 is merged; added by the user, 2026-12-05
 The prototype follows the app: from 1024 px up, Risk indicators and Files by type side by side, Changed files at full width below; below 1024 px unchanged (user, after a browser check of #115: the file list was "very difficult to read" at 1024 px). Update `analysis.html`, `analysis-files.html`, `analysis-empty.html` and the loading page to match `PRResults.tsx` and `PRResultsSkeleton.tsx` as merged in #115. No new design choices.
 
+## D15. "What is blast radius?" tooltip (Sprint 7, S7-T7) (galbi, XS) — prioritized, after D13; added by the user, 2026-12-05
+**Why (user):** "Another prioritized task for next sprint. Add tooltip with question mark icon next to Blast radius header. It should explain what blast radius is when clicked or hovered over it"
+Behavior and draft text: `SPRINT7-TASKS.md` S7-T7. Design: the question-mark icon (a new file in `design/icons/`, sized and colored to sit after the "Blast radius" heading without competing with the level badge), its hover and focus states, and the popup (width, position, arrow or none, how it stays on screen at 375 px). States in `analysis.html` at 375 and 1280 px, plus the button and popup in `components.html`. No browser for agents: visual check as a "Manual checks" note.
+
 ## D13. After submit: the PR being analyzed and "Analyze another PR" (Sprint 7, S7-T6) (galbi, S) — first in Sprint 7, can start after the Sprint 6 release; added by the user, 2026-12-05
 **Why (user):** "Also, on mobile, after clicking analyzing PR, the page should scroll to below; it currently looks like nothing happened. We can also Hide the input after entering the PR URL and give user option to analyze another PR after the analysis is complete. This can be put on next sprint, but with higher priority than the rest"
 Behavior is in `SPRINT7-TASKS.md` S7-T6. Design:
