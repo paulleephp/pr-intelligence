@@ -207,7 +207,7 @@ Differences from S6-T5 where the app's version is the right one:
 - "Files by severity" skeleton at 768 and 375 px: remove the extra 12 px at the bottom.
 - **Also (user, 2026-12-05, #121):** in the landing page samples, "Overall risk" and its badge are right-aligned at phone width too, as in the app.
 
-## D14. Results layout from 1024 px (Sprint 6, S6-T16) (galbi, XS) — in progress (#115 merged 2026-12-05); added by the user, 2026-12-05
+## D14. Results layout from 1024 px (Sprint 6, S6-T16) (galbi, XS) — merged (#119, 2026-12-05); added by the user, 2026-12-05
 The prototype follows the app: from 1024 px up, Risk indicators and Files by type side by side, Changed files at full width below; below 1024 px unchanged (user, after a browser check of #115: the file list was "very difficult to read" at 1024 px). Update `analysis.html`, `analysis-files.html`, `analysis-empty.html` and the loading page to match `PRResults.tsx` and `PRResultsSkeleton.tsx` as merged in #115. Files by type rows alternate colors like the Changed files list (`--surface-inset` on odd rows), at every width (user, 2026-12-05). No new design choices.
 
 ## D16. Results page in reading order (Sprint 7, S7-T8 and S7-T9) (galbi, M) — prioritized, after D13; added by the user, 2026-12-05

@@ -124,7 +124,7 @@ Last, once the look is final: `docs/screenshots/` for the README. The user takes
 **Decided in #111 (takoyaki):** "How it works" also shows after an error, like the machines.
 **Sprint 7:** step 2 says "No AI involved". Change it when the AI assessment ships.
 
-## S6-T16. Files by type in the results (takoyaki, S) — merged (#115, with #116, 2026-12-05); tests in progress (kimchi); added by the user, 2026-12-04
+## S6-T16. Files by type in the results (takoyaki, S) — merged (#115, with #116, 2026-12-05); tests merged (#120); added by the user, 2026-12-04
 **Depends on:** D11 and S6-T10 merged. **Goes before S6-T11** (user: "placed in front of the upcoming task queue").
 **Why (user):** the left column of the results is mostly empty beside a long "Changed files" list. The card shows how the PR's changes split into frontend, backend, tests, docs and config.
 - Build the card from D11, under `RiskIndicator` in the left column of `PRResults.tsx`, with its skeleton in the loading state. It also shows for a PR with no findings.
@@ -144,7 +144,7 @@ Last, once the look is final: `docs/screenshots/` for the README. The user takes
 **Acceptance:** matches D11; every count agrees with the file list; visual checks as a "Manual checks" note.
 **Tests (kimchi, after merge):** counts and lines per type, order, types with no files left out, unchanged files left out, unscanned files counted, a PR with no findings, and a PR with no changed files. Existing tests that look for the type in the phone file list need updating.
 
-## S6-T18. Placeholder in the PR input (takoyaki, XS) — merged (#118, 2026-12-05); test in progress (kimchi); added by the user, 2026-12-05
+## S6-T18. Placeholder in the PR input (takoyaki, XS) — merged (#118, 2026-12-05); test merged (#120); added by the user, 2026-12-05
 **Why (user):** "In the input to enter pr url, let's change it to enter your PR URL and make it lighter. On mobile view, it looks like the URL is already entered in the input."
 - **Text:** "Enter your PR URL" instead of `https://github.com/owner/repo/pull/123` (`PRForm.tsx`). The `aria-label` and the hint under the input stay.
 - **Color:** a new token for placeholders only, `#577b6d` (`--color-placeholder`, utility `placeholder-placeholder` or similar), 4.65:1 on the card color `#fcfefc`, which is always the input's background. It replaces `placeholder-faint` (`#4b6a5e`, 5.88:1). It doesn't go lighter: the style guide needs 4.5:1 for all text, placeholders included. Faint stays as it is for hints and footnotes.
@@ -153,7 +153,7 @@ Last, once the look is final: `docs/screenshots/` for the README. The user takes
 **Acceptance:** the placeholder reads "Enter your PR URL" in the new color, on phone and desktop. Visual check as a "Manual checks" note.
 **Tests (kimchi, after merge):** no test uses the placeholder today. One test that the input's placeholder is "Enter your PR URL".
 
-## S6-T19. Load the machine images at once (takoyaki, XS) — in review (#123); found in the user's testing, 2026-12-05
+## S6-T19. Load the machine images at once (takoyaki, XS) — approved (#123); found in the user's testing, 2026-12-05
 `next dev` warns that `/images/illustrations/line-printer.svg` is the Largest Contentful Paint and asks for `loading="eager"`. `Machines.tsx` renders the five machine SVGs with `next/image`, which lazy-loads by default, although they sit right under the form, above the fold. The static export keeps `loading="lazy"`, so the live site waits for its largest image too.
 - Add `loading="eager"` to the `<Image>` in `Machines.tsx` (covers all five). They're small `unoptimized` SVGs, so there is no cost. Not `preload`: eager is what the warning asks for, and enough.
 - **All five, not only the printer (user, 2026-12-05):** the five SVGs are 12.4 KB (about 3 KB compressed); phones now also download the four machines they hide, about 2 KB compressed, which the user accepted.
