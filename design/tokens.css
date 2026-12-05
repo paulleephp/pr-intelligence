@@ -75,6 +75,7 @@
   --text-primary: #0c3529;
   --text-secondary: #35584b;
   --text-faint: #4b6a5e;
+  --text-placeholder: #577b6d; /* 4.65:1 on --surface-card; text needs 4.5:1 */
 
   /* Controls */
   --input-border: #5d8674;
