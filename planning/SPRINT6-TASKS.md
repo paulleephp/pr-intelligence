@@ -87,8 +87,19 @@ Items from S6-T5, from the live site and from the user. mochi adds each one here
 From S6-T5 (galbi), not needed for the release (the status label height moved to S6-T16):
 - **Text weight:** remove `antialiased` from `<html>` in `layout.tsx`. It makes text slightly thinner than in the prototype on Macs.
 
-## S6-T7. New screenshots (the user, with a list from mochi, XS)
+## S6-T7. New screenshots (the user, with a list from mochi, XS) — list ready (2026-12-06)
 Last, once the look is final: `docs/screenshots/` for the README. The user takes them, because agents never run a browser (AGENTS.md). mochi writes the list: page, PR, width and file name.
+
+**The list.** Take them on `sprint-6` with `npm run dev` (the live site still has the old look until the release), in a normal browser window, PNG. The PR: `https://github.com/paulleephp/pr-intelligence/pull/109` (High overall, 3 findings, 24 files, Wide blast radius; checked on the live API 2026-12-06).
+| File in `docs/screenshots/` | Page | Width | What's in the picture |
+|---|---|---|---|
+| `landing.png` (new) | Landing page, before any analysis | 1280 px | Header, the input with "Enter your PR URL", the machines and the first sample card (High) |
+| `analysis-overview.png` (replaces) | Results for #109 | 1280 px | From the PR title down to the end of Files by severity and Line changes: summary, severity distribution, blast radius |
+| `analysis-details.png` (replaces) | Results for #109 | 1280 px | Affected areas, Risk indicators and Files by type side by side, and the top of Changed files |
+| `phone.png` (new, optional) | Results for #109 | 375 px | The summary card and the first sections, as on a phone |
+- Crop to the page content; no browser frame, no address bar. No other private tabs or data in the picture.
+- Then send mochi the file names; mochi updates the README's Screenshots section (two new images, new alt text). Commit the PNGs yourself or hand them to mochi.
+- Sprint 7 reorders the results page (S7-T9), so `analysis-*.png` will be retaken after that.
 
 ## S6-T8. Stop repeated submits (takoyaki, XS) — merged (#100, with tests #102, 2026-12-04); one follow-up fix in S6-T10
 **Depends on:** S6-T2b merged (same form and loading code); if D4 is late, do it after S6-T3.
@@ -153,14 +164,14 @@ Last, once the look is final: `docs/screenshots/` for the README. The user takes
 **Acceptance:** the placeholder reads "Enter your PR URL" in the new color, on phone and desktop. Visual check as a "Manual checks" note.
 **Tests (kimchi, after merge):** no test uses the placeholder today. One test that the input's placeholder is "Enter your PR URL".
 
-## S6-T19. Load the machine images at once (takoyaki, XS) — approved (#123); found in the user's testing, 2026-12-05
+## S6-T19. Load the machine images at once (takoyaki, XS) — merged (#123, 2026-12-06); test in progress (kimchi); found in the user's testing, 2026-12-05
 `next dev` warns that `/images/illustrations/line-printer.svg` is the Largest Contentful Paint and asks for `loading="eager"`. `Machines.tsx` renders the five machine SVGs with `next/image`, which lazy-loads by default, although they sit right under the form, above the fold. The static export keeps `loading="lazy"`, so the live site waits for its largest image too.
 - Add `loading="eager"` to the `<Image>` in `Machines.tsx` (covers all five). They're small `unoptimized` SVGs, so there is no cost. Not `preload`: eager is what the warning asks for, and enough.
 - **All five, not only the printer (user, 2026-12-05):** the five SVGs are 12.4 KB (about 3 KB compressed); phones now also download the four machines they hide, about 2 KB compressed, which the user accepted.
 **Acceptance:** with `npm run dev`, the landing page shows no LCP warning in the console (user's check).
 **Tests (kimchi, after merge):** the machine images have `loading="eager"`.
 
-## S6-T11. Sample analysis result on the landing page (takoyaki, S) — in review again after the user's change (#121 with #122)
+## S6-T11. Sample analysis result on the landing page (takoyaki, S) — merged (#121 with #122, 2026-12-06); tests in progress (kimchi)
 **Depends on:** D9, S6-T10 and S6-T16 merged.
 - The section between the machines and the terminal, as in D9, built from the app's own components (`SeverityBar`, `SeverityBadge` and so on) with fixed sample data in one file. A later change to the results then shows in the sample too. If a component needs splitting to be reused, such as "Files by severity" in `PRDashboard`, keep its behaviour the same.
 - Use D9's data, and its small differences from the results page (heading levels, label style, legend gap), listed under D9's decisions in `DESIGN-TASKS.md`. The shared components need to allow them without changing the results page.
