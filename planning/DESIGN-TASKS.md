@@ -206,6 +206,9 @@ Differences from S6-T5 where the app's version is the right one:
 - Risk indicators and Changed files at 1280 px: the app's 5-column grid (the left card is 6 px narrower).
 - "Files by severity" skeleton at 768 and 375 px: remove the extra 12 px at the bottom.
 
+## D14. Results layout from 1024 px (Sprint 6, S6-T16) (galbi, XS) — after #115 is merged; added by the user, 2026-12-05
+The prototype follows the app: from 1024 px up, Risk indicators and Files by type side by side, Changed files at full width below; below 1024 px unchanged (user, after a browser check of #115: the file list was "very difficult to read" at 1024 px). Update `analysis.html`, `analysis-files.html`, `analysis-empty.html` and the loading page to match `PRResults.tsx` and `PRResultsSkeleton.tsx` as merged in #115. No new design choices.
+
 ## D13. After submit: the PR being analyzed and "Analyze another PR" (Sprint 7, S7-T6) (galbi, S) — first in Sprint 7, can start after the Sprint 6 release; added by the user, 2026-12-05
 **Why (user):** "Also, on mobile, after clicking analyzing PR, the page should scroll to below; it currently looks like nothing happened. We can also Hide the input after entering the PR URL and give user option to analyze another PR after the analysis is complete. This can be put on next sprint, but with higher priority than the rest"
 Behavior is in `SPRINT7-TASKS.md` S7-T6. Design:
@@ -215,7 +218,7 @@ Behavior is in `SPRINT7-TASKS.md` S7-T6. Design:
 - How far the page scrolls on submit on a phone: the top of the results area at the top of the screen, below or without the header.
 Pages: `landing.html` states at 375 and 1280 px, plus the button in `components.html`. PR into `sprint-6` or the Sprint 7 branch, whichever is open then. No browser for agents: visual check as a "Manual checks" note.
 
-## D12. Placeholder in the PR input (Sprint 6, S6-T18) (galbi, XS) — ready to start; added by the user, 2026-12-05
+## D12. Placeholder in the PR input (Sprint 6, S6-T18) (galbi, XS) — approved by banh-mi (#117); added by the user, 2026-12-05
 The user's change, no design choice left: the PR input's placeholder becomes "Enter your PR URL" (was `https://github.com/owner/repo/pull/123`, which on a phone looks like an entered URL), in a new, lighter token `--text-placeholder: #577b6d` (4.65:1 on `--surface-card`; nothing lighter, because text needs 4.5:1). Change `design/tokens.css`, `.field input::placeholder` in `design/components.css`, and the placeholder in `landing.html` and `components.html`. The API key inputs (`sk-ant-…`) keep their text and use the new color too. takoyaki builds S6-T18 alongside, without waiting.
 
 ## D11. Files by type (Sprint 6, S6-T16) (galbi, XS) — merged (#106, 2026-12-04)
