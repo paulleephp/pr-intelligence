@@ -49,3 +49,6 @@ agents.yaml
 
 # scratch files: test scripts, results, drafts
 /.scratch/
+
+# local claude settings
+.claude
