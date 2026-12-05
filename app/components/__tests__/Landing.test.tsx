@@ -1,6 +1,7 @@
 /**
- * The landing page below the form: the cartoon machines (S6-T9, D6) and "How it works" on the screen
- * of an old terminal (S6-T10, D8). Both are only there while there's no report to show. What phones
+ * The landing page below the form: the cartoon machines (S6-T9, D6), the sample analysis (S6-T11,
+ * D9; the carousel itself: SampleCarousel.test.tsx) and "How it works" on the screen of an old
+ * terminal (S6-T10, D8). All three are only there while there's no report to show. What phones
  * leave out is CSS and isn't checked here.
  */
 import { existsSync } from "node:fs";
@@ -35,13 +36,16 @@ const machines = () =>
     .map((img) => img.getAttribute("src") ?? "")
     .filter((src) => MACHINES.includes(src));
 const howItWorks = () => screen.queryByRole("heading", { level: 2, name: "How it works" });
+const sample = () => screen.queryByRole("heading", { level: 2, name: "Sample analysis" });
 
 const expectLanding = () => {
   expect(machines()).toEqual(MACHINES);
+  expect(sample()).toBeInTheDocument();
   expect(howItWorks()).toBeInTheDocument();
 };
 const expectNoLanding = () => {
   expect(machines()).toEqual([]);
+  expect(sample()).not.toBeInTheDocument();
   expect(howItWorks()).not.toBeInTheDocument();
 };
 
@@ -98,6 +102,41 @@ describe("landing page", () => {
       expect(Number(img.getAttribute("width"))).toBeGreaterThan(0);
       expect(Number(img.getAttribute("height"))).toBeGreaterThan(0);
     }
+  });
+
+  it("shows the machines, then the sample, then how it works", () => {
+    render(<PRAnalyzer />);
+    const follows = (a: Node, b: Node) =>
+      Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const lastMachine = illustrations().find((img) => img.getAttribute("src") === MACHINES[4]);
+
+    expect(follows(lastMachine as Node, sample() as Node)).toBe(true);
+    expect(follows(sample() as Node, howItWorks() as Node)).toBe(true);
+  });
+
+  // S6-T19: right under the form, so none of them waits for lazy loading (LCP).
+  it("loads the five machine images at once (loading='eager')", () => {
+    render(<PRAnalyzer />);
+    const images = illustrations().filter((img) =>
+      MACHINES.includes(img.getAttribute("src") ?? ""),
+    );
+
+    expect(images).toHaveLength(5);
+    for (const img of images) {
+      expect(img).toHaveAttribute("loading", "eager");
+    }
+  });
+
+  it("makes no request on opening, the sample included", () => {
+    const fetchSpy = vi.fn<typeof fetch>();
+    vi.stubGlobal("fetch", fetchSpy);
+    render(<PRAnalyzer />);
+
+    expectLanding();
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(mockFetchPrMetadata).not.toHaveBeenCalled();
+    expect(mockFetchPrAnalysis).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
   });
 
   it("is gone while loading and on the results", async () => {
