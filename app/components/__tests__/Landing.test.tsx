@@ -73,6 +73,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.resetAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe("landing page", () => {
@@ -136,7 +137,6 @@ describe("landing page", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(mockFetchPrMetadata).not.toHaveBeenCalled();
     expect(mockFetchPrAnalysis).not.toHaveBeenCalled();
-    vi.unstubAllGlobals();
   });
 
   it("is gone while loading and on the results", async () => {

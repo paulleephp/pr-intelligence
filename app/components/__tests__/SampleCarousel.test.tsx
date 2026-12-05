@@ -105,6 +105,8 @@ describe("SampleCarousel", () => {
     wait(5 * 60_000);
     expect(currentDot()).toBe(0);
     expect(scrollTo).not.toHaveBeenCalled();
+    // An auto-advance could also set scrollLeft directly, with no scrollTo or scroll event.
+    expect(list().scrollLeft).toBe(0);
   });
 
   it("keeps the dots hidden in the static HTML, until the script runs", () => {
