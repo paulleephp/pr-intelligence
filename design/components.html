@@ -49,7 +49,7 @@
   <section>
     <h2>Analyze form states</h2>
     <div class="states">
-      <form class="pr-form"><p class="label">Empty (button disabled)</p><div class="field"><input type="url" placeholder="https://github.com/owner/repo/pull/123" aria-label="Empty" aria-describedby="hint-empty"><button class="btn" type="button" disabled>Analyze PR</button></div><p class="form-hint" id="hint-empty">Paste the link to a public GitHub pull request, then press Analyze PR.</p></form>
+      <form class="pr-form"><p class="label">Empty (button disabled)</p><div class="field"><input type="url" placeholder="Enter your PR URL" aria-label="Empty" aria-describedby="hint-empty"><button class="btn" type="button" disabled>Analyze PR</button></div><p class="form-hint" id="hint-empty">Paste the link to a public GitHub pull request, then press Analyze PR.</p></form>
       <form class="pr-form"><p class="label">Filled, focused</p><div class="field is-focus"><input type="url" value="https://github.com/acme/api/pull/142" aria-label="Filled" aria-describedby="hint-filled"><button class="btn" type="button">Analyze PR</button></div><p class="form-hint" id="hint-filled">Paste the link to a public GitHub pull request, then press Analyze PR.</p></form>
       <form class="pr-form"><p class="label">Loading</p><div class="field"><input type="url" value="https://github.com/acme/api/pull/142" aria-label="Loading" aria-describedby="hint-loading" disabled><button class="btn" type="button" disabled>Analyze PR</button></div><p class="form-hint" id="hint-loading">Paste the link to a public GitHub pull request, then press Analyze PR.</p></form>
       <form class="pr-form"><p class="label">Error</p><div class="field is-error"><input type="url" value="https://github.com/acme/api/issues/9" aria-label="Error" aria-describedby="hint-error form-error" aria-invalid="true"><button class="btn" type="button">Analyze PR</button></div><p class="form-hint" id="hint-error">Paste the link to a public GitHub pull request, then press Analyze PR.</p><p class="form-error" id="form-error" role="alert">Failed to analyze PR. Please check the GitHub URL.</p></form>
@@ -120,6 +120,7 @@
       <div><i style="background:var(--text-primary)"></i>text-primary</div>
       <div><i style="background:var(--text-secondary)"></i>text-secondary</div>
       <div><i style="background:var(--text-faint)"></i>text-faint</div>
+      <div><i style="background:var(--text-placeholder)"></i>text-placeholder</div>
     </div>
   </section>
 </main>

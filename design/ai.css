@@ -91,6 +91,9 @@
   color: var(--text-primary);
   font: 1rem var(--font-mono);
 }
+.key input::placeholder {
+  color: var(--text-placeholder);
+}
 .key input:disabled {
   color: var(--text-faint);
 }

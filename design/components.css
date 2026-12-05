@@ -120,7 +120,7 @@ p {
   font-size: 1.125rem;
 }
 .field input::placeholder {
-  color: var(--text-faint);
+  color: var(--text-placeholder);
 }
 .field input:focus,
 .field.is-focus input {
