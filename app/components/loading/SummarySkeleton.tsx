@@ -1,6 +1,6 @@
 import { CARD, INSET, LABEL, METRIC_ROW } from "../_lib/surfaces";
 import { StatTile } from "../report/StatTile";
-import { Sk, SkBadge } from "./Sk";
+import { Sk, SkBadge, SkSeverity } from "./Sk";
 
 const LEGEND_ITEMS = ["critical", "high", "medium", "low"];
 
@@ -28,7 +28,7 @@ export function SummarySkeleton() {
           <span className={LABEL}>
             <Sk w="12ch" />
           </span>
-          <SkBadge w="5ch" />
+          <SkSeverity />
         </div>
       </div>
 

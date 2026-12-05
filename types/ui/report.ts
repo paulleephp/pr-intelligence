@@ -63,3 +63,11 @@ export interface ModuleSplit {
   shown: string[];
   hidden: string[];
 }
+
+/** One row of "Files by type": the changed files of one type and their lines. */
+export interface FileTypeRow {
+  type: FileType;
+  files: number;
+  additions: number;
+  deletions: number;
+}

@@ -1,6 +1,6 @@
-import { CARD, CARD_TITLE, COUNT, INSET } from "../_lib/surfaces";
+import { CARD, CARD_TITLE, COUNT, FILE_TYPE_ROW, INSET } from "../_lib/surfaces";
 import { StatTile } from "../report/StatTile";
-import { Sk, SkBadge } from "./Sk";
+import { Sk, SkSeverity } from "./Sk";
 
 const SEVERITY_ROWS = ["critical", "high", "medium", "low", "none"];
 
@@ -54,7 +54,7 @@ export function RiskSkeleton() {
         {RULE_GROUPS.map((rules) => (
           <div key={rules[0]} className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <SkBadge w="5ch" />
+              <SkSeverity />
               <Sk w="9ch" />
             </div>
             {rules.map((width) => (
@@ -65,6 +65,32 @@ export function RiskSkeleton() {
                 </span>
               </div>
             ))}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// Three rows, no bars (D11); the real card has one to five.
+const FILE_TYPE_ROWS = ["a", "b", "c"];
+
+export function FileTypesSkeleton() {
+  return (
+    <section className={CARD}>
+      <p className={CARD_TITLE}>
+        <Sk w="10ch" />
+      </p>
+      <div>
+        {FILE_TYPE_ROWS.map((row) => (
+          <div key={row} className={FILE_TYPE_ROW}>
+            <Sk w="7ch" />
+            <span className="text-right font-bold">
+              <Sk w="1ch" />
+            </span>
+            <span className="text-right text-xs">
+              <Sk w="9ch" />
+            </span>
           </div>
         ))}
       </div>
