@@ -9,9 +9,10 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 **Order**
 - **Before everything else: D13, then S7-T6** (after submit: scroll to the results, hide the input, analyze another PR; user, 2026-12-05, "higher priority than the rest"). Independent of the AI work.
 - **Next: the results page in reading order (user, 2026-12-05, "second prioritized task"):** D16 (galbi, layout, includes the D15 tooltip) and S7-T8 (boba, repository info) in parallel, then S7-T9 (takoyaki, the new layout), then S7-T7 (the Blast radius tooltip, on the heading where S7-T9 puts it).
-- All of these come before the AI work.
+- **Then: S7-T15, the frontend without Next.js (Vite)** (user, 2026-12-06: "they need to be placed after high-priority tasks, so that the later tasks no longer rely on next.js"). Plan: `VITE-FRONTEND.md`.
+- All of these come before the AI work. **S7-T14 (CSP) and S7-T4 (AI section) start only after S7-T15 merges**, so they're written for the Vite build. S7-T1, S7-T2 and S7-T3 don't touch Next.js (server code, `lib/`) and may run alongside S7-T15 if someone is free.
 - **Any time, alongside (boba, XS): S7-T10**, no CI run for a PR that only changes docs (user, 2026-12-06).
-- **Any time, alongside (boba, M): S7-T11**, check a release before visitors get it, and keep old page chunks (user, 2026-12-06). Not before the Sprint 6 release is live.
+- **Any time, alongside (boba, M): S7-T11**, check a release before visitors get it, and keep old page chunks (user, 2026-12-06). The chunk carry-over must work for both `_next/static/` and Vite's `assets/`, or wait for S7-T15.
 - **takoyaki, XS, as soon as #129 (D17) merges: S7-T13**, one font weight each for Condensed and Mono (user, 2026-12-06). Fits before S7-T6, which waits for D13.
 - **Any time, alongside (boba, XS–S): S7-T12**, `zod/mini` instead of `zod` to cut about 35 KB from the page (user, 2026-12-06).
 - First: S7-T0 (CI workflow, carried from Sprint 4), so every later Sprint 7 PR is checked by CI.
@@ -116,7 +117,7 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 **Also:** the landing page's "How it works" step 2 says "No AI involved" (S6-T10). Propose new wording to the user and change it with this task.
 
 **Role:** Coder (frontend)
-**Depends on:** S7-T1 (preview data), S7-T2 (Claude client), S7-T3 (payload), D18 (design update), S7-T14 (CSP; must be merged before this ships, since it lets the page reach `api.anthropic.com`)
+**Depends on:** S7-T15 (Vite; build the section on the new frontend), S7-T1 (preview data), S7-T2 (Claude client), S7-T3 (payload), D18 (design update), S7-T14 (CSP; must be merged before this ships, since it lets the page reach `api.anthropic.com`)
 **Design:** build from the merged prototype `design/ai-assessment.html`, `design/ai-states.html` and `design/ai-results.html` (D2, #48) as updated by D18 (new key wording, copy and download), including the approved copy (verdict labels, not-sent lines, form, errors, results footer). Use the ready page's key form (with the lock icon) in both places, with D18's key line. **No "Bring your own key" anywhere in the UI** (user, 2026-12-06).
 **Files:** new `app/components/ai-assessment/` (section, key form, copy and download, finding lists, verdict badge); place the section below the deterministic results; verdict display next to findings in the existing finding views
 
@@ -219,7 +220,7 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 
 **Steps in `release.sh`**
 1. **Unpack** into `releases/<sha>`, as today.
-2. **Keep old chunks:** copy the previous release's `site/_next/static` files into the new release without overwriting any, so a tab still showing the old page can load its chunks. It must not grow without limit across deploys (for example, carry over only from the previous release and drop carried files older than 7 days).
+2. **Keep old chunks:** copy the previous release's hashed asset files (`site/_next/static` today, `site/assets` after S7-T15; handle both, or start after S7-T15) into the new release without overwriting any, so a tab still showing the old page can load its chunks. It must not grow without limit across deploys (for example, carry over only from the previous release and drop carried files older than 7 days).
 3. **Trial run before the switch:** start the new release on a spare port (3001) while the live app keeps serving on 3000, and wait until its `/health` reports the new sha (the same 30-second limit). Then stop it. If it fails, delete the new release and exit 1; `current` and the live app are never touched.
    - Start and stop it the way the restart works today: the `deploy` user writes to a file and a systemd path unit reacts (e.g. `pr-intelligence-check.path` / `.service`), so the `deploy` user needs no sudo. The trial service reads `/etc/pr-intelligence.env` like the main one, binds to `127.0.0.1` only, and has its own cache folder, because the main unit's `ExecStartPre` empties `/var/cache/pr-intelligence`.
    - The server has 1 GB of RAM. Give the trial process a smaller heap than the main one (e.g. `--max-old-space-size=256`), and make sure it's stopped on every path out of the script, including errors.
@@ -252,9 +253,10 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 **Acceptance:** the build's `_next/static/media` has no Condensed 700 or Mono 500 files and preloads 3 font files instead of 5; matches the merged D17 prototype; "Manual checks" note for the user (375 and 1280 px: hero, wordmark, "How it works", a card title, mono file paths; no fake-bold look).
 **Tests (kimchi, after merge):** update any test that checks those classes; a test that `layout.tsx` asks for only Condensed 600 and Mono 400, if that can be checked without a build.
 
-## S7-T14. Content-Security-Policy; Caddy back to GET and HEAD only (boba, S) — Wave A; added by the user, 2026-12-06
+## S7-T14. Content-Security-Policy; Caddy back to GET and HEAD only (boba, S) — Wave A, after S7-T15; added by the user, 2026-12-06
+**Depends on:** S7-T15 merged. The Vite build has no inline scripts, so `script-src 'self'` should work with no hashes; the "Inline scripts" point below then only needs a check that the built pages have none.
 **Why:** with the key typed into our page and sent from the browser (S7-T2), the main remaining risk is script on our page reading it. A strict CSP limits where the page can load scripts from and where it can send data.
-**Files:** `deploy/Caddyfile`; possibly the build (`next.config.*` or a post-build step) if script hashes are needed
+**Files:** `deploy/Caddyfile`; possibly the build (a post-build step) if script hashes turn out to be needed
 - **Caddy:** remove the `POST /api/pr/assessment` exception (S6-T17, #109). Every method except GET and HEAD gets 405 again. Update the comment at the top: the no-access-log rule stays, but requests no longer carry API keys.
 - **CSP header** on every page, at least: `default-src 'self'`; `script-src 'self'` plus only what the static export needs; `connect-src 'self' https://api.anthropic.com`; `img-src 'self' data:` (plus GitHub avatars if the page shows them); `style-src` as needed; `font-src 'self'`; `object-src 'none'`; `base-uri 'none'`; `form-action 'self'`; `frame-ancestors 'none'`.
 - **Inline scripts:** a Next.js static export puts inline bootstrap scripts in each page. Find out what it emits and pick the strictest working option: script hashes computed at build time (a header or `<meta http-equiv>` per page), or `'unsafe-inline'` for scripts as a last resort. Say in the PR which one and why. No nonces: there's no server rendering.
@@ -263,3 +265,10 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 - A Caddyfile change reaches the server only when the user reruns `deploy/setup.sh`; say so in the PR.
 **Acceptance:** `caddy validate` passes (or `caddy adapt`, one light run); the CSP is in the Caddyfile or the built pages; no browser for agents: "Manual checks" note for the user (load the landing page and an analysis with the browser's console open: no CSP errors; `curl -I` shows the headers; `curl -X POST https://prrev.you/api/pr/assessment` gives 405).
 
+
+## S7-T15. Frontend without Next.js: Vite (boba, takoyaki, kimchi, mochi; M–L, 3–4 agent days) — after the prioritized tasks, before S7-T14 and S7-T4; added by the user, 2026-12-06
+**Why (user, 2026-12-06):** "they need to be placed after high-priority tasks, so that the later tasks no longer rely on next.js". About 49 KB less JavaScript, no Next.js upgrade churn, one dev server, and a CSP without inline-script exceptions.
+**Depends on:** S7-T6, S7-T9 and S7-T7 merged (they change the same components); S7-T13 merged (its weights carry over to Fontsource).
+**Plan and parts:** `VITE-FRONTEND.md` (V1–V5). Each part is its own PR into `sprint-7`, titled `S7-T15 V<n>: …`. V1 → V2 and V3 in parallel → V4 → V5.
+**Server side:** the hashed files move from `/_next/static/` to `/assets/`, so `deploy/Caddyfile` (long-cache rule; drop the `/_next/image` 404) and `deploy/check-site.sh` (script path) change in V1. The user runs `deploy/server-setup.sh staging` before the release that carries it.
+**Acceptance:** as in `VITE-FRONTEND.md`; no `next` package left; "Manual checks" for the user at 375 and 1280 px (fonts, images, first paint with JavaScript slowed or off, the 404 page).
