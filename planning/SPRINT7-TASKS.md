@@ -1,4 +1,4 @@
-# Sprint 7: Task Briefs (AI assessment, bring your own key)
+# Sprint 7: Task Briefs (AI assessment with the user's own Anthropic key)
 
 Spec: `SPRINT7.md`. Read the whole spec before starting any of these tasks, especially "Which findings are sent" and "What is sent". **The security exclusions are the most important part of this feature; when in doubt, don't send.**
 
@@ -117,7 +117,7 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 
 **Role:** Coder (frontend)
 **Depends on:** S7-T1 (preview data), S7-T2 (Claude client), S7-T3 (payload), D18 (design update), S7-T14 (CSP; must be merged before this ships, since it lets the page reach `api.anthropic.com`)
-**Design:** build from the merged prototype `design/ai-assessment.html`, `design/ai-states.html` and `design/ai-results.html` (D2, #48) as updated by D18 (new key wording, copy and download), including the approved copy (verdict labels, not-sent lines, form, errors, results footer). The "Assess again" key form in `ai-results.html` lacks the lock icon on its "Bring your own key…" line; use the ready page's key form (with the icon) in both places.
+**Design:** build from the merged prototype `design/ai-assessment.html`, `design/ai-states.html` and `design/ai-results.html` (D2, #48) as updated by D18 (new key wording, copy and download), including the approved copy (verdict labels, not-sent lines, form, errors, results footer). Use the ready page's key form (with the lock icon) in both places, with D18's key line. **No "Bring your own key" anywhere in the UI** (user, 2026-12-06).
 **Files:** new `app/components/ai-assessment/` (section, key form, copy and download, finding lists, verdict badge); place the section below the deterministic results; verdict display next to findings in the existing finding views
 
 **Scope** (SPRINT7.md "Frontend" 1–5, using its exact wording)
@@ -129,7 +129,7 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
   - over 10 KB: "Too large for AI assessment (over 10 KB)", with copy and download still offered
   - over 30 KB: too large for copy and download too (D18 wording)
 - **Send to Claude (B):**
-  - password-type key input with the new "Bring your own key…" text (D18); `autocomplete="off"`; the key is held only in component state and is never written to `localStorage`, cookies or the URL; clear it after the call
+  - password-type key input with D18's key line ("It goes from your browser straight to Anthropic…"); `autocomplete="off"`; the key is held only in component state and is never written to `localStorage`, cookies or the URL; clear it after the call
   - on "Assess": fetch the payload from S7-T3, then call `assess()` from S7-T2 in the browser. **The key goes only to `api.anthropic.com`; no request to our own server ever contains it.**
   - the size against the cap
 - **Copy and download, no key (A):** "Copy for Claude" (to the clipboard) and "Download JSON", both from the S7-T3 payload: one JSON document `{ instructions, promptVersion, pr: { url }, findings: [...] }`, where `instructions` is the S7-T2 prompt, so pasting it into Claude works as it is. File name `prrev-<owner>-<repo>-<number>.json`. Offered up to 30 KB, and alongside the key form when sending is possible.
@@ -169,7 +169,7 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 - A question-mark icon button right after the "Blast radius" heading. After S7-T9 that heading is in the Blast radius section (blast radius details and Affected areas); if the summary keeps a "Blast radius" label next to the level, it gets the same button (and a placeholder of the same size in the skeleton, so nothing moves). Icon in its own SVG file, like the other icons.
 - **Opens on hover, on keyboard focus and on click or tap.** Click or tap toggles it, which is what makes it work on phones. It closes on Escape, on a click or tap outside, and when the pointer or focus leaves (unless it was opened by a click).
 - **Accessible:** a real `<button>` with an accessible name ("What is blast radius?"), `aria-expanded`, and the text tied to it with `aria-describedby` or as a disclosure. At least 24 × 24 px touch target. Doesn't cover the heading, stays on screen at 375 px.
-- **Text** (draft by mochi from Key Decision 17; the user may edit it in review): "How far this PR's changes reach. It counts the changed files (lockfiles, snapshots, images and files with no real change are left out) and the top-level modules they touch. The level is the higher of the two: Low is up to 10 files in 1 module, Medium 11–30 files or 2–3 modules, High 31 or more files or 4 or more modules. It's worked out from the list of changed files only, so it doesn't follow imports into code the PR didn't change. The test line is shown separately and doesn't change the level." Keep the level numbers in one place: build them from the same constants the blast-radius levels use, so the text can't go out of date.
+- **Text** (draft by mochi from Key Decision 17; the user may edit it in review): "How far this PR's changes reach. It counts the changed files (lockfiles, snapshots, images and files with no real change are left out) and the top-level modules they touch. The level is the higher of the two: Contained is up to 10 files in 1 module, Moderate 11–30 files or 2–3 modules, Wide 31 or more files or 4 or more modules. It's worked out from the list of changed files only, so it doesn't follow imports into code the PR didn't change. The test line is shown separately and doesn't change the level." Level names are the ones the badges use (`_lib/blast-radius.ts`: Contained, Moderate, Wide; corrected from Low/Medium/High by galbi in #131). Keep the level names and numbers in one place: build them from the same constants the blast-radius levels use, so the text can't go out of date.
 - No new dependency for the popup.
 **Acceptance:** matches D15; works with mouse, keyboard and touch; "Manual checks" note (375 and 1280 px; hover, Tab + Escape, tap and tap outside).
 **Tests (kimchi, after merge):** the button's name and `aria-expanded`; opens on click, focus and hover, closes on Escape and outside click; the text's level numbers match the blast-radius constants.

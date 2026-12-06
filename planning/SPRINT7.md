@@ -1,4 +1,4 @@
-Sprint 7 — AI assessment of flagged findings (optional, bring your own key)
+Sprint 7 — AI assessment of flagged findings (optional, with the user's own Anthropic key)
 
 Renumbered from Sprint 6 on 2026-12-04, when the design work became Sprint 6; task IDs are now S7-T0 to S7-T5 (older PRs, `design/` and a comment in `deploy/Caddyfile` may still say S6 or Sprint 6).
 
@@ -12,7 +12,9 @@ Before the AI work, add a GitHub Actions workflow that runs `npm run check`, the
 
 **Met:** `https://prrev.you` has been live since 2026-12-03. **Sprint 7 can't ship without HTTPS:** the page that takes the user's API key must not be served over HTTP, or a network attacker could change it to steal the key. The domain is `prrev.you` (user, 2026-12-02), with HTTPS from P18's first deploy.
 
-## Bring your own key (decided 2026-11-24)
+## The user's own Anthropic key (decided 2026-11-24)
+
+**Wording (user, 2026-12-06):** the UI never says "bring your own key"; that framing is dropped. The key line starts "It goes from your browser straight to Anthropic…".
 
 - AI assessment runs **only with the user's own Anthropic API key**. The app has no AI key of its own and never pays for or proxies AI usage on its own account.
 - **Claude is the only AI platform** (decided 2026-11-24): "stick to one idea and do it well". No provider choice, no provider abstraction, and no plans for other platforms.
@@ -92,10 +94,10 @@ Per finding, validated with Zod:
    - Use structured outputs (`output_config.format` with the verdict schema) so the response is valid JSON, then still validate with Zod.
    - Security-related code can trigger the model's safety refusals (`stop_reason: "refusal"`). Check `stop_reason` before reading the result, enable the server-side refusal fallback (`fallbacks: "default"`), and show "Claude declined to assess this" rather than a generic error.
    - Coder: confirm SDK calls against the SDK docs; don't write them from memory.
-2. **Key handling:** bring-your-own-key, from the browser straight to Anthropic, never sent to our server, never stored or logged (Key Decision 14). A strict Content-Security-Policy (S7-T14) allows the page to connect only to our own API and `api.anthropic.com`.
+2. **Key handling:** the user's own key, from the browser straight to Anthropic, never sent to our server, never stored or logged (Key Decision 14). A strict Content-Security-Policy (S7-T14) allows the page to connect only to our own API and `api.anthropic.com`.
 3. **Budget:** before sending, show the number of findings, the request size against the 10 KB cap (e.g. "6.2 KB of 10 KB"), and an estimated token count; after, show tokens actually used. Over the cap, don't send.
 4. **Validation and retry:** responses validated with Zod; an invalid response is retried once with the validation error, then reported as failed.
-5. **No cache or database this sprint** (decided 2026-11-24). Each assessment calls Claude again; with bring your own key that costs the user cents. See "Future deliverables".
+5. **No cache or database this sprint** (decided 2026-11-24). Each assessment calls Claude again; on the user's own key that costs them cents. See "Future deliverables".
 
 ## Frontend
 
@@ -108,7 +110,7 @@ Per finding, validated with Zod:
      - every finding is deterministic: "AI wouldn't add anything for this PR: all findings are deterministic"
      - nothing can be sent and at least one finding is held back for security (`excluded-security`, `excluded-file` or `possible-secret`): **"Nothing in this PR can be sent to AI"**, with "Its findings are either never sent for security reasons or already fully answered by the rules. The lists below show why for each one."
 2. **Before sending:**
-   - **Anthropic API key field**, with new wording from D18 saying the key goes from the browser straight to Anthropic, never reaches our server and is never stored, plus the spend-limit suggestion (draft: "Bring your own key. It goes from your browser straight to Anthropic, never to our server, and is never stored. Tip: use a key from a workspace with a low spend limit."). A password-type input; not saved in the browser.
+   - **Anthropic API key field**, with new wording from D18 saying the key goes from the browser straight to Anthropic, never reaches our server and is never stored, plus the spend-limit suggestion (draft: "It goes from your browser straight to Anthropic, never to our server, and is never stored. Tip: use a key from a workspace with a low spend limit." No "Bring your own key", user 2026-12-06). A password-type input; not saved in the browser.
    - The number of findings, the request size against the 10 KB cap (e.g. "6.2 KB of 10 KB"), and estimated tokens.
 3. **During / after:** loading state (AI is slower than the rest of the page); errors explained (invalid key, rate limit, token limit, invalid output); tokens used. **Token limit** means Anthropic capped or restricted the request for the user's account, for whatever reason (usage or spend limit, credit, access); it's unrelated to our 10 KB cap (clarified by the user, 2026-12-02; error kind `usage-limit` in S7-T2).
 4. **Results:** each verdict shown next to its finding, with the rule's severity unchanged. Verdicts use text and icons; colors from STYLEGUIDE.md, never color alone.
