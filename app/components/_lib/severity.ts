@@ -5,6 +5,11 @@ export const SEVERITY_ORDER: readonly PatternSeverity[] = ["critical", "high", "
 
 export const FILE_SEVERITY_ORDER: readonly FileSeverity[] = [...SEVERITY_ORDER, "none"];
 
+// The box of every severity label, "No risks" and "Not scanned" included: all as wide as
+// the longest, "Not scanned", and 22 px high (D11). Colors come from SEVERITY_STYLES.
+export const SEVERITY_LABEL =
+  "inline-flex min-w-[5.75rem] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-px font-medium text-xs";
+
 // design/components.css (D5): critical is the only solid badge; high, medium and low have
 // a light tint; none is an outline with no fill.
 export const SEVERITY_STYLES: Record<FileSeverity, SeverityStyle> = {

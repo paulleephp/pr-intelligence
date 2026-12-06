@@ -197,3 +197,72 @@
 - Without JavaScript the buttons are hidden, and the row can still be swiped.
 - The no-findings card leaves out the "+4 / −3" line, and on phones its tiles are one line each, so all three cards are equally tall.
 - Not tested in Safari, Firefox or with a screen reader.
+
+## D10. Prototype follows the app (S6-T5) (galbi, XS) — not started, after the release
+Differences from S6-T5 where the app's version is the right one:
+- Loading printer: a still copy with reduced motion, like the app's `printer-still.svg`.
+- `analysis-files.html`: files sorted by severity, then name, so a "Not scanned" file sits among the "None" files.
+- Tests row of the blast radius: an SVG warning icon in its own file instead of the ⚠ character.
+- Risk indicators and Changed files at 1280 px: the app's 5-column grid (the left card is 6 px narrower).
+- "Files by severity" skeleton at 768 and 375 px: remove the extra 12 px at the bottom.
+- **Also (user, 2026-12-05, #121):** in the landing page samples, "Overall risk" and its badge are right-aligned at phone width too, as in the app.
+
+## D14. Results layout from 1024 px (Sprint 6, S6-T16) (galbi, XS) — merged (#119, 2026-12-05); added by the user, 2026-12-05
+The prototype follows the app: from 1024 px up, Risk indicators and Files by type side by side, Changed files at full width below; below 1024 px unchanged (user, after a browser check of #115: the file list was "very difficult to read" at 1024 px). Update `analysis.html`, `analysis-files.html`, `analysis-empty.html` and the loading page to match `PRResults.tsx` and `PRResultsSkeleton.tsx` as merged in #115. Files by type rows alternate colors like the Changed files list (`--surface-inset` on odd rows), at every width (user, 2026-12-05). No new design choices.
+
+## D16. Results page in reading order (Sprint 7, S7-T8 and S7-T9) (galbi, M) — prioritized, after D13; added by the user, 2026-12-05
+**Why (user):** "I think we need to organize the way the information is presented on the analysis result page. Currently the result page looks visually appealing because there is right mix of text and visual elements however, when you actually use the anlaysis results, I find that I have to jump between each sections a lot of times to really comprehend the results."
+The order, the new fields and the reasons are in `SPRINT7-TASKS.md` S7-T9. Design:
+- **The summary** with the project (`owner/repo`) and the created date added, and Blast radius reduced to its level.
+- **The new Project info card**, about the size of Risk indicators: project name and link, stars, forks, description, website, topics and the latest release link. Also show it with no description, no website, no topics and no release.
+- **The grid.** Top to bottom and left to right: Project info, Risk indicators, Line changes, Files by severity, Files by type, then Blast radius (details plus Affected areas, one section), then Changed files. Two columns from 1024 px, one below, unless a different split reads better. If it does, say so in the PR.
+- **The no-findings result** (D3) in the new order.
+- The loading skeleton in the new order.
+- The D15 tooltip, on the Blast radius heading in its new place, can be done in the same PR.
+Pages: `analysis.html`, `analysis-files.html`, `analysis-empty.html` and the loading page, at 375 and 1280 px. This replaces D14 (the Sprint 6 layout tweak) for those pages once merged. No browser for agents: visual check as a "Manual checks" note.
+
+## D15. "What is blast radius?" tooltip (Sprint 7, S7-T7) (galbi, XS) — prioritized, after D13; added by the user, 2026-12-05
+**Why (user):** "Another prioritized task for next sprint. Add tooltip with question mark icon next to Blast radius header. It should explain what blast radius is when clicked or hovered over it"
+Behavior and draft text: `SPRINT7-TASKS.md` S7-T7. Design: the question-mark icon (a new file in `design/icons/`, sized and colored to sit after the "Blast radius" heading without competing with the level badge), its hover and focus states, and the popup (width, position, arrow or none, how it stays on screen at 375 px). States in `analysis.html` at 375 and 1280 px, plus the button and popup in `components.html`. No browser for agents: visual check as a "Manual checks" note.
+
+## D13. After submit: the PR being analyzed and "Analyze another PR" (Sprint 7, S7-T6) (galbi, S) — first in Sprint 7, can start after the Sprint 6 release; added by the user, 2026-12-05
+**Why (user):** "Also, on mobile, after clicking analyzing PR, the page should scroll to below; it currently looks like nothing happened. We can also Hide the input after entering the PR URL and give user option to analyze another PR after the analysis is complete. This can be put on next sprint, but with higher priority than the rest"
+Behavior is in `SPRINT7-TASKS.md` S7-T6. Design:
+- The compact line that replaces the form after submit: what it shows (for example `owner/repo #123` and the PR title once known), on phone and desktop, in the loading state and with results.
+- The "Analyze another PR" button: where it sits (near the top of the results, so it's reachable without scrolling back through a long file list), its style (secondary, not competing with the results), and the input coming back.
+- An error state, with the input back and the URL kept.
+- How far the page scrolls on submit on a phone: the top of the results area at the top of the screen, below or without the header.
+Pages: `landing.html` states at 375 and 1280 px, plus the button in `components.html`. PR into `sprint-6` or the Sprint 7 branch, whichever is open then. No browser for agents: visual check as a "Manual checks" note.
+
+## D12. Placeholder in the PR input (Sprint 6, S6-T18) (galbi, XS) — merged (#117, 2026-12-05); added by the user, 2026-12-05
+The user's change, no design choice left: the PR input's placeholder becomes "Enter your PR URL" (was `https://github.com/owner/repo/pull/123`, which on a phone looks like an entered URL), in a new, lighter token `--text-placeholder: #577b6d` (4.65:1 on `--surface-card`; nothing lighter, because text needs 4.5:1). Change `design/tokens.css`, `.field input::placeholder` in `design/components.css`, and the placeholder in `landing.html` and `components.html`. The API key inputs (`sk-ant-…`) keep their text and use the new color too. takoyaki builds S6-T18 alongside, without waiting.
+
+## D11. Files by type (Sprint 6, S6-T16) (galbi, XS) — merged (#106, 2026-12-04)
+**Why (user, 2026-12-04):** "Since left side of the view has a lot of empty space, perhaps we can add metrics such as how many of the code changes are tests, how many are backend, how many are config, and etc."
+**Scope:** a card in the results, in the left column under "Risk indicators", beside the long "Changed files" list. Working title "Changes by type".
+- One row per file type, with the labels the file list uses: Frontend, Backend, Tests, Docs, Config. Each row has the number of files, a bar for that number, and the lines added and removed ("+120 −8").
+- The bar follows the number of files, not lines: a lockfile counts as Config and can have thousands of lines, which would dwarf everything else.
+- Most files first. Types with no files aren't shown.
+- Neutral bars, no severity colors: a type isn't a risk. Line counts use the added and removed colors, as elsewhere.
+- Same row style as "Files by severity". It has to fit the narrow left column at 1280 px, and 375 px, also with five-digit line counts.
+- On phones it sits between "Risk indicators" and "Changed files".
+- It also shows for a PR with no findings (`analysis-empty.html`), and as a skeleton in the loading state.
+
+**Rules:** tokens only, no new drawings. Update `analysis.html`, `analysis-files.html`, `analysis-empty.html` and the loading prototype; the numbers must match each page's file list. Branch `sprint-6-d11`. Visual checks go in the PR as a "Manual checks" note (AGENTS.md "No browsers, no heavy commands").
+**Acceptance:** file counts add up to the number of changed files; no sideways scroll at 375 px; `npm run check` passes.
+
+**Checked in the browser by the user, 2026-12-04:** "everything looks good" at 915ac36, and "looks good" for Affected areas at 933bc40.
+
+**Decisions (galbi, 2026-12-04; approved by the user):**
+- The name is "Files by type", not "Changes by type": it matches "Files by severity" and says what the number counts.
+- **No bars (user, 2026-12-04, after looking at #106):** "the percentage bar looks unnecessary here. the rest are fine". This replaces the bar in the scope above. Without it, each type fits on one line: label, number of files, added and removed lines.
+- Ties follow the order Frontend, Backend, Tests, Docs, Config.
+- The skeleton has three rows, also without bars; the real card has one to five, so its height can differ.
+- **Labels of equal size (user, 2026-12-04, also in #106):** "can status column texts have equal sized border for the texts? Also for Severity labels, I want equal size for all labels for consistency".
+  - **Status labels** ("added", "modified", "removed" and so on) all have the same width and height, in the table and the phone list. The longest one, "unchanged", sets the width.
+  - **Severity labels** (Critical, High, Medium, Low, None, "No risks" and "Not scanned") all have the same width and height, everywhere they appear: summary, Affected areas, Risk indicators, Changed files and the landing page's sample. The longest one sets the width.
+  - Text is centered in both. Text size, colors and shape don't change. The blast radius labels aren't severities and stay as they are.
+  - **Sizes (galbi, #106):** status labels 5rem (80 px) wide and 20 px high; severity labels 5.75rem (92 px) wide and 22 px high.
+  - **Phone file list: no file type (user, 2026-12-04):** "file type can be hidden on mobile in case of insufficient space". The larger labels don't fit beside it at 375 px. Each file shows status, line counts (12 px, was 14, so five digits fit) and severity on one line. The table still shows the type, and "Files by type" shows the totals on phones.
+  - **Table at 1024 px:** the last column's right padding is 12 px instead of 16; paths get about 92 px instead of 103, so more file names wrap (user: "file name wraps are also fine").
+  - **Affected areas:** one column up to 1023 px, two from 1024 to 1279 px, three from 1280 px. With more columns, the wider labels leave almost nothing of the file paths (one column up to 1023 px: banh-mi, agreed by the user, 2026-12-04). With three areas, one spot stays empty (user, 2026-12-04: "smaller laptop screens are fine").

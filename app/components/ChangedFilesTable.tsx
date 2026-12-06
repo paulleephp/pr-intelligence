@@ -3,12 +3,7 @@ import type { PRAnalysisResponse } from "@/lib/types/pr/metadata";
 import type { ChangedFilesTableProps } from "@/types/ui/components";
 import type { ChangedFileRow } from "@/types/ui/report";
 import { isUnchangedFile } from "./_lib/change-summary";
-import {
-  DEFAULT_STATUS_STYLE,
-  FALLBACK_FILE_TYPE,
-  FILE_TYPE_LABELS,
-  STATUS_STYLES,
-} from "./_lib/file-display";
+import { FALLBACK_FILE_TYPE, FILE_TYPE_LABELS, statusClass } from "./_lib/file-display";
 import { severityRank } from "./_lib/severity";
 import { CARD, CARD_TITLE, LABEL } from "./_lib/surfaces";
 import { FileSeverityCell } from "./severity/FileSeverityCell";
@@ -32,9 +27,6 @@ const toRows = ({ changedFiles, analysis }: PRAnalysisResponse): ChangedFileRow[
 };
 
 type RowsProps = { rows: ChangedFileRow[] };
-
-const statusClass = (status: string) =>
-  `rounded border px-2 text-xs ${STATUS_STYLES[status] ?? DEFAULT_STATUS_STYLE}`;
 
 function LineCounts({ row }: { row: ChangedFileRow }) {
   return (
@@ -103,7 +95,7 @@ function FilesTable({ rows }: RowsProps) {
             <th scope="col" className="py-2 pr-4 text-right font-medium">
               Lines
             </th>
-            <th scope="col" className="py-2 pr-4 font-medium">
+            <th scope="col" className="py-2 pr-3 font-medium">
               Severity
             </th>
           </tr>
@@ -121,7 +113,7 @@ function FilesTable({ rows }: RowsProps) {
               <td className="whitespace-nowrap py-2.5 pr-4 text-right font-mono tabular-nums">
                 <LineCounts row={row} />
               </td>
-              <td className="py-2.5 pr-4">
+              <td className="py-2.5 pr-3">
                 <FileSeverityCell row={row} />
               </td>
             </tr>
@@ -140,20 +132,18 @@ function FilesList({ rows }: RowsProps) {
           <p className="mb-1.5 font-mono [overflow-wrap:anywhere]">
             <BreakablePath filename={row.filename} />
           </p>
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+          {/* D11: status, lines, severity on one line; no type, which the table and
+              "Files by type" show. At 12 px, five-digit line counts fit at 375 px. */}
+          <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 text-xs">
             <span>
               <span className="sr-only">Status: </span>
               <span className={statusClass(row.status)}>{row.status}</span>
-            </span>{" "}
-            <span className="text-faint text-xs">
-              <span className="sr-only">Type: </span>
-              {FILE_TYPE_LABELS[row.type]}
             </span>{" "}
             <span className="font-mono tabular-nums">
               <span className="sr-only">Lines: </span>
               <LineCounts row={row} />
             </span>{" "}
-            <span className="ml-auto">
+            <span>
               <span className="sr-only">Severity: </span>
               <FileSeverityCell row={row} />
             </span>

@@ -1,12 +1,11 @@
-import { NextResponse } from "next/server";
 import { HTTP_STATUS } from "./constants";
 
 export function successResponse<T>(data: T, status: number = HTTP_STATUS.OK) {
-  return NextResponse.json(data, { status });
+  return Response.json(data, { status });
 }
 
 export function errorResponse(message: string, status: number = HTTP_STATUS.INTERNAL_SERVER_ERROR) {
-  return NextResponse.json({ error: message }, { status });
+  return Response.json({ error: message }, { status });
 }
 
 export function badRequestResponse(message: string) {

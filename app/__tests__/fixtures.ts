@@ -64,6 +64,10 @@ export const mockPRMetadataNoChanges: PRMetadata = {
  * Mock error responses
  */
 export const mockErrorResponses = {
+  tooManyFiles: {
+    error: "This PR has more than 300 changed files, which is too many to analyze.",
+    status: 400,
+  },
   notFound: {
     error: "PR not found. Please verify the PR number is correct.",
     status: 404,

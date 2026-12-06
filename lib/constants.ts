@@ -14,18 +14,19 @@ export const ERROR_MESSAGES = {
   INVALID_PR_URL: "Invalid GitHub URL format",
   INTERNAL_ERROR: "Internal error. Please try again later.",
   POST_EXPECTED: "POST endpoint expected for PR analysis",
+  NOT_FOUND: "Not found",
   GET_EXPECTED: "GET endpoint expected for PR analysis",
   TOO_MANY_REQUESTS: "Too many requests. Please wait a minute and try again.",
 } as const;
 
 /** The limit per visitor, counted together across the API routes. */
 export const RATE_LIMIT = {
-  MAX_REQUESTS: 40, // 20 analyses: the page makes two requests for each.
+  MAX_REQUESTS: 10, // 5 analyses: the page makes two requests for each.
   WINDOW_MS: 60_000,
   MAX_VISITORS: 10_000, // Keeps memory use small. Above it, the oldest count is dropped.
 } as const;
 
-// RX-001: a GitHub pull request URL; captures owner, repo and PR number; allows a query string.
-//   Matches: `https://github.com/owner/repo/pull/999?files=1`
-//   Doesn't match: `https://github.com/owner/repo/issues/123`  (url.test.ts)
-export const PR_URL_REGEX = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/pull\/(\d+)(?:\?[^#]*)?$/;
+// RX-001: a GitHub pull request URL, or a link to any page under it; captures owner, repo and PR number.
+//   Matches: `https://github.com/owner/repo/pull/999/changes?w=1#diff-1`
+//   Doesn't match: `https://github.com/owner/repo/pull/123abc`
+export const PR_URL_REGEX = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/pull\/(\d+)(?:[/?#]|$)/;

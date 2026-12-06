@@ -5,6 +5,7 @@ import {
   NOT_SCANNED_LABEL,
   UNSCANNED_REASON_LABELS,
 } from "../_lib/file-display";
+import { SEVERITY_LABEL } from "../_lib/severity";
 import { SeverityBadge } from "./SeverityBadge";
 
 export function FileSeverityCell({ row }: FileSeverityCellProps) {
@@ -15,10 +16,7 @@ export function FileSeverityCell({ row }: FileSeverityCellProps) {
 
   if (severity === "none") {
     return (
-      <span
-        title={reason}
-        className={`inline-flex whitespace-nowrap rounded-full border px-2.5 py-px font-medium text-xs ${NOT_SCANNED_BADGE}`}
-      >
+      <span title={reason} className={`${SEVERITY_LABEL} ${NOT_SCANNED_BADGE}`}>
         {NOT_SCANNED_LABEL}
       </span>
     );

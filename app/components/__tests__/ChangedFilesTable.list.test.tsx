@@ -1,7 +1,8 @@
 /**
  * ChangedFilesTable at 640 px and below (P13b, #54; design D1c, #51): a native list, one <li> per
- * changed file in the table's order, with visually hidden labels for status, type, lines and
- * severity. Also the path markup of both layouts. jsdom ignores CSS, so the table and the list are
+ * changed file in the table's order, with visually hidden labels for status, lines and severity.
+ * No file type (S6-T16, D11): the table and "Files by type" show it. Also the path markup of both
+ * layouts. jsdom ignores CSS, so the table and the list are
  * both in the DOM; the table itself is tested in ChangedFilesTable.test.tsx.
  */
 import { render, screen, within } from "@testing-library/react";
@@ -10,7 +11,7 @@ import { NOT_SCANNED_HINT } from "../_lib/file-display";
 import { ChangedFilesTable } from "../ChangedFilesTable";
 import { buildAnalysis, FILES, mixedReport, UNSCANNED } from "./fixtures";
 
-const LABELS = ["Status:", "Type:", "Lines:", "Severity:"];
+const LABELS = ["Status:", "Lines:", "Severity:"];
 
 const list = () => screen.getByRole("list", { name: "Changed files" });
 const items = () => within(list()).getAllByRole("listitem");
@@ -46,34 +47,40 @@ describe("ChangedFilesTable - phone list", () => {
     expect(items().map(pathOf)).toEqual(tableRows().map(([path]) => path));
   });
 
-  it("labels the status, type, lines and severity of each file", () => {
+  it("labels the status, lines and severity of each file", () => {
     render(<ChangedFilesTable analysis={mixedReport().analysis} />);
 
     expect(fields(itemFor("src/config.ts"))).toEqual([
       "Status: modified",
-      "Type: Backend",
       "Lines: +10 −2",
       "Severity: Critical",
     ]);
     expect(fields(itemFor("README.md"))).toEqual([
       "Status: added",
-      "Type: Docs",
       "Lines: +2 −1",
       "Severity: None",
     ]);
   });
 
-  it("shows the same status, type, lines and severity as the table for every file", () => {
+  it("shows the same status, lines and severity as the table for every file", () => {
     render(<ChangedFilesTable analysis={mixedReport().analysis} />);
 
     expect(items().map(fields)).toEqual(
-      tableRows().map(([, type, status, lines, severity]) => [
+      tableRows().map(([, , status, lines, severity]) => [
         `Status: ${status}`,
-        `Type: ${type}`,
         `Lines: ${lines}`,
         `Severity: ${severity}`,
       ]),
     );
+  });
+
+  // S6-T16 (D11): the type stays in the table only.
+  it("leaves the file type out of the list", () => {
+    render(<ChangedFilesTable analysis={mixedReport().analysis} />);
+
+    expect(within(list()).queryByText(/Type:/)).toBeNull();
+    expect(within(itemFor("src/config.ts")).queryByText("Backend")).toBeNull();
+    expect(within(itemFor("README.md")).queryByText("Docs")).toBeNull();
   });
 
   it("hides the labels visually but keeps them for screen readers (sr-only)", () => {
