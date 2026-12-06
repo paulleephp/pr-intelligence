@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="components.css">
 <link rel="stylesheet" href="paper.css">
 <link rel="stylesheet" href="analysis.css">
+<link rel="stylesheet" href="after-submit.css">
 <link rel="stylesheet" href="loading.css">
 </head>
 <body>
@@ -22,10 +23,7 @@
 <h1>Analyze GitHub Pull Requests</h1>
 <p>Automate PR review investigation. Understand what changed, where it spreads, and which changes deserve a closer look.</p>
 </section>
-<form class="pr-form"><div class="field">
-<input type="url" value="https://github.com/acme/api/pull/142" aria-label="GitHub pull request URL" aria-describedby="pr-hint" disabled>
-<button class="btn" type="button" disabled>Analyze PR</button>
-</div><p class="form-hint" id="pr-hint">Paste the link to a public GitHub pull request, then press Analyze PR.</p></form>
+<div class="pr-line" id="analysis"><p>Analyzing <span class="mono">acme/api #142</span></p></div>
 
 <div class="stage">
 <div class="loading">
