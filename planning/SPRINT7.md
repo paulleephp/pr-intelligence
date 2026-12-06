@@ -2,6 +2,8 @@ Sprint 7 — AI assessment of flagged findings (optional, with the user's own An
 
 Renumbered from Sprint 6 on 2026-12-04, when the design work became Sprint 6; task IDs are now S7-T0 to S7-T5 (older PRs, `design/` and a comment in `deploy/Caddyfile` may still say S6 or Sprint 6).
 
+**ON HOLD (user, 2026-12-06):** the AI work waits for S7-T16, a due-diligence study of whether AI assessment gives meaningful insight (accuracy on a labelled set of real findings, usefulness rated by the user, how often findings are even eligible). Go, reshape or drop is the user's decision from its write-up, `AI-DUE-DILIGENCE.md`.
+
 Status: scoped and briefed 2026-11-24 (moved here from Sprint 4). Renumbered from Sprint 5 on 2026-11-27, when the polish work became Sprint 5. Prerequisite from Sprint 4: line numbers and stable IDs on findings. Replaces the original Sprint 4 "Core analysis" plan (security invariant analysis and change-impact analysis), which is in git history at commit `44160c8`.
 
 ## First: CI workflow (carried over from Sprint 4, decided 2026-11-25)

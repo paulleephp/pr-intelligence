@@ -17,7 +17,12 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 - **Any time, alongside (boba, XS–S): S7-T12**, `zod/mini` instead of `zod` to cut about 35 KB from the page (user, 2026-12-06).
 - S7-T0 (CI) is done: it shipped in Sprint 5 as P17.
 
-**AI work, in order** (the key never reaches our server, user 2026-12-06: "I like A, B, no key on server". The browser calls Anthropic directly with the user's key (B); our server only builds the filtered payload. Copy and download of the same payload, no key needed, ship in this sprint (A). See SPRINT7.md "The user's own Anthropic key".)
+**AI work: ON HOLD (user, 2026-12-06).** First S7-T16, a due-diligence study of whether AI assessment gives meaningful insight. Every AI task below (S7-T1 to S7-T5, S7-T14, D18) waits for its result and for the user's go. If the answer is no, the AI tasks are dropped or reshaped; if yes, they resume in the order below, adjusted by what S7-T16 found.
+| Step | Task | Who | Size | Starts when |
+|---|---|---|---|---|
+| 0 | **S7-T16 due diligence: does AI add meaningful insight?** | boba (harness, data), the user (runs it, rates, decides) | M | after boba's prioritized tasks (S7-T8, T10, T11, T12); alongside S7-T15 |
+
+**AI work, in order, once S7-T16 says go** (the key never reaches our server, user 2026-12-06: "I like A, B, no key on server". The browser calls Anthropic directly with the user's key (B); our server only builds the filtered payload. Copy and download of the same payload, no key needed, ship in this sprint (A). See SPRINT7.md "The user's own Anthropic key".)
 | Wave | Task | Who | Size | Starts when | Touches |
 |---|---|---|---|---|---|
 | A | S7-T1 eligibility and payload builder | boba | M | after boba's prioritized tasks; may run alongside S7-T15 | `lib/llm/`, analysis route, `lib/schemas/pr-analysis.ts` |
@@ -46,7 +51,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 
 **Acceptance:** the workflow runs on its own PR and passes. `npm run check` starts green (Sprint 4 PRs #26 and #27). Biome's remaining infos (`noUselessStringRaw`) and the `docs/style-guide.html` size warning don't fail it, which the user accepted.
 
-## S7-T1. Eligibility and payload builder (backend, M)
+## S7-T1. Eligibility and payload builder (backend, M) — **ON HOLD until S7-T16 says go** (user, 2026-12-06)
 **Role:** Coder (backend)
 **Depends on:** S4-T4 (Sprint 4)
 **First step:** make `id` required on findings in `aggregate.findings`, in both the type (e.g. `Finding = Pattern & { id: string }`) and the Zod schema, and update the tests that build findings without ids. Verdicts are matched back by id, so it must always be present (deferred from S4-T4).
@@ -78,7 +83,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 - Private repo → `available: false`, reason `private-repo`, payload empty.
 - The preview never includes snippet text.
 
-## S7-T2. Claude client, in the browser (backend, M)
+## S7-T2. Claude client, in the browser (backend, M) — **ON HOLD until S7-T16 says go** (user, 2026-12-06)
 **Changed 2026-12-06 (user): the call goes from the visitor's browser straight to Anthropic. The key never reaches our server.**
 **Role:** Coder (backend)
 **Files:** new `lib/llm/claude.ts`, `lib/llm/prompt.ts`, `lib/schemas/ai-assessment.ts`; add `@anthropic-ai/sdk`
@@ -103,7 +108,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 
 **Acceptance:** with the SDK mocked, each error kind maps correctly, the retry happens exactly once, the key never appears in any log call, a valid response yields typed verdicts with token usage, and the module imports nothing Node-only.
 
-## S7-T3. Payload route (backend, S)
+## S7-T3. Payload route (backend, S) — **ON HOLD until S7-T16 says go** (user, 2026-12-06)
 **Changed 2026-12-06 (user):** no key and no Claude call on our server. The route only hands out the filtered payload; the browser sends it to Claude (S7-T2) or offers it to copy or download (S7-T4).
 **Role:** Coder (backend)
 **Depends on:** S7-T1
@@ -120,7 +125,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 
 **Acceptance:** private repo → 400 before the payload is built; over 30 KB → 400; 10–30 KB → 200 with the payload; the response never contains anything S7-T1 dropped.
 
-## S7-T4. AI assessment section (frontend, M)
+## S7-T4. AI assessment section (frontend, M) — **ON HOLD until S7-T16 says go** (user, 2026-12-06)
 **Also:** the landing page's "How it works" step 2 says "No AI involved" (S6-T10). Propose new wording to the user and change it with this task.
 
 **Role:** Coder (frontend)
@@ -148,7 +153,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 
 **Acceptance:** renders every state above against fixture data; the key isn't present in storage, the URL or the DOM after submit; no request to our origin carries the key; copy and download contain exactly the S7-T3 payload plus the instructions; works at mobile width. "Manual checks" note for the user: a real assessment with their own key on a public PR, and copy and download pasted into Claude.
 
-## S7-T5. Tests
+## S7-T5. Tests (AI tasks) — **ON HOLD until S7-T16 says go** (user, 2026-12-06)
 **Role:** Tester
 **Scope**
 - S7-T1: one test per filtering step and per outcome; the 10 KB and 30 KB boundaries (exactly at each limit and one over; include a multi-byte case, e.g. accented characters, where the character count is under the limit but the byte count is over); the preview never contains snippet text. **Security tests are the priority:** for each excluded rule (R003, R004, R007, R009), prove nothing from that file reaches the payload, even when an eligible rule fires on the same file.
@@ -261,7 +266,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 **Acceptance:** the build's `_next/static/media` has no Condensed 700 or Mono 500 files and preloads 3 font files instead of 5; matches the merged D17 prototype; "Manual checks" note for the user (375 and 1280 px: hero, wordmark, "How it works", a card title, mono file paths; no fake-bold look).
 **Tests (kimchi, after merge):** update any test that checks those classes; a test that `layout.tsx` asks for only Condensed 600 and Mono 400, if that can be checked without a build.
 
-## S7-T14. Content-Security-Policy; Caddy back to GET and HEAD only (boba, S) — Wave A, after S7-T15; added by the user, 2026-12-06
+## S7-T14. Content-Security-Policy; Caddy back to GET and HEAD only (boba, S) — after S7-T15 — **ON HOLD until S7-T16 says go** (user, 2026-12-06); added by the user, 2026-12-06
 **Depends on:** S7-T15 merged. The Vite build has no inline scripts, so `script-src 'self'` should work with no hashes; the "Inline scripts" point below then only needs a check that the built pages have none.
 **Why:** with the key typed into our page and sent from the browser (S7-T2), the main remaining risk is script on our page reading it. A strict CSP limits where the page can load scripts from and where it can send data.
 **Files:** `deploy/Caddyfile`; possibly the build (a post-build step) if script hashes turn out to be needed
@@ -281,3 +286,39 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 **Plan and parts:** `VITE-FRONTEND.md` (V1–V5). Each part is its own PR into `sprint-7`, titled `S7-T15 V<n>: …`. V1 → V2 and V3 in parallel → V4 → V5.
 **Server side:** the hashed files move from `/_next/static/` to `/assets/`, so `deploy/Caddyfile` (long-cache rule; drop the `/_next/image` 404) and `deploy/check-site.sh` (script path) change in V1. The user runs `deploy/server-setup.sh staging` before the release that carries it.
 **Acceptance:** as in `VITE-FRONTEND.md`; no `next` package left; "Manual checks" for the user at 375 and 1280 px (fonts, images, first paint with JavaScript slowed or off, the 404 page).
+
+## S7-T16. Due diligence: does AI assessment give meaningful insight? (boba + the user, M) — prerequisite for every AI task; added by the user, 2026-12-06
+**Why (user, 2026-12-06):** "we need a due diligence task that will be done to determine if we can actually get meaningful insight from ai analysis". The AI tasks (S7-T1 to S7-T5, S7-T14, D18) are on hold until this answers yes.
+**The question:** for the five rules we'd send (R002, R012, R013, R015, R016), given only the flagged lines with ±5 lines of diff context, does Claude tell a reviewer something they didn't already get from the rule, and is it right?
+**Role:** boba builds the harness and the data set; the user runs the Claude calls with their own key and rates the answers; mochi writes up the result. No app code changes.
+**Files:** new `scripts/ai-eval/` (not part of the build or the deploy; Biome checks it): the data set as JSON, a harness script, a draft prompt. No tests (kimchi not needed).
+
+**Part 1. How often would AI even be offered? (no AI, no key)**
+- Run our own analysis over about 30 recent merged PRs from 5–6 popular public JS/TS repositories (picked for variety: a framework, a backend, a CLI, an app with auth). One run, spaced out; it uses our GitHub token and stays well inside GitHub's limits.
+- Count per PR: findings by rule, how many are R002/R012/R013/R015/R016, how many would pass every S7-T1 exclusion (JS/TS file, no R003/R004/R007/R009 on the file, no secret match), and the payload size in bytes.
+- If eligible findings are rare (e.g. under 1 PR in 10), say so: the feature would rarely appear, whatever its quality.
+
+**Part 2. Is the AI's answer right and useful? (labelled set, the user's key)**
+- **Data set:** 25–30 findings for the five rules, each a real snippet (flagged lines ±5 lines, as S7-T1 would cut it) with a known answer written down **before** any AI call: `confirmed`, `likely-harmless`, `worse-than-rule` or `unclear-from-diff`. Prefer real public PRs (security fixes, CVE patches, refactors that moved an auth check into middleware, crypto upgrades and downgrades, bcrypt cost changes, `innerHTML` with constant vs user input, `window.location` with a constant vs a query parameter). Hand-written cases only to fill gaps, marked as such. Aim for a mix: roughly a third harmless, a third real risks, a third where the diff alone can't tell.
+- **Harness:** a script that reads the data set, sends each snippet with the draft prompt (the S7-T2 brief's prompt rules: diff only, answer "unclear" when the snippet doesn't show enough, never change severity, ~80-word explanation with line numbers) to `claude-opus-5-5` with structured output, and writes a results file: verdict, explanation, refusal, tokens. It reads the key from an environment variable in the user's own shell; **agents never see or handle a key**, and the script never logs it. Confirm SDK calls against the docs. It prints the expected cost before it starts (a few dollars at most).
+- **Runs** (the user, one command each): (a) ±5 lines of context, as briefed; (b) ±15 lines, to see whether more context turns "unclear" into answers (still under 10 KB?); (c) run (a) a second time, to see whether verdicts stay the same.
+- **Rating:** the user rates each explanation: *useful* (tells a reviewer something the rule didn't), *obvious* (correct, but adds nothing to the rule's message), *wrong or misleading*. boba prepares a table to fill in.
+
+**Measures in the write-up**
+- Accuracy against the written-down answers, per rule and overall, not counting `unclear`.
+- **Confidently wrong:** a `likely-harmless` verdict on a real risk, the most dangerous failure. Listed one by one.
+- `unclear` rate at ±5 and at ±15 lines.
+- Consistency between the two ±5 runs.
+- Refusals (security code can trigger them) and invalid output.
+- The user's useful / obvious / wrong counts.
+- Tokens and cost per finding and per PR; time per call.
+- Part 1's frequency numbers.
+
+**Go / no-go (proposed by mochi; the user decides):**
+- **Go** if: accuracy at least 80% on answered findings; no more than 1 confidently-wrong "harmless" verdict on a real risk; `unclear` under 40% at the context size we'd ship; at least half the explanations rated *useful*; eligible findings appear in a meaningful share of PRs.
+- **Reshape** if quality is good only with more context (e.g. ±15 lines): change S7-T1's window and the 10 KB cap before resuming. Or if only some rules do well: send only those.
+- **No-go** if: accuracy or usefulness is well below the bar, or confidently-wrong verdicts appear, or eligible findings are rare. Then the AI tasks are dropped, and D18 and the D2 pages stay in `design/` as a record.
+
+**Deliverable:** a PR into `sprint-7` with `scripts/ai-eval/` (harness, data set with sources, the empty rating table) and Part 1's numbers in the PR body; then, after the user's runs, boba sends the raw results to mochi, who writes `planning/AI-DUE-DILIGENCE.md` with the measures, examples of good and bad answers, and the recommendation for the user's decision.
+**Acceptance:** the data set's answers are written down before any AI run (in the PR before the user runs it); the harness runs with one command and a key from the environment; no key in the repo, in logs or in any agent's session; no browser.
+

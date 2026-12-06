@@ -80,6 +80,7 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 - Any time: no CI run for PRs that only change docs (S7-T10; user, 2026-12-06)
 - P15, moved from Sprint 6 (user, 2026-12-04): the user's regex deep dive and readability refactor. Independent of the AI work
 - First: confirm HTTPS on `prrev.you` (required before users send their API key). CI moved to Sprint 5 (P17)
+- **On hold (user, 2026-12-06): due diligence first (S7-T16)**, to find out whether AI assessment gives meaningful insight before building it; the AI tasks below resume only on the user's go.
 - Optional AI assessment: Claude only, with the user's own Anthropic API key. Flagged JS/TS lines for findings that need judgment (auth checks, crypto, password hashing, unsafe sinks) are sent for a verdict, public repositories only, capped at 10 KB. Only JS/TS source code is ever sent; secrets, schema, production config, CI and infrastructure files never are, for security reasons. **The key never reaches our server** (user, 2026-12-06): the browser sends the filtered payload straight to Anthropic, behind a strict Content-Security-Policy; the same payload can also be copied or downloaded (up to 30 KB) without a key. No database: nothing is cached
 
 ## Later

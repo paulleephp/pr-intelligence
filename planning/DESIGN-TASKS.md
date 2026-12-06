@@ -207,7 +207,7 @@ Differences from S6-T5 where the app's version is the right one:
 - "Files by severity" skeleton at 768 and 375 px: remove the extra 12 px at the bottom.
 - **Also (user, 2026-12-05, #121):** in the landing page samples, "Overall risk" and its badge are right-aligned at phone width too, as in the app.
 
-## D18. AI section: key goes straight to Anthropic, plus copy and download (Sprint 7, S7-T4) (galbi, S) — PR #132 into `sprint-7`, in review; added by the user, 2026-12-06
+## D18. AI section: key goes straight to Anthropic, plus copy and download (Sprint 7, S7-T4) (galbi, S) — PR #132 into `sprint-7`, in review; **AI work on hold until S7-T16 says go** (user, 2026-12-06); added by the user, 2026-12-06
 **Why (user, 2026-12-06):** "I like A, B, no key on server". The key now goes from the browser straight to Anthropic, and the same payload can be copied or downloaded without a key (SPRINT7.md "Bring your own key", Frontend 2 and 5).
 **Scope** (update the merged D2 pages: `ai-assessment.html`, `ai-states.html`, `ai-results.html`)
 - **Key wording** on every key form, with the lock icon in both places: it goes from the browser straight to Anthropic, never to our server, and is never stored; plus a short tip to use a key from a workspace with a low spend limit. **Don't mention "bring your own key" anywhere; that framing is dropped (user, 2026-12-06).** The line starts "It goes from your browser straight to Anthropic…". Draft: "It goes from your browser straight to Anthropic, never to our server, and is never stored. Tip: use a key from a workspace with a low spend limit." Remove "Bring your own key" from every D2 page, including headings and hints. Propose final copy in the PR; the user approves it with the merge.
