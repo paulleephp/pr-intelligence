@@ -29,6 +29,8 @@ describe("R009 - config file names", () => {
 describe("R009 - production config in code", () => {
   it.each([
     ["NODE_ENV=production"],
+    ["NODE_ENV = production"],
+    ['NODE_ENV:"production"'],
     ['NODE_ENV: "production"'],
     ["PROD_DATABASE_URL=postgres://db"],
     ["production:"],

@@ -1,3 +1,5 @@
+import { verboseRegex } from "./diff/regex/verbose";
+
 export const HTTP_STATUS = {
   OK: 200,
   BAD_REQUEST: 400,
@@ -29,4 +31,19 @@ export const RATE_LIMIT = {
 // RX-001: a GitHub pull request URL, or a link to any page under it; captures owner, repo and PR number.
 //   Matches: `https://github.com/owner/repo/pull/999/changes?w=1#diff-1`
 //   Doesn't match: `https://github.com/owner/repo/pull/123abc`
-export const PR_URL_REGEX = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/pull\/(\d+)(?:[/?#]|$)/;
+// /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/pull\/(\d+)(?:[/?#]|$)/;
+export const PR_URL_REGEX = verboseRegex`
+  ^                   # start of line
+  https://github.com/ # base URL
+  ([^/]+)             # owner
+  /                   # slash
+  ([^/]+)             # repo name
+  /pull/              # pull request
+  (\d+)               # PR number, at least 1 digit
+  (?:                 # non-capturing group
+    [/?#]             # followed by /, ? or #
+    |                 # Or
+    $                 # end
+  )
+`
+
