@@ -12,6 +12,7 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 - All of these come before the AI work.
 - **Any time, alongside (boba, XS): S7-T10**, no CI run for a PR that only changes docs (user, 2026-12-06).
 - **Any time, alongside (boba, M): S7-T11**, check a release before visitors get it, and keep old page chunks (user, 2026-12-06). Not before the Sprint 6 release is live.
+- **Any time, alongside (boba, XS–S): S7-T12**, `zod/mini` instead of `zod` to cut about 35 KB from the page (user, 2026-12-06).
 - First: S7-T0 (CI workflow, carried from Sprint 4), so every later Sprint 7 PR is checked by CI.
 - Wave A, in parallel: S7-T1 (payload builder), S7-T2 (Claude client)
 - Wave B: S7-T3 (route, needs S7-T1 and S7-T2)
@@ -223,3 +224,14 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 **Server setup:** the new units need a `setup.sh` run by the user once, after the PR merges into `main`. Write the exact commands in the PR under "Manual checks".
 **Out of scope:** switching traffic in Caddy, running two live slots, zero-downtime restarts.
 **Acceptance:** a release whose server doesn't start, or reports the wrong sha, is rejected without a restart of the live app and without changing `current`; a good release deploys as before; open pages from the previous release still load their chunks; no trial process is left running after any outcome. Agents can't test this on the server: the PR's "Manual checks" give the user the steps, including one deliberately broken release (for example through `workflow_dispatch` on a branch, if the user agrees).
+
+## S7-T12. Lighter Zod: `zod/mini` (boba, XS–S) — any time in Sprint 7; added by the user, 2026-12-06
+**Why:** Zod is a 45 KB (gzip) chunk of the page's ~180 KB of JavaScript (build of 2026-12-04), because its method-chaining API keeps every method in the bundle. `zod/mini` is the same package and version with a function-style API that the bundler can trim. The user chose it over Valibot and hand-written guards (user, 2026-12-06: "zod/mini it is"): most of the saving, same validation and the same error shape.
+**Files:** `lib/schemas/*.ts` (6 files, about 75 schema calls), `types/ui/api.ts`; AGENTS.md Tech Stack "Validation" row via mochi.
+**Scope**
+- Import from `"zod/mini"` everywhere, server included, so there is one style. No file imports `"zod"` after this.
+- Mechanical rewrite: chained checks move into `.check()` (`z.int().check(z.positive())`, `z.string().check(z.minLength(1))`), modifiers become wrappers (`z.optional(…)`, `z.nullable(…)`), `satisfies z.ZodType<T>` becomes `z.ZodMiniType<T>`. `z.object`, `z.string`, `z.enum`, `z.array` and `z.int` stay.
+- `safeParse` and `error.issues` in `lib/api.ts` and `server/lib/request.ts` stay as they are. Same accepted and rejected inputs as before; error messages may differ in wording, and nothing in the UI shows them.
+- No schema changes beyond the syntax.
+**Acceptance:** `npx tsc --noEmit`, `npm run check` and the whole test suite pass with no test changes; the build's Zod chunk, measured once (`gzip -9c <chunk> | wc -c`), reported in the PR before and after. Expected: under 10 KB.
+**Tests (kimchi, after merge):** none expected beyond the existing suite; kimchi checks no test imports `"zod"` directly.
