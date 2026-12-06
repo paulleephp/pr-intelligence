@@ -207,7 +207,7 @@ Differences from S6-T5 where the app's version is the right one:
 - "Files by severity" skeleton at 768 and 375 px: remove the extra 12 px at the bottom.
 - **Also (user, 2026-12-05, #121):** in the landing page samples, "Overall risk" and its badge are right-aligned at phone width too, as in the app.
 
-## D17. Fewer font files (galbi, XS) (Sprint 7) — PR #129 into `sprint-7` (moved from #128 at the user's request), waiting for the user's pick; added by the user, 2026-12-06
+## D17. Fewer font files (galbi, XS) (Sprint 7) — PR #129 into `sprint-7` (moved from #128 at the user's request); **user picked Condensed all 600 + Mono all 400 (2026-12-06: "galbi's pick looks good")**; added by the user, 2026-12-06
 **Why (user, 2026-12-06):** asked how much data fonts cost. Each visit downloads about 89 KB of fonts (Latin, all preloaded; build of 2026-12-04): Plex Sans 400–700 is one variable file (40 KB), Plex Sans Condensed 600 + 700 two files (29 KB), Plex Mono 400 + 500 two files (20 KB). Dropping one weight of Condensed and one of Mono saves about 24 KB (89 → 65 KB). The user decides from what galbi shows.
 **Scope**
 1. List where each Condensed weight (600, 700) and each Mono weight (400, 500) is used in `design/` and in `app/` (read only), with the token or class.
@@ -220,7 +220,8 @@ Differences from S6-T5 where the app's version is the right one:
 - Width axis: Google's Plex Sans has `wdth` 75–100 (Condensed is 75%). It makes Plex Sans 20.1 KB bigger and replaces both Condensed files: 80.4 KB, a saving of only 8.7 KB.
 - Recommendation: Condensed all 600 + Mono all 400, saving 24.1 KB. Card titles unchanged; the hero h1 and the wordmark (part of the logo lockup) go one step lighter; the 4 Mono 500 lines already stand out by colour.
 - For takoyaki's follow-up: the weights in `app/layout.tsx`; `font-bold` → `font-semibold` on the `page.tsx` h1 and the Header wordmark (otherwise browsers draw a fake bold); remove `font-medium` in `HowItWorks.tsx`.
-**Out of scope:** changing `design/tokens.css` or the app. Once the user picks, mochi writes a small task for takoyaki (`app/layout.tsx` weights, STYLEGUIDE.md via mochi).
+**After the pick:** galbi adds to #129 the change in `design/` itself (no Condensed 700 or Mono 500 left: hero h1 and wordmark at 600, "How it works" titles at 400, and `tokens.css`/`components.css` if they name those weights), so the merged prototype matches; the user's merge of #129 approves it. takoyaki then builds S7-T13.
+**Out of scope (first pass):** changing `design/tokens.css` or the app. Once the user picks, mochi writes a small task for takoyaki (`app/layout.tsx` weights, STYLEGUIDE.md via mochi).
 **Acceptance:** the page shows every option at both widths; the usage list is complete; no browser for agents, the visual comparison is a "Manual checks" note for the user.
 
 ## D14. Results layout from 1024 px (Sprint 6, S6-T16) (galbi, XS) — merged (#119, 2026-12-05); added by the user, 2026-12-05

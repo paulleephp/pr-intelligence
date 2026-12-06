@@ -12,6 +12,7 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 - All of these come before the AI work.
 - **Any time, alongside (boba, XS): S7-T10**, no CI run for a PR that only changes docs (user, 2026-12-06).
 - **Any time, alongside (boba, M): S7-T11**, check a release before visitors get it, and keep old page chunks (user, 2026-12-06). Not before the Sprint 6 release is live.
+- **takoyaki, XS, as soon as #129 (D17) merges: S7-T13**, one font weight each for Condensed and Mono (user, 2026-12-06). Fits before S7-T6, which waits for D13.
 - **Any time, alongside (boba, XS–S): S7-T12**, `zod/mini` instead of `zod` to cut about 35 KB from the page (user, 2026-12-06).
 - First: S7-T0 (CI workflow, carried from Sprint 4), so every later Sprint 7 PR is checked by CI.
 - Wave A, in parallel: S7-T1 (payload builder), S7-T2 (Claude client)
@@ -235,3 +236,14 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 - No schema changes beyond the syntax.
 **Acceptance:** `npx tsc --noEmit`, `npm run check` and the whole test suite pass with no test changes; the build's Zod chunk, measured once (`gzip -9c <chunk> | wc -c`), reported in the PR before and after. Expected: under 10 KB.
 **Tests (kimchi, after merge):** none expected beyond the existing suite; kimchi checks no test imports `"zod"` directly.
+
+## S7-T13. One font weight each for Condensed and Mono (takoyaki, XS) — after D17 (#129) merges; added by the user, 2026-12-06
+**Why:** fonts are 89 KB per visit; dropping Plex Sans Condensed 700 and Plex Mono 500 saves about 24 KB (89 → 65 KB). The user picked galbi's option in D17 (user, 2026-12-06: "galbi's pick looks good").
+**Depends on:** #129 merged (the prototype with the new weights).
+**Files:** `app/layout.tsx`, `app/page.tsx`, `app/components/Header.tsx`, `app/components/landing/HowItWorks.tsx`, any other file that uses those weights (galbi's usage list in #129).
+**Scope**
+- `app/layout.tsx`: `IBM_Plex_Sans_Condensed` weight `["600"]`, `IBM_Plex_Mono` weight `["400"]`. Plex Sans unchanged.
+- `font-bold` → `font-semibold` on the hero h1 (`page.tsx`) and the Header wordmark; remove `font-medium` in `HowItWorks.tsx`. Nothing else may ask for Condensed 700 or Mono 500 afterwards (grep the display and mono classes).
+- Use `cn()` in each component whose classes change (CODER.md §14).
+**Acceptance:** the build's `_next/static/media` has no Condensed 700 or Mono 500 files and preloads 3 font files instead of 5; matches the merged D17 prototype; "Manual checks" note for the user (375 and 1280 px: hero, wordmark, "How it works", a card title, mono file paths; no fake-bold look).
+**Tests (kimchi, after merge):** update any test that checks those classes; a test that `layout.tsx` asks for only Condensed 600 and Mono 400, if that can be checked without a build.
