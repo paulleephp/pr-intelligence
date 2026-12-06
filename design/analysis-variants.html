@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analysis: card variants · PR Intelligence prototype</title>
+<link rel="icon" href="brand/favicon.svg">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="paper.css">
+<link rel="stylesheet" href="analysis.css">
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <div class="lockup"><img src="brand/mark.svg" alt=""><span class="wordmark">PR Intelligence</span><span class="tagline">GitHub PR Analysis Tool</span></div>
+  <nav class="nav"><a href="https://github.com/paulleephp/pr-intelligence">GitHub ↗</a></nav>
+</div></header>
+
+<main class="wrap">
+<div class="results">
+<p class="muted">Prototype note: the "What is blast radius?" button (D15): default, hover, focus, open. Open, the popup hangs from the heading row, as wide as the card up to 24rem.</p>
+<section class="card">
+<div class="has-help" style="gap:16px"><button class="help" type="button" aria-label="Default" aria-expanded="false"><img src="icons/help.svg" width="16" height="16" alt=""></button><button class="help is-hover" type="button" aria-label="Hover" aria-expanded="false"><img src="icons/help.svg" width="16" height="16" alt=""></button><button class="help is-focus" type="button" aria-label="Focus" aria-expanded="false"><img src="icons/help.svg" width="16" height="16" alt=""></button><button class="help" type="button" aria-label="Open" aria-expanded="true"><img src="icons/help.svg" width="16" height="16" alt=""></button></div>
+<div class="split mt"><h2 class="card-title m0 has-help">Blast radius<button class="help" type="button" aria-label="What is blast radius?" aria-expanded="true"><img src="icons/help.svg" width="16" height="16" alt=""></button></h2><span class="badge level">Wide</span></div>
+<div class="help-pop" style="position:static;margin-top:8px">How far this PR's changes reach. It counts the changed files (lockfiles, snapshots, images and files with no real change are left out) and the top-level modules they touch. The level is the higher of the two: Contained is up to 10 files in 1 module, Moderate 11–30 files or 2–3 modules, Wide 31 or more files or 4 or more modules. It's worked out from the list of changed files only, so it doesn't follow imports into code the PR didn't change. The test line is shown separately and doesn't change the level.</div>
+</section>
+
+<p class="muted">Prototype note: Project info with every field, with long values, and with nothing but the name and counts (no description, website, release or topics).</p>
+<div class="grid-2">
+<section class="card">
+<h2 class="card-title">Project info</h2>
+<p class="proj-name"><a href="https://github.com/international-business-organization/enterprise-session-management-service">international-business-organization/enterprise-session-management-service</a></p>
+<p class="proj-desc">Session, token and account lifecycle service for the platform: refresh tokens, device lists, sign-in history and admin tools, with adapters for Postgres, Redis and DynamoDB.</p>
+<div class="grid-tiles mt-s">
+<div class="inset tile"><p class="label">Stars</p><p class="value">128,904</p></div>
+<div class="inset tile"><p class="label">Forks</p><p class="value">21,377</p></div>
+</div>
+<dl class="proj-facts mt-s">
+<div><dt class="label">Website</dt><dd class="m0"><a href="https://docs.example-organization.dev/session-management/getting-started">docs.example-organization.dev/session-management/getting-started</a></dd></div>
+<div><dt class="label">Latest release</dt><dd class="m0"><a href="https://github.com/international-business-organization/enterprise-session-management-service/releases/tag/v12.0.0-rc.3">Winter 2026 release candidate 3</a> <span class="muted">· Dec 1, 2026</span></dd></div>
+<div><dt class="label">Topics</dt><dd class="m0 chips"><span class="chip">authentication</span><span class="chip">session-management</span><span class="chip">refresh-tokens</span><span class="chip">typescript</span><span class="chip">postgresql</span><span class="chip">redis</span><span class="chip">dynamodb</span><span class="chip">oauth2</span></dd></div>
+</dl>
+</section>
+<section class="card">
+<h2 class="card-title">Project info</h2>
+<p class="proj-name"><a href="https://github.com/octo-dev/avatar-kit">octo-dev/avatar-kit</a></p>
+<div class="grid-tiles mt-s">
+<div class="inset tile"><p class="label">Stars</p><p class="value">3</p></div>
+<div class="inset tile"><p class="label">Forks</p><p class="value">0</p></div>
+</div>
+</section>
+</div>
+
+<p class="muted">Prototype note: the Risk indicators card when every file was scanned, and when several weren't.</p>
+<div class="grid-2">
+<section class="card">
+<h2 class="card-title">Risk indicators</h2>
+<div class="inset no-findings">
+<p class="title">No risky changes detected</p>
+<p>None of the rules matched this PR. The rules only cover known patterns, so this doesn't prove the change is safe.</p>
+</div>
+</section>
+<section class="card">
+<h2 class="card-title">Risk indicators</h2>
+<div class="inset no-findings">
+<p class="title">No risky changes detected</p>
+<p>None of the rules matched this PR. The rules only cover known patterns, so this doesn't prove the change is safe.</p>
+<p class="unscanned-note">3 files weren't scanned (binary or no diff).</p>
+</div>
+</section>
+</div>
+
+<p class="muted">Prototype note: Files by type with all five types and a large lockfile under Config.</p>
+<div class="grid-2">
+<section class="card types">
+<h2 class="card-title">Files by type</h2>
+<div><span>Backend</span><b>24</b><p><span class="add">+1204</span> <span class="del">−386</span></p></div>
+<div><span>Tests</span><b>9</b><p><span class="add">+812</span> <span class="del">−97</span></p></div>
+<div><span>Config</span><b>6</b><p><span class="add">+18450</span> <span class="del">−16203</span></p></div>
+<div><span>Frontend</span><b>3</b><p><span class="add">+96</span> <span class="del">−12</span></p></div>
+<div><span>Docs</span><b>1</b><p><span class="add">+20</span> <span class="del">−0</span></p></div>
+</section>
+</div>
+</div>
+</main>
+</body>
+</html>

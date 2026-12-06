@@ -18,26 +18,29 @@
 
 <main class="wrap">
 <div class="results">
-<div class="lower">
-<section class="card">
-<h2 class="card-title">Risk indicators</h2>
-<div class="level-group"><div class="split m0"><span class="badge sev-critical">Critical</span><span class="t-critical">1 finding</span></div>
-<div class="inset rule"><span>Private key/api key pattern detected<span class="rule-id">R007</span></span><span class="count">1</span></div></div>
-<div class="level-group"><div class="split m0"><span class="badge sev-high">High</span><span class="t-high">2 findings</span></div>
-<div class="inset rule"><span>Authentication check potentially removed<span class="rule-id">R002</span></span><span class="count">1</span></div>
-<div class="inset rule"><span>Production configuration modified<span class="rule-id">R009</span></span><span class="count">1</span></div></div>
-<div class="level-group"><div class="split m0"><span class="badge sev-medium">Medium</span><span class="t-medium">2 findings</span></div>
-<div class="inset rule"><span>Authentication files modified<span class="rule-id">R001</span></span><span class="count">1</span></div>
-<div class="inset rule"><span>Database migration added or modified<span class="rule-id">R003</span></span><span class="count">1</span></div></div>
-<div class="level-group"><div class="split m0"><span class="badge sev-low">Low</span><span class="t-low">1 finding</span></div>
-<div class="inset rule"><span>Dependencies added, removed or upgraded<span class="rule-id">R005</span></span><span class="count">1</span></div></div>
-</section>
-
-<section class="card types">
-<h2 class="card-title">Files by type</h2>
-<div><span>Backend</span><b>5</b><p><span class="add">+285</span> <span class="del">−137</span></p></div>
-<div><span>Config</span><b>2</b><p><span class="add">+9</span> <span class="del">−3</span></p></div>
-<div><span>Frontend</span><b>1</b><p><span class="add">+0</span> <span class="del">−0</span></p></div>
+<p class="muted">Prototype note: continued from <a class="pr-open" href="analysis.html">analysis.html</a> (summary to Files by type). The Blast radius help is open.</p>
+<div class="sections">
+<section class="card full">
+<div class="split help-anchor"><h2 class="card-title m0 has-help">Blast radius<button class="help" type="button" aria-label="What is blast radius?" aria-expanded="true" aria-controls="help-br"><img src="icons/help.svg" width="16" height="16" alt=""></button></h2><span class="badge level">Wide</span>
+<div class="help-pop" id="help-br">How far this PR's changes reach. It counts the changed files (lockfiles, snapshots, images and files with no real change are left out) and the top-level modules they touch. The level is the higher of the two: Contained is up to 10 files in 1 module, Moderate 11–30 files or 2–3 modules, Wide 31 or more files or 4 or more modules. It's worked out from the list of changed files only, so it doesn't follow imports into code the PR didn't change. The test line is shown separately and doesn't change the level.</div></div>
+<div class="blast">
+<dl class="inset m0">
+<div class="metric"><dt class="label">Files</dt><dd class="m0">7 files · 1 excluded</dd><span class="badge level">Contained</span></div>
+<div class="metric"><dt class="label">Modules</dt><dd class="m0">4 modules<div class="chips"><span class="chip">(root)</span><span class="chip">db</span><span class="chip">src/auth</span><span class="chip">src/config</span></div></dd><span class="badge level">Wide</span></div>
+<div class="metric"><dt class="label">Tests</dt><dd class="warn m0">⚠ No tests changed for 4 source files</dd></div>
+</dl>
+<div>
+<h3 class="label mb">Affected areas</h3>
+<div class="areas">
+<div class="inset"><div class="split row m0"><b>Auth</b><span class="count">1 file</span></div>
+<div class="row area-files"><span class="mono">src/auth/session.ts</span><span class="status st-modified">modified</span><span class="badge sev-medium">Medium</span></div></div>
+<div class="inset"><div class="split row m0"><b>Database</b><span class="count">1 file</span></div>
+<div class="row area-files"><span class="mono">db/migrations/0042_refresh_tokens.sql</span><span class="status st-added">added</span><span class="badge sev-medium">Medium</span></div></div>
+<div class="inset"><div class="split row m0"><b>Configuration</b><span class="count">1 file</span></div>
+<div class="row area-files"><span class="mono">next.config.ts</span><span class="status st-modified">modified</span><span class="badge sev-high">High</span></div></div>
+</div>
+</div>
+</div>
 </section>
 
 <section class="card full">
