@@ -263,8 +263,29 @@ Answer, from the guides in `node_modules/next/dist/docs/` and our code:
 ## S6-T17. Replace the Next.js server (boba, kimchi, mochi, M) — task A merged (#108), B and C merged (#109 with #110), D done (2026-12-04); added by the user, 2026-12-04
 Static pages served by Caddy, and the API on a small Hono server. Tasks A to D, findings and risks: `STATIC-FRONTEND.md`. Order: A → B, with kimchi's tests (C) merged into B's branch first → D (docs). Runs alongside the frontend tasks.
 
+## S6-T20. Run `setup.sh` on the server from your own computer (boba, XS) — before the release; added by the user, 2026-12-06
+**Why (user, 2026-12-06):** "let's create a script I can run locally, that will run setup.sh. I already have the ssh key setup for root. That way, this command won't have to run from the third party machine. This way I have less chance to make mistakes during semi-manual deployment." It runs from the user's computer only, never from GitHub Actions, so GitHub never holds root access.
+**Files:** new `deploy/server-setup.sh`; `docs/DEPLOY.md` and the Release steps below via mochi.
+
+**Usage:** `deploy/server-setup.sh <branch>`, e.g. `deploy/server-setup.sh staging`.
+- **Server address:** from the environment variable `DEPLOY_HOST` (an IP, or a `Host` alias from the user's `~/.ssh/config`). If it's not set, stop with a message that says how to set it. The address never goes in the repo, a default or a comment. Logs in as `root` with the user's existing key.
+- **Branch:** must exist on `origin`; anything else stops before connecting.
+- **SSH:** `-o BatchMode=yes -o ConnectTimeout=10`, so a wrong key or address fails at once instead of asking for a password or hanging.
+
+**Steps**
+1. **Show what will change, then ask.** Over SSH, print the commit the server checkout is on and the one it will move to, and `git diff --stat` of `deploy/` and `.nvmrc` between the two. Then ask `Run setup.sh from <branch> on <host>? [y/N]`. Anything but `y` stops.
+2. **On the server, in one SSH session** (`bash -s` with the commands sent on stdin, `set -euo pipefail`):
+   - `cd /root/pr-intelligence`; stop if the checkout has uncommitted changes.
+   - `git fetch origin`, then `git switch --detach origin/<branch>`. Detached, so there's no local branch to pull or merge, and no need to switch back to `main` afterwards: every run fetches fresh.
+   - `deploy/setup.sh /root/deploy.pub`, with its output shown as it runs.
+3. **Check the site from the user's computer:** `/health` answers `"status":"ok"` and the home page has its scripts (reuse `deploy/check-site.sh` if it fits; the live release sha comes from `/health`, because `setup.sh` doesn't deploy).
+4. **On failure at any step,** exit non-zero and print the rollback: `deploy/server-setup.sh main`.
+
+**Out of scope:** deploying a release (that stays `deploy.yml`), first-time server setup (`git clone` on a fresh server stays in `docs/DEPLOY.md`).
+**Acceptance:** `bash -n` and Biome-free (shell isn't linted); refuses to run without `DEPLOY_HOST`, with an unknown branch, or without `y`; never prints or stores the address beyond what the user passed. Agents can't reach the server: the PR's "Manual checks" note gives the user the run for this release (`DEPLOY_HOST=… deploy/server-setup.sh staging`), what each step should print, and a dry check (`n` at the prompt) to try first.
+
 ## Release
-**All release tasks merged (2026-12-06).** `deploy/Caddyfile` hasn't changed since the Mac check at f5c9830, so step 1 stands. In this order, once all tasks above are merged. The user does each step. The "Manual checks" lists are in #109.
+**All release tasks merged (2026-12-06), except S6-T20 (added by the user the same day so step 2 runs from the user's computer). Merge #114 after S6-T20; step 2 then becomes `deploy/server-setup.sh staging`.** `deploy/Caddyfile` hasn't changed since the Mac check at f5c9830, so step 1 stands. In this order, once all tasks above are merged. The user does each step. The "Manual checks" lists are in #109.
 1. **Done (user, 2026-12-04, #109 at f5c9830): "everything in #1 worked".** Repeat it only if `deploy/Caddyfile` changes before the release. Try the new Caddyfile on the Mac (#109, list 1). It's the only check, before the live server, that the new Caddyfile works with the release that is live now; before this, it was only checked by reading Caddy's docs. If its last check fails, stop: don't run `setup.sh`.
 2. Merge `sprint-6` into `staging`.
 3. **On the server, as root, run `setup.sh` from `staging`**, because a deploy doesn't update Caddy. Without this step, the new release has no home page:
