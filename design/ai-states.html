@@ -81,7 +81,7 @@
     <div class="callout inset err" role="alert"><span class="ico t-critical">!</span><div><b>Assessment failed</b><p>Claude's answer couldn't be read, even after one retry. Try again.</p></div></div>
     <div class="callout inset err" role="alert"><span class="ico t-critical">!</span><div><b>Assessment failed</b><p>Anthropic's API returned an error. Try again later.</p></div></div>
     <div class="callout inset err" role="alert"><span class="ico t-critical">!</span><div><b>Couldn't reach Anthropic</b><p>Check your connection and try again.</p></div></div>
-  <p class="usage">From Anthropic: 401 invalid key · 429 rate limited · 403 account limit · refusal: declined · unreadable answer after one retry: invalid output · 5xx provider error · no response: network</p>
+  <p class="usage">From Anthropic: 401 invalid key · 429 spend limit (enforced_spend_limit_reached), 402 low credit, 403, 404 for the model: account limit · other 429 rate limited · 5xx, 529, 400, 413 and anything unmapped: provider error · refusal: declined · unreadable answer after one retry: invalid output · no response: network</p>
   </section>
 </main>
 </body>
