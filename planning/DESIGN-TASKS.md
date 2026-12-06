@@ -207,6 +207,16 @@ Differences from S6-T5 where the app's version is the right one:
 - "Files by severity" skeleton at 768 and 375 px: remove the extra 12 px at the bottom.
 - **Also (user, 2026-12-05, #121):** in the landing page samples, "Overall risk" and its badge are right-aligned at phone width too, as in the app.
 
+## D17. Fewer font files (galbi, XS) — can start now, before D13; added by the user, 2026-12-06
+**Why (user, 2026-12-06):** asked how much data fonts cost. Each visit downloads about 89 KB of fonts (Latin, all preloaded; build of 2026-12-04): Plex Sans 400–700 is one variable file (40 KB), Plex Sans Condensed 600 + 700 two files (29 KB), Plex Mono 400 + 500 two files (20 KB). Dropping one weight of Condensed and one of Mono saves about 24 KB (89 → 65 KB). The user decides from what galbi shows.
+**Scope**
+1. List where each Condensed weight (600, 700) and each Mono weight (400, 500) is used in `design/` and in `app/` (read only), with the token or class.
+2. A comparison page, `design/font-weights.html`, showing the real places side by side, today vs one weight: Condensed all-600 and all-700; Mono all-400 and all-500. Use the actual headings, numbers and code lines from `landing.html` and `analysis.html`, at 375 and 1280 px.
+3. Check, without a browser, whether Google's IBM Plex Sans has a width axis (`wdth`) that reaches the Condensed width (one light request for the Google Fonts CSS with `wdth` is fine). If it does, add a third column to the page: Condensed headings drawn from Plex Sans at that width, and note how much bigger the Plex Sans file gets with the axis. If it doesn't, say so and leave this out.
+4. A recommendation in the PR, with the size saved by each option.
+**Out of scope:** changing `design/tokens.css` or the app. Once the user picks, mochi writes a small task for takoyaki (`app/layout.tsx` weights, STYLEGUIDE.md via mochi).
+**Acceptance:** the page shows every option at both widths; the usage list is complete; no browser for agents, the visual comparison is a "Manual checks" note for the user.
+
 ## D14. Results layout from 1024 px (Sprint 6, S6-T16) (galbi, XS) — merged (#119, 2026-12-05); added by the user, 2026-12-05
 The prototype follows the app: from 1024 px up, Risk indicators and Files by type side by side, Changed files at full width below; below 1024 px unchanged (user, after a browser check of #115: the file list was "very difficult to read" at 1024 px). Update `analysis.html`, `analysis-files.html`, `analysis-empty.html` and the loading page to match `PRResults.tsx` and `PRResultsSkeleton.tsx` as merged in #115. Files by type rows alternate colors like the Changed files list (`--surface-inset` on odd rows), at every width (user, 2026-12-05). No new design choices.
 
