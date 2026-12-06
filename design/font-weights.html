@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Font weights · PR Intelligence prototype</title>
+<link rel="icon" href="brand/favicon.svg">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="paper.css">
+<link rel="stylesheet" href="analysis.css">
+<link rel="stylesheet" href="sample.css">
+<link rel="stylesheet" href="how.css">
+<link rel="stylesheet" href="font-weights.css">
+</head>
+<body>
+<main class="wrap">
+<section class="fw-intro">
+<h1>Font weights: one fewer file each? (D17)</h1>
+<p>Every visit downloads five font files, 89.1 KB in all (Latin, as Google serves them to Chrome, 2026-12-06). Each section below shows the real headings, numbers and code lines in every option. Look at it at 1280 px and at 375 px.</p>
+</section>
+
+<table class="fw-sizes">
+<thead class="label"><tr><th>Option</th><th class="r">Fonts</th><th class="r">Saved</th></tr></thead>
+<tbody>
+<tr><td>Today: Plex Sans 400–700 (40.2), Condensed 600 (14.8) + 700 (14.0), Mono 400 (10.0) + 500 (10.1)</td><td class="r">89.1 KB</td><td class="r">–</td></tr>
+<tr><td>Condensed all 600</td><td class="r">75.1 KB</td><td class="r">14.0 KB</td></tr>
+<tr><td>Condensed all 700</td><td class="r">74.3 KB</td><td class="r">14.8 KB</td></tr>
+<tr><td>Mono all 400</td><td class="r">79.0 KB</td><td class="r">10.1 KB</td></tr>
+<tr><td>Mono all 500</td><td class="r">79.1 KB</td><td class="r">10.0 KB</td></tr>
+<tr><td>Condensed all 600 + Mono all 400</td><td class="r">65.0 KB</td><td class="r">24.1 KB</td></tr>
+<tr><td>Plex Sans with width axis (60.4) instead of both Condensed files</td><td class="r">80.4 KB</td><td class="r">8.7 KB</td></tr>
+<tr><td>Plex Sans with width axis + Mono all 400</td><td class="r">70.4 KB</td><td class="r">18.7 KB</td></tr>
+</tbody>
+</table>
+
+<section class="fw-section">
+<h2>Plex Sans Condensed</h2>
+<p>Today 700 for the hero heading and the wordmark, 600 for card titles. The last option draws them from Plex Sans at 75% width (its width axis goes from 75% to 100%; Condensed is the 75% width).</p>
+<div class="fw-group">
+<h3 class="label">Hero heading (landing page)</h3>
+<div class="compare rows">
+<figure class="opt today"><figcaption>Today<span>600 and 700, 28.8 KB</span></figcaption>
+<div class="hero"><h1>Analyze GitHub Pull Requests</h1></div>
+</figure>
+<figure class="opt c600"><figcaption>All 600<span>saves 14.0 KB</span></figcaption>
+<div class="hero"><h1>Analyze GitHub Pull Requests</h1></div>
+</figure>
+<figure class="opt c700"><figcaption>All 700<span>saves 14.8 KB</span></figcaption>
+<div class="hero"><h1>Analyze GitHub Pull Requests</h1></div>
+</figure>
+<figure class="opt wdth"><figcaption>Plex Sans at 75% width<span>no Condensed files; Plex Sans +20.1 KB; saves 8.7 KB</span></figcaption>
+<div class="hero"><h1>Analyze GitHub Pull Requests</h1></div>
+</figure>
+</div>
+</div>
+<div class="fw-group">
+<h3 class="label">Wordmark (header, every page)</h3>
+<div class="compare">
+<figure class="opt today"><figcaption>Today<span>600 and 700, 28.8 KB</span></figcaption>
+<div class="lockup"><img src="brand/mark.svg" alt=""><span class="wordmark">PR Intelligence</span></div>
+</figure>
+<figure class="opt c600"><figcaption>All 600<span>saves 14.0 KB</span></figcaption>
+<div class="lockup"><img src="brand/mark.svg" alt=""><span class="wordmark">PR Intelligence</span></div>
+</figure>
+<figure class="opt c700"><figcaption>All 700<span>saves 14.8 KB</span></figcaption>
+<div class="lockup"><img src="brand/mark.svg" alt=""><span class="wordmark">PR Intelligence</span></div>
+</figure>
+<figure class="opt wdth"><figcaption>Plex Sans at 75% width<span>no Condensed files; Plex Sans +20.1 KB; saves 8.7 KB</span></figcaption>
+<div class="lockup"><img src="brand/mark.svg" alt=""><span class="wordmark">PR Intelligence</span></div>
+</figure>
+</div>
+</div>
+<div class="fw-group">
+<h3 class="label">Card titles (landing sample and results)</h3>
+<div class="compare">
+<figure class="opt today"><figcaption>Today<span>600 and 700, 28.8 KB</span></figcaption>
+<div class="card"><h2 class="sample-title">Sample analysis</h2>
+<h2 class="card-title">Risk indicators</h2>
+<h2 class="card-title">Changed files (8)</h2>
+<h2 class="card-title">Affected areas</h2>
+</div>
+</figure>
+<figure class="opt c600"><figcaption>All 600<span>saves 14.0 KB</span></figcaption>
+<div class="card"><h2 class="sample-title">Sample analysis</h2>
+<h2 class="card-title">Risk indicators</h2>
+<h2 class="card-title">Changed files (8)</h2>
+<h2 class="card-title">Affected areas</h2>
+</div>
+</figure>
+<figure class="opt c700"><figcaption>All 700<span>saves 14.8 KB</span></figcaption>
+<div class="card"><h2 class="sample-title">Sample analysis</h2>
+<h2 class="card-title">Risk indicators</h2>
+<h2 class="card-title">Changed files (8)</h2>
+<h2 class="card-title">Affected areas</h2>
+</div>
+</figure>
+<figure class="opt wdth"><figcaption>Plex Sans at 75% width<span>no Condensed files; Plex Sans +20.1 KB; saves 8.7 KB</span></figcaption>
+<div class="card"><h2 class="sample-title">Sample analysis</h2>
+<h2 class="card-title">Risk indicators</h2>
+<h2 class="card-title">Changed files (8)</h2>
+<h2 class="card-title">Affected areas</h2>
+</div>
+</figure>
+</div>
+</div>
+</section>
+
+<section class="fw-section">
+<h2>Plex Mono</h2>
+<p>Today 500 only for "How it works" and its three step titles; 400 for everything else in mono.</p>
+<div class="fw-group">
+<h3 class="label">How it works (landing page)</h3>
+<div class="compare rows">
+<figure class="opt today"><figcaption>Today<span>400 and 500, 20.1 KB</span></figcaption>
+<div class="how"><div class="terminal-case"><div class="terminal-screen">
+<h2>How it works</h2>
+<ol>
+<li><strong>Paste a PR link.</strong> Any public GitHub pull request.</li>
+<li><strong>The rules check the changes.</strong> Fixed rules look for risky patterns, mainly in JavaScript and TypeScript. No AI involved.</li>
+<li><strong>See where to look first.</strong> Findings by severity, the areas affected and how far the change spreads.</li>
+</ol>
+</div></div></div>
+</figure>
+<figure class="opt m400"><figcaption>All 400<span>saves 10.1 KB</span></figcaption>
+<div class="how"><div class="terminal-case"><div class="terminal-screen">
+<h2>How it works</h2>
+<ol>
+<li><strong>Paste a PR link.</strong> Any public GitHub pull request.</li>
+<li><strong>The rules check the changes.</strong> Fixed rules look for risky patterns, mainly in JavaScript and TypeScript. No AI involved.</li>
+<li><strong>See where to look first.</strong> Findings by severity, the areas affected and how far the change spreads.</li>
+</ol>
+</div></div></div>
+</figure>
+<figure class="opt m500"><figcaption>All 500<span>saves 10.0 KB</span></figcaption>
+<div class="how"><div class="terminal-case"><div class="terminal-screen">
+<h2>How it works</h2>
+<ol>
+<li><strong>Paste a PR link.</strong> Any public GitHub pull request.</li>
+<li><strong>The rules check the changes.</strong> Fixed rules look for risky patterns, mainly in JavaScript and TypeScript. No AI involved.</li>
+<li><strong>See where to look first.</strong> Findings by severity, the areas affected and how far the change spreads.</li>
+</ol>
+</div></div></div>
+</figure>
+</div>
+</div>
+<div class="fw-group">
+<h3 class="label">Rule IDs, file paths, line counts and module names (results)</h3>
+<div class="compare">
+<figure class="opt today"><figcaption>Today<span>400 and 500, 20.1 KB</span></figcaption>
+<div class="card">
+<div class="inset rule"><span>Private key/api key pattern detected<span class="rule-id">R007</span></span><span class="count">1</span></div>
+<div class="mono-list mt">
+<span class="mono">src/config/keys.ts</span>
+<span class="mono">db/migrations/0042_refresh_tokens.sql</span>
+</div>
+<div class="types mt"><div><span>Backend</span><b>5</b><p><span class="add">+285</span> <span class="del">−137</span></p></div>
+<div><span>Config</span><b>2</b><p><span class="add">+9</span> <span class="del">−3</span></p></div></div>
+<div class="chips mt"><span class="chip">(root)</span><span class="chip">db</span><span class="chip">src/auth</span><span class="chip">src/config</span></div>
+</div>
+</figure>
+<figure class="opt m400"><figcaption>All 400<span>saves 10.1 KB</span></figcaption>
+<div class="card">
+<div class="inset rule"><span>Private key/api key pattern detected<span class="rule-id">R007</span></span><span class="count">1</span></div>
+<div class="mono-list mt">
+<span class="mono">src/config/keys.ts</span>
+<span class="mono">db/migrations/0042_refresh_tokens.sql</span>
+</div>
+<div class="types mt"><div><span>Backend</span><b>5</b><p><span class="add">+285</span> <span class="del">−137</span></p></div>
+<div><span>Config</span><b>2</b><p><span class="add">+9</span> <span class="del">−3</span></p></div></div>
+<div class="chips mt"><span class="chip">(root)</span><span class="chip">db</span><span class="chip">src/auth</span><span class="chip">src/config</span></div>
+</div>
+</figure>
+<figure class="opt m500"><figcaption>All 500<span>saves 10.0 KB</span></figcaption>
+<div class="card">
+<div class="inset rule"><span>Private key/api key pattern detected<span class="rule-id">R007</span></span><span class="count">1</span></div>
+<div class="mono-list mt">
+<span class="mono">src/config/keys.ts</span>
+<span class="mono">db/migrations/0042_refresh_tokens.sql</span>
+</div>
+<div class="types mt"><div><span>Backend</span><b>5</b><p><span class="add">+285</span> <span class="del">−137</span></p></div>
+<div><span>Config</span><b>2</b><p><span class="add">+9</span> <span class="del">−3</span></p></div></div>
+<div class="chips mt"><span class="chip">(root)</span><span class="chip">db</span><span class="chip">src/auth</span><span class="chip">src/config</span></div>
+</div>
+</figure>
+</div>
+</div>
+</section>
+</main>
+</body>
+</html>

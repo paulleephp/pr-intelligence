@@ -1,0 +1,119 @@
+/* D17: font weight comparison. A decision page, not a product page.
+   Plex Sans with its width axis (wdth 75–100), for the "Plex Sans at 75%" column.
+   It has the same family name as the face in tokens.css; at the normal width
+   both draw the same letters, and font-stretch: 75% picks this file. */
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wdth,wght@75..100,400..700&display=swap");
+
+.fw-intro {
+  max-width: 48rem;
+  margin: 48px 0 32px;
+}
+.fw-intro h1 {
+  font: 600 1.75rem / 1.2 var(--font-display);
+}
+.fw-intro p {
+  margin-top: 8px;
+  color: var(--text-secondary);
+}
+.fw-sizes {
+  width: 100%;
+  max-width: 48rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.fw-sizes th,
+.fw-sizes td {
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid var(--surface-border);
+  text-align: left;
+  vertical-align: top;
+}
+.fw-sizes th {
+  font-weight: 500;
+}
+.fw-sizes .r {
+  text-align: right;
+}
+.fw-section {
+  margin: 48px 0;
+}
+.fw-section > h2 {
+  font: 600 1.3rem var(--font-display);
+}
+.fw-section > p {
+  margin-top: 4px;
+  color: var(--text-secondary);
+}
+.fw-group {
+  margin-top: 24px;
+}
+.fw-group > h3 {
+  margin-bottom: 12px;
+}
+/* The options side by side; one column on phones. */
+.compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+/* Wide specimens (the hero heading, the terminal) one under another, so they
+   wrap as they do on the page. */
+.compare.rows {
+  grid-template-columns: minmax(0, 1fr);
+}
+.opt {
+  min-width: 0;
+  margin: 0;
+}
+.opt > figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--surface-border);
+  font-weight: 500;
+}
+.opt > figcaption span {
+  color: var(--text-faint);
+  font-weight: 400;
+}
+.opt.today > figcaption {
+  border-bottom-color: var(--focus);
+}
+.opt .hero {
+  padding: 0;
+}
+.opt .how {
+  margin: 0;
+}
+.opt .card-title + .card-title,
+.opt .sample-title + .card-title {
+  margin-top: 4px;
+}
+.opt .mono-list {
+  display: grid;
+  gap: 8px;
+}
+.opt .mono-list .mono {
+  overflow-wrap: anywhere;
+}
+
+/* The options. Only the weight (and for the axis, the font) changes. */
+.opt.c600 :is(.hero h1, .wordmark, .card-title, .sample-title) {
+  font-weight: 600;
+}
+.opt.c700 :is(.hero h1, .wordmark, .card-title, .sample-title) {
+  font-weight: 700;
+}
+.opt.wdth :is(.hero h1, .wordmark, .card-title, .sample-title) {
+  font-family: "IBM Plex Sans", sans-serif;
+  font-stretch: 75%;
+}
+.opt.m400 :is(.how h2, .how strong) {
+  font-weight: 400;
+}
+.opt.m500 :is(.terminal-screen, .how h2, .how strong, .mono, .chip, .rule-id, .types p) {
+  font-weight: 500;
+}
