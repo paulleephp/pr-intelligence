@@ -107,11 +107,13 @@ Landing page only, except the printer, which also shows while "Analyzing PR" run
 
 ### Typography
 
-| Role | Font | Token |
-|------|------|-------|
-| Body | IBM Plex Sans, falling back to the system UI font | `--font-body` |
-| Display (title, wordmark, section headings) | IBM Plex Sans Condensed | `--font-display` |
-| Code, file paths, line numbers | IBM Plex Mono | `--font-mono` |
+| Role | Font | Weights | Token |
+|------|------|---------|-------|
+| Body | IBM Plex Sans, falling back to the system UI font | 400–700 (one variable file) | `--font-body` |
+| Display (title, wordmark, section headings) | IBM Plex Sans Condensed | 600 only | `--font-display` |
+| Code, file paths, line numbers | IBM Plex Mono | 400 only | `--font-mono` |
+
+**One weight each for Condensed and Mono (user, 2026-12-06, D17):** each extra weight is another font file every visitor downloads (Condensed 700 was 14 KB, Mono 500 10 KB). Don't use `font-bold` with the display font or `font-medium`/`font-semibold` with mono: the file isn't loaded, so browsers draw a fake bold. Adding a weight back is a design decision for the user.
 
 ### Usage rules
 

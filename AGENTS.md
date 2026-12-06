@@ -163,12 +163,4 @@ This list is the authoritative one, including planned decisions. `docs/DESIGN-DE
 18. **R018 script permission change**: severity medium. A heuristic, because GitHub doesn't send file modes: status `modified`, no patch, 0/0 lines, and a runnable path (extension `sh`, `bash`, `zsh`, `ksh`, `fish`, `command`, or any file under `bin/`, `scripts/`, `.husky/`, `.githooks/`). Runs on every file, including unscanned ones; not JS/TS-gated; no Affected Area. The message always says "likely". R017 (exported signature changed) was dropped before merge: TypeScript's type check already catches broken callers, so it only helped plain JavaScript
 19. **Hosting (user 2026-12-02; live since 2026-12-03)**: the app moved from Vercel to our own VPS (RackNerd KVM, Ubuntu 24.04, 1 GB RAM, 1 CPU, chosen for cost). GitHub Actions runs the checks and builds; the server only runs the result, with no access log. **No Next.js server in production (S6-T17, user 2026-12-04):** Caddy serves the static pages from `site/` and passes the rest to the Hono API under systemd. Caddy lets only GET and HEAD through, plus `POST /api/pr/assessment` for Sprint 7. Static export doesn't support Cache Components, so don't take a Next.js major version that makes them mandatory. A change to the Caddyfile needs a `setup.sh` run by the user. Deploys run only on merge to `main`, which the user does. Server IP, keys and tokens live in GitHub secrets and on the server, never in the public repo. Domain `prrev.you` with HTTPS (Caddy, Let's Encrypt). HTTPS is required for Sprint 7's bring-your-own-key feature
 
-<!-- BEGIN:nextjs-agent-rules -->
 
-## This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
