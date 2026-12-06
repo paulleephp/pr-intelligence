@@ -207,13 +207,19 @@ Differences from S6-T5 where the app's version is the right one:
 - "Files by severity" skeleton at 768 and 375 px: remove the extra 12 px at the bottom.
 - **Also (user, 2026-12-05, #121):** in the landing page samples, "Overall risk" and its badge are right-aligned at phone width too, as in the app.
 
-## D17. Fewer font files (galbi, XS) — can start now, before D13; added by the user, 2026-12-06
+## D17. Fewer font files (galbi, XS) — PR #128 open, waiting for the user's pick; added by the user, 2026-12-06
 **Why (user, 2026-12-06):** asked how much data fonts cost. Each visit downloads about 89 KB of fonts (Latin, all preloaded; build of 2026-12-04): Plex Sans 400–700 is one variable file (40 KB), Plex Sans Condensed 600 + 700 two files (29 KB), Plex Mono 400 + 500 two files (20 KB). Dropping one weight of Condensed and one of Mono saves about 24 KB (89 → 65 KB). The user decides from what galbi shows.
 **Scope**
 1. List where each Condensed weight (600, 700) and each Mono weight (400, 500) is used in `design/` and in `app/` (read only), with the token or class.
 2. A comparison page, `design/font-weights.html`, showing the real places side by side, today vs one weight: Condensed all-600 and all-700; Mono all-400 and all-500. Use the actual headings, numbers and code lines from `landing.html` and `analysis.html`, at 375 and 1280 px.
 3. Check, without a browser, whether Google's IBM Plex Sans has a width axis (`wdth`) that reaches the Condensed width (one light request for the Google Fonts CSS with `wdth` is fine). If it does, add a third column to the page: Condensed headings drawn from Plex Sans at that width, and note how much bigger the Plex Sans file gets with the axis. If it doesn't, say so and leave this out.
 4. A recommendation in the PR, with the size saved by each option.
+**Findings in #128 (galbi, 2026-12-06):**
+- Usage: Condensed 700 = the wordmark and the hero h1 only; Condensed 600 = every card title (`CARD_TITLE`), the sample title and the AI section head. Mono 500 = only "How it works" and its 3 step titles; Mono 400 = all other mono text.
+- Sizes (Latin): today 89.1 KB. Condensed all 600 saves 14.0 KB, all 700 saves 14.8 KB. Mono all 400 saves 10.1 KB, all 500 saves 10.0 KB. Both one-weight changes: 65.0 KB.
+- Width axis: Google's Plex Sans has `wdth` 75–100 (Condensed is 75%). It makes Plex Sans 20.1 KB bigger and replaces both Condensed files: 80.4 KB, a saving of only 8.7 KB.
+- Recommendation: Condensed all 600 + Mono all 400, saving 24.1 KB. Card titles unchanged; the hero h1 and the wordmark (part of the logo lockup) go one step lighter; the 4 Mono 500 lines already stand out by colour.
+- For takoyaki's follow-up: the weights in `app/layout.tsx`; `font-bold` → `font-semibold` on the `page.tsx` h1 and the Header wordmark (otherwise browsers draw a fake bold); remove `font-medium` in `HowItWorks.tsx`.
 **Out of scope:** changing `design/tokens.css` or the app. Once the user picks, mochi writes a small task for takoyaki (`app/layout.tsx` weights, STYLEGUIDE.md via mochi).
 **Acceptance:** the page shows every option at both widths; the usage list is complete; no browser for agents, the visual comparison is a "Manual checks" note for the user.
 
