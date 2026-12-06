@@ -207,7 +207,7 @@ Differences from S6-T5 where the app's version is the right one:
 - "Files by severity" skeleton at 768 and 375 px: remove the extra 12 px at the bottom.
 - **Also (user, 2026-12-05, #121):** in the landing page samples, "Overall risk" and its badge are right-aligned at phone width too, as in the app.
 
-## D17. Fewer font files (galbi, XS) (Sprint 7) — PR #129 into `sprint-7` (moved from #128 at the user's request); **user picked Condensed all 600 + Mono all 400 (2026-12-06: "galbi's pick looks good")**; added by the user, 2026-12-06
+## D17. Fewer font files (galbi, XS) (Sprint 7) — PR #129 into `sprint-7` (moved from #128 at the user's request), pick applied in `design/` (2107dae), ready for review; **user picked Condensed all 600 + Mono all 400 (2026-12-06: "galbi's pick looks good")**; added by the user, 2026-12-06
 **Why (user, 2026-12-06):** asked how much data fonts cost. Each visit downloads about 89 KB of fonts (Latin, all preloaded; build of 2026-12-04): Plex Sans 400–700 is one variable file (40 KB), Plex Sans Condensed 600 + 700 two files (29 KB), Plex Mono 400 + 500 two files (20 KB). Dropping one weight of Condensed and one of Mono saves about 24 KB (89 → 65 KB). The user decides from what galbi shows.
 **Scope**
 1. List where each Condensed weight (600, 700) and each Mono weight (400, 500) is used in `design/` and in `app/` (read only), with the token or class.
@@ -220,6 +220,7 @@ Differences from S6-T5 where the app's version is the right one:
 - Width axis: Google's Plex Sans has `wdth` 75–100 (Condensed is 75%). It makes Plex Sans 20.1 KB bigger and replaces both Condensed files: 80.4 KB, a saving of only 8.7 KB.
 - Recommendation: Condensed all 600 + Mono all 400, saving 24.1 KB. Card titles unchanged; the hero h1 and the wordmark (part of the logo lockup) go one step lighter; the 4 Mono 500 lines already stand out by colour.
 - For takoyaki's follow-up: the weights in `app/layout.tsx`; `font-bold` → `font-semibold` on the `page.tsx` h1 and the Header wordmark (otherwise browsers draw a fake bold); remove `font-medium` in `HowItWorks.tsx`.
+**Applied in #129 (galbi, 2026-12-06):** `tokens.css` loads only Condensed 600 and Mono 400; `.wordmark` and `.hero h1` are 600; `.how h2` is 400 and `.how strong` no longer sets a weight. Only `font-weights.html` (the record) still loads Condensed 700 and Mono 500, for its "Today" column.
 **After the pick:** galbi adds to #129 the change in `design/` itself (no Condensed 700 or Mono 500 left: hero h1 and wordmark at 600, "How it works" titles at 400, and `tokens.css`/`components.css` if they name those weights), so the merged prototype matches; the user's merge of #129 approves it. takoyaki then builds S7-T13.
 **Out of scope (first pass):** changing `design/tokens.css` or the app. Once the user picks, mochi writes a small task for takoyaki (`app/layout.tsx` weights, STYLEGUIDE.md via mochi).
 **Acceptance:** the page shows every option at both widths; the usage list is complete; no browser for agents, the visual comparison is a "Manual checks" note for the user.
@@ -242,7 +243,7 @@ Pages: `analysis.html`, `analysis-files.html`, `analysis-empty.html` and the loa
 **Why (user):** "Another prioritized task for next sprint. Add tooltip with question mark icon next to Blast radius header. It should explain what blast radius is when clicked or hovered over it"
 Behavior and draft text: `SPRINT7-TASKS.md` S7-T7. Design: the question-mark icon (a new file in `design/icons/`, sized and colored to sit after the "Blast radius" heading without competing with the level badge), its hover and focus states, and the popup (width, position, arrow or none, how it stays on screen at 375 px). States in `analysis.html` at 375 and 1280 px, plus the button and popup in `components.html`. No browser for agents: visual check as a "Manual checks" note.
 
-## D13. After submit: the PR being analyzed and "Analyze another PR" (Sprint 7, S7-T6) (galbi, S) — first in Sprint 7, can start after the Sprint 6 release; added by the user, 2026-12-05
+## D13. After submit: the PR being analyzed and "Analyze another PR" (Sprint 7, S7-T6) (galbi, S) — PR #130 into `sprint-7`, in review; added by the user, 2026-12-05
 **Why (user):** "Also, on mobile, after clicking analyzing PR, the page should scroll to below; it currently looks like nothing happened. We can also Hide the input after entering the PR URL and give user option to analyze another PR after the analysis is complete. This can be put on next sprint, but with higher priority than the rest"
 Behavior is in `SPRINT7-TASKS.md` S7-T6. Design:
 - The compact line that replaces the form after submit: what it shows (for example `owner/repo #123` and the PR title once known), on phone and desktop, in the loading state and with results.
@@ -250,6 +251,11 @@ Behavior is in `SPRINT7-TASKS.md` S7-T6. Design:
 - An error state, with the input back and the URL kept.
 - How far the page scrolls on submit on a phone: the top of the results area at the top of the screen, below or without the header.
 Pages: `landing.html` states at 375 and 1280 px, plus the button in `components.html`. PR into `sprint-6` or the Sprint 7 branch, whichever is open then. No browser for agents: visual check as a "Manual checks" note.
+**Design in #130 (galbi, 2026-12-06):**
+- After submit, the form gives way to a compact inset line as wide as the form: "Analyzing acme/api #142", then "Results for acme/api #142". When the analysis is complete, an outlined secondary "Analyze another PR" button sits at its right end (full width on phones). The form comes back in place, empty and focused, with the results kept below. The error state is the form with the URL kept, as today.
+- **No PR title in the line:** `use-pr-report` fetches metadata and analysis together, so the title only arrives with the results, and the summary card right below already shows it.
+- **Scroll target is the compact line**, 16 px below the sticky header (`scroll-margin-top: 80px`), so the PR name and the button stay in view with "Analyzing PR" below them. This replaces the skeleton as the target in S7-T6 point 1.
+- **Pages:** the states are on a new `after-submit.html`, plus `loading.html` and `analysis.html` (which now use the line, `id="analysis"`). `landing.html` stays the before-submit state (it's close to Biome's 10 KB limit). New styles are in `after-submit.css`, because `components.css` is near the same limit.
 
 ## D12. Placeholder in the PR input (Sprint 6, S6-T18) (galbi, XS) — merged (#117, 2026-12-05); added by the user, 2026-12-05
 The user's change, no design choice left: the PR input's placeholder becomes "Enter your PR URL" (was `https://github.com/owner/repo/pull/123`, which on a phone looks like an entered URL), in a new, lighter token `--text-placeholder: #577b6d` (4.65:1 on `--surface-card`; nothing lighter, because text needs 4.5:1). Change `design/tokens.css`, `.field input::placeholder` in `design/components.css`, and the placeholder in `landing.html` and `components.html`. The API key inputs (`sk-ant-…`) keep their text and use the new color too. takoyaki builds S6-T18 alongside, without waiting.
