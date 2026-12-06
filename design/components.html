@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="paper.css">
 <link rel="stylesheet" href="analysis.css">
 <link rel="stylesheet" href="machines.css">
+<link rel="stylesheet" href="after-submit.css">
 <style>
 .sheet { display: grid; gap: 32px; padding-block: 40px 64px; }
 .sheet h2 { font: 600 1.3rem var(--font-display); margin-bottom: 12px; }
@@ -54,6 +55,11 @@
       <form class="pr-form"><p class="label">Loading</p><div class="field"><input type="url" value="https://github.com/acme/api/pull/142" aria-label="Loading" aria-describedby="hint-loading" disabled><button class="btn" type="button" disabled>Analyze PR</button></div><p class="form-hint" id="hint-loading">Paste the link to a public GitHub pull request, then press Analyze PR.</p></form>
       <form class="pr-form"><p class="label">Error</p><div class="field is-error"><input type="url" value="https://github.com/acme/api/issues/9" aria-label="Error" aria-describedby="hint-error form-error" aria-invalid="true"><button class="btn" type="button">Analyze PR</button></div><p class="form-hint" id="hint-error">Paste the link to a public GitHub pull request, then press Analyze PR.</p><p class="form-error" id="form-error" role="alert">Failed to analyze PR. Please check the GitHub URL.</p></form>
     </div>
+  </section>
+
+  <section>
+    <h2>Secondary button: default, hover, focus</h2>
+    <div class="line"><button class="btn-secondary" type="button">Analyze another PR</button><button class="btn-secondary is-hover" type="button">Analyze another PR</button><button class="btn-secondary is-focus" type="button">Analyze another PR</button></div>
   </section>
 
   <section>
