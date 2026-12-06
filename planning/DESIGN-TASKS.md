@@ -207,6 +207,15 @@ Differences from S6-T5 where the app's version is the right one:
 - "Files by severity" skeleton at 768 and 375 px: remove the extra 12 px at the bottom.
 - **Also (user, 2026-12-05, #121):** in the landing page samples, "Overall risk" and its badge are right-aligned at phone width too, as in the app.
 
+## D18. AI section: key goes straight to Anthropic, plus copy and download (Sprint 7, S7-T4) (galbi, S) — after D16; added by the user, 2026-12-06
+**Why (user, 2026-12-06):** "I like A, B, no key on server". The key now goes from the browser straight to Anthropic, and the same payload can be copied or downloaded without a key (SPRINT7.md "Bring your own key", Frontend 2 and 5).
+**Scope** (update the merged D2 pages: `ai-assessment.html`, `ai-states.html`, `ai-results.html`)
+- **Key wording** on every key form, with the lock icon in both places: it goes from the browser straight to Anthropic, never to our server, and is never stored; plus a short tip to use a key from a workspace with a low spend limit. Draft: "Bring your own key. It goes from your browser straight to Anthropic, never to our server, and is never stored. Tip: use a key from a workspace with a low spend limit." Propose final copy in the PR; the user approves it with the merge.
+- **Copy and download:** "Copy for Claude" and "Download JSON" (secondary, not competing with "Assess"), with a short line on what they're for ("No key? Copy the findings and our instructions into your own Claude."). Where they sit next to the key form, the "Copied" confirmation (announced, not colour alone), and phone width.
+- **States:** over 10 KB now shows "Too large for AI assessment (over 10 KB)" with copy and download still offered; a new state over 30 KB, with neither (wording proposed in the PR). Add a `network` error ("Couldn't reach Anthropic") to the errors.
+- Keep each file under Biome's 10 KB; split styles into a new CSS file if needed (as in D13).
+**Acceptance:** every changed state at 375 and 1280 px; no browser for agents, "Manual checks" note for the user.
+
 ## D17. Fewer font files (galbi, XS) (Sprint 7) — PR #129 into `sprint-7` (moved from #128 at the user's request), pick applied in `design/` (2107dae), ready for review; **user picked Condensed all 600 + Mono all 400 (2026-12-06: "galbi's pick looks good")**; added by the user, 2026-12-06
 **Why (user, 2026-12-06):** asked how much data fonts cost. Each visit downloads about 89 KB of fonts (Latin, all preloaded; build of 2026-12-04): Plex Sans 400–700 is one variable file (40 KB), Plex Sans Condensed 600 + 700 two files (29 KB), Plex Mono 400 + 500 two files (20 KB). Dropping one weight of Condensed and one of Mono saves about 24 KB (89 → 65 KB). The user decides from what galbi shows.
 **Scope**

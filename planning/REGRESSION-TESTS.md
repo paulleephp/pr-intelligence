@@ -11,7 +11,7 @@
 - **Caddyfile:** `caddy validate` and `caddy fmt --diff`.
 - **Pages:** `/` gives 200 with `no-cache`; a `/_next/static` file gives the one-year `immutable` header; both are compressed, and HSTS is set.
 - **Not found:** `/nope` gives the HTML 404 page, `/api/nope` the JSON 404.
-- **Methods:** `POST /api/pr` gives 405 with `Allow: GET, HEAD`. `POST /api/pr/assessment` reaches the app (404 until S7-T3, which updates this case).
+- **Methods:** `POST /api/pr` gives 405 with `Allow: GET, HEAD`. `POST /api/pr/assessment` gives 405 too once S7-T14 removes its Caddy exception (the AI call goes from the browser to Anthropic since 2026-12-06).
 - **Old releases:** without `build/site`, `/` reaches the app. This protects a rollback to a release from before the static pages. Remove it once none of those are kept.
 - **No GitHub requests** and no token.
 - **Runs on:** every PR.

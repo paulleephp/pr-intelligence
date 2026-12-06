@@ -79,13 +79,12 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 - Any time: no CI run for PRs that only change docs (S7-T10; user, 2026-12-06)
 - P15, moved from Sprint 6 (user, 2026-12-04): the user's regex deep dive and readability refactor. Independent of the AI work
 - First: confirm HTTPS on `prrev.you` (required before users send their API key). CI moved to Sprint 5 (P17)
-- Optional AI assessment, bring your own key: Claude only, with the user's own Anthropic API key. Flagged JS/TS lines for findings that need judgment (auth checks, crypto, password hashing, unsafe sinks) are sent for a verdict, public repositories only, capped at 10 KB. Only JS/TS source code is ever sent; secrets, schema, production config, CI and infrastructure files never are, for security reasons. No database: nothing is cached
+- Optional AI assessment, bring your own key: Claude only, with the user's own Anthropic API key. Flagged JS/TS lines for findings that need judgment (auth checks, crypto, password hashing, unsafe sinks) are sent for a verdict, public repositories only, capped at 10 KB. Only JS/TS source code is ever sent; secrets, schema, production config, CI and infrastructure files never are, for security reasons. **The key never reaches our server** (user, 2026-12-06): the browser sends the filtered payload straight to Anthropic, behind a strict Content-Security-Policy; the same payload can also be copied or downloaded (up to 30 KB) without a key. No database: nothing is cached
 
 ## Later
 
 - **Static frontend, no Next.js server (to decide after the first deploy; user, 2026-12-03):** the pages already fetch through `lib/api.ts`, so the site could likely be a static export with the two API routes (`/api/pr`, `/api/pr/analysis`, later the AI route) moved to a small Node server. Removes most Next.js server CVEs without rewriting the React UI. **API server: Hono** (user, 2026-12-03): the route handlers already use standard `Request`/`Response`, so they move almost unchanged, and Hono has no runtime dependencies; Fastify was judged more than a 3–5 route API needs. The per-visitor limit (S6-T12) is in the app, because standard Caddy has none, and moves with the routes. `GET /health` (P18) moves to Hono with the other routes. Order (user, 2026-12-03 and 2026-12-04): first deploy (done), then boba's feasibility check (S6-T15, done: it works, plan in `STATIC-FRONTEND.md`), then the replacement, now part of the Sprint 6 release (S6-T17; user, 2026-12-04).
 - Verdict cache (Supabase): see the Sprint 8 draft
-- Download the assessment JSON when it's over the 10 KB send limit (up to 30 KB)
 - Review workflow that runs stages in order and retries from the failed stage (`LATER-REVIEW-WORKFLOW.md`, outdated draft)
 - R001/R014: match keywords inside names (`useAuth.ts`), all-caps acronyms (`SSOConfig.ts`) and `AccessControl` (see `docs/KNOWN-LIMITATIONS.md`)
 - Complexity increase detection and change metrics
@@ -95,7 +94,7 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 
 These are also in AGENTS.md "Key Decisions" (14 and 16). They move to `docs/DESIGN-DECISIONS.md` once they ship.
 
-- **LLM keys:** AI assessment uses Claude only, with the user's own Anthropic API key (bring your own key). No other AI platforms are planned. The app has no AI key of its own. The key is sent per request and never stored, on the server, in a database, in the browser or in logs.
+- **LLM keys:** AI assessment uses Claude only, with the user's own Anthropic API key (bring your own key). No other AI platforms are planned. The app has no AI key of its own. The key goes from the browser straight to Anthropic and never reaches our server (user, 2026-12-06); it's never stored, in a database, in browser storage or in logs. Without a key, the payload can be copied or downloaded.
 - **AI assessment is optional and selective:** deterministic results stand on their own. Only findings where a rule can locate a change but not judge it (R002, R012, R013, R015, R016) are sent, as flagged JS/TS lines with context. Secrets, database schema, production configuration, CI workflows and infrastructure files (R007, R003, R004, R009; CI and infrastructure files aren't JS/TS) are never sent, for security reasons. The AI adds a verdict next to a finding; it never changes the rule's severity.
 
 ## Development process
