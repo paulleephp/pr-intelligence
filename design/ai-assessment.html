@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="components.css">
 <link rel="stylesheet" href="paper.css">
+<link rel="stylesheet" href="after-submit.css">
 <link rel="stylesheet" href="ai.css">
 </head>
 <body>
@@ -32,10 +33,11 @@
       <form class="key inset" autocomplete="off">
         <label for="key">Anthropic API key</label>
         <input id="key" type="password" placeholder="sk-ant-…" autocomplete="off" spellcheck="false">
-        <div class="hint-row"><img src="icons/lock.svg" width="14" height="14" alt=""><span>Bring your own key. Your key is sent with this request only and is never stored.</span></div>
+        <div class="hint-row"><img src="icons/lock.svg" width="14" height="14" alt=""><span>It goes from your browser straight to Anthropic, never to our server, and is never stored. Tip: use a key from a workspace with a low spend limit.</span></div>
         <div class="meter" role="img" aria-label="2.1 KB of 10 KB"><i style="width:21%"></i></div>
         <div class="budget"><span>3 findings · 2.1 KB of 10 KB</span><span>≈ 900 tokens (estimate)</span></div>
         <button class="cta" type="button" disabled>Assess 3 findings</button>
+<div class="share"><p>No key? Copy the findings and our instructions into your own Claude.</p><div class="share-btns"><button class="btn-secondary" type="button">Copy for Claude</button><button class="btn-secondary" type="button">Download JSON</button></div></div>
       </form>
     </div>
 
