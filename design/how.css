@@ -25,7 +25,7 @@
 }
 .how h2 {
   color: var(--screen-bright);
-  font: 500 1.125rem / 1.4 var(--font-mono);
+  font: 400 1.125rem / 1.4 var(--font-mono);
 }
 .how ol {
   display: grid;
@@ -36,7 +36,6 @@
 .how strong {
   display: block;
   color: var(--screen-bright);
-  font-weight: 500;
 }
 .how li::marker {
   color: var(--screen-bright);
