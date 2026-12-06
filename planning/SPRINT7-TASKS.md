@@ -15,15 +15,22 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 - **Any time, alongside (boba, M): S7-T11**, check a release before visitors get it, and keep old page chunks (user, 2026-12-06). The chunk carry-over must work for both `_next/static/` and Vite's `assets/`, or wait for S7-T15.
 - **takoyaki, XS, as soon as #129 (D17) merges: S7-T13**, one font weight each for Condensed and Mono (user, 2026-12-06). Fits before S7-T6, which waits for D13.
 - **Any time, alongside (boba, XS–S): S7-T12**, `zod/mini` instead of `zod` to cut about 35 KB from the page (user, 2026-12-06).
-- First: S7-T0 (CI workflow, carried from Sprint 4), so every later Sprint 7 PR is checked by CI.
-- **The key never reaches our server (user, 2026-12-06: "I like A, B, no key on server").** The browser calls Anthropic directly with the user's key (B); our server only builds the filtered payload. Copy and download of the same payload, no key needed, ship in this sprint (A). See SPRINT7.md "Bring your own key".
-- Wave A, in parallel: S7-T1 (payload builder), S7-T2 (Claude client, runs in the browser), S7-T14 (Content-Security-Policy and Caddy back to GET/HEAD only)
-- Wave B: S7-T3 (payload route, needs S7-T1); D18 (galbi: copy and download, new key wording on the D2 pages)
-- Wave C: S7-T4 (frontend; needs S7-T2, S7-T3, D18 and S7-T14 merged before it ships)
-- Tester (S7-T5) follows each wave. Reviewer after each PR.
+- S7-T0 (CI) is done: it shipped in Sprint 5 as P17.
+
+**AI work, in order** (the key never reaches our server, user 2026-12-06: "I like A, B, no key on server". The browser calls Anthropic directly with the user's key (B); our server only builds the filtered payload. Copy and download of the same payload, no key needed, ship in this sprint (A). See SPRINT7.md "The user's own Anthropic key".)
+| Wave | Task | Who | Size | Starts when | Touches |
+|---|---|---|---|---|---|
+| A | S7-T1 eligibility and payload builder | boba | M | after boba's prioritized tasks; may run alongside S7-T15 | `lib/llm/`, analysis route, `lib/schemas/pr-analysis.ts` |
+| A | S7-T2 Claude client (runs in the browser) | boba | M | alongside S7-T1 | `lib/llm/`, new `@anthropic-ai/sdk` |
+| A | D18 AI section design update | galbi | S | now (PR #132, in review) | `design/ai-*.html` |
+| B | S7-T3 payload route | boba | S | S7-T1 merged | `server/routes/`, `lib/api.ts` |
+| C | S7-T14 CSP, Caddy back to GET/HEAD | boba | S | S7-T15 merged | `deploy/Caddyfile` |
+| C | S7-T4 AI section | takoyaki | M | S7-T15, S7-T1, S7-T2, S7-T3, D18 merged; S7-T14 merged before it ships | AI components on the Vite frontend |
+| — | S7-T5 tests | kimchi | — | after each merge above | test files |
+Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: nothing in them may import from `next` or depend on how the pages are built.
 
 ## S7-T0. CI workflow (backend, S; first, carried over from Sprint 4)
-**Moved to Sprint 5 as P17 (user, 2026-12-02),** together with the deploy to our own server (P18). The brief below still applies; if P17 has merged, Sprint 7 starts at Wave A.
+**Done: shipped in Sprint 5 as P17 (user, 2026-12-02),** together with the deploy to our own server (P18). Kept for the record; S7-T15 V2 removes the `next typegen` step.
 **Role:** Coder (backend)
 **Files:** new `.github/workflows/ci.yml`; README (Tech Stack, Contributing) and AGENTS.md Tech Stack via mochi.
 
@@ -78,7 +85,7 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 
 **Scope**
 - One function, no provider interface (Claude is the only platform): `assess({ payload, apiKey }): Promise<AssessResult>`. `AssessResult` is either `{ ok: true, verdicts, usage: { inputTokens, outputTokens }, model }` or `{ ok: false, error: "invalid-key" | "rate-limited" | "usage-limit" | "refused" | "invalid-output" | "provider-error" | "network" }`.
-- **Runs in the browser.** The module must work in the static frontend: no Node APIs (`Buffer`, `fs`, `process.env`); use `TextEncoder` for byte counts. The SDK is loaded with a dynamic `import()` when the visitor clicks "Assess", so it isn't in the first page load. Report the size of that chunk in the PR.
+- **Runs in the browser.** The module must work in the Vite frontend (S7-T15): no Node APIs (`Buffer`, `fs`, `process.env`) and nothing from `next`; use `TextEncoder` for byte counts. The SDK is loaded with a dynamic `import()` when the visitor clicks "Assess", so Vite puts it in its own hashed chunk under `/assets/`, outside the first page load. Report the size of that chunk in the PR. It must also be safe to import in the prerender build (`entry-server.tsx`, `VITE-FRONTEND.md`): no browser globals read at module level, and the SDK is only imported inside the function.
 - **Implementation** (SPRINT7.md "Claude call"):
   - Official SDK, client created per call with the user's key and the SDK's browser opt-in (`dangerouslyAllowBrowser`, which sends Anthropic's direct-browser-access header). Never read a key from the environment or anywhere but the argument.
   - Model `claude-opus-5-5`; set `output_config.effort` explicitly (`"high"`); don't send `thinking: { type: "disabled" }` or `budget_tokens` (both rejected by this model).
@@ -119,7 +126,8 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 **Role:** Coder (frontend)
 **Depends on:** S7-T15 (Vite; build the section on the new frontend), S7-T1 (preview data), S7-T2 (Claude client), S7-T3 (payload), D18 (design update), S7-T14 (CSP; must be merged before this ships, since it lets the page reach `api.anthropic.com`)
 **Design:** build from the merged prototype `design/ai-assessment.html`, `design/ai-states.html` and `design/ai-results.html` (D2, #48) as updated by D18 (new key wording, copy and download), including the approved copy (verdict labels, not-sent lines, form, errors, results footer). Use the ready page's key form (with the lock icon) in both places, with D18's key line. **No "Bring your own key" anywhere in the UI** (user, 2026-12-06).
-**Files:** new `app/components/ai-assessment/` (section, key form, copy and download, finding lists, verdict badge); place the section below the deterministic results; verdict display next to findings in the existing finding views
+**Files:** a new `ai-assessment/` folder next to the other components, wherever S7-T15 leaves them (today `app/components/`): section, key form, copy and download, finding lists, verdict badge. Place the section below the deterministic results; verdict display next to findings in the existing finding views. Class lists with `cn()`.
+**Built for the Vite frontend (S7-T15):** no `next/*` imports. The page is prerendered (`VITE-FRONTEND.md`), so the section must render the same on the server and in the browser: the preview comes with the analysis, which only exists after a submit, so nothing AI-related is in the prerendered HTML. Clipboard, download (`Blob` + object URL) and the SDK are used only in event handlers. Everything the section loads comes from our own origin, except the call to `api.anthropic.com`, so it works under S7-T14's CSP; no inline `style` attributes in new components (Tailwind classes only).
 
 **Scope** (SPRINT7.md "Frontend" 1–5, using its exact wording)
 - **Always visible.** Shows why AI is offered and which findings in this PR will be sent, each with its reason.
@@ -133,8 +141,8 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
   - password-type key input with D18's key line ("It goes from your browser straight to Anthropic…"); `autocomplete="off"`; the key is held only in component state and is never written to `localStorage`, cookies or the URL; clear it after the call
   - on "Assess": fetch the payload from S7-T3, then call `assess()` from S7-T2 in the browser. **The key goes only to `api.anthropic.com`; no request to our own server ever contains it.**
   - the size against the cap
-- **Copy and download, no key (A):** "Copy for Claude" (to the clipboard) and "Download JSON", both from the S7-T3 payload: one JSON document `{ instructions, promptVersion, pr: { url }, findings: [...] }`, where `instructions` is the S7-T2 prompt, so pasting it into Claude works as it is. File name `prrev-<owner>-<repo>-<number>.json`. Offered up to 30 KB, and alongside the key form when sending is possible.
-- **During:** loading state; the call can take tens of seconds. **After:** tokens used, the model, and errors explained per kind (invalid key, rate limited, Anthropic account limit, declined, failed, network).
+- **Copy and download, no key (A):** "Copy for Claude" (to the clipboard; the button shows "✓ Copied" for about 3 s and a `role="status"` line says "Copied. Paste it into a new chat with Claude.", D18) and "Download JSON", both from the S7-T3 payload: one JSON document `{ instructions, promptVersion, pr: { url }, findings: [...] }`, where `instructions` is the S7-T2 prompt, so pasting it into Claude works as it is. File name `prrev-<owner>-<repo>-<number>.json`. Offered up to 30 KB, and alongside the key form when sending is possible.
+- **During:** loading state; the call can take tens of seconds. **After:** tokens used, the model, and errors explained per kind, as D18 maps them from what Anthropic returns: 401 invalid key · 429 rate limited · 403 account limit · refusal: declined · unreadable answer after one retry: invalid output · 5xx: provider error · no response: network ("Couldn't reach Anthropic").
 - **Results:** each verdict next to its finding; the rule's severity unchanged. Text and icons, STYLEGUIDE.md colors, never color alone.
 - Results live in component state only; reloading the page clears them (no cache this sprint).
 
@@ -146,7 +154,7 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 - S7-T1: one test per filtering step and per outcome; the 10 KB and 30 KB boundaries (exactly at each limit and one over; include a multi-byte case, e.g. accented characters, where the character count is under the limit but the byte count is over); the preview never contains snippet text. **Security tests are the priority:** for each excluded rule (R003, R004, R007, R009), prove nothing from that file reaches the payload, even when an eligible rule fires on the same file.
 - S7-T2: error mapping (including `usage-limit` and `network`), the single retry, no key in logs (spy on `console`), refusal handling, no Node-only imports.
 - S7-T3: private repo rejected; the 30 KB limit; nothing dropped by S7-T1 in the response; per-visitor limit applies.
-- S7-T4: every UI state; the key isn't in storage, the URL or the DOM after submit; **no `fetch` to our own origin contains the key** (spy on `fetch`); copy and download content.
+- S7-T4: every UI state; the key isn't in storage, the URL or the DOM after submit; **no `fetch` to our own origin contains the key** (spy on `fetch`); copy and download content; the AI components render with `renderToString` without touching browser globals (the prerender rule).
 - S7-T14: `server/__tests__/app.test.ts` no longer expects `POST /api/pr/assessment` to pass Caddy (its comment says Sprint 7 adds that POST; it doesn't any more).
 
 ## S7-T6. After submit: scroll to the results, hide the input, analyze another PR (takoyaki, S) — first in Sprint 7; added by the user, 2026-12-05
@@ -258,8 +266,9 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 **Why:** with the key typed into our page and sent from the browser (S7-T2), the main remaining risk is script on our page reading it. A strict CSP limits where the page can load scripts from and where it can send data.
 **Files:** `deploy/Caddyfile`; possibly the build (a post-build step) if script hashes turn out to be needed
 - **Caddy:** remove the `POST /api/pr/assessment` exception (S6-T17, #109). Every method except GET and HEAD gets 405 again. Update the comment at the top: the no-access-log rule stays, but requests no longer carry API keys.
-- **CSP header** on every page, at least: `default-src 'self'`; `script-src 'self'` plus only what the static export needs; `connect-src 'self' https://api.anthropic.com`; `img-src 'self' data:` (plus GitHub avatars if the page shows them); `style-src` as needed; `font-src 'self'`; `object-src 'none'`; `base-uri 'none'`; `form-action 'self'`; `frame-ancestors 'none'`.
-- **Inline scripts:** a Next.js static export puts inline bootstrap scripts in each page. Find out what it emits and pick the strictest working option: script hashes computed at build time (a header or `<meta http-equiv>` per page), or `'unsafe-inline'` for scripts as a last resort. Say in the PR which one and why. No nonces: there's no server rendering.
+- **CSP header** on every page, at least: `default-src 'self'`; `script-src 'self'`; `connect-src 'self' https://api.anthropic.com`; `img-src 'self' data: https://avatars.githubusercontent.com` (the `Avatar` helper from S7-T15 V3); `style-src 'self'`; `font-src 'self'` (Fontsource files are bundled into `/assets/`); `object-src 'none'`; `base-uri 'none'`; `form-action 'self'`; `frame-ancestors 'none'`.
+- **Inline scripts:** the Vite build should have none. Check the built `index.html` and `404.html` (including what the prerender script writes, and Vite's module-preload code) and confirm in the PR. If one turns up, use a hash computed at build time rather than `'unsafe-inline'`. No nonces: there's no server rendering.
+- **Inline styles:** a few components set `style={…}` (`ChangedFilesTable`, `SeverityBar`, `FileSeverityBars`, `loading/Sk`, `icons/MaskIcon`; checked 2026-12-06), which `style-src 'self'` blocks. Allow only those with `style-src-attr 'unsafe-inline'` (attributes can't run script), or move them to classes or CSS variables if that's small. Say which in the PR.
 - Also `Referrer-Policy: strict-origin-when-cross-origin`, `X-Content-Type-Options: nosniff`, and `Permissions-Policy` turning off camera, microphone and geolocation.
 - No third-party scripts, now or later, without the user's approval (fonts are self-hosted already).
 - A Caddyfile change reaches the server only when the user reruns `deploy/setup.sh`; say so in the PR.
