@@ -11,6 +11,7 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 - **Next: the results page in reading order (user, 2026-12-05, "second prioritized task"):** D16 (galbi, layout, includes the D15 tooltip) and S7-T8 (boba, repository info) in parallel, then S7-T9 (takoyaki, the new layout), then S7-T7 (the Blast radius tooltip, on the heading where S7-T9 puts it).
 - All of these come before the AI work.
 - **Any time, alongside (boba, XS): S7-T10**, no CI run for a PR that only changes docs (user, 2026-12-06).
+- **Any time, alongside (boba, M): S7-T11**, check a release before visitors get it, and keep old page chunks (user, 2026-12-06). Not before the Sprint 6 release is live.
 - First: S7-T0 (CI workflow, carried from Sprint 4), so every later Sprint 7 PR is checked by CI.
 - Wave A, in parallel: S7-T1 (payload builder), S7-T2 (Claude client)
 - Wave B: S7-T3 (route, needs S7-T1 and S7-T2)
@@ -204,3 +205,21 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 - Not in scope: skipping the deploy when a merge into `main` only changes docs (the deploy is then a no-op rebuild). Ask the user if wanted.
 **Acceptance:** a PR that touches only `.md` files or `docs/` shows no CI run; one that also touches code runs CI. The user can see this on the next doc-only and code PRs; no test files needed.
 
+
+## S7-T11. Check a release before it goes live (boba, M) — any time in Sprint 7; added by the user, 2026-12-06
+**Why:** today `deploy/release.sh` switches `current` to the new release, restarts the app and only then checks `/health`. A bad release serves visitors until the automatic rollback, and pages that are already open lose their old `/_next/static` chunks. The user asked for steps from blue-green deployment, but **keeping the restart** instead of switching traffic in Caddy (user, 2026-12-06: "restart is fine"). So the few seconds of API downtime per deploy stay, and the Caddyfile doesn't change.
+**Depends on:** the Sprint 6 release being live.
+**Files:** `deploy/release.sh`, `deploy/setup.sh`, new systemd units in `deploy/`, `docs/DEPLOY.md` (via mochi).
+
+**Steps in `release.sh`**
+1. **Unpack** into `releases/<sha>`, as today.
+2. **Keep old chunks:** copy the previous release's `site/_next/static` files into the new release without overwriting any, so a tab still showing the old page can load its chunks. It must not grow without limit across deploys (for example, carry over only from the previous release and drop carried files older than 7 days).
+3. **Trial run before the switch:** start the new release on a spare port (3001) while the live app keeps serving on 3000, and wait until its `/health` reports the new sha (the same 30-second limit). Then stop it. If it fails, delete the new release and exit 1; `current` and the live app are never touched.
+   - Start and stop it the way the restart works today: the `deploy` user writes to a file and a systemd path unit reacts (e.g. `pr-intelligence-check.path` / `.service`), so the `deploy` user needs no sudo. The trial service reads `/etc/pr-intelligence.env` like the main one, binds to `127.0.0.1` only, and has its own cache folder, because the main unit's `ExecStartPre` empties `/var/cache/pr-intelligence`.
+   - The server has 1 GB of RAM. Give the trial process a smaller heap than the main one (e.g. `--max-old-space-size=256`), and make sure it's stopped on every path out of the script, including errors.
+4. **Switch and restart** as today: `current` → new release, restart, health check on 3000, automatic rollback if it fails.
+5. **Rollback** stays as today: `rollback.yml` and the automatic rollback use a release that's still on the server (the last 3 are kept), with a restart.
+
+**Server setup:** the new units need a `setup.sh` run by the user once, after the PR merges into `main`. Write the exact commands in the PR under "Manual checks".
+**Out of scope:** switching traffic in Caddy, running two live slots, zero-downtime restarts.
+**Acceptance:** a release whose server doesn't start, or reports the wrong sha, is rejected without a restart of the live app and without changing `current`; a good release deploys as before; open pages from the previous release still load their chunks; no trial process is left running after any outcome. Agents can't test this on the server: the PR's "Manual checks" give the user the steps, including one deliberately broken release (for example through `workflow_dispatch` on a branch, if the user agrees).
