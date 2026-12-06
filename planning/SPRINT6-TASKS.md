@@ -263,7 +263,7 @@ Answer, from the guides in `node_modules/next/dist/docs/` and our code:
 ## S6-T17. Replace the Next.js server (boba, kimchi, mochi, M) — task A merged (#108), B and C merged (#109 with #110), D done (2026-12-04); added by the user, 2026-12-04
 Static pages served by Caddy, and the API on a small Hono server. Tasks A to D, findings and risks: `STATIC-FRONTEND.md`. Order: A → B, with kimchi's tests (C) merged into B's branch first → D (docs). Runs alongside the frontend tasks.
 
-## S6-T20. Run `setup.sh` on the server from your own computer (boba, XS) — before the release; added by the user, 2026-12-06
+## S6-T20. Run `setup.sh` on the server from your own computer (boba, XS) — PR #127 open; before the release; added by the user, 2026-12-06
 **Why (user, 2026-12-06):** "let's create a script I can run locally, that will run setup.sh. I already have the ssh key setup for root. That way, this command won't have to run from the third party machine. This way I have less chance to make mistakes during semi-manual deployment." It runs from the user's computer only, never from GitHub Actions, so GitHub never holds root access.
 **Files:** new `deploy/server-setup.sh`; `docs/DEPLOY.md` and the Release steps below via mochi.
 
@@ -281,27 +281,33 @@ Static pages served by Caddy, and the API on a small Hono server. Tasks A to D, 
 3. **Check the site from the user's computer:** `/health` answers `"status":"ok"` and the home page has its scripts (reuse `deploy/check-site.sh` if it fits; the live release sha comes from `/health`, because `setup.sh` doesn't deploy).
 4. **On failure at any step,** exit non-zero and print the rollback: `deploy/server-setup.sh main`.
 
+**Decisions in #127 (boba, 2026-12-06):**
+- Step 1 records the commit the user is shown. Step 2 fetches again and stops without switching ("run this again") if `origin/<branch>` has moved since the prompt, so `setup.sh` never runs on changes the user didn't see.
+- A `DEPLOY_HOST` starting with `-` is refused, so it can't be read as an `ssh` option.
+- The uncommitted-changes check also runs in step 1, so answering `n` already catches a dirty server checkout.
+- `setup.sh` runs with stdin from `/dev/null`, because the remote commands arrive on stdin.
+
 **Out of scope:** deploying a release (that stays `deploy.yml`), first-time server setup (`git clone` on a fresh server stays in `docs/DEPLOY.md`).
 **Acceptance:** `bash -n` and Biome-free (shell isn't linted); refuses to run without `DEPLOY_HOST`, with an unknown branch, or without `y`; never prints or stores the address beyond what the user passed. Agents can't reach the server: the PR's "Manual checks" note gives the user the run for this release (`DEPLOY_HOST=… deploy/server-setup.sh staging`), what each step should print, and a dry check (`n` at the prompt) to try first.
 
 ## Release
-**All release tasks merged (2026-12-06), except S6-T20 (added by the user the same day so step 2 runs from the user's computer). Merge #114 after S6-T20; step 2 then becomes `deploy/server-setup.sh staging`.** `deploy/Caddyfile` hasn't changed since the Mac check at f5c9830, so step 1 stands. In this order, once all tasks above are merged. The user does each step. The "Manual checks" lists are in #109.
+**All release tasks merged (2026-12-06), except S6-T20 (#127, added by the user the same day so the server steps run from the user's computer). Merge #127 into `sprint-6` first, then #114.** `deploy/Caddyfile` hasn't changed since the Mac check at f5c9830, so step 1 stands. The user does each step. The "Manual checks" lists are in #109 and #127. Steps 3 and 4 run from the user's Mac with `DEPLOY_HOST` set to the server's address or `~/.ssh/config` alias (never written in the repo).
 1. **Done (user, 2026-12-04, #109 at f5c9830): "everything in #1 worked".** Repeat it only if `deploy/Caddyfile` changes before the release. Try the new Caddyfile on the Mac (#109, list 1). It's the only check, before the live server, that the new Caddyfile works with the release that is live now; before this, it was only checked by reading Caddy's docs. If its last check fails, stop: don't run `setup.sh`.
-2. Merge `sprint-6` into `staging`.
-3. **On the server, as root, run `setup.sh` from `staging`**, because a deploy doesn't update Caddy. Without this step, the new release has no home page:
+2. Merge `sprint-6` into `staging` (#114, "Create a merge commit").
+3. **Run `setup.sh` from `staging`**, because a deploy doesn't update Caddy. Without this step, the new release has no home page. From the repo on the Mac:
 
-       cd /root/pr-intelligence && git fetch && git switch staging && git pull
-       deploy/setup.sh /root/deploy.pub
+       DEPLOY_HOST=<address> deploy/server-setup.sh staging
 
+   It shows the `deploy/` changes, asks before running, and checks the site afterwards. Try it once with `n` first (#127, "Manual checks").
 4. Check that `https://prrev.you` still works (#109, list 2). It's still the old release, now behind the new Caddyfile. If it doesn't, don't go on to step 5. Put the old Caddyfile back, which `main` still has at this point:
 
-       cd /root/pr-intelligence && git switch main && git pull
-       deploy/setup.sh /root/deploy.pub
+       DEPLOY_HOST=<address> deploy/server-setup.sh main
 
    This undoes step 3, except HSTS: browsers that visited in between insist on HTTPS for a year. The site already redirects to HTTPS, so that shouldn't matter.
 5. Merge `staging` into `main` and approve the deploy.
 6. Do the manual checks: pages, caching and compression (#109, list 3); S6-T13's limits; and S6-T14: paste https://github.com/nodejs/node/pull/68016/changes into the site. Expected: the PR is analyzed. "Invalid GitHub URL format" means the new version isn't live. If the page or an analysis fails, roll back.
-7. On the server, go back to `main`: `cd /root/pr-intelligence && git switch main && git pull`.
+
+No step to switch the server back to `main`: the script checks out a detached commit and fetches fresh on every run.
 
 ## P15. Regex refactor (the user)
 Moved to the next iteration (user, 2026-12-04): "my regex refactor can wait. We'll deploy as soon as the rest are ready". Brief in `POLISH-TASKS.md`.
