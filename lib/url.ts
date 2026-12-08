@@ -10,9 +10,9 @@ export interface ParsedPRUrl {
 //   Matches: `https://github.com/owner/repo/pull/999/changes?w=1#diff-1`
 //   Doesn't match: `https://github.com/owner/repo/pull/123abc`
 // /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/pull\/(\d+)(?:[/?#]|$)/;
-export const PR_URL_REGEX = verboseRegex('i')`
-  ^                   # start of line
-  https://github.com/ # base URL
+export const PR_URL_REGEX = verboseRegex`
+  ^                    # start of line
+  https://github\.com/ # base URL
   ([^/]+)             # owner
   /                   # slash
   ([^/]+)             # repo name
