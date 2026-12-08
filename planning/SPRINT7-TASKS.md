@@ -15,6 +15,7 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 - **Any time, alongside (boba, M): S7-T11**, check a release before visitors get it, and keep old page chunks (user, 2026-12-06). The chunk carry-over must work for both `_next/static/` and Vite's `assets/`, or wait for S7-T15.
 - **takoyaki, XS, as soon as #129 (D17) merges: S7-T13**, one font weight each for Condensed and Mono (user, 2026-12-06). Fits before S7-T6, which waits for D13.
 - **Any time, alongside (boba, XS–S): S7-T12**, `zod/mini` instead of `zod` to cut about 35 KB from the page (user, 2026-12-06).
+- **boba, S, after #136 merges: S7-T18**, R016's HTML-injection check on `.vue` and `.svelte` files (user, 2026-12-08).
 - S7-T0 (CI) is done: it shipped in Sprint 5 as P17.
 
 **AI work: ON HOLD (user, 2026-12-06).** First S7-T16, a due-diligence study of whether AI assessment gives meaningful insight. Every AI task below (S7-T1 to S7-T5, S7-T14, D18) waits for its result and for the user's go. If the answer is no, the AI tasks are dropped or reshaped; if yes, they resume in the order below, adjusted by what S7-T16 found.
@@ -336,3 +337,19 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 **Docs (mochi, on merge):** Key Decision 12 in AGENTS.md and `docs/DESIGN-DECISIONS.md` ("a plain relative or `http(s)` string literal") add `mailto:` and `tel:`. KNOWN-LIMITATIONS has no entry for this false alarm, so nothing to remove there.
 **Acceptance:** the cases below; `npm run check`, tsc and the R015 tests pass.
 **Tests (kimchi, after merge):** `mailto:` and `tel:` literals (double, single and backtick quotes without `${}`) aren't flagged; `javascript:`, `"mailto:" + x`, a template with `${}` and `file:` still are.
+
+## S7-T18. R016: HTML injection in `.vue` and `.svelte` files (boba, S) — after #136 merges; added by the user, 2026-12-08
+**Why:** the JS/TS gate (`core.ts`, `scanCodePatterns = JS_TS_FILE_PATTERN.test(filename)`) skips every code-pattern rule on `.vue` and `.svelte` files, so an `innerHTML` write in their `<script>` block or a raw-HTML directive in their template is never reported. A clean report then reads as "no HTML injection" when the file wasn't checked. Both frameworks escape output by default, so these opt-outs are exactly what a reviewer should see. Decided 2026-11-23 (TESTING.md known gaps); the user approved building it on 2026-12-08 ("we'll run them on .vue and .svelte").
+**Depends on:** #136 merged (it changes `change-detection.ts`, where `DANGEROUS_CODE_PATTERNS` lives).
+**Scope**
+- On `.vue` and `.svelte` files, run **only R016's HTML-injection patterns**: the `.innerHTML`/`.outerHTML` write (RX-021) and `document.write`/`writeln` (RX-022). The rest of R016 (`eval`, `new Function`, `child_process`, `exec`/`spawn`, `dangerouslySetInnerHTML`) and every other code-pattern rule (R002, R012, R013, R015) stay off for these files, as today.
+- Two new patterns, for these files only:
+  - Vue `v-html`: the attribute with a value, e.g. `<div v-html="body">`. Not `v-htmlx`, not the word in text.
+  - Svelte `{@html …}`: e.g. `<div>{@html body}</div>`.
+- Split `DANGEROUS_CODE_PATTERNS` so the HTML-injection subset is its own list that both paths reuse; don't copy patterns. The new patterns live in `lib/diff/regex/<topic>.ts`, written with `verboseRegex`, each with a numbered comment (next free RX numbers; CODER.md §13). Moving RX-021/RX-022 is optional; if they move, they're converted under the same rules (behaviour unchanged, numbers kept).
+- Findings are R016 with its severity (high) and its message, so the UI needs no change. Line numbers and stable IDs as for any R016 finding.
+- The gate change is limited to these two extensions (match on the file name, any case). Other non-JS/TS files keep skipping code patterns.
+**Out of scope:** Vue's `:innerHTML` / `v-bind:innerHTML` binding, which is the same sink as `v-html`; add it only if the user asks. Telling a `<script>` block from template or `<style>` lines: the patterns run on every changed line of the file.
+**Acceptance:** the 4 `it.fails` cases in `rules.R016.test.ts` would pass (kimchi flips them after merge); `rules.js-ts-scope.test.ts` still passes (other rules still skip these files); `npm run check`, `npx tsc --noEmit` and the tests for changed files pass.
+**Docs (mochi, on merge):** AGENTS.md Language Scope and Key Decision 6 (code-pattern rules are JS/TS-only, except R016's HTML-injection check, which also runs on `.vue`/`.svelte`); README rule table (R016 scope); `docs/DESIGN-DECISIONS.md`; remove the TESTING.md known-gap row; KNOWN-LIMITATIONS: in `.vue`/`.svelte` only the HTML-injection part of R016 runs (`eval` and the other R016 sinks aren't checked there).
+**Tests (kimchi, after merge):** turn the 4 `it.fails` into normal tests; `v-html` and `{@html}` matches and near misses (`v-htmlx`, plain text mentioning v-html without `=`, `{html …}`); an `eval(` and an `exec(` line in a `.vue` file aren't flagged; R015 and R002 still skip `.vue`/`.svelte`; `.VUE` (upper case) is checked; the finding is R016 with severity high.
