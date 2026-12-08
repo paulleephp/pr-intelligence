@@ -1,7 +1,7 @@
-import { PAGE_WRAP } from "./components/_lib/surfaces";
-import { Footer } from "./components/Footer";
-import { Header } from "./components/Header";
-import { PRAnalyzer } from "./components/PRAnalyzer";
+import { PAGE_WRAP } from './components/_lib/surfaces'
+import { Footer } from './components/Footer'
+import { Header } from './components/Header'
+import { PRAnalyzer } from './components/PRAnalyzer'
 
 export default function Home() {
   return (
@@ -24,5 +24,5 @@ export default function Home() {
 
       <Footer />
     </div>
-  );
+  )
 }

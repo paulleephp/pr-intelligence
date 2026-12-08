@@ -7,26 +7,21 @@ export const HTTP_STATUS = {
   INTERNAL_SERVER_ERROR: 500,
   TOO_MANY_REQUESTS: 429,
   METHOD_NOT_ALLOWED: 405,
-} as const;
+} as const
 
 export const ERROR_MESSAGES = {
-  NO_PR_URL: "No PR URL provided",
-  INVALID_PR_URL: "Invalid GitHub URL format",
-  INTERNAL_ERROR: "Internal error. Please try again later.",
-  POST_EXPECTED: "POST endpoint expected for PR analysis",
-  NOT_FOUND: "Not found",
-  GET_EXPECTED: "GET endpoint expected for PR analysis",
-  TOO_MANY_REQUESTS: "Too many requests. Please wait a minute and try again.",
-} as const;
+  NO_PR_URL: 'No PR URL provided',
+  INVALID_PR_URL: 'Invalid GitHub URL format',
+  INTERNAL_ERROR: 'Internal error. Please try again later.',
+  POST_EXPECTED: 'POST endpoint expected for PR analysis',
+  NOT_FOUND: 'Not found',
+  GET_EXPECTED: 'GET endpoint expected for PR analysis',
+  TOO_MANY_REQUESTS: 'Too many requests. Please wait a minute and try again.',
+} as const
 
 /** The limit per visitor, counted together across the API routes. */
 export const RATE_LIMIT = {
   MAX_REQUESTS: 10, // 5 analyses: the page makes two requests for each.
   WINDOW_MS: 60_000,
   MAX_VISITORS: 10_000, // Keeps memory use small. Above it, the oldest count is dropped.
-} as const;
-
-// RX-001: a GitHub pull request URL, or a link to any page under it; captures owner, repo and PR number.
-//   Matches: `https://github.com/owner/repo/pull/999/changes?w=1#diff-1`
-//   Doesn't match: `https://github.com/owner/repo/pull/123abc`
-export const PR_URL_REGEX = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/pull\/(\d+)(?:[/?#]|$)/;
+} as const

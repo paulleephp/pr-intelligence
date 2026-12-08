@@ -1,6 +1,6 @@
-import Image from "next/image";
+import Image from 'next/image'
 
-const REPO_URL = "https://github.com/paulleephp/pr-intelligence";
+const REPO_URL = 'https://github.com/paulleephp/pr-intelligence'
 
 export function Header() {
   return (
@@ -35,5 +35,5 @@ export function Header() {
         </nav>
       </div>
     </header>
-  );
+  )
 }

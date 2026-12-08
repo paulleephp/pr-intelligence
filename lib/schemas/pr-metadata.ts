@@ -1,8 +1,8 @@
-import { z } from "zod";
-import { PR_STATUS_MAP } from "@/lib/github/constants";
-import type { PRMetadata } from "@/types/pr/metdata";
+import { z } from 'zod'
+import { PR_STATUS_MAP } from '@/lib/github/constants'
+import type { PRMetadata } from '@/types/pr/metdata'
 
-const repoRefSchema = z.object({ url: z.string() });
+const repoRefSchema = z.object({ url: z.string() })
 
 export const prMetadataSchema = z.object({
   number: z.int().positive(),
@@ -20,4 +20,4 @@ export const prMetadataSchema = z.object({
   head: z.object({ repo: repoRefSchema }),
   base: z.object({ repo: repoRefSchema, ref: z.string() }),
   html_url: z.string(),
-}) satisfies z.ZodType<PRMetadata>;
+}) satisfies z.ZodType<PRMetadata>

@@ -2,6 +2,8 @@ Sprint 7 — AI assessment of flagged findings (optional, with the user's own An
 
 Renumbered from Sprint 6 on 2026-12-04, when the design work became Sprint 6; task IDs are now S7-T0 to S7-T5 (older PRs, `design/` and a comment in `deploy/Caddyfile` may still say S6 or Sprint 6).
 
+**ON HOLD (user, 2026-12-06):** the AI work waits for S7-T16, a due-diligence study of whether AI assessment gives meaningful insight (accuracy on a labelled set of real findings, usefulness rated by the user, how often findings are even eligible). Go, reshape or drop is the user's decision from its write-up, `AI-DUE-DILIGENCE.md`.
+
 Status: scoped and briefed 2026-11-24 (moved here from Sprint 4). Renumbered from Sprint 5 on 2026-11-27, when the polish work became Sprint 5. Prerequisite from Sprint 4: line numbers and stable IDs on findings. Replaces the original Sprint 4 "Core analysis" plan (security invariant analysis and change-impact analysis), which is in git history at commit `44160c8`.
 
 ## First: CI workflow (carried over from Sprint 4, decided 2026-11-25)
@@ -101,6 +103,8 @@ Per finding, validated with Zod:
 
 ## Frontend
 
+Built on the Vite frontend (S7-T15, `VITE-FRONTEND.md`), not Next.js: the AI section (S7-T4) and the CSP (S7-T14) start after S7-T15 merges. The payload builder, the Claude client and the payload route (S7-T1 to S7-T3) don't depend on how the pages are built.
+
 1. **"AI assessment" section**, below the deterministic results, always visible:
    - **Why it's offered:** "Optional. The rules above already ran. For N findings in this PR, a rule can tell where something changed but not whether the change is harmful. AI assessment helps judge those."
    - **Will be sent:** the eligible findings in this PR, each with its reason from the table above.
@@ -112,7 +116,7 @@ Per finding, validated with Zod:
 2. **Before sending:**
    - **Anthropic API key field**, with new wording from D18 saying the key goes from the browser straight to Anthropic, never reaches our server and is never stored, plus the spend-limit suggestion (draft: "It goes from your browser straight to Anthropic, never to our server, and is never stored. Tip: use a key from a workspace with a low spend limit." No "Bring your own key", user 2026-12-06). A password-type input; not saved in the browser.
    - The number of findings, the request size against the 10 KB cap (e.g. "6.2 KB of 10 KB"), and estimated tokens.
-3. **During / after:** loading state (AI is slower than the rest of the page); errors explained (invalid key, rate limit, token limit, invalid output); tokens used. **Token limit** means Anthropic capped or restricted the request for the user's account, for whatever reason (usage or spend limit, credit, access); it's unrelated to our 10 KB cap (clarified by the user, 2026-12-02; error kind `usage-limit` in S7-T2).
+3. **During / after:** loading state (AI is slower than the rest of the page); errors explained (invalid key, rate limit, token limit, declined, invalid output, provider error, network; mapped from what Anthropic returns, D18); tokens used. **Token limit** means Anthropic capped or restricted the request for the user's account, for whatever reason (usage or spend limit, credit, access); it's unrelated to our 10 KB cap (clarified by the user, 2026-12-02; error kind `usage-limit` in S7-T2).
 4. **Results:** each verdict shown next to its finding, with the rule's severity unchanged. Verdicts use text and icons; colors from STYLEGUIDE.md, never color alone.
 5. **Copy and download (A, in this sprint since 2026-12-06):** "Copy for Claude" and "Download JSON", whenever there's something eligible and the payload is at most 30 KB, with or without a key. One JSON document: our instructions (the same prompt the app sends), the prompt version, the PR URL and the findings with their snippets. It contains exactly what would be sent: the same JS/TS-only selection, the same security exclusions and the same secret check.
 
