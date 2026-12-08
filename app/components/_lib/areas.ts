@@ -1,64 +1,64 @@
-import type { RISK_RULES } from "@/lib/diff/util/risk-scoring";
-import type { PatternSeverity } from "@/lib/types/diff/pattern";
-import type { PRAnalysisResponse } from "@/lib/types/pr/metadata";
-import type { AffectedArea, AffectedAreaFile, AffectedAreaGroup } from "@/types/ui/report";
-import { UNKNOWN_STATUS } from "./file-display";
-import { severityRank } from "./severity";
+import type { RISK_RULES } from '@/lib/diff/util/risk-scoring'
+import type { PatternSeverity } from '@/lib/types/diff/pattern'
+import type { PRAnalysisResponse } from '@/lib/types/pr/metadata'
+import type { AffectedArea, AffectedAreaFile, AffectedAreaGroup } from '@/types/ui/report'
+import { UNKNOWN_STATUS } from './file-display'
+import { severityRank } from './severity'
 
 export const AREA_BY_RULE: Readonly<Record<string, AffectedArea>> = {
-  R001: "auth",
-  R003: "database",
-  R004: "database",
-  R009: "configuration",
-  R010: "tests",
-  R014: "security",
-} satisfies Partial<Record<keyof typeof RISK_RULES, AffectedArea>>;
+  R001: 'auth',
+  R003: 'database',
+  R004: 'database',
+  R009: 'configuration',
+  R010: 'tests',
+  R014: 'security',
+} satisfies Partial<Record<keyof typeof RISK_RULES, AffectedArea>>
 
 export const AREA_ORDER: readonly AffectedArea[] = [
-  "auth",
-  "database",
-  "configuration",
-  "tests",
-  "security",
-];
+  'auth',
+  'database',
+  'configuration',
+  'tests',
+  'security',
+]
 
 export const AREA_LABELS: Readonly<Record<AffectedArea, string>> = {
-  auth: "Auth",
-  database: "Database",
-  configuration: "Configuration",
-  tests: "Tests",
-  security: "Security",
-};
+  auth: 'Auth',
+  database: 'Database',
+  configuration: 'Configuration',
+  tests: 'Tests',
+  security: 'Security',
+}
 
 const byRiskThenName = (a: AffectedAreaFile, b: AffectedAreaFile): number =>
-  severityRank(a.severity) - severityRank(b.severity) || a.filename.localeCompare(b.filename);
+  severityRank(a.severity) - severityRank(b.severity) || a.filename.localeCompare(b.filename)
 
 export const buildAffectedAreas = ({
   changedFiles,
   analysis,
 }: PRAnalysisResponse): AffectedAreaGroup[] => {
-  const statusByFile = new Map(changedFiles.map((file) => [file.filename, file.status]));
-  const severityByArea = new Map<AffectedArea, Map<string, PatternSeverity>>();
+  const statusByFile = new Map(changedFiles.map((file) => [file.filename, file.status]))
+  const severityByArea = new Map<AffectedArea, Map<string, PatternSeverity>>()
 
   for (const { ruleId, filename, severity } of analysis.aggregate.findings) {
-    const area = AREA_BY_RULE[ruleId];
-    if (!area) continue;
-    const files = severityByArea.get(area) ?? new Map<string, PatternSeverity>();
-    const current = files.get(filename);
-    const isHigher = !current || severityRank(severity) < severityRank(current);
-    if (isHigher) files.set(filename, severity);
-    severityByArea.set(area, files);
+    const area = AREA_BY_RULE[ruleId]
+    if (!area) continue
+    const files = severityByArea.get(area) ?? new Map<string, PatternSeverity>()
+    const current = files.get(filename)
+    const isHigher = !current || severityRank(severity) < severityRank(current)
+    if (isHigher) files.set(filename, severity)
+    severityByArea.set(area, files)
   }
 
-  const activeAreas = AREA_ORDER.filter((area) => severityByArea.has(area));
+  const activeAreas = AREA_ORDER.filter((area) => severityByArea.has(area))
   return activeAreas.map((area) => {
-    const entries = [...(severityByArea.get(area) ?? [])];
+    const entries = [...(severityByArea.get(area) ?? [])]
     const files: AffectedAreaFile[] = entries.map(([filename, severity]) => ({
       filename,
       status: statusByFile.get(filename) ?? UNKNOWN_STATUS,
       severity,
-    }));
-    const sortedFiles = files.sort(byRiskThenName);
-    return { area, label: AREA_LABELS[area], files: sortedFiles };
-  });
-};
+    }))
+    const sortedFiles = files.sort(byRiskThenName)
+    return { area, label: AREA_LABELS[area], files: sortedFiles }
+  })
+}

@@ -1,62 +1,62 @@
-import { type CSSProperties, Fragment } from "react";
-import type { PRAnalysisResponse } from "@/lib/types/pr/metadata";
-import type { ChangedFilesTableProps } from "@/types/ui/components";
-import type { ChangedFileRow } from "@/types/ui/report";
-import { isUnchangedFile } from "./_lib/change-summary";
-import { FALLBACK_FILE_TYPE, FILE_TYPE_LABELS, statusClass } from "./_lib/file-display";
-import { severityRank } from "./_lib/severity";
-import { CARD, CARD_TITLE, LABEL } from "./_lib/surfaces";
-import { FileSeverityCell } from "./severity/FileSeverityCell";
+import { type CSSProperties, Fragment } from 'react'
+import type { PRAnalysisResponse } from '@/lib/types/pr/metadata'
+import type { ChangedFilesTableProps } from '@/types/ui/components'
+import type { ChangedFileRow } from '@/types/ui/report'
+import { isUnchangedFile } from './_lib/change-summary'
+import { FALLBACK_FILE_TYPE, FILE_TYPE_LABELS, statusClass } from './_lib/file-display'
+import { severityRank } from './_lib/severity'
+import { CARD, CARD_TITLE, LABEL } from './_lib/surfaces'
+import { FileSeverityCell } from './severity/FileSeverityCell'
 
 const toRows = ({ changedFiles, analysis }: PRAnalysisResponse): ChangedFileRow[] => {
-  const unscanned = new Map(analysis.unscannedFiles.map((f) => [f.filename, f.reason]));
-  const visibleFiles = changedFiles.filter((file) => !isUnchangedFile(file));
+  const unscanned = new Map(analysis.unscannedFiles.map((f) => [f.filename, f.reason]))
+  const visibleFiles = changedFiles.filter((file) => !isUnchangedFile(file))
   const rows: ChangedFileRow[] = visibleFiles.map(({ filename, status, additions, deletions }) => ({
     filename,
     status,
     additions,
     deletions,
     type: analysis.fileTypes[filename] ?? FALLBACK_FILE_TYPE,
-    severity: analysis.aggregate.fileSeverity[filename] ?? "none",
+    severity: analysis.aggregate.fileSeverity[filename] ?? 'none',
     unscannedReason: unscanned.get(filename) ?? null,
-  }));
+  }))
   return rows.sort(
     (a, b) =>
       severityRank(a.severity) - severityRank(b.severity) || a.filename.localeCompare(b.filename),
-  );
-};
+  )
+}
 
-type RowsProps = { rows: ChangedFileRow[] };
+type RowsProps = { rows: ChangedFileRow[] }
 
 function LineCounts({ row }: { row: ChangedFileRow }) {
   return (
     <>
-      <span className="text-status-added">+{row.additions}</span>{" "}
+      <span className="text-status-added">+{row.additions}</span>{' '}
       <span className="text-status-removed">−{row.deletions}</span>
     </>
-  );
+  )
 }
 
-const PATH_CELL = "file whitespace-nowrap py-2.5 pr-4 pl-3 font-mono";
+const PATH_CELL = 'file whitespace-nowrap py-2.5 pr-4 pl-3 font-mono'
 
 // D1c: the folder and "/name" in separate spans. --n (the length of "/name") lets the
 // CSS in globals.css cut the folder, never the file name. Root files have no folder.
 function PathCell({ filename }: { filename: string }) {
-  const slash = filename.lastIndexOf("/");
+  const slash = filename.lastIndexOf('/')
   if (slash < 0) {
     return (
       <td className={PATH_CELL} title={filename}>
         <span className="name">{filename}</span>
       </td>
-    );
+    )
   }
-  const name = filename.slice(slash);
+  const name = filename.slice(slash)
   return (
-    <td className={PATH_CELL} title={filename} style={{ "--n": name.length } as CSSProperties}>
+    <td className={PATH_CELL} title={filename} style={{ '--n': name.length } as CSSProperties}>
       <span className="dir">{filename.slice(0, slash)}</span>
       <span className="name">{name}</span>
     </td>
-  );
+  )
 }
 
 // Phone list only: a line may break after each "/".
@@ -64,17 +64,17 @@ function BreakablePath({ filename }: { filename: string }) {
   // RX-066: the position right after each `/`, so the split keeps the `/` on the part before it.
   //   Matches: `.github/workflows/ci.yml` (2 positions)  (ChangedFilesTable.list.test.tsx)
   //   Doesn't match: `README.md` (no test)
-  const parts = filename.split(/(?<=\/)/);
-  let prefix = "";
+  const parts = filename.split(/(?<=\/)/)
+  let prefix = ''
   return parts.map((part, i) => {
-    prefix += part;
+    prefix += part
     return (
       <Fragment key={prefix}>
         {part}
         {i < parts.length - 1 && <wbr />}
       </Fragment>
-    );
-  });
+    )
+  })
 }
 
 function FilesTable({ rows }: RowsProps) {
@@ -121,7 +121,7 @@ function FilesTable({ rows }: RowsProps) {
         </tbody>
       </table>
     </div>
-  );
+  )
 }
 
 function FilesList({ rows }: RowsProps) {
@@ -138,11 +138,11 @@ function FilesList({ rows }: RowsProps) {
             <span>
               <span className="sr-only">Status: </span>
               <span className={statusClass(row.status)}>{row.status}</span>
-            </span>{" "}
+            </span>{' '}
             <span className="font-mono tabular-nums">
               <span className="sr-only">Lines: </span>
               <LineCounts row={row} />
-            </span>{" "}
+            </span>{' '}
             <span>
               <span className="sr-only">Severity: </span>
               <FileSeverityCell row={row} />
@@ -151,13 +151,13 @@ function FilesList({ rows }: RowsProps) {
         </li>
       ))}
     </ul>
-  );
+  )
 }
 
 // Above 640 px the table, at 640 px and below the list (D1c). Only the two wrappers are
 // hidden; table elements keep their display, so both layouts stay native markup.
 export function ChangedFilesTable({ analysis }: ChangedFilesTableProps) {
-  const rows = toRows(analysis);
+  const rows = toRows(analysis)
 
   return (
     <section className={CARD}>
@@ -172,5 +172,5 @@ export function ChangedFilesTable({ analysis }: ChangedFilesTableProps) {
         </>
       )}
     </section>
-  );
+  )
 }

@@ -1,5 +1,5 @@
-import type { LevelBadgeProps } from "@/types/ui/components";
-import { BLAST_RADIUS_LEVEL_LABELS, LEVEL_BADGE_STYLE } from "../_lib/blast-radius";
+import type { LevelBadgeProps } from '@/types/ui/components'
+import { BLAST_RADIUS_LEVEL_LABELS, LEVEL_BADGE_STYLE } from '../_lib/blast-radius'
 
 export function LevelBadge({ level }: LevelBadgeProps) {
   return (
@@ -8,5 +8,5 @@ export function LevelBadge({ level }: LevelBadgeProps) {
     >
       {BLAST_RADIUS_LEVEL_LABELS[level]}
     </span>
-  );
+  )
 }
