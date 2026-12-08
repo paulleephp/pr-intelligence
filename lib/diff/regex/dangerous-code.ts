@@ -52,8 +52,9 @@ export const DANGEROUS_CODE_PATTERNS: readonly RegExp[] = [
   EVAL_CALL,
   NEW_FUNCTION,
   INNER_OUTER_HTML_WRITE,
-  /\bdangerouslySetInnerHTML\b/,
   DOCUMENT_WRITE,
-  /\bchild_process\b/,
   PROCESS_CALL,
+  // plain names, as whole words
+  /\bdangerouslySetInnerHTML\b/,
+  /\bchild_process\b/,
 ]
