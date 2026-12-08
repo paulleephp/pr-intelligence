@@ -1,4 +1,7 @@
-/** R015 - unsafe navigation: a write to window.location from a dynamic value (lib/diff/code.ts). */
+/**
+ * R015 - unsafe navigation: a write to window.location from a dynamic value (lib/diff/code.ts,
+ * UNSAFE_NAVIGATION_PATTERNS in lib/diff/regex/navigation.ts).
+ */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
 import { code, codeRuleIds, file } from './fixtures/rules'
