@@ -239,7 +239,7 @@ After P1 and P3 merge. The current screenshots show the old "AI-powered" subtitl
 - `[\w]+` in RX-058 is just `\w+`.
 - (`ssh_private_key` in `SSH_PATTERNS` was redundant; removed in P10 instead.)
 
-**Started (user, 2026-12-08):** #134 set the standard, `verboseRegex` (`lib/diff/regex/verbose.ts`; CODER.md §13), and converted RX-001 to RX-005. The rest are converted a few at a time in small tasks the user assigns to boba, reviewed by hand by the user alongside other work. Conversions keep behaviour; #134 itself changed three things: RX-001 became case-insensitive and its `github.com` dot is unescaped, and `FIXTURE_PATTERN` (RX-028) now also matches a `fixture/` folder.
+**Started (user, 2026-12-08):** #134 set the standard, `verboseRegex` (`lib/diff/regex/verbose.ts`; CODER.md §13), and converted RX-001 to RX-005. The rest are converted a few at a time in small tasks the user assigns to boba, reviewed by hand by the user alongside other work. Conversions keep behaviour; #134 itself changed four things: RX-001 became case-insensitive and its `github.com` dot is unescaped, RX-003 now accepts a backtick quote (it uses the shared `quote`; it was `["']?`), and `FIXTURE_PATTERN` (RX-028) now also matches a `fixture/` folder. The "(no test)" non-match cases of RX-003 to RX-005 are still untested.
 
 **Scope and approach:** decided by the user. Behaviour changes found along the way go through the normal flow (mochi briefs, boba builds, kimchi tests). Once the refactor lands, the `RX-nnn` numbers can be removed or kept, the user's call.
 
