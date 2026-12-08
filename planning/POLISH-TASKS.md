@@ -34,10 +34,10 @@ Sprint 5 (polish) and the polish work that outlived it. Finished items were trim
 
 **Progress**
 - **#134 (merged):** RX-001 to RX-005 converted. It also changed behaviour: RX-001 became case-insensitive with an unescaped `github.com` dot (put back in #136); RX-003 now accepts a backtick quote (it uses the shared `quote`; it was `["']?`); `FIXTURE_PATTERN` (RX-028) now also matches a `fixture/` folder.
-- **#136 (boba, ready for the user):** restores `PR_URL_REGEX` to its exact pre-#134 source and flags; converts the whole R015 chain, RX-006 to RX-018, into `lib/diff/regex/navigation.ts` (single-use pieces inlined; only `NOT_A_PROPERTY`, `LOCATION_OBJECT` and `UNSAFE_VALUE` stay named); adds a guard so a `${}` piece with flags, whitespace or a leading `#` throws. The user reviewed RX-001 to RX-018, so #136 removes their numbers. **On merge (mochi):** remove the RX-001 to RX-018 inventory rows; add the `${}` RegExp pieces and the guard to CODER.md §13.
+- **#136 (merged):** restores `PR_URL_REGEX` to its exact pre-#134 source and flags; converts the whole R015 chain, RX-006 to RX-018, into `lib/diff/regex/navigation.ts` (single-use pieces inlined; only `NOT_A_PROPERTY`, `LOCATION_OBJECT` and `UNSAFE_VALUE` stay named); adds a guard so a `${}` piece with flags, whitespace or a leading `#` throws. The user reviewed RX-001 to RX-018, so #136 removes their numbers. Inventory rows and CODER.md §13 updated after merge.
 
 **Tests**
-- **After #136 merges (kimchi):** `PR_URL_REGEX` refuses `HTTPS://GITHUB.COM/…` and `https://githubXcom/…`; fix the stale RX-001 to RX-005 file names in test headers.
+- **Now (kimchi, after #136):** `PR_URL_REGEX` refuses `HTTPS://GITHUB.COM/…` and `https://githubXcom/…`; fix the stale RX-001 to RX-005 file names in test headers.
 - **`verbose.ts` tests on hold (user, 2026-12-08)** until it's close to final. Cases kept for then: throws on `${/abc/i}` (flags), `${/x y/}` (space), `a ${/#x/} b` (leading `#`) and a string piece with a tab; passes `/[?\#]/`, `/\#x/`, and `/a\.b/` followed by a `#` comment.
 - Not yet briefed: RX-003 accepting a backtick quote; the "(no test)" non-match cases of RX-003 to RX-005.
 

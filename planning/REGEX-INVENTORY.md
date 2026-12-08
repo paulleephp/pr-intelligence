@@ -5,32 +5,14 @@ Every non-trivial regex in the app, numbered `RX-nnn` and commented in the code 
 - **Keyword lists** (RX-067 to RX-070) get one number each: they're plain words that only become regexes in RX-100. RX-118 (`/\s/`) is numbered only because P7's brief named its file.
 - **Short regexes aren't numbered (user, 2026-12-03):** a regex under 10 characters needs no comment and no number (CODER.md §13). Existing numbers stay.
 - **Retired numbers:** RX-045, RX-046, RX-047, RX-054, RX-055 and RX-056 went with R006/R011 (P19, #64). Numbers aren't reused.
-- **Numbers mark regexes not yet reviewed (user, 2026-12-08):** a regex keeps its number when it's converted to `verboseRegex` (marked "(verboseRegex)" in the File column). The user removes the number, in the code, while reviewing the regex by hand; mochi then takes its row out of this list. Numbers aren't reused.
+- **Numbers mark regexes not yet reviewed (user, 2026-12-08):** a regex keeps its number when it's converted to `verboseRegex` (marked "(verboseRegex)" in the File column). The user removes the number, in the code, while reviewing the regex by hand; mochi then takes its row out of this list. Numbers aren't reused. Reviewed so far: RX-001 to RX-018 (#134, #136).
 - **New regexes:** the PR that adds one numbers and comments it (CODER.md §13) and lists it for mochi to add here.
-- **Find a regex in code:** search for its number, e.g. `RX-017`. File names are listed rather than line numbers, which drift.
+- **Find a regex in code:** search for its number, e.g. `RX-027`. File names are listed rather than line numbers, which drift.
 
 ## Inventory
 
 | # | File | What it matches |
 |---|------|-----------------|
-| RX-001 | `lib/url.ts` (verboseRegex) | a GitHub pull request URL, or a link to any page under it; captures owner, repo and PR number |
-| RX-002 | `lib/diff/regex/prod-config.ts` (verboseRegex) | NODE_ENV set to prod or production with `=`, `:` or a space; not a `==` comparison |
-| RX-003 | `lib/diff/regex/prod-config.ts` (verboseRegex) | a `production:` or `prod:` key at the start of a line (YAML, JSON), not `::` |
-| RX-004 | `lib/diff/regex/prod-config.ts` (verboseRegex) | an upper-case PROD_ or PRODUCTION_ name assigned with `=` (not `==`) or `:` |
-| RX-005 | `lib/diff/regex/prod-config.ts` (verboseRegex) | a `--prod` or `--production` command-line flag |
-| RX-006 | `lib/diff/change-detection.ts` | piece: an optional `window.`, `self.` or `globalThis.` before the location owner |
-| RX-007 | `lib/diff/change-detection.ts` | piece: the global object that owns `location` |
-| RX-008 | `lib/diff/change-detection.ts` | piece: RX-006 + RX-007 + `.location` |
-| RX-009 | `lib/diff/change-detection.ts` | piece: lookbehind; the match can't start after a word character, `.` or `$` |
-| RX-010 | `lib/diff/change-detection.ts` | piece: the opening quote, captured so RX-013 can require the same one |
-| RX-011 | `lib/diff/change-detection.ts` | piece: how a safe URL starts: `/` (but not `//`), `./`, `../`, `?`, `#` or `http(s)://` |
-| RX-012 | `lib/diff/change-detection.ts` | piece: the rest of the string: no quote, backslash or newline, and no `${` |
-| RX-013 | `lib/diff/change-detection.ts` | piece: backreference to the quote RX-010 captured |
-| RX-014 | `lib/diff/change-detection.ts` | piece: after the closing quote, only `;`, `)`, `,`, a `//` comment or end of line |
-| RX-015 | `lib/diff/change-detection.ts` | piece: a whole safe value: RX-010 + RX-011 + RX-012 + RX-013 + RX-014 |
-| RX-016 | `lib/diff/change-detection.ts` | piece: lookahead; what follows (after spaces) isn't a safe value (RX-015) |
-| RX-017 | `lib/diff/change-detection.ts` | R015: assignment to a global location or its `.href` with an unsafe value |
-| RX-018 | `lib/diff/change-detection.ts` | R015: a `location.assign(` or `location.replace(` call whose argument isn't safe |
 | RX-019 | `lib/diff/change-detection.ts` | an `eval(` call |
 | RX-020 | `lib/diff/change-detection.ts` | the `new Function(` constructor (capital F) |
 | RX-021 | `lib/diff/change-detection.ts` | a write to `.innerHTML` or `.outerHTML` with `=` or `+=`, not a `===` comparison |
