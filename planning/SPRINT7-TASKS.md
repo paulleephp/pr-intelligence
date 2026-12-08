@@ -325,3 +325,14 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 **Deliverable:** a PR into `sprint-7` with `scripts/ai-eval/` (harness, data set with sources, the empty rating table) and Part 1's numbers in the PR body; then, after the user's runs, boba sends the raw results to mochi, who writes `planning/AI-DUE-DILIGENCE.md` with the measures, examples of good and bad answers, and the recommendation for the user's decision.
 **Acceptance:** the data set's answers are written down before any AI run (in the PR before the user runs it); the harness runs with one command and a key from the environment; no key in the repo, in logs or in any agent's session; no browser.
 
+
+## S7-T17. R015: `mailto:` and `tel:` literals are safe (boba, S) — **proposed, waiting for the user's go**; after #136 merges; proposed by boba, 2026-12-08 (user: "we'll tackle that separately")
+**Problem:** R015's safe targets are only relative paths, `?`, `#` and `http(s)://`, so any other string literal is flagged. `window.location.href = "mailto:support@example.com"` and `"tel:…"` are false alarms: they can't run script, and they're common.
+**Depends on:** #136 merged (same file, `lib/diff/regex/navigation.ts`).
+**Scope**
+- Add `mailto:` and `tel:` to the safe URL starts in `UNSAFE_VALUE`, as an exact list, for **plain string literals only**. `javascript:` and dynamic values (`"mailto:" + x`, a template with `${}`) stay flagged.
+- `file:` stays flagged: it can't run script, but browsers block navigation to it from a web page, so the warning still catches a bug.
+- Written with `verboseRegex` (CODER.md §13); the regex keeps its RX number(s), which the user removes on review.
+**Docs (mochi, on merge):** Key Decision 12 in AGENTS.md and `docs/DESIGN-DECISIONS.md` ("a plain relative or `http(s)` string literal") add `mailto:` and `tel:`. KNOWN-LIMITATIONS has no entry for this false alarm, so nothing to remove there.
+**Acceptance:** the cases below; `npm run check`, tsc and the R015 tests pass.
+**Tests (kimchi, after merge):** `mailto:` and `tel:` literals (double, single and backtick quotes without `${}`) aren't flagged; `javascript:`, `"mailto:" + x`, a template with `${}` and `file:` still are.
