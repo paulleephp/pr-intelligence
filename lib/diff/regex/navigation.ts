@@ -3,27 +3,18 @@ import { verboseRegex } from './verbose'
 // Pieces of the R015 location patterns in change-detection.ts. Each is exported as a string
 // (`.source`) because the full patterns are still built with String.raw.
 
-// An optional `window.`, `self.` or `globalThis.` before the location owner.
-//   Matches: `window.` in `window.top.location`  Doesn't match: `router.` in `router.location`
-//   (rules.R015.test.ts)
-export const GLOBAL_PREFIX = verboseRegex`
-  (?:                                 # optional:
+// A global location object: an optional `window.`, `self.` or `globalThis.`, then the global
+//   object that owns `location`, then `.location`.
+//   Matches: `window.parent.location`, `document.location`
+//   Doesn't match: `this.location`, `router.location`  (rules.R015.test.ts)
+export const LOCATION_OBJECT = verboseRegex`
+  (?:                                 # optional prefix:
     (?: window | self | globalThis )  #   a global object
     \.                                #   then a dot
   )?
-`.source
-
-// The global object that owns `location`.
-//   Matches: `document`  Doesn't match: `router`  (rules.R015.test.ts)
-export const LOCATION_OWNER = verboseRegex`
-  (?: window | document | self | top | parent | globalThis )
-`.source
-
-// A global location object: GLOBAL_PREFIX, LOCATION_OWNER, then `.location`.
-//   Matches: `window.parent.location`  Doesn't match: `this.location`  (rules.R015.test.ts)
-export const LOCATION_OBJECT = verboseRegex`
-  ${GLOBAL_PREFIX}   # optional window., self. or globalThis.
-  ${LOCATION_OWNER}  # the object that owns location
+  (?:                                 # the object that owns location
+    window | document | self | top | parent | globalThis
+  )
   \.location
 `.source
 
