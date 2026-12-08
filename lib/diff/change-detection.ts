@@ -1,5 +1,4 @@
 // import { verboseRegex } from "./regex/verbose";
-import { LOCATION_OBJECT, NOT_A_PROPERTY, QUOTE } from './regex/navigation'
 
 export const AUTH_PATTERNS = [
   'if (!user.hasPermission',
@@ -19,50 +18,6 @@ export const PASSWORD_HASHING_PATTERNS = [
 ]
 
 export const CRYPTO_ALGO_PATTERNS = ['md5', 'sha1', 'des', '3des', 'ecb']
-
-// A navigation target that can't run script: one string literal that is the whole value
-// and points to a relative path or an http(s) URL, e.g. "/login", "./next", "?page=2",
-// "https://example.com". "//host", "javascript:…", `${…}` and concatenation don't match.
-// RX-011: piece: how a safe URL starts: `/` (but not `//`), `./`, `../`, `?`, `#` or `http(s)://`.
-//   Matches: `/login`, `?page=2`  Doesn't match: `//evil.com`, `javascript:`  (rules.R015.test.ts)
-const SAFE_URL_START = String.raw`(?:\/(?!\/)|\.\.?\/|[?#]|https?:\/\/)`
-// RX-012: piece: the rest of the string: no quote, backslash or newline, and no `${`.
-//   Matches: `login` in `"/login"`  Doesn't match: `${id}` in `/users/${id}`  (rules.R015.test.ts)
-const LITERAL_BODY = String.raw`(?:(?!\$\{)[^"'\x60\\\n])*`
-// RX-013: piece: backreference to the quote RX-010 captured.
-//   Matches: `"` after `"/login`  Doesn't match: `'` after `"/login` (no test)
-const CLOSING_QUOTE = String.raw`\1`
-// RX-014: piece: after the closing quote, only spaces then `;`, `)`, `,`, a `//` comment or
-//   the end of the line, so a concatenated value isn't safe.
-//   Matches: `; // after sign-out`  Doesn't match: ` + q;`  (rules.R015.test.ts)
-const END_OF_VALUE = String.raw`\s*(?:[;),]|\/\/|$)`
-// RX-015: piece: a whole safe value: RX-010 + RX-011 + RX-012 + RX-013 + RX-014.
-//   Matches: `"/login";`  Doesn't match: `"/x" + q;`  (rules.R015.test.ts)
-const SAFE_NAVIGATION_TARGET = `${QUOTE}${SAFE_URL_START}${LITERAL_BODY}${CLOSING_QUOTE}${END_OF_VALUE}`
-// RX-016: piece: lookahead; what follows (after spaces) isn't a safe value (RX-015).
-//   Matches before: ` nextUrl;`  Doesn't match before: ` "/login";`  (rules.R015.test.ts)
-const UNSAFE_VALUE = String.raw`(?!\s*${SAFE_NAVIGATION_TARGET})`
-
-// RX-017: R015: an assignment (not `==`) to a global location or its `.href`, or to
-//   `location.href`, whose value isn't safe (RX-009, RX-008, RX-016).
-//   Matches: `window.location.href = params.get("next");`
-//   Doesn't match: `window.location.href = "/login";`  (rules.R015.test.ts)
-//   See KNOWN-LIMITATIONS: a bare `location = url` isn't flagged.
-const LOCATION_ASSIGNMENT = new RegExp(
-  String.raw`${NOT_A_PROPERTY}(?:${LOCATION_OBJECT}(?:\.href)?|location\.href)\s*=(?!=)${UNSAFE_VALUE}`,
-)
-// RX-018: R015: a `location.assign(` or `location.replace(` call whose argument isn't safe.
-//   Matches: `location.assign(url);`
-//   Doesn't match: `window.location.assign("https://example.com");`
-//   (rules.R015.test.ts)
-const LOCATION_NAVIGATE_CALL = new RegExp(
-  String.raw`${NOT_A_PROPERTY}(?:${LOCATION_OBJECT}|location)\.(?:assign|replace)\s*\(${UNSAFE_VALUE}`,
-)
-
-export const UNSAFE_NAVIGATION_PATTERNS: readonly RegExp[] = [
-  LOCATION_ASSIGNMENT,
-  LOCATION_NAVIGATE_CALL,
-]
 
 export const DANGEROUS_CODE_PATTERNS: readonly RegExp[] = [
   // RX-019: an `eval(` call.
