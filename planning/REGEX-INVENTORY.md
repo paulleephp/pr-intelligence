@@ -5,14 +5,19 @@ Every non-trivial regex in the app, numbered `RX-nnn` and commented in the code 
 - **Keyword lists** (RX-067 to RX-070) get one number each: they're plain words that only become regexes in RX-100. RX-118 (`/\s/`) is numbered only because P7's brief named its file.
 - **Short regexes aren't numbered (user, 2026-12-03):** a regex under 10 characters needs no comment and no number (CODER.md §13). Existing numbers stay.
 - **Retired numbers:** RX-045, RX-046, RX-047, RX-054, RX-055 and RX-056 went with R006/R011 (P19, #64). Numbers aren't reused.
-- **Converted regexes leave the inventory (user, 2026-12-08):** a regex rewritten with `verboseRegex` loses its number, in the code and here; its descriptive comment stays. Numbers aren't reused. Converted so far: RX-001 to RX-005 (#134).
-- **New regexes** are written with `verboseRegex` and get a comment but no number (CODER.md §13), so this list only shrinks.
+- **Numbers mark regexes not yet reviewed (user, 2026-12-08):** a regex keeps its number when it's converted to `verboseRegex` (marked "(verboseRegex)" in the File column). The user removes the number, in the code, while reviewing the regex by hand; mochi then takes its row out of this list. Numbers aren't reused.
+- **New regexes:** the PR that adds one numbers and comments it (CODER.md §13) and lists it for mochi to add here.
 - **Find a regex in code:** search for its number, e.g. `RX-017`. File names are listed rather than line numbers, which drift.
 
 ## Inventory
 
 | # | File | What it matches |
 |---|------|-----------------|
+| RX-001 | `lib/url.ts` (verboseRegex) | a GitHub pull request URL, or a link to any page under it; captures owner, repo and PR number |
+| RX-002 | `lib/diff/regex/prod-config.ts` (verboseRegex) | NODE_ENV set to prod or production with `=`, `:` or a space; not a `==` comparison |
+| RX-003 | `lib/diff/regex/prod-config.ts` (verboseRegex) | a `production:` or `prod:` key at the start of a line (YAML, JSON), not `::` |
+| RX-004 | `lib/diff/regex/prod-config.ts` (verboseRegex) | an upper-case PROD_ or PRODUCTION_ name assigned with `=` (not `==`) or `:` |
+| RX-005 | `lib/diff/regex/prod-config.ts` (verboseRegex) | a `--prod` or `--production` command-line flag |
 | RX-006 | `lib/diff/change-detection.ts` | piece: an optional `window.`, `self.` or `globalThis.` before the location owner |
 | RX-007 | `lib/diff/change-detection.ts` | piece: the global object that owns `location` |
 | RX-008 | `lib/diff/change-detection.ts` | piece: RX-006 + RX-007 + `.location` |
