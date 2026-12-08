@@ -29,14 +29,14 @@ const SAFE_URL_START = String.raw`(?:\/(?!\/)|\.\.?\/|[?#]|https?:\/\/)`
 // RX-012: piece: the rest of the string: no quote, backslash or newline, and no `${`.
 //   Matches: `login` in `"/login"`  Doesn't match: `${id}` in `/users/${id}`  (rules.R015.test.ts)
 const LITERAL_BODY = String.raw`(?:(?!\$\{)[^"'\x60\\\n])*`
-// RX-013: piece: backreference to the quote QUOTE captured.
+// RX-013: piece: backreference to the quote RX-010 captured.
 //   Matches: `"` after `"/login`  Doesn't match: `'` after `"/login` (no test)
 const CLOSING_QUOTE = String.raw`\1`
 // RX-014: piece: after the closing quote, only spaces then `;`, `)`, `,`, a `//` comment or
 //   the end of the line, so a concatenated value isn't safe.
 //   Matches: `; // after sign-out`  Doesn't match: ` + q;`  (rules.R015.test.ts)
 const END_OF_VALUE = String.raw`\s*(?:[;),]|\/\/|$)`
-// RX-015: piece: a whole safe value: QUOTE + RX-011 + RX-012 + RX-013 + RX-014.
+// RX-015: piece: a whole safe value: RX-010 + RX-011 + RX-012 + RX-013 + RX-014.
 //   Matches: `"/login";`  Doesn't match: `"/x" + q;`  (rules.R015.test.ts)
 const SAFE_NAVIGATION_TARGET = `${QUOTE}${SAFE_URL_START}${LITERAL_BODY}${CLOSING_QUOTE}${END_OF_VALUE}`
 // RX-016: piece: lookahead; what follows (after spaces) isn't a safe value (RX-015).
@@ -44,7 +44,7 @@ const SAFE_NAVIGATION_TARGET = `${QUOTE}${SAFE_URL_START}${LITERAL_BODY}${CLOSIN
 const UNSAFE_VALUE = String.raw`(?!\s*${SAFE_NAVIGATION_TARGET})`
 
 // RX-017: R015: an assignment (not `==`) to a global location or its `.href`, or to
-//   `location.href`, whose value isn't safe (NOT_A_PROPERTY, LOCATION_OBJECT, RX-016).
+//   `location.href`, whose value isn't safe (RX-009, RX-008, RX-016).
 //   Matches: `window.location.href = params.get("next");`
 //   Doesn't match: `window.location.href = "/login";`  (rules.R015.test.ts)
 //   See KNOWN-LIMITATIONS: a bare `location = url` isn't flagged.
