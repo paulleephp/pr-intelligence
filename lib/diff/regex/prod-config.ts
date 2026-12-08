@@ -1,7 +1,7 @@
 import { verboseRegex } from "./verbose";
 
 // commonly used patterns
-const quote = String.raw`["'\`]?`
+const quote = String.raw`["'\`]?`;
 
 // RX-002 NODE_ENV set to prod or production
 // Matches: `NODE_ENV=production`
@@ -48,7 +48,7 @@ const upperCaseProdPrefixRegex = verboseRegex`
   (?:
     : | = (?!=)        # Colon or single = not ==
   )
-`
+`;
 
 // RX-005: a `--prod` or `--production` command-line flag.
 //   Matches: `npm run build -- --prod`  (rules.R009.test.ts)
@@ -60,7 +60,7 @@ const cliFlag = verboseRegex`
   )
   --prod(?:uction)? # --prod or --production
   \b                # word boundary
-`
+`;
 
 export const PROD_CONFIG_CHANGE_PATTERNS: readonly RegExp[] = [
   nodeEnvRegex,

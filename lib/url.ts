@@ -23,7 +23,7 @@ export const PR_URL_REGEX = verboseRegex("i")`
     |                 # Or
     $                 # end
   )
-`
+`;
 
 export function parsePRUrl(url: string): ParsedPRUrl | null {
   try {

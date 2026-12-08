@@ -5,13 +5,13 @@ type RegexTag = (strings: TemplateStringsArray, ...values: string[]) => RegExp;
 // to match a literal space or #, you must write \x20 or \#
 // usage: verboseRegex(flags)`literal`;
 //    ex: verboseRegex('gm')`\bNODE_ENV\b`;
-export function verboseRegex(flags: string): RegexTag
-export function verboseRegex(strings: TemplateStringsArray, ...values: string[]): RegExp
+export function verboseRegex(flags: string): RegexTag;
+export function verboseRegex(strings: TemplateStringsArray, ...values: string[]): RegExp;
 export function verboseRegex(
   first: string | TemplateStringsArray,
   ...rest: string[]
 ): RegExp | RegexTag {
-  return typeof first === "string" ? build(first) : build("")(first, ...rest) // no flags specified
+  return typeof first === "string" ? build(first) : build("")(first, ...rest); // no flags specified
 }
 
 const build =
@@ -20,7 +20,7 @@ const build =
     const raw = String.raw(strings, ...values);
     const cleaned = raw
       .replace(/(^|(?<!\\)\s+)#.*$/gm, "") // Strip unescaped # comments
-      .replace(/\s+/g, "") // Strip whitespace
+      .replace(/\s+/g, ""); // Strip whitespace
 
-    return new RegExp(cleaned, flags)
-  }
+    return new RegExp(cleaned, flags);
+  };

@@ -25,6 +25,7 @@ export const CRYPTO_ALGO_PATTERNS = ["md5", "sha1", "des", "3des", "ecb"];
 const GLOBAL_PREFIX = String.raw`(?:(?:window|self|globalThis)\.)?`;
 // RX-007: piece: the global object that owns `location`.
 //   Matches: `document`  Doesn't match: `router`  (rules.R015.test.ts)
+// biome-ignore lint/complexity/noUselessStringRaw: will be replaced with verboseRegex
 const LOCATION_OWNER = String.raw`(?:window|document|self|top|parent|globalThis)`;
 // RX-008: piece: RX-006 + RX-007 + `.location`.
 //   Matches: `window.parent.location`  Doesn't match: `this.location`  (rules.R015.test.ts)

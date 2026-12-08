@@ -51,31 +51,38 @@ export const SECRET_NAME_RULES: readonly SecretScan[] = [
   // RX-107: a GitHub token.
   //   Matches: `const gh_token = "abcd1234";`
   //   Doesn't match: `const github_token = process.env.GITHUB_TOKEN;`
+  // biome-ignore lint/complexity/noUselessStringRaw: will be replaced with verboseRegex
   ...assignedNameRules("GITHUB_TOKEN", String.raw`github[_.]token|gh[_.]token`),
   // RX-108: an AWS secret, including AWS_SECRET_ACCESS_KEY.
   //   Matches: `AWS_SECRET=abcd1234` in `.env`
   //   Doesn't match: `type aws_secret = "abcdefg"`  (rules.R007.generic-secret.test.ts)
+  // biome-ignore lint/complexity/noUselessStringRaw: will be replaced with verboseRegex
   ...assignedNameRules("AWS_SECRET", String.raw`aws[_.]secret`),
   // RX-109: an AWS access key.
   //   Matches: `const aws_access_key_id = "abcd1234efgh";`
   //   Doesn't match: `AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}` in a workflow
+  // biome-ignore lint/complexity/noUselessStringRaw: will be replaced with verboseRegex
   ...assignedNameRules("AWS_ACCESS_KEY", String.raw`aws[_.]access[_.]key`),
   // RX-110: an encryption key.
   //   Matches: `encryption_key: abcd1234` in YAML
   //   Doesn't match: `encryption_key: config.encryptionKey,`
+  // biome-ignore lint/complexity/noUselessStringRaw: will be replaced with verboseRegex
   ...assignedNameRules("ENCRYPTION_KEY", String.raw`encryption[_.]key`),
   // RX-111: an OAuth token.
   //   Matches: `export OAUTH_TOKEN="abcd1234"`  Doesn't match: `export OAUTH_TOKEN="$OAUTH_TOKEN"`
+  // biome-ignore lint/complexity/noUselessStringRaw: will be replaced with verboseRegex
   ...assignedNameRules("OAUTH_TOKEN", String.raw`oauth[_.]token`),
   // RX-112: a Stripe secret or API key.
   //   Matches: `const stripe_api_key: string = "abcd1234";`
   //   Doesn't match: `const stripe_secret = await vault.read("stripe");`
+  // biome-ignore lint/complexity/noUselessStringRaw: will be replaced with verboseRegex
   ...assignedNameRules("STRIPE_SECRET", String.raw`stripe[_.](?:secret|api[_.]key)`),
   // RX-113: a Slack token, optionally with words in between, as in slack_bot_token.
   //   Matches: `SLACK_WEBHOOK_TOKEN=abcd1234` in `.env`  Doesn't match: `SLACK_BOT_TOKEN=`
   ...assignedNameRules("SLACK_TOKEN", String.raw`slack[_.](?:\w+[_.])?token`),
   // RX-114: a JWT signing secret.
   //   Matches: `jwt_secret = "abcd1234"`  Doesn't match: `const jwt_secret = getSecret();`
+  // biome-ignore lint/complexity/noUselessStringRaw: will be replaced with verboseRegex
   ...assignedNameRules("JWT_SECRET", String.raw`jwt[_.]secret`),
   // Last, so a more specific rule names the finding (RX-097).
   ...SECRET_FILE_KINDS.map(genericRule),
