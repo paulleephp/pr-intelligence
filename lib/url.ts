@@ -6,7 +6,7 @@ export interface ParsedPRUrl {
   prNumber: number
 }
 
-// RX-001: a GitHub pull request URL, or a link to any page under it; captures owner, repo and PR number.
+// A GitHub pull request URL, or a link to any page under it; captures owner, repo and PR number.
 //   Matches: `https://github.com/owner/repo/pull/999/changes?w=1#diff-1`
 //   Doesn't match: `https://github.com/owner/repo/pull/123abc`
 // /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/pull\/(\d+)(?:[/?#]|$)/;
