@@ -119,7 +119,7 @@ const nodeEnvRegex = verboseRegex('i')`
 - Flags go in the first call: `verboseRegex('gi')`…``. With no flags, use the tag directly: `verboseRegex`…``.
 - **A literal space or `#` must be written `\x20` or `\#`.** All whitespace is stripped, escaped or not, so `\ ` doesn't work.
 - **Escape `.`** when you mean a dot (`github\.com`); in a verbose pattern an unescaped dot is just as much a wildcard as in a one-liner.
-- Pieces used by more than one regex are named constants (`quote` above), interpolated with `${}`.
+- **Named pieces only when shared (user, 2026-12-08):** a piece used by two or more regexes is a named constant (`quote` above), interpolated with `${}`. A piece used by only one regex is written inline in that regex, with its own comments, not as a separate constant.
 - Regex files live in `lib/diff/regex/<topic>.ts`.
 - **Existing regexes are converted a few at a time** in small refactor tasks the user assigns to boba (P15). A conversion must not change behaviour: same matches, same flags. A behaviour change found on the way is a separate, briefed change. Until a regex is converted, leave it as it is; the `biome-ignore … will be replaced with verboseRegex` lines mark ones still to do.
 
