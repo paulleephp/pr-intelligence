@@ -1,3 +1,5 @@
+// import { verboseRegex } from "./regex/verbose";
+
 export const AUTH_PATTERNS = [
   "if (!user.hasPermission",
   "if (user.isAdmin",
@@ -17,30 +19,13 @@ export const PASSWORD_HASHING_PATTERNS = [
 
 export const CRYPTO_ALGO_PATTERNS = ["md5", "sha1", "des", "3des", "ecb"];
 
-export const PROD_CONFIG_CHANGE_PATTERNS: readonly RegExp[] = [
-  // RX-002: NODE_ENV set to prod or production with `=`, `:` or a space; not a `==` comparison.
-  //   Matches: `NODE_ENV=production`  Doesn't match: `if (env.NODE_ENV == "production") {}`
-  //   (rules.R009.test.ts)
-  /\bNODE_ENV(?:\s*(?::|=(?!=))\s*|\s+)["'`]?prod(?:uction)?\b/i,
-  // RX-003: a `production:` or `prod:` key at the start of a line (YAML, JSON), not `::`.
-  //   Matches: `production:`  (rules.R009.test.ts)  Doesn't match: `prod::start` (no test)
-  /^\s*["']?(?:production|prod)["']?\s*:(?!:)/i,
-  // RX-004: an upper-case PROD_ or PRODUCTION_ name assigned with `=` (not `==`) or `:`.
-  //   Matches: `PROD_DATABASE_URL=postgres://db`  (rules.R009.test.ts)
-  //   Doesn't match: `if (PROD_MODE == x)` (no test)
-  /\b(?:PROD|PRODUCTION)_[A-Z0-9_]+\s*(?::|=(?!=))/,
-  // RX-005: a `--prod` or `--production` command-line flag.
-  //   Matches: `npm run build -- --prod`  (rules.R009.test.ts)
-  //   Doesn't match: `--products` (no test)
-  /(?:^|\s)--prod(?:uction)?\b/,
-];
-
 // RX-006: piece: an optional `window.`, `self.` or `globalThis.` before the location owner.
 //   Matches: `window.` in `window.top.location`  Doesn't match: `router.` in `router.location`
 //   (rules.R015.test.ts)
 const GLOBAL_PREFIX = String.raw`(?:(?:window|self|globalThis)\.)?`;
 // RX-007: piece: the global object that owns `location`.
 //   Matches: `document`  Doesn't match: `router`  (rules.R015.test.ts)
+// biome-ignore lint/complexity/noUselessStringRaw: will be replaced with verboseRegex
 const LOCATION_OWNER = String.raw`(?:window|document|self|top|parent|globalThis)`;
 // RX-008: piece: RX-006 + RX-007 + `.location`.
 //   Matches: `window.parent.location`  Doesn't match: `this.location`  (rules.R015.test.ts)
@@ -56,7 +41,7 @@ const NOT_A_PROPERTY = String.raw`(?<![\w.$])`;
 // "https://example.com". "//host", "javascript:…", `${…}` and concatenation don't match.
 // RX-010: piece: the opening quote, captured so RX-013 can require the same one.
 //   Matches: `"`, `'` or a backtick  Doesn't match: `(`  (rules.R015.test.ts)
-const QUOTE = String.raw`(["'\x60])`;
+const QUOTE = String.raw`(["'\`])`;
 // RX-011: piece: how a safe URL starts: `/` (but not `//`), `./`, `../`, `?`, `#` or `http(s)://`.
 //   Matches: `/login`, `?page=2`  Doesn't match: `//evil.com`, `javascript:`  (rules.R015.test.ts)
 const SAFE_URL_START = String.raw`(?:\/(?!\/)|\.\.?\/|[?#]|https?:\/\/)`;

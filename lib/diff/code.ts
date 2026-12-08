@@ -7,10 +7,10 @@ import {
   CRYPTO_ALGO_PATTERNS,
   DANGEROUS_CODE_PATTERNS,
   PASSWORD_HASHING_PATTERNS,
-  PROD_CONFIG_CHANGE_PATTERNS,
   UNSAFE_NAVIGATION_PATTERNS,
 } from "./change-detection";
 import { detectDependencyChanges } from "./dependency";
+import { PROD_CONFIG_CHANGE_PATTERNS } from "./regex/prod-config";
 import { withLine } from "./util/finding-id";
 import { findRegexFinding } from "./util/regex-finding";
 import { RISK_RULES, type RiskRuleId } from "./util/risk-scoring";

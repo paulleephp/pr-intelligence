@@ -13,9 +13,11 @@ const keywordSegment = (names: string): RegExp =>
   // RX-042: built: `/`, then one of the names in any case (RX-041), then RX-040.
   //   Matches: `/Login` in `/src/components/LoginForm.tsx`
   //   Doesn't match: `/author.ts`  (rules.R001.test.ts)
+  // biome-ignore lint/complexity/noUselessStringRaw: will be replaced with verboseRegex
   new RegExp(String.raw`/(?:${anyCase(names)})${KEYWORD_END}`);
 // RX-043: built: a folder whose whole name is one of the names (the path is lowercased first).
 //   Matches: `/migrations/`  Doesn't match: `/data-migrations/`  (rules.R003.test.ts)
+// biome-ignore lint/complexity/noUselessStringRaw: will be replaced with verboseRegex
 const directory = (names: string): RegExp => new RegExp(String.raw`/(?:${names})/`);
 
 export const AUTH_PATHS: readonly RegExp[] = [
