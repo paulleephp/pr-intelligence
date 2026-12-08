@@ -78,7 +78,7 @@ Several agents work on this repo at the same time. Agents message each other by 
 ### Workspaces
 - Work only in your own worktree. Never check out a branch, stage or commit in another agent's folder, including the main checkout.
 - Each worktree has its own `node_modules` (install with `npm ci`, which never modifies `package-lock.json`) and its own copy of `.env` (gitignored; copy it from the main checkout). In a fresh worktree, run `npx next typegen` once so `npx tsc --noEmit` can find the generated route types (otherwise it reports missing types such as `LayoutProps`). `npm run dev` starts the API and `next dev` together (`npx next dev` alone has no API). If two agents run it at once, give each page its own port: `npm run dev -- -p 3100`. `npm run build` makes `build/` (`server.js` and `site/`), and `npm start` runs the API only.
-- Biome skips any file over 10 KB (`files.maxSize` in `biome.json`) without a warning, so keep source and test files under it; split by topic rather than raising the limit.
+- Biome skips any file over 10 KB (`files.maxSize` in `biome.jsonc`) without a warning, so keep source and test files under it; split by topic rather than raising the limit.
 - Before opening a PR, run `npm run check` (Biome lint, formatting and import order; fails on problems), not just `npm run lint`, which misses formatting. `npm run check:fix` applies fixes; read its diff before committing. Biome doesn't check `.md` files.
 
 ### No browsers, no heavy commands (user, 2026-12-04)

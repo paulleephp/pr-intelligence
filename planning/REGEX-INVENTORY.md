@@ -12,11 +12,11 @@ Every non-trivial regex in the app, numbered `RX-nnn` and commented in the code 
 
 | # | File | What it matches |
 |---|------|-----------------|
-| RX-001 | `lib/constants.ts` | a GitHub pull request URL, or a link to any page under it; captures owner, repo and PR number |
-| RX-002 | `lib/diff/change-detection.ts` | NODE_ENV set to prod or production with `=`, `:` or a space; not a `==` comparison |
-| RX-003 | `lib/diff/change-detection.ts` | a `production:` or `prod:` key at the start of a line (YAML, JSON), not `::` |
-| RX-004 | `lib/diff/change-detection.ts` | an upper-case PROD_ or PRODUCTION_ name assigned with `=` (not `==`) or `:` |
-| RX-005 | `lib/diff/change-detection.ts` | a `--prod` or `--production` command-line flag |
+| RX-001 | `lib/url.ts` (verboseRegex) | a GitHub pull request URL, or a link to any page under it; captures owner, repo and PR number |
+| RX-002 | `lib/diff/regex/prod-config.ts` (verboseRegex) | NODE_ENV set to prod or production with `=`, `:` or a space; not a `==` comparison |
+| RX-003 | `lib/diff/regex/prod-config.ts` (verboseRegex) | a `production:` or `prod:` key at the start of a line (YAML, JSON), not `::` |
+| RX-004 | `lib/diff/regex/prod-config.ts` (verboseRegex) | an upper-case PROD_ or PRODUCTION_ name assigned with `=` (not `==`) or `:` |
+| RX-005 | `lib/diff/regex/prod-config.ts` (verboseRegex) | a `--prod` or `--production` command-line flag |
 | RX-006 | `lib/diff/change-detection.ts` | piece: an optional `window.`, `self.` or `globalThis.` before the location owner |
 | RX-007 | `lib/diff/change-detection.ts` | piece: the global object that owns `location` |
 | RX-008 | `lib/diff/change-detection.ts` | piece: RX-006 + RX-007 + `.location` |
