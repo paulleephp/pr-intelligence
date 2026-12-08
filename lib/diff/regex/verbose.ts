@@ -7,18 +7,20 @@ type RegexTag = (strings: TemplateStringsArray, ...values: string[]) => RegExp;
 //    ex: verboseRegex('gm')`\bNODE_ENV\b`;
 export function verboseRegex(flags: string): RegexTag
 export function verboseRegex(strings: TemplateStringsArray, ...values: string[]): RegExp
-export function verboseRegex(first: string | TemplateStringsArray, ...rest: string[]): RegExp | RegexTag {
-  return typeof first === 'string'
-    ? build(first) 
-    : build('')(first, ...rest); // no flags specified
-};
+export function verboseRegex(
+  first: string | TemplateStringsArray,
+  ...rest: string[]
+): RegExp | RegexTag {
+  return typeof first === "string" ? build(first) : build("")(first, ...rest) // no flags specified
+}
 
-const build = (flags: string): RegexTag => 
+const build =
+  (flags: string): RegexTag =>
   (strings, ...values): RegExp => {
     const raw = String.raw(strings, ...values);
     const cleaned = raw
-      .replace(/(^|(?<!\\)\s+)#.*$/gm, '') // Strip unescaped # comments
-      .replace(/\s+/g, '');                // Strip whitespace
+      .replace(/(^|(?<!\\)\s+)#.*$/gm, "") // Strip unescaped # comments
+      .replace(/\s+/g, "") // Strip whitespace
 
-    return new RegExp(cleaned, flags);
-  };
+    return new RegExp(cleaned, flags)
+  }

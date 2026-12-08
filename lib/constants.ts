@@ -1,5 +1,3 @@
-import { verboseRegex } from "./diff/regex/verbose";
-
 export const HTTP_STATUS = {
   OK: 200,
   BAD_REQUEST: 400,
@@ -27,4 +25,3 @@ export const RATE_LIMIT = {
   WINDOW_MS: 60_000,
   MAX_VISITORS: 10_000, // Keeps memory use small. Above it, the oldest count is dropped.
 } as const;
-
