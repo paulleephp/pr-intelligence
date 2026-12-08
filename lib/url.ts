@@ -13,15 +13,15 @@ export interface ParsedPRUrl {
 export const PR_URL_REGEX = verboseRegex`
   ^                    # start of line
   https://github\.com/ # base URL
-  ([^/]+)             # owner
-  /                   # slash
-  ([^/]+)             # repo name
-  /pull/              # pull request
-  (\d+)               # PR number, at least 1 digit
-  (?:                 # non-capturing group
-    [/?#]             # followed by /, ? or #
-    |                 # Or
-    $                 # end
+  ([^/]+)              # owner
+  /                    # slash
+  ([^/]+)              # repo name
+  /pull/               # pull request
+  (\d+)                # PR number, at least 1 digit
+  (?:                  # non-capturing group
+    [/?#]              # followed by /, ? or #
+    |                  # Or
+    $                  # end
   )
 `
 

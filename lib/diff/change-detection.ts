@@ -1,5 +1,3 @@
-// import { verboseRegex } from "./regex/verbose";
-
 export const AUTH_PATTERNS = [
   'if (!user.hasPermission',
   'if (user.isAdmin',
