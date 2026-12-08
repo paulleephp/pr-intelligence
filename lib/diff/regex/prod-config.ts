@@ -1,13 +1,13 @@
-import { verboseRegex } from "./verbose";
+import { verboseRegex } from './verbose'
 
 // commonly used patterns
-const quote = String.raw`["'\`]?`;
+const quote = String.raw`["'\`]?`
 
 // RX-002 NODE_ENV set to prod or production
 // Matches: `NODE_ENV=production`
 // Doesn't match: `if (env.NODE_ENV == "production") {}` (rules.R009.test.ts)
 // /\bNODE_ENV(?:\s*(?::|=(?!=))\s*|\s+)["'`]?prod(?:uction)?\b/i,
-const nodeEnvRegex = verboseRegex("i")`
+const nodeEnvRegex = verboseRegex('i')`
   \b                     # Word boundary
   NODE_ENV               # node env
   (?:                    # separator group
@@ -18,12 +18,12 @@ const nodeEnvRegex = verboseRegex("i")`
   ${quote}               # optional quote
   prod(?:uction)?        # prod or production
   \b                     # Word boundary
-`;
+`
 
 // RX-003: a `production:` or `prod:` key at the start of a line (YAML, JSON), not `::`.
 //   Matches: `production:`  (rules.R009.test.ts)  Doesn't match: `prod::start` (no test)
 //   /^\s*["']?(?:production|prod)["']?\s*:(?!:)/i,
-const prodKeyRegex = verboseRegex("i")`
+const prodKeyRegex = verboseRegex('i')`
   ^                    # Start of line/string
   \s*                  # Optional leading whitespace
   ${quote}             # Optional opening quote
@@ -31,7 +31,7 @@ const prodKeyRegex = verboseRegex("i")`
   ${quote}             # Optional closing quote
   \s*                  # Optional space before colon
   :(?!:)               # Single colon (not "::")
-`;
+`
 
 // RX-004: an upper-case PROD_ or PRODUCTION_ name assigned with `=` (not `==`) or `:`.
 //   Matches: `PROD_DATABASE_URL=postgres://db`  (rules.R009.test.ts)
@@ -48,7 +48,7 @@ const upperCaseProdPrefixRegex = verboseRegex`
   (?:
     : | = (?!=)        # Colon or single = not ==
   )
-`;
+`
 
 // RX-005: a `--prod` or `--production` command-line flag.
 //   Matches: `npm run build -- --prod`  (rules.R009.test.ts)
@@ -60,11 +60,11 @@ const cliFlag = verboseRegex`
   )
   --prod(?:uction)? # --prod or --production
   \b                # word boundary
-`;
+`
 
 export const PROD_CONFIG_CHANGE_PATTERNS: readonly RegExp[] = [
   nodeEnvRegex,
   prodKeyRegex,
   upperCaseProdPrefixRegex,
   cliFlag,
-];
+]

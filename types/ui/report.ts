@@ -1,95 +1,95 @@
-import type { FileType } from "@/lib/types/diff/file";
-import type { PatternSeverity } from "@/lib/types/diff/pattern";
-import type { PRAnalysisResponse, UnscannedReason } from "@/lib/types/pr/metadata";
-import type { PRMetadata } from "@/types/pr/metdata";
+import type { FileType } from '@/lib/types/diff/file'
+import type { PatternSeverity } from '@/lib/types/diff/pattern'
+import type { PRAnalysisResponse, UnscannedReason } from '@/lib/types/pr/metadata'
+import type { PRMetadata } from '@/types/pr/metdata'
 
 export interface PRReport {
-  metadata: PRMetadata;
-  analysis: PRAnalysisResponse;
+  metadata: PRMetadata
+  analysis: PRAnalysisResponse
 }
 
 export interface PRReportState {
-  report: PRReport | null;
-  loading: boolean;
+  report: PRReport | null
+  loading: boolean
   /** The short wait after a result or an error, before the next submit. */
-  paused: boolean;
-  error: string | null;
+  paused: boolean
+  error: string | null
 }
 
-export type FileSeverity = PatternSeverity | "none";
+export type FileSeverity = PatternSeverity | 'none'
 
-export type SeverityCountMap = Partial<Record<FileSeverity, number>>;
+export type SeverityCountMap = Partial<Record<FileSeverity, number>>
 
 export interface SeverityStyle {
-  label: string;
-  badge: string;
+  label: string
+  badge: string
   /** Dot inside the badge: the mark color, or the badge text on the solid critical badge. */
-  badgeDot: string;
-  dot: string;
-  bar: string;
-  text: string;
+  badgeDot: string
+  dot: string
+  bar: string
+  text: string
 }
 
 export interface ChangedFileRow {
-  filename: string;
-  status: string;
-  additions: number;
-  deletions: number;
-  type: FileType;
-  severity: FileSeverity;
-  unscannedReason: UnscannedReason | null;
+  filename: string
+  status: string
+  additions: number
+  deletions: number
+  type: FileType
+  severity: FileSeverity
+  unscannedReason: UnscannedReason | null
 }
 
 export interface PRStateStyle {
-  label: string;
-  text: string;
+  label: string
+  text: string
 }
 
-export type AffectedArea = "auth" | "database" | "configuration" | "tests" | "security";
+export type AffectedArea = 'auth' | 'database' | 'configuration' | 'tests' | 'security'
 
 export interface AffectedAreaFile {
-  filename: string;
-  status: string;
-  severity: FileSeverity;
+  filename: string
+  status: string
+  severity: FileSeverity
 }
 
 export interface AffectedAreaGroup {
-  area: AffectedArea;
-  label: string;
-  files: AffectedAreaFile[];
+  area: AffectedArea
+  label: string
+  files: AffectedAreaFile[]
 }
 
 export interface ModuleSplit {
-  shown: string[];
-  hidden: string[];
+  shown: string[]
+  hidden: string[]
 }
 
 /** One row of "Files by type": the changed files of one type and their lines. */
 export interface FileTypeRow {
-  type: FileType;
-  files: number;
-  additions: number;
-  deletions: number;
+  type: FileType
+  files: number
+  additions: number
+  deletions: number
 }
 
 /** A made-up analysis for the landing page's sample (D9). */
 interface SampleBase {
-  title: string;
+  title: string
   /** What the dot that opens it says to screen readers, after "Sample n of 3: ". */
-  dotLabel: string;
+  dotLabel: string
 }
 
 export interface SampleWithFindings extends SampleBase {
-  kind: "findings";
-  overallSeverity: PatternSeverity;
-  severityCounts: SeverityCountMap;
-  filesBySeverity: SeverityCountMap;
+  kind: 'findings'
+  overallSeverity: PatternSeverity
+  severityCounts: SeverityCountMap
+  filesBySeverity: SeverityCountMap
 }
 
 export interface SampleWithoutFindings extends SampleBase {
-  kind: "no-findings";
-  filesChanged: number;
-  linesChanged: number;
+  kind: 'no-findings'
+  filesChanged: number
+  linesChanged: number
 }
 
-export type SampleAnalysis = SampleWithFindings | SampleWithoutFindings;
+export type SampleAnalysis = SampleWithFindings | SampleWithoutFindings

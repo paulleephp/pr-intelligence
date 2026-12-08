@@ -1,13 +1,13 @@
-import type { NoFindingsProps, RiskIndicatorProps } from "@/types/ui/components";
-import { NOT_SCANNED_REASONS } from "./_lib/file-display";
-import { pluralize } from "./_lib/format";
-import { SEVERITY_ORDER, SEVERITY_STYLES } from "./_lib/severity";
-import { CARD, CARD_TITLE, COUNT, INSET } from "./_lib/surfaces";
-import { SeverityBadge } from "./severity/SeverityBadge";
+import type { NoFindingsProps, RiskIndicatorProps } from '@/types/ui/components'
+import { NOT_SCANNED_REASONS } from './_lib/file-display'
+import { pluralize } from './_lib/format'
+import { SEVERITY_ORDER, SEVERITY_STYLES } from './_lib/severity'
+import { CARD, CARD_TITLE, COUNT, INSET } from './_lib/surfaces'
+import { SeverityBadge } from './severity/SeverityBadge'
 
 // Neutral colors only: no findings doesn't mean the change is safe (D3).
 export function NoFindings({ unscannedCount }: NoFindingsProps) {
-  const verb = unscannedCount === 1 ? "wasn't" : "weren't";
+  const verb = unscannedCount === 1 ? "wasn't" : "weren't"
 
   return (
     <div className={`p-4 text-secondary ${INSET}`}>
@@ -18,16 +18,16 @@ export function NoFindings({ unscannedCount }: NoFindingsProps) {
       </p>
       {unscannedCount > 0 && (
         <p className="mt-3 border-border border-t pt-3">
-          {pluralize(unscannedCount, "file")} {verb} scanned {NOT_SCANNED_REASONS}.
+          {pluralize(unscannedCount, 'file')} {verb} scanned {NOT_SCANNED_REASONS}.
         </p>
       )}
     </div>
-  );
+  )
 }
 
 export function RiskIndicator({ aggregate, unscannedCount = 0 }: RiskIndicatorProps) {
-  const { ruleCounts, findings, severityCounts } = aggregate;
-  const levels = SEVERITY_ORDER.filter((level) => severityCounts[level] > 0);
+  const { ruleCounts, findings, severityCounts } = aggregate
+  const levels = SEVERITY_ORDER.filter((level) => severityCounts[level] > 0)
 
   return (
     <section className={CARD}>
@@ -37,18 +37,18 @@ export function RiskIndicator({ aggregate, unscannedCount = 0 }: RiskIndicatorPr
 
       <div className="space-y-5">
         {levels.map((level) => {
-          const rules = ruleCounts.filter((rule) => rule.severity === level);
+          const rules = ruleCounts.filter((rule) => rule.severity === level)
           return (
             <div key={level} className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <SeverityBadge severity={level} />
                 <span className={`tabular-nums ${SEVERITY_STYLES[level].text}`}>
-                  {pluralize(severityCounts[level], "finding")}
+                  {pluralize(severityCounts[level], 'finding')}
                 </span>
               </div>
               <ul className="space-y-1.5">
                 {rules.map((rule) => {
-                  const ruleFindings = findings.filter((f) => f.ruleId === rule.ruleId);
+                  const ruleFindings = findings.filter((f) => f.ruleId === rule.ruleId)
                   return (
                     <li key={rule.ruleId}>
                       <details className={INSET}>
@@ -69,13 +69,13 @@ export function RiskIndicator({ aggregate, unscannedCount = 0 }: RiskIndicatorPr
                         </ul>
                       </details>
                     </li>
-                  );
+                  )
                 })}
               </ul>
             </div>
-          );
+          )
         })}
       </div>
     </section>
-  );
+  )
 }

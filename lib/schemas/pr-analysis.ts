@@ -1,6 +1,6 @@
-import { z } from "zod";
-import { PRFileStatus } from "@/lib/diff/constants/file";
-import type { PrChangeSummary } from "@/lib/types/diff/summary";
+import { z } from 'zod'
+import { PRFileStatus } from '@/lib/diff/constants/file'
+import type { PrChangeSummary } from '@/lib/types/diff/summary'
 import type {
   CategoryAnalysis,
   ChangedFile,
@@ -9,12 +9,12 @@ import type {
   PRAnalysisResponse,
   SecretAnalysis,
   UnscannedFile,
-} from "@/lib/types/pr/metadata";
-import { blastRadiusSchema } from "./blast-radius";
-import { countSchema, patternSchema, severitySchema } from "./common";
-import { FILE_TYPES, UNSCANNED_REASONS } from "./constants";
+} from '@/lib/types/pr/metadata'
+import { blastRadiusSchema } from './blast-radius'
+import { countSchema, patternSchema, severitySchema } from './common'
+import { FILE_TYPES, UNSCANNED_REASONS } from './constants'
 
-const optionalPattern = patternSchema.nullable();
+const optionalPattern = patternSchema.nullable()
 
 const changedFileSchema = z.object({
   filename: z.string(),
@@ -22,7 +22,7 @@ const changedFileSchema = z.object({
   additions: countSchema,
   deletions: countSchema,
   patch: z.string(),
-}) satisfies z.ZodType<ChangedFile>;
+}) satisfies z.ZodType<ChangedFile>
 
 const changeSummarySchema = z.object({
   filesChanged: countSchema,
@@ -32,12 +32,12 @@ const changeSummarySchema = z.object({
   filesRemoved: countSchema,
   filesModified: countSchema,
   filesUnchanged: countSchema,
-}) satisfies z.ZodType<PrChangeSummary>;
+}) satisfies z.ZodType<PrChangeSummary>
 
 const unscannedFileSchema = z.object({
   filename: z.string(),
   reason: z.enum(UNSCANNED_REASONS),
-}) satisfies z.ZodType<UnscannedFile>;
+}) satisfies z.ZodType<UnscannedFile>
 
 const secretAnalysisSchema = z.object({
   filename: z.string(),
@@ -45,12 +45,12 @@ const secretAnalysisSchema = z.object({
   apiKey: optionalPattern,
   password: optionalPattern,
   ssh: optionalPattern,
-}) satisfies z.ZodType<SecretAnalysis>;
+}) satisfies z.ZodType<SecretAnalysis>
 
 const categoryAnalysisSchema = z.object({
   filename: z.string(),
   category: z.array(patternSchema),
-}) satisfies z.ZodType<CategoryAnalysis>;
+}) satisfies z.ZodType<CategoryAnalysis>
 
 const codeAnalysisSchema = z.object({
   filename: z.string(),
@@ -61,9 +61,9 @@ const codeAnalysisSchema = z.object({
   unsafeNavigation: optionalPattern,
   dangerousCodeCalls: optionalPattern,
   dependencyChanges: optionalPattern,
-}) satisfies z.ZodType<CodeAnalysis>;
+}) satisfies z.ZodType<CodeAnalysis>
 
-const severityCountsSchema = z.record(severitySchema, countSchema);
+const severityCountsSchema = z.record(severitySchema, countSchema)
 
 const aggregateSchema = z.object({
   findings: z.array(patternSchema),
@@ -80,7 +80,7 @@ const aggregateSchema = z.object({
   fileSeverity: z.record(z.string(), severitySchema),
   fileSeverityCounts: severityCountsSchema,
   overallSeverity: severitySchema.nullable(),
-}) satisfies z.ZodType<PRAggregate>;
+}) satisfies z.ZodType<PRAggregate>
 
 export const prAnalysisResponseSchema = z.object({
   changedFiles: z.array(changedFileSchema),
@@ -94,4 +94,4 @@ export const prAnalysisResponseSchema = z.object({
     aggregate: aggregateSchema,
     blastRadius: blastRadiusSchema,
   }),
-}) satisfies z.ZodType<PRAnalysisResponse>;
+}) satisfies z.ZodType<PRAnalysisResponse>

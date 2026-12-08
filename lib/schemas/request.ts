@@ -1,3 +1,3 @@
-import { z } from "zod";
+import { z } from 'zod'
 
-export const prUrlParamSchema = z.string().trim().min(1);
+export const prUrlParamSchema = z.string().trim().min(1)

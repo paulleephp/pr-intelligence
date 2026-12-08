@@ -1,4 +1,4 @@
-import type { BlastRadiusCardProps } from "@/types/ui/components";
+import type { BlastRadiusCardProps } from '@/types/ui/components'
 import {
   describeFileCount,
   describeSpread,
@@ -6,18 +6,18 @@ import {
   EXCLUDED_FILES_HINT,
   isTestWarning,
   WARNING_TEXT_STYLE,
-} from "./_lib/blast-radius";
-import { INSET, LABEL } from "./_lib/surfaces";
-import { LevelBadge } from "./blast-radius/LevelBadge";
-import { MetricRow } from "./blast-radius/MetricRow";
-import { ModuleList } from "./blast-radius/ModuleList";
-import { WarningIcon } from "./icons";
+} from './_lib/blast-radius'
+import { INSET, LABEL } from './_lib/surfaces'
+import { LevelBadge } from './blast-radius/LevelBadge'
+import { MetricRow } from './blast-radius/MetricRow'
+import { ModuleList } from './blast-radius/ModuleList'
+import { WarningIcon } from './icons'
 
 export function BlastRadiusCard({ blastRadius }: BlastRadiusCardProps) {
-  const { level, fileCount, spread, tests } = blastRadius;
-  const testWarning = isTestWarning(tests);
-  const testTone = testWarning ? WARNING_TEXT_STYLE : "text-primary";
-  const excludedHint = fileCount.excluded > 0 ? EXCLUDED_FILES_HINT : undefined;
+  const { level, fileCount, spread, tests } = blastRadius
+  const testWarning = isTestWarning(tests)
+  const testTone = testWarning ? WARNING_TEXT_STYLE : 'text-primary'
+  const excludedHint = fileCount.excluded > 0 ? EXCLUDED_FILES_HINT : undefined
 
   return (
     <div>
@@ -43,5 +43,5 @@ export function BlastRadiusCard({ blastRadius }: BlastRadiusCardProps) {
         </MetricRow>
       </dl>
     </div>
-  );
+  )
 }

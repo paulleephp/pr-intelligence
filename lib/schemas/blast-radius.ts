@@ -1,9 +1,9 @@
-import { z } from "zod";
-import type { BlastRadius } from "@/lib/types/diff/blast-radius";
-import { countSchema } from "./common";
-import { BLAST_RADIUS_LEVELS, TEST_SIGNAL_STATES } from "./constants";
+import { z } from 'zod'
+import type { BlastRadius } from '@/lib/types/diff/blast-radius'
+import { countSchema } from './common'
+import { BLAST_RADIUS_LEVELS, TEST_SIGNAL_STATES } from './constants'
 
-const levelSchema = z.enum(BLAST_RADIUS_LEVELS);
+const levelSchema = z.enum(BLAST_RADIUS_LEVELS)
 
 export const blastRadiusSchema = z.object({
   level: levelSchema,
@@ -21,4 +21,4 @@ export const blastRadiusSchema = z.object({
     sourceFiles: countSchema,
     testFiles: countSchema,
   }),
-}) satisfies z.ZodType<BlastRadius>;
+}) satisfies z.ZodType<BlastRadius>
