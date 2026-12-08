@@ -36,6 +36,7 @@
 .how strong {
   display: block;
   color: var(--screen-bright);
+  font-weight: 400; /* only Mono 400 is loaded (D17); "bolder" would fake a bold */
 }
 .how li::marker {
   color: var(--screen-bright);
