@@ -14,16 +14,16 @@ export const CONFIG_FILE_PATTERNS: readonly RegExp[] = [
   //   Matches: `app.yml`, `prod.tfvars`  Doesn't match: `app.json`
   //   (rules.R007.unquoted-values.test.ts)
   /\.(?:env|ya?ml|ini|toml|conf|cfg|tfvars)$/,
-];
+]
 
 export const SHELL_FILE_PATTERNS: readonly RegExp[] = [
   /^\.envrc$/,
   // RX-080: a shell script extension.
   //   Matches: `deploy.sh`  Doesn't match: `envrc.ts`  (rules.R007.unquoted-values.test.ts)
   /\.(?:sh|bash|zsh)$/,
-];
+]
 
 // RX-081: a YAML file. Its camelCase names aren't split.
 //   Matches: `config/app.yml`  (rules.R007.camel-case.test.ts)
 //   Doesn't match: `src/yml.ts`  (rules.R007.unquoted-values.test.ts)
-export const YAML_FILE = /\.ya?ml$/i;
+export const YAML_FILE = /\.ya?ml$/i

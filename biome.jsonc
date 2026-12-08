@@ -23,7 +23,8 @@
   },
   "javascript": {
     "formatter": {
-      "quoteStyle": "double"
+      "quoteStyle": "single",
+      "semicolons": "asNeeded"
     }
   },
   "assist": {
@@ -44,5 +45,14 @@
     "attributes": ["class", "className", "tw"],
     "mergeFunctions": ["clsx", "cn", "tw"],
     "variantFunctions": ["cva"]
-  }
+  },
+  "overrides": [
+    {
+      // ignore design folder
+      "includes": ["design/**"],
+      "formatter": {
+        "enabled": false
+      }
+    }
+  ]
 }

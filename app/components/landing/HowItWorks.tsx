@@ -1,23 +1,23 @@
-import Image from "next/image";
+import Image from 'next/image'
 
 const STEPS = [
-  { title: "Paste a PR link.", text: "Any public GitHub pull request." },
+  { title: 'Paste a PR link.', text: 'Any public GitHub pull request.' },
   {
-    title: "The rules check the changes.",
-    text: "Fixed rules look for risky patterns, mainly in JavaScript and TypeScript. No AI involved.",
+    title: 'The rules check the changes.',
+    text: 'Fixed rules look for risky patterns, mainly in JavaScript and TypeScript. No AI involved.',
   },
   {
-    title: "See where to look first.",
-    text: "Findings by severity, the areas affected and how far the change spreads.",
+    title: 'See where to look first.',
+    text: 'Findings by severity, the areas affected and how far the change spreads.',
   },
-];
+]
 
 const CASE =
-  "relative rounded-2xl border-4 border-print-ink bg-case p-1.5 min-[641px]:rounded-t-[28px] min-[641px]:rounded-b-[14px] min-[641px]:pt-7 min-[641px]:pr-28 min-[641px]:pb-9 min-[641px]:pl-9";
+  'relative rounded-2xl border-4 border-print-ink bg-case p-1.5 min-[641px]:rounded-t-[28px] min-[641px]:rounded-b-[14px] min-[641px]:pt-7 min-[641px]:pr-28 min-[641px]:pb-9 min-[641px]:pl-9'
 
 // The scan lines only darken the screen, so the text's contrast never drops.
 const SCREEN =
-  "rounded-[10px] border-2 border-print-ink bg-screen bg-[repeating-linear-gradient(transparent_0_2px,rgb(0_0_0/14%)_2px_4px)] p-4 font-mono text-screen-text text-sm leading-[1.6] text-shadow-[0_0_8px_rgb(143_227_184/30%)] min-[641px]:rounded-[40px/28px] min-[641px]:border-4 min-[641px]:px-8 min-[641px]:py-7 min-[641px]:text-[0.9375rem]";
+  'rounded-[10px] border-2 border-print-ink bg-screen bg-[repeating-linear-gradient(transparent_0_2px,rgb(0_0_0/14%)_2px_4px)] p-4 font-mono text-screen-text text-sm leading-[1.6] text-shadow-[0_0_8px_rgb(143_227_184/30%)] min-[641px]:rounded-[40px/28px] min-[641px]:border-4 min-[641px]:px-8 min-[641px]:py-7 min-[641px]:text-[0.9375rem]'
 
 /** "How it works" on the screen of an old terminal (D8). Phones get a thin case only. */
 export function HowItWorks() {
@@ -52,5 +52,5 @@ export function HowItWorks() {
         className="mx-auto mt-2.5 hidden h-auto w-[83%] min-[641px]:block"
       />
     </section>
-  );
+  )
 }

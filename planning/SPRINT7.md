@@ -1,6 +1,8 @@
-Sprint 7 — AI assessment of flagged findings (optional, bring your own key)
+Sprint 7 — AI assessment of flagged findings (optional, with the user's own Anthropic key)
 
 Renumbered from Sprint 6 on 2026-12-04, when the design work became Sprint 6; task IDs are now S7-T0 to S7-T5 (older PRs, `design/` and a comment in `deploy/Caddyfile` may still say S6 or Sprint 6).
+
+**ON HOLD (user, 2026-12-06):** the AI work waits for S7-T16, a due-diligence study of whether AI assessment gives meaningful insight (accuracy on a labelled set of real findings, usefulness rated by the user, how often findings are even eligible). Go, reshape or drop is the user's decision from its write-up, `AI-DUE-DILIGENCE.md`.
 
 Status: scoped and briefed 2026-11-24 (moved here from Sprint 4). Renumbered from Sprint 5 on 2026-11-27, when the polish work became Sprint 5. Prerequisite from Sprint 4: line numbers and stable IDs on findings. Replaces the original Sprint 4 "Core analysis" plan (security invariant analysis and change-impact analysis), which is in git history at commit `44160c8`.
 
@@ -10,13 +12,19 @@ Before the AI work, add a GitHub Actions workflow that runs `npm run check`, the
 
 ## Prerequisite: HTTPS on the server (2026-12-02)
 
-**Met:** `https://prrev.you` has been live since 2026-12-03. **Sprint 7 can't ship without HTTPS:** the user's API key travels from the browser to our server, and over HTTP it would be readable on the network. The domain is `prrev.you` (user, 2026-12-02), with HTTPS from P18's first deploy.
+**Met:** `https://prrev.you` has been live since 2026-12-03. **Sprint 7 can't ship without HTTPS:** the page that takes the user's API key must not be served over HTTP, or a network attacker could change it to steal the key. The domain is `prrev.you` (user, 2026-12-02), with HTTPS from P18's first deploy.
 
-## Bring your own key (decided 2026-11-24)
+## The user's own Anthropic key (decided 2026-11-24)
+
+**Wording (user, 2026-12-06):** the UI never says "bring your own key"; that framing is dropped. The key line starts "It goes from your browser straight to Anthropic…".
 
 - AI assessment runs **only with the user's own Anthropic API key**. The app has no AI key of its own and never pays for or proxies AI usage on its own account.
 - **Claude is the only AI platform** (decided 2026-11-24): "stick to one idea and do it well". No provider choice, no provider abstraction, and no plans for other platforms.
-- The key goes from the browser to our route handler with the request, is used for that one call to Claude, and is discarded. Never stored (server, database, browser storage) and never logged, including request headers and bodies in error logs (Key Decision 14).
+- **The key never reaches our server (user, 2026-12-06: "I like A, B, no key on server. everyone happy").** Two ways to use AI:
+  - **B. Send to Claude from the browser:** our server builds the filtered payload (all exclusions and the secret check below) and returns it to the browser; the browser sends it straight to Anthropic's API with the user's key, using the SDK's browser opt-in. The key is held in the page's memory for that one call, then cleared. Never stored (server, database, browser storage, URL) and never logged (Key Decision 14).
+  - **A. Copy or download, no key:** the same payload with our instructions, to paste into the user's own Claude. No verdicts in the app.
+- **Why (2026-12-06):** with the key relayed through our server, users would have to trust that we never log or keep it, and a compromised server or dependency could collect every key sent. Sending from the browser leaves only the user's browser and Anthropic holding the key. The remaining risk, script on our page reading the key as it's typed, is limited by a strict Content-Security-Policy (S7-T14) and no third-party scripts.
+- **Spend limit:** the key form suggests using a key from a separate Anthropic Console workspace with a low monthly spend limit, since Anthropic keys aren't scoped (D18 wording).
 
 ## Narrative (what the user should understand)
 
@@ -64,7 +72,7 @@ CI workflows and infrastructure files had their own rules, R006 and R011, until 
 ## What is sent
 
 - For each eligible finding: rule ID and condition, file path, and the flagged lines with 5 lines of context either side from the patch.
-- **Request cap: 10 KB of JSON** for the findings data (our fixed instructions don't count). 10 KB means 10,000 bytes, measured as UTF-8 (changed from 10,000 characters by the user, 2026-12-02, so the "10 KB" shown in the UI is literally true; for ASCII code the two are the same). Over the cap, the request isn't sent and the UI says "Too large for AI assessment (over 10 KB)". At about 650 bytes per finding, roughly 15 findings fit. Decided 2026-11-24. Never whole files, never anything outside the PR's diff.
+- **Send cap: 10 KB of JSON** for the findings data (our fixed instructions don't count). **Copy and download cap: 30 KB** (30,000 bytes); over that, nothing is offered and the UI says the PR is too large. 10 KB means 10,000 bytes, measured as UTF-8 (changed from 10,000 characters by the user, 2026-12-02, so the "10 KB" shown in the UI is literally true; for ASCII code the two are the same). Over the cap, the request isn't sent and the UI says "Too large for AI assessment (over 10 KB)"; copy and download are still offered up to 30 KB. At about 650 bytes per finding, roughly 15 findings fit. Decided 2026-11-24. Never whole files, never anything outside the PR's diff.
 - **JS/TS files only:** a hunk is sent only from a file matching `JS_TS_FILE_PATTERN`.
 - **Files excluded outright:** even a JS/TS file is never sent if it has an R003, R004, R007 or R009 finding, or matches migration, schema, `.env*` or production-config paths.
 - **Secret check as a second line of defence:** every remaining hunk is run through the secret detectors before sending. If anything matches, the hunk is dropped (not redacted) and the finding is listed as "not sent: possible secret".
@@ -82,17 +90,20 @@ Per finding, validated with Zod:
 
 ## Backend deliverables (carried from the original plan, adjusted)
 
-1. **Claude:** via the official `@anthropic-ai/sdk`, in one module (`assess(payload, key) → verdicts + token usage`). No provider interface: there is only one platform.
+0. **Payload route:** `GET /api/pr/assessment-payload?url=` builds the filtered payload on our server and returns it (S7-T3). No key, no Claude call on our server.
+1. **Claude call (runs in the browser since 2026-12-06):** via the official `@anthropic-ai/sdk` with its browser opt-in, loaded only when the user clicks "Assess", in one module (`assess(payload, key) → verdicts + token usage`). No provider interface: there is only one platform.
    - Default model: Claude Opus 5.5 (`claude-opus-5-5`). Set `output_config.effort` explicitly (this model defaults to `medium`; thinking can't be turned off).
    - Use structured outputs (`output_config.format` with the verdict schema) so the response is valid JSON, then still validate with Zod.
    - Security-related code can trigger the model's safety refusals (`stop_reason: "refusal"`). Check `stop_reason` before reading the result, enable the server-side refusal fallback (`fallbacks: "default"`), and show "Claude declined to assess this" rather than a generic error.
    - Coder: confirm SDK calls against the SDK docs; don't write them from memory.
-2. **Key handling:** bring-your-own-key, sent per request, never stored or logged (Key Decision 14).
+2. **Key handling:** the user's own key, from the browser straight to Anthropic, never sent to our server, never stored or logged (Key Decision 14). A strict Content-Security-Policy (S7-T14) allows the page to connect only to our own API and `api.anthropic.com`.
 3. **Budget:** before sending, show the number of findings, the request size against the 10 KB cap (e.g. "6.2 KB of 10 KB"), and an estimated token count; after, show tokens actually used. Over the cap, don't send.
 4. **Validation and retry:** responses validated with Zod; an invalid response is retried once with the validation error, then reported as failed.
-5. **No cache or database this sprint** (decided 2026-11-24). Each assessment calls Claude again; with bring your own key that costs the user cents. See "Future deliverables".
+5. **No cache or database this sprint** (decided 2026-11-24). Each assessment calls Claude again; on the user's own key that costs them cents. See "Future deliverables".
 
 ## Frontend
+
+Built on the Vite frontend (S7-T15, `VITE-FRONTEND.md`), not Next.js: the AI section (S7-T4) and the CSP (S7-T14) start after S7-T15 merges. The payload builder, the Claude client and the payload route (S7-T1 to S7-T3) don't depend on how the pages are built.
 
 1. **"AI assessment" section**, below the deterministic results, always visible:
    - **Why it's offered:** "Optional. The rules above already ran. For N findings in this PR, a rule can tell where something changed but not whether the change is harmful. AI assessment helps judge those."
@@ -103,16 +114,15 @@ Per finding, validated with Zod:
      - every finding is deterministic: "AI wouldn't add anything for this PR: all findings are deterministic"
      - nothing can be sent and at least one finding is held back for security (`excluded-security`, `excluded-file` or `possible-secret`): **"Nothing in this PR can be sent to AI"**, with "Its findings are either never sent for security reasons or already fully answered by the rules. The lists below show why for each one."
 2. **Before sending:**
-   - **Anthropic API key field**, with: "Bring your own key. Your key is sent with this request only and is never stored." A password-type input; not saved in the browser.
+   - **Anthropic API key field**, with new wording from D18 saying the key goes from the browser straight to Anthropic, never reaches our server and is never stored, plus the spend-limit suggestion (draft: "It goes from your browser straight to Anthropic, never to our server, and is never stored. Tip: use a key from a workspace with a low spend limit." No "Bring your own key", user 2026-12-06). A password-type input; not saved in the browser.
    - The number of findings, the request size against the 10 KB cap (e.g. "6.2 KB of 10 KB"), and estimated tokens.
-3. **During / after:** loading state (AI is slower than the rest of the page); errors explained (invalid key, rate limit, token limit, invalid output); tokens used. **Token limit** means Anthropic capped or restricted the request for the user's account, for whatever reason (usage or spend limit, credit, access); it's unrelated to our 10 KB cap (clarified by the user, 2026-12-02; error kind `usage-limit` in S7-T2).
+3. **During / after:** loading state (AI is slower than the rest of the page); errors explained (invalid key, rate limit, token limit, declined, invalid output, provider error, network; mapped from what Anthropic returns, D18); tokens used. **Token limit** means Anthropic capped or restricted the request for the user's account, for whatever reason (usage or spend limit, credit, access); it's unrelated to our 10 KB cap (clarified by the user, 2026-12-02; error kind `usage-limit` in S7-T2).
 4. **Results:** each verdict shown next to its finding, with the rule's severity unchanged. Verdicts use text and icons; colors from STYLEGUIDE.md, never color alone.
+5. **Copy and download (A, in this sprint since 2026-12-06):** "Copy for Claude" and "Download JSON", whenever there's something eligible and the payload is at most 30 KB, with or without a key. One JSON document: our instructions (the same prompt the app sends), the prompt version, the PR URL and the findings with their snippets. It contains exactly what would be sent: the same JS/TS-only selection, the same security exclusions and the same secret check.
 
 ## Future deliverables (not this sprint)
 
-- **Download the assessment data instead of sending it** (decided 2026-11-24): when the findings JSON is over 10 KB, the user can't send it to AI from the app, but can **download the JSON** and use it however they want (e.g. paste it into their own AI tool).
-  - Hard limit for the download: **30 KB** (30,000 bytes). Over that, no download either; the UI says the PR is too large.
-  - The download contains exactly what would have been sent: the same JS/TS-only selection, the same security exclusions and the same secret check. Nothing excluded for security reasons appears in it.
+- *(Download of the assessment data moved into this sprint on 2026-12-06 as copy and download, Frontend 5.)*
 - **Verdict cache (Supabase)** (deferred 2026-11-24; reconsider only once everything else is done): store verdicts so the same PR isn't sent twice. Public repos only. Key: owner, repo, PR number, head SHA, model and prompt version. Store verdicts, explanations and token usage only: never the API key, never the code sent. The UI would then show "Assessed on <date> · <model>" instead of the form. Needs a decision on the database client (recommended: Supabase JS client with plain SQL migrations).
 
 ## Dropped from the original plan

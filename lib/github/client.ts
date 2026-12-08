@@ -1,34 +1,34 @@
-import { Octokit, type RestEndpointMethodTypes } from "@octokit/rest";
-import type { ChangedFile } from "@/types/pr/metadata";
-import type { PRLabel, PRMetadata, PRStatus } from "@/types/pr/metdata";
-import { CHANGED_FILES_PER_PAGE, GITHUB_API_VERSION, PR_STATUS_MAP } from "./constants";
+import { Octokit, type RestEndpointMethodTypes } from '@octokit/rest'
+import type { ChangedFile } from '@/types/pr/metadata'
+import type { PRLabel, PRMetadata, PRStatus } from '@/types/pr/metdata'
+import { CHANGED_FILES_PER_PAGE, GITHUB_API_VERSION, PR_STATUS_MAP } from './constants'
 
 const githubClient = new Octokit({
   auth: process.env.GITHUB_TOKEN,
-  headers: { "X-GitHub-Api-Version": GITHUB_API_VERSION },
-});
+  headers: { 'X-GitHub-Api-Version': GITHUB_API_VERSION },
+})
 
 export async function fetchPRMetadata(
   owner: string,
   repo: string,
   prNumber: number,
 ): Promise<PRMetadata> {
-  const response: RestEndpointMethodTypes["pulls"]["get"]["response"] =
+  const response: RestEndpointMethodTypes['pulls']['get']['response'] =
     await githubClient.pulls.get({
       owner,
       repo,
       pull_number: prNumber,
-    });
+    })
 
-  const prData = response.data;
-  const rawLabels = prData.labels ?? [];
+  const prData = response.data
+  const rawLabels = prData.labels ?? []
   const transformedLabels: PRLabel[] = rawLabels.map((label: PRLabel) => ({
     name: label.name,
     color: label.color,
-  }));
+  }))
 
-  const closedState: PRStatus = prData.merged ? PR_STATUS_MAP.MERGED : PR_STATUS_MAP.CLOSED;
-  const state: PRStatus = prData.state === PR_STATUS_MAP.CLOSED ? closedState : PR_STATUS_MAP.OPEN;
+  const closedState: PRStatus = prData.merged ? PR_STATUS_MAP.MERGED : PR_STATUS_MAP.CLOSED
+  const state: PRStatus = prData.state === PR_STATUS_MAP.CLOSED ? closedState : PR_STATUS_MAP.OPEN
 
   return {
     number: prData.number,
@@ -43,10 +43,10 @@ export async function fetchPRMetadata(
     updatedAt: prData.updated_at,
     mergeable: prData.mergeable ?? null,
     labels: transformedLabels,
-    head: { repo: { url: prData.head.repo?.url ?? "" } },
+    head: { repo: { url: prData.head.repo?.url ?? '' } },
     base: { repo: { url: prData.base.repo.url }, ref: prData.base.ref },
     html_url: prData.html_url,
-  };
+  }
 }
 
 export async function fetchChangedFileCount(
@@ -54,8 +54,8 @@ export async function fetchChangedFileCount(
   repo: string,
   prNumber: number,
 ): Promise<number> {
-  const response = await githubClient.pulls.get({ owner, repo, pull_number: prNumber });
-  return response.data.changed_files;
+  const response = await githubClient.pulls.get({ owner, repo, pull_number: prNumber })
+  return response.data.changed_files
 }
 
 export async function fetchChangedFiles(
@@ -68,15 +68,15 @@ export async function fetchChangedFiles(
     repo,
     pull_number: prNumber,
     per_page: CHANGED_FILES_PER_PAGE,
-  });
+  })
 
   const transformedFiles: ChangedFile[] = files.map((file) => ({
     filename: file.filename,
-    status: file.status as ChangedFile["status"],
+    status: file.status as ChangedFile['status'],
     additions: file.additions ?? 0,
     deletions: file.deletions ?? 0,
-    patch: file.patch ?? "",
-  }));
+    patch: file.patch ?? '',
+  }))
 
-  return transformedFiles;
+  return transformedFiles
 }

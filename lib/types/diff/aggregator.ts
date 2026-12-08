@@ -1,7 +1,7 @@
-import type { PRAnalysis } from "../pr/metadata";
+import type { PRAnalysis } from '../pr/metadata'
 
 export interface AggregateArgs {
-  secretReports: PRAnalysis["secret"];
-  categoryReports: PRAnalysis["category"];
-  codeReports: PRAnalysis["code"];
+  secretReports: PRAnalysis['secret']
+  categoryReports: PRAnalysis['category']
+  codeReports: PRAnalysis['code']
 }

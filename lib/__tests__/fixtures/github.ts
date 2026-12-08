@@ -2,7 +2,7 @@
  * Mock data for GitHub API tests (lib/__tests__/github.{client,errors,pr-metadata}.test.ts).
  * Organized by API endpoint response. The Octokit mock itself is in ../mocks/octokit.ts.
  */
-import { HTTP_STATUS } from "../../constants";
+import { HTTP_STATUS } from '../../constants'
 
 export const octokit = {
   /**
@@ -11,23 +11,23 @@ export const octokit = {
   pullsGetSuccess: {
     data: {
       number: 123,
-      title: "Test PR",
-      state: "open",
+      title: 'Test PR',
+      state: 'open',
       user: {
-        login: "testuser",
-        avatar_url: "https://avatars.githubusercontent.com/u/123",
-        html_url: "https://github.com/testuser",
+        login: 'testuser',
+        avatar_url: 'https://avatars.githubusercontent.com/u/123',
+        html_url: 'https://github.com/testuser',
       },
-      created_at: "2024-01-01T00:00:00Z",
-      updated_at: "2024-01-02T00:00:00Z",
+      created_at: '2024-01-01T00:00:00Z',
+      updated_at: '2024-01-02T00:00:00Z',
       mergeable: true,
       labels: [],
-      head: { repo: { url: "https://api.github.com/repos/testuser/repo" } },
+      head: { repo: { url: 'https://api.github.com/repos/testuser/repo' } },
       base: {
-        repo: { url: "https://api.github.com/repos/owner/repo" },
-        ref: "main",
+        repo: { url: 'https://api.github.com/repos/owner/repo' },
+        ref: 'main',
       },
-      html_url: "https://github.com/owner/repo/pull/123",
+      html_url: 'https://github.com/owner/repo/pull/123',
     },
   },
 
@@ -37,26 +37,26 @@ export const octokit = {
   pullsGetWithLabels: {
     data: {
       number: 1,
-      title: "PR with labels",
-      state: "open",
+      title: 'PR with labels',
+      state: 'open',
       user: {
-        login: "user",
-        avatar_url: "https://avatars.githubusercontent.com/u/1",
-        html_url: "https://github.com/user",
+        login: 'user',
+        avatar_url: 'https://avatars.githubusercontent.com/u/1',
+        html_url: 'https://github.com/user',
       },
-      created_at: "2024-01-01T00:00:00Z",
-      updated_at: "2024-01-01T00:00:00Z",
+      created_at: '2024-01-01T00:00:00Z',
+      updated_at: '2024-01-01T00:00:00Z',
       mergeable: null,
       labels: [
-        { name: "bug", color: "ff0000" },
-        { name: "enhancement", color: "00ff00" },
+        { name: 'bug', color: 'ff0000' },
+        { name: 'enhancement', color: '00ff00' },
       ],
-      head: { repo: { url: "https://api.github.com/repos/user/repo" } },
+      head: { repo: { url: 'https://api.github.com/repos/user/repo' } },
       base: {
-        repo: { url: "https://api.github.com/repos/owner/repo" },
-        ref: "main",
+        repo: { url: 'https://api.github.com/repos/owner/repo' },
+        ref: 'main',
       },
-      html_url: "https://github.com/owner/repo/pull/1",
+      html_url: 'https://github.com/owner/repo/pull/1',
     },
   },
 
@@ -66,23 +66,23 @@ export const octokit = {
   pullsGetNullMergeable: {
     data: {
       number: 1,
-      title: "Test",
-      state: "open",
+      title: 'Test',
+      state: 'open',
       user: {
-        login: "user",
-        avatar_url: "https://avatars.githubusercontent.com/u/1",
-        html_url: "https://github.com/user",
+        login: 'user',
+        avatar_url: 'https://avatars.githubusercontent.com/u/1',
+        html_url: 'https://github.com/user',
       },
-      created_at: "2024-01-01T00:00:00Z",
-      updated_at: "2024-01-01T00:00:00Z",
+      created_at: '2024-01-01T00:00:00Z',
+      updated_at: '2024-01-01T00:00:00Z',
       mergeable: null,
       labels: null,
-      head: { repo: { url: "https://api.github.com/repos/user/repo" } },
+      head: { repo: { url: 'https://api.github.com/repos/user/repo' } },
       base: {
-        repo: { url: "https://api.github.com/repos/owner/repo" },
-        ref: "main",
+        repo: { url: 'https://api.github.com/repos/owner/repo' },
+        ref: 'main',
       },
-      html_url: "https://github.com/owner/repo/pull/1",
+      html_url: 'https://github.com/owner/repo/pull/1',
     },
   },
 
@@ -92,14 +92,14 @@ export const octokit = {
   listFilesSuccess: {
     data: [
       {
-        filename: "src/index.ts",
-        status: "modified" as const,
+        filename: 'src/index.ts',
+        status: 'modified' as const,
         additions: 10,
         deletions: 5,
       },
       {
-        filename: "test/test.ts",
-        status: "added" as const,
+        filename: 'test/test.ts',
+        status: 'added' as const,
         additions: 20,
         deletions: 0,
       },
@@ -112,8 +112,8 @@ export const octokit = {
   listFilesNullCounts: {
     data: [
       {
-        filename: "file.txt",
-        status: "renamed" as const,
+        filename: 'file.txt',
+        status: 'renamed' as const,
         additions: null,
         deletions: null,
       },
@@ -126,13 +126,13 @@ export const octokit = {
   listFilesWithExtras: {
     data: [
       {
-        filename: "src/index.ts",
-        status: "modified" as const,
+        filename: 'src/index.ts',
+        status: 'modified' as const,
         additions: 10,
         deletions: 5,
-        patch: "@@ -1 +1 @@\n+x",
-        sha: "abc",
-        blob_url: "u",
+        patch: '@@ -1 +1 @@\n+x',
+        sha: 'abc',
+        blob_url: 'u',
       },
     ],
   },
@@ -142,7 +142,7 @@ export const octokit = {
    */
   listFilesWithFinding: {
     data: [
-      { filename: "src/hash.ts", status: "modified", additions: 1, deletions: 0, patch: "+md5(x)" },
+      { filename: 'src/hash.ts', status: 'modified', additions: 1, deletions: 0, patch: '+md5(x)' },
     ],
   },
 
@@ -151,11 +151,11 @@ export const octokit = {
    */
   listFilesNoPatch: {
     data: [
-      { filename: "src/old.ts", status: "removed", additions: 0, deletions: 120 },
-      { filename: "assets/logo.png", status: "removed", additions: 0, deletions: 0 },
+      { filename: 'src/old.ts', status: 'removed', additions: 0, deletions: 120 },
+      { filename: 'assets/logo.png', status: 'removed', additions: 0, deletions: 0 },
     ],
   },
-};
+}
 
 /**
  * What fetchPRMetadata should return for octokit.pullsGetSuccess
@@ -163,21 +163,21 @@ export const octokit = {
  */
 export const mappedPRMetadata = {
   number: 123,
-  title: "Test PR",
-  state: "open",
+  title: 'Test PR',
+  state: 'open',
   user: {
-    login: "testuser",
-    avatar_url: "https://avatars.githubusercontent.com/u/123",
-    html_url: "https://github.com/testuser",
+    login: 'testuser',
+    avatar_url: 'https://avatars.githubusercontent.com/u/123',
+    html_url: 'https://github.com/testuser',
   },
-  createdAt: "2024-01-01T00:00:00Z",
-  updatedAt: "2024-01-02T00:00:00Z",
+  createdAt: '2024-01-01T00:00:00Z',
+  updatedAt: '2024-01-02T00:00:00Z',
   mergeable: true,
   labels: [],
-  head: { repo: { url: "https://api.github.com/repos/testuser/repo" } },
-  base: { repo: { url: "https://api.github.com/repos/owner/repo" }, ref: "main" },
-  html_url: "https://github.com/owner/repo/pull/123",
-};
+  head: { repo: { url: 'https://api.github.com/repos/testuser/repo' } },
+  base: { repo: { url: 'https://api.github.com/repos/owner/repo' }, ref: 'main' },
+  html_url: 'https://github.com/owner/repo/pull/123',
+}
 
 /**
  * Octokit-shaped errors for client / toGitHubErrorResponse tests
@@ -185,26 +185,26 @@ export const mappedPRMetadata = {
 export const errors = {
   notFound: {
     response: { status: HTTP_STATUS.NOT_FOUND },
-    message: "Not Found",
+    message: 'Not Found',
   },
   rateLimitedForbidden: {
     response: { status: HTTP_STATUS.FORBIDDEN },
-    message: "API rate limit exceeded",
+    message: 'API rate limit exceeded',
   },
   rateLimited: {
     response: {
       status: HTTP_STATUS.TOO_MANY_REQUESTS,
     },
-    message: "API rate limit exceeded",
+    message: 'API rate limit exceeded',
   },
-  networkError: new Error("Network error"),
+  networkError: new Error('Network error'),
 
   /** 403 with the primary rate limit used up */
-  quotaExhausted: { status: 403, response: { headers: { "x-ratelimit-remaining": "0" } } },
+  quotaExhausted: { status: 403, response: { headers: { 'x-ratelimit-remaining': '0' } } },
   /** Same, with the header as a number */
-  quotaExhaustedNumeric: { status: 403, response: { headers: { "x-ratelimit-remaining": 0 } } },
+  quotaExhaustedNumeric: { status: 403, response: { headers: { 'x-ratelimit-remaining': 0 } } },
   /** 403 from the secondary rate limit, which sends retry-after */
-  secondaryRateLimit: { status: 403, response: { headers: { "retry-after": "60" } } },
+  secondaryRateLimit: { status: 403, response: { headers: { 'retry-after': '60' } } },
   /** 403 with quota left: a real permissions error, not a rate limit */
-  forbiddenWithQuotaLeft: { status: 403, response: { headers: { "x-ratelimit-remaining": "42" } } },
-};
+  forbiddenWithQuotaLeft: { status: 403, response: { headers: { 'x-ratelimit-remaining': '42' } } },
+}

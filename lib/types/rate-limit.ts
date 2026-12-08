@@ -1,4 +1,4 @@
 export interface RequestCount {
-  requests: number;
-  resetAt: number;
+  requests: number
+  resetAt: number
 }

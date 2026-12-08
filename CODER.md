@@ -94,16 +94,36 @@
 
 ### 12. Use optional chaining
 
-### 13. Regex Comments
+### 13. Regexes: `verboseRegex` and numbered comments (user, 2026-12-08, #134)
 
-Every non-trivial regex gets a numbered comment in the same PR that adds or changes it:
+**Every non-trivial regex is written with `verboseRegex`** (`lib/diff/regex/verbose.ts`), the standard set by #134. Whitespace and newlines are ignored and `# …` starts a comment, so each piece of the pattern sits on its own line and says what it does. Model files: `lib/diff/regex/prod-config.ts` and `PR_URL_REGEX` in `lib/url.ts`.
 
 ```ts
-// RX-012: <what it matches, in plain words>.
-//   Matches: <example>. Doesn't match: <example>. (<test file>)
+const quote = String.raw`["'\`]?` // shared piece, reused with ${}
+
+// RX-002: NODE_ENV set to prod or production with `=`, `:` or a space; not a `==` comparison.
+//   Matches: `NODE_ENV=production`  Doesn't match: `if (env.NODE_ENV == "production") {}`
+//   (rules.R009.test.ts)
+const nodeEnvRegex = verboseRegex('i')`
+  \b NODE_ENV            # the name, as a whole word
+  (?:                    # separator:
+    \s* (?: : | =(?!=) ) \s*   # ':' or a single '=' (not '==')
+    | \s+                #   or at least one space
+  )
+  ${quote}               # optional quote
+  prod(?:uction)?        # prod or production
+  \b
+`
 ```
 
-Take the next free number from `planning/REGEX-INVENTORY.md` and list it in the PR body as `RX-nnn  file:line  one-line summary`, so mochi can add it to the inventory. This holds until the regex refactor (POLISH-TASKS P15) decides whether the numbers stay.
+- Flags go in the first call: `verboseRegex('gi')`…``. With no flags, use the tag directly: `verboseRegex`…``.
+- **A literal space or `#` must be written `\x20` or `\#`.** All whitespace is stripped, escaped or not, so `\ ` doesn't work.
+- **Escape `.`** when you mean a dot (`github\.com`); in a verbose pattern an unescaped dot is just as much a wildcard as in a one-liner.
+- Pieces used by more than one regex are named constants (`quote` above), interpolated with `${}`.
+- Regex files live in `lib/diff/regex/<topic>.ts`.
+- **Existing regexes are converted a few at a time** in small refactor tasks the user assigns to boba (P15). A conversion must not change behaviour: same matches, same flags. A behaviour change found on the way is a separate, briefed change. Until a regex is converted, leave it as it is; the `biome-ignore … will be replaced with verboseRegex` lines mark ones still to do.
+
+**The numbered comment stays.** Every non-trivial regex has one, added in the same PR that adds or changes the regex (format above: `RX-nnn`, what it matches in plain words, a match and a non-match example, the test file). Take the next free number from `planning/REGEX-INVENTORY.md` and list it in the PR body as `RX-nnn  file:line  one-line summary`, so mochi can update the inventory. A PR that moves a regex lists its new file the same way.
 
 **Trivial, so no comment and no number:** a plain word, a literal path or file extension, or any regex under 10 characters between the slashes (user, 2026-12-03), e.g. `/\s/`, `/^\.npmrc$/`. Existing numbers on short regexes stay.
 
