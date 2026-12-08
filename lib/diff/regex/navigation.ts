@@ -13,17 +13,25 @@ const NOT_A_PROPERTY = verboseRegex`
   )
 `
 
-// RX-006, RX-007, RX-008: a global location object: an optional `window.`, `self.` or
-//   `globalThis.`, then the global object that owns `location`, then `.location`.
-//   Matches: `window.parent.location`, `document.location`
+// RX-006, RX-007, RX-008: a global location object: `window`, `self` or `globalThis`, each
+//   optionally followed by the global object that owns `location`; or `document`, `top` or
+//   `parent` on its own; then `.location`.
+//   Matches: `window.location`, `window.parent.location`, `document.location`
 //   Doesn't match: `this.location`, `router.location`  (rules.R015.test.ts)
 const LOCATION_OBJECT = verboseRegex`
-  (?:                                 # optional prefix:
-    (?: window | self | globalThis )  #   a global object
-    \.                                #   then a dot
-  )?
-  (?:                                 # the object that owns location
-    window | document | self | top | parent | globalThis
+  (?:
+    window                 # window.location
+    (?: \. (?: window | document | self | top | parent | globalThis ) )?
+                           #   or window.top.location, window.document.location, …
+    | self                 # self.location
+    (?: \. (?: window | document | self | top | parent | globalThis ) )?
+                           #   or self.parent.location, …
+    | globalThis           # globalThis.location
+    (?: \. (?: window | document | self | top | parent | globalThis ) )?
+                           #   or globalThis.window.location, …
+    | document             # document.location
+    | top                  # top.location
+    | parent               # parent.location
   )
   \.location
 `
