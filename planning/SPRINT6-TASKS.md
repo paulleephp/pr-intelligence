@@ -264,6 +264,7 @@ Answer, from the guides in `node_modules/next/dist/docs/` and our code:
 Static pages served by Caddy, and the API on a small Hono server. Tasks A to D, findings and risks: `STATIC-FRONTEND.md`. Order: A → B, with kimchi's tests (C) merged into B's branch first → D (docs). Runs alongside the frontend tasks.
 
 ## S6-T20. Run `setup.sh` on the server from your own computer (boba, XS) — moved to Sprint 7 (#127, into `sprint-7`); added by the user, 2026-12-06
+**Post-merge review (banh-mi, 2026-12-08):** no bugs against the brief, read from the diff only (`bash -n` passes). Two nits, not fixed unless boba is in the file anyway: the rollback hint also prints on the two "Nothing was changed" stops, because `started=true` is set before `run_setup`; and `/health` is fetched twice (harmless). **Manual check (user, not done yet):** `DEPLOY_HOST=<host> deploy/server-setup.sh staging`, first answering `n` ("Stopped. Nothing was changed on the server."), then `y` (`setup.sh` output, the `/health`, `/` and `/api/pr` checks, exit code 0; any other ending must print the rollback line).
 **Why (user, 2026-12-06):** "let's create a script I can run locally, that will run setup.sh. I already have the ssh key setup for root. That way, this command won't have to run from the third party machine. This way I have less chance to make mistakes during semi-manual deployment." It runs from the user's computer only, never from GitHub Actions, so GitHub never holds root access.
 **Files:** new `deploy/server-setup.sh`; `docs/DEPLOY.md` and the Release steps below via mochi.
 
