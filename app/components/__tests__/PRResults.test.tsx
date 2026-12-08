@@ -1,127 +1,127 @@
-import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import { SEVERITY_SCORES } from "@/lib/diff/constants/patterns";
-import { PRResults } from "../PRResults";
-import { buildReport, cleanReport, FILES, mixedReport, UNSCANNED } from "./fixtures";
+import { render, screen, within } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { SEVERITY_SCORES } from '@/lib/diff/constants/patterns'
+import { PRResults } from '../PRResults'
+import { buildReport, cleanReport, FILES, mixedReport, UNSCANNED } from './fixtures'
 
 // While loading, and the change to the results: PRResults.loading.test.tsx.
-describe("PRResults", () => {
-  it("renders nothing before a report exists", () => {
-    const { container } = render(<PRResults report={null} loading={false} />);
+describe('PRResults', () => {
+  it('renders nothing before a report exists', () => {
+    const { container } = render(<PRResults report={null} loading={false} />)
 
-    expect(container).toBeEmptyDOMElement();
-  });
+    expect(container).toBeEmptyDOMElement()
+  })
 
-  it("renders every report section once loaded", () => {
-    render(<PRResults report={mixedReport()} loading={false} />);
+  it('renders every report section once loaded', () => {
+    render(<PRResults report={mixedReport()} loading={false} />)
 
-    expect(screen.getByRole("heading", { name: "Test PR" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Files by severity" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Line changes" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Affected areas" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Risk indicators" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Changed files (5)" })).toBeInTheDocument();
-  });
+    expect(screen.getByRole('heading', { name: 'Test PR' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Files by severity' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Line changes' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Affected areas' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Risk indicators' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Changed files (5)' })).toBeInTheDocument()
+  })
 
-  it("leaves out Affected areas, and keeps the other sections, when no file is in an area", () => {
-    render(<PRResults report={buildReport([FILES.clean, FILES.low])} loading={false} />);
+  it('leaves out Affected areas, and keeps the other sections, when no file is in an area', () => {
+    render(<PRResults report={buildReport([FILES.clean, FILES.low])} loading={false} />)
 
-    expect(screen.queryByRole("heading", { name: "Affected areas" })).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Risk indicators" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Changed files (2)" })).toBeInTheDocument();
-  });
+    expect(screen.queryByRole('heading', { name: 'Affected areas' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Risk indicators' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Changed files (2)' })).toBeInTheDocument()
+  })
 
   // D3 (user, 2026-12-04): severity breakdowns say nothing about a PR with no findings, so they
   // aren't rendered. Line changes moves into the summary card, and the unscanned count into Risk
   // indicators. Each unscanned file also has its own "Not scanned" badge, so the notes are matched
   // in full.
-  describe("severity breakdowns", () => {
-    const BREAKDOWNS = ["Severity distribution", "Files by severity"];
-    const OLD_NOTE = "Not scanned: 2 files (binary or no diff)";
-    const NEW_NOTE = "2 files weren't scanned (binary or no diff).";
+  describe('severity breakdowns', () => {
+    const BREAKDOWNS = ['Severity distribution', 'Files by severity']
+    const OLD_NOTE = 'Not scanned: 2 files (binary or no diff)'
+    const NEW_NOTE = "2 files weren't scanned (binary or no diff)."
     // The unchanged file has no patch either, but isn't counted as unscanned.
-    const unscanned = [UNSCANNED.binary, UNSCANNED.noPatch, UNSCANNED.unchanged];
+    const unscanned = [UNSCANNED.binary, UNSCANNED.noPatch, UNSCANNED.unchanged]
 
-    it("leaves them out with 0 findings, and counts the unscanned files once", () => {
-      render(<PRResults report={buildReport([FILES.clean, ...unscanned])} loading={false} />);
-
-      for (const name of BREAKDOWNS) {
-        expect(screen.queryByRole("heading", { name })).not.toBeInTheDocument();
-      }
-      expect(screen.getByText(NEW_NOTE)).toBeInTheDocument();
-      expect(screen.queryByText(OLD_NOTE)).not.toBeInTheDocument();
-    });
-
-    it("shows them with 1 finding, with the unscanned count under Files by severity", () => {
-      render(<PRResults report={buildReport([FILES.low, ...unscanned])} loading={false} />);
+    it('leaves them out with 0 findings, and counts the unscanned files once', () => {
+      render(<PRResults report={buildReport([FILES.clean, ...unscanned])} loading={false} />)
 
       for (const name of BREAKDOWNS) {
-        expect(screen.getByRole("heading", { name })).toBeInTheDocument();
+        expect(screen.queryByRole('heading', { name })).not.toBeInTheDocument()
       }
-      expect(screen.getByText(OLD_NOTE)).toBeInTheDocument();
-      expect(screen.queryByText(NEW_NOTE)).not.toBeInTheDocument();
-    });
+      expect(screen.getByText(NEW_NOTE)).toBeInTheDocument()
+      expect(screen.queryByText(OLD_NOTE)).not.toBeInTheDocument()
+    })
 
-    it("has no unscanned note with 0 findings when every file was scanned", () => {
-      render(<PRResults report={cleanReport()} loading={false} />);
+    it('shows them with 1 finding, with the unscanned count under Files by severity', () => {
+      render(<PRResults report={buildReport([FILES.low, ...unscanned])} loading={false} />)
 
-      expect(screen.getByText("No risky changes detected")).toBeInTheDocument();
-      expect(document.body.textContent).not.toMatch(/scanned/i);
-    });
+      for (const name of BREAKDOWNS) {
+        expect(screen.getByRole('heading', { name })).toBeInTheDocument()
+      }
+      expect(screen.getByText(OLD_NOTE)).toBeInTheDocument()
+      expect(screen.queryByText(NEW_NOTE)).not.toBeInTheDocument()
+    })
+
+    it('has no unscanned note with 0 findings when every file was scanned', () => {
+      render(<PRResults report={cleanReport()} loading={false} />)
+
+      expect(screen.getByText('No risky changes detected')).toBeInTheDocument()
+      expect(document.body.textContent).not.toMatch(/scanned/i)
+    })
 
     // getByRole fails on a second match, so this also checks that the section isn't shown twice.
     it.each([
-      ["0 findings", "in the summary card", FILES.clean, 3, "+2"],
-      ["1 finding", "in its own card", FILES.low, 2, "+1"],
-    ])("with %s, shows Line changes once, %s", (_, _place, file, level, added) => {
-      render(<PRResults report={buildReport([file])} loading={false} />);
-      const section = screen.getByRole("heading", { name: "Line changes" });
+      ['0 findings', 'in the summary card', FILES.clean, 3, '+2'],
+      ['1 finding', 'in its own card', FILES.low, 2, '+1'],
+    ])('with %s, shows Line changes once, %s', (_, _place, file, level, added) => {
+      render(<PRResults report={buildReport([file])} loading={false} />)
+      const section = screen.getByRole('heading', { name: 'Line changes' })
 
-      expect(section.tagName).toBe(`H${level}`);
+      expect(section.tagName).toBe(`H${level}`)
       expect(
-        within(section.parentElement as HTMLElement).getByText("Added").nextElementSibling,
-      ).toHaveTextContent(added);
-    });
-  });
+        within(section.parentElement as HTMLElement).getByText('Added').nextElementSibling,
+      ).toHaveTextContent(added)
+    })
+  })
 
   // Key decision (AGENTS.md): color-coded severity groups, NO raw scores shown to users.
   // Regression: unchanged files were counted in some of these numbers and not others.
-  it("counts the same files everywhere on the page when the PR has an unchanged file", () => {
+  it('counts the same files everywhere on the page when the PR has an unchanged file', () => {
     render(
       <PRResults
         report={buildReport([FILES.high, UNSCANNED.binary, UNSCANNED.unchanged])}
         loading={false}
       />,
-    );
-    const filesBySeverity = within(
-      screen.getByRole("heading", { name: "Files by severity" }).parentElement as HTMLElement,
     )
-      .getAllByRole("listitem")
-      .reduce((sum, item) => sum + Number(item.lastElementChild?.textContent), 0);
+    const filesBySeverity = within(
+      screen.getByRole('heading', { name: 'Files by severity' }).parentElement as HTMLElement,
+    )
+      .getAllByRole('listitem')
+      .reduce((sum, item) => sum + Number(item.lastElementChild?.textContent), 0)
     const notScanned = Number(
       screen.getByText(/Not scanned: \d+ file/).textContent?.match(/(\d+) file/)?.[1],
-    );
+    )
 
     expect({
-      filesChanged: Number(screen.getByText("Files changed").nextElementSibling?.textContent),
-      tableRows: within(screen.getByRole("table")).getAllByRole("row").length - 1,
+      filesChanged: Number(screen.getByText('Files changed').nextElementSibling?.textContent),
+      tableRows: within(screen.getByRole('table')).getAllByRole('row').length - 1,
       bySeverityPlusNotScanned: filesBySeverity + notScanned,
-    }).toEqual({ filesChanged: 2, tableRows: 2, bySeverityPlusNotScanned: 2 });
-  });
+    }).toEqual({ filesChanged: 2, tableRows: 2, bySeverityPlusNotScanned: 2 })
+  })
 
-  describe("never exposes raw risk scores", () => {
-    it("does not mention scores anywhere", () => {
-      render(<PRResults report={mixedReport()} loading={false} />);
+  describe('never exposes raw risk scores', () => {
+    it('does not mention scores anywhere', () => {
+      render(<PRResults report={mixedReport()} loading={false} />)
 
-      expect(document.body.textContent).not.toMatch(/score/i);
-    });
+      expect(document.body.textContent).not.toMatch(/score/i)
+    })
 
-    it("does not render any internal severity score value as a standalone number", () => {
-      render(<PRResults report={mixedReport()} loading={false} />);
+    it('does not render any internal severity score value as a standalone number', () => {
+      render(<PRResults report={mixedReport()} loading={false} />)
 
       for (const score of Object.values(SEVERITY_SCORES)) {
-        expect(screen.queryByText(String(score), { exact: true })).not.toBeInTheDocument();
+        expect(screen.queryByText(String(score), { exact: true })).not.toBeInTheDocument()
       }
-    });
-  });
-});
+    })
+  })
+})

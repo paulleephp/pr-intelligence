@@ -1,4 +1,4 @@
-"use client";
+'use client'
 
 export function Footer() {
   return (
@@ -7,5 +7,5 @@ export function Footer() {
         <p className="text-center text-faint">PR Intelligence • GitHub PR Analysis Tool</p>
       </div>
     </footer>
-  );
+  )
 }

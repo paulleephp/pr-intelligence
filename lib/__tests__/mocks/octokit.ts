@@ -6,56 +6,56 @@
  *   const { mockOctokit } = await vi.hoisted(() => import("./mocks/octokit"));
  *   vi.mock("@octokit/rest", () => ({ Octokit: mockOctokit }));
  */
-import { vi } from "vitest";
+import { vi } from 'vitest'
 
-export const mockPullsGet = vi.fn();
-export const mockListFiles = vi.fn();
+export const mockPullsGet = vi.fn()
+export const mockListFiles = vi.fn()
 
 /** Mirrors Octokit's paginate(): request pages until one comes back short. */
 export const mockPaginate = vi.fn(
   async (method: (params: object) => Promise<{ data: unknown[] }>, params: object) => {
-    const perPage = (params as { per_page?: number }).per_page ?? 30;
-    const all: unknown[] = [];
+    const perPage = (params as { per_page?: number }).per_page ?? 30
+    const all: unknown[] = []
     for (let page = 1; ; page++) {
-      const { data } = await method({ ...params, per_page: perPage, page });
-      all.push(...data);
-      if (data.length < perPage) return all;
+      const { data } = await method({ ...params, per_page: perPage, page })
+      all.push(...data)
+      if (data.length < perPage) return all
     }
   },
-);
+)
 
 // Vitest 4+: a mock invoked with `new` must use `function` (or `class`), not an arrow fn.
 // biome-ignore lint/complexity/useArrowFunction: client.ts calls `new Octokit()`; an arrow fn can't be constructed.
 export const mockOctokit = vi.fn(function () {
-  return { pulls: { get: mockPullsGet, listFiles: mockListFiles }, paginate: mockPaginate };
-});
+  return { pulls: { get: mockPullsGet, listFiles: mockListFiles }, paginate: mockPaginate }
+})
 
 export type RawFile = {
-  filename: string;
-  status: string;
-  additions: number;
-  deletions: number;
-  patch?: string;
-};
+  filename: string
+  status: string
+  additions: number
+  deletions: number
+  patch?: string
+}
 
 /** A small modified .ts file with no findings: src/file-<i>.ts. */
 export const rawFile = (i: number): RawFile => ({
   filename: `src/file-${i}.ts`,
-  status: "modified",
+  status: 'modified',
   additions: 1,
   deletions: 0,
-  patch: "@@ -1 +1,2 @@\n+const x = 1;",
-});
+  patch: '@@ -1 +1,2 @@\n+const x = 1;',
+})
 
 /**
  * Makes GitHub answer for a PR with these files: pulls.get gives their number (all the analysis
  * reads from it), and listFiles honours page/per_page (default 30).
  */
 export const serveFiles = (files: RawFile[]) => {
-  mockPullsGet.mockResolvedValue({ data: { changed_files: files.length } });
+  mockPullsGet.mockResolvedValue({ data: { changed_files: files.length } })
   mockListFiles.mockImplementation(
     async ({ page = 1, per_page = 30 }: { page?: number; per_page?: number }) => ({
       data: files.slice((page - 1) * per_page, page * per_page),
     }),
-  );
-};
+  )
+}

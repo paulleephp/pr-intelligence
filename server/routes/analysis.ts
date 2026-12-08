@@ -1,21 +1,21 @@
-import { getFullPRAnalysis } from "@/lib/github/pr-metadata/get";
-import { toRouteResponse } from "../lib/github/response";
-import { checkRateLimit } from "../lib/rate-limit";
-import { getPRUrlParam } from "../lib/request";
+import { getFullPRAnalysis } from '@/lib/github/pr-metadata/get'
+import { toRouteResponse } from '../lib/github/response'
+import { checkRateLimit } from '../lib/rate-limit'
+import { getPRUrlParam } from '../lib/request'
 
 export async function GET(request: Request) {
-  const parsed = getPRUrlParam(request);
+  const parsed = getPRUrlParam(request)
   if (parsed instanceof Response) {
-    return parsed;
+    return parsed
   }
 
-  const rateLimited = checkRateLimit(request);
+  const rateLimited = checkRateLimit(request)
   if (rateLimited) {
-    return rateLimited;
+    return rateLimited
   }
 
-  const { owner, repo, prNumber } = parsed;
-  const result = await getFullPRAnalysis(owner, repo, prNumber);
+  const { owner, repo, prNumber } = parsed
+  const result = await getFullPRAnalysis(owner, repo, prNumber)
 
-  return toRouteResponse(result);
+  return toRouteResponse(result)
 }
