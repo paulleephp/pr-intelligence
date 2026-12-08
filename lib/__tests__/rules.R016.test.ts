@@ -61,15 +61,15 @@ describe('R016 - dangerous code execution / DOM sinks', () => {
   )
 })
 
-// Decision (2026-11-23): .vue, .svelte and .astro files aren't JS/TS, so the code-pattern rules skip
+// Decision (2026-11-23): .vue and .svelte files aren't JS/TS, so the code-pattern rules skip
 // them (rules.js-ts-scope.test.ts). They should still be scanned for HTML injection, the innerHTML
 // part of R016. Nothing else needs testing for these files.
-describe('R016 - HTML injection in Vue / Svelte / Astro files', () => {
+// Astro was dropped (user, 2026-12-08: "very niche").
+describe('R016 - HTML injection in Vue / Svelte files', () => {
   // KNOWN GAP: agreed, not implemented yet. The JS/TS-only gate skips these files entirely.
   it.fails.each([
     ['src/components/Card.vue', '+    el.innerHTML = html;'],
     ['src/lib/Card.svelte', '+  node.outerHTML = markup;'],
-    ['src/pages/post.astro', '+  document.write(markup);'],
   ])('flags a DOM sink in a <script> block of %s: %s', (filename, patch) => {
     expect(analyzedRuleIds(filename, `@@ -1 +1 @@\n${patch}`)).toContain('R016')
   })
@@ -78,7 +78,6 @@ describe('R016 - HTML injection in Vue / Svelte / Astro files', () => {
   it.fails.each([
     ['src/components/Card.vue', '+  <div v-html="body"></div>'],
     ['src/lib/Card.svelte', '+  <div>{@html body}</div>'],
-    ['src/pages/post.astro', '+  <article set:html={body} />'],
   ])("flags the framework's raw-HTML syntax in %s: %s", (filename, patch) => {
     expect(analyzedRuleIds(filename, `@@ -1 +1 @@\n${patch}`)).toContain('R016')
   })
