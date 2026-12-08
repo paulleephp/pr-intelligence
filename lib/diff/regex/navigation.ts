@@ -3,7 +3,7 @@ import { verboseRegex } from './verbose'
 // R015: writes to `window.location` whose value could run script (a `javascript:` URL).
 // NOT_A_PROPERTY, LOCATION_OBJECT and UNSAFE_VALUE are shared by both patterns below.
 
-// RX-009: lookbehind; the match can't start after a letter, digit, `_`, `.` or `$`, so
+// Lookbehind: the match can't start after a letter, digit, `_`, `.` or `$`, so
 //   `parent.location` inside `foo.parent.location` isn't matched.
 //   Matches: `parent.location.href = next;`
 //   Doesn't match: `foo.parent.location = x;`  (rules.R015.test.ts)
@@ -13,7 +13,7 @@ const NOT_A_PROPERTY = verboseRegex`
   )
 `
 
-// RX-006, RX-007, RX-008: a global location object: `window`, `self` or `globalThis`,
+// A global location object: `window`, `self` or `globalThis`,
 //   optionally followed by the global object that owns `location`; or `document`, `top` or
 //   `parent` on its own; then `.location`.
 //   Matches: `window.location`, `window.parent.location`, `document.location`
@@ -30,7 +30,7 @@ const LOCATION_OBJECT = verboseRegex`
   \.location
 `
 
-// RX-010 to RX-016: lookahead; what follows (after spaces) isn't a safe navigation target.
+// Lookahead: what follows (after spaces) isn't a safe navigation target.
 //   A safe target can't run script: one string literal that is the whole value and points to
 //   a relative path or an http(s) URL, e.g. "/login", "./next", "?page=2",
 //   "https://example.com". "//host", "javascript:…", a `${…}` placeholder and concatenation
@@ -40,24 +40,24 @@ const LOCATION_OBJECT = verboseRegex`
 const UNSAFE_VALUE = verboseRegex`
   (?!                       # not followed by a safe target:
     \s*
-    ( ["'\`] )              # RX-010: opening quote, captured as group 1
-    (?:                     # RX-011: how a safe URL starts:
+    ( ["'\`] )              # opening quote, captured as group 1
+    (?:                     # how a safe URL starts:
       / (?!/)               #   / but not //
       | \.\.? /             #   ./ or ../
       | [?\#]               #   ? or #
       | https?://           #   http:// or https://
     )
-    (?:                     # RX-012: the rest of the string, characters that are
-      (?! \$\{ )            #   not the start of a placeholder
-      [^"'\x60\\\n]         #   and not a quote, backtick, backslash or newline
+    (?:                     # the rest of the string, characters that are
+      (?! \$\{ )            #   not the start of a template placeholder ($ then {)
+      [^"'\`\\\n]           #   and not a quote, backtick, backslash or newline
     )*
-    \1                      # RX-013: the same quote that opened it
-    \s*                     # RX-014: after it, only spaces, then
+    \1                      # the same quote that opened it
+    \s*                     # after it, only spaces, then
     (?: [;),] | // | $ )    #   ; or ) or , or a // comment or the end of the line
-  )                         # (RX-015: the whole safe target; RX-016: this lookahead)
+  )
 `
 
-// RX-017: an assignment (not `==`) to a global location or its `.href`, or to
+// An assignment (not `==`) to a global location or its `.href`, or to
 //   `location.href`, whose value isn't safe.
 //   Matches: `window.location.href = params.get("next");`
 //   Doesn't match: `window.location.href = "/login";`  (rules.R015.test.ts)
@@ -72,7 +72,7 @@ const LOCATION_ASSIGNMENT = verboseRegex`
   ${UNSAFE_VALUE}
 `
 
-// RX-018: a `location.assign(` or `location.replace(` call whose argument isn't safe.
+// A `location.assign(` or `location.replace(` call whose argument isn't safe.
 //   Matches: `location.assign(url);`
 //   Doesn't match: `window.location.assign("https://example.com");`
 //   (rules.R015.test.ts)

@@ -3,7 +3,7 @@ import { verboseRegex } from './verbose'
 // commonly used patterns
 const quote = String.raw`["'\`]?`
 
-// RX-002 NODE_ENV set to prod or production
+// NODE_ENV set to prod or production
 // Matches: `NODE_ENV=production`
 // Doesn't match: `if (env.NODE_ENV == "production") {}` (rules.R009.test.ts)
 // /\bNODE_ENV(?:\s*(?::|=(?!=))\s*|\s+)["'`]?prod(?:uction)?\b/i,
@@ -20,7 +20,7 @@ const nodeEnvRegex = verboseRegex('i')`
   \b                     # Word boundary
 `
 
-// RX-003: a `production:` or `prod:` key at the start of a line (YAML, JSON), not `::`.
+// A `production:` or `prod:` key at the start of a line (YAML, JSON), not `::`.
 //   Matches: `production:`  (rules.R009.test.ts)  Doesn't match: `prod::start` (no test)
 //   /^\s*["']?(?:production|prod)["']?\s*:(?!:)/i,
 const prodKeyRegex = verboseRegex('i')`
@@ -33,7 +33,7 @@ const prodKeyRegex = verboseRegex('i')`
   :(?!:)               # Single colon (not "::")
 `
 
-// RX-004: an upper-case PROD_ or PRODUCTION_ name assigned with `=` (not `==`) or `:`.
+// An upper-case PROD_ or PRODUCTION_ name assigned with `=` (not `==`) or `:`.
 //   Matches: `PROD_DATABASE_URL=postgres://db`  (rules.R009.test.ts)
 //   Doesn't match: `if (PROD_MODE == x)` (no test)
 // /\b(?:PROD|PRODUCTION)_[A-Z0-9_]+\s*(?::|=(?!=))/,
@@ -50,7 +50,7 @@ const upperCaseProdPrefixRegex = verboseRegex`
   )
 `
 
-// RX-005: a `--prod` or `--production` command-line flag.
+// A `--prod` or `--production` command-line flag.
 //   Matches: `npm run build -- --prod`  (rules.R009.test.ts)
 //   Doesn't match: `--products` (no test)
 //   /(?:^|\s)--prod(?:uction)?\b/,
