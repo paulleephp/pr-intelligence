@@ -35,6 +35,7 @@ Sprint 5 (polish) and the polish work that outlived it. Finished items were trim
 **Progress**
 - **#134 (merged):** RX-001 to RX-005 converted. It also changed behaviour: RX-001 became case-insensitive with an unescaped `github.com` dot (put back in #136); RX-003 now accepts a backtick quote (it uses the shared `quote`; it was `["']?`); `FIXTURE_PATTERN` (RX-028) now also matches a `fixture/` folder.
 - **#136 (merged):** restores `PR_URL_REGEX` to its exact pre-#134 source and flags; converts the whole R015 chain, RX-006 to RX-018, into `lib/diff/regex/navigation.ts` (single-use pieces inlined; only `NOT_A_PROPERTY`, `LOCATION_OBJECT` and `UNSAFE_VALUE` stay named); adds a guard so a `${}` piece with flags, whitespace or a leading `#` throws. The user reviewed RX-001 to RX-018, so #136 removes their numbers. Inventory rows and CODER.md §13 updated after merge.
+- **#139 (boba, in review):** RX-019 to RX-023 (R016) converted into `lib/diff/regex/dangerous-code.ts`, numbers kept. User-approved (2026-12-09): the two plain-name patterns (`dangerouslySetInnerHTML`, `child_process`) move to the end of the list; the same lines are flagged, only the quoted match in the message can differ on a line that matches two patterns. **On merge (mochi):** point the RX-019 to RX-023 rows at the new file.
 
 **Tests**
 - **Now (kimchi, after #136):** `PR_URL_REGEX` refuses `HTTPS://GITHUB.COM/…` and `https://githubXcom/…`; fix the stale RX-001 to RX-005 file names in test headers.
