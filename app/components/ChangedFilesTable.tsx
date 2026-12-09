@@ -61,7 +61,7 @@ function PathCell({ filename }: { filename: string }) {
 
 // Phone list only: a line may break after each "/".
 function BreakablePath({ filename }: { filename: string }) {
-  // RX-066: the position right after each `/`, so the split keeps the `/` on the part before it.
+  // The position right after each `/`, so the split keeps the `/` on the part before it.
   //   Matches: `.github/workflows/ci.yml` (2 positions)  (ChangedFilesTable.list.test.tsx)
   //   Doesn't match: `README.md` (no test)
   const parts = filename.split(/(?<=\/)/)
