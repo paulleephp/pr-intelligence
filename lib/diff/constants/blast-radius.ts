@@ -26,12 +26,6 @@ export const LOCKFILES: ReadonlySet<string> = new Set([
   'bun.lockb',
 ])
 
-// RX-026: (snapshot testing framework - Jest and Vitest)
-// 1 - .snaps file or
-// 2 - __snapshots__ folder at the start of the path or after a /.
-//   Matches: src/__snapshots__/data.json
-export const SNAPSHOT_PATTERNS: readonly RegExp[] = [/\.snap$/i, /(?:^|\/)__snapshots__\//i]
-
 export const ASSET_EXTENSIONS: ReadonlySet<string> = new Set([
   'png',
   'jpg',
@@ -57,13 +51,6 @@ export const ASSET_EXTENSIONS: ReadonlySet<string> = new Set([
   'gz',
   'tar',
 ])
-
-// .md or .mdx file or anything matching docs/
-export const DOCS_PATTERNS: readonly RegExp[] = [/\.mdx?$/i, /^docs\//i]
-
-// fixture(s) folder at the start of the path or after a / (any case).
-//   Matches: `lib/__tests__/fixtures/rules.ts  or src/fixture/keys.ts (no test)
-export const FIXTURE_PATTERN = /(?:^|\/)fixtures?\//i
 
 export const TEST_SIGNAL_STATUSES: readonly string[] = [
   PRFileStatus.Added,
