@@ -1,4 +1,4 @@
-import { TEST_FILE_PATTERNS, TEST_PATHS } from '../constants/paths'
+import { TEST_FILE_PATTERNS, TEST_PATHS } from '../regex/paths'
 
 export const isTestPath = (filename: string): boolean => {
   const path = `/${filename.toLowerCase()}`

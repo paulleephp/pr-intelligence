@@ -20,7 +20,8 @@ import {
   SPREAD_THRESHOLDS,
   TEST_SIGNAL_STATUSES,
 } from './constants/blast-radius'
-import { JS_TS_FILE_PATTERN, PRFileStatus } from './constants/file'
+import { PRFileStatus } from './constants/file'
+import { JS_TS_FILE_PATTERN } from './regex/file'
 import { basename, extension, hasNoContentChange } from './util/changed-file'
 import { isBinaryFile } from './util/is-binary'
 import { isTestFile } from './util/test-path'

@@ -1,7 +1,8 @@
 import type { Pattern } from '@/types/diff/pattern'
 import type { ChangedFile } from '@/types/pr/metadata'
 import { PRFileStatus } from './constants/file'
-import { RUNNABLE_EXTENSIONS, RUNNABLE_FOLDER_PATTERN } from './constants/mode-change'
+import { RUNNABLE_EXTENSIONS } from './constants/mode-change'
+import { RUNNABLE_FOLDER_PATTERN } from './regex/mode-change'
 import { extension, hasNoContentChange } from './util/changed-file'
 import { RISK_RULES } from './util/risk-scoring'
 
