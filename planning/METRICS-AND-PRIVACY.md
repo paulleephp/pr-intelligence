@@ -1,6 +1,6 @@
 # Usage metrics, privacy and terms pages
 
-**Status:** planned for after the Sprint 6 deploy. Not started.
+**Status:** scheduled in Sprint 7 after S7-T21 (user, 2026-12-09; `SPRINT7-TASKS.md` Order). Not started.
 
 **Decisions (user, 2026-12-04):** "we'll keep pr links and repo names and metrics for performance analysis. they can email me [...] (put this in a text format that can't be scraped). I won't store ip addresses nor have GA". The contact is an email address on the privacy page, with no separate contact page.
 

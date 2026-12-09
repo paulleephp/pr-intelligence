@@ -9,6 +9,8 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 **Order**
 - **boba's next task: S7-T19**, security headers and Caddy back to GET/HEAD (user, 2026-12-09, "prioritized"). Caddyfile only, XS; ahead of boba's other open tasks.
 - **boba, right after S7-T19: S7-T20**, an overall GitHub budget so many visitors together can't use up the token (user, 2026-12-09, "yes").
+- **boba, after S7-T20: S7-T21**, measure analysis time and check every regex for backtracking; kimchi then adds a guard test (user, 2026-12-09).
+- **After S7-T21: usage metrics M1 (boba, SQLite) with M2 (galbi) and M3 (takoyaki)** from `METRICS-AND-PRIVACY.md` (user, 2026-12-09). The privacy page ships in the same release as the recording, or before it. Open for the user before M3: how long records are kept (proposed 12 months) and the wording.
 - **Before everything else: D13, then S7-T6** (after submit: scroll to the results, hide the input, analyze another PR; user, 2026-12-05, "higher priority than the rest"). Independent of the AI work.
 - **Next: the results page in reading order (user, 2026-12-05, "second prioritized task"):** D16 (galbi, layout, includes the D15 tooltip) and S7-T8 (boba, repository info) in parallel, then S7-T9 (takoyaki, the new layout), then S7-T7 (the Blast radius tooltip, on the heading where S7-T9 puts it).
 - **Then: S7-T15, the frontend without Next.js (Vite)** (user, 2026-12-06: "they need to be placed after high-priority tasks, so that the later tasks no longer rely on next.js"). Plan: `VITE-FRONTEND.md`.
@@ -389,3 +391,22 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 **Acceptance:** `npm run check`, `npx tsc --noEmit` and the tests for changed files pass. The PR states the reserve and why. "Manual checks" note for the user: none needed beyond the normal deploy check, unless boba finds one.
 **Docs (mochi, on merge):** AGENTS.md Key Decision 10 (the overall budget, next to the per-visitor limit); `docs/DESIGN-DECISIONS.md`; METRICS-AND-PRIVACY.md draft privacy text if it mentions limits.
 **Tests (kimchi, after merge):** below the reserve → 429 with the right `Retry-After` and no GitHub call; after `reset` → allowed; no headers yet → allowed; the hook records headers from both successful and failed responses; the old token message no longer reaches the response body; `/health` unaffected.
+
+## S7-T21. How long does an analysis take, and can a regex hang it? (boba, then kimchi; S) — after S7-T20; added by the user, 2026-12-09
+**Why (user, 2026-12-09):** `analyzeDiff` runs synchronously on a 1-CPU server, on patches chosen by whoever submits the PR. Ordinary diffs are probably fast, but nobody has measured. One regex with catastrophic backtracking could block every other request while it runs. A queue or splitting the rules into async tasks wouldn't help (one thread, one CPU; decided 2026-12-09), so first find out whether there's a problem at all.
+**Role:** boba measures and reports (part 1); kimchi adds the guard test (part 2). No app code changes unless part 1 finds a slow regex.
+
+**Part 1. Measure (boba)**
+- A small script under `scripts/perf/` (not part of the build or the deploy; Biome checks it). It fetches one large public PR once (250–300 changed files, JS/TS-heavy; 2–4 GitHub calls), saves the files to `.scratch/`, and from then on runs on the saved copy with no GitHub calls.
+- Time `analyzeDiff` and `summarizePr` on it: 5 runs in one process, report the median and the slowest. Also a synthetic worst case built from the saved PR: 300 files, each with a few very long added lines (e.g. 10,000 characters of repeated `a`, spaces, quotes, `=`, and `${`) to stress the patterns.
+- **Every pattern once, for backtracking:** run a ReDoS checker (e.g. `recheck`, as a dev dependency only) over every regex the rules use, wherever it lives today (`lib/diff/regex/` and any not yet moved by P15). One run; list any pattern it flags as vulnerable, with the input it found.
+- This counts as one light run under AGENTS.md "No browsers, no heavy commands": run it once, not in a loop, and stop it if it takes more than a minute.
+- **Report to mochi:** the timings (say they're from the Mac; the VPS CPU is slower, so roughly double them), the flagged patterns, and a recommendation: nothing, fix these regexes (each a small follow-up PR with the RX number), or (only if the real PR takes over ~200 ms on the Mac) a worker thread with a time limit and a cap of one or two analyses at a time, as a separate task.
+
+**Part 2. Guard test (kimchi, after part 1)**
+- A test that runs the checker from part 1 over every rule regex and fails if any is flagged, naming the pattern. It must run in the normal suite in a few seconds; if the checker is too slow for that, say so and propose a lighter check (e.g. each pattern against a set of long adversarial strings with a time limit).
+- New patterns are covered automatically: collect them from the regex modules, not from a hand-written list.
+
+**Out of scope:** a queue, splitting rules into async tasks (decided against, 2026-12-09); recording timings from real traffic (that's M1 in `METRICS-AND-PRIVACY.md`).
+**Acceptance:** part 1 report sent to mochi, with the script in a PR (`npm run check` passes); part 2 test passes in CI, or fails only on patterns part 1 already listed (as `it.fails`, with the RX number, until fixed).
+**Docs (mochi):** the result here and in `REGEX-INVENTORY.md` (flagged patterns); TESTING.md (the guard test); CODER.md §13 (new regexes must pass the checker).
