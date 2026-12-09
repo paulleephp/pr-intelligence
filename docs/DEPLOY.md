@@ -27,7 +27,7 @@ Use a branch that already has the `deploy/` folder: `staging` before the first d
 
 The `00-` prefix matters: Ubuntu images may ship `50-cloud-init.conf` with `PasswordAuthentication yes`, and the first file read wins. Check from your computer that `ssh -o PubkeyAuthentication=no root@<server ip>` fails with "Permission denied (publickey)". If you're locked out, use the VNC console in the hosting control panel.
 
-**4. GitHub token.** On the server, put the app's token after `GITHUB_TOKEN=` in `/etc/pr-intelligence.env` (for example with `nano`). Only root can read the file. After changing it later, run `systemctl restart pr-intelligence`.
+**4. GitHub token.** On the server, put the app's token after `GITHUB_TOKEN=` in `/etc/pr-intelligence.env` (for example with `nano`). Use a fine-grained token with access to public repositories only (read-only), never one that can read private repositories: the site is public, so anyone could read any PR the token can see. Only root can read the file. After changing it later, run `systemctl restart pr-intelligence`.
 
 **5. GitHub secrets.** In the repo, under Settings → Environments, create `production`, limit it to the `main` branch, set **Required reviewers** to yourself, and add these environment secrets:
 

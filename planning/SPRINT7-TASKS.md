@@ -7,10 +7,11 @@ Spec: `SPRINT7.md`. Read the whole spec before starting any of these tasks, espe
 No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliverables").
 
 **Order**
+- **boba's next task: S7-T19**, security headers and Caddy back to GET/HEAD (user, 2026-12-09, "prioritized"). Caddyfile only, XS; ahead of boba's other open tasks.
 - **Before everything else: D13, then S7-T6** (after submit: scroll to the results, hide the input, analyze another PR; user, 2026-12-05, "higher priority than the rest"). Independent of the AI work.
 - **Next: the results page in reading order (user, 2026-12-05, "second prioritized task"):** D16 (galbi, layout, includes the D15 tooltip) and S7-T8 (boba, repository info) in parallel, then S7-T9 (takoyaki, the new layout), then S7-T7 (the Blast radius tooltip, on the heading where S7-T9 puts it).
 - **Then: S7-T15, the frontend without Next.js (Vite)** (user, 2026-12-06: "they need to be placed after high-priority tasks, so that the later tasks no longer rely on next.js"). Plan: `VITE-FRONTEND.md`.
-- All of these come before the AI work. **S7-T14 (CSP) and S7-T4 (AI section) start only after S7-T15 merges**, so they're written for the Vite build. S7-T1, S7-T2 and S7-T3 don't touch Next.js (server code, `lib/`) and may run alongside S7-T15 if someone is free.
+- All of these come before the AI work. **S7-T14 (CSP; no longer on the AI hold, user 2026-12-09) and S7-T4 (AI section) start only after S7-T15 merges**, so they're written for the Vite build. S7-T1, S7-T2 and S7-T3 don't touch Next.js (server code, `lib/`) and may run alongside S7-T15 if someone is free.
 - **Any time, alongside (boba, XS): S7-T10**, no CI run for a PR that only changes docs (user, 2026-12-06).
 - **Any time, alongside (boba, M): S7-T11**, check a release before visitors get it, and keep old page chunks (user, 2026-12-06). The chunk carry-over must work for both `_next/static/` and Vite's `assets/`, or wait for S7-T15.
 - **takoyaki, XS, as soon as #129 (D17) merges: S7-T13**, one font weight each for Condensed and Mono (user, 2026-12-06). Fits before S7-T6, which waits for D13.
@@ -18,7 +19,7 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 - **boba, S, after #139 merges: S7-T18**, R016's HTML-injection check on `.vue` and `.svelte` files (user, 2026-12-08).
 - S7-T0 (CI) is done: it shipped in Sprint 5 as P17.
 
-**AI work: ON HOLD (user, 2026-12-06).** First S7-T16, a due-diligence study of whether AI assessment gives meaningful insight. Every AI task below (S7-T1 to S7-T5, S7-T14, D18) waits for its result and for the user's go. If the answer is no, the AI tasks are dropped or reshaped; if yes, they resume in the order below, adjusted by what S7-T16 found.
+**AI work: ON HOLD (user, 2026-12-06).** First S7-T16, a due-diligence study of whether AI assessment gives meaningful insight. Every AI task below (S7-T1 to S7-T5, D18; S7-T14 no longer, user 2026-12-09) waits for its result and for the user's go. If the answer is no, the AI tasks are dropped or reshaped; if yes, they resume in the order below, adjusted by what S7-T16 found.
 | Step | Task | Who | Size | Starts when |
 |---|---|---|---|---|
 | 0 | **S7-T16 due diligence: does AI add meaningful insight?** | boba (harness, data), the user (runs it, rates, decides) | M | after boba's prioritized tasks (S7-T8, T10, T11, T12); alongside S7-T15 |
@@ -30,7 +31,7 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 | A | S7-T2 Claude client (runs in the browser) | boba | M | alongside S7-T1 | `lib/llm/`, new `@anthropic-ai/sdk` |
 | A | D18 AI section design update | galbi | S | now (PR #132, in review) | `design/ai-*.html` |
 | B | S7-T3 payload route | boba | S | S7-T1 merged | `server/routes/`, `lib/api.ts` |
-| C | S7-T14 CSP, Caddy back to GET/HEAD | boba | S | S7-T15 merged | `deploy/Caddyfile` |
+| C | S7-T14 CSP (not on hold; adds `api.anthropic.com` here) | boba | S | S7-T15 merged | `deploy/Caddyfile` |
 | C | S7-T4 AI section | takoyaki | M | S7-T15, S7-T1, S7-T2, S7-T3, D18 merged; S7-T14 merged before it ships | AI components on the Vite frontend |
 | — | S7-T5 tests | kimchi | — | after each merge above | test files |
 Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: nothing in them may import from `next` or depend on how the pages are built.
@@ -163,7 +164,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 - S7-T2: error mapping (including `usage-limit` and `network`), the single retry, no key in logs (spy on `console`), refusal handling, no Node-only imports.
 - S7-T3: private repo rejected; the 30 KB limit; nothing dropped by S7-T1 in the response; per-visitor limit applies.
 - S7-T4: every UI state; the key isn't in storage, the URL or the DOM after submit; **no `fetch` to our own origin contains the key** (spy on `fetch`); copy and download content; the AI components render with `renderToString` without touching browser globals (the prerender rule).
-- S7-T14: `server/__tests__/app.test.ts` no longer expects `POST /api/pr/assessment` to pass Caddy (its comment says Sprint 7 adds that POST; it doesn't any more).
+- S7-T19 (was S7-T14): `server/__tests__/app.test.ts` no longer expects `POST /api/pr/assessment` to pass Caddy (its comment says Sprint 7 adds that POST; it doesn't any more).
 
 ## S7-T6. After submit: scroll to the results, hide the input, analyze another PR (takoyaki, S) — first in Sprint 7; added by the user, 2026-12-05
 **Why (user, 2026-12-05):** "Also, on mobile, after clicking analyzing PR, the page should scroll to below; it currently looks like nothing happened. We can also Hide the input after entering the PR URL and give user option to analyze another PR after the analysis is complete. This can be put on next sprint, but with higher priority than the rest"
@@ -271,18 +272,18 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 **Built in #140 (takoyaki, 2026-12-09):** also the "How it works" `<h2>` (`font-medium` in mono → `font-normal`, matching `design/how.css`, `.how h2` 400); 3 fonts preloaded (was 5). Folded in: `RX-066:` dropped from the `ChangedFilesTable.tsx` comment.
 **Tests (kimchi, after merge):** update any test that checks those classes; a test that `layout.tsx` asks for only Condensed 600 and Mono 400, if that can be checked without a build.
 
-## S7-T14. Content-Security-Policy; Caddy back to GET and HEAD only (boba, S) — after S7-T15 — **ON HOLD until S7-T16 says go** (user, 2026-12-06); added by the user, 2026-12-06
+## S7-T14. Content-Security-Policy (boba, S) — after S7-T15; **no longer waits for S7-T16** (user, 2026-12-09); added by the user, 2026-12-06
+**Changed 2026-12-09 (user):** the Caddy method change and the simple headers moved to S7-T19, which ships now. This task is the full CSP only. It protects the page whether or not AI ships, so it starts as soon as S7-T15 merges. Add `https://api.anthropic.com` to `connect-src` only if S7-T16 says go; until then `connect-src 'self'`.
 **Depends on:** S7-T15 merged. The Vite build has no inline scripts, so `script-src 'self'` should work with no hashes; the "Inline scripts" point below then only needs a check that the built pages have none.
-**Why:** with the key typed into our page and sent from the browser (S7-T2), the main remaining risk is script on our page reading it. A strict CSP limits where the page can load scripts from and where it can send data.
+**Why:** script injected into our page could change what visitors see or, once the AI section ships, read the key as it's typed. With the key typed into our page and sent from the browser (S7-T2), the main remaining risk is script on our page reading it. A strict CSP limits where the page can load scripts from and where it can send data.
 **Files:** `deploy/Caddyfile`; possibly the build (a post-build step) if script hashes turn out to be needed
-- **Caddy:** remove the `POST /api/pr/assessment` exception (S6-T17, #109). Every method except GET and HEAD gets 405 again. Update the comment at the top: the no-access-log rule stays, but requests no longer carry API keys.
-- **CSP header** on every page, at least: `default-src 'self'`; `script-src 'self'`; `connect-src 'self' https://api.anthropic.com`; `img-src 'self' data: https://avatars.githubusercontent.com` (the `Avatar` helper from S7-T15 V3); `style-src 'self'`; `font-src 'self'` (Fontsource files are bundled into `/assets/`); `object-src 'none'`; `base-uri 'none'`; `form-action 'self'`; `frame-ancestors 'none'`.
+- **CSP header** on every page, at least: `default-src 'self'`; `script-src 'self'`; `connect-src 'self'` (plus `https://api.anthropic.com` once S7-T16 says go); `img-src 'self' data: https://avatars.githubusercontent.com` (the `Avatar` helper from S7-T15 V3); `style-src 'self'`; `font-src 'self'` (Fontsource files are bundled into `/assets/`); `object-src 'none'`; `base-uri 'none'`; `form-action 'self'`; `frame-ancestors 'none'`.
 - **Inline scripts:** the Vite build should have none. Check the built `index.html` and `404.html` (including what the prerender script writes, and Vite's module-preload code) and confirm in the PR. If one turns up, use a hash computed at build time rather than `'unsafe-inline'`. No nonces: there's no server rendering.
 - **Inline styles:** a few components set `style={…}` (`ChangedFilesTable`, `SeverityBar`, `FileSeverityBars`, `loading/Sk`, `icons/MaskIcon`; checked 2026-12-06), which `style-src 'self'` blocks. Allow only those with `style-src-attr 'unsafe-inline'` (attributes can't run script), or move them to classes or CSS variables if that's small. Say which in the PR.
-- Also `Referrer-Policy: strict-origin-when-cross-origin`, `X-Content-Type-Options: nosniff`, and `Permissions-Policy` turning off camera, microphone and geolocation.
+- Replace S7-T19's `frame-ancestors 'none'`-only CSP; keep its other headers as they are.
 - No third-party scripts, now or later, without the user's approval (fonts are self-hosted already).
 - A Caddyfile change reaches the server only when the user reruns `deploy/setup.sh`; say so in the PR.
-**Acceptance:** `caddy validate` passes (or `caddy adapt`, one light run); the CSP is in the Caddyfile or the built pages; no browser for agents: "Manual checks" note for the user (load the landing page and an analysis with the browser's console open: no CSP errors; `curl -I` shows the headers; `curl -X POST https://prrev.you/api/pr/assessment` gives 405).
+**Acceptance:** `caddy validate` passes (or `caddy adapt`, one light run); the CSP is in the Caddyfile or the built pages; no browser for agents: "Manual checks" note for the user (load the landing page and an analysis with the browser's console open: no CSP errors; `curl -I` shows the CSP once).
 
 
 ## S7-T15. Frontend without Next.js: Vite (boba, takoyaki, kimchi, mochi; M–L, 3–4 agent days) — after the prioritized tasks, before S7-T14 and S7-T4; added by the user, 2026-12-06
@@ -293,7 +294,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 **Acceptance:** as in `VITE-FRONTEND.md`; no `next` package left; "Manual checks" for the user at 375 and 1280 px (fonts, images, first paint with JavaScript slowed or off, the 404 page).
 
 ## S7-T16. Due diligence: does AI assessment give meaningful insight? (boba + the user, M) — prerequisite for every AI task; added by the user, 2026-12-06
-**Why (user, 2026-12-06):** "we need a due diligence task that will be done to determine if we can actually get meaningful insight from ai analysis". The AI tasks (S7-T1 to S7-T5, S7-T14, D18) are on hold until this answers yes.
+**Why (user, 2026-12-06):** "we need a due diligence task that will be done to determine if we can actually get meaningful insight from ai analysis". The AI tasks (S7-T1 to S7-T5, D18) are on hold until this answers yes.
 **The question:** for the five rules we'd send (R002, R012, R013, R015, R016), given only the flagged lines with ±5 lines of diff context, does Claude tell a reviewer something they didn't already get from the rule, and is it right?
 **Role:** boba builds the harness and the data set; the user runs the Claude calls with their own key and rates the answers; mochi writes up the result. No app code changes.
 **Files:** new `scripts/ai-eval/` (not part of the build or the deploy; Biome checks it): the data set as JSON, a harness script, a draft prompt. No tests (kimchi not needed).
@@ -354,3 +355,20 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 **Acceptance:** the 4 `it.fails` cases in `rules.R016.test.ts` would pass (kimchi flips them after merge); `rules.js-ts-scope.test.ts` still passes (other rules still skip these files); `npm run check`, `npx tsc --noEmit` and the tests for changed files pass.
 **Docs (mochi, on merge):** AGENTS.md Language Scope and Key Decision 6 (code-pattern rules are JS/TS-only, except R016's HTML-injection check, which also runs on `.vue`/`.svelte`); README rule table (R016 scope); `docs/DESIGN-DECISIONS.md`; remove the TESTING.md known-gap row; KNOWN-LIMITATIONS: in `.vue`/`.svelte` only the HTML-injection part of R016 runs (`eval` and the other R016 sinks aren't checked there).
 **Tests (kimchi, after merge):** turn the 4 `it.fails` into normal tests; `v-html` and `{@html}` matches and near misses (`v-htmlx`, plain text mentioning v-html without `=`, `{html …}`); an `eval(` and an `exec(` line in a `.vue` file aren't flagged; R015 and R002 still skip `.vue`/`.svelte`; `.VUE` (upper case) is checked; the finding is R016 with severity high.
+
+## S7-T19. Security headers now; Caddy back to GET and HEAD only (boba, XS) — **prioritized: boba's next task**; added by the user, 2026-12-09
+**Why (user, 2026-12-09, "lets work on this, prioritized"):** the live site sends only HSTS. Nothing stops it being framed (clickjacking), browsers may guess content types, and the referrer policy and device permissions are left to each browser's defaults. These headers don't depend on the build, so they ship now; the full CSP needs the Vite build and stays in S7-T14.
+**Depends on:** nothing. Split out of S7-T14.
+**Files:** `deploy/Caddyfile` only.
+- **Remove the `POST /api/pr/assessment` exception** (S6-T17, #109). The route was never built, and the AI design no longer posts to us (Key Decision 14). Every method except GET and HEAD gets 405. Update the comment at the top: the no-access-log rule stays, but requests don't carry API keys.
+- **Headers on every response** (pages, API, 404s, the 405), in one `header` block that applies before `route`:
+  - `Content-Security-Policy: frame-ancestors 'none'` (only this directive for now; it can't break inline scripts. S7-T14 replaces it with the full policy, keeping `frame-ancestors 'none'`.)
+  - `X-Content-Type-Options: nosniff`
+  - `Referrer-Policy: strict-origin-when-cross-origin`
+  - `Permissions-Policy: camera=(), microphone=(), geolocation=()`
+  - Leave HSTS as it is (no `includeSubDomains` or `preload` without the user's decision).
+- Make sure the `file_server` routes and `reverse_proxy` don't drop or duplicate the headers (Hono sets none of these today).
+**Out of scope:** the full CSP (S7-T14); `X-Frame-Options` (`frame-ancestors` supersedes it).
+**Acceptance:** `caddy validate` or `caddy adapt` passes (one light run). The PR says the change reaches the server only when the user reruns `deploy/setup.sh`. "Manual checks" note for the user: after `setup.sh`, `curl -sI https://prrev.you/`, `curl -sI 'https://prrev.you/api/pr?url=…'` and `curl -sI https://prrev.you/nope` each show the four headers once; `curl -i -X POST https://prrev.you/api/pr/assessment` gives 405 with `Allow: GET, HEAD`; the site and an analysis still load normally.
+**Docs (mochi, on merge):** AGENTS.md Key Decision 19; `planning/REGRESSION-TESTS.md` (headers in the page checks).
+**Tests (kimchi, after merge):** `server/__tests__/app.test.ts` no longer expects `POST /api/pr/assessment` to pass Caddy (see S7-T5). No test covers the Caddyfile itself.
