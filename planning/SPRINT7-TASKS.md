@@ -8,6 +8,7 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 
 **Order**
 - **boba's next task: S7-T19**, security headers and Caddy back to GET/HEAD (user, 2026-12-09, "prioritized"). Caddyfile only, XS; ahead of boba's other open tasks.
+- **boba, right after S7-T19: S7-T20**, an overall GitHub budget so many visitors together can't use up the token (user, 2026-12-09, "yes").
 - **Before everything else: D13, then S7-T6** (after submit: scroll to the results, hide the input, analyze another PR; user, 2026-12-05, "higher priority than the rest"). Independent of the AI work.
 - **Next: the results page in reading order (user, 2026-12-05, "second prioritized task"):** D16 (galbi, layout, includes the D15 tooltip) and S7-T8 (boba, repository info) in parallel, then S7-T9 (takoyaki, the new layout), then S7-T7 (the Blast radius tooltip, on the heading where S7-T9 puts it).
 - **Then: S7-T15, the frontend without Next.js (Vite)** (user, 2026-12-06: "they need to be placed after high-priority tasks, so that the later tasks no longer rely on next.js"). Plan: `VITE-FRONTEND.md`.
@@ -372,3 +373,19 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 **Acceptance:** `caddy validate` or `caddy adapt` passes (one light run). The PR says the change reaches the server only when the user reruns `deploy/setup.sh`. "Manual checks" note for the user: after `setup.sh`, `curl -sI https://prrev.you/`, `curl -sI 'https://prrev.you/api/pr?url=…'` and `curl -sI https://prrev.you/nope` each show the four headers once; `curl -i -X POST https://prrev.you/api/pr/assessment` gives 405 with `Allow: GET, HEAD`; the site and an analysis still load normally.
 **Docs (mochi, on merge):** AGENTS.md Key Decision 19; `planning/REGRESSION-TESTS.md` (headers in the page checks).
 **Tests (kimchi, after merge):** `server/__tests__/app.test.ts` no longer expects `POST /api/pr/assessment` to pass Caddy (see S7-T5). No test covers the Caddyfile itself.
+
+## S7-T20. Overall GitHub budget: stop before the token runs out (boba, XS–S) — after S7-T19; added by the user, 2026-12-09
+**Why (user, 2026-12-09):** the per-visitor limit (S6-T12) stops one address, not many. A few scripts on different addresses (or many IPv6 /64s) can use up the token's 5,000 requests an hour, and then every visitor gets errors until GitHub's hourly reset. S6-T12's own numbers: one script can use about 2,400 an hour.
+**Approach: use GitHub's own count, not ours.** Every GitHub response carries `x-ratelimit-remaining` and `x-ratelimit-reset`. They also count calls we don't make from the site (the deploy check, the S7-T16 harness), so they're more accurate than counting ourselves.
+**Files:** `lib/github/client.ts` (an Octokit `hook.after` / `hook.error` on `request` that records the two headers), a small new `lib/github/budget.ts` (state and the check), `lib/github/constants.ts`, both routes in `server/routes/`; types in `lib/types/github/`.
+- Keep the latest `remaining` and `reset` in memory (nothing stored, nothing logged per request).
+- **Before any GitHub call**, in both routes after the per-visitor check: if the last known `remaining` is below a reserve (`GITHUB_BUDGET_RESERVE`, start at 500) and `reset` is still in the future, answer 429 with `Retry-After` = seconds until `reset`, without calling GitHub. When `reset` has passed, or before the first GitHub response since start, let requests through.
+- Concurrent requests may overshoot the reserve by a few calls (an analysis is at most 5). That's fine; no locking.
+- **Message (shown to visitors as is, through `lib/api.ts`):** a new one, e.g. "PR Intelligence is busy right now. Try again in about N minutes." Round up to whole minutes.
+- **Also fix the existing message** `GITHUB_ERROR_MESSAGES.RATE_LIMIT` ("…Check your GITHUB_TOKEN."): visitors see it, and the token isn't theirs. Use the same busy message, with `Retry-After` from GitHub's `x-ratelimit-reset` or `retry-after` when present. The 401 bad-token case keeps its log line but tells visitors only that the service is having a problem.
+- Log one line when the budget trips and one when it clears (time and `reset` only; no addresses, no PR links).
+- `/health` is untouched and never counts.
+**Out of scope:** caching GitHub responses or conditional (ETag) requests (only if quota stays a problem); a per-hour count of our own.
+**Acceptance:** `npm run check`, `npx tsc --noEmit` and the tests for changed files pass. The PR states the reserve and why. "Manual checks" note for the user: none needed beyond the normal deploy check, unless boba finds one.
+**Docs (mochi, on merge):** AGENTS.md Key Decision 10 (the overall budget, next to the per-visitor limit); `docs/DESIGN-DECISIONS.md`; METRICS-AND-PRIVACY.md draft privacy text if it mentions limits.
+**Tests (kimchi, after merge):** below the reserve → 429 with the right `Retry-After` and no GitHub call; after `reset` → allowed; no headers yet → allowed; the hook records headers from both successful and failed responses; the old token message no longer reaches the response body; `/health` unaffected.
