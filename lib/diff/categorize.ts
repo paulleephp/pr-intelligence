@@ -13,7 +13,7 @@ import {
   MIGRATION_PATHS,
   SECURITY_PATHS,
   TEST_PATHS,
-} from './constants/paths'
+} from './regex/paths'
 import { RISK_RULES, type RiskRuleId } from './util/risk-scoring'
 
 const buildFinding = (ruleId: RiskRuleId, filename: string, message: string): Pattern => ({
