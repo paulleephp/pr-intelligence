@@ -3,7 +3,8 @@ import { IBM_Plex_Mono, IBM_Plex_Sans, IBM_Plex_Sans_Condensed } from 'next/font
 import './globals.css'
 
 // Served from our own site by next/font; globals.css maps them to font-sans,
-// font-display and font-mono. Weights as in design/tokens.css (D5).
+// font-display and font-mono. Weights as in design/tokens.css (D5); one weight each for
+// Condensed and Mono (D17), so nothing may ask for Condensed 700 or Mono 500.
 const plexSans = IBM_Plex_Sans({
   variable: '--font-plex-sans',
   weight: ['400', '500', '600', '700'],
@@ -11,12 +12,12 @@ const plexSans = IBM_Plex_Sans({
 })
 const plexCondensed = IBM_Plex_Sans_Condensed({
   variable: '--font-plex-condensed',
-  weight: ['600', '700'],
+  weight: ['600'],
   subsets: ['latin'],
 })
 const plexMono = IBM_Plex_Mono({
   variable: '--font-plex-mono',
-  weight: ['400', '500'],
+  weight: ['400'],
   subsets: ['latin'],
 })
 

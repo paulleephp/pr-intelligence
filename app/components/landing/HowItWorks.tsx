@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import { cn } from '../_lib/cn'
 
 const STEPS = [
   { title: 'Paste a PR link.', text: 'Any public GitHub pull request.' },
@@ -19,17 +20,21 @@ const CASE =
 const SCREEN =
   'rounded-[10px] border-2 border-print-ink bg-screen bg-[repeating-linear-gradient(transparent_0_2px,rgb(0_0_0/14%)_2px_4px)] p-4 font-mono text-screen-text text-sm leading-[1.6] text-shadow-[0_0_8px_rgb(143_227_184/30%)] min-[641px]:rounded-[40px/28px] min-[641px]:border-4 min-[641px]:px-8 min-[641px]:py-7 min-[641px]:text-[0.9375rem]'
 
+// Mono is loaded in 400 only (D17). font-normal, not no weight: preflight gives <strong>
+// "bolder", which would ask for Mono 700 and get a fake bold.
+const TITLE = 'font-normal text-screen-bright'
+
 /** "How it works" on the screen of an old terminal (D8). Phones get a thin case only. */
 export function HowItWorks() {
   return (
     <section className="mx-auto mb-10 max-w-3xl min-[641px]:mb-16">
       <div className={CASE}>
         <div className={SCREEN}>
-          <h2 className="font-medium text-lg text-screen-bright leading-[1.4]">How it works</h2>
+          <h2 className={cn(TITLE, 'text-lg leading-[1.4]')}>How it works</h2>
           <ol className="mt-3 grid list-decimal gap-3 pl-[3ch] marker:text-screen-bright">
             {STEPS.map(({ title, text }) => (
               <li key={title}>
-                <strong className="block font-medium text-screen-bright">{title}</strong> {text}
+                <strong className={cn(TITLE, 'block')}>{title}</strong> {text}
               </li>
             ))}
           </ol>
