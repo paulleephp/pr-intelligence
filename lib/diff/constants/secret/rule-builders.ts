@@ -1,6 +1,6 @@
 import type { SecretFileKind, SecretScan } from '@/types/diff/secret'
+import { literalAfter, SECRET_FILE_KINDS } from '../../regex/secret/literals'
 import { PRIVATE_KEY_PATTERNS } from '../patterns'
-import { literalAfter, SECRET_FILE_KINDS } from './literals'
 
 // A name rule is a name, then an assignment (RX-095), then a hard-coded value (RX-093). Values differ
 // per file kind, so each name gets one regex per kind.

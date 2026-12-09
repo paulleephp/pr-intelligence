@@ -1,3 +1,4 @@
+import { OPTIONAL_SUFFIX } from './common'
 import { verboseRegex } from './verbose'
 
 // Path rules: R001 (auth), R003/R004 (migrations), R009 (config files), R010 (tests),
@@ -53,14 +54,6 @@ export const AUTH_PATHS: readonly RegExp[] = [
     'rbac',
   ]),
 ]
-
-// An optional suffix such as `.production` or `.build`. Shared by the `.env`, tsconfig
-//   and Dockerfile names.
-//   Matches: `.production` in `.env.production`  Doesn't match: `rc` in `.envrc`
-//   (rules.R009.test.ts)
-const OPTIONAL_SUFFIX = verboseRegex`
-  (?: \. [\w-]+ )?
-`
 
 // A JS/TS config extension: `.js`, `.mjs`, `.cjs`, `.ts`, `.mts` or `.cts`. Shared by the
 //   webpack and Next.js config names.

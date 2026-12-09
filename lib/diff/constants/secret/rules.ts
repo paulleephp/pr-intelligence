@@ -1,6 +1,6 @@
 import type { KeywordScanType, SecretScan } from '@/types/diff/secret'
+import { SECRET_FILE_KINDS } from '../../regex/secret/literals'
 import { API_KEY_PATTERNS, PASSWORD_PATTERNS, SSH_PATTERNS } from '../patterns'
-import { SECRET_FILE_KINDS } from './literals'
 import {
   assignedNameRules,
   genericRule,
