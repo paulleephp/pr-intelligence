@@ -148,7 +148,11 @@ describe('parsePRUrl', () => {
   describe('PR_URL_REGEX', () => {
     it('accepts a plain PR link', () => {
       expect(PR_URL_REGEX.test('https://github.com/o/r/pull/1')).toBe(true)
-      expect(parsePRUrl('https://github.com/o/r/pull/1')).toEqual({ owner: 'o', repo: 'r', prNumber: 1 })
+      expect(parsePRUrl('https://github.com/o/r/pull/1')).toEqual({
+        owner: 'o',
+        repo: 'r',
+        prNumber: 1,
+      })
     })
 
     it.each([
