@@ -11,16 +11,14 @@ import type { ChangedFile } from '@/lib/types/pr/metadata'
 import {
   ASSET_EXTENSIONS,
   CONTAINER_FOLDERS,
-  DOCS_PATTERNS,
   FILE_COUNT_THRESHOLDS,
-  FIXTURE_PATTERN,
   LOCKFILES,
   ROOT_MODULE,
-  SNAPSHOT_PATTERNS,
   SPREAD_THRESHOLDS,
   TEST_SIGNAL_STATUSES,
 } from './constants/blast-radius'
 import { PRFileStatus } from './constants/file'
+import { DOCS_PATTERNS, FIXTURE_PATTERN, SNAPSHOT_PATTERNS } from './regex/blast-radius'
 import { JS_TS_FILE_PATTERN } from './regex/file'
 import { basename, extension, hasNoContentChange } from './util/changed-file'
 import { isBinaryFile } from './util/is-binary'

@@ -1,12 +1,8 @@
 import type { DependencyChanges } from '@/types/diff/dependency'
 import type { DiffHunks } from '@/types/diff/hunk'
 import type { Pattern } from '@/types/diff/pattern'
-import {
-  DEPENDENCY_LINE_PATTERNS,
-  DEPENDENCY_MANIFEST_FILENAMES,
-  IGNORED_DEPENDENCY_KEYS,
-  REQUIREMENTS_FILENAME_PATTERN,
-} from './constants/dependency'
+import { DEPENDENCY_MANIFEST_FILENAMES, IGNORED_DEPENDENCY_KEYS } from './constants/dependency'
+import { DEPENDENCY_LINE_PATTERNS, REQUIREMENTS_FILENAME_PATTERN } from './regex/dependency'
 import { withLine } from './util/finding-id'
 import { RISK_RULES } from './util/risk-scoring'
 
