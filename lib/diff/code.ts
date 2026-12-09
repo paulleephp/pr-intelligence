@@ -2,13 +2,9 @@ import type { MessageFn } from '@/types/diff/finding'
 import type { DiffHunks } from '@/types/diff/hunk'
 import type { Pattern } from '@/types/diff/pattern'
 import type { CodeAnalysis, CodePatternFindings, CodeReportArg } from '@/types/pr/metadata'
-import {
-  AUTH_PATTERNS,
-  CRYPTO_ALGO_PATTERNS,
-  DANGEROUS_CODE_PATTERNS,
-  PASSWORD_HASHING_PATTERNS,
-} from './change-detection'
+import { AUTH_PATTERNS, CRYPTO_ALGO_PATTERNS, PASSWORD_HASHING_PATTERNS } from './change-detection'
 import { detectDependencyChanges } from './dependency'
+import { DANGEROUS_CODE_PATTERNS } from './regex/dangerous-code'
 import { UNSAFE_NAVIGATION_PATTERNS } from './regex/navigation'
 import { PROD_CONFIG_CHANGE_PATTERNS } from './regex/prod-config'
 import { withLine } from './util/finding-id'
