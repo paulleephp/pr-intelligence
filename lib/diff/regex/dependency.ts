@@ -1,3 +1,4 @@
+import { QUOTE } from './common'
 import { verboseRegex } from './verbose'
 
 // R005: dependency lines in package manifests, and requirements file names.
@@ -83,7 +84,7 @@ const CARGO_TOML_LINE = verboseRegex`
 //   (rules.R005.test.ts)
 const GEMFILE_LINE = verboseRegex`
   ^ \s* gem \s+
-  ['"] ( [\w-]+ ) ['"]         # the name in quotes, captured
+  ${QUOTE} ( [\w-]+ ) ${QUOTE}   # the name in quotes, captured
 `
 
 // RX-036: a Gradle dependency, `implementation 'group:artifact:version'` and similar
@@ -96,10 +97,10 @@ const GRADLE_LINE = verboseRegex`
     implementation | api | compileOnly | runtimeOnly | testImplementation
   )
   \s* \(? \s*                  # optional parenthesis (Kotlin DSL)
-  ['"]
+  ${QUOTE}
   ( [\w.-]+ : [\w.-]+ )        # group:artifact, captured
   : [\w.$-]+                   # :version
-  ['"]
+  ${QUOTE}
 `
 
 export const DEPENDENCY_LINE_PATTERNS: readonly RegExp[] = [
