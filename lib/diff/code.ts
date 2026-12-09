@@ -7,21 +7,22 @@ import { detectDependencyChanges } from './dependency'
 import { DANGEROUS_CODE_PATTERNS } from './regex/dangerous-code'
 import { UNSAFE_NAVIGATION_PATTERNS } from './regex/navigation'
 import { PROD_CONFIG_CHANGE_PATTERNS } from './regex/prod-config'
+import { verboseRegex } from './regex/verbose'
 import { withLine } from './util/finding-id'
 import { findRegexFinding } from './util/regex-finding'
 import { RISK_RULES, type RiskRuleId } from './util/risk-scoring'
 
-// RX-024: a pattern that is a single word (letters, digits, `_`), so it's matched as a whole word.
+// A pattern that is a single word (letters, digits, `_`), so it's matched as a whole word.
 //   Matches: `md5`  Doesn't match: `pbkdf2Sync(`  (rules.R012.test.ts, rules.R013.test.ts)
 const WORD_PATTERN = /^\w+$/
 
 const lineMatches = (lowerLine: string, pattern: string): boolean => {
   const lowerPattern = pattern.toLowerCase()
   if (WORD_PATTERN.test(lowerPattern)) {
-    // RX-025: built: the word from RX-024 as a whole word, so `des` isn't found in `description`.
+    // The word as a whole word, so `des` isn't found in `description`.
     //   Matches: `des` in `createCipheriv("des-ede3-cbc", …)`
     //   Doesn't match: `des` in `item.description`  (rules.R012.test.ts)
-    return new RegExp(`\\b${lowerPattern}\\b`).test(lowerLine)
+    return verboseRegex`\b ${lowerPattern} \b`.test(lowerLine)
   }
   return lowerLine.includes(lowerPattern)
 }
