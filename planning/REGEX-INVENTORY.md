@@ -5,7 +5,7 @@ Every non-trivial regex in the app, numbered `RX-nnn` and commented in the code 
 - **Keyword lists** (RX-067 to RX-070) get one number each: they're plain words that only become regexes in RX-100. RX-118 (`/\s/`) is numbered only because P7's brief named its file.
 - **Short regexes aren't numbered (user, 2026-12-03):** a regex under 10 characters needs no comment and no number (CODER.md §13). Existing numbers stay.
 - **Retired numbers:** RX-045, RX-046, RX-047, RX-054, RX-055 and RX-056 went with R006/R011 (P19, #64). Numbers aren't reused.
-- **Numbers mark regexes not yet reviewed (user, 2026-12-08):** a regex keeps its number when it's converted to `verboseRegex` (marked "(verboseRegex)" in the File column). The user removes the number, in the code, while reviewing the regex by hand; mochi then takes its row out of this list. Numbers aren't reused. Reviewed so far: RX-001 to RX-023 (#134, #136, #139), RX-027 (its number went in #134) and RX-066 (user, 2026-12-09: simple enough to stay a plain regex, no conversion).
+- **Numbers mark regexes not yet reviewed (user, 2026-12-08):** a regex keeps its number when it's converted to `verboseRegex` (marked "(verboseRegex)" in the File column). The user removes the number, in the code, while reviewing the regex by hand; mochi then takes its row out of this list. Numbers aren't reused. Reviewed so far: RX-001 to RX-037 (#134, #136, #139, #142) and RX-066 (user, 2026-12-09: simple enough to stay a plain regex, no conversion).
 - **New regexes:** the PR that adds one numbers and comments it (CODER.md §13) and lists it for mochi to add here.
 - **Find a regex in code:** search for its number, e.g. `RX-027`. File names are listed rather than line numbers, which drift.
 
@@ -13,19 +13,6 @@ Every non-trivial regex in the app, numbered `RX-nnn` and commented in the code 
 
 | # | File | What it matches |
 |---|------|-----------------|
-| RX-024 | `lib/diff/code.ts` | a pattern that is a single word (letters, digits, `_`), so it's matched as a whole word |
-| RX-025 | `lib/diff/code.ts` | built: the word from RX-024 as a whole word, so `des` isn't found in `description` |
-| RX-026 | `lib/diff/constants/blast-radius.ts` | second pattern: a `__snapshots__` folder at the start of the path or after a `/` |
-| RX-028 | `lib/diff/constants/blast-radius.ts` | a `fixtures` folder at the start of the path or after a `/` (any case) |
-| RX-029 | `lib/diff/constants/dependency.ts` | piece: optional range prefix, then a version of at least `major.minor` |
-| RX-030 | `lib/diff/constants/dependency.ts` | piece: a pip version operator |
-| RX-031 | `lib/diff/constants/dependency.ts` | built: a package.json dependency line; captures the name |
-| RX-032 | `lib/diff/constants/dependency.ts` | built: a requirements.txt line; captures the name |
-| RX-033 | `lib/diff/constants/dependency.ts` | a go.mod requirement, `[require] <module path> vX.Y.Z`; captures the module path |
-| RX-034 | `lib/diff/constants/dependency.ts` | built: a Cargo.toml dependency line; captures the name |
-| RX-035 | `lib/diff/constants/dependency.ts` | a Gemfile `gem 'name'` line; captures the name |
-| RX-036 | `lib/diff/constants/dependency.ts` | a Gradle dependency line; captures `group:artifact` |
-| RX-037 | `lib/diff/constants/dependency.ts` | a requirements file name: `requirements`, optional suffix, `.txt` or `.in` |
 | RX-038 | `lib/diff/constants/file.ts` | a JS/TS file extension: js, mjs, cjs, ts, mts, cts, jsx or tsx (any case) |
 | RX-039 | `lib/diff/constants/mode-change.ts` | a `bin`, `scripts`, `.husky` or `.githooks` folder anywhere in the path |
 | RX-040 | `lib/diff/constants/paths.ts` | piece: lookahead; where a path keyword ends (separator, digit, end, camelCase) |
