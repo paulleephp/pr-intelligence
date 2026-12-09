@@ -5,7 +5,7 @@ Every non-trivial regex in the app, numbered `RX-nnn` and commented in the code 
 - **Keyword lists** (RX-067 to RX-070) get one number each: they're plain words that only become regexes in RX-100. RX-118 (`/\s/`) is numbered only because P7's brief named its file.
 - **Short regexes aren't numbered (user, 2026-12-03):** a regex under 10 characters needs no comment and no number (CODER.md §13). Existing numbers stay.
 - **Retired numbers:** RX-045, RX-046, RX-047, RX-054, RX-055 and RX-056 went with R006/R011 (P19, #64). Numbers aren't reused.
-- **Numbers mark regexes not yet reviewed (user, 2026-12-08):** a regex keeps its number when it's converted to `verboseRegex` (marked "(verboseRegex)" in the File column). The user removes the number, in the code, while reviewing the regex by hand; mochi then takes its row out of this list. Numbers aren't reused. Reviewed so far: RX-001 to RX-018 (#134, #136).
+- **Numbers mark regexes not yet reviewed (user, 2026-12-08):** a regex keeps its number when it's converted to `verboseRegex` (marked "(verboseRegex)" in the File column). The user removes the number, in the code, while reviewing the regex by hand; mochi then takes its row out of this list. Numbers aren't reused. Reviewed so far: RX-001 to RX-018 (#134, #136) and RX-066 (user, 2026-12-09: simple enough to stay a plain regex, no conversion).
 - **New regexes:** the PR that adds one numbers and comments it (CODER.md §13) and lists it for mochi to add here.
 - **Find a regex in code:** search for its number, e.g. `RX-027`. File names are listed rather than line numbers, which drift.
 
@@ -60,7 +60,6 @@ Every non-trivial regex in the app, numbered `RX-nnn` and commented in the code 
 | RX-063 | `lib/diff/util/is-binary.ts` | git's "Binary files … differ" line, on any line of the patch (`m` flag) |
 | RX-064 | `lib/diff/util/parse-patch.ts` | a hunk header; captures the start line in the new file |
 | RX-065 | `lib/diff/util/parse-patch.ts` | a `--- a/…`, `+++ b/…` or `/dev/null` file header line |
-| RX-066 | `app/components/ChangedFilesTable.tsx` | the position right after each `/`, so the split keeps the `/` on the part before it |
 | RX-067 | `lib/diff/constants/patterns.ts` | piece: names that hold an API key or token |
 | RX-068 | `lib/diff/constants/patterns.ts` | piece: names that hold a password or a secret key |
 | RX-069 | `lib/diff/constants/patterns.ts` | piece: names that hold a private key |
