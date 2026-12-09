@@ -1,4 +1,7 @@
-/** R016 - dangerous code execution / DOM sinks (lib/diff/code.ts). */
+/**
+ * R016 - dangerous code execution / DOM sinks (lib/diff/code.ts, DANGEROUS_CODE_PATTERNS in
+ * lib/diff/regex/dangerous-code.ts).
+ */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
 import { analyzedRuleIds, code, codeRuleIds, file } from './fixtures/rules'
