@@ -15,21 +15,16 @@ const KEYWORD_END = verboseRegex`
   )
 `
 
-// Each name, with every lowercase letter as `[aA]`, so it matches in any case; joined with `|`.
-const anyCase = (names: readonly string[]): string =>
-  names
-    // RX-041: each lowercase letter, which becomes `[aA]` so the keyword matches in any case.
-    //   Matches: `a`  Doesn't match: `-`  (no test)
-    .map((name) => name.replace(/[a-z]/g, (letter) => `[${letter}${letter.toUpperCase()}]`))
-    .join('|')
-
-// RX-042: `/`, then one of the names in any case, then the end of the keyword (KEYWORD_END).
+// RX-041, RX-042: `/`, then one of the names in any case, then the end of the keyword
+//   (KEYWORD_END). Only the names ignore case: `(?i: … )` applies the `i` flag to that group
+//   alone, because KEYWORD_END's camelCase check needs case (with `i` on the whole regex,
+//   `author` would match `auth`). Inline flags need Node 23+; the API server runs Node 26.
 //   Matches: `/Login` in `/src/components/LoginForm.tsx`
 //   Doesn't match: `/author.ts`  (rules.R001.test.ts)
 const keywordSegment = (names: readonly string[]): RegExp => verboseRegex`
-  /                       # start of a path segment
-  (?: ${anyCase(names)} )  # one of the names, in any case
-  ${KEYWORD_END}
+  /                          # start of a path segment
+  (?i: ${names.join('|')} )  # one of the names, in any case
+  ${KEYWORD_END}             # case-sensitive: the camelCase check needs it
 `
 
 // RX-043: a folder whose whole name is one of the names (the path is lowercased first).
