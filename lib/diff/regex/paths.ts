@@ -59,12 +59,18 @@ export const AUTH_PATHS: readonly RegExp[] = [
   ]),
 ]
 
-// An optional suffix such as `.production` or `.build`. Shared by the config file names.
+// RX-119: an optional suffix such as `.production` or `.build`. Shared by the `.env`, tsconfig
+//   and Dockerfile names.
+//   Matches: `.production` in `.env.production`  Doesn't match: `rc` in `.envrc`
+//   (rules.R009.test.ts)
 const OPTIONAL_SUFFIX = verboseRegex`
   (?: \. [\w-]+ )?
 `
 
-// A JS/TS config extension: js, mjs, cjs, ts, mts or cts. Shared by the config file names.
+// RX-120: a JS/TS config extension: `.js`, `.mjs`, `.cjs`, `.ts`, `.mts` or `.cts`. Shared by the
+//   webpack and Next.js config names.
+//   Matches: `.mjs` in `next.config.mjs`  Doesn't match: `.md` in `webpack.md`
+//   (rules.R009.test.ts)
 const CONFIG_EXTENSION = verboseRegex`
   \. [cm]? [jt]s
 `
