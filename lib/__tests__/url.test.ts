@@ -1,5 +1,6 @@
+/** parsePRUrl and PR_URL_REGEX (lib/url.ts). */
 import { describe, expect, it } from 'vitest'
-import { parsePRUrl } from '@/lib/url'
+import { PR_URL_REGEX, parsePRUrl } from '@/lib/url'
 
 describe('parsePRUrl', () => {
   describe('valid URLs', () => {
@@ -140,6 +141,26 @@ describe('parsePRUrl', () => {
       const result = parsePRUrl(url)
 
       expect(result?.repo).toBe('repo.js')
+    })
+  })
+
+  // #136: PR_URL_REGEX is case-sensitive and the dot in github.com is escaped.
+  describe('PR_URL_REGEX', () => {
+    it('accepts a plain PR link', () => {
+      expect(PR_URL_REGEX.test('https://github.com/o/r/pull/1')).toBe(true)
+      expect(parsePRUrl('https://github.com/o/r/pull/1')).toEqual({
+        owner: 'o',
+        repo: 'r',
+        prNumber: 1,
+      })
+    })
+
+    it.each([
+      ['upper case', 'HTTPS://GITHUB.COM/o/r/pull/1'],
+      ['any character in place of the dot', 'https://githubXcom/o/r/pull/1'],
+    ])('refuses %s: %s', (_, url) => {
+      expect(PR_URL_REGEX.test(url)).toBe(false)
+      expect(parsePRUrl(url)).toBeNull()
     })
   })
 })

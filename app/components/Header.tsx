@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import { cn } from './_lib/cn'
 
 const REPO_URL = 'https://github.com/paulleephp/pr-intelligence'
 
@@ -16,7 +17,13 @@ export function Header() {
             unoptimized
             className="self-center"
           />
-          <span className="whitespace-nowrap font-bold font-display text-wordmark text-xl leading-7">
+          <span
+            className={cn(
+              // Condensed is loaded in 600 only (D17).
+              'font-display font-semibold',
+              'whitespace-nowrap text-wordmark text-xl leading-7',
+            )}
+          >
             PR Intelligence
           </span>
           <span className="hidden text-faint text-xs min-[641px]:inline">
