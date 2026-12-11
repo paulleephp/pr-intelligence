@@ -34,6 +34,13 @@ tasks:
     blocked_by: [D19, S7-T22]
     note: Reaches main in the same release as S7-T22
 
+  - id: S7-T25
+    title: "Severity rebalance: R013 medium, R001 and R014 low"
+    owner: boba
+    status: blocked
+    blocked_by: [S7-T22]
+    note: Three lines in risk-scoring.ts; kimchi updates the tests
+
   # boba's queue (user, 2026-12-09)
   - id: S7-T19
     title: Security headers; Caddy back to GET and HEAD only
@@ -174,8 +181,8 @@ waiting_on_user:
     text: Start galbi for D19
     ref: D19
   - kind: decision
-    text: Keep "low" severity now that no rule uses it?
-    ref: S7-T22
+    text: "R008 (>500 lines, not implemented): implement it or remove it?"
+    ref: S7-T25
   - kind: decision
     text: "Can a lookaround around one shared piece, like (?! ${DOTTED_REFERENCE} ), stay on one line? (CODER.md §13 says yes)"
     ref: P15
