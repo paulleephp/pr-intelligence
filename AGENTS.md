@@ -93,7 +93,7 @@ If something can only be checked in a browser, don't check it. Write it down for
 Several agents share one Mac, so other resource-heavy commands are out too. This applies to every agent, including reviews.
 - **Don't run:** compiled helpers or proxies for testing, the full test suite over and over (random orders, one run per deliberate code break), or trial builds of several branches.
 - **Fine:** reading code and diffs, a single light request, the tests for the files you changed, and one run of the standard checks before a PR (`npm run check`, `npx tsc --noEmit`, the test suite, and a build if the change needs it). Reviewers rely on CI and the author's reported checks.
-- **Instead, write a note for the user to carry out:** the PR or branch, the exact commands or clicks, the page widths or browser, what to look for, the expected result, and what a failure would mean. Put it in the PR under "Manual checks" and send it to `mochi`. Reviewers send it to `mochi` only.
+- **Instead, write a note for the user to carry out:** the PR or branch, the exact commands or clicks, the page widths or browser, what to look for, the expected result, and what a failure would mean. Send it to `mochi` (not in the PR body; see "PR descriptions"). Reviewers send it to `mochi` only.
 - Report those checks as not done until the user has done them. Where a brief asks for screenshots, recordings, browser checks or a match at certain widths, the note replaces them.
 - If you're not sure whether a command is heavy, treat it as heavy. Stop any server or test watcher you started.
 
@@ -113,6 +113,9 @@ All agents push through one shared GitHub App, so GitHub shows the same bot for 
 - **Commits:** author name = your agent ID (set per worktree: `git config extensions.worktreeConfig true`, then `git config --worktree user.name <id>`), and end the message with an `Agent: <id>` trailer.
 - **PR titles:** `[<id>] S<n>-T<task>: <summary>`, e.g. `[boba] S4-T8: R018 script permission change`.
 - **Reviews and PR comments:** start with `[<id>]`.
+
+### PR descriptions (user, 2026-12-12)
+**A PR description is under 3 sentences:** what changed and why, nothing the brief or the diff already says. No section lists of changes, decisions, tests or checks. Things mochi needs (RX lists for the inventory, manual checks for the user, decisions beyond the brief) go to `mochi` in your message, not into the PR. If you think a PR needs more than 3 sentences, ask the user first (through `mochi`) instead of writing it. Reviews and PR comments are kept short the same way.
 
 ### Parallel or sequential
 - **Parallel** only when tasks edit different files and neither needs the other's types.
