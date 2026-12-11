@@ -1,40 +1,15 @@
-import type { SecretFileKind } from '@/types/diff/secret'
-import { QUOTE, SHELL_QUOTE } from '../common'
+import { QUOTE } from '../common'
 import { verboseRegex } from '../verbose'
 
-// What counts as a hard-coded value after `name =` or `name:`. In code it must be quoted. In config
-// files (.env, YAML and similar) and shell scripts it may also be unquoted. A value read from
-// somewhere else ($VAR, ${…}, process.env, a function call) never counts.
+// What counts as a hard-coded value after `name =` or `name:`: a quoted value. A value read from
+// somewhere else (${…}, process.env, a function call) never counts.
 
-// For code. A plain `$` is just text in JS.
+// A plain `$` is just text in JS.
 //   Matches: `"$uperS3cretValue"`  Doesn't match: `${prefix}-abcd` in backticks
 const INTERPOLATION = verboseRegex`
   (?!             # not
     ${QUOTE}?     #   an optional quote,
     \$\{          #   then $ and {
-  )
-`
-
-// For config files.
-//   Matches: `abcd1234`  Doesn't match: `"$VAULT_SECRET"`
-const CONFIG_VARIABLE = verboseRegex`
-  (?!             # not
-    ${QUOTE}?     #   an optional quote,
-    \$            #   then $
-    [{A-Za-z_]    #   and { or the start of a name
-  )
-`
-
-// For shell scripts.
-//   Matches: `abcd1234`  Doesn't match: `$(vault read -field=value secret/app)`
-const SHELL_REFERENCE = verboseRegex`
-  (?!
-    ${SHELL_QUOTE}?      # an optional quote (a backtick is a command, below)
-    (?:
-      \$ [{(A-Za-z_]     # $ and a name, { or (
-      |
-      \`                 # or a command in backticks
-    )
   )
 `
 
@@ -69,49 +44,6 @@ const QUOTED_VALUE = verboseRegex`
   )
 `
 
-// QUOTED_VALUE for shell scripts.
-//   Matches: `"hunter2xyz"`  Doesn't match: a command in backticks
-const SHELL_QUOTED_VALUE = verboseRegex`
-  ( ${SHELL_QUOTE} )        # opening quote, captured as group 1
-  [^"'\`\n]{4,}             # 4 or more characters: no quote, backtick or newline
-  (?:                       # then
-    \1                      #   the same closing quote
-    |
-    $                       #   or the end of a cut line
-  )
-`
-
-// A setting that is read, not a secret.
-//   Matches: `settings.oauth.secret`  Doesn't match: `abcd1234`
-const DOTTED_REFERENCE = verboseRegex`
-  [A-Za-z_$]                # a name: a letter, _ or $,
-  [\w$]*                    #   then any letters, digits, _ or $
-  (?:                       # then, once or more,
-    \. [A-Za-z_$] [\w$]*    #   a dot and another name
-  )+
-  (?:                       # then
-    [\s,;#}]                #   a space, comma, ;, # or }
-    |
-    $                       #   or the end of the line
-  )
-`
-
-// Matches: `hunter2xyz`  Doesn't match: `hunter2xyz db`
-const BARE_VALUE = verboseRegex`
-  (?! ${DOTTED_REFERENCE} )   # not a dotted setting name
-  [^\s"'\`,;(){}]{4,}         # 4 or more characters: no space, quote, backtick , ; ( ) { }
-  (?=                         # followed only by
-    \s*                       #   any spaces, then
-    (?:
-      $                       #   the end of the line
-      |
-      [,;#}]                  #   or a comma, ;, # or }
-      |
-      //                      #   or a // comment
-    )
-  )
-`
-
 // A single `|` would make the value a union of TypeScript literal types. Code only: in a
 //   shell script `|` is a pipe.
 //   Matches: `"hashed";`  Doesn't match: `"plain" | "hashed";`
@@ -122,32 +54,12 @@ const NOT_UNION = verboseRegex`
   )
 `
 
-// RX-093: per file kind. Each is a piece of the name rules (constants/secret/rule-builders.ts).
-//   Matches: `"hunter2xyz"` in code, `hunter2xyz` in `.env`
-//   Doesn't match: `hunter2xyz` in code
-export const LITERAL_AFTER: Record<SecretFileKind, RegExp> = {
-  code: verboseRegex`
-    ${INTERPOLATION}         # not a template interpolation
-    ${NON_LITERAL_WORDS}     # not a word that can't be a secret
-    (?: ${QUOTED_VALUE} )    # a quoted value
-    ${NOT_UNION}             # not a union of literal types
-  `,
-  config: verboseRegex`
-    ${CONFIG_VARIABLE}       # not $VAR or \${VAR}
-    ${NON_LITERAL_WORDS}     # not a word that can't be a secret
-    (?:
-      ${QUOTED_VALUE}        # a quoted value
-      |
-      ${BARE_VALUE}          # or an unquoted one
-    )
-  `,
-  shell: verboseRegex`
-    ${SHELL_REFERENCE}       # not $VAR, \${VAR}, $(command) or a command in backticks
-    ${NON_LITERAL_WORDS}     # not a word that can't be a secret
-    (?:
-      ${SHELL_QUOTED_VALUE}  # a quoted value
-      |
-      ${BARE_VALUE}          # or an unquoted one
-    )
-  `,
-}
+// RX-093: a hard-coded value: the piece of every name rule after the assignment
+//   (constants/secret/rule-builders.ts). Only JS/TS files are scanned, so the value must be quoted.
+//   Matches: `"hunter2xyz"`  Doesn't match: `hunter2xyz`, `process.env.TOKEN`
+export const LITERAL_AFTER = verboseRegex`
+  ${INTERPOLATION}         # not a template interpolation
+  ${NON_LITERAL_WORDS}     # not a word that can't be a secret
+  (?: ${QUOTED_VALUE} )    # a quoted value
+  ${NOT_UNION}             # not a union of literal types
+`

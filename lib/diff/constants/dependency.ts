@@ -1,5 +1,5 @@
-export const IGNORED_DEPENDENCY_KEYS: readonly string[] = ['version', 'node', 'npm']
-
+// Dependency manifests, by file name in lower case (files-to-review.ts). Lockfiles are in
+// constants/blast-radius.ts.
 export const DEPENDENCY_MANIFEST_FILENAMES: readonly string[] = [
   'package.json',
   'go.mod',

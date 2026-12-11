@@ -3,10 +3,8 @@ import type { DiffHunks } from '@/types/diff/hunk'
 import type { Pattern } from '@/types/diff/pattern'
 import type { CodeAnalysis, CodePatternFindings, CodeReportArg } from '@/types/pr/metadata'
 import { AUTH_PATTERNS, CRYPTO_ALGO_PATTERNS, PASSWORD_HASHING_PATTERNS } from './change-detection'
-import { detectDependencyChanges } from './dependency'
 import { DANGEROUS_CODE_PATTERNS } from './regex/dangerous-code'
 import { UNSAFE_NAVIGATION_PATTERNS } from './regex/navigation'
-import { PROD_CONFIG_CHANGE_PATTERNS } from './regex/prod-config'
 import { verboseRegex } from './regex/verbose'
 import { withLine } from './util/finding-id'
 import { findRegexFinding } from './util/regex-finding'
@@ -117,30 +115,8 @@ const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePattern
   }
 }
 
-const NO_CODE_PATTERN_FINDINGS: CodePatternFindings = {
-  authPatterns: null,
-  passwordHashingPatterns: null,
-  cryptoAlgoPatterns: null,
-  unsafeNavigation: null,
-  dangerousCodeCalls: null,
-}
-
-export const getCodeReport = ({
-  hunks,
+// Runs on JS/TS files only (core.ts).
+export const getCodeReport = ({ hunks, filename }: CodeReportArg): CodeAnalysis => ({
   filename,
-  scanCodePatterns = true,
-}: CodeReportArg): CodeAnalysis => {
-  const codePatternFindings = scanCodePatterns
-    ? getCodePatternFindings(hunks, filename)
-    : NO_CODE_PATTERN_FINDINGS
-  const prodConfigChanges = findRegexFinding(
-    hunks,
-    filename,
-    PROD_CONFIG_CHANGE_PATTERNS,
-    'R009',
-    (f, m) => `Production configuration change detected in ${f}: "${m}"`,
-  )
-  const dependencyChanges = detectDependencyChanges(hunks, filename)
-
-  return { filename, ...codePatternFindings, prodConfigChanges, dependencyChanges }
-}
+  ...getCodePatternFindings(hunks, filename),
+})

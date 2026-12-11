@@ -4,15 +4,12 @@ import type {
   DetectRiskyPatternsArg,
   GetHandlerFn,
   GetSecretReportArg,
-  SecretFileKind,
   SecretLineContext,
   SecretScanType,
 } from '@/types/diff/secret'
 import type { SecretAnalysis } from '@/types/pr/metadata'
 import { SECRET_SCAN_LINE_LIMIT } from './constants/secret/line-filters'
 import { KEYWORD_RULES, SECRET_NAME_RULES, SECRET_VALUE_RULES } from './constants/secret/rules'
-import { JS_TS_FILE_PATTERN } from './regex/file'
-import { CONFIG_FILE_PATTERNS, SHELL_FILE_PATTERNS, YAML_FILE } from './regex/secret/file-kinds'
 import { BLOCK_COMMENT_LINE, LOW_RISK_LINE } from './regex/secret/line-filters'
 import { withLine } from './util/finding-id'
 import {
@@ -56,9 +53,8 @@ export const detectPasswords = (hunks: DiffHunks, filename: string): Pattern | n
 export const detectSSHKeys = (hunks: DiffHunks, filename: string): Pattern | null =>
   detectRiskyPatterns({ hunks, filename, type: 'ssh' })
 
-const findNameMatch = ({ code, type, fileKind }: SecretLineContext): string | null => {
-  const scans = type === 'secret' ? SECRET_NAME_RULES : KEYWORD_RULES[type]
-  const rules = scans.filter((scan) => !scan.fileKind || scan.fileKind === fileKind)
+const findNameMatch = ({ code, type }: SecretLineContext): string | null => {
+  const rules = type === 'secret' ? SECRET_NAME_RULES : KEYWORD_RULES[type]
   return rules.find((scan) => scan.regex.test(code))?.name ?? null
 }
 
@@ -72,26 +68,13 @@ const findMatch = (context: SecretLineContext): string | null => {
   if (valueMatch) {
     return valueMatch
   }
-  const { code, fileKind, isYaml } = context
-  // YAML camelCase keys mostly point to a secret (secretName: tls-cert) rather than hold one.
-  const nameLine = isYaml ? code : splitCamelCase(code, fileKind)
+  const nameLine = splitCamelCase(context.code)
   return LOW_RISK_LINE.test(nameLine) ? null : findNameMatch({ ...context, code: nameLine })
 }
 
-const getSecretFileKind = (filename: string): SecretFileKind => {
-  const basename = (filename.split('/').pop() ?? filename).toLowerCase()
-  const matches = (patterns: readonly RegExp[]) =>
-    patterns.some((pattern) => pattern.test(basename))
-  if (matches(SHELL_FILE_PATTERNS)) return 'shell'
-  return matches(CONFIG_FILE_PATTERNS) ? 'config' : 'code'
-}
-
-// Secrets in comments are skipped on purpose. Only JS/TS has block comments here: in Markdown, a line
-// that starts with * is a bullet.
-const removeComments = (line: string, filename: string, fileKind: SecretFileKind): string =>
-  JS_TS_FILE_PATTERN.test(filename) && BLOCK_COMMENT_LINE.test(line)
-    ? ''
-    : stripTrailingComment(line, fileKind).trim()
+// Secrets in comments are skipped on purpose. Only JS/TS files are scanned (core.ts).
+const removeComments = (line: string): string =>
+  BLOCK_COMMENT_LINE.test(line) ? '' : stripTrailingComment(line).trim()
 
 const detectRiskyPatterns = ({
   hunks,
@@ -100,15 +83,13 @@ const detectRiskyPatterns = ({
   claimedLines = new Set<number>(),
 }: DetectRiskyPatternsArg): Pattern | null => {
   const formatFn = dataFnMap[type]
-  const fileKind = getSecretFileKind(filename)
-  const isYaml = YAML_FILE.test(filename)
 
   for (const [index, line] of hunks.added.entries()) {
     if (claimedLines.has(index)) {
       continue
     }
-    const code = removeComments(line.slice(0, SECRET_SCAN_LINE_LIMIT), filename, fileKind)
-    const match = code ? findMatch({ code, type, fileKind, isYaml }) : null
+    const code = removeComments(line.slice(0, SECRET_SCAN_LINE_LIMIT))
+    const match = code ? findMatch({ code, type }) : null
     if (match) {
       claimedLines.add(index)
       return withLine(formatFn({ filename, pattern: match }), hunks.addedLineNumbers?.[index])

@@ -45,6 +45,8 @@ export const PR_STATE_STYLES: Record<PRStatus, PRStateStyle> = {
 export const UNSCANNED_REASON_LABELS: Record<UnscannedReason, string> = {
   binary: 'Binary file',
   'no-patch': 'No diff available',
+  // Placeholder until D19/S7-T24 settle the copy.
+  'not-js-ts': 'Not JS/TS',
 }
 
 export const NOT_SCANNED_LABEL = 'Not scanned'

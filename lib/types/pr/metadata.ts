@@ -1,5 +1,6 @@
 import type { BlastRadius } from '../diff/blast-radius'
 import type { FileType, PRFileStatus } from '../diff/file'
+import type { FileToReview } from '../diff/files-to-review'
 import type { DiffHunks } from '../diff/hunk'
 import type { Pattern, PatternSeverity } from '../diff/pattern'
 import type { PrChangeSummary } from '../diff/summary'
@@ -25,27 +26,19 @@ export interface CodeAnalysis {
   authPatterns: Pattern | null
   passwordHashingPatterns: Pattern | null
   cryptoAlgoPatterns: Pattern | null
-  prodConfigChanges: Pattern | null
   unsafeNavigation: Pattern | null
   dangerousCodeCalls: Pattern | null
-  dependencyChanges: Pattern | null
 }
 
-export type CodePatternFindings = Pick<
-  CodeAnalysis,
-  | 'authPatterns'
-  | 'passwordHashingPatterns'
-  | 'cryptoAlgoPatterns'
-  | 'unsafeNavigation'
-  | 'dangerousCodeCalls'
->
+export type CodePatternFindings = Omit<CodeAnalysis, 'filename'>
 
 export interface CategoryAnalysis {
   filename: string
   category: Pattern[]
 }
 
-export type UnscannedReason = 'binary' | 'no-patch'
+// not-js-ts: only JS/TS files are scanned (S7-T22).
+export type UnscannedReason = 'binary' | 'no-patch' | 'not-js-ts'
 
 export interface UnscannedFile {
   filename: string
@@ -55,11 +48,11 @@ export interface UnscannedFile {
 export interface CodeReportArg {
   hunks: DiffHunks
   filename: string
-  scanCodePatterns?: boolean
 }
 
 export interface PRAnalysis {
   unscannedFiles: UnscannedFile[]
+  filesToReview: FileToReview[]
   secret: SecretAnalysis[]
   category: CategoryAnalysis[]
   code: CodeAnalysis[]

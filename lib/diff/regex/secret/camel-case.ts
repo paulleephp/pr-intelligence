@@ -1,11 +1,9 @@
-import type { SecretFileKind } from '@/types/diff/secret'
 import { QUOTE } from '../common'
 import { verboseRegex } from '../verbose'
 
 // splitCamelCase() writes `clientSecret` as `client_Secret`, so the name rules only need to know
 // snake_case. CAMEL_CASE_SEGMENTS finds the parts of a line it looks at, in this order: a quoted key
-// (split), any other quoted text (left alone), an unquoted value in config and shell files (left
-// alone), and a word boundary in the rest of the line (split).
+// (split), any other quoted text (left alone), and a word boundary in the rest of the line (split).
 
 // Also part of the segment regexes.
 //   Matches: the `t` before `S` in `clientSecret`  Doesn't match: `SSOConfig`
@@ -37,39 +35,12 @@ const QUOTED_TEXT = verboseRegex`
   (?: \2 | $ )               # up to the same quote, or the end of the line
 `
 
-// Matches: `=myTestPw9` in `DB_PASSWORD=myTestPw9`
-//   Doesn't match: `: "abC"` in `clientSecret: "abC"`
-const UNQUOTED_VALUE = verboseRegex`
-  [=:] \s*        # = or :, then any spaces
-  [^\s"'\`{[]     # a value that doesn't start with a space, quote, backtick, { or [
-  \S*             # up to the next space
-`
-
 // Matches: the `t` before `S`, and `"abC"`, in `const clientSecret = "abC";`
 //   Doesn't match: `const SSOConfig = 1;`
-const CODE_SEGMENTS = verboseRegex('g')`
+export const CAMEL_CASE_SEGMENTS = verboseRegex('g')`
   ${QUOTED_KEY}               # a quoted key (split)
   |
   ${QUOTED_TEXT}              # or other quoted text (left alone)
   |
   ${LOWER_BEFORE_CAPITAL}     # or a camelCase boundary (split)
 `
-
-// Config and shell files.
-//   Matches: the `t` before `S`, and `=abcd1234efgh5678`, in `clientSecret=abcd1234efgh5678`
-//   Doesn't match: `SSO`
-const CONFIG_SEGMENTS = verboseRegex('g')`
-  ${QUOTED_KEY}               # a quoted key (split)
-  |
-  ${QUOTED_TEXT}              # or other quoted text (left alone)
-  |
-  ${UNQUOTED_VALUE}           # or an unquoted value (left alone)
-  |
-  ${LOWER_BEFORE_CAPITAL}     # or a camelCase boundary (split)
-`
-
-export const CAMEL_CASE_SEGMENTS: Record<SecretFileKind, RegExp> = {
-  code: CODE_SEGMENTS,
-  config: CONFIG_SEGMENTS,
-  shell: CONFIG_SEGMENTS,
-}
