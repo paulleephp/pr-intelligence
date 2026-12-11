@@ -51,8 +51,10 @@ const UNQUOTED_VALUE = verboseRegex`
 //   Doesn't match: `const SSOConfig = 1;`  (rules.R007.camel-case.test.ts)
 const CODE_SEGMENTS = verboseRegex('g')`
   ${QUOTED_KEY}               # a quoted key (split)
-  | ${QUOTED_TEXT}            # or other quoted text (left alone)
-  | ${LOWER_BEFORE_CAPITAL}   # or a camelCase boundary (split)
+  |
+  ${QUOTED_TEXT}              # or other quoted text (left alone)
+  |
+  ${LOWER_BEFORE_CAPITAL}     # or a camelCase boundary (split)
 `
 
 // RX-076: config and shell files.
@@ -60,9 +62,12 @@ const CODE_SEGMENTS = verboseRegex('g')`
 //   (rules.R007.camel-case.test.ts)  Doesn't match: `SSO` (no test)
 const CONFIG_SEGMENTS = verboseRegex('g')`
   ${QUOTED_KEY}               # a quoted key (split)
-  | ${QUOTED_TEXT}            # or other quoted text (left alone)
-  | ${UNQUOTED_VALUE}         # or an unquoted value (left alone)
-  | ${LOWER_BEFORE_CAPITAL}   # or a camelCase boundary (split)
+  |
+  ${QUOTED_TEXT}              # or other quoted text (left alone)
+  |
+  ${UNQUOTED_VALUE}           # or an unquoted value (left alone)
+  |
+  ${LOWER_BEFORE_CAPITAL}     # or a camelCase boundary (split)
 `
 
 export const CAMEL_CASE_SEGMENTS: Record<SecretFileKind, RegExp> = {
