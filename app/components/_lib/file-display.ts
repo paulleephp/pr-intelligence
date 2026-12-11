@@ -53,7 +53,8 @@ export const NOT_SCANNED_LABEL = 'Not scanned'
 
 export const NOT_SCANNED_HINT = 'diff not scanned'
 
-export const NOT_SCANNED_REASONS = '(binary or no diff)'
+// Placeholder until D19/S7-T24 settle the copy.
+export const NOT_SCANNED_REASONS = '(binary, no diff or not JS/TS)'
 
 export const NOT_SCANNED_BADGE =
   'border-sev-none-border border-dashed bg-transparent text-secondary'
