@@ -424,6 +424,14 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 **Order:** D19 (galbi) can start now. S7-T22 (boba) after #144 merges. S7-T23 (boba) after S7-T22 merges. S7-T24 (takoyaki) after D19 and S7-T22 merge. **S7-T22 and S7-T24 reach `main` in the same release** (the user merges), so findings never disappear without the note.
 
 ## S7-T22. JS/TS-only findings and the "look at these files" list (boba, M) — after #144 merges; added by the user, 2026-12-11
+**PR #145 (open, 2026-12-11).** Decisions in the PR, from the user (2026-12-11):
+- Non-JS/TS files are "Not scanned" with a new `UnscannedReason`, `not-js-ts`, never counted as None (Key Decision 2 holds). Placeholder UI label "Not JS/TS" until D19/S7-T24 settle the copy.
+- JS/TS files appear on the list only as `config` or `migration` (e.g. `next.config.js`, a knex migration), never as script, auth, security or tests.
+- Field: `analysis.filesToReview: { filename, kind, change?, likelyPermissionChange? }[]`, one entry per file per kind. `change` ('added' | 'modified' | 'deleted') only for `migration`; `likelyPermissionChange` only for `script`. Kinds as listed below.
+- The Database and Configuration Affected Areas are removed: `AffectedArea` is now auth | tests | security.
+- New RX-121 to RX-125: CI and infrastructure paths in `lib/diff/regex/paths.ts`. The PR body lists retired, changed (RX-093, RX-097, RX-100) and moved regexes.
+- **Tests:** about 54 fail and 35 suites don't load (the shared fixture imports the deleted `dependency.ts`). The user agreed that kimchi opens a test PR against boba's branch, before the merge, so #145 merges with green tests (an exception to the usual order).
+- Out of date after #145: `app/components/landing/samples.ts` counts R003/R005 findings, so the landing sample numbers are wrong. Fixed in S7-T24.
 Replaces boba's task A (splitting `LITERAL_AFTER` into code, config and shell files): with code only, there's one kind and nothing to split.
 - Remove R003, R004, R005, R009 and R018: their detection code, their regexes (list the RX numbers retired in the PR body, for REGEX-INVENTORY) and their rows in `RISK_RULES`. Retired IDs are never reused (like R006, R011, R017).
 - R001, R010 and R014 (`lib/diff/categorize.ts`: `detectAuthChanges`, `detectTestChanges`, `detectSecurityChanges`) run only on JS/TS files.
@@ -454,6 +462,6 @@ Replaces boba's task A (splitting `LITERAL_AFTER` into code, config and shell fi
 **Docs (mochi, on merge):** REGEX-INVENTORY (RX-100, RX-107 to RX-117), CODER.md §13 if a new pattern for list-based checks emerges.
 
 ## S7-T24. Show the "look at these files" list (takoyaki, S–M) — after D19 and S7-T22 merge; added by the user, 2026-12-11
-Build D19's design with the field from S7-T22. Remove anything in the UI that only showed the retired rules (e.g. empty Affected Areas). Neutral styling, as D19 has it: these aren't findings. Ships to `main` in the same release as S7-T22.
+Build D19's design with `analysis.filesToReview` from S7-T22 (#145), and replace the "Not JS/TS" placeholder label for the `not-js-ts` unscanned reason with D19's copy. Update the landing samples (`app/components/landing/samples.ts`), which count R003/R005 findings. Remove anything in the UI that only showed the retired rules (e.g. empty Affected Areas). Neutral styling, as D19 has it: these aren't findings. Ships to `main` in the same release as S7-T22.
 **Acceptance:** standard checks; "Manual checks" note for the user (a PR touching `.env`, a migration and `package.json`; what the list shows at mobile and desktop widths).
 **Tests (kimchi, after merge):** rendering per kind; no list when there are no such files.
