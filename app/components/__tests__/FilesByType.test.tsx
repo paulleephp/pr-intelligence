@@ -20,7 +20,7 @@ const cardFor = (heading: string) =>
 
 describe('FilesByType', () => {
   // mixedReport: src/config.ts (+10 −2), src/hash.ts (+4 −4), src/auth/session.ts (+3 −0) are
-  // Backend; package.json (+1 −0) is Config; README.md (+2 −1) is Docs.
+  // Backend; vite.config.ts (+1 −0) is Config; docs/example.ts (+2 −1) is Docs.
   it('shows one row per type: label, number of files, lines', () => {
     render(<FilesByType analysis={mixedReport().analysis} />)
 

@@ -25,15 +25,8 @@ const FOUR_SECRETS = file({
   ),
 })
 
-/** R009 twice: the path rule (no line) and the content rule (line 4). */
-const DOCKERFILE = file({
-  filename: 'Dockerfile',
-  patch: patchLines('@@ -3,2 +3,3 @@', ' FROM node:22', '+ENV NODE_ENV=production', ' RUN npm ci'),
-})
-
 const MIXED: ChangedFile[] = [
   FOUR_SECRETS,
-  DOCKERFILE,
   file({
     filename: 'src/api.ts',
     patch: patchLines(
@@ -46,9 +39,9 @@ const MIXED: ChangedFile[] = [
       '+eval(code);', // R016
     ),
   }),
-  file({ filename: 'package.json', patch: '@@ -1 +1,2 @@\n {\n+    "zod": "^3.22.0",' }),
+  file({ filename: 'src/auth/session.ts' }), // R001
   file({
-    filename: 'db/migrations/001_init.sql',
+    filename: 'src/__tests__/session.test.ts', // R010
     status: 'removed',
     additions: 0,
     deletions: 9,
@@ -67,10 +60,6 @@ describe('finding ids', () => {
       'R007:src/config.ts:4',
       'R007:src/config.ts:5',
     ])
-  })
-
-  it("tells R009's path finding from its content finding in the same file", () => {
-    expect(idsOf(DOCKERFILE).sort()).toEqual(['R009:Dockerfile', 'R009:Dockerfile:4'])
   })
 
   it("builds every id from the finding's rule, file and line", () => {
@@ -110,16 +99,7 @@ describe('finding ids', () => {
 
     const rulesWithLines = new Set(perFile.filter((p) => p.line !== undefined).map((p) => p.ruleId))
 
-    expect([...rulesWithLines].sort()).toEqual([
-      'R002',
-      'R005',
-      'R007',
-      'R009',
-      'R012',
-      'R013',
-      'R015',
-      'R016',
-    ])
+    expect([...rulesWithLines].sort()).toEqual(['R002', 'R007', 'R012', 'R013', 'R015', 'R016'])
     for (const pattern of perFile) {
       expect(pattern).not.toHaveProperty('id')
     }

@@ -41,8 +41,6 @@ describe('R001 - authentication files modified', () => {
     'auth/index.ts',
     'packages/api/src/oauth/callback.ts',
     'SRC/Auth/Login.TS',
-    'config/auth.yaml',
-    'templates/login.html',
   ])('flags %s', (filename) => {
     expect(ruleIds(filename, 'modified')).toContain('R001')
   })
@@ -85,11 +83,12 @@ describe('R001 - authentication files modified', () => {
     expect(pathRuleIds('src/auth/legacy.ts', 'removed')).toEqual(['R001'])
   })
 
-  it("reaches the PR's findings through analyzeDiff for any file type", () => {
-    const { aggregate } = analyzeDiff([file({ filename: 'config/sso/saml.xml' })])
+  // Non-JS/TS files get no R001 (S7-T22): rules.js-ts-scope.test.ts.
+  it("reaches the PR's findings through analyzeDiff", () => {
+    const { aggregate } = analyzeDiff([file({ filename: 'config/sso/saml.ts' })])
 
     expect(aggregate.findings.map((p) => [p.ruleId, p.filename])).toEqual([
-      ['R001', 'config/sso/saml.xml'],
+      ['R001', 'config/sso/saml.ts'],
     ])
     expect(aggregate.overallSeverity).toBe('medium')
   })

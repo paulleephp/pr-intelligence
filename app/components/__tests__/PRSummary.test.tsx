@@ -112,7 +112,7 @@ describe('PRSummary', () => {
     }
   })
 
-  // mixedReport: README.md is counted but left out of the modules; package.json is (root).
+  // mixedReport: docs/example.ts is counted but left out of the modules; vite.config.ts is (root).
   // The three src/ files are the JS/TS source files, none of them tests.
   it('shows the blast radius card for the PR', () => {
     render(<PRSummary report={mixedReport()} />)
@@ -120,6 +120,6 @@ describe('PRSummary', () => {
     expect(screen.getByRole('heading', { name: 'Blast radius' })).toBeInTheDocument()
     expect(screen.getByText('5 files')).toBeInTheDocument()
     expect(screen.getByText('3 modules')).toBeInTheDocument()
-    expect(screen.getByText('No tests changed for 3 source files')).toBeInTheDocument()
+    expect(screen.getByText('No tests changed for 5 source files')).toBeInTheDocument()
   })
 })

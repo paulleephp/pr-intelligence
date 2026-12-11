@@ -1,6 +1,12 @@
-/** Code-pattern rules (R002, R012, R013, R015, R016) only run on JS/TS files (JS_TS_FILE_PATTERN). */
+/**
+ * Code-pattern rules (R002, R012, R013, R015, R016), and since S7-T22 every rule, only run on JS/TS
+ * files (JS_TS_FILE_PATTERN).
+ */
 import { describe, expect, it } from 'vitest'
-import { analyzedRuleIds } from './fixtures/rules'
+import { analyzeDiff } from '@/lib/diff/core'
+import type { ChangedFile } from '@/lib/types/pr/metadata'
+import { BINARY_PATCH } from './fixtures/diff'
+import { analyzedRuleIds, FAKE, file } from './fixtures/rules'
 
 // Scope decision (2026-11-22): the code-pattern rules are written for JS/TS syntax, so analyzeDiff
 // only runs them on JS/TS files. The gate is in analyzeDiff, so these go through it.
@@ -51,13 +57,84 @@ describe('code-pattern rules run on JS/TS files only', () => {
     const ids = analyzedRuleIds(filename, ONE_OF_EACH)
     expect(ids.filter((id) => CODE_PATTERN_RULES.includes(id))).toEqual([])
   })
+})
 
+// S7-T22 (user, 2026-12-11): every rule is JS/TS only. Other files get no finding at all and are
+// listed as not scanned, with the reason not-js-ts; some go on the files-to-review list
+// (files-to-review.test.ts).
+describe('every rule runs on JS/TS files only (S7-T22)', () => {
+  const analysisOf = (
+    filename: string,
+    patch: string,
+    status: ChangedFile['status'] = 'modified',
+  ) => analyzeDiff([file({ filename, status, patch: `@@ -1 +1 @@\n${patch}` })])
+
+  // Path rules, by a path that would match them in a JS/TS file.
   it.each([
-    ['R009 on a YAML file', 'config/app.yml', '+NODE_ENV: production', 'R009'],
-    ['R009 on a Dockerfile', 'Dockerfile', '+ENV NODE_ENV=production', 'R009'],
-    ['R005 on package.json', 'package.json', '+    "zod": "^3.22.0",', 'R005'],
-    ['R007 on a JSON file', 'config/app.json', '+  "client_secret": "abcd1234",', 'R007'],
-  ])('still runs %s', (_, filename, line, ruleId) => {
-    expect(analyzedRuleIds(filename, `@@ -1 +1 @@\n${line}`)).toContain(ruleId)
+    ['R001', 'config/sso/saml.xml', 'modified'],
+    ['R001', 'templates/login.html', 'modified'],
+    ['R001', 'src/auth/session.py', 'modified'],
+    ['R010', 'src/fixtures/github.json', 'removed'],
+    ['R010', 'tests/test_login.py', 'removed'],
+    ['R014', 'config/security.yaml', 'modified'],
+    ['R014', 'security/policy.md', 'modified'],
+  ] as const)('gives no %s for %s', (_, filename, status) => {
+    expect(analysisOf(filename, '+x', status).aggregate.findings).toEqual([])
+  })
+
+  // R007 lines that were flagged before S7-T22.
+  it.each([
+    ['.env', 'DB_PASSWORD=supersecret'],
+    ['.env.production', `AWS_SECRET_ACCESS_KEY=${FAKE.awsSecret}`],
+    ['.env', `AUTH_TOKEN=${FAKE.jwt}`],
+    ['config/app.yml', '  password: hunter2xyz'],
+    ['config/app.yml', `access_token: "${FAKE.jwt}"`],
+    ['.github/workflows/ci.yml', `          GITHUB_TOKEN: ${FAKE.ghp}`],
+    ['k8s/app.yaml', `        value: ${FAKE.awsAccessKey}`],
+    ['deploy.sh', 'export DB_PASSWORD="hunter2xyz"'],
+    ['config/app.json', '  "client_secret": "abcd1234",'],
+    ['config/app.ini', 'password = hunter2xyz'],
+    ['Dockerfile', `ENV AWS_ACCESS_KEY_ID=${FAKE.awsAccessKey}`],
+    ['README.md', `* token: ${FAKE.ghp}`],
+    ['keys/id.pem', FAKE.privateKey('RSA ')],
+  ])('gives no R007 for %s: %s', (filename, line) => {
+    expect(analysisOf(filename, `+${line}`).aggregate.findings).toEqual([])
+  })
+
+  // Token formats and quoted secrets are still found in JS/TS (rules.R007.formats.test.ts).
+  it.each([
+    ['src/a.ts', `const k = "${FAKE.ghp}";`],
+    ['src/a.js', `const k = '${FAKE.awsAccessKey}';`],
+    ['src/config.mjs', 'export const DB_PASSWORD = "supersecret";'],
+  ])('still gives R007 for %s: %s', (filename, line) => {
+    expect(analysisOf(filename, `+${line}`).aggregate.findings.map((p) => p.ruleId)).toEqual([
+      'R007',
+    ])
+  })
+
+  it.each(['.env', 'config/app.yml', 'deploy.sh', 'README.md', 'app/a.py', 'src/a.ts.bak'])(
+    'lists %s as not scanned, with the reason not-js-ts, and leaves out its reports',
+    (filename) => {
+      const analysis = analysisOf(filename, '+x')
+
+      expect(analysis.unscannedFiles).toEqual([{ filename, reason: 'not-js-ts' }])
+      expect(analysis.secret).toEqual([])
+      expect(analysis.code).toEqual([])
+    },
+  )
+
+  it('scans a JS/TS file and leaves it out of the unscanned files', () => {
+    expect(analysisOf('src/a.ts', '+x').unscannedFiles).toEqual([])
+  })
+
+  // A binary or patch-less file keeps its old reason, JS/TS or not.
+  it.each([
+    ['assets/logo.png', BINARY_PATCH, 'binary'],
+    ['config/app.yml', '', 'no-patch'],
+    ['src/old.ts', '', 'no-patch'],
+  ])('lists %s with the reason %s', (filename, patch, reason) => {
+    const { unscannedFiles } = analyzeDiff([file({ filename, patch })])
+
+    expect(unscannedFiles).toEqual([{ filename, reason }])
   })
 })

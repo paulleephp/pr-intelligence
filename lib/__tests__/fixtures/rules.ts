@@ -4,7 +4,6 @@
 import { getCategoryReport } from '@/lib/diff/categorize'
 import { getCodeReport } from '@/lib/diff/code'
 import { analyzeDiff } from '@/lib/diff/core'
-import { detectDependencyChanges } from '@/lib/diff/dependency'
 import { parsePatch } from '@/lib/diff/util/parse-patch'
 import type { PRFileStatus } from '@/lib/types/diff/file'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
@@ -34,10 +33,6 @@ export const pathRuleIds = (filename: string, status: ChangedFile['status']) =>
 export const analyzedRuleIds = (filename: string, patch: string) =>
   analyzeDiff([file({ filename, patch })]).aggregate.findings.map((p) => p.ruleId)
 
-/** R005 finding for one patch in one file. */
-export const deps = (filename: string, patch: string) =>
-  detectDependencyChanges(parsePatch(`@@ -1 +1 @@\n${patch}`), filename)
-
 /**
  * getCodeReport for one patch. It calls the report directly, so the JS/TS-only gate in analyzeDiff
  * doesn't apply (see rules.js-ts-scope.test.ts for that).
@@ -45,27 +40,19 @@ export const deps = (filename: string, patch: string) =>
 export const code = (patch: string, filename = 'src/a.ts') =>
   getCodeReport({ hunks: parsePatch(`@@ -1 +1 @@\n${patch}`), filename })
 
-/** Rule IDs of the line-based code findings (R002, R009, R012, R013, R015, R016) for one patch. */
+/** Rule IDs of the line-based code findings (R002, R012, R013, R015, R016) for one patch. */
 export const codeRuleIds = (patch: string, filename?: string) => {
   const r = code(patch, filename)
   return [
     r.authPatterns,
     r.passwordHashingPatterns,
     r.cryptoAlgoPatterns,
-    r.prodConfigChanges,
     r.unsafeNavigation,
     r.dangerousCodeCalls,
   ]
     .filter((p) => p !== null)
     .map((p) => p.ruleId)
 }
-
-/** Paths that look like migrations but aren't (R003 / R004). */
-export const NON_MIGRATION_PATHS = [
-  'src/migrationUtils.ts', // no directory segment
-  'docs/migrations.md', // file, not a directory
-  'src/data-migrations/x.ts', // segment must match exactly
-]
 
 /**
  * Token-shaped fake secrets for R007, from the reviewer's probe (rows 1-11) and follow-up list

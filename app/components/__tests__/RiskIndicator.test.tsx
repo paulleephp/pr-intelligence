@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
+import { NOT_SCANNED_REASONS } from '../_lib/file-display'
 import { RiskIndicator } from '../RiskIndicator'
 import { buildAnalysis, FILES, mixedReport } from './fixtures'
 
@@ -24,8 +25,8 @@ describe('RiskIndicator', () => {
     })
 
     it.each([
-      [1, "1 file wasn't scanned (binary or no diff)."],
-      [3, "3 files weren't scanned (binary or no diff)."],
+      [1, `1 file wasn't scanned ${NOT_SCANNED_REASONS}.`],
+      [3, `3 files weren't scanned ${NOT_SCANNED_REASONS}.`],
     ])('with %i unscanned, says: %s', (unscannedCount, note) => {
       render(<RiskIndicator aggregate={clean} unscannedCount={unscannedCount} />)
 

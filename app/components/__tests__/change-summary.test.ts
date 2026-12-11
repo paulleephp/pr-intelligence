@@ -55,13 +55,13 @@ describe('getUnchangedFilenames', () => {
 
 describe('getUnscannedChangedFiles', () => {
   it('returns the unscanned files, with or without a finding, but not the unchanged ones', () => {
-    const { binary, noPatch, unchanged, deletedMigration } = UNSCANNED
-    const analysis = buildAnalysis([FILES.clean, binary, noPatch, unchanged, deletedMigration])
+    const { binary, noPatch, unchanged, deletedSecurity } = UNSCANNED
+    const analysis = buildAnalysis([FILES.clean, binary, noPatch, unchanged, deletedSecurity])
 
     expect(getUnscannedChangedFiles(analysis).map((file) => file.filename)).toEqual([
       binary.filename,
       noPatch.filename,
-      deletedMigration.filename,
+      deletedSecurity.filename,
     ])
   })
 })

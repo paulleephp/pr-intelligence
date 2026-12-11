@@ -44,22 +44,22 @@ describe('R007 - secret de-duplication', () => {
 describe('R007 - secret formats', () => {
   describe('well-known variable names', () => {
     it.each([
-      ['AWS_SECRET_ACCESS_KEY', `AWS_SECRET_ACCESS_KEY=${FAKE.awsSecret}`, 'AWS_SECRET'],
+      ['AWS_SECRET_ACCESS_KEY', `const AWS_SECRET_ACCESS_KEY = "${FAKE.awsSecret}"`, 'AWS_SECRET'],
       [
         'AWS_ACCESS_KEY_ID (19-char value, so only the name matches)',
-        'AWS_ACCESS_KEY_ID=AKIAIOSFODNN7XAMPL3',
+        'const AWS_ACCESS_KEY_ID = "AKIAIOSFODNN7XAMPL3"',
         'AWS_ACCESS_KEY',
       ],
-      ['SLACK_BOT_TOKEN with a token', `SLACK_BOT_TOKEN=${FAKE.slackBot}`, 'SLACK_TOKEN'],
-      ['STRIPE_SECRET_KEY', `STRIPE_SECRET_KEY=${FAKE.stripeLive}`, 'STRIPE_SECRET'],
-      ['JWT_SECRET_KEY', 'JWT_SECRET_KEY=s3cr3tvalue', 'JWT_SECRET'],
+      ['SLACK_BOT_TOKEN with a token', `const SLACK_BOT_TOKEN = "${FAKE.slackBot}"`, 'SLACK_TOKEN'],
+      ['STRIPE_SECRET_KEY', `const STRIPE_SECRET_KEY = "${FAKE.stripeLive}"`, 'STRIPE_SECRET'],
+      ['JWT_SECRET_KEY', 'const JWT_SECRET_KEY = "s3cr3tvalue"', 'JWT_SECRET'],
       [
         'github_token inside an object literal',
         "const latestToken = { github_token: 'ghp_abc' }",
         'GITHUB_TOKEN',
       ],
     ])('flags %s', (_, line, name) => {
-      const findings = secretFindings(line, 'deploy/app.env')
+      const findings = secretFindings(line, 'src/config.ts')
 
       expect(findings).toHaveLength(1)
       expect(findings[0]).toMatchObject({
@@ -107,8 +107,7 @@ describe('R007 - secret formats', () => {
     it.each([
       ['src/a.ts', `token = "${FAKE.jwt}";`],
       ['src/a.ts', `const csrfToken = "${FAKE.jwt}";`],
-      ['.env', `AUTH_TOKEN=${FAKE.jwt}`],
-      ['config/app.yml', `access_token: "${FAKE.jwt}"`],
+      ['src/config.js', `  access_token: '${FAKE.jwt}',`],
     ])('flags a JWT under any name in %s: %s', (filename, line) => {
       expect(found(line, filename)).toEqual([JWT])
     })
@@ -125,7 +124,8 @@ describe('R007 - secret formats', () => {
     it.each(['RSA ', '', 'EC ', 'OPENSSH ', 'DSA ', 'ENCRYPTED '])(
       'flags -----BEGIN %sPRIVATE KEY-----',
       (kind) => {
-        const findings = secretFindings(FAKE.privateKey(kind), 'keys/id.pem')
+        // The header line inside a template literal, as in a key pasted into a JS/TS file.
+        const findings = secretFindings(`const key = \`${FAKE.privateKey(kind)}`, 'src/key.ts')
 
         expect(findings).toHaveLength(1)
         expect(findings[0].message).toContain('PRIVATE_KEY')
@@ -133,7 +133,7 @@ describe('R007 - secret formats', () => {
     )
 
     it('does not flag a public key header', () => {
-      expect(secretFindings('-----BEGIN PUBLIC KEY-----', 'keys/id.pub')).toEqual([])
+      expect(secretFindings('const key = `-----BEGIN PUBLIC KEY-----', 'src/key.ts')).toEqual([])
     })
   })
 })

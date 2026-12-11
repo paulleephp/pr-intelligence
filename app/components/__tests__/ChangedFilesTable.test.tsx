@@ -40,8 +40,8 @@ describe('ChangedFilesTable', () => {
       'src/config.ts',
       'src/hash.ts',
       'src/auth/session.ts',
-      'package.json',
-      'README.md',
+      'vite.config.ts',
+      'docs/example.ts',
     ])
   })
 
@@ -60,7 +60,7 @@ describe('ChangedFilesTable', () => {
     const readme = bodyRows().at(-1) as HTMLElement
 
     expect(cells(critical)).toEqual(['src/config.ts', 'Backend', 'modified', '+10 −2', 'Critical'])
-    expect(cells(readme)).toEqual(['README.md', 'Docs', 'added', '+2 −1', 'None'])
+    expect(cells(readme)).toEqual(['docs/example.ts', 'Docs', 'added', '+2 −1', 'None'])
   })
 
   // The list shows the whole path, so only the table's File cell has a title (P13b, #54).
@@ -83,6 +83,8 @@ describe('ChangedFilesTable', () => {
     it.each([
       ['binary', UNSCANNED.binary, 'Binary file'],
       ['no-patch', UNSCANNED.noPatch, 'No diff available'],
+      // A placeholder label until D19/S7-T24 settle the copy.
+      ['not-js-ts', UNSCANNED.notJsTs, 'Not JS/TS'],
     ])("shows 'Not scanned' with the %s reason as a tooltip", (_, file, reason) => {
       render(<ChangedFilesTable analysis={buildAnalysis([file, FILES.clean])} />)
 
@@ -91,7 +93,7 @@ describe('ChangedFilesTable', () => {
         'title',
         reason,
       )
-      expect(cells(rowFor('README.md')).at(-1)).toBe('None')
+      expect(cells(rowFor('docs/example.ts')).at(-1)).toBe('None')
     })
 
     it('keeps the type, status and line counts of an unscanned file', () => {
@@ -106,34 +108,34 @@ describe('ChangedFilesTable', () => {
       ])
     })
 
-    // Path rules still run on unscanned files (deleting a migration is R004, high); the badge must show it.
+    // Path rules still run on unscanned JS/TS files (a removed security file is R014, high); the badge
+    // must show it.
     it('still shows the severity of a path finding on an unscanned file', () => {
       render(
-        <ChangedFilesTable analysis={buildAnalysis([UNSCANNED.deletedMigration, FILES.clean])} />,
+        <ChangedFilesTable analysis={buildAnalysis([UNSCANNED.deletedSecurity, FILES.clean])} />,
       )
 
-      expect(cells(rowFor('db/migrations/001_init.sql')).at(-1)).toContain('High')
+      expect(cells(rowFor('src/security/legacy.ts')).at(-1)).toContain('High')
     })
 
-    // R018 is a path finding on an unscanned file too: a script whose only change is its mode.
-    it("shows Medium, with the 'not scanned' hint, for a script whose only change is its mode", () => {
+    // R018 was retired in S7-T22: a script whose only change is its mode has no finding now. It's on
+    // the files-to-review list instead.
+    it("shows 'Not scanned', with no severity, for a script whose only change is its mode", () => {
       const chmod = {
         ...UNSCANNED.unchanged,
         filename: 'scripts/deploy.sh',
         status: 'modified' as const,
       }
       render(<ChangedFilesTable analysis={buildAnalysis([chmod, FILES.clean])} />)
-      const cell = within(rowFor('scripts/deploy.sh')).getAllByRole('cell').at(-1) as HTMLElement
 
-      expect(cell).toHaveTextContent('Medium')
-      expect(within(cell).getByText(NOT_SCANNED_HINT)).toBeInTheDocument()
+      expect(cells(rowFor('scripts/deploy.sh')).at(-1)).toBe('Not scanned')
     })
 
     it("adds a 'not scanned' hint with the reason under the severity of a flagged unscanned file", () => {
       render(
-        <ChangedFilesTable analysis={buildAnalysis([UNSCANNED.deletedMigration, FILES.clean])} />,
+        <ChangedFilesTable analysis={buildAnalysis([UNSCANNED.deletedSecurity, FILES.clean])} />,
       )
-      const cell = within(rowFor('db/migrations/001_init.sql'))
+      const cell = within(rowFor('src/security/legacy.ts'))
         .getAllByRole('cell')
         .at(-1) as HTMLElement
 
@@ -147,13 +149,13 @@ describe('ChangedFilesTable', () => {
           analysis={buildAnalysis([
             FILES.clean,
             UNSCANNED.binary,
-            UNSCANNED.deletedMigration,
+            UNSCANNED.deletedSecurity,
             FILES.low,
           ])}
         />,
       )
 
-      expect(bodyRows()[0]).toHaveTextContent('db/migrations/001_init.sql')
+      expect(bodyRows()[0]).toHaveTextContent('src/security/legacy.ts')
     })
   })
 
