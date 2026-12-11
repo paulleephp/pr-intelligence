@@ -6,7 +6,7 @@ import { verboseRegex } from '../verbose'
 // files (.env, YAML and similar) and shell scripts it may also be unquoted. A value read from
 // somewhere else ($VAR, ${…}, process.env, a function call) never counts.
 
-// RX-084: for code. A plain `$` is just text in JS.
+// For code. A plain `$` is just text in JS.
 //   Matches: `"$uperS3cretValue"`  Doesn't match: `${prefix}-abcd` in backticks
 //   (rules.R007.generic-secret.test.ts)
 const INTERPOLATION = verboseRegex`
@@ -16,7 +16,7 @@ const INTERPOLATION = verboseRegex`
   )
 `
 
-// RX-085: for config files.
+// For config files.
 //   Matches: `abcd1234`  Doesn't match: `"$VAULT_SECRET"`  (rules.R007.unquoted-values.test.ts)
 const CONFIG_VARIABLE = verboseRegex`
   (?!             # not
@@ -26,7 +26,7 @@ const CONFIG_VARIABLE = verboseRegex`
   )
 `
 
-// RX-086: for shell scripts.
+// For shell scripts.
 //   Matches: `abcd1234`  Doesn't match: `$(vault read -field=value secret/app)`
 //   (rules.R007.unquoted-values.test.ts)
 const SHELL_REFERENCE = verboseRegex`
@@ -40,7 +40,7 @@ const SHELL_REFERENCE = verboseRegex`
   )
 `
 
-// RX-087: words that can't be a secret. A quoted word still counts.
+// Words that can't be a secret. A quoted word still counts.
 //   Matches: `"true"`  (rules.R007.camel-case.test.ts)
 //   Doesn't match: `true`  (rules.R007.generic-secret.test.ts)
 const NON_LITERAL_WORDS = verboseRegex`
@@ -58,7 +58,7 @@ const NON_LITERAL_WORDS = verboseRegex`
   )
 `
 
-// RX-088: `\1` is the opening quote: the only group in the built regexes.
+// `\1` is the opening quote: the only group in the built regexes.
 //   Matches: `"abcd"`, `"abcdefg` at the end of a line  (rules.R007.long-lines.test.ts)
 //   Doesn't match: `"abc"`  (rules.R007.keyword-decisions.test.ts)
 const QUOTED_VALUE = verboseRegex`
@@ -71,7 +71,7 @@ const QUOTED_VALUE = verboseRegex`
   )
 `
 
-// RX-089: QUOTED_VALUE for shell scripts.
+// QUOTED_VALUE for shell scripts.
 //   Matches: `"hunter2xyz"`  Doesn't match: a command in backticks
 //   (rules.R007.keyword-names.test.ts)
 const SHELL_QUOTED_VALUE = verboseRegex`
@@ -84,7 +84,7 @@ const SHELL_QUOTED_VALUE = verboseRegex`
   )
 `
 
-// RX-090: a setting that is read, not a secret.
+// A setting that is read, not a secret.
 //   Matches: `settings.oauth.secret`  Doesn't match: `abcd1234`
 //   (rules.R007.unquoted-values.test.ts)
 const DOTTED_REFERENCE = verboseRegex`
@@ -100,8 +100,7 @@ const DOTTED_REFERENCE = verboseRegex`
   )
 `
 
-// RX-091
-//   Matches: `hunter2xyz`  Doesn't match: `hunter2xyz db`  (rules.R007.keyword-decisions.test.ts)
+// Matches: `hunter2xyz`  Doesn't match: `hunter2xyz db`  (rules.R007.keyword-decisions.test.ts)
 const BARE_VALUE = verboseRegex`
   (?! ${DOTTED_REFERENCE} )   # not a dotted setting name
   [^\s"'\`,;(){}]{4,}         # 4 or more characters: no space, quote, backtick , ; ( ) { }
@@ -117,7 +116,7 @@ const BARE_VALUE = verboseRegex`
   )
 `
 
-// RX-092: a single `|` would make the value a union of TypeScript literal types. Code only: in a
+// A single `|` would make the value a union of TypeScript literal types. Code only: in a
 //   shell script `|` is a pipe.
 //   Matches: `"hashed";`  Doesn't match: `"plain" | "hashed";`
 //   (rules.R007.keyword-decisions.test.ts)

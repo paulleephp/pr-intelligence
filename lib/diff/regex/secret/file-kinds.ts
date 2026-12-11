@@ -5,16 +5,14 @@ import { verboseRegex } from '../verbose'
 // name alone, in lower case. Shell is checked first.
 
 export const CONFIG_FILE_PATTERNS: readonly RegExp[] = [
-  // RX-077
-  //   Matches: `.env.production`  Doesn't match: `.envrc`, which is a shell file
+  // Matches: `.env.production`  Doesn't match: `.envrc`, which is a shell file
   //   (rules.R007.unquoted-values.test.ts)
   verboseRegex`
     ^ \.env              # .env at the start of the name
     ${OPTIONAL_SUFFIX}   # optional suffix such as .production
     $                    # nothing after it (not .envrc)
   `,
-  // RX-078
-  //   Matches: `dockerfile.prod`  Doesn't match: `dockerfile.ts`
+  // Matches: `dockerfile.prod`  Doesn't match: `dockerfile.ts`
   //   (rules.R007.unquoted-values.test.ts)
   verboseRegex`
     ^ dockerfile
@@ -27,7 +25,7 @@ export const CONFIG_FILE_PATTERNS: readonly RegExp[] = [
     )?
     $
   `,
-  // RX-079: a config file extension.
+  // A config file extension.
   //   Matches: `app.yml`, `prod.tfvars`  Doesn't match: `app.json`
   //   (rules.R007.unquoted-values.test.ts)
   verboseRegex`
@@ -37,15 +35,14 @@ export const CONFIG_FILE_PATTERNS: readonly RegExp[] = [
 
 export const SHELL_FILE_PATTERNS: readonly RegExp[] = [
   /^\.envrc$/,
-  // RX-080
-  //   Matches: `deploy.sh`  Doesn't match: `envrc.ts`  (rules.R007.unquoted-values.test.ts)
+  // Matches: `deploy.sh`  Doesn't match: `envrc.ts`  (rules.R007.unquoted-values.test.ts)
   verboseRegex`
     \. (?: sh | bash | zsh )   # a shell script extension
     $                          # at the end of the name
   `,
 ]
 
-// RX-081: a YAML file. Its camelCase names aren't split.
+// A YAML file. Its camelCase names aren't split.
 //   Matches: `config/app.yml`  (rules.R007.camel-case.test.ts)
 //   Doesn't match: `src/yml.ts`  (rules.R007.unquoted-values.test.ts)
 export const YAML_FILE = /\.ya?ml$/i
