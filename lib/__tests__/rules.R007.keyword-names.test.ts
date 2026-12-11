@@ -2,7 +2,7 @@
  * R007 - passwords, API keys and SSH keys found by name (KEYWORD_RULES in
  * lib/diff/constants/secret/rules.ts, keywords in lib/diff/constants/patterns.ts). Since P1
  * (PR #34) a keyword counts only in a key or variable name that is assigned a literal: quoted in
- * code, quoted or unquoted in .env, config and shell files. Decided edge cases:
+ * code. Only JS/TS files are scanned (S7-T22). Decided edge cases:
  * rules.R007.keyword-decisions.test.ts.
  */
 import { describe, expect, it } from 'vitest'
@@ -30,7 +30,6 @@ describe('R007 - keywords count only in a name assigned a literal (P1)', () => {
 
   it.each([
     ['src/a.ts', 'const password = "hunter2xyz";', 'password'],
-    ['.env', 'DB_PASSWORD=supersecret', 'password'],
     ['src/config.ts', '  password: "s3cr3t-value",', 'password'],
     ['src/a.ts', 'apiKey = "abcd1234efgh5678"', 'API key'],
   ])('flags %s: %s as a critical %s', (filename, line, kind) => {
@@ -54,21 +53,11 @@ describe('R007 - keywords count only in a name assigned a literal (P1)', () => {
   })
 
   it.each([...PASSWORD_PATTERNS, ...API_KEY_PATTERNS, ...SSH_PATTERNS])(
-    'flags the keyword %s as a YAML key with a value',
+    'flags the keyword %s as an object key with a quoted value',
     (keyword) => {
-      expect(found(`${keyword}: abcd1234efgh5678`, 'config/app.yml')).toHaveLength(1)
+      expect(found(`  ${keyword}: "abcd1234efgh5678",`, 'src/config.ts')).toHaveLength(1)
     },
   )
-
-  it.each([
-    ['config/app.json', '  "password": "hunter2xyz",'],
-    ['config/app.yml', '  password: hunter2xyz'],
-    ['config/app.ini', 'password = hunter2xyz'],
-    ['deploy.sh', 'DB_PASSWORD=hunter2xyz'],
-    ['deploy.sh', 'export DB_PASSWORD="hunter2xyz"'],
-  ])('flags %s: %s', (filename, line) => {
-    expect(found(line, filename)).toEqual([['R007', 'critical', expect.any(String)]])
-  })
 })
 
 describe('R007 - keyword names assigned something other than a literal (P1)', () => {
@@ -80,25 +69,15 @@ describe('R007 - keyword names assigned something other than a literal (P1)', ()
     ['src/a.ts', 'const password = await vault.read("db");'],
     // biome-ignore lint/suspicious/noTemplateCurlyInString: diff text containing a JS template literal.
     ['src/a.ts', 'const password = `${prefix}-${suffix}`;'],
-    ['.env', 'DB_PASSWORD=$OTHER_PASSWORD'],
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: .env text containing a ${VAR} reference.
-    ['.env', 'DB_PASSWORD=${OTHER_PASSWORD}'],
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: config text containing a ${VAR} reference.
-    ['config/app.yml', 'password: ${DB_PASSWORD}'],
-    ['config/app.yml', 'password: settings.db.password'],
-    ['config/app.yml', 'password: null'],
-    ['config/app.yml', 'password: true'],
-    ['deploy.sh', 'DB_PASSWORD="$OTHER_PASSWORD"'],
-    ['deploy.sh', 'DB_PASSWORD=$(vault read db)'],
-    ['deploy.sh', 'DB_PASSWORD=`vault read db`'],
+    ['src/a.ts', '  password: settings.db.password,'],
+    ['src/a.ts', '  password: null,'],
+    ['src/a.ts', '  password: true,'],
   ])("doesn't flag %s: %s", (filename, line) => {
     expect(found(line, filename)).toEqual([])
   })
 
-  // Code needs a quoted value; .env and config files take an unquoted one.
-  it("doesn't flag an unquoted value in code, but does in .env and YAML", () => {
+  // Code needs a quoted value.
+  it("doesn't flag an unquoted value in code", () => {
     expect(found('password = hunter2xyz')).toEqual([])
-    expect(found('DB_PASSWORD=hunter2xyz', '.env')).toHaveLength(1)
-    expect(found('password: hunter2xyz', 'config/app.yml')).toHaveLength(1)
   })
 })

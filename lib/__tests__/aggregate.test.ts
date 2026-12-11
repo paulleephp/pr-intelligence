@@ -52,13 +52,13 @@ describe('aggregateData', () => {
   it('assigns each file its highest severity and the PR the overall highest', () => {
     const { aggregate } = analyzeDiff([
       file('src/auth/login.ts', '@@ -1 +1 @@\n+const k = sha1(pw);'),
-      file('db/migrations/002_users.sql', '@@ -1 +1 @@\n+CREATE TABLE users ();'),
+      file('src/auth/session.ts', '@@ -1 +1 @@\n+export const maxAgeSeconds = 3600;'),
       file('src/config.ts', '@@ -1 +1 @@\n+const github_token = "abcd1234";'),
     ])
 
     expect(aggregate.fileSeverity).toEqual({
       'src/auth/login.ts': 'high',
-      'db/migrations/002_users.sql': 'medium',
+      'src/auth/session.ts': 'medium',
       'src/config.ts': 'critical',
     })
     expect(aggregate.fileSeverityCounts).toEqual({ low: 0, medium: 1, high: 1, critical: 1 })
@@ -104,13 +104,7 @@ describe('detector rule IDs', () => {
     expect(report.category.map((p) => p.ruleId)).toContain('R001')
   })
 
-  it('matches config files by basename', () => {
-    const report = getCategoryReport({ filename: 'apps/web/tsconfig.json', status: 'modified' })
-
-    expect(report.category.map((p) => p.ruleId)).toContain('R009')
-  })
-
-  it('does not flag substrings of words as weak crypto or prod config', () => {
+  it('does not flag substrings of words as weak crypto', () => {
     const { aggregate } = analyzeDiff([
       file('src/a.ts', "@@ -1,2 +1,2 @@\n+describe('product design', () => {});"),
     ])

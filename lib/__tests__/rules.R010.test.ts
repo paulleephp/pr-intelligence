@@ -15,7 +15,13 @@ describe('R010 - test files removed', () => {
     expect(getFileType(filename)).toBe('tests')
   })
 
-  it('flags deleting a fixture file as R010 (test removal)', () => {
-    expect(ruleIds('src/fixtures/github.json', 'removed')).toContain('R010')
+  it('flags deleting a JS/TS fixture file as R010 (test removal)', () => {
+    expect(ruleIds('src/fixtures/github.ts', 'removed')).toContain('R010')
+  })
+
+  // S7-T22: a removed non-JS/TS test file goes on the files-to-review list instead
+  // (files-to-review.test.ts).
+  it('gives a removed non-JS/TS fixture no R010', () => {
+    expect(ruleIds('src/fixtures/github.json', 'removed')).toEqual([])
   })
 })

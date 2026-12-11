@@ -4,7 +4,7 @@
  * "Passwords, API keys and SSH keys found by name"). The main cases: rules.R007.keyword-names.test.ts.
  */
 import { describe, expect, it } from 'vitest'
-import { FAKE, secretFindings } from './fixtures/rules'
+import { secretFindings } from './fixtures/rules'
 
 /** [ruleId, severity, message] of each R007 finding for one added line. */
 const found = (line: string, filename = 'src/a.ts') =>
@@ -28,14 +28,6 @@ describe('R007 - keyword names: decided in P1', () => {
     expect(found('  passwordMode: "plain" | "hashed";', 'src/types.ts')).toEqual([])
   })
 
-  // Regression (P5, PR #45): the union skip applies to code files only. In a shell script `|` is a
-  // pipe, and after #34 this line wasn't flagged.
-  it('flags export DB_PASSWORD="hunter2xyz" | tee log in deploy.sh', () => {
-    expect(found('export DB_PASSWORD="hunter2xyz" | tee log', 'deploy.sh')).toEqual([
-      PASSWORD_FINDING,
-    ])
-  })
-
   // Fixed during the #34 review: typed declarations, ["key"] and ??= / ||= weren't flagged in the
   // first version of the PR. Other languages' syntax (e.g. Go's :=) isn't tested: JS/TS focus.
   it.each([
@@ -55,45 +47,24 @@ describe('R007 - keyword names: decided in P1', () => {
   it.each([
     ['src/a.ts', 'const password = "abc";'],
     ['src/a.ts', 'const password = "";'],
-    ['.env', 'DB_PASSWORD=abc'],
-    ['.env', 'DB_PASSWORD='],
   ])("doesn't flag %s: %s, a value under 4 characters", (filename, line) => {
     expect(found(line, filename)).toEqual([])
   })
 
-  it.each([
-    ['src/a.ts', 'const password = "abcd";'],
-    ['.env', 'DB_PASSWORD=abcd'],
-  ])('flags %s: %s, a 4-character value', (filename, line) => {
-    expect(found(line, filename)).toEqual([PASSWORD_FINDING])
+  it('flags const password = "abcd";, a 4-character value', () => {
+    expect(found('const password = "abcd";')).toEqual([PASSWORD_FINDING])
   })
 
-  // In code a value must be quoted, so an unquoted number isn't a literal; config files take it.
+  // In code a value must be quoted, so an unquoted number isn't a literal.
   it("doesn't flag an unquoted number in code", () => {
     expect(found('password = 12345678')).toEqual([])
   })
 
-  it.each([
-    ['.env', 'DB_PASSWORD=12345678'],
-    ['config/app.yml', 'password: 12345678'],
-  ])('flags an unquoted number in %s: %s', (filename, line) => {
-    expect(found(line, filename)).toEqual([PASSWORD_FINDING])
-  })
-
   // A public key isn't a secret. Private key blocks are caught by their header (value rule).
-  it.each([
-    ['keys/deploy.pub', 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKq8 deploy@host'],
-    ['home/.ssh/authorized_keys', 'ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC7Q= deploy@host'],
-    ['config/keys.txt', 'ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC7 deploy@host'],
-    ['src/a.ts', 'const deployKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKq8 deploy@host";'],
-  ])("doesn't flag the public key line in %s: %s", (filename, line) => {
-    expect(found(line, filename)).toEqual([])
-  })
+  it("doesn't flag a public key in a string", () => {
+    const line = 'const deployKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKq8 deploy@host";'
 
-  it('still flags a private key header in a key file', () => {
-    expect(found(FAKE.privateKey('OPENSSH '), 'home/.ssh/id_ed25519')).toEqual([
-      ['R007', 'critical', 'Potential secret detected: PRIVATE_KEY'],
-    ])
+    expect(found(line)).toEqual([])
   })
 })
 
@@ -104,18 +75,8 @@ describe('R007 - keyword names: known limitations (KNOWN-LIMITATIONS.md)', () =>
       'src/a.ts',
       'const password: string | undefined = "hunter2xyz";',
     ],
-    ["Dockerfile's legacy ENV form", 'Dockerfile', 'ENV DB_PASSWORD hunter2xyz'],
-    ['a hyphen after the keyword', 'config/app.yml', 'password-prod: hunter2xyz'],
-    ['an unquoted shell flag with more arguments', 'deploy.sh', 'mysql --password=hunter2xyz db'],
   ])('misses %s: %s: %s', (_label, filename, line) => {
     expect(found(line, filename)).toEqual([])
-  })
-
-  it.each([
-    ['config/app.yml', 'password: hunter2xyz'],
-    ['deploy.sh', 'mysql --password="hunter2xyz" db'],
-  ])('still flags the documented counterpart in %s: %s', (filename, line) => {
-    expect(found(line, filename)).toEqual([PASSWORD_FINDING])
   })
 
   // `"password": label =` reads like a typed declaration (`password: string =`).

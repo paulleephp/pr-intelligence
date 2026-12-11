@@ -21,12 +21,17 @@ const BAD_COUNTS = [
   ['missing', undefined],
 ] as const
 
-/** Gives R007 and R016 findings (with evidence), a path-rule finding, and both unscanned reasons. */
+/**
+ * Gives R007 and R016 findings (with evidence), a path-rule finding, every unscanned reason, and
+ * files to review with and without their optional fields.
+ */
 const FILES = [
   prFiles.tokenAdded,
   prFiles.nonAsciiName,
   changedFile({ filename: 'assets/logo.png', patch: BINARY_PATCH }),
-  changedFile({ filename: 'db/migrations/001_init.sql', status: 'removed', deletions: 3 }),
+  changedFile({ filename: 'src/__tests__/a.test.ts', status: 'removed', deletions: 3 }),
+  changedFile({ filename: 'db/migrations/002.sql', additions: 1, patch: '@@ -0,0 +1 @@\n+x' }),
+  changedFile({ filename: 'scripts/deploy.sh' }),
 ]
 
 /**
@@ -69,7 +74,16 @@ describe('prAnalysisResponseSchema', () => {
     const r = response()
 
     expect(r.analysis.aggregate.totalFindings).toBeGreaterThan(0)
-    expect(r.analysis.unscannedFiles.map((f) => f.reason).sort()).toEqual(['binary', 'no-patch'])
+    expect(r.analysis.unscannedFiles.map((f) => f.reason).sort()).toEqual([
+      'binary',
+      'no-patch',
+      'no-patch',
+      'not-js-ts',
+    ])
+    expect(r.analysis.filesToReview).toEqual([
+      { filename: 'db/migrations/002.sql', kind: 'migration', change: 'modified' },
+      { filename: 'scripts/deploy.sh', kind: 'script', likelyPermissionChange: true },
+    ])
     expect(prAnalysisResponseSchema.safeParse(r).success).toBe(true)
   })
 
@@ -155,6 +169,51 @@ describe('prAnalysisResponseSchema', () => {
       ['a missing secret report list', { secret: undefined }],
     ])('rejects %s', (_, overrides) => {
       expect(prAnalysisResponseSchema.safeParse(withAnalysis(overrides)).success).toBe(false)
+    })
+  })
+
+  // fileToReviewSchema (S7-T22).
+  describe('filesToReview', () => {
+    const withFiles = (filesToReview: unknown) => withAnalysis({ filesToReview })
+    const parses = (value: unknown) => prAnalysisResponseSchema.safeParse(value).success
+
+    it.each([
+      ['missing', undefined],
+      ['not an array', {}],
+    ])('rejects filesToReview that is %s', (_, value) => {
+      expect(parses(withFiles(value))).toBe(false)
+    })
+
+    it.each([
+      ['a missing filename', { kind: 'env' }],
+      ['a missing kind', { filename: '.env' }],
+      ['an unknown kind', { filename: 'a.yml', kind: 'yaml' }],
+      ['an unknown migration change', { filename: 'm.sql', kind: 'migration', change: 'renamed' }],
+      [
+        'a likelyPermissionChange that is a string',
+        { filename: 'a.sh', kind: 'script', likelyPermissionChange: 'yes' },
+      ],
+    ])('rejects an entry with %s', (_, entry) => {
+      expect(parses(withFiles([entry]))).toBe(false)
+    })
+
+    it.each([
+      'migration',
+      'dependencies',
+      'env',
+      'config',
+      'ci',
+      'infrastructure',
+      'script',
+      'auth',
+      'security',
+      'tests',
+    ])('accepts the kind %s without its optional fields', (kind) => {
+      expect(parses(withFiles([{ filename: 'f', kind }]))).toBe(true)
+    })
+
+    it.each(['added', 'modified', 'deleted'])('accepts the migration change %s', (change) => {
+      expect(parses(withFiles([{ filename: 'm.sql', kind: 'migration', change }]))).toBe(true)
     })
   })
 

@@ -6,7 +6,6 @@
 import { describe, expect, it } from 'vitest'
 import { getCodeReport } from '@/lib/diff/code'
 import { analyzeDiff } from '@/lib/diff/core'
-import { detectDependencyChanges } from '@/lib/diff/dependency'
 import { getSecretsReport } from '@/lib/diff/secret'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
 import { patchLines } from './fixtures/diff'
@@ -29,7 +28,6 @@ describe('finding lines', () => {
   it.each([
     ['R002', 'src/a.ts', AUTH_CHECK],
     ['R007', 'src/a.ts', `const github_token = "${FAKE.ghp}";`],
-    ['R009', 'Dockerfile', 'ENV NODE_ENV=production'],
     ['R012', 'src/a.ts', 'const d = md5(input);'],
     ['R013', 'src/a.ts', 'const hash = await bcrypt.hash(password, 10);'],
     ['R015', 'src/a.ts', 'window.location.href = next;'],
@@ -79,70 +77,15 @@ describe('finding lines', () => {
     })
   })
 
-  describe('R005', () => {
-    const manifest = (...changed: string[]) =>
-      file({
-        filename: 'package.json',
-        patch: patchLines(
-          '@@ -5,4 +5,4 @@',
-          '   "dependencies": {',
-          ...changed,
-          '     "react": "18.0.0"',
-        ),
-      })
-
-    it('records the line of an added package', () => {
-      expect(ruleFindings('R005', manifest('+    "zod": "^3.22.0",'))[0].line).toBe(6)
-    })
-
-    it('records the new line of an upgraded package', () => {
-      const [finding] = ruleFindings(
-        'R005',
-        manifest('-    "zod": "^3.22.0",', '+    "zod": "^4.0.0",'),
-      )
-
-      expect(finding).toMatchObject({ line: 6, evidence: '"zod": "^4.0.0",' })
-    })
-
-    it('has no line when packages are only removed', () => {
-      const [finding] = ruleFindings('R005', manifest('-    "zod": "^3.22.0",'))
-
-      expect(finding.message).toContain('removed')
-      expect(finding).not.toHaveProperty('line')
-    })
-
-    // R005 ignores "version", so the added line is in the patch but isn't the evidence.
-    it('has no line for a removed package when another, ignored line was added', () => {
-      const [finding] = ruleFindings(
-        'R005',
-        manifest('-  "version": "1.0.0",', '+  "version": "1.1.0",', '-    "zod": "^3.22.0",'),
-      )
-
-      expect(finding).toMatchObject({ evidence: '"zod": "^3.22.0",' })
-      expect(finding.message).not.toContain('added')
-      expect(finding).not.toHaveProperty('line')
-    })
-  })
-
   it('has no line on path-rule findings, with or without a patch', () => {
     const removed = { additions: 0, deletions: 12, patch: '', status: 'removed' } as const
     const findings = findingsOf(
       file({ filename: 'src/auth/login.ts' }),
-      file({ filename: 'db/migrations/002_users.sql' }),
-      file({ filename: 'db/migrations/001_init.sql', ...removed }),
-      file({ filename: 'tsconfig.json' }),
       file({ filename: 'src/__tests__/format.test.ts', ...removed }),
       file({ filename: 'src/security/policy.ts' }),
     )
 
-    expect(findings.map((f) => f.ruleId).sort()).toEqual([
-      'R001',
-      'R003',
-      'R004',
-      'R009',
-      'R010',
-      'R014',
-    ])
+    expect(findings.map((f) => f.ruleId).sort()).toEqual(['R001', 'R010', 'R014'])
     for (const finding of findings) {
       expect(finding).not.toHaveProperty('line')
     }
@@ -166,7 +109,6 @@ describe('finding lines', () => {
             filename: 'src/a.ts',
           }).secret,
       ],
-      ['R005', () => detectDependencyChanges(hunks('"zod": "^3.22.0",'), 'package.json')],
     ])('give a %s finding with no line', (ruleId, find) => {
       const finding = find()
 

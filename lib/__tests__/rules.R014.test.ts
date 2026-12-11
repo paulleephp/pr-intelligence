@@ -20,10 +20,10 @@ describe('R014 - security-sensitive path modified', () => {
   it.each([
     'src/encryption-utils.ts',
     'src/crypto_helpers.js',
-    'security/policy.md',
+    'security/policy.ts',
     'packages/core/src/security/headers.ts',
     'SRC/SECURITY/Policy.ts',
-    'config/security.yaml',
+    'config/security.mjs',
   ])('flags %s', (filename) => {
     expect(ruleIds(filename, 'modified')).toContain('R014')
   })
@@ -68,7 +68,7 @@ describe('R014 - security-sensitive path modified', () => {
   })
 
   it("reaches the PR's findings through analyzeDiff and sets the overall severity", () => {
-    const { aggregate } = analyzeDiff([file({ filename: 'infra/security/waf.json' })])
+    const { aggregate } = analyzeDiff([file({ filename: 'infra/security/waf.ts' })])
 
     expect(aggregate.findings.map((p) => p.ruleId)).toEqual(['R014'])
     expect(aggregate.overallSeverity).toBe('high')

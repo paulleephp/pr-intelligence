@@ -41,8 +41,8 @@ describe('ChangedFilesTable - phone list', () => {
       'src/config.ts',
       'src/hash.ts',
       'src/auth/session.ts',
-      'package.json',
-      'README.md',
+      'vite.config.ts',
+      'docs/example.ts',
     ])
     expect(items().map(pathOf)).toEqual(tableRows().map(([path]) => path))
   })
@@ -55,7 +55,7 @@ describe('ChangedFilesTable - phone list', () => {
       'Lines: +10 −2',
       'Severity: Critical',
     ])
-    expect(fields(itemFor('README.md'))).toEqual([
+    expect(fields(itemFor('docs/example.ts'))).toEqual([
       'Status: added',
       'Lines: +2 −1',
       'Severity: None',
@@ -80,7 +80,7 @@ describe('ChangedFilesTable - phone list', () => {
 
     expect(within(list()).queryByText(/Type:/)).toBeNull()
     expect(within(itemFor('src/config.ts')).queryByText('Backend')).toBeNull()
-    expect(within(itemFor('README.md')).queryByText('Docs')).toBeNull()
+    expect(within(itemFor('docs/example.ts')).queryByText('Docs')).toBeNull()
   })
 
   it('hides the labels visually but keeps them for screen readers (sr-only)', () => {
@@ -118,9 +118,9 @@ describe('ChangedFilesTable - phone list', () => {
 
     it("shows the severity of a path finding with the 'not scanned' hint", () => {
       render(
-        <ChangedFilesTable analysis={buildAnalysis([UNSCANNED.deletedMigration, FILES.clean])} />,
+        <ChangedFilesTable analysis={buildAnalysis([UNSCANNED.deletedSecurity, FILES.clean])} />,
       )
-      const item = itemFor('db/migrations/001_init.sql')
+      const item = itemFor('src/security/legacy.ts')
 
       expect(fields(item).at(-1)).toContain('Severity: High')
       expect(within(item).getByText(NOT_SCANNED_HINT)).toHaveAttribute('title', 'No diff available')
@@ -143,10 +143,10 @@ describe('ChangedFilesTable - long paths (D1c)', () => {
 
   it('gives a root file only the name span, with no --n', () => {
     render(<ChangedFilesTable analysis={buildAnalysis([FILES.low])} />)
-    const cell = screen.getByTitle('package.json')
+    const cell = screen.getByTitle('vite.config.ts')
 
     expect(cell.querySelector('.dir')).toBeNull()
-    expect(cell.querySelector('.name')?.textContent).toBe('package.json')
+    expect(cell.querySelector('.name')?.textContent).toBe('vite.config.ts')
     expect(cell.style.getPropertyValue('--n')).toBe('')
   })
 

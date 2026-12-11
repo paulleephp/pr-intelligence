@@ -1,8 +1,8 @@
 /**
  * R007 - secrets: the catch-all *_secret rule (GENERIC_SECRET) in JS/TS code, where only a quoted
  * literal counts and variables, calls and type annotations don't. Code: lib/diff/secret.ts and
- * genericRule in lib/diff/constants/secret/rule-builders.ts. Unquoted values in config files are
- * in rules.R007.unquoted-values.test.ts; the rest of R007 is in rules.R007.*.test.ts.
+ * GENERIC_SECRET_RULE in lib/diff/constants/secret/rule-builders.ts. The rest of R007 is in
+ * rules.R007.*.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { secretFindings } from './fixtures/rules'
@@ -77,11 +77,8 @@ describe('R007 - catch-all *_secret rule (GENERIC_SECRET)', () => {
     },
   )
 
-  it.each([
-    ['src/a.ts', 'const client_secret = "abcdefg"'],
-    ['.env', 'CLIENT_SECRET=abcdefg'],
-  ])('still flags the same name without `type` in %s: %s', (filename, line) => {
-    expect(secretFindings(line, filename).map((p) => p.message)).toEqual([
+  it('still flags the same name without `type`', () => {
+    expect(secretFindings('const client_secret = "abcdefg"').map((p) => p.message)).toEqual([
       'Potential secret detected: GENERIC_SECRET',
     ])
   })

@@ -64,7 +64,7 @@ describe('PRDashboard', () => {
 
     // Regression: the flagged unscanned file used to be subtracted twice (None = 2 - 1 - 1 = 0).
     it('counts a clean file under None when an unscanned file also has a path finding', () => {
-      render(<PRDashboard analysis={buildAnalysis([UNSCANNED.deletedMigration, FILES.clean])} />)
+      render(<PRDashboard analysis={buildAnalysis([UNSCANNED.deletedSecurity, FILES.clean])} />)
 
       expect(severityRow('High')).toHaveTextContent(/1$/)
       expect(severityRow('None')).toHaveTextContent(/1$/)
@@ -94,7 +94,7 @@ describe('PRDashboard', () => {
       render(
         <PRDashboard
           analysis={buildAnalysis([
-            UNSCANNED.deletedMigration,
+            UNSCANNED.deletedSecurity,
             UNSCANNED.binary,
             FILES.clean,
             FILES.low,

@@ -107,7 +107,8 @@ describe('buildFileTypeRows', () => {
     const total = buildFileTypeRows(analysis).reduce((sum, row) => sum + row.files, 0)
 
     expect(total).toBe(countChangedFiles(analysis.prChangeSummary))
-    expect(total).toBe(Object.keys(FILES).length + 3 + 5)
+    // Every UNSCANNED file but the unchanged one.
+    expect(total).toBe(Object.keys(FILES).length + 4 + 5)
   })
 
   it('returns no rows for a PR with no changed files', () => {

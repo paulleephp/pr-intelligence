@@ -1,70 +1,55 @@
 /**
  * Retired rules. R006 (CI/CD workflow modified) and R011 (infrastructure changes) were removed in
- * P19 (user, 2026-12-03: "because we decided to focus on JS/TS we're not going to bother with CI
- * config at all"). CI and infrastructure files get no finding of their own, but R007 still scans
- * them for secrets and R009 still flags a Dockerfile. Their Affected Areas: areas.test.ts.
+ * P19 (user, 2026-12-03). R003, R004, R005, R009 and R018 were removed in S7-T22 (user,
+ * 2026-12-11: only JS/TS is scanned). The files they flagged go on the files-to-review list, with
+ * no severity (files-to-review.test.ts). Their Affected Areas: areas.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
 import { RISK_RULES } from '@/lib/diff/util/risk-scoring'
-import { FAKE, file, pathRuleIds } from './fixtures/rules'
+import type { ChangedFile } from '@/lib/types/pr/metadata'
+import { FAKE, file } from './fixtures/rules'
 
-/** [ruleId, severity] of every finding for one added line in one file. */
-const findingsFor = (filename: string, line: string) =>
-  analyzeDiff([file({ filename, patch: `@@ -1 +1,2 @@\n x\n+${line}` })]).aggregate.findings.map(
-    (p) => [p.ruleId, p.severity],
-  )
+const RETIRED = ['R003', 'R004', 'R005', 'R006', 'R009', 'R011', 'R017', 'R018']
 
-const KEY = FAKE.awsAccessKey
+/** Findings and the files-to-review kinds for one file. */
+const analyse = (changed: ChangedFile) => {
+  const { aggregate, filesToReview } = analyzeDiff([changed])
+  return { findings: aggregate.findings, kinds: filesToReview.map((f) => f.kind) }
+}
 
-// [file, an ordinary added line, the same file with an AWS key added]
-const CI_AND_INFRA: [string, string, string][] = [
-  ['.github/workflows/ci.yml', '      - run: npm test', `          AWS_ACCESS_KEY_ID: ${KEY}`],
-  ['.gitlab-ci.yml', '  script: npm test', `  AWS_ACCESS_KEY_ID: ${KEY}`],
-  ['.circleci/config.yml', '      - run: npm test', `          AWS_ACCESS_KEY_ID: ${KEY}`],
-  ['Jenkinsfile', "    sh 'npm test'", `    env.AWS_ACCESS_KEY_ID = '${KEY}'`],
-  ['docker-compose.yml', '    image: node:22', `      AWS_ACCESS_KEY_ID: ${KEY}`],
-  ['main.tf', 'resource "aws_s3_bucket" "logs" {}', `  access_key = "${KEY}"`],
-  ['infra/prod.tfvars', 'region = "eu-west-1"', `access_key = "${KEY}"`],
-  ['k8s/app.yaml', '  replicas: 2', `        value: ${KEY}`],
-  ['charts/app/values.yaml', 'replicaCount: 2', `awsAccessKeyId: ${KEY}`],
-]
+const added = (filename: string, line: string) =>
+  file({ filename, patch: `@@ -1 +1,2 @@\n x\n+${line}` })
 
-describe('R006 and R011 are retired (P19)', () => {
-  it('leaves both out of the rule table', () => {
-    expect(Object.keys(RISK_RULES)).not.toContain('R006')
-    expect(Object.keys(RISK_RULES)).not.toContain('R011')
+const noContent = { additions: 0, deletions: 0, patch: '' }
+
+describe('retired rules', () => {
+  it.each(RETIRED)('leaves %s out of the rule table', (ruleId) => {
+    expect(Object.keys(RISK_RULES)).not.toContain(ruleId)
   })
 
-  it.each(CI_AND_INFRA)('gives an ordinary change to %s no finding', (filename, line) => {
-    expect(findingsFor(filename, line)).toEqual([])
+  // [rule, the change it used to flag, the files-to-review kind it gets now]
+  it.each([
+    ['R003', file({ filename: 'db/migrations/001_init.sql', status: 'added' }), 'migration'],
+    ['R004', file({ filename: 'db/migrations/001_init.sql', status: 'removed' }), 'migration'],
+    ['R005', added('package.json', '    "zod": "^3.22.0",'), 'dependencies'],
+    ['R006', added('.github/workflows/ci.yml', '      - run: npm test'), 'ci'],
+    ['R009', added('Dockerfile', 'ENV NODE_ENV=production'), 'config'],
+    ['R009', added('config/app.yml', 'NODE_ENV: production'), null],
+    ['R011', added('main.tf', 'resource "aws_s3_bucket" "logs" {}'), 'infrastructure'],
+    ['R011', added('k8s/app.yaml', '  replicas: 2'), 'infrastructure'],
+    ['R018', file({ filename: 'scripts/deploy.sh', ...noContent }), 'script'],
+  ] as const)('gives no finding for a change %s flagged, only a note', (_, changed, kind) => {
+    expect(analyse(changed)).toEqual({ findings: [], kinds: kind ? [kind] : [] })
   })
 
-  it.each(CI_AND_INFRA)('gives %s no finding when it is removed', (filename) => {
-    expect(pathRuleIds(filename, 'removed')).toEqual([])
-  })
-
-  it.each(CI_AND_INFRA)('still flags an AWS key added to %s (R007)', (filename, _, secret) => {
-    expect(findingsFor(filename, secret)).toEqual([['R007', 'critical']])
-  })
-})
-
-describe('a Dockerfile after P19: R009 only, plus R007 for a secret', () => {
-  it('flags an ordinary change by its name alone (R009 path rule)', () => {
-    expect(findingsFor('Dockerfile', 'RUN npm ci')).toEqual([['R009', 'high']])
-  })
-
-  it('still flags ENV NODE_ENV=production (R009 content rule)', () => {
-    expect(findingsFor('Dockerfile', 'ENV NODE_ENV=production')).toEqual([
-      ['R009', 'high'],
-      ['R009', 'high'],
-    ])
-  })
-
-  it('still flags an AWS key added to it (R007)', () => {
-    expect(findingsFor('Dockerfile', `ENV AWS_ACCESS_KEY_ID=${KEY}`).sort()).toEqual([
-      ['R007', 'critical'],
-      ['R009', 'high'],
-    ])
+  // R007 no longer scans CI and infrastructure files either (S7-T22).
+  it.each([
+    ['.github/workflows/ci.yml', `          AWS_ACCESS_KEY_ID: ${FAKE.awsAccessKey}`],
+    ['docker-compose.yml', `      AWS_ACCESS_KEY_ID: ${FAKE.awsAccessKey}`],
+    ['infra/prod.tfvars', `access_key = "${FAKE.awsAccessKey}"`],
+    ['Dockerfile', `ENV AWS_ACCESS_KEY_ID=${FAKE.awsAccessKey}`],
+  ])('gives an AWS key added to %s no finding', (filename, line) => {
+    expect(analyse(added(filename, line)).findings).toEqual([])
   })
 })

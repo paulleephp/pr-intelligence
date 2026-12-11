@@ -34,9 +34,6 @@ const withFindings = (response: PRAnalysisResponse, findings: Pattern[]): PRAnal
  */
 const MAPPING: [RiskRuleId, string, string, ChangedFile][] = [
   ['R001', 'auth', 'Auth', file('src/auth/login.ts')],
-  ['R003', 'database', 'Database', file('db/migrations/002_users.sql', { status: 'added' })],
-  ['R004', 'database', 'Database', UNSCANNED.deletedMigration],
-  ['R009', 'configuration', 'Configuration', file('tsconfig.json')],
   [
     'R010',
     'tests',
@@ -91,13 +88,14 @@ describe('buildAffectedAreas', () => {
     ])
   })
 
+  // Each area has one path rule, which fires once per file, so the second finding is added by hand.
   it('lists a file once in an area, even when two of its findings map there', () => {
-    const dockerfile = file('Dockerfile', { patch: '@@ -1 +1 @@\n+ENV NODE_ENV=production' })
+    const analysis = buildAnalysis([FILES.medium]) // R001
+    const { findings } = analysis.analysis.aggregate
 
-    expect(ruleIdsOf([dockerfile]).filter((id) => id === 'R009')).toHaveLength(2) // path rule + content rule
-    expect(
-      areasOf([dockerfile]).find((group) => group.area === 'configuration')?.files,
-    ).toHaveLength(1)
+    expect(buildAffectedAreas(withFindings(analysis, [...findings, ...findings]))).toEqual([
+      expect.objectContaining({ area: 'auth', files: [expect.any(Object)] }),
+    ])
   })
 
   // Changed 2026-11-24 (14ea6e0): a file's severity in an area comes from that area's findings
@@ -121,17 +119,17 @@ describe('buildAffectedAreas', () => {
     ])
   })
 
-  // R003 and R004 can't both fire on one file, and no other area has two rules with different
-  // severities, so the engine can't produce this yet. The second finding is added by hand.
+  // No area has two rules with different severities since R003/R004 were retired (S7-T22), so the
+  // engine can't produce this. The lower finding is added by hand.
   it.each(['before', 'after'])(
     'keeps the highest severity when a lower finding in the same area comes %s it',
     (position) => {
-      const analysis = buildAnalysis([UNSCANNED.deletedMigration]) // R004 high
+      const analysis = buildAnalysis([UNSCANNED.deletedSecurity]) // R014 high
       const lower: Pattern = {
-        ruleId: 'R003',
+        ruleId: 'R014',
         severity: 'medium',
-        filename: UNSCANNED.deletedMigration.filename,
-        message: 'Database migration modified',
+        filename: UNSCANNED.deletedSecurity.filename,
+        message: 'Made-up lower finding',
       }
       const { findings } = analysis.analysis.aggregate
 
@@ -142,7 +140,7 @@ describe('buildAffectedAreas', () => {
             position === 'before' ? [lower, ...findings] : [...findings, lower],
           ),
         )[0].files,
-      ).toEqual([{ filename: 'db/migrations/001_init.sql', status: 'removed', severity: 'high' }])
+      ).toEqual([{ filename: 'src/security/legacy.ts', status: 'removed', severity: 'high' }])
     },
   )
 
@@ -152,34 +150,35 @@ describe('buildAffectedAreas', () => {
     expect(buildAffectedAreas(analysis)[0].files[0].status).toBe(UNKNOWN_STATUS)
   })
 
-  it('orders areas auth, database, configuration, tests, security', () => {
+  it('orders areas auth, tests, security', () => {
     const oneEach = MAPPING.map(([, , , changed]) => changed).reverse()
 
-    expect(areasOf(oneEach).map((group) => group.area)).toEqual([
-      'auth',
-      'database',
-      'configuration',
-      'tests',
-      'security',
-    ])
+    expect(areasOf(oneEach).map((group) => group.area)).toEqual(['auth', 'tests', 'security'])
   })
 
+  // One rule per area, so the medium finding is added by hand.
   it('sorts the files in an area by severity, then by name', () => {
-    const deleted = { ...UNSCANNED.deletedMigration, filename: 'db/migrations/009_old.sql' } // R004 high
-    const added = file('db/migrations/003_b.sql', { status: 'added' }) // R003 medium
-    const modified = file('db/migrations/002_a.sql') // R003 medium
-    const [database] = areasOf([added, modified, deleted])
+    const analysis = buildAnalysis([file('src/security/b.ts'), file('src/security/a.ts')]) // R014 high
+    const medium: Pattern = {
+      ruleId: 'R014',
+      severity: 'medium',
+      filename: 'src/security/0.ts',
+      message: 'Made-up medium finding',
+    }
+    const [security] = buildAffectedAreas(
+      withFindings(analysis, [medium, ...analysis.analysis.aggregate.findings]),
+    )
 
-    expect(database.files.map((f) => [f.filename, f.severity])).toEqual([
-      ['db/migrations/009_old.sql', 'high'],
-      ['db/migrations/002_a.sql', 'medium'],
-      ['db/migrations/003_b.sql', 'medium'],
+    expect(security.files.map((f) => [f.filename, f.severity])).toEqual([
+      ['src/security/a.ts', 'high'],
+      ['src/security/b.ts', 'high'],
+      ['src/security/0.ts', 'medium'],
     ])
   })
 
   it.each<[string, ChangedFile[]]>([
     ['a PR with no files', []],
-    ['only a dependency change (R005 has no area, decided 2026-11-23)', [FILES.low]],
+    ['only a made-up low finding (R000 has no area)', [FILES.low]],
     ['no findings at all', [FILES.clean, UNSCANNED.binary, UNSCANNED.noPatch]],
     [
       'only an unchanged file in an auth folder',
@@ -189,27 +188,26 @@ describe('buildAffectedAreas', () => {
     expect(areasOf(files)).toEqual([])
   })
 
-  // P19 (user, 2026-12-03): the CI/CD and Infrastructure areas went with R006 and R011.
-  it.each([
-    '.github/workflows/ci.yml',
-    '.gitlab-ci.yml',
-    'docker-compose.yml',
-    'main.tf',
-    'k8s/app.yaml',
-    'charts/app/values.yaml',
-  ])('returns no areas for a change to %s', (filename) => {
-    expect(areasOf([file(filename)])).toEqual([])
-  })
+  // P19 (user, 2026-12-03): the CI/CD and Infrastructure areas went with R006 and R011. S7-T22
+  // (user, 2026-12-11): Database and Configuration went with R003, R004 and R009, and non-JS/TS
+  // files get no finding, so no area, even in an auth or security folder.
+  it.each<[string, Partial<ChangedFile>]>([
+    ['.github/workflows/ci.yml', {}],
+    ['docker-compose.yml', {}],
+    ['main.tf', {}],
+    ['k8s/app.yaml', {}],
+    ['db/migrations/002_users.sql', { status: 'added' }],
+    ['db/migrations/001_init.sql', { status: 'removed', patch: '' }],
+    ['Dockerfile', {}],
+    ['tsconfig.json', {}],
+    ['scripts/deploy.sh', { additions: 0, patch: '' }],
+    ['config/auth.yaml', {}],
+    ['config/security.yaml', {}],
+    ['tests/test_login.py', { status: 'removed', patch: '' }],
+  ])('returns no areas for a change to %s', (filename, overrides) => {
+    const changed = file(filename, overrides)
 
-  it('puts a Dockerfile under Configuration only (R009)', () => {
-    expect(areasOf([file('Dockerfile')]).map((group) => group.label)).toEqual(['Configuration'])
-  })
-
-  // SPRINT4.md "R018": not mapped to an Affected Area.
-  it('returns no areas for a script whose only change is its mode (R018)', () => {
-    const chmod = file('scripts/deploy.sh', { additions: 0, patch: '' })
-
-    expect(ruleIdsOf([chmod])).toEqual(['R018'])
-    expect(areasOf([chmod])).toEqual([])
+    expect(ruleIdsOf([changed])).toEqual([])
+    expect(areasOf([changed])).toEqual([])
   })
 })
