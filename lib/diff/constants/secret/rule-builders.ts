@@ -29,8 +29,8 @@ export const genericRule = (fileKind: SecretFileKind): SecretScan => ({
   kind: 'name',
   fileKind,
   regex: verboseRegex('i')`
-    ${SECRET_NAME}               # a *_secret name and its assignment
-    ${LITERAL_AFTER[fileKind]}   # then a hard-coded value
+    ${SECRET_NAME}               # a name with secret as a whole word, then = or : (SECRET_NAME)
+    ${LITERAL_AFTER[fileKind]}   # the hard-coded value for this file kind (LITERAL_AFTER)
   `,
 })
 
@@ -47,12 +47,17 @@ export const assignedNameRules = (
     kind: 'name',
     fileKind,
     regex: verboseRegex('i')`
-      ${NOT_AFTER_TYPE}
-      (?<! [\w.] )                 # at the start of a name
-      [\w.]*                       # any start of the name
-      (?: ${core} )                # the part the rule looks for
-      ${afterCore}                 # the rest of the name and the assignment
-      ${LITERAL_AFTER[fileKind]}   # then a hard-coded value
+      ${NOT_AFTER_TYPE}            # not preceded by the word type and whitespace (a type alias)
+      (?<! [\w.] )                 # not preceded by a letter, digit, _ or ., so the match starts
+                                   #   at the first character of the name. Without it, in
+                                   #   type DB_PASSWORD = "…" the match starts at B_PASSWORD,
+                                   #   and the type check above sees D instead of type
+      [\w.]*                       # 0 or more letters, digits, _ or . before the name part,
+                                   #   such as deploy_ in deploy_ssh_key
+      (?: ${core} )                # the name part the rule looks for, such as gh[_.]token
+      ${afterCore}                 # by default, 0 or more letters, digits, _ or . (REST_OF_NAME),
+                                   #   then = or : (ASSIGNMENT). The SSH rules pass their own
+      ${LITERAL_AFTER[fileKind]}   # the hard-coded value for this file kind (LITERAL_AFTER)
     `,
   }))
 
@@ -72,9 +77,9 @@ export const sshKeywordRules = (keywords: readonly string[]): SecretScan[] =>
       keyword,
       escapeKeyword(keyword),
       verboseRegex`
-        ${restOfName}       # in a private key name only, the rest of the name
-        ${ASSIGNMENT}
-        ${NOT_PUBLIC_KEY}
+        ${restOfName}       # private key keywords only: 0 or more letters, digits, _ or .
+        ${ASSIGNMENT}       # then = or : (ASSIGNMENT)
+        ${NOT_PUBLIC_KEY}   # not followed by a public key type such as ssh-rsa
       `,
     )
   })

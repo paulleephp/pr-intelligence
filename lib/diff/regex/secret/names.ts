@@ -34,15 +34,15 @@ export const ASSIGNMENT = verboseRegex`
 
 // A type alias, as in `type Secret = "a" | "b"`, isn't a secret.
 export const NOT_AFTER_TYPE = verboseRegex`
-  (?<! \btype \s+ )   # not right after type
+  (?<! \btype \s+ )   # not preceded by the word type and 1 or more whitespace characters
 `
 
 // RX-096
 //   Matches: `client_secret = `, `webhook.secret = `  Doesn't match: `secretary: `
 //   (rules.R007.generic-secret.test.ts)
 export const SECRET_NAME = verboseRegex`
-  ${NOT_AFTER_TYPE}
-  \b
+  ${NOT_AFTER_TYPE}    # not preceded by the word type and whitespace (a type alias)
+  \b                   # a word boundary
   (?: [\w.]* [_.] )?   # an optional start of the name, ending in _ or .
   secret               # secret as a whole word
   (?: [_.] [\w.]* )?   # an optional rest of the name, starting with _ or .
