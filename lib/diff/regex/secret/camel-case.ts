@@ -13,7 +13,7 @@ const LOWER_BEFORE_CAPITAL = verboseRegex`
   [a-z0-9]      # a lower-case letter or digit
   (?= [A-Z] )   # right before a capital
 `
-export const CAMEL_CASE_BOUNDARY = new RegExp(LOWER_BEFORE_CAPITAL, 'g')
+export const CAMEL_CASE_BOUNDARY = verboseRegex('g')`${LOWER_BEFORE_CAPITAL}`
 
 // RX-072: a quoted string followed by `:` or `=` (not `==`), with an optional `]` in between.
 //   Captures the quote, which tells splitCamelCase() that it's a key.
