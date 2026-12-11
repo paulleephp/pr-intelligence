@@ -44,8 +44,7 @@ const QUOTED_VALUE = verboseRegex`
   )
 `
 
-// A single `|` would make the value a union of TypeScript literal types. Code only: in a
-//   shell script `|` is a pipe.
+// A single `|` would make the value a union of TypeScript literal types.
 //   Matches: `"hashed";`  Doesn't match: `"plain" | "hashed";`
 const NOT_UNION = verboseRegex`
   (?!          # not
