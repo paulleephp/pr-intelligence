@@ -128,25 +128,32 @@ const NOT_UNION = verboseRegex`
   )
 `
 
-// Per file kind: what a hard-coded value looks like, and which references to other values to skip.
-const ASSIGNED_LITERAL: Record<SecretFileKind, { value: RegExp; reference: RegExp }> = {
-  code: { value: QUOTED_VALUE, reference: INTERPOLATION },
-  config: { value: verboseRegex`${QUOTED_VALUE} | ${BARE_VALUE}`, reference: CONFIG_VARIABLE },
-  shell: { value: verboseRegex`${SHELL_QUOTED_VALUE} | ${BARE_VALUE}`, reference: SHELL_REFERENCE },
-}
-export const SECRET_FILE_KINDS = Object.keys(ASSIGNED_LITERAL) as SecretFileKind[]
-
-// RX-093: a hard-coded value for one file kind. Returned as pattern text, because rule-builders.ts
-//   still joins strings.
+// RX-093: per file kind. Each is a piece of the name rules (constants/secret/rule-builders.ts).
 //   Matches: `"hunter2xyz"` in code, `hunter2xyz` in `.env`
 //   Doesn't match: `hunter2xyz` in code  (rules.R007.keyword-names.test.ts)
-export const literalAfter = (fileKind: SecretFileKind): string => {
-  const { value, reference } = ASSIGNED_LITERAL[fileKind]
-  const notUnion = fileKind === 'code' ? NOT_UNION : ''
-  return verboseRegex`
-    ${reference}           # not a reference to another value
-    ${NON_LITERAL_WORDS}   # not a word that can't be a secret
-    (?: ${value} )         # the value
-    ${notUnion}            # in code: not a union of literal types
-  `.source
+export const LITERAL_AFTER: Record<SecretFileKind, RegExp> = {
+  code: verboseRegex`
+    ${INTERPOLATION}         # not a template interpolation
+    ${NON_LITERAL_WORDS}     # not a word that can't be a secret
+    (?: ${QUOTED_VALUE} )    # a quoted value
+    ${NOT_UNION}             # not a union of literal types
+  `,
+  config: verboseRegex`
+    ${CONFIG_VARIABLE}       # not $VAR or \${VAR}
+    ${NON_LITERAL_WORDS}     # not a word that can't be a secret
+    (?:
+      ${QUOTED_VALUE}        # a quoted value
+      |
+      ${BARE_VALUE}          # or an unquoted one
+    )
+  `,
+  shell: verboseRegex`
+    ${SHELL_REFERENCE}       # not $VAR, \${VAR}, $(command) or a command in backticks
+    ${NON_LITERAL_WORDS}     # not a word that can't be a secret
+    (?:
+      ${SHELL_QUOTED_VALUE}  # a quoted value
+      |
+      ${BARE_VALUE}          # or an unquoted one
+    )
+  `,
 }
