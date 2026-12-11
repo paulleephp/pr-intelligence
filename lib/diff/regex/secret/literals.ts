@@ -1,5 +1,5 @@
 import type { SecretFileKind } from '@/types/diff/secret'
-import { QUOTE, QUOTE_OR_BACKTICK } from '../common'
+import { QUOTE, SHELL_QUOTE } from '../common'
 import { verboseRegex } from '../verbose'
 
 // What counts as a hard-coded value after `name =` or `name:`. In code it must be quoted. In config
@@ -11,13 +11,13 @@ import { verboseRegex } from '../verbose'
 //   Matches: `"$uperS3cretValue"`  Doesn't match: `${prefix}-abcd` in backticks
 //   (rules.R007.generic-secret.test.ts)
 const INTERPOLATION = verboseRegex`
-  (?! ${QUOTE_OR_BACKTICK}? \$\{ )   # not an optional quote, then $ and {
+  (?! ${QUOTE}? \$\{ )   # not an optional quote, then $ and {
 `
 
 // RX-085: lookahead for config files: the value isn't `$VAR` or `${VAR}`, quoted or not.
 //   Matches: `abcd1234`  Doesn't match: `"$VAULT_SECRET"`  (rules.R007.unquoted-values.test.ts)
 const CONFIG_VARIABLE = verboseRegex`
-  (?! ${QUOTE_OR_BACKTICK}? \$ [{A-Za-z_] )   # not an optional quote, then $ and { or a name
+  (?! ${QUOTE}? \$ [{A-Za-z_] )   # not an optional quote, then $ and { or a name
 `
 
 // RX-086: lookahead for shell scripts: the value isn't `$VAR`, `${VAR}`, `$(command)` or a
@@ -26,7 +26,7 @@ const CONFIG_VARIABLE = verboseRegex`
 //   (rules.R007.unquoted-values.test.ts)
 const SHELL_REFERENCE = verboseRegex`
   (?!
-    ${QUOTE}?            # an optional quote (a backtick is a command, below)
+    ${SHELL_QUOTE}?      # an optional quote (a backtick is a command, below)
     (?:
       \$ [{(A-Za-z_]     # $ and a name, { or (
       | \`               # or a command in backticks
@@ -55,7 +55,7 @@ const NON_LITERAL_WORDS = verboseRegex`
 //   Matches: `"abcd"`, `"abcdefg` at the end of a line  (rules.R007.long-lines.test.ts)
 //   Doesn't match: `"abc"`  (rules.R007.keyword-decisions.test.ts)
 const QUOTED_VALUE = verboseRegex`
-  ( ${QUOTE_OR_BACKTICK} )   # opening quote, captured as group 1
+  ( ${QUOTE} )               # opening quote, captured as group 1
   [^"'\`\n]{4,}              # 4 or more characters: no quote, backtick or newline
   (?: \1 | $ )               # the same closing quote, or the end of a cut line
 `
@@ -64,7 +64,7 @@ const QUOTED_VALUE = verboseRegex`
 //   Matches: `"hunter2xyz"`  Doesn't match: a command in backticks
 //   (rules.R007.keyword-names.test.ts)
 const SHELL_QUOTED_VALUE = verboseRegex`
-  ( ${QUOTE} )               # opening quote, captured as group 1
+  ( ${SHELL_QUOTE} )         # opening quote, captured as group 1
   [^"'\`\n]{4,}              # 4 or more characters: no quote, backtick or newline
   (?: \1 | $ )               # the same closing quote, or the end of a cut line
 `

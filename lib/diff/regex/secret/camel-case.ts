@@ -1,5 +1,5 @@
 import type { SecretFileKind } from '@/types/diff/secret'
-import { QUOTE_OR_BACKTICK } from '../common'
+import { QUOTE } from '../common'
 import { verboseRegex } from '../verbose'
 
 // splitCamelCase() writes `clientSecret` as `client_Secret`, so the name rules only need to know
@@ -20,7 +20,7 @@ export const CAMEL_CASE_BOUNDARY = verboseRegex('g')`${LOWER_BEFORE_CAPITAL}`
 //   Matches: `"stripeSecretKey"` in `headers["stripeSecretKey"] = …`
 //   Doesn't match: `"abC"` in `const clientSecret = "abC";`  (rules.R007.camel-case.test.ts)
 const QUOTED_KEY = verboseRegex`
-  ( ${QUOTE_OR_BACKTICK} )   # opening quote, captured as group 1
+  ( ${QUOTE} )               # opening quote, captured as group 1
   [^"'\`\n]*                 # the key: no quote, backtick or newline
   \1                         # the same closing quote
   (?=                        # then an optional ] and spaces, and
@@ -34,7 +34,7 @@ const QUOTED_KEY = verboseRegex`
 //   Matches: `"abC"` in `const clientSecret = "abC";`
 //   Doesn't match: `clientSecret`  (rules.R007.camel-case.test.ts)
 const QUOTED_TEXT = verboseRegex`
-  ( ${QUOTE_OR_BACKTICK} )   # opening quote, captured as group 2
+  ( ${QUOTE} )               # opening quote, captured as group 2
   .*?                        # any text, as little as possible
   (?: \2 | $ )               # up to the same quote, or the end of the line
 `
