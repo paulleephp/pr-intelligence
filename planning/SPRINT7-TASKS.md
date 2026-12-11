@@ -7,6 +7,7 @@ Spec: `SPRINT7.md`. Read the whole spec before starting any of these tasks, espe
 No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliverables").
 
 **Order**
+- **JS/TS-only findings (user, 2026-12-11):** D19 (galbi, the "look at these files" note) can start now; S7-T22 (boba) after #144 merges, then S7-T23 (boba, R007 name rules as data); S7-T24 (takoyaki) after D19 and S7-T22. S7-T22 and S7-T24 reach `main` in the same release. Details in the section before S7-T22.
 - **boba's next task: S7-T19**, security headers and Caddy back to GET/HEAD (user, 2026-12-09, "prioritized"). Caddyfile only, XS; ahead of boba's other open tasks.
 - **boba, right after S7-T19: S7-T20**, an overall GitHub budget so many visitors together can't use up the token (user, 2026-12-09, "yes").
 - **boba, after S7-T20: S7-T21**, measure analysis time and check every regex for backtracking; kimchi then adds a guard test (user, 2026-12-09).
@@ -410,3 +411,47 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 **Out of scope:** a queue, splitting rules into async tasks (decided against, 2026-12-09); recording timings from real traffic (that's M1 in `METRICS-AND-PRIVACY.md`).
 **Acceptance:** part 1 report sent to mochi, with the script in a PR (`npm run check` passes); part 2 test passes in CI, or fails only on patterns part 1 already listed (as `it.fails`, with the RX number, until fixed).
 **Docs (mochi):** the result here and in `REGEX-INVENTORY.md` (flagged patterns); TESTING.md (the guard test); CODER.md §13 (new regexes must pass the checker).
+
+## JS/TS-only findings: other changed files become "you may want to look" notes (user, 2026-12-11)
+**Direction (user, 2026-12-11):** "Our original intent was to scan js/ts and focus on those two; we decided that we won't be adding any additional work for infra, config or other types of scanning. Just flagging these file types are changed; marking them as 'by the way, you may want to take a look at that file' and not representing it as a risky pattern is the direction we want to take. If this results in a rule being retired, I'm fine with that." On secrets in `.env`: "If someone is committing .env and humans don't take a look for manual review, it's their loss. That's not the job of this project." The basic layer for config, DevOps and infrastructure files goes. Design first: the user wants to see the note before any frontend change (D19).
+
+**Proposed split (mochi's reading; the user can still move a rule):**
+- **Retired, IDs not reused:** R003 and R004 (migrations), R005 (dependency manifests, including `package.json`), R009 (production configuration), R018 (script permission change). Their files get a note instead.
+- **R007 (secrets): JS/TS files only, quoted values only** (the "code" file kind; user's "code only" answer to boba, 2026-12-11). No secret findings in `.env`, YAML, shell or any other non-JS/TS file.
+- **Stay as they are:** the path rules R001 (auth files), R010 (test files removed), R014 (security-sensitive path), which look only at paths; R002, R012, R013, R015, R016 (JS/TS code). R008 stays unimplemented.
+
+**Order:** D19 (galbi) can start now. S7-T22 (boba) after #144 merges. S7-T23 (boba) after S7-T22 merges. S7-T24 (takoyaki) after D19 and S7-T22 merge. **S7-T22 and S7-T24 reach `main` in the same release** (the user merges), so findings never disappear without the note.
+
+## S7-T22. JS/TS-only findings and the "look at these files" list (boba, M) — after #144 merges; added by the user, 2026-12-11
+Replaces boba's task A (splitting `LITERAL_AFTER` into code, config and shell files): with code only, there's one kind and nothing to split.
+- Remove R003, R004, R005, R009 and R018: their detection code, their regexes (list the RX numbers retired in the PR body, for REGEX-INVENTORY) and their rows in `RISK_RULES`. Retired IDs are never reused (like R006, R011, R017).
+- R007 runs only on JS/TS files (`JS_TS_FILE_PATTERN`) and only on quoted values. Remove the config and shell kinds from `LITERAL_AFTER`, `SECRET_FILE_KINDS` and the rule builders; keep a single regex if one remains.
+- **New in the analysis response:** the changed files that aren't JS/TS source and that a reviewer may want to open, each with a kind. Proposed kinds: `migration` (added, modified or deleted; say which), `dependencies` (manifests and lockfiles, by basename as R005 does today), `env` (`.env*`), `config` (Dockerfile, build config, production config files), `ci` (`.github/workflows/**`), `infrastructure` (docker-compose, Terraform, Kubernetes, Helm), `script` (shell and the R018 paths; "likely a permission change" when there's no content change). Path checks only, no content scanning, no severity. Field name and shape: boba proposes in the PR (e.g. `analysis.filesToLook: { filename, kind, note? }[]`), with a Zod schema in `lib/schemas/`. galbi's D19 uses the same kinds; tell mochi if they change.
+- Affected Areas: Database and Configuration came from R003, R004 and R009 and will be empty. Remove them from the API, or say in the PR what D19 decided.
+- The current UI must still build and show the results (the new field can go unused until S7-T24).
+- The AI payload code (S7-T3, on hold) doesn't exist yet; nothing to change there.
+**Conflict-prone files:** `lib/diff/core.ts`, `lib/diff/util/risk-scoring.ts`, `lib/schemas/pr-analysis.ts`, `lib/types/pr/metadata.ts`.
+**Acceptance:** `npm run check`, `npx tsc --noEmit` and the tests for changed files pass. The PR lists every retired rule and RX number, and shows the before/after findings for one real public PR that touches `.env`, a migration and `package.json`.
+**Tests (kimchi, after merge):** remove or rewrite the tests for retired rules; R007 gives nothing on `.env`, YAML and shell but still flags quoted secrets in JS/TS; each note kind with a path example; Zod schema.
+**Docs (mochi, on merge):** AGENTS.md Language Scope and Key Decisions 2, 3, 6, 7, 13, 16 and 18; `docs/DESIGN-DECISIONS.md`; `docs/KNOWN-LIMITATIONS.md` (remove the retired rules; R007 now JS/TS only); README rule list; `REGEX-INVENTORY.md`; `REGRESSION-TESTS.md`.
+
+## S7-T23. R007 name rules as data instead of 102 long regexes (boba, M) — after S7-T22 merges; added by the user, 2026-12-11
+**Why (user, 2026-12-11):** today each name rule (RX-100) is one regex of about 600 characters combining the type-alias lookbehind, the start-of-name lookbehind, `[\w.]*` + name part + rest of name, `ASSIGNMENT` and `LITERAL_AFTER`, built per keyword × file kind: 102 regexes. The user calls this an anti-pattern. Its own PR, separate from S7-T22 (user, 2026-12-11).
+- One regex finds `name = value` pairs and captures the name and the value.
+- Plain code checks the name against plain lists: lower-case it, `.` → `_`, then `includes`, `endsWith` or `split('_')`. Named rules become data, e.g. `{ name: 'GITHUB_TOKEN', parts: ['github_token', 'gh_token'] }`. The type-alias check becomes a plain test on the word before the name.
+- The captured value is tested with `LITERAL_AFTER` (one kind after S7-T22). `NOT_PUBLIC_KEY` becomes a `startsWith` list.
+- **Call sites in `lib/diff/constants/secret/rules.ts`:**
+  - The eight named rules, RX-107 to RX-114, call `assignedNameRules` with verboseRegex name parts. They become plain data.
+  - RX-113 (`SLACK_TOKEN`, `slack[_.](?:\w+[_.])?token`) allows any words between `slack_` and `token` (e.g. `slack_bot_token`). It doesn't fit a plain list, so it gets its own small check ("starts with `slack_` and ends with `_token`"), and the comparison must cover it.
+  - RX-115 to RX-117 (`KEYWORD_RULES`: ssh, password, apiKey) go through `keywordRules` and `sshKeywordRules`. They already use plain keyword lists; only the builders change.
+  - The value rules RX-101 to RX-106 are out of scope: they're format regexes, not name rules.
+- `escapeKeyword`, `assignedNameRules` and the `core` / `afterCore` parameters go away. If any part stays, `core` is renamed `namePart`. The rule is described as "a secret-sounding name assigned a hard-coded value" (RX-100's current "a name that contains `core`" is misleading).
+- **It changes how matching works, so per CODER.md §13 it's a briefed change with a check:** run old and new on the R007 tests and on a generated set of a few thousand lines, run once. Results must be identical; list any difference in the PR for the user.
+**Acceptance:** standard checks pass; the comparison result is in the PR.
+**Tests (kimchi, after merge):** name matching per rule, including `slack_bot_token`; the type-alias case.
+**Docs (mochi, on merge):** REGEX-INVENTORY (RX-100, RX-107 to RX-117), CODER.md §13 if a new pattern for list-based checks emerges.
+
+## S7-T24. Show the "look at these files" list (takoyaki, S–M) — after D19 and S7-T22 merge; added by the user, 2026-12-11
+Build D19's design with the field from S7-T22. Remove anything in the UI that only showed the retired rules (e.g. empty Affected Areas). Neutral styling, as D19 has it: these aren't findings. Ships to `main` in the same release as S7-T22.
+**Acceptance:** standard checks; "Manual checks" note for the user (a PR touching `.env`, a migration and `package.json`; what the list shows at mobile and desktop widths).
+**Tests (kimchi, after merge):** rendering per kind; no list when there are no such files.

@@ -314,3 +314,12 @@ The user's change, no design choice left: the PR input's placeholder becomes "En
   - **Phone file list: no file type (user, 2026-12-04):** "file type can be hidden on mobile in case of insufficient space". The larger labels don't fit beside it at 375 px. Each file shows status, line counts (12 px, was 14, so five digits fit) and severity on one line. The table still shows the type, and "Files by type" shows the totals on phones.
   - **Table at 1024 px:** the last column's right padding is 12 px instead of 16; paths get about 92 px instead of 103, so more file names wrap (user: "file name wraps are also fine").
   - **Affected areas:** one column up to 1023 px, two from 1024 to 1279 px, three from 1280 px. With more columns, the wider labels leave almost nothing of the file paths (one column up to 1023 px: banh-mi, agreed by the user, 2026-12-04). With three areas, one spot stays empty (user, 2026-12-04: "smaller laptop screens are fine").
+
+## D19. "You may want to look at these files" (Sprint 7, S7-T24) (galbi, S) — can start now; added by the user, 2026-12-11
+**Why:** findings become JS/TS only (`SPRINT7-TASKS.md`, "JS/TS-only findings", user 2026-12-11). Changed config, `.env`, migration, dependency, CI, infrastructure and script files are no longer findings. They're listed as "by the way, you may want to take a look", **not as a risky pattern**. The user wants to see how this changes the page before any frontend work.
+- Content: each such file with its kind (migration added/modified/deleted, dependencies, env, config, CI, infrastructure, script; "likely a permission change" for a script with no content change). Use these kinds; S7-T22 provides them.
+- **Not a severity:** no severity colors, icons or words like "risk", "warning" or "issue". Neutral, like the blast-radius badges.
+- Where it sits is galbi's proposal: its own short section, part of the changed-files table, or replacing the Database and Configuration Affected Areas (they come from the retired rules and will be empty). Show the page with the retired findings gone, so the user sees the whole change.
+- States: none of these files (no section); a few; many (e.g. 40 lockfiles and configs; collapse or group by kind).
+- Copy is a proposal for the user; keep it short and say why we don't scan these files (the tool focuses on JS/TS).
+**Acceptance:** prototype in `design/` at mobile and desktop widths; PR with the copy listed for the user's approval. The user's merge approves it, and takoyaki builds it in S7-T24.
