@@ -62,7 +62,7 @@ Rules and severity are fully deterministic; no AI is involved in detection or se
 
 ## Project Roadmap
 
-Sprint status, delivered work and plans: `planning/ROADMAP.md`. Specs and task briefs: `planning/SPRINT<n>.md` and `planning/SPRINT<n>-TASKS.md`. Keep sprint and planning detail out of README.md; README is a reader-facing summary of what the app does today. Known limitations, rule by rule, live in `docs/KNOWN-LIMITATIONS.md`; README links to it with a short summary. When a shipped rule changes what it misses or wrongly flags in JS/TS code (or in `.env` and `package.json`), update that file. Gaps outside JS/TS aren't listed there (user, 2026-12-03).
+Sprint status, delivered work and plans: `planning/ROADMAP.md`. Specs and task briefs: `planning/SPRINT<n>.md` and `planning/SPRINT<n>-TASKS.md`. Current status at a glance (tasks, owners, blockers, what's waiting on the user): `planning/status.yaml`, kept by mochi in the same commit as any status change (user, 2026-12-12). Keep sprint and planning detail out of README.md; README is a reader-facing summary of what the app does today. Known limitations, rule by rule, live in `docs/KNOWN-LIMITATIONS.md`; README links to it with a short summary. When a shipped rule changes what it misses or wrongly flags in JS/TS code (or in `.env` and `package.json`), update that file. Gaps outside JS/TS aren't listed there (user, 2026-12-03).
 
 ## Agent Workflow
 

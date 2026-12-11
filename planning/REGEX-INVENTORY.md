@@ -5,7 +5,7 @@ Every non-trivial regex in the app, numbered `RX-nnn` and commented in the code 
 - **Keyword lists** (RX-067 to RX-070) get one number each: they're plain words that only become regexes in RX-100. RX-118 (`/\s/`) is numbered only because P7's brief named its file.
 - **Short regexes aren't numbered (user, 2026-12-03):** a regex under 10 characters needs no comment and no number (CODER.md §13). Existing numbers stay.
 - **Retired numbers:** RX-045, RX-046, RX-047, RX-054, RX-055 and RX-056 went with R006/R011 (P19, #64). Numbers aren't reused.
-- **Numbers mark regexes not yet reviewed (user, 2026-12-08):** a regex keeps its number when it's converted to `verboseRegex` (marked "(verboseRegex)" in the File column). The user removes the number, in the code, while reviewing the regex by hand; mochi then takes its row out of this list. Numbers aren't reused. Reviewed so far: RX-001 to RX-037 (#134, #136, #139, #142) and RX-066 (user, 2026-12-09: simple enough to stay a plain regex, no conversion).
+- **Numbers mark regexes not yet reviewed (user, 2026-12-08):** a regex keeps its number when it's converted to `verboseRegex` (marked "(verboseRegex)" in the File column). The user removes the number, in the code, while reviewing the regex by hand; mochi then takes its row out of this list. Numbers aren't reused. Reviewed so far: RX-001 to RX-037 (#134, #136, #139, #142), RX-071 to RX-092 and RX-094 to RX-096, RX-098, RX-099 (#144) and RX-066 (user, 2026-12-09: simple enough to stay a plain regex, no conversion).
 - **New regexes:** the PR that adds one numbers and comments it (CODER.md §13) and lists it for mochi to add here.
 - **Find a regex in code:** search for its number, e.g. `RX-027`. File names are listed rather than line numbers, which drift.
 
@@ -39,56 +39,29 @@ Every non-trivial regex in the app, numbered `RX-nnn` and commented in the code 
 | RX-061 | `lib/diff/constants/paths.ts` | R003/R004: a migration or migrations folder (RX-043) |
 | RX-062 | `lib/diff/dependency.ts` | a comma and any spaces at the end of a line |
 | RX-063 | `lib/diff/util/is-binary.ts` | git's "Binary files … differ" line, on any line of the patch (`m` flag) |
-| RX-064 | `lib/diff/util/parse-patch.ts` | a hunk header; captures the start line in the new file |
-| RX-065 | `lib/diff/util/parse-patch.ts` | a `--- a/…`, `+++ b/…` or `/dev/null` file header line |
+| RX-064 | `lib/diff/regex/patch.ts` (verboseRegex) | a hunk header; captures the start line in the new file |
+| RX-065 | `lib/diff/regex/patch.ts` (verboseRegex) | a `--- a/…`, `+++ b/…` or `/dev/null` file header line |
 | RX-067 | `lib/diff/constants/patterns.ts` | piece: names that hold an API key or token |
 | RX-068 | `lib/diff/constants/patterns.ts` | piece: names that hold a password or a secret key |
 | RX-069 | `lib/diff/constants/patterns.ts` | piece: names that hold a private key |
 | RX-070 | `lib/diff/constants/patterns.ts` | piece: names that hold an SSH key or its passphrase, plus RX-069 |
-| RX-071 | `lib/diff/constants/secret/camel-case.ts` | a lower-case letter or digit right before a capital |
-| RX-072 | `lib/diff/constants/secret/camel-case.ts` | piece: a quoted string followed by `:` or `=` (not `==`), with an optional `]` in between |
-| RX-073 | `lib/diff/constants/secret/camel-case.ts` | piece: any other quoted text, up to the same quote or the end of the line |
-| RX-074 | `lib/diff/constants/secret/camel-case.ts` | piece: `=` or `:` and the unquoted value after it, up to the next space |
-| RX-075 | `lib/diff/constants/secret/camel-case.ts` | built: the parts of a line of code: RX-072, RX-073 or RX-071 |
-| RX-076 | `lib/diff/constants/secret/camel-case.ts` | built: the parts of a config or shell line: RX-072, RX-073, RX-074 or RX-071 |
-| RX-077 | `lib/diff/constants/secret/file-kinds.ts` | a `.env` file, optionally with a suffix |
-| RX-078 | `lib/diff/constants/secret/file-kinds.ts` | a Dockerfile, optionally with a suffix that isn't a source-code extension |
-| RX-079 | `lib/diff/constants/secret/file-kinds.ts` | a config file extension |
-| RX-080 | `lib/diff/constants/secret/file-kinds.ts` | a shell script extension |
-| RX-081 | `lib/diff/constants/secret/file-kinds.ts` | a YAML file |
-| RX-082 | `lib/diff/constants/secret/line-filters.ts` | a JS/TS line that starts with a block comment: `/*`, `{/*` in JSX, or the `*` of a JSDoc line |
-| RX-083 | `lib/diff/constants/secret/line-filters.ts` | a placeholder word with no letter on either side |
-| RX-084 | `lib/diff/constants/secret/literals.ts` | piece: lookahead for code: the value isn't a template that starts with `${` |
-| RX-085 | `lib/diff/constants/secret/literals.ts` | piece: lookahead for config files: the value isn't `$VAR` or `${VAR}`, quoted or not |
-| RX-086 | `lib/diff/constants/secret/literals.ts` | piece: lookahead for shell scripts: the value isn't `$VAR`, `${VAR}`, `$(command)` or a command in backticks |
-| RX-087 | `lib/diff/constants/secret/literals.ts` | piece: lookahead: the value doesn't start with a word that can't be a secret: a boolean, a type, `process.env`, `await`, `new` and so on |
-| RX-088 | `lib/diff/constants/secret/literals.ts` | piece: quoted text of 4 or more characters |
-| RX-089 | `lib/diff/constants/secret/literals.ts` | piece: RX-088 without backticks, which run a command in a shell script |
-| RX-090 | `lib/diff/constants/secret/literals.ts` | piece: names joined by dots, so a setting that is read, not a secret |
-| RX-091 | `lib/diff/constants/secret/literals.ts` | piece: an unquoted value of 4 or more characters that isn't RX-090 |
-| RX-092 | `lib/diff/constants/secret/literals.ts` | piece: lookahead: no single `|` after the value, which would make it a union of TypeScript literal types |
-| RX-093 | `lib/diff/constants/secret/literals.ts` | piece: a hard-coded value for one file kind: its reference lookahead (RX-084, RX-085 or RX-086), RX-087, its value (RX-088, RX-089 or RX-091) and, in code, RX-092 |
-| RX-094 | `lib/diff/constants/secret/rule-builders.ts` | piece: an optional TypeScript type after the name |
-| RX-095 | `lib/diff/constants/secret/rule-builders.ts` | piece: what joins a name to its value: the closing quote and `]` of a key if there are any, then `=`, `??=`, `||=`, `&&=` (each may follow RX-094), `:` or `:=` |
-| RX-096 | `lib/diff/constants/secret/rule-builders.ts` | piece: a name with `secret` as a whole word between `_`, `.` or the ends of the name, then RX-095 |
-| RX-097 | `lib/diff/constants/secret/rule-builders.ts` | built: the catch-all `*_secret` rule (GENERIC_SECRET): RX-096 + RX-093, in any case |
-| RX-098 | `lib/diff/constants/secret/rule-builders.ts` | piece: whatever is left of the name after the part a rule looks for; may be empty |
-| RX-099 | `lib/diff/constants/secret/rule-builders.ts` | piece: lookahead: the value isn't a public SSH key, which is no secret |
-| RX-100 | `lib/diff/constants/secret/rule-builders.ts` | built: a name that contains `core`, then `afterCore` (RX-098 + RX-095 unless given), then RX-093, in any case |
+| RX-093 | `lib/diff/regex/secret/literals.ts` (verboseRegex) | `LITERAL_AFTER`: a hard-coded value, one finished regex per file kind (code, config, shell); the caller picks the kind |
+| RX-097 | `lib/diff/constants/secret/rule-builders.ts` (verboseRegex) | built: the catch-all `*_secret` rule (GENERIC_SECRET): a name with `secret` as a whole word, then `LITERAL_AFTER` (RX-093), in any case |
+| RX-100 | `lib/diff/constants/secret/rule-builders.ts` (verboseRegex) | built: a secret-sounding name (containing the rule's name part) assigned a hard-coded value (`LITERAL_AFTER`, RX-093), in any case. Redesigned as data in S7-T23 |
 | RX-101 | `lib/diff/constants/secret/rules.ts` | the header line of a private key of any type |
 | RX-102 | `lib/diff/constants/secret/rules.ts` | an AWS access key ID: AKIA (or ASIA, temporary) and exactly 16 capitals or digits |
 | RX-103 | `lib/diff/constants/secret/rules.ts` | a GitHub token: ghp_, gho_, ghu_, ghs_, ghr_ or github_pat_ and 20 or more characters |
 | RX-104 | `lib/diff/constants/secret/rules.ts` | a Slack token: xox, a type letter, `-` and 10 or more characters |
 | RX-105 | `lib/diff/constants/secret/rules.ts` | a live Stripe key, secret (sk) or restricted (rk), with 16 or more characters |
 | RX-106 | `lib/diff/constants/secret/rules.ts` | a JWT: its header and payload both start with `eyJ`, each with 10 or more characters after |
-| RX-107 | `lib/diff/constants/secret/rules.ts` | a GitHub token |
-| RX-108 | `lib/diff/constants/secret/rules.ts` | an AWS secret, including AWS_SECRET_ACCESS_KEY |
-| RX-109 | `lib/diff/constants/secret/rules.ts` | an AWS access key |
-| RX-110 | `lib/diff/constants/secret/rules.ts` | an encryption key |
-| RX-111 | `lib/diff/constants/secret/rules.ts` | an OAuth token |
-| RX-112 | `lib/diff/constants/secret/rules.ts` | a Stripe secret or API key |
-| RX-113 | `lib/diff/constants/secret/rules.ts` | a Slack token, optionally with words in between, as in slack_bot_token |
-| RX-114 | `lib/diff/constants/secret/rules.ts` | a JWT signing secret |
+| RX-107 | `lib/diff/constants/secret/rules.ts` (verboseRegex) | a GitHub token |
+| RX-108 | `lib/diff/constants/secret/rules.ts` (verboseRegex) | an AWS secret, including AWS_SECRET_ACCESS_KEY |
+| RX-109 | `lib/diff/constants/secret/rules.ts` (verboseRegex) | an AWS access key |
+| RX-110 | `lib/diff/constants/secret/rules.ts` (verboseRegex) | an encryption key |
+| RX-111 | `lib/diff/constants/secret/rules.ts` (verboseRegex) | an OAuth token |
+| RX-112 | `lib/diff/constants/secret/rules.ts` (verboseRegex) | a Stripe secret or API key |
+| RX-113 | `lib/diff/constants/secret/rules.ts` (verboseRegex) | a Slack token, optionally with words in between, as in slack_bot_token |
+| RX-114 | `lib/diff/constants/secret/rules.ts` (verboseRegex) | a JWT signing secret |
 | RX-115 | `lib/diff/constants/secret/rules.ts` | RX-100 for each keyword in RX-070, where an SSH keyword must end the name |
 | RX-116 | `lib/diff/constants/secret/rules.ts` | RX-100 for each keyword in RX-068 |
 | RX-117 | `lib/diff/constants/secret/rules.ts` | RX-100 for each keyword in RX-067 |

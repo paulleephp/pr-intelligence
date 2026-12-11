@@ -1,0 +1,190 @@
+# Sprint status at a glance. mochi keeps this in step with the briefs: every brief, PR,
+# merge or decision that changes a task's status updates this file in the same commit.
+# Read by the local agent dashboard (not in this repo). Details live in the briefs:
+# SPRINT7-TASKS.md, DESIGN-TASKS.md, POLISH-TASKS.md, METRICS-AND-PRIVACY.md.
+#
+# status: queued | in-progress | in-review | ready-to-merge | merged | blocked | on-hold
+# waiting_on_user kind: merge | manual-check | decision | start-session
+
+sprint: 7
+updated: 2026-12-12
+
+tasks:
+  # JS/TS-only findings (user, 2026-12-11)
+  - id: S7-T22
+    title: JS/TS-only findings and the files-to-review list
+    owner: boba
+    status: ready-to-merge
+    prs: [145, 146]
+    note: "Review passed (banh-mi). Merge #146 into sprint-7-t22 first, then #145 into sprint-7"
+  - id: S7-T23
+    title: R007 name rules as data instead of 102 long regexes
+    owner: boba
+    status: blocked
+    blocked_by: [S7-T22]
+  - id: D19
+    title: '"You may want to look at these files" design'
+    owner: galbi
+    status: queued
+    note: galbi's session isn't running
+  - id: S7-T24
+    title: Show the files-to-review list; landing samples
+    owner: takoyaki
+    status: blocked
+    blocked_by: [D19, S7-T22]
+    note: Reaches main in the same release as S7-T22
+
+  # boba's queue (user, 2026-12-09)
+  - id: S7-T19
+    title: Security headers; Caddy back to GET and HEAD only
+    owner: boba
+    status: queued
+    note: Prioritized, boba's next task. Needs a setup.sh run by the user after merge
+  - id: S7-T20
+    title: Overall GitHub budget
+    owner: boba
+    status: blocked
+    blocked_by: [S7-T19]
+  - id: S7-T21
+    title: Analysis timing and regex backtracking check
+    owner: boba
+    status: blocked
+    blocked_by: [S7-T20]
+    note: Part 2 (guard test) by kimchi
+  - id: M1
+    title: Usage metrics recording (SQLite)
+    owner: boba
+    status: blocked
+    blocked_by: [S7-T21]
+  - id: M2
+    title: Privacy and terms pages design
+    owner: galbi
+    status: blocked
+    blocked_by: [S7-T21]
+  - id: M3
+    title: Privacy and terms pages
+    owner: takoyaki
+    status: blocked
+    blocked_by: [M2]
+    note: Ships with M1 or before it
+
+  # Regex refactor
+  - id: P15
+    title: Regex deep dive and readability refactor
+    owner: boba
+    status: in-progress
+    note: "#144 merged 2026-12-11 (RX-062 to RX-114). RX-101 to RX-106 left"
+
+  # Earlier Sprint 7 tasks
+  - id: S7-T6
+    title: After submit, scroll to results, hide input, analyze another PR
+    owner: takoyaki
+    status: queued
+  - id: S7-T8
+    title: Repository info for the PR
+    owner: boba
+    status: queued
+  - id: S7-T9
+    title: Results page in reading order
+    owner: takoyaki
+    status: blocked
+    blocked_by: [S7-T8]
+  - id: S7-T7
+    title: '"What is blast radius?" tooltip'
+    owner: takoyaki
+    status: blocked
+    blocked_by: [S7-T6, S7-T9]
+  - id: S7-T15
+    title: Frontend without Next.js (Vite)
+    owner: boba
+    status: queued
+    note: boba, takoyaki, kimchi, mochi; after the prioritized tasks
+  - id: S7-T14
+    title: Content-Security-Policy
+    owner: boba
+    status: blocked
+    blocked_by: [S7-T15]
+  - id: S7-T10
+    title: Skip CI for doc-only PRs
+    owner: boba
+    status: queued
+  - id: S7-T11
+    title: Check a release before it goes live
+    owner: boba
+    status: queued
+  - id: S7-T12
+    title: Lighter Zod (zod/mini)
+    owner: boba
+    status: queued
+  - id: S7-T13
+    title: One font weight each for Condensed and Mono
+    owner: takoyaki
+    status: merged
+    prs: [140]
+  - id: S7-T18
+    title: "R016: HTML injection in .vue and .svelte files"
+    owner: boba
+    status: queued
+  - id: S7-T17
+    title: "R015: mailto: and tel: literals are safe"
+    owner: boba
+    status: on-hold
+    note: Proposed; waiting for the user's go
+
+  # AI work (on hold until S7-T16 says go, user 2026-12-06)
+  - id: S7-T16
+    title: "Due diligence: does AI assessment give meaningful insight?"
+    owner: boba
+    status: queued
+    note: With the user; prerequisite for every AI task
+  - id: S7-T1
+    title: Eligibility and payload builder
+    owner: boba
+    status: on-hold
+    blocked_by: [S7-T16]
+  - id: S7-T2
+    title: Claude client, in the browser
+    owner: boba
+    status: on-hold
+    blocked_by: [S7-T16]
+  - id: S7-T3
+    title: Payload route
+    owner: boba
+    status: on-hold
+    blocked_by: [S7-T16]
+  - id: S7-T4
+    title: AI assessment section
+    owner: takoyaki
+    status: on-hold
+    blocked_by: [S7-T16, S7-T15]
+  - id: S7-T5
+    title: Tests (AI tasks)
+    owner: kimchi
+    status: on-hold
+    blocked_by: [S7-T16]
+
+waiting_on_user:
+  - kind: merge
+    text: "Merge #146 into sprint-7-t22, then #145 into sprint-7"
+    ref: S7-T22
+  - kind: manual-check
+    text: 'calcom/cal.diy#24207 on the S7-T22 branch: no findings for .env.example, migration.sql, package.json; "Not JS/TS" label; "(binary, no diff or not JS/TS)"; filesToReview in /api/pr/analysis'
+    ref: S7-T22
+  - kind: start-session
+    text: Start galbi for D19
+    ref: D19
+  - kind: decision
+    text: Keep "low" severity now that no rule uses it?
+    ref: S7-T22
+  - kind: decision
+    text: "Can a lookaround around one shared piece, like (?! ${DOTTED_REFERENCE} ), stay on one line? (CODER.md §13 says yes)"
+    ref: P15
+  - kind: decision
+    text: "Clean up #142/#143 regex comments to the new layout rules?"
+    ref: P15
+  - kind: decision
+    text: "Before M3: how long metrics records are kept (12 months proposed) and the privacy and terms wording"
+    ref: M3
+  - kind: decision
+    text: "S7-T17 (R015 mailto:/tel:): go or drop?"
+    ref: S7-T17
