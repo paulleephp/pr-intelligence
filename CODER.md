@@ -107,8 +107,15 @@ const quote = String.raw`["'\`]?` // shared piece, reused with ${}
 const nodeEnvRegex = verboseRegex('i')`
   \b NODE_ENV            # the name, as a whole word
   (?:                    # separator:
-    \s* (?: : | =(?!=) ) \s*   # ':' or a single '=' (not '==')
-    | \s+                #   or at least one space
+    \s*                  #   any spaces,
+    (?:
+      :                  #   ':'
+      |
+      =(?!=)             #   or a single '=' (not '==')
+    )
+    \s*                  #   then any spaces
+    |
+    \s+                  #   or at least one space
   )
   ${quote}               # optional quote
   prod(?:uction)?        # prod or production
@@ -119,6 +126,8 @@ const nodeEnvRegex = verboseRegex('i')`
 - Flags go in the first call: `verboseRegex('gi')`…``. With no flags, use the tag directly: `verboseRegex`…``.
 - **A literal space is written `\x20`:** all whitespace is stripped, escaped or not, so `\ ` doesn't work. **A `#` at the start of a line or after whitespace starts a comment**, so write it `\#` there; elsewhere (e.g. `[/?#]`) it's kept as is. `\#` and `` \` `` rely on the regex having no `u` or `v` flag (with either, they're a SyntaxError).
 - **Short regexes too (user, 2026-12-11, #144):** a one-line regex that gets a number is still written over several lines, one commented piece per line (e.g. RX-080 in `lib/diff/regex/secret/file-kinds.ts`: `\. (?: sh | bash | zsh )` on one line, `$` on the next).
+- **`|` on its own line (user, 2026-12-11, #144):** in an alternation of patterns, each `|` sits on a line of its own between the alternatives, not at the start of the next one ("leaving | on its own line improves readability"). A plain word list such as `true | false | null` stays on one line.
+- **Groups and lookarounds open on their own line (user, 2026-12-11, #144):** not `(?! a b c )   # …` on one line, but `(?!` on its own line, one commented part per line, then `)`. Example: `BARE_VALUE` and `NOT_UNION` in `lib/diff/regex/secret/literals.ts`. A lookaround around a single named piece, such as `(?! ${DOTTED_REFERENCE} )`, stays on one line.
 - **Escape `.`** when you mean a dot (`github\.com`); in a verbose pattern an unescaped dot is just as much a wildcard as in a one-liner.
 - **Named pieces only when shared (user, 2026-12-08):** a piece used by two or more regexes is a named constant (`quote` above), interpolated with `${}`. A piece used by only one regex is written inline in that regex, with its own comments, not as a separate constant. A piece can be a string or a `RegExp`; a `RegExp` is pasted in as its `.source`. **A piece that would silently change the pattern throws when the regex is built:** a `RegExp` with flags (they'd be dropped), or a piece containing whitespace or starting with `#` (the cleanup would strip it).
 - **Files (user, 2026-12-08):** regexes live in `lib/diff/regex/<topic>.ts`. A piece shared within one topic stays private (not exported) in that topic's file. A piece shared across topics goes in `lib/diff/regex/common.ts`. A piece likely to be shared across topics later may go there early (user, 2026-12-09: `["']`, used today only in `dependency.ts`, #142; the secret rules are expected to use it once converted). Names in #144 (user, 2026-12-11): `SHELL_QUOTE` is `["']` (Gemfile and Gradle lines in `dependency.ts`), and `QUOTE` is ``["'`]`` (it was `QUOTE_OR_BACKTICK`).
