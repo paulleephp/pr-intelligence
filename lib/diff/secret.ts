@@ -9,14 +9,11 @@ import type {
   SecretScanType,
 } from '@/types/diff/secret'
 import type { SecretAnalysis } from '@/types/pr/metadata'
-import { CONFIG_FILE_PATTERNS, SHELL_FILE_PATTERNS, YAML_FILE } from './constants/secret/file-kinds'
-import {
-  BLOCK_COMMENT_LINE,
-  LOW_RISK_LINE,
-  SECRET_SCAN_LINE_LIMIT,
-} from './constants/secret/line-filters'
+import { SECRET_SCAN_LINE_LIMIT } from './constants/secret/line-filters'
 import { KEYWORD_RULES, SECRET_NAME_RULES, SECRET_VALUE_RULES } from './constants/secret/rules'
 import { JS_TS_FILE_PATTERN } from './regex/file'
+import { CONFIG_FILE_PATTERNS, SHELL_FILE_PATTERNS, YAML_FILE } from './regex/secret/file-kinds'
+import { BLOCK_COMMENT_LINE, LOW_RISK_LINE } from './regex/secret/line-filters'
 import { withLine } from './util/finding-id'
 import {
   getApiKeyFoundData,

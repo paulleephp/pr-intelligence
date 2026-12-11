@@ -1,11 +1,11 @@
-import { QUOTE } from './common'
+import { SHELL_QUOTE } from './common'
 import { verboseRegex } from './verbose'
 
 // R005: dependency lines in package manifests, and requirements file names.
 
 // An optional range prefix (`^`, `~`, `>`, `<`, `=`), then a version of at least
 //   `major.minor`. Shared by the package.json and Cargo.toml patterns.
-//   Matches: `^3.22.0`, `1.0`  Doesn't match: `next build`  (rules.R005.test.ts)
+//   Matches: `^3.22.0`, `1.0`  Doesn't match: `next build`
 const VERSION_SPEC = verboseRegex`
   [\^~><=]*     # optional range prefix: ^ ~ > < =
   \d+ \. \d+    # major.minor
@@ -13,7 +13,7 @@ const VERSION_SPEC = verboseRegex`
 `
 
 // A pip version operator. Used twice in the requirements.txt pattern.
-//   Matches: `==`, `>=`  (rules.R005.test.ts), `~=` (no test)  Doesn't match: `=` (no test)
+//   Matches: `==`, `>=`, `~=`  Doesn't match: `=`
 const PIP_OPERATOR = verboseRegex`
   (?: == | >= | <= | ~= | != | < | > )
 `
@@ -21,7 +21,6 @@ const PIP_OPERATOR = verboseRegex`
 // A package.json dependency line, `"name": "<version>"`, with an optional scope and
 //   trailing comma; captures the name.
 //   Matches: `"@types/node": "~20.1.0",`  Doesn't match: `"build": "next build",`
-//   (rules.R005.test.ts)
 const PACKAGE_JSON_LINE = verboseRegex`
   ^ \s*
   "
@@ -37,8 +36,7 @@ const PACKAGE_JSON_LINE = verboseRegex`
 
 // A requirements.txt line: name, optional `[extras]`, one or more version
 //   constraints, optional `;` marker and `#` comment; captures the name.
-//   Matches: `uvicorn[standard]>=0.23.0`  Doesn't match: `-r base.txt` (no test)
-//   (rules.R005.test.ts)
+//   Matches: `uvicorn[standard]>=0.23.0`  Doesn't match: `-r base.txt`
 const REQUIREMENTS_LINE = verboseRegex('i')`
   ^ \s*
   ( [a-z0-9] [\w.-]* )                                # the name, captured
@@ -52,8 +50,7 @@ const REQUIREMENTS_LINE = verboseRegex('i')`
 `
 
 // A go.mod requirement, `[require] <module path> vX.Y.Z`; captures the module path.
-//   Matches: `require github.com/pkg/errors v0.9.1`  Doesn't match: `go 1.21` (no test)
-//   (rules.R005.test.ts)
+//   Matches: `require github.com/pkg/errors v0.9.1`  Doesn't match: `go 1.21`
 const GO_MOD_LINE = verboseRegex`
   ^ \s*
   (?: require \s+ )?           # optional require keyword
@@ -68,7 +65,7 @@ const GO_MOD_LINE = verboseRegex`
 // A Cargo.toml dependency, `name = "<version>"` or `name = { … version = …`;
 //   captures the name.
 //   Matches: `serde = { version = "1.0", features = ["derive"] }`
-//   Doesn't match: `edition = "2021"` (no test)  (rules.R005.test.ts)
+//   Doesn't match: `edition = "2021"`
 const CARGO_TOML_LINE = verboseRegex`
   ^ \s*
   ( [\w-]+ )                         # the name, captured
@@ -80,27 +77,26 @@ const CARGO_TOML_LINE = verboseRegex`
 `
 
 // A Gemfile `gem 'name'` line; captures the name.
-//   Matches: `gem 'rails', '~> 7.1'`  Doesn't match: `source 'https://rubygems.org'` (no test)
-//   (rules.R005.test.ts)
+//   Matches: `gem 'rails', '~> 7.1'`  Doesn't match: `source 'https://rubygems.org'`
 const GEMFILE_LINE = verboseRegex`
   ^ \s* gem \s+
-  ${QUOTE} ( [\w-]+ ) ${QUOTE}   # the name in quotes, captured
+  ${SHELL_QUOTE} ( [\w-]+ ) ${SHELL_QUOTE}   # the name in quotes, captured
 `
 
 // A Gradle dependency, `implementation 'group:artifact:version'` and similar
 //   configurations; captures `group:artifact`.
 //   Matches: `implementation 'com.google.guava:guava:32.1.0-jre'`
-//   Doesn't match: `id 'java'` (no test)  (rules.R005.test.ts)
+//   Doesn't match: `id 'java'`
 const GRADLE_LINE = verboseRegex`
   ^ \s*
   (?:                          # the configuration:
     implementation | api | compileOnly | runtimeOnly | testImplementation
   )
   \s* \(? \s*                  # optional parenthesis (Kotlin DSL)
-  ${QUOTE}
+  ${SHELL_QUOTE}
   ( [\w.-]+ : [\w.-]+ )        # group:artifact, captured
   : [\w.$-]+                   # :version
-  ${QUOTE}
+  ${SHELL_QUOTE}
 `
 
 export const DEPENDENCY_LINE_PATTERNS: readonly RegExp[] = [
@@ -113,7 +109,7 @@ export const DEPENDENCY_LINE_PATTERNS: readonly RegExp[] = [
 ]
 
 // A requirements file name: `requirements`, optional suffix, `.txt` or `.in`.
-//   Matches: `requirements-dev.txt` (no test)  Doesn't match: `requirements.lock` (no test)
+//   Matches: `requirements-dev.txt`  Doesn't match: `requirements.lock`
 //   See KNOWN-LIMITATIONS: files in a `requirements/` folder aren't detected.
 export const REQUIREMENTS_FILENAME_PATTERN = verboseRegex`
   ^ requirements
