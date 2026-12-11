@@ -8,7 +8,11 @@ export const CONFIG_FILE_PATTERNS: readonly RegExp[] = [
   // RX-077: a `.env` file, optionally with a suffix.
   //   Matches: `.env.production`  Doesn't match: `.envrc`, which is a shell file
   //   (rules.R007.unquoted-values.test.ts)
-  verboseRegex`^ \.env ${OPTIONAL_SUFFIX} $`,
+  verboseRegex`
+    ^ \.env              # .env at the start of the name
+    ${OPTIONAL_SUFFIX}   # optional suffix such as .production
+    $                    # nothing after it (not .envrc)
+  `,
   // RX-078: a Dockerfile, optionally with a suffix that isn't a source-code extension.
   //   Matches: `dockerfile.prod`  Doesn't match: `dockerfile.ts`
   //   (rules.R007.unquoted-values.test.ts)
