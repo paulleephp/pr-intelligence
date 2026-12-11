@@ -18,19 +18,14 @@ export type DetectRiskyPatternsArg = {
 export interface SecretLineContext {
   code: string
   type: SecretScanType
-  fileKind: SecretFileKind
-  isYaml: boolean
 }
 
 export type SecretScanKind = 'name' | 'value'
-
-export type SecretFileKind = 'code' | 'config' | 'shell'
 
 export interface SecretScan {
   name: string
   kind: SecretScanKind
   regex: RegExp
-  fileKind?: SecretFileKind
 }
 
 export type GetSecretReportArg = {

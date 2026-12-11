@@ -1,17 +1,12 @@
 import type { PrChangeSummary } from '@/types/diff/summary'
-import type {
-  CategoryAnalysis,
-  ChangedFile,
-  PRAnalysis,
-  UnscannedReason,
-} from '@/types/pr/metadata'
+import type { ChangedFile, PRAnalysis, UnscannedReason } from '@/types/pr/metadata'
 import { aggregateData } from './aggregator'
 import { getBlastRadius } from './blast-radius'
 import { getCategoryReport } from './categorize'
 import { getCodeReport } from './code'
 import { PRFileStatus } from './constants/file'
 import { getFileType } from './file-type'
-import { detectPermissionChange } from './mode-change'
+import { getFilesToReview } from './files-to-review'
 import { JS_TS_FILE_PATTERN } from './regex/file'
 import { getSecretsReport } from './secret'
 import { isBinaryFile } from './util/is-binary'
@@ -50,17 +45,15 @@ export function summarizePr(changedFiles: ChangedFile[]): PrChangeSummary {
   }
 }
 
-const getUnscannedReason = (patch: string | null | undefined): UnscannedReason | null => {
+// Only JS/TS files are scanned (S7-T22). A binary or patch-less file keeps that reason.
+const getUnscannedReason = ({ patch, filename }: ChangedFile): UnscannedReason | null => {
   if (!patch) {
     return 'no-patch'
   }
-  return isBinaryFile(patch) ? 'binary' : null
-}
-
-const getPathReport = (file: ChangedFile): CategoryAnalysis => {
-  const report = getCategoryReport({ filename: file.filename, status: file.status })
-  const permissionChange = detectPermissionChange(file)
-  return permissionChange ? { ...report, category: [...report.category, permissionChange] } : report
+  if (isBinaryFile(patch)) {
+    return 'binary'
+  }
+  return JS_TS_FILE_PATTERN.test(filename) ? null : 'not-js-ts'
 }
 
 export const analyzeDiff = (changedFiles: ChangedFile[]): PRAnalysis => {
@@ -73,9 +66,9 @@ export const analyzeDiff = (changedFiles: ChangedFile[]): PRAnalysis => {
   for (const file of changedFiles) {
     const { patch, filename } = file
     fileTypes[filename] = getFileType(filename)
-    categoryReports.push(getPathReport(file))
+    categoryReports.push(getCategoryReport({ filename, status: file.status }))
 
-    const unscannedReason = getUnscannedReason(patch)
+    const unscannedReason = getUnscannedReason(file)
     if (unscannedReason) {
       unscannedFiles.push({ filename, reason: unscannedReason })
       continue
@@ -83,8 +76,7 @@ export const analyzeDiff = (changedFiles: ChangedFile[]): PRAnalysis => {
 
     const hunks = parsePatch(patch)
     secretReports.push(getSecretsReport({ hunks, filename }))
-    const scanCodePatterns = JS_TS_FILE_PATTERN.test(filename)
-    codeReports.push(getCodeReport({ hunks, filename, scanCodePatterns }))
+    codeReports.push(getCodeReport({ hunks, filename }))
   }
 
   const aggregate = aggregateData({ secretReports, categoryReports, codeReports })
@@ -92,6 +84,7 @@ export const analyzeDiff = (changedFiles: ChangedFile[]): PRAnalysis => {
 
   return {
     unscannedFiles,
+    filesToReview: getFilesToReview(changedFiles),
     secret: secretReports,
     category: categoryReports,
     code: codeReports,

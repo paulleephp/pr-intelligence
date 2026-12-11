@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { PRFileStatus } from '@/lib/diff/constants/file'
+import type { FileToReview } from '@/lib/types/diff/files-to-review'
 import type { PrChangeSummary } from '@/lib/types/diff/summary'
 import type {
   CategoryAnalysis,
@@ -12,7 +13,7 @@ import type {
 } from '@/lib/types/pr/metadata'
 import { blastRadiusSchema } from './blast-radius'
 import { countSchema, patternSchema, severitySchema } from './common'
-import { FILE_TYPES, UNSCANNED_REASONS } from './constants'
+import { FILE_TO_REVIEW_KINDS, FILE_TYPES, MIGRATION_CHANGES, UNSCANNED_REASONS } from './constants'
 
 const optionalPattern = patternSchema.nullable()
 
@@ -39,6 +40,13 @@ const unscannedFileSchema = z.object({
   reason: z.enum(UNSCANNED_REASONS),
 }) satisfies z.ZodType<UnscannedFile>
 
+const fileToReviewSchema = z.object({
+  filename: z.string(),
+  kind: z.enum(FILE_TO_REVIEW_KINDS),
+  change: z.enum(MIGRATION_CHANGES).optional(),
+  likelyPermissionChange: z.boolean().optional(),
+}) satisfies z.ZodType<FileToReview>
+
 const secretAnalysisSchema = z.object({
   filename: z.string(),
   secret: optionalPattern,
@@ -57,10 +65,8 @@ const codeAnalysisSchema = z.object({
   authPatterns: optionalPattern,
   passwordHashingPatterns: optionalPattern,
   cryptoAlgoPatterns: optionalPattern,
-  prodConfigChanges: optionalPattern,
   unsafeNavigation: optionalPattern,
   dangerousCodeCalls: optionalPattern,
-  dependencyChanges: optionalPattern,
 }) satisfies z.ZodType<CodeAnalysis>
 
 const severityCountsSchema = z.record(severitySchema, countSchema)
@@ -87,6 +93,7 @@ export const prAnalysisResponseSchema = z.object({
   prChangeSummary: changeSummarySchema,
   analysis: z.object({
     unscannedFiles: z.array(unscannedFileSchema),
+    filesToReview: z.array(fileToReviewSchema),
     secret: z.array(secretAnalysisSchema),
     category: z.array(categoryAnalysisSchema),
     code: z.array(codeAnalysisSchema),

@@ -45,7 +45,7 @@ export interface PRStateStyle {
   text: string
 }
 
-export type AffectedArea = 'auth' | 'database' | 'configuration' | 'tests' | 'security'
+export type AffectedArea = 'auth' | 'tests' | 'security'
 
 export interface AffectedAreaFile {
   filename: string
