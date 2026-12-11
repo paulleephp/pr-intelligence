@@ -6,7 +6,7 @@ import { verboseRegex } from '../verbose'
 
 // RX-094
 //   Matches: `: string` in `const password: string = "hunter2xyz";`
-//   Doesn't match: `: string | undefined`  (rules.R007.keyword-decisions.test.ts)
+//   Doesn't match: `: string | undefined`
 const TYPE_ANNOTATION = verboseRegex`
   (?:                 # an optional TypeScript type:
     \??               #   an optional ?
@@ -16,8 +16,8 @@ const TYPE_ANNOTATION = verboseRegex`
 `
 
 // RX-095: what joins a name to its value.
-//   Matches: `'] = ` in `config['password'] = 'hunter2xyz';`  (rules.R007.keyword-decisions.test.ts)
-//   Doesn't match: ` == ` in `if (secret == "abcd") {}`  (rules.R007.generic-secret.test.ts)
+//   Matches: `'] = ` in `config['password'] = 'hunter2xyz';`
+//   Doesn't match: ` == ` in `if (secret == "abcd") {}`
 export const ASSIGNMENT = verboseRegex`
   ["']? \]?                   # the closing quote and ] of a key, if there are any
   \s*
@@ -39,7 +39,6 @@ export const NOT_AFTER_TYPE = verboseRegex`
 
 // RX-096
 //   Matches: `client_secret = `, `webhook.secret = `  Doesn't match: `secretary: `
-//   (rules.R007.generic-secret.test.ts)
 export const SECRET_NAME = verboseRegex`
   ${NOT_AFTER_TYPE}    # not preceded by the word type and whitespace (a type alias)
   \b                   # a word boundary
@@ -50,13 +49,12 @@ export const SECRET_NAME = verboseRegex`
 `
 
 // RX-098: whatever is left of the name after the part a rule looks for; may be empty.
-//   Matches: `_id` in `aws_access_key_id`  (rules.R007.named-rules.test.ts)
-//   Doesn't match: `-prod` in `password-prod`  (rules.R007.keyword-decisions.test.ts)
+//   Matches: `_id` in `aws_access_key_id`
+//   Doesn't match: `-prod` in `password-prod`
 export const REST_OF_NAME = verboseRegex`[\w.]*`
 
 // RX-099: a public SSH key isn't a secret.
 //   Matches: `"abcd1234efgh5678"`  Doesn't match: `"ssh-ed25519 AAAAC3Nza…"`
-//   (rules.R007.ssh-keywords.test.ts)
 export const NOT_PUBLIC_KEY = verboseRegex`
   (?!                                          # not
     ${QUOTE}?                                  #   an optional quote,

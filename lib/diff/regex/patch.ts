@@ -4,7 +4,7 @@ import { verboseRegex } from './verbose'
 
 // RX-064: a hunk header.
 //   Matches: `@@ -10,7 +10,8 @@` (captures `10`)
-//   Doesn't match: `@@@ x` (no test)  (parse-patch.test.ts)
+//   Doesn't match: `@@@ x`
 export const NEW_FILE_START = verboseRegex`
   ^ @@                  # @@ at the start of the line
   \x20                  # a space
@@ -14,7 +14,7 @@ export const NEW_FILE_START = verboseRegex`
 `
 
 // RX-065
-//   Matches: `+++ b/src/index.ts`  (parse-patch.test.ts)  Doesn't match: `+++ counter` (no test)
+//   Matches: `+++ b/src/index.ts`  Doesn't match: `+++ counter`
 export const FILE_HEADER = verboseRegex`
   ^ ( --- | \+\+\+ )         # old or new file marker
   \x20                       # a space

@@ -8,7 +8,7 @@ import { verboseRegex } from '../verbose'
 // alone), and a word boundary in the rest of the line (split).
 
 // Also part of the segment regexes.
-//   Matches: the `t` before `S` in `clientSecret`  Doesn't match: `SSOConfig`  (rules.R007.camel-case.test.ts)
+//   Matches: the `t` before `S` in `clientSecret`  Doesn't match: `SSOConfig`
 const LOWER_BEFORE_CAPITAL = verboseRegex`
   [a-z0-9]      # a lower-case letter or digit
   (?= [A-Z] )   # right before a capital
@@ -17,7 +17,7 @@ export const CAMEL_CASE_BOUNDARY = verboseRegex('g')`${LOWER_BEFORE_CAPITAL}`
 
 // The captured quote tells splitCamelCase() that it's a key.
 //   Matches: `"stripeSecretKey"` in `headers["stripeSecretKey"] = …`
-//   Doesn't match: `"abC"` in `const clientSecret = "abC";`  (rules.R007.camel-case.test.ts)
+//   Doesn't match: `"abC"` in `const clientSecret = "abC";`
 const QUOTED_KEY = verboseRegex`
   ( ${QUOTE} )               # opening quote, captured as group 1
   [^"'\`\n]*                 # the key: no quote, backtick or newline
@@ -30,15 +30,15 @@ const QUOTED_KEY = verboseRegex`
 
 // Group 2, because QUOTED_KEY has group 1.
 //   Matches: `"abC"` in `const clientSecret = "abC";`
-//   Doesn't match: `clientSecret`  (rules.R007.camel-case.test.ts)
+//   Doesn't match: `clientSecret`
 const QUOTED_TEXT = verboseRegex`
   ( ${QUOTE} )               # opening quote, captured as group 2
   .*?                        # any text, as little as possible
   (?: \2 | $ )               # up to the same quote, or the end of the line
 `
 
-// Matches: `=myTestPw9` in `DB_PASSWORD=myTestPw9`  (rules.R007.camel-case.test.ts)
-//   Doesn't match: `: "abC"` in `clientSecret: "abC"` (no test)
+// Matches: `=myTestPw9` in `DB_PASSWORD=myTestPw9`
+//   Doesn't match: `: "abC"` in `clientSecret: "abC"`
 const UNQUOTED_VALUE = verboseRegex`
   [=:] \s*        # = or :, then any spaces
   [^\s"'\`{[]     # a value that doesn't start with a space, quote, backtick, { or [
@@ -46,7 +46,7 @@ const UNQUOTED_VALUE = verboseRegex`
 `
 
 // Matches: the `t` before `S`, and `"abC"`, in `const clientSecret = "abC";`
-//   Doesn't match: `const SSOConfig = 1;`  (rules.R007.camel-case.test.ts)
+//   Doesn't match: `const SSOConfig = 1;`
 const CODE_SEGMENTS = verboseRegex('g')`
   ${QUOTED_KEY}               # a quoted key (split)
   |
@@ -57,7 +57,7 @@ const CODE_SEGMENTS = verboseRegex('g')`
 
 // Config and shell files.
 //   Matches: the `t` before `S`, and `=abcd1234efgh5678`, in `clientSecret=abcd1234efgh5678`
-//   (rules.R007.camel-case.test.ts)  Doesn't match: `SSO` (no test)
+//   Doesn't match: `SSO`
 const CONFIG_SEGMENTS = verboseRegex('g')`
   ${QUOTED_KEY}               # a quoted key (split)
   |

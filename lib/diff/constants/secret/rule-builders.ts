@@ -23,7 +23,6 @@ export const valueRule = (name: string, regex: RegExp): SecretScan => ({
 
 // RX-097: the catch-all `*_secret` rule (GENERIC_SECRET).
 //   Matches: `client_secret = "abcd1234"`  Doesn't match: `const secret = getSecret();`
-//   (rules.R007.generic-secret.test.ts)
 export const genericRule = (fileKind: SecretFileKind): SecretScan => ({
   name: 'GENERIC_SECRET',
   kind: 'name',
@@ -36,7 +35,6 @@ export const genericRule = (fileKind: SecretFileKind): SecretScan => ({
 
 // RX-100: a name that contains `core`.
 //   Matches: `const gh_token = "abcd1234";`  Doesn't match: `type GITHUB_TOKEN_KIND = "classic";`
-//   (rules.R007.named-rules.test.ts)
 export const assignedNameRules = (
   name: string,
   core: RegExp | string,

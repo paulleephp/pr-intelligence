@@ -6,14 +6,12 @@ import { verboseRegex } from '../verbose'
 
 export const CONFIG_FILE_PATTERNS: readonly RegExp[] = [
   // Matches: `.env.production`  Doesn't match: `.envrc`, which is a shell file
-  //   (rules.R007.unquoted-values.test.ts)
   verboseRegex`
     ^ \.env              # .env at the start of the name
     ${OPTIONAL_SUFFIX}   # optional suffix such as .production
     $                    # nothing after it (not .envrc)
   `,
   // Matches: `dockerfile.prod`  Doesn't match: `dockerfile.ts`
-  //   (rules.R007.unquoted-values.test.ts)
   verboseRegex`
     ^ dockerfile
     (?:                 # optional suffix:
@@ -27,7 +25,6 @@ export const CONFIG_FILE_PATTERNS: readonly RegExp[] = [
   `,
   // A config file extension.
   //   Matches: `app.yml`, `prod.tfvars`  Doesn't match: `app.json`
-  //   (rules.R007.unquoted-values.test.ts)
   verboseRegex`
     \. (?: env | ya?ml | ini | toml | conf | cfg | tfvars ) $
   `,
@@ -35,7 +32,7 @@ export const CONFIG_FILE_PATTERNS: readonly RegExp[] = [
 
 export const SHELL_FILE_PATTERNS: readonly RegExp[] = [
   /^\.envrc$/,
-  // Matches: `deploy.sh`  Doesn't match: `envrc.ts`  (rules.R007.unquoted-values.test.ts)
+  // Matches: `deploy.sh`  Doesn't match: `envrc.ts`
   verboseRegex`
     \. (?: sh | bash | zsh )   # a shell script extension
     $                          # at the end of the name
@@ -43,6 +40,6 @@ export const SHELL_FILE_PATTERNS: readonly RegExp[] = [
 ]
 
 // A YAML file. Its camelCase names aren't split.
-//   Matches: `config/app.yml`  (rules.R007.camel-case.test.ts)
-//   Doesn't match: `src/yml.ts`  (rules.R007.unquoted-values.test.ts)
+//   Matches: `config/app.yml`
+//   Doesn't match: `src/yml.ts`
 export const YAML_FILE = /\.ya?ml$/i
