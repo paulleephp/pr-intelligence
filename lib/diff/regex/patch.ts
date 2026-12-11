@@ -6,9 +6,10 @@ import { verboseRegex } from './verbose'
 //   Matches: `@@ -10,7 +10,8 @@` (captures `10`)
 //   Doesn't match: `@@@ x` (no test)  (parse-patch.test.ts)
 export const NEW_FILE_START = verboseRegex`
-  ^ @@ \x20
+  ^ @@                  # @@ at the start of the line
+  \x20                  # a space
   - \d+ (?: , \d+ )?    # old file: -start, then an optional ,count
-  \x20
+  \x20                  # a space
   \+ ( \d+ )            # new file: +start, captured
 `
 
@@ -16,6 +17,6 @@ export const NEW_FILE_START = verboseRegex`
 //   Matches: `+++ b/src/index.ts`  (parse-patch.test.ts)  Doesn't match: `+++ counter` (no test)
 export const FILE_HEADER = verboseRegex`
   ^ ( --- | \+\+\+ )         # old or new file marker
-  \x20
+  \x20                       # a space
   ( a/ | b/ | /dev/null )    # an a/ or b/ path, or /dev/null
 `
