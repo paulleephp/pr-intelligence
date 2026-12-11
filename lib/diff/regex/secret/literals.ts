@@ -8,7 +8,6 @@ import { verboseRegex } from '../verbose'
 
 // For code. A plain `$` is just text in JS.
 //   Matches: `"$uperS3cretValue"`  Doesn't match: `${prefix}-abcd` in backticks
-//   (rules.R007.generic-secret.test.ts)
 const INTERPOLATION = verboseRegex`
   (?!             # not
     ${QUOTE}?     #   an optional quote,
@@ -17,7 +16,7 @@ const INTERPOLATION = verboseRegex`
 `
 
 // For config files.
-//   Matches: `abcd1234`  Doesn't match: `"$VAULT_SECRET"`  (rules.R007.unquoted-values.test.ts)
+//   Matches: `abcd1234`  Doesn't match: `"$VAULT_SECRET"`
 const CONFIG_VARIABLE = verboseRegex`
   (?!             # not
     ${QUOTE}?     #   an optional quote,
@@ -28,7 +27,6 @@ const CONFIG_VARIABLE = verboseRegex`
 
 // For shell scripts.
 //   Matches: `abcd1234`  Doesn't match: `$(vault read -field=value secret/app)`
-//   (rules.R007.unquoted-values.test.ts)
 const SHELL_REFERENCE = verboseRegex`
   (?!
     ${SHELL_QUOTE}?      # an optional quote (a backtick is a command, below)
@@ -41,8 +39,8 @@ const SHELL_REFERENCE = verboseRegex`
 `
 
 // Words that can't be a secret. A quoted word still counts.
-//   Matches: `"true"`  (rules.R007.camel-case.test.ts)
-//   Doesn't match: `true`  (rules.R007.generic-secret.test.ts)
+//   Matches: `"true"`
+//   Doesn't match: `true`
 const NON_LITERAL_WORDS = verboseRegex`
   (?!
     (?:
@@ -59,8 +57,8 @@ const NON_LITERAL_WORDS = verboseRegex`
 `
 
 // `\1` is the opening quote: the only group in the built regexes.
-//   Matches: `"abcd"`, `"abcdefg` at the end of a line  (rules.R007.long-lines.test.ts)
-//   Doesn't match: `"abc"`  (rules.R007.keyword-decisions.test.ts)
+//   Matches: `"abcd"`, `"abcdefg` at the end of a line
+//   Doesn't match: `"abc"`
 const QUOTED_VALUE = verboseRegex`
   ( ${QUOTE} )              # opening quote, captured as group 1
   [^"'\`\n]{4,}             # 4 or more characters: no quote, backtick or newline
@@ -73,7 +71,6 @@ const QUOTED_VALUE = verboseRegex`
 
 // QUOTED_VALUE for shell scripts.
 //   Matches: `"hunter2xyz"`  Doesn't match: a command in backticks
-//   (rules.R007.keyword-names.test.ts)
 const SHELL_QUOTED_VALUE = verboseRegex`
   ( ${SHELL_QUOTE} )        # opening quote, captured as group 1
   [^"'\`\n]{4,}             # 4 or more characters: no quote, backtick or newline
@@ -86,7 +83,6 @@ const SHELL_QUOTED_VALUE = verboseRegex`
 
 // A setting that is read, not a secret.
 //   Matches: `settings.oauth.secret`  Doesn't match: `abcd1234`
-//   (rules.R007.unquoted-values.test.ts)
 const DOTTED_REFERENCE = verboseRegex`
   [A-Za-z_$]                # a name: a letter, _ or $,
   [\w$]*                    #   then any letters, digits, _ or $
@@ -100,7 +96,7 @@ const DOTTED_REFERENCE = verboseRegex`
   )
 `
 
-// Matches: `hunter2xyz`  Doesn't match: `hunter2xyz db`  (rules.R007.keyword-decisions.test.ts)
+// Matches: `hunter2xyz`  Doesn't match: `hunter2xyz db`
 const BARE_VALUE = verboseRegex`
   (?! ${DOTTED_REFERENCE} )   # not a dotted setting name
   [^\s"'\`,;(){}]{4,}         # 4 or more characters: no space, quote, backtick , ; ( ) { }
@@ -119,7 +115,6 @@ const BARE_VALUE = verboseRegex`
 // A single `|` would make the value a union of TypeScript literal types. Code only: in a
 //   shell script `|` is a pipe.
 //   Matches: `"hashed";`  Doesn't match: `"plain" | "hashed";`
-//   (rules.R007.keyword-decisions.test.ts)
 const NOT_UNION = verboseRegex`
   (?!          # not
     \s* \|     #   a |, after any spaces,
@@ -129,7 +124,7 @@ const NOT_UNION = verboseRegex`
 
 // RX-093: per file kind. Each is a piece of the name rules (constants/secret/rule-builders.ts).
 //   Matches: `"hunter2xyz"` in code, `hunter2xyz` in `.env`
-//   Doesn't match: `hunter2xyz` in code  (rules.R007.keyword-names.test.ts)
+//   Doesn't match: `hunter2xyz` in code
 export const LITERAL_AFTER: Record<SecretFileKind, RegExp> = {
   code: verboseRegex`
     ${INTERPOLATION}         # not a template interpolation
