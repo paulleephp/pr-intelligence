@@ -5,7 +5,7 @@ import { verboseRegex } from '../verbose'
 // name alone, in lower case. Shell is checked first.
 
 export const CONFIG_FILE_PATTERNS: readonly RegExp[] = [
-  // RX-077: a `.env` file, optionally with a suffix.
+  // RX-077
   //   Matches: `.env.production`  Doesn't match: `.envrc`, which is a shell file
   //   (rules.R007.unquoted-values.test.ts)
   verboseRegex`
@@ -13,7 +13,7 @@ export const CONFIG_FILE_PATTERNS: readonly RegExp[] = [
     ${OPTIONAL_SUFFIX}   # optional suffix such as .production
     $                    # nothing after it (not .envrc)
   `,
-  // RX-078: a Dockerfile, optionally with a suffix that isn't a source-code extension.
+  // RX-078
   //   Matches: `dockerfile.prod`  Doesn't match: `dockerfile.ts`
   //   (rules.R007.unquoted-values.test.ts)
   verboseRegex`
@@ -37,9 +37,12 @@ export const CONFIG_FILE_PATTERNS: readonly RegExp[] = [
 
 export const SHELL_FILE_PATTERNS: readonly RegExp[] = [
   /^\.envrc$/,
-  // RX-080: a shell script extension.
+  // RX-080
   //   Matches: `deploy.sh`  Doesn't match: `envrc.ts`  (rules.R007.unquoted-values.test.ts)
-  verboseRegex`\. (?: sh | bash | zsh ) $`,
+  verboseRegex`
+    \. (?: sh | bash | zsh )   # a shell script extension
+    $                          # at the end of the name
+  `,
 ]
 
 // RX-081: a YAML file. Its camelCase names aren't split.
