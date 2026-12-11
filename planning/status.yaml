@@ -168,7 +168,7 @@ waiting_on_user:
     text: "Merge #146 into sprint-7-t22, then #145 into sprint-7"
     ref: S7-T22
   - kind: manual-check
-    text: 'calcom/cal.diy#24207 on the S7-T22 branch: no findings for .env.example, migration.sql, package.json; "Not JS/TS" label; "(binary, no diff or not JS/TS)"; filesToReview in /api/pr/analysis'
+    text: 'calcom/cal.diy#24207 on the S7-T22 branch: 0 findings (was high, 4); no Database or Configuration area; 5 files "Not JS/TS", none counted as None; note says "(binary, no diff or not JS/TS)"; 5 filesToReview entries in /api/pr/analysis'
     ref: S7-T22
   - kind: start-session
     text: Start galbi for D19
