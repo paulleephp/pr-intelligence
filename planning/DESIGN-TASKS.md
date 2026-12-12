@@ -328,5 +328,5 @@ The user's change, no design choice left: the PR input's placeholder becomes "En
 ## D20. Review size and the largest file (Sprint 7, S7-T26) (galbi, S) — after D19; added by the user, 2026-12-12
 - **Review size (R008):** the first finding about the whole PR rather than a file (low, medium or high by lines changed; none under 100). Where it shows in the results (near the summary, with the other findings, or both), with the line count and one short line saying why size matters for review.
 - **Largest file in Blast radius:** a third measure next to files and modules, with the file name, its counted lines and its level (neutral badges, like the other blast-radius measures).
-- A short note on what isn't counted (tests, fixtures, mocks, locale files, formatting-only changes), without crowding the section.
+- A short note on what isn't counted (tests, fixtures, mocks, locale files, config files, stories, formatting-only changes), without crowding the section.
 **Acceptance:** prototype in `design/` at mobile and desktop widths; copy for the user's approval.
