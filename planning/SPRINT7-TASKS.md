@@ -470,11 +470,11 @@ Replaces boba's task A (splitting `LITERAL_AFTER` into code, config and shell fi
 **Docs (mochi, on merge):** REGEX-INVENTORY (RX-100, RX-107 to RX-117), CODER.md §13 if a new pattern for list-based checks emerges.
 
 ## S7-T24. Show the "look at these files" list (takoyaki, S–M) — after D19 and S7-T22 merge; added by the user, 2026-12-11
-Build D19's design with `analysis.filesToReview` from S7-T22 (#145), and replace the "Not JS/TS" placeholder label for the `not-js-ts` unscanned reason with D19's copy. Update the landing samples (`app/components/landing/samples.ts`), which count R003/R005 findings. Remove anything in the UI that only showed the retired rules (e.g. empty Affected Areas). Neutral styling, as D19 has it: these aren't findings. Ships to `main` in the same release as S7-T22.
+Recount `severityCounts` in the landing samples too: R001 findings are low after S7-T25 (boba). Build D19's design with `analysis.filesToReview` from S7-T22 (#145), and replace the "Not JS/TS" placeholder label for the `not-js-ts` unscanned reason with D19's copy. Update the landing samples (`app/components/landing/samples.ts`), which count R003/R005 findings. Remove anything in the UI that only showed the retired rules (e.g. empty Affected Areas). Neutral styling, as D19 has it: these aren't findings. Ships to `main` in the same release as S7-T22.
 **Acceptance:** standard checks; "Manual checks" note for the user (a PR touching `.env`, a migration and `package.json`; what the list shows at mobile and desktop widths).
 **Tests (kimchi, after merge):** rendering per kind; no list when there are no such files.
 
-## S7-T25. Severity rebalance: R013 medium, R001 and R014 low (boba, XS; kimchi tests) — after #145 and #146 merge; added by the user, 2026-12-12
+## S7-T25. Severity rebalance: R013 medium, R001 and R014 low (boba, XS; kimchi tests) — **#148 open (2026-12-12), in review; kimchi's tests go into `sprint-7-t25` as with #146**; added by the user, 2026-12-12
 **Why (user, 2026-12-12, raised by kimchi):** after S7-T22, six of nine rules were high and none low. R013 fires on any hashing call (e.g. a new `bcrypt.hash(pw, 10)`); R001 and R014 are path-only signals, and `auth/` gave medium while `security/` gave high.
 - `lib/diff/util/risk-scoring.ts`: R013 high → medium; R001 medium → low; R014 high → low. No other change (R007 critical; R002, R012, R015, R016 high; R010 medium). Result: 1 critical, 4 high, 2 medium, 2 low. Low stays in the UI.
 - R008 is redefined in S7-T26, not here.

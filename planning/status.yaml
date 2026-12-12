@@ -19,7 +19,7 @@ tasks:
   - id: S7-T23
     title: R007 name rules as data instead of 102 long regexes
     owner: boba
-    status: queued
+    status: in-progress
   - id: D19
     title: '"You may want to look at these files" design'
     owner: galbi
@@ -35,8 +35,9 @@ tasks:
   - id: S7-T25
     title: "Severity rebalance: R013 medium, R001 and R014 low"
     owner: boba
-    status: queued
-    note: Three lines in risk-scoring.ts; kimchi updates the tests
+    status: in-review
+    prs: [148]
+    note: kimchi's test PR goes into sprint-7-t25; merge it first, then #148
 
   - id: S7-T26
     title: "Size: review size for the PR, largest file in blast radius"
