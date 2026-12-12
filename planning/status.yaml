@@ -35,15 +35,14 @@ tasks:
   - id: S7-T25
     title: "Severity rebalance: R013 medium, R001 and R014 low"
     owner: boba
-    status: ready-to-merge
+    status: merged
     prs: [148, 149]
-    note: "#149 merged into sprint-7-t25; #148 (with the Severity enum commit) passed review"
 
   - id: S7-T26
     title: "Size: review size for the PR, largest file in blast radius"
     owner: boba
     status: blocked
-    blocked_by: [S7-T25, D20]
+    blocked_by: [D20]
     note: R008 redefined as a PR-level review-size finding; largest file in blast radius. takoyaki builds after D20
   - id: D20
     title: Review size and the largest file (design)
@@ -192,9 +191,6 @@ tasks:
     blocked_by: [S7-T16]
 
 waiting_on_user:
-  - kind: merge
-    text: "Merge #148 into sprint-7"
-    ref: S7-T25
   - kind: release
     text: "Don't release sprint-7 to main before S7-T24: S7-T22 removes findings and the files-to-review list isn't on the page yet"
     ref: S7-T24

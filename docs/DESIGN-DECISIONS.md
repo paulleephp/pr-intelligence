@@ -19,7 +19,7 @@ Why PR Intelligence works the way it does. This is the decision log: every decis
 Each rule, what it flags and its history: [RULES.md](RULES.md).
 
 - **Flag only what a diff can judge.** A navigation write is flagged only when its value isn't a plain relative or `http(s)` string, because a `javascript:` URL can run script in the visitor's browser. HTTP calls aren't flagged: whether a call is guarded can't be told from a diff.
-- **Weak signals get low severity (planned, S7-T25, 2026-12-12).** Checks that only look at a file's path are low, and password hashing is medium because it fires on any hashing call.
+- **Weak signals get lower severity (2026-12-12).** Checks that only look at a file's path are low, and password hashing is medium because it fires on any hashing call.
 - **Size is measured two ways (planned, S7-T26, 2026-12-12).** Lines changed across the PR drive review risk, because review quality drops as size grows (SmartBear/Cisco study, Google's engineering practices), so a large PR gets a finding. One large file drives blast radius: it often means a module does too much, invites merge conflicts and overloads the reviewer. Tests, fixtures, mocks, locale files, config files, Storybook stories, lockfiles and formatting-only changes don't count.
 
 ## Visual elements

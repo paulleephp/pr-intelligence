@@ -407,7 +407,7 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 **Acceptance:** standard checks; "Manual checks" note for the user (a PR touching `.env`, a migration and `package.json`; what the list shows at mobile and desktop widths).
 **Tests (kimchi, after merge):** rendering per kind; no list when there are no such files.
 
-## S7-T25. Severity rebalance: R013 medium, R001 and R014 low (boba, XS; kimchi tests) — **#148 passed review (banh-mi); tests in #149 into `sprint-7-t25` (fixtures now use real R001/R013 findings: `auth.config.ts` low, `src/users/password.ts` medium)**; added by the user, 2026-12-12
+## S7-T25. Severity rebalance: R013 medium, R001 and R014 low (boba, XS; kimchi tests) — **merged (#148 with tests #149, 2026-12-12)**; added by the user, 2026-12-12
 **Why (user, 2026-12-12, raised by kimchi):** after S7-T22, six of nine rules were high and none low. R013 fires on any hashing call (e.g. a new `bcrypt.hash(pw, 10)`); R001 and R014 are path-only signals, and `auth/` gave medium while `security/` gave high.
 - `lib/diff/util/risk-scoring.ts`: R013 high → medium; R001 medium → low; R014 high → low. No other change (R007 critical; R002, R012, R015, R016 high; R010 medium). Result: 1 critical, 4 high, 2 medium, 2 low. Low stays in the UI.
 - R008 is redefined in S7-T26, not here.

@@ -18,13 +18,13 @@ Other changed files, such as config, `.env`, migrations, dependency manifests, C
 
 | Rule | Flags | Severity | Looks at |
 |------|-------|----------|----------|
-| R001 | Authentication files modified | medium | Path |
+| R001 | Authentication files modified | low | Path |
 | R002 | Authentication check potentially removed | high | Code |
 | R007 | Private key, API key or password | critical | Code |
 | R010 | Test files removed | medium | Path |
 | R012 | Insecure crypto algorithm | high | Code |
-| R013 | Password hashing changed | high | Code |
-| R014 | Security-sensitive path modified | high | Path |
+| R013 | Password hashing changed | medium | Code |
+| R014 | Security-sensitive path modified | low | Path |
 | R015 | Unsafe navigation: `window.location` set from a dynamic value | high | Code |
 | R016 | Dangerous code execution or DOM sink | high | Code |
 
@@ -61,7 +61,6 @@ New `eval(…)`, `new Function(…)`, `innerHTML`/`outerHTML` writes, `document.
 
 ## Planned changes
 
-- **Severities (S7-T25):** R013 high → medium, R001 medium → low, R014 high → low.
 - **Review size (S7-T26):** R008 becomes a finding for the whole PR by lines changed (100–199 low, 200–400 medium, over 400 high), and blast radius gets the largest file as a third measure. Tests, fixtures, mocks, locale files, config files, Storybook stories and formatting-only changes don't count.
 
 ## Retired IDs
