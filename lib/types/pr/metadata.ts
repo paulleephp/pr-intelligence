@@ -89,6 +89,7 @@ export interface PRAnalysisResponse {
 export interface ErrorResponse {
   error: string
   status: number
+  retryAfter?: number // Seconds, sent as Retry-After with a 429; not in the response body.
 }
 
 export type ServerResponse<T> = T | ErrorResponse

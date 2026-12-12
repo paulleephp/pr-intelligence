@@ -1,7 +1,9 @@
 import { HTTP_STATUS } from '@/lib/constants'
 import type { GitHubRequestError, GitHubResponseHeaders } from '@/types/github/errors'
 import type { ErrorResponse } from '@/types/pr/metadata'
+import { gitHubRetryAfter } from './budget'
 import {
+  busyMessage,
   GITHUB_ERROR_MESSAGES,
   GITHUB_RATE_LIMIT_EXHAUSTED,
   GITHUB_RATE_LIMIT_REMAINING_HEADER,
@@ -31,7 +33,12 @@ export const toGitHubErrorResponse = (error: unknown): ErrorResponse => {
 
   if (isRateLimited(status, headers)) {
     console.error('GitHub rate limit exceeded:', error)
-    return { error: GITHUB_ERROR_MESSAGES.RATE_LIMIT, status: HTTP_STATUS.TOO_MANY_REQUESTS }
+    const retryAfter = gitHubRetryAfter(headers)
+    return {
+      error: retryAfter ? busyMessage(retryAfter) : GITHUB_ERROR_MESSAGES.RATE_LIMIT,
+      status: HTTP_STATUS.TOO_MANY_REQUESTS,
+      retryAfter,
+    }
   }
   if (status === HTTP_STATUS.UNAUTHORIZED) {
     console.error('GitHub rejected the token:', error)
