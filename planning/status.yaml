@@ -19,7 +19,8 @@ tasks:
   - id: S7-T23
     title: R007 name rules as data instead of 102 long regexes
     owner: boba
-    status: in-progress
+    status: queued
+    note: After S7-T21
   - id: D19
     title: '"You may want to look at these files" design'
     owner: galbi
@@ -54,8 +55,8 @@ tasks:
   - id: S7-T19
     title: Security hardening (private brief)
     owner: boba
-    status: queued
-    note: Prioritized, boba's next task
+    status: in-progress
+    note: Sent to boba 2026-12-12
   - id: S7-T20
     title: Overall request budget (private brief)
     owner: boba
@@ -144,8 +145,8 @@ tasks:
   - id: S7-T17
     title: "R015: mailto: and tel: literals are safe"
     owner: boba
-    status: on-hold
-    note: Proposed; waiting for the user's go
+    status: queued
+    note: "Go (user, 2026-12-12); after S7-T23"
 
   # AI work (on hold until S7-T16 says go, user 2026-12-06)
   - id: S7-T27
@@ -198,17 +199,8 @@ waiting_on_user:
     text: Start galbi for D19
     ref: D19
   - kind: decision
-    text: "Can a lookaround around one shared piece, like (?! ${DOTTED_REFERENCE} ), stay on one line? (CODER.md §13 says yes)"
-    ref: P15
-  - kind: decision
-    text: "Clean up #142/#143 regex comments to the new layout rules?"
-    ref: P15
-  - kind: decision
-    text: "Before M3: how long metrics records are kept (12 months proposed) and the privacy and terms wording"
+    text: "Before M3: approve the privacy and terms wording (retention decided: 12 months)"
     ref: M3
-  - kind: decision
-    text: "S7-T17 (R015 mailto:/tel:): go or drop?"
-    ref: S7-T17
 
 next_sprint:
   - id: S8-R1

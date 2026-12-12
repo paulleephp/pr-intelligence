@@ -8,7 +8,7 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 
 **Order**
 - **JS/TS-only findings (user, 2026-12-11):** D19 (galbi, the "look at these files" note) can start now; S7-T22 (boba) after #144 merges, then S7-T23 (boba, R007 name rules as data); S7-T24 (takoyaki) after D19 and S7-T22. S7-T22 and S7-T24 reach `main` in the same release. Details in the section before S7-T22.
-- **boba's next tasks: S7-T19, then S7-T20, then S7-T21** (user, 2026-12-09; security and hosting work, briefs in `private/HOSTING-AND-SECURITY.md`).
+- **boba's queue (2026-12-12):** S7-T19 → S7-T20 → S7-T21 (security and hosting, briefs in `private/HOSTING-AND-SECURITY.md`; user, 2026-12-09) → S7-T23 → S7-T17 (user: go, 2026-12-12) → M1 → the P15 comment cleanup (later, user 2026-12-12).
 - **After S7-T21: usage metrics M1 (boba, SQLite) with M2 (galbi) and M3 (takoyaki)** from `METRICS-AND-PRIVACY.md` (user, 2026-12-09). The privacy page ships in the same release as the recording, or before it. Open for the user before M3: how long records are kept (proposed 12 months) and the wording.
 - **Before everything else: D13, then S7-T6** (after submit: scroll to the results, hide the input, analyze another PR; user, 2026-12-05, "higher priority than the rest"). Independent of the AI work.
 - **Next: the results page in reading order (user, 2026-12-05, "second prioritized task"):** D16 (galbi, layout, includes the D15 tooltip) and S7-T8 (boba, repository info) in parallel, then S7-T9 (takoyaki, the new layout), then S7-T7 (the Blast radius tooltip, on the heading where S7-T9 puts it).
@@ -312,7 +312,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 **Acceptance:** the data set's answers are written down before any AI run (in the PR before the user runs it); the harness runs with one command and a key from the environment; no key in the repo, in logs or in any agent's session; no browser.
 
 
-## S7-T17. R015: `mailto:` and `tel:` literals are safe (boba, S) — **proposed, waiting for the user's go**; after #136 merges; proposed by boba, 2026-12-08 (user: "we'll tackle that separately")
+## S7-T17. R015: `mailto:` and `tel:` literals are safe (boba, S) — **go (user, 2026-12-12)**; proposed by boba, 2026-12-08
 **Problem:** R015's safe targets are only relative paths, `?`, `#` and `http(s)://`, so any other string literal is flagged. `window.location.href = "mailto:support@example.com"` and `"tel:…"` are false alarms: they can't run script, and they're common.
 **Depends on:** #136 merged (same file, `lib/diff/regex/navigation.ts`).
 **Scope**

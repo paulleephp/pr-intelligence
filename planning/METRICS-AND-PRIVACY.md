@@ -33,7 +33,7 @@ For a failed analysis: the time, the error type and the duration only, **with no
 **Order:** M1 and M2 in parallel, then M3. The privacy page goes live in the same release as the recording, or before it.
 
 ## Open
-- How long records are kept. Proposed: 12 months.
+- ~~How long records are kept.~~ **12 months (user, 2026-12-12).**
 - The user's approval of the wording.
 
 ## Draft: privacy policy
