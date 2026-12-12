@@ -220,3 +220,9 @@ next_sprint:
     owner: mochi
     status: queued
     note: With boba; research only, no move without the user's decision
+  - id: S8-C1
+    title: Renumber the rules R01 to R10
+    owner: boba
+    status: blocked
+    blocked_by: [S7-T26, S7-T23]
+    note: Proposed mapping in SPRINT8.md; kimchi renames tests

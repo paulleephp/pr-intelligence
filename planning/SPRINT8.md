@@ -22,3 +22,25 @@ User's draft, not scoped yet. Some lines predate the Claude-only decision (`docs
 - What breaks on serverless, and the fix for each: the per-visitor rate limit and the overall GitHub budget (S7-T20) are kept in memory, which instances don't share (shared store such as Upstash Redis?); usage metrics (M1) use SQLite on our disk (hosted database instead?); security headers and CSP (S7-T19, S7-T14) move to `vercel.json`; the deploy workflow, `/health` and the release check (S7-T11).
 - Cost today (VPS per month) against cost on Vercel plus any outside services.
 **Output:** a short comparison for the user with a recommendation (stay, move, or move later), and what each option means for tasks already done or planned. Decision recorded in `docs/DESIGN-DECISIONS.md`.
+
+## S8-C1. Renumber the rules R01 to R10 (boba, then kimchi; S–M) — next sprint, after S7-T26 and S7-T23 merge; added by the user, 2026-12-12
+**Why (user, 2026-12-12):** with eight IDs retired (R003, R004, R005, R006, R009, R011, R017, R018), the numbering has many gaps. Two-digit IDs start a new series, so a new ID can never be confused with an old three-digit one; this replaces "retired IDs are never reused" (`docs/DESIGN-DECISIONS.md`).
+**Proposed mapping (current order kept; the user can reorder before it starts):**
+
+| New | Old | Rule |
+|-----|-----|------|
+| R01 | R001 | Authentication files modified |
+| R02 | R002 | Authentication check potentially removed |
+| R03 | R007 | Secrets |
+| R04 | R008 | Review size (S7-T26) |
+| R05 | R010 | Test files removed |
+| R06 | R012 | Insecure crypto algorithm |
+| R07 | R013 | Password hashing changed |
+| R08 | R014 | Security-sensitive path modified |
+| R09 | R015 | Unsafe navigation |
+| R10 | R016 | Dangerous code execution or DOM sink |
+
+- **Code (boba):** `RISK_RULES` keys and every reference (about 360 in 56 files today, including messages, schemas, fixtures and the landing samples). The API's rule IDs change, so the frontend and Zod schemas change in the same PR. Test file names such as `rules.R007.*.test.ts` are renamed by kimchi.
+- **One PR, no behaviour change:** same findings and severities before and after, checked on a few saved PRs; only the IDs differ.
+- **Tests (kimchi):** a test PR into boba's branch (as with #146), renaming test files and IDs.
+**Docs (mochi, on merge):** `docs/RULES.md` (with an old → new table for anyone following earlier links), `docs/DESIGN-DECISIONS.md`, `docs/KNOWN-LIMITATIONS.md`, `docs/FEATURES.md`, REGEX-INVENTORY, TESTING.md, CODER.md, and open briefs that name rule IDs (the AI tasks, S7-T27).
