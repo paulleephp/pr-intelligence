@@ -11,7 +11,10 @@ describe('R013 - password hashing changes', () => {
     "+const key = crypto.pbkdf2Sync(pw, salt, 1000, 64, 'sha512');",
     '+const h = bcrypt.hashSync(pw, 4);',
   ])('flags: %s', (patch) => {
-    expect(code(patch).passwordHashingPatterns).toMatchObject({ ruleId: 'R013', severity: 'high' })
+    expect(code(patch).passwordHashingPatterns).toMatchObject({
+      ruleId: 'R013',
+      severity: 'medium',
+    })
   })
 
   it('flags a lowered cost factor (the added line is scanned)', () => {

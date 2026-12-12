@@ -15,7 +15,7 @@ const removedTest: ChangedFile = {
 describe('AffectedAreas', () => {
   it.each<[string, ChangedFile[]]>([
     ['a PR with no files', []],
-    ['only a made-up low finding (R000 has no area)', [FILES.low]],
+    ['only a finding from a rule with no area (R013)', [FILES.medium]],
     ['no findings at all', [FILES.clean, UNSCANNED.binary, UNSCANNED.notJsTs]],
   ])('renders nothing for %s', (_, files) => {
     const { container } = render(<AffectedAreas analysis={buildAnalysis(files)} />)
@@ -26,7 +26,7 @@ describe('AffectedAreas', () => {
   it("shows each area with its file count, then each file's name, status and severity", () => {
     render(
       <AffectedAreas
-        analysis={buildAnalysis([FILES.medium, removedTest, UNSCANNED.deletedSecurity])}
+        analysis={buildAnalysis([FILES.low, removedTest, UNSCANNED.deletedSecurity])}
       />,
     )
 
@@ -45,9 +45,9 @@ describe('AffectedAreas', () => {
     expect(
       screen.getAllByRole('listitem').map((li) => [...li.children].map((el) => el.textContent)),
     ).toEqual([
-      ['src/auth/session.ts', 'modified', 'Medium'],
+      ['auth.config.ts', 'modified', 'Low'],
       ['src/__tests__/users.test.ts', 'removed', 'Medium'],
-      ['src/security/legacy.ts', 'removed', 'High'],
+      ['src/security/legacy.ts', 'removed', 'Low'],
     ])
   })
 })

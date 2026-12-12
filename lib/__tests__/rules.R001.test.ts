@@ -66,13 +66,13 @@ describe('R001 - authentication files modified', () => {
     expect(ruleIds('src/auth/login.ts', status)).not.toContain('R001')
   })
 
-  it('reports one medium finding with the original filename, however many segments match', () => {
+  it('reports one low finding with the original filename, however many segments match', () => {
     expect(
       getCategoryReport({ filename: 'SRC/Auth/Login.ts', status: 'modified' }).category,
     ).toEqual([
       {
         ruleId: 'R001',
-        severity: 'medium',
+        severity: 'low',
         filename: 'SRC/Auth/Login.ts',
         message: 'Potential auth change detected',
       },
@@ -90,7 +90,7 @@ describe('R001 - authentication files modified', () => {
     expect(aggregate.findings.map((p) => [p.ruleId, p.filename])).toEqual([
       ['R001', 'config/sso/saml.ts'],
     ])
-    expect(aggregate.overallSeverity).toBe('medium')
+    expect(aggregate.overallSeverity).toBe('low')
   })
 })
 

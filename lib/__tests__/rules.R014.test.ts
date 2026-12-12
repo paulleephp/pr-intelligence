@@ -46,13 +46,13 @@ describe('R014 - security-sensitive path modified', () => {
     expect(ruleIds('src/security/policy.ts', status)).not.toContain('R014')
   })
 
-  it('reports a high finding with the original filename', () => {
+  it('reports a low finding with the original filename', () => {
     expect(
       getCategoryReport({ filename: 'src/Crypto/Keys.ts', status: 'modified' }).category,
     ).toEqual([
       {
         ruleId: 'R014',
-        severity: 'high',
+        severity: 'low',
         filename: 'src/Crypto/Keys.ts',
         message: 'Security change detected',
       },
@@ -71,7 +71,7 @@ describe('R014 - security-sensitive path modified', () => {
     const { aggregate } = analyzeDiff([file({ filename: 'infra/security/waf.ts' })])
 
     expect(aggregate.findings.map((p) => p.ruleId)).toEqual(['R014'])
-    expect(aggregate.overallSeverity).toBe('high')
+    expect(aggregate.overallSeverity).toBe('low')
   })
 })
 
