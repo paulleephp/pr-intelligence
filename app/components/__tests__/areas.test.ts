@@ -90,7 +90,7 @@ describe('buildAffectedAreas', () => {
 
   // Each area has one path rule, which fires once per file, so the second finding is added by hand.
   it('lists a file once in an area, even when two of its findings map there', () => {
-    const analysis = buildAnalysis([FILES.medium]) // R001
+    const analysis = buildAnalysis([FILES.low]) // R001
     const { findings } = analysis.analysis.aggregate
 
     expect(buildAffectedAreas(withFindings(analysis, [...findings, ...findings]))).toEqual([
@@ -100,22 +100,28 @@ describe('buildAffectedAreas', () => {
 
   // Changed 2026-11-24 (14ea6e0): a file's severity in an area comes from that area's findings
   // only. Before, every area showed the file's overall severity.
-  it("lists a file in both auth/ and security/ under both, each with that area's severity", () => {
-    const tokens = file('src/auth/security/tokens.ts') // R001 medium + R014 high
+  // R001 and R014 are both low since S7-T25, so the removed test file (R010, medium) shows it.
+  it("lists a file in two areas, each with that area's severity", () => {
+    const removedTest = file('src/auth/__tests__/session.test.ts', {
+      status: 'removed',
+      additions: 0,
+      deletions: 12,
+      patch: '',
+    }) // R001 low + R010 medium
 
     expect(
-      areasOf([tokens]).map(({ area, files }) => [area, files.map((f) => f.severity)]),
+      areasOf([removedTest]).map(({ area, files }) => [area, files.map((f) => f.severity)]),
     ).toEqual([
-      ['auth', ['medium']],
-      ['security', ['high']],
+      ['auth', ['low']],
+      ['tests', ['medium']],
     ])
   })
 
   it("leaves findings from rules outside the area out of the file's severity there", () => {
-    const authHash = file('src/auth/hash.ts', { patch: '@@ -1 +1 @@\n+const d = md5(input);' }) // R001 medium + R012 high
+    const authHash = file('src/auth/hash.ts', { patch: '@@ -1 +1 @@\n+const d = md5(input);' }) // R001 low + R012 high
 
     expect(areasOf([authHash]).find((group) => group.area === 'auth')?.files).toEqual([
-      { filename: 'src/auth/hash.ts', status: 'modified', severity: 'medium' },
+      { filename: 'src/auth/hash.ts', status: 'modified', severity: 'low' },
     ])
   })
 
@@ -124,14 +130,18 @@ describe('buildAffectedAreas', () => {
   it.each(['before', 'after'])(
     'keeps the highest severity when a lower finding in the same area comes %s it',
     (position) => {
-      const analysis = buildAnalysis([UNSCANNED.deletedSecurity]) // R014 high
+      const analysis = buildAnalysis([UNSCANNED.deletedSecurity]) // R014 low
       const lower: Pattern = {
         ruleId: 'R014',
-        severity: 'medium',
+        severity: 'low',
         filename: UNSCANNED.deletedSecurity.filename,
         message: 'Made-up lower finding',
       }
-      const { findings } = analysis.analysis.aggregate
+      // R014 gives low since S7-T25, so the engine's finding is raised to medium to stay higher.
+      const findings = analysis.analysis.aggregate.findings.map((f) => ({
+        ...f,
+        severity: 'medium' as const,
+      }))
 
       expect(
         buildAffectedAreas(
@@ -140,12 +150,12 @@ describe('buildAffectedAreas', () => {
             position === 'before' ? [lower, ...findings] : [...findings, lower],
           ),
         )[0].files,
-      ).toEqual([{ filename: 'src/security/legacy.ts', status: 'removed', severity: 'high' }])
+      ).toEqual([{ filename: 'src/security/legacy.ts', status: 'removed', severity: 'medium' }])
     },
   )
 
   it('shows status unknown for a finding on a file missing from changedFiles', () => {
-    const analysis = { ...buildAnalysis([FILES.medium]), changedFiles: [] }
+    const analysis = { ...buildAnalysis([FILES.low]), changedFiles: [] }
 
     expect(buildAffectedAreas(analysis)[0].files[0].status).toBe(UNKNOWN_STATUS)
   })
@@ -156,29 +166,29 @@ describe('buildAffectedAreas', () => {
     expect(areasOf(oneEach).map((group) => group.area)).toEqual(['auth', 'tests', 'security'])
   })
 
-  // One rule per area, so the medium finding is added by hand.
+  // One rule per area, so the high finding is added by hand.
   it('sorts the files in an area by severity, then by name', () => {
-    const analysis = buildAnalysis([file('src/security/b.ts'), file('src/security/a.ts')]) // R014 high
-    const medium: Pattern = {
+    const analysis = buildAnalysis([file('src/security/b.ts'), file('src/security/a.ts')]) // R014 low
+    const high: Pattern = {
       ruleId: 'R014',
-      severity: 'medium',
-      filename: 'src/security/0.ts',
-      message: 'Made-up medium finding',
+      severity: 'high',
+      filename: 'src/security/z.ts',
+      message: 'Made-up high finding',
     }
     const [security] = buildAffectedAreas(
-      withFindings(analysis, [medium, ...analysis.analysis.aggregate.findings]),
+      withFindings(analysis, [...analysis.analysis.aggregate.findings, high]),
     )
 
     expect(security.files.map((f) => [f.filename, f.severity])).toEqual([
-      ['src/security/a.ts', 'high'],
-      ['src/security/b.ts', 'high'],
-      ['src/security/0.ts', 'medium'],
+      ['src/security/z.ts', 'high'],
+      ['src/security/a.ts', 'low'],
+      ['src/security/b.ts', 'low'],
     ])
   })
 
   it.each<[string, ChangedFile[]]>([
     ['a PR with no files', []],
-    ['only a made-up low finding (R000 has no area)', [FILES.low]],
+    ['only a finding from a rule with no area (R013)', [FILES.medium]],
     ['no findings at all', [FILES.clean, UNSCANNED.binary, UNSCANNED.noPatch]],
     [
       'only an unchanged file in an auth folder',

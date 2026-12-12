@@ -39,8 +39,8 @@ describe('ChangedFilesTable', () => {
     expect(bodyRows().map((row) => cells(row)[0])).toEqual([
       'src/config.ts',
       'src/hash.ts',
-      'src/auth/session.ts',
-      'vite.config.ts',
+      'src/users/password.ts',
+      'auth.config.ts',
       'docs/example.ts',
     ])
   })
@@ -66,7 +66,7 @@ describe('ChangedFilesTable', () => {
   // The list shows the whole path, so only the table's File cell has a title (P13b, #54).
   it("shows the full path as a tooltip on the table's File cell only", () => {
     render(<ChangedFilesTable analysis={mixedReport().analysis} />)
-    const path = 'src/auth/session.ts'
+    const path = 'src/users/password.ts'
 
     expect(screen.getByTitle(path)).toBe(within(rowFor(path)).getAllByRole('cell')[0])
   })
@@ -108,14 +108,14 @@ describe('ChangedFilesTable', () => {
       ])
     })
 
-    // Path rules still run on unscanned JS/TS files (a removed security file is R014, high); the badge
+    // Path rules still run on unscanned JS/TS files (a removed security file is R014, low); the badge
     // must show it.
     it('still shows the severity of a path finding on an unscanned file', () => {
       render(
         <ChangedFilesTable analysis={buildAnalysis([UNSCANNED.deletedSecurity, FILES.clean])} />,
       )
 
-      expect(cells(rowFor('src/security/legacy.ts')).at(-1)).toContain('High')
+      expect(cells(rowFor('src/security/legacy.ts')).at(-1)).toContain('Low')
     })
 
     // R018 was retired in S7-T22: a script whose only change is its mode has no finding now. It's on
@@ -146,12 +146,7 @@ describe('ChangedFilesTable', () => {
     it('sorts a flagged unscanned file by its severity, above clean and unflagged files', () => {
       render(
         <ChangedFilesTable
-          analysis={buildAnalysis([
-            FILES.clean,
-            UNSCANNED.binary,
-            UNSCANNED.deletedSecurity,
-            FILES.low,
-          ])}
+          analysis={buildAnalysis([FILES.clean, UNSCANNED.binary, UNSCANNED.deletedSecurity])}
         />,
       )
 

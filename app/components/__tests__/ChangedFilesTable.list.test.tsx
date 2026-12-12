@@ -40,8 +40,8 @@ describe('ChangedFilesTable - phone list', () => {
     expect(items().map(pathOf)).toEqual([
       'src/config.ts',
       'src/hash.ts',
-      'src/auth/session.ts',
-      'vite.config.ts',
+      'src/users/password.ts',
+      'auth.config.ts',
       'docs/example.ts',
     ])
     expect(items().map(pathOf)).toEqual(tableRows().map(([path]) => path))
@@ -122,7 +122,7 @@ describe('ChangedFilesTable - phone list', () => {
       )
       const item = itemFor('src/security/legacy.ts')
 
-      expect(fields(item).at(-1)).toContain('Severity: High')
+      expect(fields(item).at(-1)).toContain('Severity: Low')
       expect(within(item).getByText(NOT_SCANNED_HINT)).toHaveAttribute('title', 'No diff available')
     })
   })
@@ -133,20 +133,20 @@ describe('ChangedFilesTable - long paths (D1c)', () => {
   // and "/name" in separate spans, and --n set to the length of "/name".
   it("splits the table's File cell into the folder and /name, with --n", () => {
     render(<ChangedFilesTable analysis={buildAnalysis([FILES.medium])} />)
-    const cell = screen.getByTitle('src/auth/session.ts')
+    const cell = screen.getByTitle('src/users/password.ts')
 
     expect(cell).toHaveClass('file')
-    expect(cell.querySelector('.dir')?.textContent).toBe('src/auth')
-    expect(cell.querySelector('.name')?.textContent).toBe('/session.ts')
-    expect(cell.style.getPropertyValue('--n')).toBe('11')
+    expect(cell.querySelector('.dir')?.textContent).toBe('src/users')
+    expect(cell.querySelector('.name')?.textContent).toBe('/password.ts')
+    expect(cell.style.getPropertyValue('--n')).toBe('12') // /password.ts
   })
 
   it('gives a root file only the name span, with no --n', () => {
     render(<ChangedFilesTable analysis={buildAnalysis([FILES.low])} />)
-    const cell = screen.getByTitle('vite.config.ts')
+    const cell = screen.getByTitle('auth.config.ts')
 
     expect(cell.querySelector('.dir')).toBeNull()
-    expect(cell.querySelector('.name')?.textContent).toBe('vite.config.ts')
+    expect(cell.querySelector('.name')?.textContent).toBe('auth.config.ts')
     expect(cell.style.getPropertyValue('--n')).toBe('')
   })
 
@@ -154,9 +154,9 @@ describe('ChangedFilesTable - long paths (D1c)', () => {
   it('lets a list path break after each / and keeps the table path on one line', () => {
     render(<ChangedFilesTable analysis={buildAnalysis([FILES.medium])} />)
 
-    expect(itemFor('src/auth/session.ts').querySelector('p')?.innerHTML).toBe(
-      'src/<wbr>auth/<wbr>session.ts',
+    expect(itemFor('src/users/password.ts').querySelector('p')?.innerHTML).toBe(
+      'src/<wbr>users/<wbr>password.ts',
     )
-    expect(screen.getByTitle('src/auth/session.ts').querySelector('wbr')).toBeNull()
+    expect(screen.getByTitle('src/users/password.ts').querySelector('wbr')).toBeNull()
   })
 })

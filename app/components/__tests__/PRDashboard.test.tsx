@@ -66,7 +66,7 @@ describe('PRDashboard', () => {
     it('counts a clean file under None when an unscanned file also has a path finding', () => {
       render(<PRDashboard analysis={buildAnalysis([UNSCANNED.deletedSecurity, FILES.clean])} />)
 
-      expect(severityRow('High')).toHaveTextContent(/1$/)
+      expect(severityRow('Low')).toHaveTextContent(/1$/)
       expect(severityRow('None')).toHaveTextContent(/1$/)
     })
 
@@ -79,7 +79,7 @@ describe('PRDashboard', () => {
       )
 
       expect(screen.getByText(/Not scanned: 1 file \(/)).toBeInTheDocument()
-      expect(severityRow('None')).toHaveTextContent(/1$/) // README only
+      expect(severityRow('None')).toHaveTextContent(/1$/) // docs/example.ts only
     })
 
     it("shows no 'Not scanned' note when the only patchless file is unchanged", () => {
@@ -102,9 +102,8 @@ describe('PRDashboard', () => {
         />,
       )
 
-      expect(severityRow('High')).toHaveTextContent(/1$/) // deleted migration
-      expect(severityRow('Low')).toHaveTextContent(/1$/)
-      expect(severityRow('None')).toHaveTextContent(/1$/) // README only; the binary is under "Not scanned"
+      expect(severityRow('Low')).toHaveTextContent(/2$/) // the removed security file and FILES.low
+      expect(severityRow('None')).toHaveTextContent(/1$/) // docs/example.ts only; the binary is under "Not scanned"
       expect(screen.getByText(/Not scanned: 2 files/)).toBeInTheDocument()
     })
   })
