@@ -48,5 +48,7 @@ Why PR Intelligence works the way it does. This is the decision log: every decis
 
 ## Planned features
 
+- **Better information, not a rival AI reviewer (2026-12-12).** Full AI reviewers such as Bugbot and Greptile see the whole codebase and will review better than a diff-only check. The app's job is to give reviewers better information; the likely use of AI is to hand our deterministic findings to those tools as context. The S7-T16 due diligence tests this against them before any AI work is built.
+
 - **AI assessment with the user's own Claude key (2026-12-06; on hold until the S7-T16 due diligence shows it's worth it).** Claude only. Only findings a rule can locate but not judge (R002, R012, R013, R015, R016) are sent, as flagged JS/TS lines with context, from public repositories, at most 10 KB per request (30 KB to copy or download). Secrets, and any hunk the secret detectors match, are never sent. The key goes from the browser straight to Anthropic, never to our server, and is never stored. The AI adds a verdict next to a finding and never changes its severity. The UI never calls it "bring your own key".
 - **Usage metrics (2026-12-09; after S7-T21):** stored in SQLite on our own server, with a privacy page that ships with them or before. Details in `planning/METRICS-AND-PRIVACY.md`.

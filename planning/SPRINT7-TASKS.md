@@ -314,6 +314,15 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 - **Runs** (the user, one command each): (a) ±5 lines of context, as briefed; (b) ±15 lines, to see whether more context turns "unclear" into answers (still under 10 KB?); (c) run (a) a second time, to see whether verdicts stay the same.
 - **Rating:** the user rates each explanation: *useful* (tells a reviewer something the rule didn't), *obvious* (correct, but adds nothing to the rule's message), *wrong or misleading*. boba prepares a table to fill in.
 
+**Direction (user, 2026-12-12):** full AI reviewers such as Bugbot (Cursor, now Grok Build) and Greptile see the whole codebase, and we're expected to lose to them on review quality: "This is expected and true. The purpose is to show user better information." The likely shape is to **hand our deterministic findings to those tools as context** ("sending the grok/greptile with information to help analysis is the correct move"), rather than compete with a built-in AI verdict. Part 3 tests that.
+
+**Part 3. Benchmark against AI reviewers (the user, with boba's preparation)**
+- **Tools (checked 2026-12-12):** Greptile's free Starter tier (1 developer, 50 credits a month, a base review is 1 credit; free for qualifying non-commercial OSI-licensed projects). Bugbot has no free tier (usage-based on a Cursor/Grok plan, about $1.00–1.50 per review), so it's optional and only if the user wants to pay for a few reviews.
+- **Setup:** both install on repos you own, and neither page says it can review an arbitrary public PR. boba prepares a test repo plan: recreate 8–10 of Part 2's PRs (the base commit plus the PR's changes as a new PR) in a private or test repo owned by the user. The user installs the tools and opens the PRs; agents never sign in to these services or handle their accounts.
+- **Run A:** each tool reviews each PR as is. Record whether it catches what the labelled answer says, and what it adds.
+- **Run B:** the same PRs with our findings added as context (e.g. in the PR description or a comment, in the form boba proposes: rule, file, lines, message). Record whether the review gets better: more risks found, fewer misses, or better explanations.
+- **Measures:** per PR, caught / missed / wrong for our rules alone, Claude on our payload (Part 2), each tool alone (A) and each tool with our findings (B); credits or dollars spent.
+
 **Measures in the write-up**
 - Accuracy against the written-down answers, per rule and overall, not counting `unclear`.
 - **Confidently wrong:** a `likely-harmless` verdict on a real risk, the most dangerous failure. Listed one by one.
@@ -327,9 +336,10 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 **Go / no-go (proposed by mochi; the user decides):**
 - **Go** if: accuracy at least 80% on answered findings; no more than 1 confidently-wrong "harmless" verdict on a real risk; `unclear` under 40% at the context size we'd ship; at least half the explanations rated *useful*; eligible findings appear in a meaningful share of PRs.
 - **Reshape** if quality is good only with more context (e.g. ±15 lines): change S7-T1's window and the 10 KB cap before resuming. Or if only some rules do well: send only those.
+- **Reshape to context for AI reviewers** (user's likely direction, 2026-12-12) if Run B shows our findings make an AI reviewer better: replace the built-in Claude call (S7-T2, S7-T4) with an export of our findings in a form AI reviewers take as context, and keep copy and download.
 - **No-go** if: accuracy or usefulness is well below the bar, or confidently-wrong verdicts appear, or eligible findings are rare. Then the AI tasks are dropped, and D18 and the D2 pages stay in `design/` as a record.
 
-**Deliverable:** a PR into `sprint-7` with `scripts/ai-eval/` (harness, data set with sources, the empty rating table) and Part 1's numbers in the PR body; then, after the user's runs, boba sends the raw results to mochi, who writes `planning/AI-DUE-DILIGENCE.md` with the measures, examples of good and bad answers, and the recommendation for the user's decision.
+**Deliverable:** a PR into `sprint-7` with `scripts/ai-eval/` (harness, data set with sources, the empty rating table, the Part 3 test-repo plan); Part 1's numbers go to mochi by message (PR descriptions stay under 3 sentences); then, after the user's runs, boba sends the raw results to mochi, who writes `planning/AI-DUE-DILIGENCE.md` with the measures, examples of good and bad answers, and the recommendation for the user's decision.
 **Acceptance:** the data set's answers are written down before any AI run (in the PR before the user runs it); the harness runs with one command and a key from the environment; no key in the repo, in logs or in any agent's session; no browser.
 
 
