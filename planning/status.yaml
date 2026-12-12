@@ -61,8 +61,9 @@ tasks:
   - id: S7-T20
     title: Overall request budget (private brief)
     owner: boba
-    status: blocked
-    blocked_by: [S7-T19]
+    status: in-review
+    prs: [152]
+    note: kimchi's tests go into sprint-7-t20; merge them first
   - id: S7-T21
     title: Analysis timing and regex check (private brief)
     owner: boba
@@ -202,6 +203,9 @@ waiting_on_user:
   - kind: start-session
     text: Start galbi for D19
     ref: D19
+  - kind: decision
+    text: "S7-T20: should the 403 message stop mentioning the token too? (details in private notes)"
+    ref: S7-T20
   - kind: decision
     text: "Before M3: approve the privacy and terms wording (retention decided: 12 months)"
     ref: M3
