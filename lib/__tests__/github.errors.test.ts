@@ -37,12 +37,6 @@ describe('toGitHubErrorResponse', () => {
       TOO_MANY_REQUESTS,
       RATE_LIMIT,
     ],
-    [
-      '403 with retry-after (secondary rate limit)',
-      errors.secondaryRateLimit,
-      TOO_MANY_REQUESTS,
-      RATE_LIMIT,
-    ],
     ['403 with quota left', errors.forbiddenWithQuotaLeft, FORBIDDEN_STATUS, FORBIDDEN],
     ['403 without headers', errors.rateLimitedForbidden, FORBIDDEN_STATUS, FORBIDDEN],
     ['401', { status: 401 }, UNAUTHORIZED, BAD_TOKEN],
@@ -53,6 +47,76 @@ describe('toGitHubErrorResponse', () => {
     ['null', null, INTERNAL_SERVER_ERROR, FETCH_FAILED],
   ])('maps %s', (_, error, status, message) => {
     expect(toGitHubErrorResponse(error)).toEqual({ status, error: message })
+  })
+
+  describe("with GitHub's wait (S7-T20)", () => {
+    const NOW = Date.UTC(2026, 11, 12, 10, 0, 0)
+    const inSeconds = (seconds: number) => String(NOW / 1000 + seconds)
+
+    beforeEach(() => {
+      vi.useFakeTimers({ now: NOW })
+    })
+
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    it.each([
+      [
+        '403 with retry-after (secondary rate limit)',
+        errors.secondaryRateLimit,
+        60,
+        'about 1 minute',
+      ],
+      [
+        '429 with retry-after 61',
+        { status: 429, response: { headers: { 'retry-after': '61' } } },
+        61,
+        'about 2 minutes',
+      ],
+      [
+        '403 with x-ratelimit-remaining 0 and a reset',
+        {
+          status: 403,
+          response: {
+            headers: { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': inSeconds(300) },
+          },
+        },
+        300,
+        'about 5 minutes',
+      ],
+      [
+        'both, where retry-after wins',
+        {
+          status: 429,
+          response: { headers: { 'retry-after': '30', 'x-ratelimit-reset': inSeconds(900) } },
+        },
+        30,
+        'about 1 minute',
+      ],
+    ])('maps %s to the busy message and retryAfter', (_, error, retryAfter, wait) => {
+      expect(toGitHubErrorResponse(error)).toEqual({
+        status: TOO_MANY_REQUESTS,
+        error: `PR Intelligence is busy right now. Try again in ${wait}.`,
+        retryAfter,
+      })
+    })
+
+    it('keeps the general busy message, with no retryAfter, without either header', () => {
+      const result = toGitHubErrorResponse(errors.quotaExhausted)
+
+      expect(result.error).toBe('PR Intelligence is busy right now. Try again in a few minutes.')
+      expect(result.retryAfter).toBeUndefined()
+    })
+  })
+
+  // Visitors see these, and the token isn't theirs.
+  it.each([
+    ['a rate limit', errors.quotaExhausted],
+    ['a secondary rate limit', errors.secondaryRateLimit],
+    ['a bad token', { status: 401 }],
+  ])("doesn't mention the token for %s", (_, error) => {
+    expect(toGitHubErrorResponse(error).error).not.toMatch(/token/i)
   })
 
   it('prefers the top-level status over response.status', () => {
