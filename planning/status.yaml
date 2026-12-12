@@ -67,8 +67,9 @@ tasks:
   - id: S7-T21
     title: Analysis timing and regex check (private brief)
     owner: boba
-    status: blocked
-    blocked_by: [S7-T20]
+    status: ready-to-merge
+    prs: [154]
+    note: "Part 1 done: nothing to fix, no worker thread. Part 2 (kimchi) waits for the user's pick of test
     note: Part 2 (guard test) by kimchi
   - id: M1
     title: Usage metrics recording (SQLite)
@@ -200,6 +201,12 @@ waiting_on_user:
   - kind: merge
     text: "Merge #153 into sprint-7-t20, then #152 into sprint-7"
     ref: S7-T20
+  - kind: merge
+    text: "Merge #154 into sprint-7"
+    ref: S7-T21
+  - kind: decision
+    text: "S7-T21 part 2: guard test (b) adversarial strings with a time limit, or (a) recheck with an allowlist? Optional lineMatches speed-up?"
+    ref: S7-T21
   - kind: decision
     text: "S7-T20: a visitor refused as busy still uses their per-minute allowance; keep that order?"
     ref: S7-T20
