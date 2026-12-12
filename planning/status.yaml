@@ -55,8 +55,9 @@ tasks:
   - id: S7-T19
     title: Security hardening (private brief)
     owner: boba
-    status: in-progress
-    note: Sent to boba 2026-12-12
+    status: in-review
+    prs: [151]
+    note: After merge, the user reruns the server setup and runs the checks in the private notes
   - id: S7-T20
     title: Overall request budget (private brief)
     owner: boba
