@@ -34,15 +34,6 @@ Each rule, what it flags and its history: [RULES.md](RULES.md).
 - **Guarded requests from the page:** every request goes through one client with an endpoint allowlist, a 20-second timeout, cancellation when the visitor leaves, a JSON content-type check and Zod validation of the response before the UI uses it. A new submit is ignored while an analysis runs and for 3 seconds after.
 - **Limit per visitor (2026-12-04):** GitHub's request limit is shared by everyone using the app, so each visitor can run 5 analyses per minute (10 API requests); over it, a 429 with `Retry-After` and no GitHub request. Counts are kept in memory only, and addresses are never stored or logged.
 - **No PRs over 300 changed files (2026-12-04):** they're refused before any files are fetched, because every 100 files cost another GitHub request. There's no partial analysis, so a report always covers the whole PR.
-- **Planned (S7-T20, 2026-12-09): an overall GitHub budget.** Before the token's hourly quota runs out, requests get a "busy, try again in N minutes" 429 instead of an error about the token.
-
-## Hosting and security
-
-- **Our own small server (2026-12-02, live 2026-12-03).** One VPS (1 GB RAM, 1 CPU, chosen for cost) instead of Vercel. GitHub Actions runs the checks and builds; the server only runs the result, with no access log. Deploys run only on merge to `main`.
-- **Static pages and a small API server (2026-12-04).** The pages are built once and served as files by Caddy, which passes API requests to a Hono server. Next.js is only the build tool, so its server isn't exposed to the internet (a move to Vite is planned, S7-T15). Caddy lets only GET and HEAD through.
-- **HTTPS on `prrev.you`,** with Caddy and Let's Encrypt.
-- **Secrets stay out of the public repo:** the server address, keys and tokens live in GitHub secrets and on the server. The GitHub token is fine-grained and read-only for public repositories, so the public site can't read private PRs.
-- **Planned (S7-T19, 2026-12-09): security headers** on every response (no framing, `nosniff`, a referrer policy, no camera, microphone or location), then a full Content-Security-Policy once the Vite build removes inline scripts (S7-T14).
 
 ## Planned features
 

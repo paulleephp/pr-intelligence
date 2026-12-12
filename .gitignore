@@ -52,3 +52,6 @@ agents.yaml
 
 # local claude settings
 .claude
+
+# private hosting and security notes (never commit)
+/private/

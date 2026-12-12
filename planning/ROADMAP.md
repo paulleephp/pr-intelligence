@@ -11,7 +11,7 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 | **3** | Cleanup: changed-file pagination, Zod validation, R015 narrowed to unsafe `window.location` navigation, R005 regression tests, Affected Areas section | Done |
 | **4** | Blast-radius metrics (file count, directory spread, test-to-code ratio); R018 script permission change; line numbers and IDs on findings; R001/R014/R011 path matching | Done and released 2026-11-25 (`SPRINT4.md`) |
 | **5** | Polish: R007 secret detection false alarms and slowdowns, app subtitle, screenshots, Pages site, phone layout; CI and deploy to our own server | Done and released 2026-12-03, the first deploy to `prrev.you` (`release-2026-12-03-1`). P15 (user's regex refactor) moved to the iteration after Sprint 6 (`POLISH-TASKS.md`) |
-| **6** | Design: the approved prototype applied to the app (palette, fonts, logo, favicon), with room for polish, and a limit on requests per visitor | Done and released 2026-12-06 (`release-2026-12-06-3`): the design, the landing page, files by type, the per-visitor and 300-file limits, and the Hono API server with static pages (`SPRINT6-TASKS.md`) |
+| **6** | Design: the approved prototype applied to the app (palette, fonts, logo, favicon), with room for polish, and a limit on requests per visitor | Done and released 2026-12-06 (`release-2026-12-06-3`): the design, the landing page, files by type, the per-visitor and 300-file limits, and the Hono API server with static pages |
 | **7** | Optional AI assessment of flagged JS/TS findings, with the user's own Anthropic key (Claude only), no database (CI moved to Sprint 5) | In progress (`SPRINT7.md`, `SPRINT7-TASKS.md`), branch `sprint-7` from 2026-12-06 |
 | **8** | Saved AI results (draft, not scoped) | Draft (`SPRINT8.md`) |
 | **9** | Release readiness: LLM response validation, docs, demos of failure cases, v1.0.0 (draft, not scoped) | Draft (`SPRINT9.md`) |
@@ -55,9 +55,9 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 - App subtitle no longer claims AI or test suggestions (P3, done); new screenshots (P4)
 - GitHub Pages site, served from main `/docs` (hotfixes #36, #37, #39); removed in Sprint 6, since `prrev.you` is live
 - R006 (CI/CD) and R011 (infrastructure) removed, to focus on JS/TS; secrets are still scanned in those files (P19)
-- CI on every PR (P17, moved from Sprint 7) and deploy to our own VPS on merge to `main` (P18). First deploy once the P and D tasks are merged (P15 excepted); a second after P15
+- CI on every PR (P17, moved from Sprint 7) and deploy on merge to `main` (P18). First deploy once the P and D tasks are merged (P15 excepted); a second after P15
 
-**Sprint 6: design** (`SPRINT6-TASKS.md`)
+**Sprint 6: design**
 - The merged prototype in `design/` (D1, D1b, D1c) applied to the app: U7 (palette) and U8 (logo and favicon), plus the fonts. No new features
 - Polish found while comparing the app with the prototype
 - A limit on API requests per visitor (S6-T12)
@@ -68,9 +68,8 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 - First part released 2026-12-04 (#96, #97): the new look, the logo and the limit per visitor. The rest is released as soon as it's done (user, 2026-12-04)
 
 **After the Sprint 6 deploy**
-- Regression tests for the built app behind Caddy, in CI: HTTP checks, then a few Playwright tests (`REGRESSION-TESTS.md`)
-- A staging site on the same server, behind a password, after the HTTP checks and before Sprint 7's AI work (`STAGING.md`; approved by the user, 2026-12-04)
-- Usage metrics with PR links and repository names, kept on our own server, without IP addresses or tracking services; privacy and terms pages (`METRICS-AND-PRIVACY.md`)
+- Regression tests for the built app and a staging site (plans in `private/`)
+- Usage metrics with PR links and repository names, without IP addresses or tracking services; privacy and terms pages (`METRICS-AND-PRIVACY.md`)
 
 **Sprint 7** (`SPRINT7.md`)
 - **First (user, 2026-12-05, higher priority than the rest):** after submit, scroll to the results on phones, hide the input, and offer "Analyze another PR" when the analysis is complete (D13, then S7-T6)
@@ -85,7 +84,7 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 
 ## Later
 
-- **Done in Sprint 6 (S6-T17): static frontend, no Next.js server (user, 2026-12-03):** the pages already fetch through `lib/api.ts`, so the site could likely be a static export with the two API routes (`/api/pr`, `/api/pr/analysis`, later the AI route) moved to a small Node server. Removes most Next.js server CVEs without rewriting the React UI. **API server: Hono** (user, 2026-12-03): the route handlers already use standard `Request`/`Response`, so they move almost unchanged, and Hono has no runtime dependencies; Fastify was judged more than a 3–5 route API needs. The per-visitor limit (S6-T12) is in the app, because standard Caddy has none, and moves with the routes. `GET /health` (P18) moves to Hono with the other routes. Order (user, 2026-12-03 and 2026-12-04): first deploy (done), then boba's feasibility check (S6-T15, done: it works, plan in `STATIC-FRONTEND.md`), then the replacement, now part of the Sprint 6 release (S6-T17; user, 2026-12-04).
+- **Done in Sprint 6 (S6-T17): static frontend with a small Hono API server, no Next.js server** (user, 2026-12-03; details in `private/STATIC-FRONTEND.md`).
 - Verdict cache (Supabase): see the Sprint 8 draft
 - Review workflow that runs stages in order and retries from the failed stage (`LATER-REVIEW-WORKFLOW.md`, outdated draft)
 - R001/R014: match keywords inside names (`useAuth.ts`), all-caps acronyms (`SSOConfig.ts`) and `AccessControl` (see `docs/KNOWN-LIMITATIONS.md`)

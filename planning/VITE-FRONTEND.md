@@ -1,6 +1,6 @@
 # Frontend without Next.js: Vite (plan, not scheduled)
 
-**Status:** scheduled as **S7-T15** (user, 2026-12-06): after Sprint 7's prioritized tasks (S7-T6, S7-T9, S7-T7) and before S7-T14 (CSP) and S7-T4 (AI section), so later tasks no longer rely on Next.js. Sprint 6 already removed the Next.js *server* (S6-T17, `STATIC-FRONTEND.md`); this removes Next.js as the *build tool* and client runtime.
+**Status:** scheduled as **S7-T15** (user, 2026-12-06): after Sprint 7's prioritized tasks (S7-T6, S7-T9, S7-T7) and before S7-T14 (CSP) and S7-T4 (AI section), so later tasks no longer rely on Next.js. Sprint 6 already removed the Next.js *server* (S6-T17); this removes Next.js as the *build tool* and client runtime.
 
 ## Why
 - **Smaller page:** the Next.js client runtime (router, hydration, RSC payload) is about 49 KB gzip of the page's ~180 KB of JavaScript (build of 2026-12-04). React stays.
@@ -26,7 +26,7 @@ Rule: components render the same on the server and in the browser; `window`, `ma
 ## Tasks (estimate 3–4 agent days)
 | # | Work | Who | Size |
 |---|------|-----|------|
-| V1 | Vite client config, `index.html`, `main.tsx`, `entry-server.tsx`, prerender script; `npm run build` still makes `build/server.js` + `build/site/`. Hashed files move to `/assets/`: update `deploy/Caddyfile` (long-cache rule for `/assets/*`, drop the `/_next/image` 404) and `deploy/check-site.sh` (script path); the user runs `deploy/server-setup.sh` before that release | boba | 1 day |
+| V1 | Vite client config, `index.html`, `main.tsx`, `entry-server.tsx`, prerender script; `npm run build` still makes `build/server.js` + `build/site/`. Hashed files move to `/assets/`; the server config changes too (details in `private/HOSTING-AND-SECURITY.md`) | boba | 1 day |
 | V2 | `npm run dev` as one Vite server with Hono middleware; remove `next.config.ts`, `next-env.d.ts`, `next typegen` from docs | boba | ½ day |
 | V3 | `<img>` in the 8 `next/image` files, the `Avatar` helper, fonts as above, `cn()` where classes change | takoyaki | 1 day |
 | V4 | Tests: drop the `next/image` mocks, Vitest setup; a test that the prerendered `index.html` contains the hero | kimchi | ½ day |

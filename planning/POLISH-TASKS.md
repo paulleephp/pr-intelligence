@@ -22,7 +22,7 @@ Sprint 5 (polish) and the polish work that outlived it. Finished items were trim
 | P14 | Comment and number every other non-trivial regex (RX-001 to RX-066) | #58 |
 | P16 | App icons as separate SVG files | #59, tests #60 |
 | P17 | CI workflow | #61 |
-| P18 | Deploy to our own server (runbook `docs/DEPLOY.md`) | #68, tests #72 |
+| P18 | Deploy on merge to `main` (runbook in `private/`) | #68, tests #72 |
 | P19 | Remove R006 (CI/CD) and R011 (infrastructure) | #64, tests #66 |
 | P20 | Next.js 16.5.0 and React 19.3.1 | #69 (Dependabot deferred, below) |
 | — | GitHub Pages site | #36, #37, #39; removed in Sprint 6 (`prrev.you` is live) |

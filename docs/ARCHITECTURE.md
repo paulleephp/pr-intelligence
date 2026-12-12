@@ -21,4 +21,4 @@ Rules and severity are fully deterministic; no AI is involved in detection or se
 | Validation | Zod v4 schemas (`lib/schemas/`) for API responses and the `url` query param |
 | Testing | Vitest |
 
-Why it's built this way (static pages with a small API server, our own VPS, no repository download): [DESIGN-DECISIONS.md](DESIGN-DECISIONS.md).
+Why it's built this way (static pages with a small API server, no repository download): [DESIGN-DECISIONS.md](DESIGN-DECISIONS.md).

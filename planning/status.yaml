@@ -53,17 +53,17 @@ tasks:
 
   # boba's queue (user, 2026-12-09)
   - id: S7-T19
-    title: Security headers; Caddy back to GET and HEAD only
+    title: Security hardening (private brief)
     owner: boba
     status: queued
-    note: Prioritized, boba's next task. Needs a setup.sh run by the user after merge
+    note: Prioritized, boba's next task
   - id: S7-T20
-    title: Overall GitHub budget
+    title: Overall request budget (private brief)
     owner: boba
     status: blocked
     blocked_by: [S7-T19]
   - id: S7-T21
-    title: Analysis timing and regex backtracking check
+    title: Analysis timing and regex check (private brief)
     owner: boba
     status: blocked
     blocked_by: [S7-T20]
@@ -216,7 +216,7 @@ waiting_on_user:
 
 next_sprint:
   - id: S8-R1
-    title: "Research: hosting on Vercel's free tier instead of our VPS"
+    title: "Research: hosting options (private brief)"
     owner: mochi
     status: queued
     note: With boba; research only, no move without the user's decision

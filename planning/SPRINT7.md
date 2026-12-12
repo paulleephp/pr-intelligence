@@ -1,6 +1,6 @@
 Sprint 7 — AI assessment of flagged findings (optional, with the user's own Anthropic key)
 
-Renumbered from Sprint 6 on 2026-12-04, when the design work became Sprint 6; task IDs are now S7-T0 to S7-T5 (older PRs, `design/` and a comment in `deploy/Caddyfile` may still say S6 or Sprint 6).
+Renumbered from Sprint 6 on 2026-12-04, when the design work became Sprint 6; task IDs are now S7-T0 to S7-T5 (older PRs, `design/` may still say S6 or Sprint 6).
 
 **ON HOLD (user, 2026-12-06):** the AI work waits for S7-T16, a due-diligence study of whether AI assessment gives meaningful insight (accuracy on a labelled set of real findings, usefulness rated by the user, how often findings are even eligible). Go, reshape or drop is the user's decision from its write-up, `AI-DUE-DILIGENCE.md`.
 

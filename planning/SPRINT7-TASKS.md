@@ -8,9 +8,7 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 
 **Order**
 - **JS/TS-only findings (user, 2026-12-11):** D19 (galbi, the "look at these files" note) can start now; S7-T22 (boba) after #144 merges, then S7-T23 (boba, R007 name rules as data); S7-T24 (takoyaki) after D19 and S7-T22. S7-T22 and S7-T24 reach `main` in the same release. Details in the section before S7-T22.
-- **boba's next task: S7-T19**, security headers and Caddy back to GET/HEAD (user, 2026-12-09, "prioritized"). Caddyfile only, XS; ahead of boba's other open tasks.
-- **boba, right after S7-T19: S7-T20**, an overall GitHub budget so many visitors together can't use up the token (user, 2026-12-09, "yes").
-- **boba, after S7-T20: S7-T21**, measure analysis time and check every regex for backtracking; kimchi then adds a guard test (user, 2026-12-09).
+- **boba's next tasks: S7-T19, then S7-T20, then S7-T21** (user, 2026-12-09; security and hosting work, briefs in `private/HOSTING-AND-SECURITY.md`).
 - **After S7-T21: usage metrics M1 (boba, SQLite) with M2 (galbi) and M3 (takoyaki)** from `METRICS-AND-PRIVACY.md` (user, 2026-12-09). The privacy page ships in the same release as the recording, or before it. Open for the user before M3: how long records are kept (proposed 12 months) and the wording.
 - **Before everything else: D13, then S7-T6** (after submit: scroll to the results, hide the input, analyze another PR; user, 2026-12-05, "higher priority than the rest"). Independent of the AI work.
 - **Next: the results page in reading order (user, 2026-12-05, "second prioritized task"):** D16 (galbi, layout, includes the D15 tooltip) and S7-T8 (boba, repository info) in parallel, then S7-T9 (takoyaki, the new layout), then S7-T7 (the Blast radius tooltip, on the heading where S7-T9 puts it).
@@ -35,7 +33,7 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 | A | S7-T2 Claude client (runs in the browser) | boba | M | alongside S7-T1 | `lib/llm/`, new `@anthropic-ai/sdk` |
 | A | D18 AI section design update | galbi | S | now (PR #132, in review) | `design/ai-*.html` |
 | B | S7-T3 payload route | boba | S | S7-T1 merged | `server/routes/`, `lib/api.ts` |
-| C | S7-T14 CSP (not on hold; adds `api.anthropic.com` here) | boba | S | S7-T15 merged | `deploy/Caddyfile` |
+| C | S7-T14 (private brief) | boba | S | S7-T15 merged | see private brief |
 | C | S7-T4 AI section | takoyaki | M | S7-T15, S7-T1, S7-T2, S7-T3, D18 merged; S7-T14 merged before it ships | AI components on the Vite frontend |
 | — | S7-T5 tests | kimchi | — | after each merge above | test files |
 Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: nothing in them may import from `next` or depend on how the pages are built.
@@ -168,7 +166,6 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 - S7-T2: error mapping (including `usage-limit` and `network`), the single retry, no key in logs (spy on `console`), refusal handling, no Node-only imports.
 - S7-T3: private repo rejected; the 30 KB limit; nothing dropped by S7-T1 in the response; per-visitor limit applies.
 - S7-T4: every UI state; the key isn't in storage, the URL or the DOM after submit; **no `fetch` to our own origin contains the key** (spy on `fetch`); copy and download content; the AI components render with `renderToString` without touching browser globals (the prerender rule).
-- S7-T19 (was S7-T14): `server/__tests__/app.test.ts` no longer expects `POST /api/pr/assessment` to pass Caddy (its comment says Sprint 7 adds that POST; it doesn't any more).
 
 ## S7-T6. After submit: scroll to the results, hide the input, analyze another PR (takoyaki, S) — first in Sprint 7; added by the user, 2026-12-05
 **Why (user, 2026-12-05):** "Also, on mobile, after clicking analyzing PR, the page should scroll to below; it currently looks like nothing happened. We can also Hide the input after entering the PR URL and give user option to analyze another PR after the analysis is complete. This can be put on next sprint, but with higher priority than the rest"
@@ -235,23 +232,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 **Acceptance:** a PR that touches only `.md` files or `docs/` shows no CI run; one that also touches code runs CI. The user can see this on the next doc-only and code PRs; no test files needed.
 
 
-## S7-T11. Check a release before it goes live (boba, M) — any time in Sprint 7; added by the user, 2026-12-06
-**Why:** today `deploy/release.sh` switches `current` to the new release, restarts the app and only then checks `/health`. A bad release serves visitors until the automatic rollback, and pages that are already open lose their old `/_next/static` chunks. The user asked for steps from blue-green deployment, but **keeping the restart** instead of switching traffic in Caddy (user, 2026-12-06: "restart is fine"). So the few seconds of API downtime per deploy stay, and the Caddyfile doesn't change.
-**Depends on:** the Sprint 6 release being live.
-**Files:** `deploy/release.sh`, `deploy/setup.sh`, new systemd units in `deploy/`, `docs/DEPLOY.md` (via mochi).
-
-**Steps in `release.sh`**
-1. **Unpack** into `releases/<sha>`, as today.
-2. **Keep old chunks:** copy the previous release's hashed asset files (`site/_next/static` today, `site/assets` after S7-T15; handle both, or start after S7-T15) into the new release without overwriting any, so a tab still showing the old page can load its chunks. It must not grow without limit across deploys (for example, carry over only from the previous release and drop carried files older than 7 days).
-3. **Trial run before the switch:** start the new release on a spare port (3001) while the live app keeps serving on 3000, and wait until its `/health` reports the new sha (the same 30-second limit). Then stop it. If it fails, delete the new release and exit 1; `current` and the live app are never touched.
-   - Start and stop it the way the restart works today: the `deploy` user writes to a file and a systemd path unit reacts (e.g. `pr-intelligence-check.path` / `.service`), so the `deploy` user needs no sudo. The trial service reads `/etc/pr-intelligence.env` like the main one, binds to `127.0.0.1` only, and has its own cache folder, because the main unit's `ExecStartPre` empties `/var/cache/pr-intelligence`.
-   - The server has 1 GB of RAM. Give the trial process a smaller heap than the main one (e.g. `--max-old-space-size=256`), and make sure it's stopped on every path out of the script, including errors.
-4. **Switch and restart** as today: `current` → new release, restart, health check on 3000, automatic rollback if it fails.
-5. **Rollback** stays as today: `rollback.yml` and the automatic rollback use a release that's still on the server (the last 3 are kept), with a restart.
-
-**Server setup:** the new units need a `setup.sh` run by the user once, after the PR merges into `main`. Write the exact commands in the PR under "Manual checks".
-**Out of scope:** switching traffic in Caddy, running two live slots, zero-downtime restarts.
-**Acceptance:** a release whose server doesn't start, or reports the wrong sha, is rejected without a restart of the live app and without changing `current`; a good release deploys as before; open pages from the previous release still load their chunks; no trial process is left running after any outcome. Agents can't test this on the server: the PR's "Manual checks" give the user the steps, including one deliberately broken release (for example through `workflow_dispatch` on a branch, if the user agrees).
+## S7-T11. Check a release before it goes live (boba, M) — brief in `private/HOSTING-AND-SECURITY.md` (gitignored)
 
 ## S7-T12. Lighter Zod: `zod/mini` (boba, XS–S) — any time in Sprint 7; added by the user, 2026-12-06
 **Why:** Zod is a 45 KB (gzip) chunk of the page's ~180 KB of JavaScript (build of 2026-12-04), because its method-chaining API keeps every method in the bundle. `zod/mini` is the same package and version with a function-style API that the bundler can trim. The user chose it over Valibot and hand-written guards (user, 2026-12-06: "zod/mini it is"): most of the saving, same validation and the same error shape.
@@ -276,25 +257,13 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 **Built in #140 (takoyaki, 2026-12-09):** also the "How it works" `<h2>` (`font-medium` in mono → `font-normal`, matching `design/how.css`, `.how h2` 400); 3 fonts preloaded (was 5). Folded in: `RX-066:` dropped from the `ChangedFilesTable.tsx` comment.
 **Tests (kimchi, after merge):** update any test that checks those classes; a test that `layout.tsx` asks for only Condensed 600 and Mono 400, if that can be checked without a build.
 
-## S7-T14. Content-Security-Policy (boba, S) — after S7-T15; **no longer waits for S7-T16** (user, 2026-12-09); added by the user, 2026-12-06
-**Changed 2026-12-09 (user):** the Caddy method change and the simple headers moved to S7-T19, which ships now. This task is the full CSP only. It protects the page whether or not AI ships, so it starts as soon as S7-T15 merges. Add `https://api.anthropic.com` to `connect-src` only if S7-T16 says go; until then `connect-src 'self'`.
-**Depends on:** S7-T15 merged. The Vite build has no inline scripts, so `script-src 'self'` should work with no hashes; the "Inline scripts" point below then only needs a check that the built pages have none.
-**Why:** script injected into our page could change what visitors see or, once the AI section ships, read the key as it's typed. With the key typed into our page and sent from the browser (S7-T2), the main remaining risk is script on our page reading it. A strict CSP limits where the page can load scripts from and where it can send data.
-**Files:** `deploy/Caddyfile`; possibly the build (a post-build step) if script hashes turn out to be needed
-- **CSP header** on every page, at least: `default-src 'self'`; `script-src 'self'`; `connect-src 'self'` (plus `https://api.anthropic.com` once S7-T16 says go); `img-src 'self' data: https://avatars.githubusercontent.com` (the `Avatar` helper from S7-T15 V3); `style-src 'self'`; `font-src 'self'` (Fontsource files are bundled into `/assets/`); `object-src 'none'`; `base-uri 'none'`; `form-action 'self'`; `frame-ancestors 'none'`.
-- **Inline scripts:** the Vite build should have none. Check the built `index.html` and `404.html` (including what the prerender script writes, and Vite's module-preload code) and confirm in the PR. If one turns up, use a hash computed at build time rather than `'unsafe-inline'`. No nonces: there's no server rendering.
-- **Inline styles:** a few components set `style={…}` (`ChangedFilesTable`, `SeverityBar`, `FileSeverityBars`, `loading/Sk`, `icons/MaskIcon`; checked 2026-12-06), which `style-src 'self'` blocks. Allow only those with `style-src-attr 'unsafe-inline'` (attributes can't run script), or move them to classes or CSS variables if that's small. Say which in the PR.
-- Replace S7-T19's `frame-ancestors 'none'`-only CSP; keep its other headers as they are.
-- No third-party scripts, now or later, without the user's approval (fonts are self-hosted already).
-- A Caddyfile change reaches the server only when the user reruns `deploy/setup.sh`; say so in the PR.
-**Acceptance:** `caddy validate` passes (or `caddy adapt`, one light run); the CSP is in the Caddyfile or the built pages; no browser for agents: "Manual checks" note for the user (load the landing page and an analysis with the browser's console open: no CSP errors; `curl -I` shows the CSP once).
-
+## S7-T14. Content-Security-Policy (boba, S) — brief in `private/HOSTING-AND-SECURITY.md` (gitignored)
 
 ## S7-T15. Frontend without Next.js: Vite (boba, takoyaki, kimchi, mochi; M–L, 3–4 agent days) — after the prioritized tasks, before S7-T14 and S7-T4; added by the user, 2026-12-06
 **Why (user, 2026-12-06):** "they need to be placed after high-priority tasks, so that the later tasks no longer rely on next.js". About 49 KB less JavaScript, no Next.js upgrade churn, one dev server, and a CSP without inline-script exceptions.
 **Depends on:** S7-T6, S7-T9 and S7-T7 merged (they change the same components); S7-T13 merged (its weights carry over to Fontsource).
 **Plan and parts:** `VITE-FRONTEND.md` (V1–V5). Each part is its own PR into `sprint-7`, titled `S7-T15 V<n>: …`. V1 → V2 and V3 in parallel → V4 → V5.
-**Server side:** the hashed files move from `/_next/static/` to `/assets/`, so `deploy/Caddyfile` (long-cache rule; drop the `/_next/image` 404) and `deploy/check-site.sh` (script path) change in V1. The user runs `deploy/server-setup.sh staging` before the release that carries it.
+**Server side:** the hashed files move from `/_next/static/` to `/assets/`, so the server config changes in V1 (details in `private/HOSTING-AND-SECURITY.md`).
 **Acceptance:** as in `VITE-FRONTEND.md`; no `next` package left; "Manual checks" for the user at 375 and 1280 px (fonts, images, first paint with JavaScript slowed or off, the 404 page).
 
 ## S7-T16. Due diligence: does AI assessment give meaningful insight? (boba + the user, M) — prerequisite for every AI task; added by the user, 2026-12-06
@@ -370,57 +339,11 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 **Docs (mochi, on merge):** AGENTS.md Language Scope and `docs/DESIGN-DECISIONS.md` (code-pattern rules are JS/TS-only, except R016's HTML-injection check, which also runs on `.vue`/`.svelte`); README rule table (R016 scope); `docs/DESIGN-DECISIONS.md`; remove the TESTING.md known-gap row; KNOWN-LIMITATIONS: in `.vue`/`.svelte` only the HTML-injection part of R016 runs (`eval` and the other R016 sinks aren't checked there).
 **Tests (kimchi, after merge):** turn the 4 `it.fails` into normal tests; `v-html` and `{@html}` matches and near misses (`v-htmlx`, plain text mentioning v-html without `=`, `{html …}`); an `eval(` and an `exec(` line in a `.vue` file aren't flagged; R015 and R002 still skip `.vue`/`.svelte`; `.VUE` (upper case) is checked; the finding is R016 with severity high.
 
-## S7-T19. Security headers now; Caddy back to GET and HEAD only (boba, XS) — **prioritized: boba's next task**; added by the user, 2026-12-09
-**Why (user, 2026-12-09, "lets work on this, prioritized"):** the live site sends only HSTS. Nothing stops it being framed (clickjacking), browsers may guess content types, and the referrer policy and device permissions are left to each browser's defaults. These headers don't depend on the build, so they ship now; the full CSP needs the Vite build and stays in S7-T14.
-**Depends on:** nothing. Split out of S7-T14.
-**Files:** `deploy/Caddyfile` only.
-- **Remove the `POST /api/pr/assessment` exception** (S6-T17, #109). The route was never built, and the AI design no longer posts to us (`docs/DESIGN-DECISIONS.md`). Every method except GET and HEAD gets 405. Update the comment at the top: the no-access-log rule stays, but requests don't carry API keys.
-- **Headers on every response** (pages, API, 404s, the 405), in one `header` block that applies before `route`:
-  - `Content-Security-Policy: frame-ancestors 'none'` (only this directive for now; it can't break inline scripts. S7-T14 replaces it with the full policy, keeping `frame-ancestors 'none'`.)
-  - `X-Content-Type-Options: nosniff`
-  - `Referrer-Policy: strict-origin-when-cross-origin`
-  - `Permissions-Policy: camera=(), microphone=(), geolocation=()`
-  - Leave HSTS as it is (no `includeSubDomains` or `preload` without the user's decision).
-- Make sure the `file_server` routes and `reverse_proxy` don't drop or duplicate the headers (Hono sets none of these today).
-**Out of scope:** the full CSP (S7-T14); `X-Frame-Options` (`frame-ancestors` supersedes it).
-**Acceptance:** `caddy validate` or `caddy adapt` passes (one light run). The PR says the change reaches the server only when the user reruns `deploy/setup.sh`. "Manual checks" note for the user: after `setup.sh`, `curl -sI https://prrev.you/`, `curl -sI 'https://prrev.you/api/pr?url=…'` and `curl -sI https://prrev.you/nope` each show the four headers once; `curl -i -X POST https://prrev.you/api/pr/assessment` gives 405 with `Allow: GET, HEAD`; the site and an analysis still load normally.
-**Docs (mochi, on merge):** `docs/DESIGN-DECISIONS.md`; `planning/REGRESSION-TESTS.md` (headers in the page checks).
-**Tests (kimchi, after merge):** `server/__tests__/app.test.ts` no longer expects `POST /api/pr/assessment` to pass Caddy (see S7-T5). No test covers the Caddyfile itself.
+## S7-T19. Security hardening (boba, XS) — brief in `private/HOSTING-AND-SECURITY.md` (gitignored)
 
-## S7-T20. Overall GitHub budget: stop before the token runs out (boba, XS–S) — after S7-T19; added by the user, 2026-12-09
-**Why (user, 2026-12-09):** the per-visitor limit (S6-T12) stops one address, not many. A few scripts on different addresses (or many IPv6 /64s) can use up the token's 5,000 requests an hour, and then every visitor gets errors until GitHub's hourly reset. S6-T12's own numbers: one script can use about 2,400 an hour.
-**Approach: use GitHub's own count, not ours.** Every GitHub response carries `x-ratelimit-remaining` and `x-ratelimit-reset`. They also count calls we don't make from the site (the deploy check, the S7-T16 harness), so they're more accurate than counting ourselves.
-**Files:** `lib/github/client.ts` (an Octokit `hook.after` / `hook.error` on `request` that records the two headers), a small new `lib/github/budget.ts` (state and the check), `lib/github/constants.ts`, both routes in `server/routes/`; types in `lib/types/github/`.
-- Keep the latest `remaining` and `reset` in memory (nothing stored, nothing logged per request).
-- **Before any GitHub call**, in both routes after the per-visitor check: if the last known `remaining` is below a reserve (`GITHUB_BUDGET_RESERVE`, start at 500) and `reset` is still in the future, answer 429 with `Retry-After` = seconds until `reset`, without calling GitHub. When `reset` has passed, or before the first GitHub response since start, let requests through.
-- Concurrent requests may overshoot the reserve by a few calls (an analysis is at most 5). That's fine; no locking.
-- **Message (shown to visitors as is, through `lib/api.ts`):** a new one, e.g. "PR Intelligence is busy right now. Try again in about N minutes." Round up to whole minutes.
-- **Also fix the existing message** `GITHUB_ERROR_MESSAGES.RATE_LIMIT` ("…Check your GITHUB_TOKEN."): visitors see it, and the token isn't theirs. Use the same busy message, with `Retry-After` from GitHub's `x-ratelimit-reset` or `retry-after` when present. The 401 bad-token case keeps its log line but tells visitors only that the service is having a problem.
-- Log one line when the budget trips and one when it clears (time and `reset` only; no addresses, no PR links).
-- `/health` is untouched and never counts.
-**Out of scope:** caching GitHub responses or conditional (ETag) requests (only if quota stays a problem); a per-hour count of our own.
-**Acceptance:** `npm run check`, `npx tsc --noEmit` and the tests for changed files pass. The PR states the reserve and why. "Manual checks" note for the user: none needed beyond the normal deploy check, unless boba finds one.
-**Docs (mochi, on merge):** `docs/DESIGN-DECISIONS.md`; METRICS-AND-PRIVACY.md draft privacy text if it mentions limits.
-**Tests (kimchi, after merge):** below the reserve → 429 with the right `Retry-After` and no GitHub call; after `reset` → allowed; no headers yet → allowed; the hook records headers from both successful and failed responses; the old token message no longer reaches the response body; `/health` unaffected.
+## S7-T20. Overall request budget (boba, XS–S) — brief in `private/HOSTING-AND-SECURITY.md` (gitignored)
 
-## S7-T21. How long does an analysis take, and can a regex hang it? (boba, then kimchi; S) — after S7-T20; added by the user, 2026-12-09
-**Why (user, 2026-12-09):** `analyzeDiff` runs synchronously on a 1-CPU server, on patches chosen by whoever submits the PR. Ordinary diffs are probably fast, but nobody has measured. One regex with catastrophic backtracking could block every other request while it runs. A queue or splitting the rules into async tasks wouldn't help (one thread, one CPU; decided 2026-12-09), so first find out whether there's a problem at all.
-**Role:** boba measures and reports (part 1); kimchi adds the guard test (part 2). No app code changes unless part 1 finds a slow regex.
-
-**Part 1. Measure (boba)**
-- A small script under `scripts/perf/` (not part of the build or the deploy; Biome checks it). It fetches one large public PR once (250–300 changed files, JS/TS-heavy; 2–4 GitHub calls), saves the files to `.scratch/`, and from then on runs on the saved copy with no GitHub calls.
-- Time `analyzeDiff` and `summarizePr` on it: 5 runs in one process, report the median and the slowest. Also a synthetic worst case built from the saved PR: 300 files, each with a few very long added lines (e.g. 10,000 characters of repeated `a`, spaces, quotes, `=`, and `${`) to stress the patterns.
-- **Every pattern once, for backtracking:** run a ReDoS checker (e.g. `recheck`, as a dev dependency only) over every regex the rules use, wherever it lives today (`lib/diff/regex/` and any not yet moved by P15). One run; list any pattern it flags as vulnerable, with the input it found.
-- This counts as one light run under AGENTS.md "No browsers, no heavy commands": run it once, not in a loop, and stop it if it takes more than a minute.
-- **Report to mochi:** the timings (say they're from the Mac; the VPS CPU is slower, so roughly double them), the flagged patterns, and a recommendation: nothing, fix these regexes (each a small follow-up PR with the RX number), or (only if the real PR takes over ~200 ms on the Mac) a worker thread with a time limit and a cap of one or two analyses at a time, as a separate task.
-
-**Part 2. Guard test (kimchi, after part 1)**
-- A test that runs the checker from part 1 over every rule regex and fails if any is flagged, naming the pattern. It must run in the normal suite in a few seconds; if the checker is too slow for that, say so and propose a lighter check (e.g. each pattern against a set of long adversarial strings with a time limit).
-- New patterns are covered automatically: collect them from the regex modules, not from a hand-written list.
-
-**Out of scope:** a queue, splitting rules into async tasks (decided against, 2026-12-09); recording timings from real traffic (that's M1 in `METRICS-AND-PRIVACY.md`).
-**Acceptance:** part 1 report sent to mochi, with the script in a PR (`npm run check` passes); part 2 test passes in CI, or fails only on patterns part 1 already listed (as `it.fails`, with the RX number, until fixed).
-**Docs (mochi):** the result here and in `REGEX-INVENTORY.md` (flagged patterns); TESTING.md (the guard test); CODER.md §13 (new regexes must pass the checker).
+## S7-T21. Analysis timing and regex check (boba, then kimchi; S) — brief in `private/HOSTING-AND-SECURITY.md` (gitignored)
 
 ## JS/TS-only findings: other changed files become "you may want to look" notes (user, 2026-12-11)
 **Direction (user, 2026-12-11):** "Our original intent was to scan js/ts and focus on those two; we decided that we won't be adding any additional work for infra, config or other types of scanning. Just flagging these file types are changed; marking them as 'by the way, you may want to take a look at that file' and not representing it as a risky pattern is the direction we want to take. If this results in a rule being retired, I'm fine with that." On secrets in `.env`: "If someone is committing .env and humans don't take a look for manual review, it's their loss. That's not the job of this project." The basic layer for config, DevOps and infrastructure files goes. Design first: the user wants to see the note before any frontend change (D19).

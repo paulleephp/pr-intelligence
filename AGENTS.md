@@ -36,7 +36,7 @@ Rules and severity are fully deterministic; no AI is involved in detection or se
 | DB management | Supabase MCP server (agents manage schema and migrations through it; see `planning/SPRINT8.md`) |
 | Testing | Vitest (Playwright planned) |
 | CI/CD | GitHub Actions: CI on every PR (`checks`, P17, #61); deploy on merge to `main` (P18) |
-| Hosting | Our own VPS (Ubuntu 24.04, 1 GB RAM, 1 CPU): Caddy serves the static pages and passes API requests to the Hono server, which runs under systemd; built in GitHub Actions; runbook in `docs/DEPLOY.md`. Previously Vercel |
+| Hosting | Our own server, deployed on merge to `main`. Details are private: `private/HOSTING-AND-SECURITY.md` |
 
 ### Core Principles
 
@@ -65,6 +65,7 @@ Several agents work on this repo at the same time. Agents message each other by 
 ### Workspaces
 - Work only in your own worktree. Never check out a branch, stage or commit in another agent's folder, including the main checkout.
 - Each worktree has its own `node_modules` (install with `npm ci`, which never modifies `package-lock.json`) and its own copy of `.env` (gitignored; copy it from the main checkout). In a fresh worktree, run `npx next typegen` once so `npx tsc --noEmit` can find the generated route types (otherwise it reports missing types such as `LayoutProps`). `npm run dev` starts the API and `next dev` together (`npx next dev` alone has no API). If two agents run it at once, give each page its own port: `npm run dev -- -p 3100`. `npm run build` makes `build/` (`server.js` and `site/`), and `npm start` runs the API only.
+- **Private notes:** hosting, deployment and security details are in `~/repos/pr-intelligence/private/` (gitignored, main checkout only; start with `HOSTING-AND-SECURITY.md`). Read them there; never copy them into the repo, a commit, a PR, a review or a message to an outside service (user, 2026-12-12).
 - Biome skips any file over 10 KB (`files.maxSize` in `biome.jsonc`) without a warning, so keep source and test files under it; split by topic rather than raising the limit.
 - Before opening a PR, run `npm run check` (Biome lint, formatting and import order; fails on problems), not just `npm run lint`, which misses formatting. `npm run check:fix` applies fixes; read its diff before committing. Biome doesn't check `.md` files. **Don't pipe it** (e.g. into `tail`): a pipe hides its failing exit code. Run it on its own, or with `set -o pipefail` (#138, 2026-12-09).
 
@@ -132,7 +133,3 @@ Only `mochi` edits `.md` files (README, AGENTS.md, planning, STYLEGUIDE). Other 
 ## Decisions
 
 All product and technical decisions, shipped and planned, are logged in `docs/DESIGN-DECISIONS.md`. Check it before changing behaviour. Only `mochi` records decisions there; send new ones to `mochi`.
-
-Operational notes that aren't product decisions:
-- A change to the Caddyfile needs a `setup.sh` run by the user.
-- Static export doesn't support Next.js Cache Components, so don't take a Next.js major version that makes them mandatory.

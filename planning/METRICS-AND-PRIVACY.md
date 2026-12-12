@@ -17,12 +17,10 @@ For a failed analysis: the time, the error type and the duration only, **with no
 **Public repositories only:** record a PR only if GitHub says its repository is public.
 
 ## Tasks
-**M1. Recording (boba, M).** Small and local: **SQLite** on our own server, with no outside service (user, 2026-12-09, after comparing SQLite, Supabase and MongoDB: "still 1. sqlite"). SQLite runs inside the Node process, so it adds no server and almost no memory on the 1 GB VPS. Not MongoDB (no use for its document model; another service to secure, pay for and name in the privacy policy). Not Supabase for now: it would be an outside processor; the metrics may move there later only if the Sprint 8 AI cache brings Supabase in anyway.
-- It must survive deploys and restarts, so it lives outside the release folder. That probably needs a change to the systemd service, and so a `setup.sh` run by the user. Say so in the PR.
+**M1. Recording (boba, M).** Small and local: **SQLite** on our own server, with no outside service (storage and server details: `private/HOSTING-AND-SECURITY.md`) (user, 2026-12-09, after comparing SQLite, Supabase and MongoDB: "still 1. sqlite"). SQLite runs inside the Node process, so it adds no server and almost no memory on the 1 GB VPS. Not MongoDB (no use for its document model; another service to secure, pay for and name in the privacy policy). Not Supabase for now: it would be an outside processor; the metrics may move there later only if the Sprint 8 AI cache brings Supabase in anyway.
 - A failed or slow write never delays or breaks an analysis.
 - Records older than the retention time are deleted automatically.
 - The user can read the numbers and delete one repository's records with a command on the server. No public page or endpoint shows them.
-- **Check before the policy is published:** whether the server's own logs (Caddy errors, and the app's error log) can contain IP addresses or PR links, and for how long. The policy has to match what really happens.
 
 **Before the footer links ship:** the S6-T8 follow-up in S6-T10 must be merged. Without it, the Analyze button can stay disabled after a visitor follows a link and comes back.
 
