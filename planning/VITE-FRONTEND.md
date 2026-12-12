@@ -30,7 +30,7 @@ Rule: components render the same on the server and in the browser; `window`, `ma
 | V2 | `npm run dev` as one Vite server with Hono middleware; remove `next.config.ts`, `next-env.d.ts`, `next typegen` from docs | boba | ½ day |
 | V3 | `<img>` in the 8 `next/image` files, the `Avatar` helper, fonts as above, `cn()` where classes change | takoyaki | 1 day |
 | V4 | Tests: drop the `next/image` mocks, Vitest setup; a test that the prerendered `index.html` contains the hero | kimchi | ½ day |
-| V5 | Docs: AGENTS.md Tech Stack and Workspaces, CODER.md, README, STYLEGUIDE fonts, Key Decision 19 | mochi | ½ day |
+| V5 | Docs: AGENTS.md Tech Stack and Workspaces, CODER.md, README, STYLEGUIDE fonts, `docs/DESIGN-DECISIONS.md` | mochi | ½ day |
 
 Order: V1 → V2 and V3 in parallel → V4 → V5. The user checks fonts, images and first paint at 375 and 1280 px before it merges.
 **Acceptance:** same pages, same look; `index.html` has the full first screen as HTML; no `next` package left; JavaScript per page about 49 KB gzip smaller (measured once in the PR).

@@ -4,7 +4,7 @@
 # SPRINT7-TASKS.md, DESIGN-TASKS.md, POLISH-TASKS.md, METRICS-AND-PRIVACY.md.
 #
 # status: queued | in-progress | in-review | ready-to-merge | merged | blocked | on-hold
-# waiting_on_user kind: merge | manual-check | decision | start-session
+# waiting_on_user kind: merge | manual-check | decision | start-session | release
 
 sprint: 7
 updated: 2026-12-12
@@ -14,14 +14,12 @@ tasks:
   - id: S7-T22
     title: JS/TS-only findings and the files-to-review list
     owner: boba
-    status: ready-to-merge
+    status: merged
     prs: [145, 146]
-    note: "Review passed (banh-mi). Merge #146 into sprint-7-t22 first, then #145 into sprint-7"
   - id: S7-T23
     title: R007 name rules as data instead of 102 long regexes
     owner: boba
-    status: blocked
-    blocked_by: [S7-T22]
+    status: queued
   - id: D19
     title: '"You may want to look at these files" design'
     owner: galbi
@@ -31,14 +29,13 @@ tasks:
     title: Show the files-to-review list; landing samples
     owner: takoyaki
     status: blocked
-    blocked_by: [D19, S7-T22]
-    note: Reaches main in the same release as S7-T22
+    blocked_by: [D19]
+    note: Must reach main in the same release as S7-T22 (merged into sprint-7)
 
   - id: S7-T25
     title: "Severity rebalance: R013 medium, R001 and R014 low"
     owner: boba
-    status: blocked
-    blocked_by: [S7-T22]
+    status: queued
     note: Three lines in risk-scoring.ts; kimchi updates the tests
 
   - id: S7-T26
@@ -183,12 +180,9 @@ tasks:
     blocked_by: [S7-T16]
 
 waiting_on_user:
-  - kind: merge
-    text: "Merge #146 into sprint-7-t22, then #145 into sprint-7"
-    ref: S7-T22
-  - kind: manual-check
-    text: 'calcom/cal.diy#24207 on the S7-T22 branch: 0 findings (was high, 4); no Database or Configuration area; 5 files "Not JS/TS", none counted as None; note says "(binary, no diff or not JS/TS)"; 5 filesToReview entries in /api/pr/analysis'
-    ref: S7-T22
+  - kind: release
+    text: "Don't release sprint-7 to main before S7-T24: S7-T22 removes findings and the files-to-review list isn't on the page yet"
+    ref: S7-T24
   - kind: start-session
     text: Start galbi for D19
     ref: D19

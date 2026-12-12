@@ -21,7 +21,7 @@ Before the AI work, add a GitHub Actions workflow that runs `npm run check`, the
 - AI assessment runs **only with the user's own Anthropic API key**. The app has no AI key of its own and never pays for or proxies AI usage on its own account.
 - **Claude is the only AI platform** (decided 2026-11-24): "stick to one idea and do it well". No provider choice, no provider abstraction, and no plans for other platforms.
 - **The key never reaches our server (user, 2026-12-06: "I like A, B, no key on server. everyone happy").** Two ways to use AI:
-  - **B. Send to Claude from the browser:** our server builds the filtered payload (all exclusions and the secret check below) and returns it to the browser; the browser sends it straight to Anthropic's API with the user's key, using the SDK's browser opt-in. The key is held in the page's memory for that one call, then cleared. Never stored (server, database, browser storage, URL) and never logged (Key Decision 14).
+  - **B. Send to Claude from the browser:** our server builds the filtered payload (all exclusions and the secret check below) and returns it to the browser; the browser sends it straight to Anthropic's API with the user's key, using the SDK's browser opt-in. The key is held in the page's memory for that one call, then cleared. Never stored (server, database, browser storage, URL) and never logged (`docs/DESIGN-DECISIONS.md`).
   - **A. Copy or download, no key:** the same payload with our instructions, to paste into the user's own Claude. No verdicts in the app.
 - **Why (2026-12-06):** with the key relayed through our server, users would have to trust that we never log or keep it, and a compromised server or dependency could collect every key sent. Sending from the browser leaves only the user's browser and Anthropic holding the key. The remaining risk, script on our page reading the key as it's typed, is limited by a strict Content-Security-Policy (S7-T14) and no third-party scripts.
 - **Spend limit:** the key form suggests using a key from a separate Anthropic Console workspace with a low monthly spend limit, since Anthropic keys aren't scoped (D18 wording).
@@ -77,7 +77,7 @@ CI workflows and infrastructure files had their own rules, R006 and R011, until 
 - **Files excluded outright:** even a JS/TS file is never sent if it has an R003, R004, R007 or R009 finding, or matches migration, schema, `.env*` or production-config paths.
 - **Secret check as a second line of defence:** every remaining hunk is run through the secret detectors before sending. If anything matches, the hunk is dropped (not redacted) and the finding is listed as "not sent: possible secret".
 - **Public repositories only** (decided 2026-11-24). AI assessment isn't offered for private repos (`base.repo.private` from `pulls.get`, no extra request); the section says "AI assessment isn't available for private repositories". Deterministic analysis is unaffected.
-- No repository source, no code from outside the PR (Key Decision 15). The AI is told it only sees the diff.
+- No repository source, no code from outside the PR (`docs/DESIGN-DECISIONS.md`). The AI is told it only sees the diff.
 
 ## What comes back
 
@@ -96,7 +96,7 @@ Per finding, validated with Zod:
    - Use structured outputs (`output_config.format` with the verdict schema) so the response is valid JSON, then still validate with Zod.
    - Security-related code can trigger the model's safety refusals (`stop_reason: "refusal"`). Check `stop_reason` before reading the result, enable the server-side refusal fallback (`fallbacks: "default"`), and show "Claude declined to assess this" rather than a generic error.
    - Coder: confirm SDK calls against the SDK docs; don't write them from memory.
-2. **Key handling:** the user's own key, from the browser straight to Anthropic, never sent to our server, never stored or logged (Key Decision 14). A strict Content-Security-Policy (S7-T14) allows the page to connect only to our own API and `api.anthropic.com`.
+2. **Key handling:** the user's own key, from the browser straight to Anthropic, never sent to our server, never stored or logged (`docs/DESIGN-DECISIONS.md`). A strict Content-Security-Policy (S7-T14) allows the page to connect only to our own API and `api.anthropic.com`.
 3. **Budget:** before sending, show the number of findings, the request size against the 10 KB cap (e.g. "6.2 KB of 10 KB"), and an estimated token count; after, show tokens actually used. Over the cap, don't send.
 4. **Validation and retry:** responses validated with Zod; an invalid response is retried once with the validation error, then reported as failed.
 5. **No cache or database this sprint** (decided 2026-11-24). Each assessment calls Claude again; on the user's own key that costs them cents. See "Future deliverables".
@@ -127,7 +127,7 @@ Built on the Vite frontend (S7-T15, `VITE-FRONTEND.md`), not Next.js: the AI sec
 
 ## Dropped from the original plan
 
-- **Change-impact analysis** ("called by", "consumed by", "breaks downstream consumers"): needs code outside the PR, which is the same source-access problem as Key Decision 15, plus token cost on the user's key.
+- **Change-impact analysis** ("called by", "consumed by", "breaks downstream consumers"): needs code outside the PR, which is the same source-access problem as `docs/DESIGN-DECISIONS.md`, plus token cost on the user's key.
 - **Security invariant inventory** across the repo: same reason. Within the diff, it's covered by the R012/R013/R002 assessments above.
 
 ## Open questions

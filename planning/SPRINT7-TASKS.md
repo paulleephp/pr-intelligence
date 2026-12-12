@@ -118,7 +118,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 **Changed 2026-12-06 (user):** no key and no Claude call on our server. The route only hands out the filtered payload; the browser sends it to Claude (S7-T2) or offers it to copy or download (S7-T4).
 **Role:** Coder (backend)
 **Depends on:** S7-T1
-**Files:** new `server/routes/assessment-payload.ts`, mapped in `server/app.ts`; `lib/schemas/`; `lib/api.ts` and `lib/api-constants.ts` (allowlist); AGENTS.md Key Decision 10 via mochi
+**Files:** new `server/routes/assessment-payload.ts`, mapped in `server/app.ts`; `lib/schemas/`; `lib/api.ts` and `lib/api-constants.ts` (allowlist); `docs/DESIGN-DECISIONS.md`via mochi
 
 **Scope**
 - `GET /api/pr/assessment-payload?url=<PR URL>`, the `url` validated with the existing Zod schema:
@@ -191,7 +191,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 - A question-mark icon button right after the "Blast radius" heading, **outside the `<h2>`** in the same flex row, so the heading's accessible name stays "Blast radius" (banh-mi, #131 review). After S7-T9 that heading is in the Blast radius section (blast radius details and Affected areas); if the summary keeps a "Blast radius" label next to the level, it gets the same button (and a placeholder of the same size in the skeleton, so nothing moves). Icon in its own SVG file, like the other icons.
 - **Opens on hover, on keyboard focus and on click or tap.** Click or tap toggles it, which is what makes it work on phones. It closes on Escape, on a click or tap outside, and when the pointer or focus leaves (unless it was opened by a click).
 - **Accessible:** a real `<button>` with an accessible name ("What is blast radius?"), `aria-expanded`, and the text tied to it with `aria-describedby` or as a disclosure. At least 24 × 24 px touch target. Doesn't cover the heading, stays on screen at 375 px.
-- **Text** (draft by mochi from Key Decision 17; the user may edit it in review): "How far this PR's changes reach. It counts the changed files (lockfiles, snapshots, images and files with no real change are left out) and the top-level modules they touch. The level is the higher of the two: Contained is up to 10 files in 1 module, Moderate 11–30 files or 2–3 modules, Wide 31 or more files or 4 or more modules. It's worked out from the list of changed files only, so it doesn't follow imports into code the PR didn't change. The test line is shown separately and doesn't change the level." Level names are the ones the badges use (`_lib/blast-radius.ts`: Contained, Moderate, Wide; corrected from Low/Medium/High by galbi in #131). Keep the level names and numbers in one place: build them from the same constants the blast-radius levels use, so the text can't go out of date.
+- **Text** (draft by mochi from `docs/DESIGN-DECISIONS.md`; the user may edit it in review): "How far this PR's changes reach. It counts the changed files (lockfiles, snapshots, images and files with no real change are left out) and the top-level modules they touch. The level is the higher of the two: Contained is up to 10 files in 1 module, Moderate 11–30 files or 2–3 modules, Wide 31 or more files or 4 or more modules. It's worked out from the list of changed files only, so it doesn't follow imports into code the PR didn't change. The test line is shown separately and doesn't change the level." Level names are the ones the badges use (`_lib/blast-radius.ts`: Contained, Moderate, Wide; corrected from Low/Medium/High by galbi in #131). Keep the level names and numbers in one place: build them from the same constants the blast-radius levels use, so the text can't go out of date.
 - No new dependency for the popup.
 **Acceptance:** matches D15; works with mouse, keyboard and touch; "Manual checks" note (375 and 1280 px; hover, Tab + Escape, tap and tap outside).
 **Tests (kimchi, after merge):** the button's name and `aria-expanded`; opens on click, focus and hover, closes on Escape and outside click; the text's level numbers match the blast-radius constants.
@@ -220,7 +220,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 6. **Blast radius**: the blast radius details (files, modules, tests) and **Affected areas** together, as one section (user: "the blast radius from summary and the affected areas are actually one related topic").
 7. **Changed files**, as now.
 - With no findings, sections that have nothing to show follow D3 and D16 (for example, no Risk indicators list); the order stays the same.
-- **No Affected areas is not the same as no findings** (banh-mi, #131 review): areas come only from path-rule findings (Key Decision 13), so a PR whose findings are all, say, R002, R005, R015 or R016 has findings but no areas. Show D16's empty-areas text whenever there are no areas, with or without findings. Today `AffectedAreas.tsx` returns `null` with no areas, and `PRResults.tsx` hides `PRDashboard` and puts line changes in `PRSummary` with no findings (D3); both change with D16.
+- **No Affected areas is not the same as no findings** (banh-mi, #131 review): areas come only from path-rule findings (`docs/DESIGN-DECISIONS.md`), so a PR whose findings are all, say, R002, R005, R015 or R016 has findings but no areas. Show D16's empty-areas text whenever there are no areas, with or without findings. Today `AffectedAreas.tsx` returns `null` with no areas, and `PRResults.tsx` hides `PRDashboard` and puts line changes in `PRSummary` with no findings (D3); both change with D16.
 - The skeleton follows the new order, so nothing jumps when the results arrive.
 **Acceptance:** matches D16; the order above at every width; "Manual checks" note (375, 768, 1024, 1280 px; a PR with findings, one without, a repository with no release, no website and no topics).
 **Tests (kimchi, after merge):** section order; project and created date in the summary; empty project fields left out; blast radius level only in the summary and details in the Blast radius section; no-findings layout; skeleton order.
@@ -340,7 +340,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 - Add `mailto:` and `tel:` to the safe URL starts in `UNSAFE_VALUE`, as an exact list, for **plain string literals only**. `javascript:` and dynamic values (`"mailto:" + x`, a template with `${}`) stay flagged.
 - `file:` stays flagged: it can't run script, but browsers block navigation to it from a web page, so the warning still catches a bug.
 - Written with `verboseRegex` (CODER.md §13); the regex keeps its RX number(s), which the user removes on review.
-**Docs (mochi, on merge):** Key Decision 12 in AGENTS.md and `docs/DESIGN-DECISIONS.md` ("a plain relative or `http(s)` string literal") add `mailto:` and `tel:`. KNOWN-LIMITATIONS has no entry for this false alarm, so nothing to remove there.
+**Docs (mochi, on merge):** `docs/DESIGN-DECISIONS.md` ("a plain relative or `http(s)` string literal") add `mailto:` and `tel:`. KNOWN-LIMITATIONS has no entry for this false alarm, so nothing to remove there.
 **Acceptance:** the cases below; `npm run check`, tsc and the R015 tests pass.
 **Tests (kimchi, after merge):** `mailto:` and `tel:` literals (double, single and backtick quotes without `${}`) aren't flagged; `javascript:`, `"mailto:" + x`, a template with `${}` and `file:` still are.
 
@@ -357,14 +357,14 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 - The gate change is limited to these two extensions (match on the file name, any case). Other non-JS/TS files keep skipping code patterns.
 **Out of scope:** Vue's `:innerHTML` / `v-bind:innerHTML` binding, which is the same sink as `v-html`; add it only if the user asks. Telling a `<script>` block from template or `<style>` lines: the patterns run on every changed line of the file.
 **Acceptance:** the 4 `it.fails` cases in `rules.R016.test.ts` would pass (kimchi flips them after merge); `rules.js-ts-scope.test.ts` still passes (other rules still skip these files); `npm run check`, `npx tsc --noEmit` and the tests for changed files pass.
-**Docs (mochi, on merge):** AGENTS.md Language Scope and Key Decision 6 (code-pattern rules are JS/TS-only, except R016's HTML-injection check, which also runs on `.vue`/`.svelte`); README rule table (R016 scope); `docs/DESIGN-DECISIONS.md`; remove the TESTING.md known-gap row; KNOWN-LIMITATIONS: in `.vue`/`.svelte` only the HTML-injection part of R016 runs (`eval` and the other R016 sinks aren't checked there).
+**Docs (mochi, on merge):** AGENTS.md Language Scope and `docs/DESIGN-DECISIONS.md` (code-pattern rules are JS/TS-only, except R016's HTML-injection check, which also runs on `.vue`/`.svelte`); README rule table (R016 scope); `docs/DESIGN-DECISIONS.md`; remove the TESTING.md known-gap row; KNOWN-LIMITATIONS: in `.vue`/`.svelte` only the HTML-injection part of R016 runs (`eval` and the other R016 sinks aren't checked there).
 **Tests (kimchi, after merge):** turn the 4 `it.fails` into normal tests; `v-html` and `{@html}` matches and near misses (`v-htmlx`, plain text mentioning v-html without `=`, `{html …}`); an `eval(` and an `exec(` line in a `.vue` file aren't flagged; R015 and R002 still skip `.vue`/`.svelte`; `.VUE` (upper case) is checked; the finding is R016 with severity high.
 
 ## S7-T19. Security headers now; Caddy back to GET and HEAD only (boba, XS) — **prioritized: boba's next task**; added by the user, 2026-12-09
 **Why (user, 2026-12-09, "lets work on this, prioritized"):** the live site sends only HSTS. Nothing stops it being framed (clickjacking), browsers may guess content types, and the referrer policy and device permissions are left to each browser's defaults. These headers don't depend on the build, so they ship now; the full CSP needs the Vite build and stays in S7-T14.
 **Depends on:** nothing. Split out of S7-T14.
 **Files:** `deploy/Caddyfile` only.
-- **Remove the `POST /api/pr/assessment` exception** (S6-T17, #109). The route was never built, and the AI design no longer posts to us (Key Decision 14). Every method except GET and HEAD gets 405. Update the comment at the top: the no-access-log rule stays, but requests don't carry API keys.
+- **Remove the `POST /api/pr/assessment` exception** (S6-T17, #109). The route was never built, and the AI design no longer posts to us (`docs/DESIGN-DECISIONS.md`). Every method except GET and HEAD gets 405. Update the comment at the top: the no-access-log rule stays, but requests don't carry API keys.
 - **Headers on every response** (pages, API, 404s, the 405), in one `header` block that applies before `route`:
   - `Content-Security-Policy: frame-ancestors 'none'` (only this directive for now; it can't break inline scripts. S7-T14 replaces it with the full policy, keeping `frame-ancestors 'none'`.)
   - `X-Content-Type-Options: nosniff`
@@ -374,7 +374,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 - Make sure the `file_server` routes and `reverse_proxy` don't drop or duplicate the headers (Hono sets none of these today).
 **Out of scope:** the full CSP (S7-T14); `X-Frame-Options` (`frame-ancestors` supersedes it).
 **Acceptance:** `caddy validate` or `caddy adapt` passes (one light run). The PR says the change reaches the server only when the user reruns `deploy/setup.sh`. "Manual checks" note for the user: after `setup.sh`, `curl -sI https://prrev.you/`, `curl -sI 'https://prrev.you/api/pr?url=…'` and `curl -sI https://prrev.you/nope` each show the four headers once; `curl -i -X POST https://prrev.you/api/pr/assessment` gives 405 with `Allow: GET, HEAD`; the site and an analysis still load normally.
-**Docs (mochi, on merge):** AGENTS.md Key Decision 19; `planning/REGRESSION-TESTS.md` (headers in the page checks).
+**Docs (mochi, on merge):** `docs/DESIGN-DECISIONS.md`; `planning/REGRESSION-TESTS.md` (headers in the page checks).
 **Tests (kimchi, after merge):** `server/__tests__/app.test.ts` no longer expects `POST /api/pr/assessment` to pass Caddy (see S7-T5). No test covers the Caddyfile itself.
 
 ## S7-T20. Overall GitHub budget: stop before the token runs out (boba, XS–S) — after S7-T19; added by the user, 2026-12-09
@@ -390,7 +390,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 - `/health` is untouched and never counts.
 **Out of scope:** caching GitHub responses or conditional (ETag) requests (only if quota stays a problem); a per-hour count of our own.
 **Acceptance:** `npm run check`, `npx tsc --noEmit` and the tests for changed files pass. The PR states the reserve and why. "Manual checks" note for the user: none needed beyond the normal deploy check, unless boba finds one.
-**Docs (mochi, on merge):** AGENTS.md Key Decision 10 (the overall budget, next to the per-visitor limit); `docs/DESIGN-DECISIONS.md`; METRICS-AND-PRIVACY.md draft privacy text if it mentions limits.
+**Docs (mochi, on merge):** `docs/DESIGN-DECISIONS.md`; METRICS-AND-PRIVACY.md draft privacy text if it mentions limits.
 **Tests (kimchi, after merge):** below the reserve → 429 with the right `Retry-After` and no GitHub call; after `reset` → allowed; no headers yet → allowed; the hook records headers from both successful and failed responses; the old token message no longer reaches the response body; `/health` unaffected.
 
 ## S7-T21. How long does an analysis take, and can a regex hang it? (boba, then kimchi; S) — after S7-T20; added by the user, 2026-12-09
@@ -423,9 +423,9 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 
 **Order:** D19 (galbi) can start now. S7-T22 (boba) after #144 merges. S7-T23 (boba) after S7-T22 merges. S7-T24 (takoyaki) after D19 and S7-T22 merge. **S7-T22 and S7-T24 reach `main` in the same release** (the user merges), so findings never disappear without the note.
 
-## S7-T22. JS/TS-only findings and the "look at these files" list (boba, M) — after #144 merges; added by the user, 2026-12-11
+## S7-T22. JS/TS-only findings and the "look at these files" list (boba, M) — **merged (#145, #146, 2026-12-11); docs done 2026-12-12**; added by the user, 2026-12-11
 **PR #145 (open, 2026-12-11).** Decisions in the PR, from the user (2026-12-11):
-- Non-JS/TS files are "Not scanned" with a new `UnscannedReason`, `not-js-ts`, never counted as None (Key Decision 2 holds). Placeholder UI label "Not JS/TS" until D19/S7-T24 settle the copy.
+- Non-JS/TS files are "Not scanned" with a new `UnscannedReason`, `not-js-ts`, never counted as None (`docs/DESIGN-DECISIONS.md` holds). Placeholder UI label "Not JS/TS" until D19/S7-T24 settle the copy.
 - JS/TS files appear on the list only as `config` or `migration` (e.g. `next.config.js`, a knex migration), never as script, auth, security or tests.
 - Field: `analysis.filesToReview: { filename, kind, change?, likelyPermissionChange? }[]`, one entry per file per kind. `change` ('added' | 'modified' | 'deleted') only for `migration`; `likelyPermissionChange` only for `script`. Kinds as listed below.
 - The Database and Configuration Affected Areas are removed: `AffectedArea` is now auth | tests | security.
@@ -451,7 +451,7 @@ Replaces boba's task A (splitting `LITERAL_AFTER` into code, config and shell fi
 **Conflict-prone files:** `lib/diff/core.ts`, `lib/diff/util/risk-scoring.ts`, `lib/schemas/pr-analysis.ts`, `lib/types/pr/metadata.ts`.
 **Acceptance:** `npm run check`, `npx tsc --noEmit` and the tests for changed files pass. The PR lists every retired rule and RX number, and shows the before/after findings for one real public PR that touches `.env`, a migration and `package.json`.
 **Tests (kimchi, after merge):** remove or rewrite the tests for retired rules; R007 gives nothing on `.env`, YAML and shell but still flags quoted secrets in JS/TS; each note kind with a path example; Zod schema.
-**Docs (mochi, on merge):** AGENTS.md Language Scope and Key Decisions 2, 3, 6, 7, 13, 16 and 18; `docs/DESIGN-DECISIONS.md`; `docs/KNOWN-LIMITATIONS.md` (remove the retired rules; R007 now JS/TS only); README rule list; `REGEX-INVENTORY.md`; `REGRESSION-TESTS.md`.
+**Docs (mochi, on merge):** AGENTS.md Language Scope and `docs/DESIGN-DECISIONS.md`; `docs/KNOWN-LIMITATIONS.md` (remove the retired rules; R007 now JS/TS only); README rule list; `REGEX-INVENTORY.md`; `REGRESSION-TESTS.md`.
 
 ## S7-T23. R007 name rules as data instead of 102 long regexes (boba, M) — after S7-T22 merges; added by the user, 2026-12-11
 **Why (user, 2026-12-11):** today each name rule (RX-100) is one regex of about 600 characters combining the type-alias lookbehind, the start-of-name lookbehind, `[\w.]*` + name part + rest of name, `ASSIGNMENT` and `LITERAL_AFTER`, built per keyword × file kind: 102 regexes. The user calls this an anti-pattern. Its own PR, separate from S7-T22 (user, 2026-12-11).
@@ -479,7 +479,7 @@ Build D19's design with `analysis.filesToReview` from S7-T22 (#145), and replace
 - `lib/diff/util/risk-scoring.ts`: R013 high → medium; R001 medium → low; R014 high → low. No other change (R007 critical; R002, R012, R015, R016 high; R010 medium). Result: 1 critical, 4 high, 2 medium, 2 low. Low stays in the UI.
 - R008 is redefined in S7-T26, not here.
 **Tests (kimchi):** severity tests for R001, R013, R014; UI tests that expect High for `src/security/legacy.ts`; remove the made-up R000 low finding from the UI fixtures.
-**Docs (mochi, on merge):** AGENTS.md Key Decision 3, `docs/DESIGN-DECISIONS.md`, README rule list.
+**Docs (mochi, on merge):** `docs/DESIGN-DECISIONS.md`, README rule list.
 
 ## S7-T26. Size: R008 review size for the PR, largest file in blast radius (galbi D20, boba, takoyaki; M) — after S7-T25 and D20; added by the user, 2026-12-12
 **Why (user, 2026-12-12):** size matters in two ways. "PR-level line counts drive review risk, while single file line counts drive blast radius (how much breaks in production if a bug slips through)." Review effectiveness drops with size (SmartBear/Cisco study, Google engineering practices): under 100 lines reviewers catch most bugs; 100–200 is the sweet spot; at 200–400 fatigue sets in; over 400 reviewers skim. A large PR isn't a risky pattern, but it makes a thorough review less likely, so it raises risk (user).
@@ -491,4 +491,4 @@ Build D19's design with `analysis.filesToReview` from S7-T22 (#145), and replace
 **R008, review size (PR level, a finding):** the ID R008 is kept and redefined; "more than 500 lines" goes. One finding for the whole PR, by the user's bands: under 100, no finding; 100–199 low; 200–400 medium; over 400 high. It raises the PR's overall label like any finding. Findings are per file today, so this is the first PR-level finding: D20 designs where it shows; the API carries it outside the per-file lists (boba proposes the shape).
 **Largest file (blast radius):** a third blast-radius measure next to files and modules: the JS/TS file with the most counted lines, named. Levels (user, 2026-12-12): up to 100 low, 101–400 medium, over 400 high; the overall blast-radius level is the highest of its measures. Why (user): large edits in one file often mean a class or module does too much (more unintended side effects), they make merge conflicts with teammates in the same area more likely, and they overload the reviewer.
 **Tests (kimchi):** each band edge (99/100, 199/200, 400/401) for R008 and (100/101, 400/401) for the largest file; each exclusion (lockfile, fixture folder, mock folder, config file, stories file, locale file, formatting-only hunk, test file).
-**Docs (mochi, on merge):** AGENTS.md Key Decisions 3 and 17, DESIGN-DECISIONS, README rule list (R008 implemented), TESTING.md (the R008 note), KNOWN-LIMITATIONS (data arrays in ordinary code count).
+**Docs (mochi, on merge):** `docs/DESIGN-DECISIONS.md`, README rule list (R008 implemented), TESTING.md (the R008 note), KNOWN-LIMITATIONS (data arrays in ordinary code count).
