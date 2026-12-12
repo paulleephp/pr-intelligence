@@ -139,32 +139,29 @@ export const TEST_FILE_PATTERNS: readonly RegExp[] = [
 //   Doesn't match: `/docs/migrations.md`
 export const MIGRATION_PATHS: readonly RegExp[] = [directory(['migrations?'])]
 
-// RX-121: a GitHub Actions workflow.
+// A GitHub Actions workflow.
 //   Matches: `/.github/workflows/ci.yml`  Doesn't match: `/.github/dependabot.yml`
 export const CI_PATH = verboseRegex`
   / \.github / workflows /
 `
 
 export const INFRASTRUCTURE_PATHS: readonly RegExp[] = [
-  // RX-122: a terraform, k8s, kubernetes or helm folder (directory).
+  // A terraform, k8s, kubernetes or helm folder (directory).
   //   Matches: `/deploy/k8s/deployment.yaml`  Doesn't match: `/src/k8s.ts`
   directory(['terraform', 'k8s', 'kubernetes', 'helm']),
-  // RX-123
-  //   Matches: `/docker-compose.prod.yml`  Doesn't match: `/docker-compose.json`
+  // Matches: `/docker-compose.prod.yml`  Doesn't match: `/docker-compose.json`
   verboseRegex`
     / docker-compose      # a docker-compose file
     ${OPTIONAL_SUFFIX}    # optional suffix such as .prod
     \. ya?ml $            # ending in .yml or .yaml
   `,
-  // RX-124
-  //   Matches: `/infra/prod.tfvars`  Doesn't match: `/notes/main.tf.md`
+  // Matches: `/infra/prod.tfvars`  Doesn't match: `/notes/main.tf.md`
   verboseRegex`
     \.
     (?: tf | tfvars | tf\.json )   # a Terraform file extension
     $                              # at the end of the path
   `,
-  // RX-125
-  //   Matches: `/charts/api/templates/_helpers.tpl`  Doesn't match: `/charts/values.yaml`
+  // Matches: `/charts/api/templates/_helpers.tpl`  Doesn't match: `/charts/values.yaml`
   verboseRegex`
     / charts / [^/]+ /                         # a chart folder: charts/<name>/
     (?:
