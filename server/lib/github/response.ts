@@ -27,7 +27,7 @@ export const toRouteResponse = <T extends object>(result: ServerResponse<T>): Re
     return notFoundResponse(result.error)
   }
   if (result.status === HTTP_STATUS.TOO_MANY_REQUESTS) {
-    return rateLimitResponse(result.error)
+    return rateLimitResponse(result.error, result.retryAfter)
   }
   return serverErrorResponse(result.error)
 }
