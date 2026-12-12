@@ -149,6 +149,17 @@ tasks:
     note: Proposed; waiting for the user's go
 
   # AI work (on hold until S7-T16 says go, user 2026-12-06)
+  - id: S7-T27
+    title: '"Get an AI review": findings as context, links to Greptile and Bugbot'
+    owner: takoyaki
+    status: on-hold
+    blocked_by: [S7-T16, D21]
+    note: Goes ahead only if S7-T16 Part 3 shows our findings improve AI reviews
+  - id: D21
+    title: '"Get an AI review" design'
+    owner: galbi
+    status: on-hold
+    blocked_by: [S7-T16]
   - id: S7-T16
     title: "Due diligence: does AI assessment give meaningful insight?"
     owner: boba

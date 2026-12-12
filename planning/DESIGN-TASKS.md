@@ -330,3 +330,6 @@ The user's change, no design choice left: the PR input's placeholder becomes "En
 - **Largest file in Blast radius:** a third measure next to files and modules, with the file name, its counted lines and its level (neutral badges, like the other blast-radius measures).
 - A short note on what isn't counted (tests, fixtures, mocks, locale files, config files, stories, formatting-only changes), without crowding the section.
 **Acceptance:** prototype in `design/` at mobile and desktop widths; copy for the user's approval.
+
+## D21. "Get an AI review" (Sprint 7, S7-T27) (galbi, S) — **ON HOLD until S7-T16 Part 3**; added by the user, 2026-12-12
+A small section on the results page: a "Copy findings for your AI reviewer" button, plain links to Greptile and Bugbot with one neutral line on cost each, and a short note that these tools work on repositories you control and are separate services. No logos. States: copied, nothing to copy (no findings). May reuse D18's copy/download pattern. Copy for the user's approval. Brief: `SPRINT7-TASKS.md` S7-T27.
