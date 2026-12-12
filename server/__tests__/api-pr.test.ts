@@ -77,14 +77,14 @@ describe('GET /api/pr', () => {
     expect(responseBody.error).toContain('not found')
   })
 
-  it('should return 429 when rate limited', async () => {
+  it("should return 429 with GitHub's wait as Retry-After, not in the body", async () => {
     mockGetPRMetadata.mockResolvedValueOnce(mockErrorResponses.rateLimited)
 
     const response = await app.request(createMockRequest(PR_PATH, mockPRUrls.validPR))
-    const responseBody = await response.json()
 
     expect(response.status).toBe(429)
-    expect(responseBody.error).toContain('rate limit')
+    expect(response.headers.get('retry-after')).toBe('120')
+    expect(await response.json()).toEqual({ error: mockErrorResponses.rateLimited.error })
   })
 
   it('should return 500 for internal errors', async () => {
