@@ -36,4 +36,4 @@ User's draft, not scoped yet. Some lines predate the Claude-only decision (`docs
 - **Code (boba):** `RISK_RULES` keys and every reference (about 360 in 56 files today, including messages, schemas, fixtures and the landing samples). The API's rule IDs change, so the frontend and Zod schemas change in the same PR. Test file names such as `rules.R007.*.test.ts` are renamed by kimchi.
 - **One PR, no behaviour change:** same findings and severities before and after, checked on a few saved PRs; only the IDs differ.
 - **Tests (kimchi):** a test PR into boba's branch (as with #146), renaming test files and IDs.
-**Docs (mochi, on merge):** `docs/RULES.md` (with an old → new table for anyone following earlier links), `docs/DESIGN-DECISIONS.md`, `docs/KNOWN-LIMITATIONS.md`, `docs/FEATURES.md`, REGEX-INVENTORY, TESTING.md, CODER.md, and open briefs that name rule IDs (the AI tasks, S7-T27).
+**Docs (mochi, on merge):** `docs/RULES.md` (with an old → new table for anyone following earlier links), `docs/DESIGN-DECISIONS.md`, `docs/KNOWN-LIMITATIONS.md`, `docs/FEATURES.md`, TESTING.md, CODER.md, and open briefs that name rule IDs (the AI tasks, S7-T27).

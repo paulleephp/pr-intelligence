@@ -101,7 +101,7 @@ All agents push through one shared GitHub App, so GitHub shows the same bot for 
 - **Reviews and PR comments:** start with `[<id>]`.
 
 ### PR descriptions (user, 2026-12-12)
-**A PR description is under 3 sentences:** what changed and why, nothing the brief or the diff already says. No section lists of changes, decisions, tests or checks. Things mochi needs (RX lists for the inventory, manual checks for the user, decisions beyond the brief) go to `mochi` in your message, not into the PR. If you think a PR needs more than 3 sentences, ask the user first (through `mochi`) instead of writing it. Reviews and PR comments are kept short the same way.
+**A PR description is under 3 sentences:** what changed and why, nothing the brief or the diff already says. No section lists of changes, decisions, tests or checks. Things mochi needs (new RX numbers, manual checks for the user, decisions beyond the brief) go to `mochi` in your message, not into the PR. If you think a PR needs more than 3 sentences, ask the user first (through `mochi`) instead of writing it. Reviews and PR comments are kept short the same way.
 
 ### Parallel or sequential
 - **Parallel** only when tasks edit different files and neither needs the other's types.
