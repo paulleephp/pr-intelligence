@@ -451,7 +451,7 @@ Replaces boba's task A (splitting `LITERAL_AFTER` into code, config and shell fi
 **Conflict-prone files:** `lib/diff/core.ts`, `lib/diff/util/risk-scoring.ts`, `lib/schemas/pr-analysis.ts`, `lib/types/pr/metadata.ts`.
 **Acceptance:** `npm run check`, `npx tsc --noEmit` and the tests for changed files pass. The PR lists every retired rule and RX number, and shows the before/after findings for one real public PR that touches `.env`, a migration and `package.json`.
 **Tests (kimchi, after merge):** remove or rewrite the tests for retired rules; R007 gives nothing on `.env`, YAML and shell but still flags quoted secrets in JS/TS; each note kind with a path example; Zod schema.
-**Docs (mochi, on merge):** AGENTS.md Language Scope and `docs/DESIGN-DECISIONS.md`; `docs/KNOWN-LIMITATIONS.md` (remove the retired rules; R007 now JS/TS only); README rule list; `REGEX-INVENTORY.md`; `REGRESSION-TESTS.md`.
+**Docs (mochi, on merge):** AGENTS.md Language Scope and `docs/DESIGN-DECISIONS.md`; `docs/KNOWN-LIMITATIONS.md` (remove the retired rules; R007 now JS/TS only); `docs/RULES.md`; `REGEX-INVENTORY.md`; `REGRESSION-TESTS.md`.
 
 ## S7-T23. R007 name rules as data instead of 102 long regexes (boba, M) — after S7-T22 merges; added by the user, 2026-12-11
 **Why (user, 2026-12-11):** today each name rule (RX-100) is one regex of about 600 characters combining the type-alias lookbehind, the start-of-name lookbehind, `[\w.]*` + name part + rest of name, `ASSIGNMENT` and `LITERAL_AFTER`, built per keyword × file kind: 102 regexes. The user calls this an anti-pattern. Its own PR, separate from S7-T22 (user, 2026-12-11).
@@ -479,7 +479,7 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 - `lib/diff/util/risk-scoring.ts`: R013 high → medium; R001 medium → low; R014 high → low. No other change (R007 critical; R002, R012, R015, R016 high; R010 medium). Result: 1 critical, 4 high, 2 medium, 2 low. Low stays in the UI.
 - R008 is redefined in S7-T26, not here.
 **Tests (kimchi):** severity tests for R001, R013, R014; UI tests that expect High for `src/security/legacy.ts`; remove the made-up R000 low finding from the UI fixtures.
-**Docs (mochi, on merge):** `docs/DESIGN-DECISIONS.md`, README rule list.
+**Docs (mochi, on merge):** `docs/DESIGN-DECISIONS.md`, `docs/RULES.md`.
 
 ## S7-T26. Size: R008 review size for the PR, largest file in blast radius (galbi D20, boba, takoyaki; M) — after S7-T25 and D20; added by the user, 2026-12-12
 **Why (user, 2026-12-12):** size matters in two ways. "PR-level line counts drive review risk, while single file line counts drive blast radius (how much breaks in production if a bug slips through)." Review effectiveness drops with size (SmartBear/Cisco study, Google engineering practices): under 100 lines reviewers catch most bugs; 100–200 is the sweet spot; at 200–400 fatigue sets in; over 400 reviewers skim. A large PR isn't a risky pattern, but it makes a thorough review less likely, so it raises risk (user).
@@ -491,4 +491,4 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 **R008, review size (PR level, a finding):** the ID R008 is kept and redefined; "more than 500 lines" goes. One finding for the whole PR, by the user's bands: under 100, no finding; 100–199 low; 200–400 medium; over 400 high. It raises the PR's overall label like any finding. Findings are per file today, so this is the first PR-level finding: D20 designs where it shows; the API carries it outside the per-file lists (boba proposes the shape).
 **Largest file (blast radius):** a third blast-radius measure next to files and modules: the JS/TS file with the most counted lines, named. Levels (user, 2026-12-12): up to 100 low, 101–400 medium, over 400 high; the overall blast-radius level is the highest of its measures. Why (user): large edits in one file often mean a class or module does too much (more unintended side effects), they make merge conflicts with teammates in the same area more likely, and they overload the reviewer.
 **Tests (kimchi):** each band edge (99/100, 199/200, 400/401) for R008 and (100/101, 400/401) for the largest file; each exclusion (lockfile, fixture folder, mock folder, config file, stories file, locale file, formatting-only hunk, test file).
-**Docs (mochi, on merge):** `docs/DESIGN-DECISIONS.md`, README rule list (R008 implemented), TESTING.md (the R008 note), KNOWN-LIMITATIONS (data arrays in ordinary code count).
+**Docs (mochi, on merge):** `docs/DESIGN-DECISIONS.md`, `docs/RULES.md` (R008 implemented), TESTING.md (the R008 note), KNOWN-LIMITATIONS (data arrays in ordinary code count).

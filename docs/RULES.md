@@ -1,0 +1,69 @@
+# Rules
+
+How PR Intelligence decides what to flag. Every rule is deterministic: the same diff always gives the same findings, and no AI is involved. What the rules miss or flag wrongly is in [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md); why they work this way is in [DESIGN-DECISIONS.md](DESIGN-DECISIONS.md).
+
+## How severity works
+
+- Each rule has one fixed severity: **low**, **medium**, **high** or **critical**.
+- A file's severity is the highest among its findings, and so is the PR's. There is no numeric score.
+- A file with no findings is **None**. A file that wasn't scanned (binary, no diff, or not JS/TS) is listed as **Not scanned**, never as None.
+
+## What gets scanned
+
+Rules run on **JavaScript and TypeScript files only**: `.js`, `.jsx`, `.mjs`, `.cjs`, `.ts`, `.tsx`, `.mts`, `.cts`. They read the lines the PR adds or removes, not the whole repository.
+
+Other changed files, such as config, `.env`, migrations, dependency manifests, CI workflows, infrastructure and scripts, aren't scanned. They're listed as **files to review**, with their kind and no severity, as a reminder to look at them yourself.
+
+## Rules in use
+
+| Rule | Flags | Severity | Looks at |
+|------|-------|----------|----------|
+| R001 | Authentication files modified | medium | Path |
+| R002 | Authentication check potentially removed | high | Code |
+| R007 | Private key, API key or password | critical | Code |
+| R010 | Test files removed | medium | Path |
+| R012 | Insecure crypto algorithm | high | Code |
+| R013 | Password hashing changed | high | Code |
+| R014 | Security-sensitive path modified | high | Path |
+| R015 | Unsafe navigation: `window.location` set from a dynamic value | high | Code |
+| R016 | Dangerous code execution or DOM sink | high | Code |
+
+The rule table lives in `lib/diff/util/risk-scoring.ts`.
+
+### R001: authentication files modified
+A changed file whose path has an auth keyword at the start of a folder or file name, such as `auth/`, `login.ts`, `session/`, `permissions/` or `AuthProvider.tsx`. `author.ts` isn't flagged.
+
+### R002: authentication check potentially removed
+A permission check such as `if (!user.hasPermission(…))` or `if (user.isAdmin…)` that the PR removes. If the check is only changed, the finding says so instead.
+
+### R007: secrets
+- **Known token formats:** private key headers (`-----BEGIN … PRIVATE KEY-----`), AWS access keys (`AKIA…`), GitHub tokens (`ghp_…`, `github_pat_…`), Slack tokens (`xox…`), live Stripe keys (`sk_live_…`) and JWTs (`eyJ….eyJ…`).
+- **Secret-sounding names given a hard-coded value:** a password, API key, SSH key, `*_secret` or a named credential such as `GITHUB_TOKEN` or `JWT_SECRET`, assigned a quoted literal: `const password = "hunter2xyz";`. A name alone isn't flagged, and neither is a value read from elsewhere (`process.env.X`, a variable, a call).
+- Comments are skipped.
+
+### R010: test files removed
+A deleted file in a test folder (`__tests__/`, `test/`, `tests/`, `e2e/`) or named `*.test.*` or `*.spec.*`.
+
+### R012: insecure crypto algorithm
+An added line using a weak algorithm or mode: MD5, SHA-1, DES, 3DES or ECB.
+
+### R013: password hashing changed
+An added line that uses a password-hashing library or function: bcrypt, argon2, scrypt or PBKDF2.
+
+### R014: security-sensitive path modified
+A changed file whose path has a security keyword at the start of a folder or file name, such as `security/`, `crypto/`, `cryptography/` or `encryption/`.
+
+### R015: unsafe navigation
+A write to `window.location` (`=`, `.href =`, `.assign()`, `.replace()`) whose value isn't a plain relative or `http(s)` string, because a `javascript:` URL can run script in the visitor's browser.
+
+### R016: dangerous code execution or DOM sink
+New `eval(…)`, `new Function(…)`, `innerHTML`/`outerHTML` writes, `document.write(…)`, or a shell command run with `exec`/`execSync` from `child_process`.
+
+## Planned changes
+
+- **Severities (S7-T25):** R013 high → medium, R001 medium → low, R014 high → low.
+- **Review size (S7-T26):** R008 becomes a finding for the whole PR by lines changed (100–199 low, 200–400 medium, over 400 high), and blast radius gets the largest file as a third measure. Tests, fixtures, mocks, locale files, config files, Storybook stories and formatting-only changes don't count.
+
+## Retired IDs
+
+Never reused: R003 and R004 (migrations), R005 (dependencies), R006 (CI/CD), R009 (production configuration), R011 (infrastructure), R017 (exported signature changed), R018 (script permission change). The reasons are in [DESIGN-DECISIONS.md](DESIGN-DECISIONS.md#rules).

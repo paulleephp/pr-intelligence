@@ -25,24 +25,7 @@ This tool automates the initial investigation. Paste a GitHub PR URL and it fetc
 
 ## Rules
 
-Each rule has a fixed severity. A file's severity, and the PR's, is the highest severity among its findings. There is no numeric score.
-
-| Rule | Flags | Severity |
-|------|-------|----------|
-| R001 | Authentication files modified (path) | medium |
-| R002 | Authentication check potentially removed | high |
-| R007 | Private key, API key or password pattern | critical |
-| R008 | More than 500 lines changed | medium (not implemented) |
-| R010 | Test files removed (path) | medium |
-| R012 | Crypto algorithm changed | high |
-| R013 | Password hashing changed | high |
-| R014 | Security-sensitive path modified (path) | high |
-| R015 | Unsafe navigation: `window.location` assigned from a dynamic value | high |
-| R016 | Dangerous code execution or DOM sink introduced | high |
-
-All rules apply to JS/TS files only. Retired IDs (never reused): R003, R004, R005, R006, R009, R011, R017, R018.
-
-Rules and severities are defined in `lib/diff/util/risk-scoring.ts`.
+Each finding comes from a fixed rule with a fixed severity (low, medium, high or critical), and the PR gets the highest severity among its findings. The rules look for things like hard-coded secrets, removed permission checks, weak crypto and unsafe code execution in JavaScript and TypeScript. Every rule, what it flags and why: [docs/RULES.md](docs/RULES.md).
 
 ## Language Scope
 

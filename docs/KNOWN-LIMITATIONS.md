@@ -1,6 +1,6 @@
 # Known Limitations
 
-What PR Intelligence doesn't detect, or may flag wrongly. The analysis is deterministic and works from the PR diff only, so most limits come from what a diff can show. Rules and severities are summarized in the [README](../README.md#rules).
+What PR Intelligence doesn't detect, or may flag wrongly. The analysis is deterministic and works from the PR diff only, so most limits come from what a diff can show. Rules and severities are described in [RULES.md](RULES.md).
 
 Findings come from JavaScript and TypeScript files only. Other changed files (config, `.env`, YAML, shell, Dockerfiles, migrations, dependency manifests, CI and infrastructure) aren't scanned at all: they're listed for a human to look at, so what they contain isn't a limitation and isn't listed here. A secret committed in a `.env` or YAML file isn't flagged, by design.
 

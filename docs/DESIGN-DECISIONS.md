@@ -16,7 +16,7 @@ Why PR Intelligence works the way it does. This is the decision log: every decis
 
 ## Rules
 
-- **Rules in use:** R001 auth path, R002 auth check removed, R007 secrets, R010 test files removed, R012 crypto algorithm, R013 password hashing, R014 security path, R015 unsafe navigation, R016 dangerous code execution or DOM sink. Severities are in `lib/diff/util/risk-scoring.ts` and the [README](../README.md#rules).
+- **Rules in use:** R001 auth path, R002 auth check removed, R007 secrets, R010 test files removed, R012 crypto algorithm, R013 password hashing, R014 security path, R015 unsafe navigation, R016 dangerous code execution or DOM sink. Each rule is described in [RULES.md](RULES.md).
 - **Retired IDs are never reused:** R006 (CI/CD) and R011 (infrastructure) went on 2026-12-03 to keep the focus on JS/TS; R017 (exported signature changed) was dropped before release, because TypeScript's type check already catches broken callers; R003 and R004 (migrations), R005 (dependencies), R009 (production configuration) and R018 (script permission change) went on 2026-12-11 with the JS/TS-only change.
 - **Path rules (R001, R010, R014) apply to JS/TS files only (2026-12-11).** A non-JS/TS file in an `auth/` or `security/` folder goes on the files-to-review list instead.
 - **R007 checks quoted values in JS/TS files only (2026-12-11),** including the known token formats (`ghp_`, `AKIA`, `sk_live_`, private key headers, JWT). A name is flagged only when it's assigned a literal value, not when it merely contains a keyword.
