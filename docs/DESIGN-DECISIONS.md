@@ -16,13 +16,11 @@ Why PR Intelligence works the way it does. This is the decision log: every decis
 
 ## Rules
 
-- **Rules in use:** R001 auth path, R002 auth check removed, R007 secrets, R010 test files removed, R012 crypto algorithm, R013 password hashing, R014 security path, R015 unsafe navigation, R016 dangerous code execution or DOM sink. Each rule is described in [RULES.md](RULES.md).
-- **Retired IDs are never reused:** R006 (CI/CD) and R011 (infrastructure) went on 2026-12-03 to keep the focus on JS/TS; R017 (exported signature changed) was dropped before release, because TypeScript's type check already catches broken callers; R003 and R004 (migrations), R005 (dependencies), R009 (production configuration) and R018 (script permission change) went on 2026-12-11 with the JS/TS-only change.
-- **Path rules (R001, R010, R014) apply to JS/TS files only (2026-12-11).** A non-JS/TS file in an `auth/` or `security/` folder goes on the files-to-review list instead.
-- **R007 checks quoted values in JS/TS files only (2026-12-11),** including the known token formats (`ghp_`, `AKIA`, `sk_live_`, private key headers, JWT). A name is flagged only when it's assigned a literal value, not when it merely contains a keyword.
-- **R015** flags only writes to `window.location` (assignment, `.href =`, `.assign()`, `.replace()`) whose value isn't a plain relative or `http(s)` string literal, because a `javascript:` URL can run script in the user's browser. `fetch` and other HTTP calls aren't flagged: whether a call is guarded can't be told from a diff. Code-execution sinks such as `eval()` are R016.
-- **Planned (S7-T25, 2026-12-12):** R013 high → medium (it fires on any hashing call), R001 medium → low and R014 high → low (path-only signals). That leaves 1 critical, 4 high, 2 medium and 2 low.
-- **Planned (S7-T26, 2026-12-12): size.** PR-level line counts drive review risk; a single large file drives blast radius. R008 becomes a review-size finding for the whole PR (100–199 lines low, 200–400 medium, over 400 high; review quality drops with size, per the SmartBear/Cisco study and Google's engineering practices). Blast radius gets a third measure, the largest file (up to 100 lines low, 101–400 medium, over 400 high). Both count JS/TS lines only, leaving out tests, fixtures, mocks, locale files, config files, Storybook stories, lockfiles and formatting-only changes.
+Each rule, what it flags and its history: [RULES.md](RULES.md).
+
+- **Flag only what a diff can judge.** A navigation write is flagged only when its value isn't a plain relative or `http(s)` string, because a `javascript:` URL can run script in the visitor's browser. HTTP calls aren't flagged: whether a call is guarded can't be told from a diff.
+- **Weak signals get low severity (planned, S7-T25, 2026-12-12).** Checks that only look at a file's path are low, and password hashing is medium because it fires on any hashing call.
+- **Size is measured two ways (planned, S7-T26, 2026-12-12).** Lines changed across the PR drive review risk, because review quality drops as size grows (SmartBear/Cisco study, Google's engineering practices), so a large PR gets a finding. One large file drives blast radius: it often means a module does too much, invites merge conflicts and overloads the reviewer. Tests, fixtures, mocks, locale files, config files, Storybook stories, lockfiles and formatting-only changes don't count.
 
 ## Visual elements
 

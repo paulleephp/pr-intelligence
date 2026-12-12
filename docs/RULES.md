@@ -66,4 +66,7 @@ New `eval(…)`, `new Function(…)`, `innerHTML`/`outerHTML` writes, `document.
 
 ## Retired IDs
 
-Never reused: R003 and R004 (migrations), R005 (dependencies), R006 (CI/CD), R009 (production configuration), R011 (infrastructure), R017 (exported signature changed), R018 (script permission change). The reasons are in [DESIGN-DECISIONS.md](DESIGN-DECISIONS.md#rules).
+Never reused (until the planned renumbering to R01–R10 starts a new series):
+- **R006** (CI/CD) and **R011** (infrastructure), 2026-12-03: to keep the focus on JS/TS.
+- **R017** (exported signature changed), dropped before release: TypeScript's type check already catches broken callers, so it only helped plain JavaScript.
+- **R003** and **R004** (migrations), **R005** (dependencies), **R009** (production configuration) and **R018** (script permission change), 2026-12-11: findings became JS/TS only, and these files are now listed for review instead.
