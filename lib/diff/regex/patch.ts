@@ -2,7 +2,7 @@ import { verboseRegex } from './verbose'
 
 // Lines of a unified diff (parse-patch.ts). A literal space is written \x20.
 
-// RX-064: a hunk header.
+// A hunk header.
 //   Matches: `@@ -10,7 +10,8 @@` (captures `10`)
 //   Doesn't match: `@@@ x`
 export const NEW_FILE_START = verboseRegex`
@@ -13,8 +13,7 @@ export const NEW_FILE_START = verboseRegex`
   \+ ( \d+ )            # new file: +start, captured
 `
 
-// RX-065
-//   Matches: `+++ b/src/index.ts`  Doesn't match: `+++ counter`
+// Matches: `+++ b/src/index.ts`  Doesn't match: `+++ counter`
 export const FILE_HEADER = verboseRegex`
   ^ ( --- | \+\+\+ )         # old or new file marker
   \x20                       # a space
