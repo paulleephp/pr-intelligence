@@ -41,6 +41,13 @@ tasks:
     blocked_by: [S7-T22]
     note: Three lines in risk-scoring.ts; kimchi updates the tests
 
+  - id: S7-T26
+    title: "Size: review size for the PR, largest file in blast radius"
+    owner: boba
+    status: on-hold
+    blocked_by: [S7-T25]
+    note: Proposed; numbers waiting for the user. Design (D20, galbi) first; takoyaki builds
+
   # boba's queue (user, 2026-12-09)
   - id: S7-T19
     title: Security headers; Caddy back to GET and HEAD only
@@ -181,8 +188,8 @@ waiting_on_user:
     text: Start galbi for D19
     ref: D19
   - kind: decision
-    text: "R008 (>500 lines, not implemented): implement it or remove it?"
-    ref: S7-T25
+    text: "S7-T26 size: review size neutral or a finding? Largest-file levels 100/400 OK?"
+    ref: S7-T26
   - kind: decision
     text: "Can a lookaround around one shared piece, like (?! ${DOTTED_REFERENCE} ), stay on one line? (CODER.md §13 says yes)"
     ref: P15

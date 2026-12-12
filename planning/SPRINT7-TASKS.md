@@ -477,6 +477,14 @@ Build D19's design with `analysis.filesToReview` from S7-T22 (#145), and replace
 ## S7-T25. Severity rebalance: R013 medium, R001 and R014 low (boba, XS; kimchi tests) — after #145 and #146 merge; added by the user, 2026-12-12
 **Why (user, 2026-12-12, raised by kimchi):** after S7-T22, six of nine rules were high and none low. R013 fires on any hashing call (e.g. a new `bcrypt.hash(pw, 10)`); R001 and R014 are path-only signals, and `auth/` gave medium while `security/` gave high.
 - `lib/diff/util/risk-scoring.ts`: R013 high → medium; R001 medium → low; R014 high → low. No other change (R007 critical; R002, R012, R015, R016 high; R010 medium). Result: 1 critical, 4 high, 2 medium, 2 low. Low stays in the UI.
-- R008 (>500 lines, not implemented): implement or remove, waiting for the user.
+- R008 is redefined in S7-T26, not here.
 **Tests (kimchi):** severity tests for R001, R013, R014; UI tests that expect High for `src/security/legacy.ts`; remove the made-up R000 low finding from the UI fixtures.
 **Docs (mochi, on merge):** AGENTS.md Key Decision 3, `docs/DESIGN-DECISIONS.md`, README rule list.
+
+## S7-T26. Size: review size for the PR, largest file in blast radius (galbi design, boba, takoyaki; S–M) — **proposed, numbers waiting for the user**; after S7-T25; added by the user, 2026-12-12
+**Why (user, 2026-12-12):** size matters in two ways. "PR-level line counts drive review risk, while single file line counts drive blast radius (how much breaks in production if a bug slips through)." Review effectiveness drops with size (SmartBear/Cisco study, Google engineering practices): under 100 lines reviewers catch most bugs; 100–200 is the sweet spot; at 200–400 fatigue sets in; over 400 reviewers skim.
+Replaces R008 ("more than 500 lines changed", never implemented); the ID R008 is retired.
+- **Review size (PR level), proposed:** JS/TS lines added plus deleted across the PR, with blast radius's exclusions (lockfiles, snapshots, assets, no-patch files). Levels from the user's table: low (under 100), moderate (100–199), elevated (200–400), high (over 400). **Open for the user:** a neutral level like blast radius (mochi's proposal: it doesn't change the PR's severity label, since it isn't a risky pattern), or a finding that raises the label.
+- **Largest file (blast radius), proposed:** a third blast-radius measure next to files and modules: the JS/TS file with the most lines added plus deleted, named. Levels proposed: 1–100 low, 101–400 medium, over 400 high; the overall blast-radius level stays the highest of its measures. **Open for the user:** these numbers.
+- Design first (galbi, D20): where review size sits (near the summary) and how the largest file shows in Blast radius.
+**Docs (mochi, on merge):** AGENTS.md Key Decisions 3 and 17, DESIGN-DECISIONS, README rule list (R008 retired), TESTING.md (the R008 note).
