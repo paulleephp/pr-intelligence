@@ -5,7 +5,7 @@ export type RiskRuleId = keyof typeof RISK_RULES
 export const RISK_RULES = {
   R001: {
     condition: 'Authentication files modified',
-    severity: 'medium' as const,
+    severity: 'low' as const,
   },
   R002: {
     condition: 'Authentication check potentially removed',
@@ -29,11 +29,11 @@ export const RISK_RULES = {
   },
   R013: {
     condition: 'Password hashing changed',
-    severity: 'high' as const,
+    severity: 'medium' as const,
   },
   R014: {
     condition: 'Security-sensitive path modified',
-    severity: 'high' as const,
+    severity: 'low' as const,
   },
   R015: {
     condition: 'Unsafe navigation: window.location assigned from a dynamic value',
