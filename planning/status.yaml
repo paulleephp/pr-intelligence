@@ -61,9 +61,9 @@ tasks:
   - id: S7-T20
     title: Overall request budget (private brief)
     owner: boba
-    status: in-review
-    prs: [152]
-    note: kimchi's tests go into sprint-7-t20; merge them first
+    status: ready-to-merge
+    prs: [152, 153]
+    note: "Merge #153 into sprint-7-t20 first, then #152 into sprint-7"
   - id: S7-T21
     title: Analysis timing and regex check (private brief)
     owner: boba
@@ -197,6 +197,12 @@ waiting_on_user:
   - kind: merge
     text: "Merge #151 into sprint-7 (server setup and checks at the release to main)"
     ref: S7-T19
+  - kind: merge
+    text: "Merge #153 into sprint-7-t20, then #152 into sprint-7"
+    ref: S7-T20
+  - kind: decision
+    text: "S7-T20: a visitor refused as busy still uses their per-minute allowance; keep that order?"
+    ref: S7-T20
   - kind: release
     text: "Don't release sprint-7 to main before S7-T24: S7-T22 removes findings and the files-to-review list isn't on the page yet"
     ref: S7-T24
