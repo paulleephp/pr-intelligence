@@ -36,8 +36,8 @@ tasks:
     title: "Severity rebalance: R013 medium, R001 and R014 low"
     owner: boba
     status: in-review
-    prs: [148]
-    note: kimchi's test PR goes into sprint-7-t25; merge it first, then #148
+    prs: [148, 149]
+    note: "#148 passed review; #149 (tests) in review. Merge #149 into sprint-7-t25 first, then #148"
 
   - id: S7-T26
     title: "Size: review size for the PR, largest file in blast radius"
