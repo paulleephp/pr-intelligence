@@ -1,47 +1,48 @@
 import type { PatternSeverity } from '@/types/diff/pattern'
+import { Severity } from '../constants/severity'
 
 export type RiskRuleId = keyof typeof RISK_RULES
 
 export const RISK_RULES = {
   R001: {
     condition: 'Authentication files modified',
-    severity: 'low' as const,
+    severity: Severity.Low,
   },
   R002: {
     condition: 'Authentication check potentially removed',
-    severity: 'high' as const,
+    severity: Severity.High,
   },
   R007: {
     condition: 'Private key/api key pattern detected',
-    severity: 'critical' as const,
+    severity: Severity.Critical,
   },
   R008: {
     condition: 'More than 500 lines changed',
-    severity: 'medium' as const,
+    severity: Severity.Medium,
   },
   R010: {
     condition: 'Test files removed',
-    severity: 'medium' as const,
+    severity: Severity.Medium,
   },
   R012: {
     condition: 'Crypto algo changed',
-    severity: 'high' as const,
+    severity: Severity.High,
   },
   R013: {
     condition: 'Password hashing changed',
-    severity: 'medium' as const,
+    severity: Severity.Medium,
   },
   R014: {
     condition: 'Security-sensitive path modified',
-    severity: 'low' as const,
+    severity: Severity.Low,
   },
   R015: {
     condition: 'Unsafe navigation: window.location assigned from a dynamic value',
-    severity: 'high' as const,
+    severity: Severity.High,
   },
   R016: {
     condition: 'Dangerous code execution or DOM sink introduced',
-    severity: 'high' as const,
+    severity: Severity.High,
   },
 } as const
 
