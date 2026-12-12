@@ -55,7 +55,7 @@ tasks:
   - id: S7-T19
     title: Security hardening (private brief)
     owner: boba
-    status: in-review
+    status: ready-to-merge
     prs: [151]
     note: After merge, the user reruns the server setup and runs the checks in the private notes
   - id: S7-T20
@@ -193,6 +193,9 @@ tasks:
     blocked_by: [S7-T16]
 
 waiting_on_user:
+  - kind: merge
+    text: "Merge #151 into sprint-7 (server setup and checks at the release to main)"
+    ref: S7-T19
   - kind: release
     text: "Don't release sprint-7 to main before S7-T24: S7-T22 removes findings and the files-to-review list isn't on the page yet"
     ref: S7-T24
