@@ -112,7 +112,7 @@ describe('PRSummary', () => {
     }
   })
 
-  // mixedReport: docs/example.ts is counted but left out of the modules; vite.config.ts is (root).
+  // mixedReport: docs/example.ts is counted but left out of the modules; auth.config.ts is (root).
   // The three src/ files are the JS/TS source files, none of them tests.
   it('shows the blast radius card for the PR', () => {
     render(<PRSummary report={mixedReport()} />)

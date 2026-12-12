@@ -25,7 +25,7 @@ describe('PRResults', () => {
   })
 
   it('leaves out Affected areas, and keeps the other sections, when no file is in an area', () => {
-    render(<PRResults report={buildReport([FILES.clean, FILES.low])} loading={false} />)
+    render(<PRResults report={buildReport([FILES.clean, FILES.medium])} loading={false} />)
 
     expect(screen.queryByRole('heading', { name: 'Affected areas' })).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Risk indicators' })).toBeInTheDocument()

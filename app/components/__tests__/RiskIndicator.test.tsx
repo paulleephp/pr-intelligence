@@ -92,7 +92,7 @@ describe('RiskIndicator', () => {
     await user.click(summary)
 
     expect(details.open).toBe(true)
-    expect(within(details).getByText('src/auth/session.ts')).toBeInTheDocument()
+    expect(within(details).getByText('auth.config.ts')).toBeInTheDocument()
     expect(within(details).getByText('Potential auth change detected')).toBeInTheDocument()
   })
 

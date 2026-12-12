@@ -45,7 +45,7 @@ describe('aggregateData', () => {
 
     expect(aggregate.totalFindings).toBe(1)
     expect(aggregate.ruleCounts).toEqual([
-      { ruleId: 'R001', condition: 'Authentication files modified', severity: 'medium', count: 1 },
+      { ruleId: 'R001', condition: 'Authentication files modified', severity: 'low', count: 1 },
     ])
   })
 
@@ -58,10 +58,10 @@ describe('aggregateData', () => {
 
     expect(aggregate.fileSeverity).toEqual({
       'src/auth/login.ts': 'high',
-      'src/auth/session.ts': 'medium',
+      'src/auth/session.ts': 'low',
       'src/config.ts': 'critical',
     })
-    expect(aggregate.fileSeverityCounts).toEqual({ low: 0, medium: 1, high: 1, critical: 1 })
+    expect(aggregate.fileSeverityCounts).toEqual({ low: 1, medium: 0, high: 1, critical: 1 })
     expect(aggregate.overallSeverity).toBe('critical')
   })
 
