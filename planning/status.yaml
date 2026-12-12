@@ -202,3 +202,10 @@ waiting_on_user:
   - kind: decision
     text: "S7-T17 (R015 mailto:/tel:): go or drop?"
     ref: S7-T17
+
+next_sprint:
+  - id: S8-R1
+    title: "Research: hosting on Vercel's free tier instead of our VPS"
+    owner: mochi
+    status: queued
+    note: With boba; research only, no move without the user's decision
