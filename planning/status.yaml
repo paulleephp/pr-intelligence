@@ -41,8 +41,9 @@ tasks:
   - id: S7-T26
     title: "Size: review size for the PR, largest file in blast radius"
     owner: boba
-    status: queued
-    note: R008 redefined as a PR-level review-size finding; largest file in blast radius. takoyaki builds after D20
+    status: in-review
+    prs: [164]
+    note: "Backend part; CI red until kimchi adds largestFile to the blast-radius fixture and test. takoyaki builds the UI after it merges"
   - id: D20
     title: Review size and the largest file (design)
     owner: galbi
@@ -116,8 +117,9 @@ tasks:
   - id: S7-T15
     title: Frontend without Next.js (Vite)
     owner: boba
-    status: queued
-    note: boba, takoyaki, kimchi, mochi; after the prioritized tasks
+    status: blocked
+    blocked_by: [S7-T9, S7-T7]
+    note: "boba, takoyaki, kimchi, mochi; after the prioritized tasks. Brief needs S7-T6 (merged), S7-T9 and S7-T7 merged first"
   - id: S7-T14
     title: Content-Security-Policy
     owner: boba
