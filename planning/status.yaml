@@ -23,8 +23,9 @@ tasks:
   - id: D19
     title: '"You may want to look at these files" design'
     owner: galbi
-    status: in-progress
-    note: Brief sent to galbi 2026-12-15
+    status: in-review
+    prs: [161]
+    note: With banh-mi for review
   - id: S7-T24
     title: Show the files-to-review list; landing samples
     owner: takoyaki
@@ -47,8 +48,8 @@ tasks:
   - id: D20
     title: Review size and the largest file (design)
     owner: galbi
-    status: blocked
-    blocked_by: [D19]
+    status: in-progress
+    note: galbi started it while D19 is in review
 
   # boba's queue (user, 2026-12-09)
   - id: S7-T19
@@ -195,6 +196,12 @@ tasks:
     blocked_by: [S7-T16]
 
 waiting_on_user:
+  - kind: manual-check
+    text: "D19 (#161): open design/analysis.html, analysis-files.html, analysis-changed.html and look-states.html at 375 and 1280 px. No severity colors or dots in the new card; kind tags wrap under the path at 640 px and below; groups open and close with Tab, then Enter or Space"
+    ref: D19
+  - kind: merge
+    text: "Approve the D19 copy (list in design/look-states.html) and merge #161 after review"
+    ref: D19
   - kind: manual-check
     text: "At the release to main: rerun the server setup, then the S7-T19 header checks (private notes)"
     ref: S7-T19

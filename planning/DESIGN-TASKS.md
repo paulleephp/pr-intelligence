@@ -315,7 +315,7 @@ The user's change, no design choice left: the PR input's placeholder becomes "En
   - **Table at 1024 px:** the last column's right padding is 12 px instead of 16; paths get about 92 px instead of 103, so more file names wrap (user: "file name wraps are also fine").
   - **Affected areas:** one column up to 1023 px, two from 1024 to 1279 px, three from 1280 px. With more columns, the wider labels leave almost nothing of the file paths (one column up to 1023 px: banh-mi, agreed by the user, 2026-12-04). With three areas, one spot stays empty (user, 2026-12-04: "smaller laptop screens are fine").
 
-## D19. "You may want to look at these files" (Sprint 7, S7-T24) (galbi, S) — can start now; added by the user, 2026-12-11
+## D19. "You may want to look at these files" (Sprint 7, S7-T24) (galbi, S) — in review (#161); added by the user, 2026-12-11
 **Why:** findings become JS/TS only (`SPRINT7-TASKS.md`, "JS/TS-only findings", user 2026-12-11). Changed config, `.env`, migration, dependency, CI, infrastructure and script files are no longer findings. They're listed as "by the way, you may want to take a look", **not as a risky pattern**. The user wants to see how this changes the page before any frontend work.
 - Content: each such file with its kind (migration added/modified/deleted, dependencies, env, config, CI, infrastructure, script, auth, security, tests removed; "likely a permission change" for a script with no content change). Use these kinds; S7-T22 provides them.
 - **Not a severity:** no severity colors, icons or words like "risk", "warning" or "issue". Neutral, like the blast-radius badges.
@@ -324,6 +324,14 @@ The user's change, no design choice left: the PR input's placeholder becomes "En
 - States: none of these files (no section); a few; many (e.g. 40 lockfiles and configs; collapse or group by kind).
 - Copy is a proposal for the user; keep it short and say why we don't scan these files (the tool focuses on JS/TS).
 **Acceptance:** prototype in `design/` at mobile and desktop widths; PR with the copy listed for the user's approval. The user's merge approves it, and takoyaki builds it in S7-T24.
+
+**Design in #161 (galbi, 2026-12-15; the user's merge approves it):**
+- **Placement:** its own full-width card, "Files to look at (N)", between Blast radius and Changed files. The Affected Areas stay; only Auth is left there (plus tests and security when they show up).
+- **One row per file:** each kind is a neutral pill (the Blast radius level badge look, no dot). Over 10 files, the list goes in closed `<details>` groups by kind. A file sits under its first kind in a fixed order (Migrations, Env files, Config, Dependencies, CI, Infrastructure, Scripts, Auth, Security, Tests removed), which isn't a ranking; any other kind shows as an "also <kind>" tag.
+- **No confusing duplicates:** the intro says files that aren't JS/TS are "marked Not scanned in Changed files". The table keeps the Not scanned badge, with the hover label "Not JS or TS" for `not-js-ts`. A JS/TS file on the list (e.g. `next.config.ts` as Config) stays None in the table.
+- **Not scanned sentence lists reasons with counts:** "5 files weren't scanned (4 not JS or TS, 1 binary)." Only the reasons present, largest count first; `analysis-empty` and `analysis-variants` match.
+- **Sample PR recounted after S7-T22 and S7-T25:** 10 files, 3 findings (R007 critical, R002 high, R001 low), 5 not scanned.
+- **Pages:** `analysis-files.html` went over 10 KB, so Changed files moved to the new `analysis-changed.html`. New `look-states.html` (none and many states, the Not scanned copy, and the full copy list for the user's approval) and `look.css`.
 
 ## D20. Review size and the largest file (Sprint 7, S7-T26) (galbi, S) — after D19; added by the user, 2026-12-12
 - **Review size (R008):** the first finding about the whole PR rather than a file (low, medium or high by lines changed; none under 100). Where it shows in the results (near the summary, with the other findings, or both), with the line count and one short line saying why size matters for review.
