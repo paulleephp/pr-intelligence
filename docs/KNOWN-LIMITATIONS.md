@@ -59,6 +59,12 @@ Since December 2026, secrets inside comments aren't flagged, by design: a commen
   - `AccessControl.ts`, because the keyword is `access-control`
 - **Flagged, though not always sensitive:** camelCase names that start with a keyword, such as `sessionStorage.ts` or `loginIcon.tsx`. This matches how `session-storage.ts` was already treated.
 
+### Review size (R008) and the largest file
+
+- **A line moved within a block of changes counts 0 lines.** A removed line and an added line in the same block that are equal once spaces, quote style, semicolons and trailing commas are ignored count as formatting, wherever they sit in the block. So swapping `validateInput(req)` and `saveToDb(req)` counts 0 lines instead of 2.
+- **Spaces inside a string are ignored too,** so changing `'a b'` to `'ab'` counts as formatting.
+- **A very large file can count 0 lines.** GitHub leaves out the diff for very large changes, and a file without a diff isn't counted, so one huge JS/TS change can show no review size and no largest file.
+
 ### Blast radius
 
 - **Files that don't count:** lockfiles, test snapshots, images and other assets, and files GitHub sends without a diff and with 0 lines changed: binaries, empty files, renames with no content change, and permission-only changes. A text file whose diff is too large to show still counts.

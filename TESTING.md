@@ -118,7 +118,7 @@ Tests for the deterministic engine are the core deliverable. Each rule needs:
 3. **Only added lines count.** The same content on a removed (`-`) or context line must not be flagged, unless the rule is meant to flag removals.
 4. **Removed files.** Check the behavior when `status === "removed"`.
 
-R008 ("More than 500 lines changed") is in `RISK_RULES` but deliberately has no detector. Don't write tests for it.
+R008 (review size) is a whole-PR finding: it's in the PR's totals and overall severity, never in a file's. Its tests: `rules.R008.test.ts` (bands and where it counts), `review-size.test.ts` (which lines count) and `blast-radius.largest-file.test.ts` (S7-T26).
 
 Aggregation:
 
