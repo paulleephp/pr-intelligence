@@ -333,7 +333,7 @@ The user's change, no design choice left: the PR input's placeholder becomes "En
 - **Sample PR recounted after S7-T22 and S7-T25:** 10 files, 3 findings (R007 critical, R002 high, R001 low), 5 not scanned.
 - **Pages:** `analysis-files.html` went over 10 KB, so Changed files moved to the new `analysis-changed.html`. New `look-states.html` (none and many states, the Not scanned copy, and the full copy list for the user's approval) and `look.css`.
 
-## D20. Review size and the largest file (Sprint 7, S7-T26) (galbi, S) — in review (#162); added by the user, 2026-12-12
+## D20. Review size and the largest file (Sprint 7, S7-T26) (galbi, S) — ready to merge after #161 (#162, banh-mi passed b3903ff); added by the user, 2026-12-12
 - **Review size (R008):** the first finding about the whole PR rather than a file (low, medium or high by lines changed; none under 100). Where it shows in the results (near the summary, with the other findings, or both), with the line count and one short line saying why size matters for review.
 - **Largest file in Blast radius:** a third measure next to files and modules, with the file name, its counted lines and its level (neutral badges, like the other blast-radius measures).
 - A short note on what isn't counted (tests, fixtures, mocks, locale files, config files, stories, formatting-only changes), without crowding the section.
@@ -345,6 +345,7 @@ The user's change, no design choice left: the PR input's placeholder becomes "En
 - **Blast radius help** (both copies) carries the full exclusion list and says "The level is the highest of the three."
 - **Sample PR:** 4 findings (adds R008 medium, 391 counted lines); largest file `src/auth/refresh.ts` (142, Moderate).
 - **New `size-states.html`:** each band, a long path wrapping, and the no-JS/TS state; all copy for the user's approval.
+- **After review (galbi):** `analysis-empty` and `analysis-variants` get the new help and the Largest file row; the leftover Database and Configuration area names are gone. To stay under 10 KB, `analysis-empty`'s hidden summary help points to `analysis-files` instead of repeating the text.
 
 ## D21. "Get an AI review" (Sprint 7, S7-T27) (galbi, S) — **ON HOLD until S7-T16 Part 3**; added by the user, 2026-12-12
 A small section on the results page: a "Copy findings for your AI reviewer" button, plain links to Greptile and Bugbot with one neutral line on cost each, and a short note that these tools work on repositories you control and are separate services. No logos. States: copied, nothing to copy (no findings). May reuse D18's copy/download pattern. Copy for the user's approval. Brief: `SPRINT7-TASKS.md` S7-T27.

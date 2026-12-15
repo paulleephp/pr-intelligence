@@ -48,9 +48,9 @@ tasks:
   - id: D20
     title: Review size and the largest file (design)
     owner: galbi
-    status: in-review
+    status: ready-to-merge
     prs: [162]
-    note: Built on #161 (shows D19 commits until it merges); with banh-mi
+    note: "banh-mi passed b3903ff; merge after #161"
 
   # boba's queue (user, 2026-12-09)
   - id: S7-T19
@@ -207,7 +207,10 @@ waiting_on_user:
     text: "D20 (#162): largest file shows Contained/Moderate/Wide (S7-T26 says low/medium/high, same bands). OK?"
     ref: D20
   - kind: manual-check
-    text: "D20 (#162): design/analysis.html, analysis-files.html, size-states.html at 375 and 1280 px; R008 note and Whole PR don't crowd the row; long largest-file path wraps inside Blast radius"
+    text: "D20 (#162): analysis.html, analysis-files.html, size-states.html at 375 and 1280 px (R008 note and Whole PR don't crowd the row; long path wraps in Blast radius); analysis-empty.html at 375 px (Largest file badge lines up); Blast radius help in analysis-files.html at 375 px fits the screen; read size-states.html copy"
+    ref: D20
+  - kind: merge
+    text: "Merge #162 after #161 (merge approves the size-states.html copy)"
     ref: D20
   - kind: manual-check
     text: "D19 (#161): analysis.html, analysis-files.html, analysis-changed.html, look-states.html at 375 and 1280 px: no severity colors or dots; kind tags wrap under the path at 640 px and below; groups open and close by keyboard with a focus ring; kind pills look like the Blast radius badges"
