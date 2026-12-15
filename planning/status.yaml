@@ -211,9 +211,6 @@ waiting_on_user:
   - kind: decision
     text: "S7-T24 (#163): should the landing samples show a Not scanned line (their migration and package.json aren't scanned)?"
     ref: S7-T24
-  - kind: decision
-    text: "S7-T26: a line moved within a hunk counts as formatting (0 lines). Keep as a known limitation, or change?"
-    ref: S7-T26
   - kind: merge
     text: "Merge #164 (S7-T26 backend; no manual checks)"
     ref: S7-T26
