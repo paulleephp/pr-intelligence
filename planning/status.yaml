@@ -169,7 +169,7 @@ tasks:
     owner: boba
     status: in-review
     prs: [165]
-    note: "With banh-mi. Unblocks S7-T28 pushes"
+    note: "banh-mi: secrecy, JWT and push recipe hold; one usage fix pending with boba (stop when the helper fails, so gh doesn't fall back to the user's login)"
 
   # AI work (on hold until S7-T16 says go, user 2026-12-06)
   - id: S7-T27
