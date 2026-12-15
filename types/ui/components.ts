@@ -1,10 +1,12 @@
 import type { Dispatch, ReactNode, SetStateAction } from 'react'
 import type { BlastRadius, BlastRadiusLevel } from '@/lib/types/diff/blast-radius'
+import type { FileToReview } from '@/lib/types/diff/files-to-review'
 import type { PrChangeSummary } from '@/lib/types/diff/summary'
-import type { PRAggregate, PRAnalysisResponse } from '@/lib/types/pr/metadata'
+import type { PRAggregate, PRAnalysisResponse, UnscannedFile } from '@/lib/types/pr/metadata'
 import type {
   ChangedFileRow,
   FileSeverity,
+  LookRow,
   PRReport,
   SampleAnalysis,
   SeverityCountMap,
@@ -75,11 +77,11 @@ export interface AffectedAreasProps {
 export interface RiskIndicatorProps {
   aggregate: PRAggregate
   /** Changed files that weren't scanned; mentioned only when there are no findings. */
-  unscannedCount?: number
+  unscanned?: readonly UnscannedFile[]
 }
 
 export interface NoFindingsProps {
-  unscannedCount: number
+  unscanned: readonly UnscannedFile[]
 }
 
 export interface LineChangesProps {
@@ -133,4 +135,14 @@ export interface SampleDotProps {
   /** The sample this dot opens is the one in view. */
   current: boolean
   onSelect: () => void
+}
+
+export interface FilesToLookAtProps {
+  filesToReview: readonly FileToReview[]
+}
+
+export interface LookRowsProps {
+  rows: readonly LookRow[]
+  /** The tags beside each path: every kind, or in a group the ones the group doesn't say. */
+  tags: (row: LookRow) => string[]
 }

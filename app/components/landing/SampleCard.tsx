@@ -64,7 +64,7 @@ export function SampleCard({ sample }: SampleCardProps) {
             <StatTile label="Risk findings" value={0} inline />
           </div>
           <div className="mt-6">
-            <NoFindings unscannedCount={0} />
+            <NoFindings unscanned={[]} />
           </div>
         </>
       )}

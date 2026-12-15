@@ -1,4 +1,5 @@
 import type { FileType } from '@/lib/types/diff/file'
+import type { FileToReview, FileToReviewKind } from '@/lib/types/diff/files-to-review'
 import type { PatternSeverity } from '@/lib/types/diff/pattern'
 import type { PRAnalysisResponse, UnscannedReason } from '@/lib/types/pr/metadata'
 import type { PRMetadata } from '@/types/pr/metdata'
@@ -93,3 +94,16 @@ export interface SampleWithoutFindings extends SampleBase {
 }
 
 export type SampleAnalysis = SampleWithFindings | SampleWithoutFindings
+
+/** One file in "Files to look at" (D19): its entries, first kind first. */
+export interface LookRow {
+  filename: string
+  entries: FileToReview[]
+}
+
+/** Over 10 files: the files under their first kind (D19). */
+export interface LookGroup {
+  kind: FileToReviewKind
+  label: string
+  rows: LookRow[]
+}
