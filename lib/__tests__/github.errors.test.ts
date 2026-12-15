@@ -115,8 +115,16 @@ describe('toGitHubErrorResponse', () => {
     ['a rate limit', errors.quotaExhausted],
     ['a secondary rate limit', errors.secondaryRateLimit],
     ['a bad token', { status: 401 }],
+    ['a 403 with quota left', errors.forbiddenWithQuotaLeft],
+    ['a 403 without headers', errors.rateLimitedForbidden],
   ])("doesn't mention the token for %s", (_, error) => {
     expect(toGitHubErrorResponse(error).error).not.toMatch(/token/i)
+  })
+
+  it('tells the visitor a refused repository may limit outside access', () => {
+    expect(toGitHubErrorResponse(errors.forbiddenWithQuotaLeft).error).toBe(
+      "GitHub won't let PR Intelligence read this repository. Its owner may limit outside access.",
+    )
   })
 
   it('prefers the top-level status over response.status', () => {
