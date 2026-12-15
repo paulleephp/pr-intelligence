@@ -69,8 +69,7 @@ tasks:
     owner: boba
     status: ready-to-merge
     prs: [154]
-    note: "Part 1 done: nothing to fix, no worker thread. Part 2 (kimchi) waits for the user's pick of test
-    note: Part 2 (guard test) by kimchi
+    note: "Part 1 done: nothing to fix, no worker thread. Part 2 (kimchi's guard test) waits for the user's pick of test"
   - id: M1
     title: Usage metrics recording (SQLite)
     owner: boba
