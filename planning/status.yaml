@@ -167,8 +167,9 @@ tasks:
   - id: S7-T29
     title: GitHub App token helper for agents
     owner: boba
-    status: queued
-    note: "User's pick, 2026-12-16. Unblocks S7-T28 pushes"
+    status: in-review
+    prs: [165]
+    note: "With banh-mi. Unblocks S7-T28 pushes"
 
   # AI work (on hold until S7-T16 says go, user 2026-12-06)
   - id: S7-T27
