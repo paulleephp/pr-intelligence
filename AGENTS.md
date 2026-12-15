@@ -79,7 +79,7 @@ If something can only be checked in a browser, don't check it. Write it down for
 Several agents share one Mac, so other resource-heavy commands are out too. This applies to every agent, including reviews.
 - **Don't run:** compiled helpers or proxies for testing, the full test suite over and over (random orders, one run per deliberate code break), or trial builds of several branches.
 - **Fine:** reading code and diffs, a single light request, the tests for the files you changed, and one run of the standard checks before a PR (`npm run check`, `npx tsc --noEmit`, the test suite, and a build if the change needs it). Reviewers rely on CI and the author's reported checks.
-- **Instead, write a note for the user to carry out:** the PR or branch, the exact commands or clicks, the page widths or browser, what to look for, the expected result, and what a failure would mean. Send it to `mochi` (not in the PR body; see "PR descriptions"). Reviewers send it to `mochi` only.
+- **Instead, write a note for the user to carry out:** the PR or branch, the exact commands or clicks, the page widths or browser, what to look for, the expected result, and what a failure would mean. Send it to `banh-mi`, the reviewer, with the PR link (not in the PR body; see "PR descriptions"): the review is where checks are gathered (user, 2026-12-15). `banh-mi` adds its own and passes the full list to `mochi` with its verdict, and `mochi` hands it to the user with the merge.
 - Report those checks as not done until the user has done them. Where a brief asks for screenshots, recordings, browser checks or a match at certain widths, the note replaces them.
 - If you're not sure whether a command is heavy, treat it as heavy. Stop any server or test watcher you started.
 
@@ -101,7 +101,7 @@ All agents push through one shared GitHub App, so GitHub shows the same bot for 
 - **Reviews and PR comments:** start with `[<id>]`.
 
 ### PR descriptions (user, 2026-12-12)
-**A PR description is under 3 sentences:** what changed and why, nothing the brief or the diff already says. No section lists of changes, decisions, tests or checks. Things mochi needs (new RX numbers, manual checks for the user, decisions beyond the brief) go to `mochi` in your message, not into the PR. If you think a PR needs more than 3 sentences, ask the user first (through `mochi`) instead of writing it. Reviews and PR comments are kept short the same way.
+**A PR description is under 3 sentences:** what changed and why, nothing the brief or the diff already says. No section lists of changes, decisions, tests or checks. Things mochi needs (new RX numbers, decisions beyond the brief) go to `mochi` in your message, and manual checks for the user go to `banh-mi`; none of it goes into the PR. If you think a PR needs more than 3 sentences, ask the user first (through `mochi`) instead of writing it. Reviews and PR comments are kept short the same way.
 
 ### Parallel or sequential
 - **Parallel** only when tasks edit different files and neither needs the other's types.

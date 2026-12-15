@@ -179,7 +179,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 5. The landing sections (machines, How it works) still hide while there is a result, as today.
 
 **Out of scope:** the URL in the page address and the browser's back button (not asked for).
-**Acceptance:** matches D13; all five points; no browser checks by agents; manual checks for the user go to mochi by message, not in the PR (375 and 1280 px; submit, loading, result, Analyze another PR, an error case; reduced motion on and off).
+**Acceptance:** matches D13; all five points; no browser checks by agents; manual checks for the user go to banh-mi by message, not in the PR (375 and 1280 px; submit, loading, result, Analyze another PR, an error case; reduced motion on and off).
 **Tests (kimchi, after merge):** input hidden after submit and while loading; "Analyze another PR" shown only when complete, brings back an empty, focused input; results kept until the next submit; input and URL kept on each error; scroll called on submit (mocked `scrollIntoView`) with `behavior` depending on reduced motion.
 
 ## S7-T7. "What is blast radius?" tooltip (takoyaki, S) — prioritized, after S7-T6; added by the user, 2026-12-05
