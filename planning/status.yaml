@@ -206,7 +206,7 @@ waiting_on_user:
     text: "S7-T24 (#163): should the landing samples show a Not scanned line (their migration and package.json aren't scanned)?"
     ref: S7-T24
   - kind: decision
-    text: "S7-T26: GitHub leaves out the patch for very large diffs, so a huge JS/TS file counts 0 lines in R008 and the largest file. Follow-up: fall back to additions + deletions for a JS/TS text file with no patch?"
+    text: "S7-T26: a line moved within a hunk counts as formatting (0 lines). Keep as a known limitation, or change?"
     ref: S7-T26
   - kind: release
     text: "Don't release S7-T26's backend (#164) to main without takoyaki's S7-T26 UI"
