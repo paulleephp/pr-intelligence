@@ -47,7 +47,7 @@ tasks:
   - id: S7-T26-UI
     title: "Size: R008 row and largest file on the results page"
     owner: takoyaki
-    status: queued
+    status: in-progress
     note: Builds D20 from #164's API after it merges; same release as #164
   - id: D20
     title: Review size and the largest file (design)
