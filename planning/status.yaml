@@ -98,8 +98,9 @@ tasks:
   - id: P15
     title: Regex deep dive and readability refactor
     owner: boba
-    status: in-progress
-    note: "#144 merged 2026-12-11 (RX-062 to RX-114). RX-101 to RX-106 left"
+    status: blocked
+    blocked_by: [S7-T23]
+    note: "Last step (user, 2026-12-16): remove every remaining RX number in one small PR after #167 merges (boba; kimchi drops RX labels in regex-attacks.ts). Then CODER.md §13 and POLISH-TASKS: no numbered regexes left"
 
   # Earlier Sprint 7 tasks
   - id: S7-T6
