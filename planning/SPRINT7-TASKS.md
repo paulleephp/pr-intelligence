@@ -449,3 +449,16 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 - **Data:** boba adds the text format (or the frontend builds it from the analysis response; boba proposes). No new GitHub calls.
 **Design first:** D21 (galbi). Then takoyaki builds; kimchi tests the copied text and the links.
 **Docs (mochi, on go):** `docs/DESIGN-DECISIONS.md` (Planned features → shipped), `docs/FEATURES.md`.
+
+## S7-T28. Fixture PRs for manual checks (kimchi, S) — can start now; added by the user, 2026-12-15
+**Why (user, 2026-12-15):** manual checks need PRs with known contents. Borrowed PRs from other projects change or disappear, and each check means hunting for a new example. The user created the public repo **`paulleephp/pr-intelligence-fixtures`** (empty) for this, with kimchi driving it.
+**How:** one branch and one open PR per scenario, never merged, so the PR stays analyzable. Each PR's description says, in a line or two, what the app should show for it. A README in the fixtures repo lists every PR with its link and expected result (kimchi writes it; the "only mochi edits .md" rule covers this repo, not that one). Seed `main` with a small JS/TS app (a few files under `src/`, a `package.json`, a test folder) so the PRs have something to change.
+**Fake data only:** no real secrets, names or hosts. `.env` values must read as fake (`EXAMPLE_KEY=not-a-real-key`), so GitHub's secret scanning doesn't flag them. Keep in mind that a fixture meant to trigger R007 has to look like a secret to our rules without being one.
+**First scenarios (for #163, S7-T24):**
+1. **Mixed:** one JS/TS file plus a `.env` file, a migration and a `package.json` change. Expected: "Files to look at (3)" above Changed files; those three are "Not scanned" with "Not JS or TS" on hover.
+2. **Many:** 12–15 non-JS/TS files of mixed kinds (configs, a CI workflow, a Dockerfile, lockfiles, a script whose only change is its permission, and one file with two kinds). Expected: closed groups by kind with counts, "also <kind>", "Likely a permission change".
+3. **JS/TS only:** expected: no "Files to look at" card.
+4. **No findings, mixed Not scanned reasons:** a binary image, a non-JS/TS file and a file with no diff (a rename). Expected: "3 files weren't scanned (…)" with each reason counted.
+**Then, for S7-T26 (the UI part):** PRs at the R008 band edges (99/100, 199/200, 400/401 counted JS/TS lines) and the largest-file edges (100/101, 400/401), one with only excluded lines (tests, fixtures, a formatting-only change), and one with no JS/TS lines ("No JS/TS lines to count"). Combine edges where one PR can show two.
+**Access:** agents push through the shared GitHub App. If the App isn't installed on the new repo, kimchi tells mochi, and the user installs it; no personal tokens.
+**Acceptance:** scenarios 1–4 open, each with its expected result, before the user's #163 checks if possible; the S7-T26 ones before takoyaki's S7-T26 UI PR. kimchi sends mochi the list of PR links; mochi adds a "Fixture PRs" section to TESTING.md pointing to the fixtures README.

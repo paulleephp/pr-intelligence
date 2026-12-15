@@ -158,6 +158,13 @@ tasks:
     status: queued
     note: "Go (user, 2026-12-12); after S7-T23"
 
+  # Fixtures (user, 2026-12-15)
+  - id: S7-T28
+    title: Fixture PRs for manual checks (pr-intelligence-fixtures)
+    owner: kimchi
+    status: queued
+    note: "Repo created by the user (2026-12-15). Scenarios 1-4 for #163 first, then the S7-T26 size edges"
+
   # AI work (on hold until S7-T16 says go, user 2026-12-06)
   - id: S7-T27
     title: '"Get an AI review": findings as context, links to Greptile and Bugbot'
