@@ -106,15 +106,19 @@ describe('PRAnalyzer (integration)', () => {
       analysis: () => json(buildAnalysis([FILES.high])),
     })
     render(<PRAnalyzer />)
-    const input = screen.getByRole('textbox')
+    const form = () => screen.getByRole('textbox').closest('form') as HTMLFormElement
     const submitTenTimes = () =>
       act(() => {
-        for (let i = 0; i < 10; i++) fireEvent.submit(input.closest('form') as HTMLFormElement)
+        const current = form()
+        for (let i = 0; i < 10; i++) fireEvent.submit(current)
       })
-    fireEvent.change(input, { target: { value: PR_URL } })
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: PR_URL } })
 
     submitTenTimes()
     await screen.findByRole('heading', { name: 'Test PR' })
+    // S7-T6: the form is hidden after a submit; "Analyze another PR" brings it back.
+    fireEvent.click(screen.getByRole('button', { name: 'Analyze another PR' }))
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: PR_URL } })
     submitTenTimes()
     expect(mockFetch).toHaveBeenCalledTimes(2)
 
