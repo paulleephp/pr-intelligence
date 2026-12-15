@@ -51,7 +51,11 @@ function PRReportSections({ report }: PRReportProps) {
           one column in the same order (D11). */}
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2">
         <div className="min-w-0">
-          <RiskIndicator aggregate={aggregate} unscannedCount={unscannedCount} />
+          <RiskIndicator
+            aggregate={aggregate}
+            reviewSize={analysis.analysis.reviewSize}
+            unscannedCount={unscannedCount}
+          />
         </div>
         {/* No wrapper: with no changed files the card is null, and an empty grid cell
             would add a gap on phones. Its rows are short, so it never overflows. */}

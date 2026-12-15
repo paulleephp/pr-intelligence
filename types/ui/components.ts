@@ -1,5 +1,6 @@
 import type { Dispatch, ReactNode, Ref, SetStateAction } from 'react'
 import type { BlastRadius, BlastRadiusLevel } from '@/lib/types/diff/blast-radius'
+import type { ReviewSize } from '@/lib/types/diff/review-size'
 import type { PrChangeSummary } from '@/lib/types/diff/summary'
 import type { PRAggregate, PRAnalysisResponse } from '@/lib/types/pr/metadata'
 import type {
@@ -74,6 +75,8 @@ export interface AffectedAreasProps {
 
 export interface RiskIndicatorProps {
   aggregate: PRAggregate
+  /** R008's counted lines; its row comes from ruleCounts (D20). */
+  reviewSize?: ReviewSize
   /** Changed files that weren't scanned; mentioned only when there are no findings. */
   unscannedCount?: number
 }
@@ -144,4 +147,8 @@ export interface SampleDotProps {
   /** The sample this dot opens is the one in view. */
   current: boolean
   onSelect: () => void
+}
+
+export interface ReviewSizeRowProps {
+  lines: number
 }

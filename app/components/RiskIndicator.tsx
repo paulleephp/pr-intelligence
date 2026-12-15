@@ -2,7 +2,9 @@ import type { NoFindingsProps, RiskIndicatorProps } from '@/types/ui/components'
 import { NOT_SCANNED_REASONS } from './_lib/file-display'
 import { pluralize } from './_lib/format'
 import { SEVERITY_ORDER, SEVERITY_STYLES } from './_lib/severity'
+import { REVIEW_SIZE_RULE_ID } from './_lib/size'
 import { CARD, CARD_TITLE, COUNT, INSET } from './_lib/surfaces'
+import { ReviewSizeRow } from './report/ReviewSizeRow'
 import { SeverityBadge } from './severity/SeverityBadge'
 
 // Neutral colors only: no findings doesn't mean the change is safe (D3).
@@ -25,7 +27,7 @@ export function NoFindings({ unscannedCount }: NoFindingsProps) {
   )
 }
 
-export function RiskIndicator({ aggregate, unscannedCount = 0 }: RiskIndicatorProps) {
+export function RiskIndicator({ aggregate, reviewSize, unscannedCount = 0 }: RiskIndicatorProps) {
   const { ruleCounts, findings, severityCounts } = aggregate
   const levels = SEVERITY_ORDER.filter((level) => severityCounts[level] > 0)
 
@@ -48,6 +50,14 @@ export function RiskIndicator({ aggregate, unscannedCount = 0 }: RiskIndicatorPr
               </div>
               <ul className="space-y-1.5">
                 {rules.map((rule) => {
+                  // R008 counts the whole PR: no file findings to list (D20).
+                  if (rule.ruleId === REVIEW_SIZE_RULE_ID && reviewSize) {
+                    return (
+                      <li key={rule.ruleId}>
+                        <ReviewSizeRow lines={reviewSize.lines} />
+                      </li>
+                    )
+                  }
                   const ruleFindings = findings.filter((f) => f.ruleId === rule.ruleId)
                   return (
                     <li key={rule.ruleId}>
