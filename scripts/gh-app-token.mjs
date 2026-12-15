@@ -5,12 +5,15 @@
 // commit or message the token or the key. A token lasts an hour: make a new one per session or
 // push.
 //
+// Get the token first and stop if that fails (`&&`): with an empty GH_TOKEN, gh and git fall
+// back to the user's own login.
+//
 // gh:
-//   GH_TOKEN=$(node scripts/gh-app-token.mjs) gh pr list
+//   t=$(node scripts/gh-app-token.mjs) && GH_TOKEN=$t env -u GITHUB_TOKEN gh pr list
 //
 // git push over HTTPS (the token stays in the environment, not in the command line or a file;
 // the empty helper turns off the keychain, so it neither stores the token nor sends your login):
-//   GH_TOKEN=$(node scripts/gh-app-token.mjs) git -c credential.helper= \
+//   t=$(node scripts/gh-app-token.mjs) && GH_TOKEN=$t git -c credential.helper= \
 //     -c credential.helper='!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f' \
 //     push origin HEAD:<branch>
 //
