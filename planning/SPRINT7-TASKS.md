@@ -402,10 +402,16 @@ Replaces boba's task A (splitting `LITERAL_AFTER` into code, config and shell fi
 **Tests (kimchi, after merge):** name matching per rule, including `slack_bot_token`; the type-alias case.
 **Docs (mochi, on merge):** CODER.md §13 if a new pattern for list-based checks emerges.
 
-## S7-T24. Show the "look at these files" list (takoyaki, S–M) — can start now (D19 merged in #161, S7-T22 in #145); added by the user, 2026-12-11
+## S7-T24. Show the "look at these files" list (takoyaki, S–M) — in review (#163); added by the user, 2026-12-11
 Recount `severityCounts` in the landing samples too: R001 findings are low after S7-T25 (boba). Build D19's design with `analysis.filesToReview` from S7-T22 (#145), and replace the "Not JS/TS" placeholder label for the `not-js-ts` unscanned reason with D19's copy. Update the landing samples (`app/components/landing/samples.ts`), which count R003/R005 findings. Remove anything in the UI that only showed the retired rules (e.g. empty Affected Areas). Neutral styling, as D19 has it: these aren't findings. Ships to `main` in the same release as S7-T22.
 **Acceptance:** standard checks; "Manual checks" note for the user (a PR touching `.env`, a migration and `package.json`; what the list shows at mobile and desktop widths).
-**Tests (kimchi, after merge):** rendering per kind; no list when there are no such files.
+**Tests (kimchi, on the PR branch after review):** rendering per kind; no list when there are no such files.
+**Built in #163 (takoyaki, 2026-12-15; beyond D19):**
+- **Placement:** the card sits right above Changed files. Blast radius is still inside the summary until S7-T9 moves it, so D19's "between Blast radius and Changed files" comes with S7-T9.
+- **Kinds:** with 10 files or fewer, a file with several kinds shows every kind as a pill. In groups, a migration shows Added/Modified/Deleted, a script "Likely a permission change", and any other kind "also <kind>". Rows are ordered by first kind, then path.
+- **Not scanned reasons:** when counts tie, the order is not JS or TS, binary, no diff.
+- **Landing samples:** R003 and R005 removed and R001 now low, so 3 findings each. Their migration and `package.json` are Not scanned and in no Files by severity bar (6 of 8 and 7 of 9 files in bars). The samples show no Not scanned line (open question for the user).
+- **Shared `PILL` class** (`surfaces.ts`), also used by the blast radius level badge.
 
 ## S7-T25. Severity rebalance: R013 medium, R001 and R014 low (boba, XS; kimchi tests) — **merged (#148 with tests #149, 2026-12-12)**; added by the user, 2026-12-12
 **Why (user, 2026-12-12, raised by kimchi):** after S7-T22, six of nine rules were high and none low. R013 fires on any hashing call (e.g. a new `bcrypt.hash(pw, 10)`); R001 and R014 are path-only signals, and `auth/` gave medium while `security/` gave high.

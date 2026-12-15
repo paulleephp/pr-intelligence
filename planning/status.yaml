@@ -28,8 +28,9 @@ tasks:
   - id: S7-T24
     title: Show the files-to-review list; landing samples
     owner: takoyaki
-    status: in-progress
-    note: "Built (27fb3ee on sprint-7-t24), PR coming. Must reach main in the same release as S7-T22 (merged into sprint-7)"
+    status: in-review
+    prs: [163]
+    note: "With banh-mi; CI red until kimchi's tests land on the branch. Must reach main in the same release as S7-T22 (merged into sprint-7)"
 
   - id: S7-T25
     title: "Severity rebalance: R013 medium, R001 and R014 low"
@@ -204,6 +205,9 @@ waiting_on_user:
   - kind: merge
     text: "Merge #162 (approves the size-states.html copy)"
     ref: D20
+  - kind: decision
+    text: "S7-T24 (#163): should the landing samples show a Not scanned line (their migration and package.json aren't scanned)?"
+    ref: S7-T24
   - kind: manual-check
     text: "At the release to main: in Firefox with a trackpad, a fast fling on the results scrolls past the cards (the stop seen with npm run dev should be dev-only)"
     ref: S7-T6
