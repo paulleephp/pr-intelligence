@@ -49,7 +49,7 @@ tasks:
     owner: takoyaki
     status: in-review
     prs: [166]
-    note: Builds D20 from #164's API after it merges; same release as #164
+    note: "banh-mi passed the code (56b130b). Conflicts with #163 (unscannedCount renamed): merge #163 first, then takoyaki merges sprint-7 in, kimchi adds tests, banh-mi re-checks"
   - id: D20
     title: Review size and the largest file (design)
     owner: galbi
