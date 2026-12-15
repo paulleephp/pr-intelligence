@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="paper.css">
 <link rel="stylesheet" href="analysis.css">
 <link rel="stylesheet" href="after-submit.css">
+<link rel="stylesheet" href="size.css">
 </head>
 <body>
 <header class="site-header"><div class="wrap">
@@ -37,18 +38,19 @@
 <div class="grid-4 help-anchor">
 <div class="inset tile"><p class="label">Files changed</p><p class="value">10</p></div>
 <div class="inset tile"><p class="label">Lines changed</p><p class="value">436</p><p class="hint">+296 / −140</p></div>
-<div class="inset tile"><p class="label">Risk findings</p><p class="value">3</p></div>
+<div class="inset tile"><p class="label">Risk findings</p><p class="value">4</p></div>
 <div class="inset tile"><p class="label has-help">Blast radius<button class="help" type="button" aria-label="What is blast radius?" aria-expanded="false" aria-controls="help-sum"><img src="icons/help.svg" width="16" height="16" alt=""></button></p><p class="value"><span class="badge level">Wide</span></p></div>
-<div class="help-pop" id="help-sum" hidden>How far this PR's changes reach. It counts the changed files (lockfiles, snapshots, images and files with no real change are left out) and the top-level modules they touch. The level is the higher of the two: Contained is up to 10 files in 1 module, Moderate 11–30 files or 2–3 modules, Wide 31 or more files or 4 or more modules. It's worked out from the list of changed files only, so it doesn't follow imports into code the PR didn't change. The test line is shown separately and doesn't change the level.</div>
+<div class="help-pop" id="help-sum" hidden>How far this PR's changes reach. It counts the changed files (lockfiles, snapshots, images and files with no real change are left out) and the top-level modules they touch. Contained is up to 10 files in 1 module, Moderate 11–30 files or 2–3 modules, Wide 31 or more files or 4 or more modules. The largest file is the JS/TS file with the most changed lines: Contained up to 100, Moderate 101–400, Wide over 400. Tests, config, fixtures, mocks, locale and story files and formatting-only changes aren't counted. The level is the highest of the three. It's worked out from the list of changed files only, so it doesn't follow imports into code the PR didn't change. The test line is shown separately and doesn't change the level.</div>
 </div>
 <div class="mt">
 <h3 class="label mb">Severity distribution</h3>
-<div class="bar" role="img" aria-label="3 findings by severity">
-<i class="m-critical" style="flex:1"></i><i class="m-high" style="flex:1"></i><i class="m-low" style="flex:1"></i>
+<div class="bar" role="img" aria-label="4 findings by severity">
+<i class="m-critical" style="flex:1"></i><i class="m-high" style="flex:1"></i><i class="m-medium" style="flex:1"></i><i class="m-low" style="flex:1"></i>
 </div>
 <div class="legend">
 <span><i class="dot m-critical"></i>Critical <b class="t-critical">1</b></span>
 <span><i class="dot m-high"></i>High <b class="t-high">1</b></span>
+<span><i class="dot m-medium"></i>Medium <b class="t-medium">1</b></span>
 <span><i class="dot m-low"></i>Low <b class="t-low">1</b></span>
 </div>
 </div>
@@ -76,6 +78,8 @@
 <div class="inset rule"><span>Private key/api key pattern detected<span class="rule-id">R007</span></span><span class="count">1</span></div></div>
 <div class="level-group"><div class="split m0"><span class="badge sev-high">High</span><span class="t-high">1 finding</span></div>
 <div class="inset rule"><span>Authentication check potentially removed<span class="rule-id">R002</span></span><span class="count">1</span></div></div>
+<div class="level-group"><div class="split m0"><span class="badge sev-medium">Medium</span><span class="t-medium">1 finding</span></div>
+<div class="inset rule size"><span>Review size: 391 lines to review<span class="rule-id">R008</span><span class="size-why">Reviewers catch fewer bugs past 200 changed lines. Counts JS/TS lines, not tests, config, fixtures, mocks, locales, stories or formatting.</span></span><span class="count">Whole PR</span></div></div>
 <div class="level-group"><div class="split m0"><span class="badge sev-low">Low</span><span class="t-low">1 finding</span></div>
 <div class="inset rule"><span>Authentication files modified<span class="rule-id">R001</span></span><span class="count">1</span></div></div>
 </section>
