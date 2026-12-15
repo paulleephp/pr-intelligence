@@ -8,6 +8,7 @@ import { PRFileStatus } from './constants/file'
 import { getFileType } from './file-type'
 import { getFilesToReview } from './files-to-review'
 import { JS_TS_FILE_PATTERN } from './regex/file'
+import { countReviewLines, getReviewSize } from './review-size'
 import { getSecretsReport } from './secret'
 import { isBinaryFile } from './util/is-binary'
 import { parsePatch } from './util/parse-patch'
@@ -79,8 +80,10 @@ export const analyzeDiff = (changedFiles: ChangedFile[]): PRAnalysis => {
     codeReports.push(getCodeReport({ hunks, filename }))
   }
 
-  const aggregate = aggregateData({ secretReports, categoryReports, codeReports })
-  const blastRadius = getBlastRadius(changedFiles)
+  const reviewLines = countReviewLines(changedFiles)
+  const reviewSize = getReviewSize(reviewLines)
+  const aggregate = aggregateData({ secretReports, categoryReports, codeReports, reviewSize })
+  const blastRadius = getBlastRadius(changedFiles, reviewLines)
 
   return {
     unscannedFiles,
@@ -89,6 +92,7 @@ export const analyzeDiff = (changedFiles: ChangedFile[]): PRAnalysis => {
     category: categoryReports,
     code: codeReports,
     fileTypes,
+    reviewSize,
     aggregate,
     blastRadius,
   }

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { PRFileStatus } from '@/lib/diff/constants/file'
 import type { FileToReview } from '@/lib/types/diff/files-to-review'
+import type { ReviewSize } from '@/lib/types/diff/review-size'
 import type { PrChangeSummary } from '@/lib/types/diff/summary'
 import type {
   CategoryAnalysis,
@@ -69,6 +70,11 @@ const codeAnalysisSchema = z.object({
   dangerousCodeCalls: optionalPattern,
 }) satisfies z.ZodType<CodeAnalysis>
 
+const reviewSizeSchema = z.object({
+  lines: countSchema,
+  severity: severitySchema.nullable(),
+}) satisfies z.ZodType<ReviewSize>
+
 const severityCountsSchema = z.record(severitySchema, countSchema)
 
 const aggregateSchema = z.object({
@@ -98,6 +104,7 @@ export const prAnalysisResponseSchema = z.object({
     category: z.array(categoryAnalysisSchema),
     code: z.array(codeAnalysisSchema),
     fileTypes: z.record(z.string(), z.enum(FILE_TYPES)),
+    reviewSize: reviewSizeSchema,
     aggregate: aggregateSchema,
     blastRadius: blastRadiusSchema,
   }),

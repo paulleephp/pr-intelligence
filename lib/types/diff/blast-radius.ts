@@ -19,10 +19,18 @@ export interface BlastRadiusTests {
   testFiles: number
 }
 
+// The JS/TS file with the most counted lines (the R008 count); null with none to count.
+export interface BlastRadiusLargestFile {
+  filename: string
+  lines: number
+  level: BlastRadiusLevel
+}
+
 export interface BlastRadius {
   level: BlastRadiusLevel
   fileCount: BlastRadiusFileCount
   spread: BlastRadiusSpread
+  largestFile: BlastRadiusLargestFile | null
   tests: BlastRadiusTests
 }
 

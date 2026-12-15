@@ -52,6 +52,7 @@ const PATH_MODULES = [
   'regex/blast-radius.ts',
   'regex/file.ts',
   'regex/mode-change.ts',
+  'regex/review-size.ts',
 ]
 const SECRET_FOLDERS = ['regex/secret/', 'constants/secret/']
 
