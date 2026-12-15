@@ -43,7 +43,7 @@ tasks:
     owner: boba
     status: in-review
     prs: [164]
-    note: "Backend part; CI red until kimchi adds largestFile to the blast-radius fixture and test. takoyaki builds the UI after it merges"
+    note: "banh-mi passed the backend code (1eb3cb9); with kimchi for tests (incl. PATH_MODULES), then re-check. Must reach main in the same release as takoyaki's S7-T26 UI (until then Risk indicators shows an R008 row with count 1)"
   - id: D20
     title: Review size and the largest file (design)
     owner: galbi
@@ -205,6 +205,12 @@ waiting_on_user:
   - kind: decision
     text: "S7-T24 (#163): should the landing samples show a Not scanned line (their migration and package.json aren't scanned)?"
     ref: S7-T24
+  - kind: decision
+    text: "S7-T26: GitHub leaves out the patch for very large diffs, so a huge JS/TS file counts 0 lines in R008 and the largest file. Follow-up: fall back to additions + deletions for a JS/TS text file with no patch?"
+    ref: S7-T26
+  - kind: release
+    text: "Don't release S7-T26's backend (#164) to main without takoyaki's S7-T26 UI"
+    ref: S7-T26
   - kind: manual-check
     text: "At the release to main: in Firefox with a trackpad, a fast fling on the results scrolls past the cards (the stop seen with npm run dev should be dev-only)"
     ref: S7-T6
