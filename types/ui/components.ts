@@ -1,4 +1,4 @@
-import type { Dispatch, ReactNode, SetStateAction } from 'react'
+import type { Dispatch, ReactNode, Ref, SetStateAction } from 'react'
 import type { BlastRadius, BlastRadiusLevel } from '@/lib/types/diff/blast-radius'
 import type { PrChangeSummary } from '@/lib/types/diff/summary'
 import type { PRAggregate, PRAnalysisResponse } from '@/lib/types/pr/metadata'
@@ -94,6 +94,17 @@ export interface PRFormProps {
   paused?: boolean
   error: string | null
   onAnalyze: (url: string) => void
+  /** Focus the input when the form appears ("Analyze another PR"). */
+  focusOnMount?: boolean
+}
+
+export interface PRLineProps {
+  ref?: Ref<HTMLDivElement>
+  /** The submitted URL; the line names its repository and PR number. */
+  url: string
+  /** Results or the no-findings result are shown: offer "Analyze another PR". */
+  complete: boolean
+  onAnalyzeAnother: () => void
 }
 
 export interface BlastRadiusCardProps {

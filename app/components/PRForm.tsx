@@ -3,7 +3,15 @@
 import { type FormEvent, useEffect, useId, useRef } from 'react'
 import type { PRFormProps } from '@/types/ui/components'
 
-export function PRForm({ url, setUrl, loading, paused = false, error, onAnalyze }: PRFormProps) {
+export function PRForm({
+  url,
+  setUrl,
+  loading,
+  paused = false,
+  error,
+  onAnalyze,
+  focusOnMount = false,
+}: PRFormProps) {
   const trimmedUrl = url.trim()
   const isDisabled = !trimmedUrl || loading || paused
   const hintId = useId()
@@ -11,6 +19,12 @@ export function PRForm({ url, setUrl, loading, paused = false, error, onAnalyze 
   const formRef = useRef<HTMLFormElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const wasLoadingRef = useRef(loading)
+  const focusOnMountRef = useRef(focusOnMount)
+
+  // "Analyze another PR" brings the form back in place of the button that had the focus.
+  useEffect(() => {
+    if (focusOnMountRef.current) inputRef.current?.focus()
+  }, [])
 
   // Disabling the input while loading drops its focus. After an error it gets the focus
   // back, unless the visitor has focused something outside the form.
