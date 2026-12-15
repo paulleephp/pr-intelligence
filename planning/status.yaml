@@ -97,7 +97,8 @@ tasks:
   - id: S7-T6
     title: After submit, scroll to results, hide input, analyze another PR
     owner: takoyaki
-    status: queued
+    status: in-progress
+    note: Sent 2026-12-15
   - id: S7-T8
     title: Repository info for the PR
     owner: boba

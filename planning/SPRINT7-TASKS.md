@@ -167,9 +167,9 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 - S7-T3: private repo rejected; the 30 KB limit; nothing dropped by S7-T1 in the response; per-visitor limit applies.
 - S7-T4: every UI state; the key isn't in storage, the URL or the DOM after submit; **no `fetch` to our own origin contains the key** (spy on `fetch`); copy and download content; the AI components render with `renderToString` without touching browser globals (the prerender rule).
 
-## S7-T6. After submit: scroll to the results, hide the input, analyze another PR (takoyaki, S) — first in Sprint 7; added by the user, 2026-12-05
+## S7-T6. After submit: scroll to the results, hide the input, analyze another PR (takoyaki, S) — **in progress (sent 2026-12-15)**; added by the user, 2026-12-05
 **Why (user, 2026-12-05):** "Also, on mobile, after clicking analyzing PR, the page should scroll to below; it currently looks like nothing happened. We can also Hide the input after entering the PR URL and give user option to analyze another PR after the analysis is complete. This can be put on next sprint, but with higher priority than the rest"
-**Depends on:** D13 merged (galbi designs it first). Built from the merged prototype.
+**Depends on:** D13, merged (#130): `design/after-submit.html` and `design/after-submit.css`. Built from that prototype.
 
 **Behavior** (the look is D13's):
 1. **Scroll on submit:** when an analysis starts, the page scrolls so the compact line that names the PR (D13, `id="analysis"`) sits just below the sticky header (`scroll-margin-top: 80px`), with the loading skeleton under it, if it isn't already in view. On a phone that is always the case today; on wide screens it usually isn't needed. Smooth scrolling, but instant with `prefers-reduced-motion`. Don't move focus; the existing status line already announces "Analyzing…".
@@ -179,7 +179,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 5. The landing sections (machines, How it works) still hide while there is a result, as today.
 
 **Out of scope:** the URL in the page address and the browser's back button (not asked for).
-**Acceptance:** matches D13; all five points; no browser checks by agents, "Manual checks" note in the PR (375 and 1280 px; submit, loading, result, Analyze another PR, an error case; reduced motion on and off).
+**Acceptance:** matches D13; all five points; no browser checks by agents; manual checks for the user go to mochi by message, not in the PR (375 and 1280 px; submit, loading, result, Analyze another PR, an error case; reduced motion on and off).
 **Tests (kimchi, after merge):** input hidden after submit and while loading; "Analyze another PR" shown only when complete, brings back an empty, focused input; results kept until the next submit; input and URL kept on each error; scroll called on submit (mocked `scrollIntoView`) with `behavior` depending on reduced motion.
 
 ## S7-T7. "What is blast radius?" tooltip (takoyaki, S) — prioritized, after S7-T6; added by the user, 2026-12-05
