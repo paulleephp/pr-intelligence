@@ -8,7 +8,7 @@ export const SEVERITY_SCORES: Record<PatternSeverity, number> = {
 }
 
 // The keyword lists below are plain words, not regexes. rule-builders.ts (in secret/) turns each one
-// into RX-100 rules, where case doesn't matter, `.` is a real dot and camelCase names are already split
+// into a name rule, where case doesn't matter, `.` is a real dot and camelCase names are already split
 // with `_`. Examples: rules.R007.keyword-names.test.ts and rules.R007.ssh-keywords.test.ts.
 
 // RX-067: piece: names that hold an API key or token.
@@ -51,3 +51,6 @@ export const SSH_PATTERNS = [
   'ssh_key_passphrase',
   ...PRIVATE_KEY_PATTERNS,
 ]
+
+// A public SSH key isn't a secret: an SSH keyword's value may not start with one of these.
+export const PUBLIC_KEY_TYPES = ['ssh-rsa', 'ssh-ed25519', 'ecdsa-sha2-']

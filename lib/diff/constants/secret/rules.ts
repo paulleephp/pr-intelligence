@@ -1,13 +1,7 @@
-import type { KeywordScanType, SecretScan } from '@/types/diff/secret'
-import { verboseRegex } from '../../regex/verbose'
+import type { KeywordScanType, NamedRuleData, NameRule, SecretScan } from '@/types/diff/secret'
+import { SLACK_TOKEN_NAME } from '../../regex/secret/names'
 import { API_KEY_PATTERNS, PASSWORD_PATTERNS, SSH_PATTERNS } from '../patterns'
-import {
-  assignedNameRules,
-  GENERIC_SECRET_RULE,
-  keywordRules,
-  sshKeywordRules,
-  valueRule,
-} from './rule-builders'
+import { keywordRules, namedRule, sshKeywordRules, valueRule } from './rule-builders'
 
 // How R007 finds a secret (lib/diff/secret.ts):
 // 1. The line is cut to 300 characters and its comments are removed (line-filters.ts).
@@ -15,8 +9,9 @@ import {
 //    key header, a JWT. They run first, and placeholder words such as "test" don't stop them.
 // 3. camelCase names are split (camel-case.ts), and a line with a placeholder word is skipped.
 // 4. Name rules recognise a secret by the name it's assigned to: the named rules, the catch-all
-//    `*_secret` rule and the keyword rules. The value must be hard-coded (literals.ts).
-// rule-builders.ts puts the name rules together. Numbers (RX-nnn): planning/REGEX-INVENTORY.md.
+//    `*_secret` rule and the keyword rules. ASSIGNED_NAME (regex/secret/names.ts) finds each name
+//    assigned a hard-coded value (literals.ts); the rules below are plain data checked against
+//    those names (rule-builders.ts).
 
 // The message for a rule that needs its own. The others use the rule's name.
 export const SECRET_MESSAGES: Readonly<Record<string, string>> = {
@@ -44,57 +39,43 @@ export const SECRET_VALUE_RULES: readonly SecretScan[] = [
   valueRule('JWT', /\beyJ[\w-]{10,}\.eyJ[\w-]{10,}/),
 ]
 
-// Each rule is RX-100 with the name part given here; `[_.]` takes both github_token and github.token.
-export const SECRET_NAME_RULES: readonly SecretScan[] = [
-  // RX-107: a GitHub token.
-  //   Matches: `const gh_token = "abcd1234";`
-  //   Doesn't match: `const github_token = process.env.GITHUB_TOKEN;`
-  assignedNameRules(
-    'GITHUB_TOKEN',
-    verboseRegex`
-      github[_.]token
-      |
-      gh[_.]token
-    `,
-  ),
-  // RX-108: an AWS secret, including AWS_SECRET_ACCESS_KEY.
-  //   Matches: `const aws_secret_access_key = "abcd1234";`
-  //   Doesn't match: `type aws_secret = "abcdefg"`
-  assignedNameRules('AWS_SECRET', verboseRegex`aws[_.]secret`),
-  // RX-109: an AWS access key.
-  //   Matches: `const aws_access_key_id = "abcd1234efgh";`
-  //   Doesn't match: `const aws_access_key_id = process.env.AWS_ACCESS_KEY_ID;`
-  assignedNameRules('AWS_ACCESS_KEY', verboseRegex`aws[_.]access[_.]key`),
-  // RX-110: an encryption key.
-  //   Matches: `const encryption_key = "abcd1234";`
-  //   Doesn't match: `encryption_key: config.encryptionKey,`
-  assignedNameRules('ENCRYPTION_KEY', verboseRegex`encryption[_.]key`),
-  // RX-111: an OAuth token.
-  //   Matches: `const oauth_token = "abcd1234";`  Doesn't match: `const oauth_token = getToken();`
-  assignedNameRules('OAUTH_TOKEN', verboseRegex`oauth[_.]token`),
-  // RX-112: a Stripe secret or API key.
-  //   Matches: `const stripe_api_key: string = "abcd1234";`
-  //   Doesn't match: `const stripe_secret = await vault.read("stripe");`
-  assignedNameRules('STRIPE_SECRET', verboseRegex`stripe[_.] (?: secret | api[_.]key )`),
-  // RX-113: a Slack token, optionally with words in between, as in slack_bot_token.
-  //   Matches: `const slack_webhook_token = "abcd1234";`  Doesn't match: `const slack_bot_token = "";`
-  assignedNameRules('SLACK_TOKEN', verboseRegex`slack[_.] (?: \w+[_.] )? token`),
-  // RX-114: a JWT signing secret.
-  //   Matches: `jwt_secret = "abcd1234"`  Doesn't match: `const jwt_secret = getSecret();`
-  assignedNameRules('JWT_SECRET', verboseRegex`jwt[_.]secret`),
-  // Last, so a more specific rule names the finding (RX-097).
-  GENERIC_SECRET_RULE,
+// Named rules as data. A name matches if it contains one of the parts, with `.` read as `_`.
+// The first rule that matches names the finding, so the more specific rules come first.
+const NAMED_RULES: readonly NamedRuleData[] = [
+  // Matches: `const gh_token = "abcd1234";`
+  // Doesn't match: `const github_token = process.env.GITHUB_TOKEN;`
+  { name: 'GITHUB_TOKEN', parts: ['github_token', 'gh_token'] },
+  // Matches: `const aws_secret_access_key = "abcd1234";`  Doesn't match: `type aws_secret = "abcdefg"`
+  { name: 'AWS_SECRET', parts: ['aws_secret'] },
+  // Matches: `const aws_access_key_id = "abcd1234efgh";`
+  // Doesn't match: `const aws_access_key_id = process.env.AWS_ACCESS_KEY_ID;`
+  { name: 'AWS_ACCESS_KEY', parts: ['aws_access_key'] },
+  // Matches: `const encryption_key = "abcd1234";`  Doesn't match: `encryption_key: config.encryptionKey,`
+  { name: 'ENCRYPTION_KEY', parts: ['encryption_key'] },
+  // Matches: `const oauth_token = "abcd1234";`  Doesn't match: `const oauth_token = getToken();`
+  { name: 'OAUTH_TOKEN', parts: ['oauth_token'] },
+  // Matches: `const stripe_api_key: string = "abcd1234";`
+  // Doesn't match: `const stripe_secret = await vault.read("stripe");`
+  { name: 'STRIPE_SECRET', parts: ['stripe_secret', 'stripe_api_key'] },
+  // Words may sit in between (SLACK_TOKEN_NAME).
+  // Matches: `const slack_webhook_token = "abcd1234";`  Doesn't match: `const slack_bot_token = "";`
+  { name: 'SLACK_TOKEN', check: (name) => SLACK_TOKEN_NAME.test(name) },
+  // Matches: `jwt_secret = "abcd1234"`  Doesn't match: `const jwt_secret = getSecret();`
+  { name: 'JWT_SECRET', parts: ['jwt_secret'] },
 ]
 
-export const KEYWORD_RULES: Record<KeywordScanType, readonly SecretScan[]> = {
-  // RX-115: RX-100 for each keyword in RX-070, where an SSH keyword must end the name.
+// After these, the catch-all `*_secret` rule (GENERIC_SECRET_RULE, RX-097) runs on the line.
+export const SECRET_NAME_RULES: readonly NameRule[] = NAMED_RULES.map(namedRule)
+
+export const KEYWORD_RULES: Record<KeywordScanType, readonly NameRule[]> = {
+  // RX-070's keywords, where an SSH keyword must end the name.
   //   Matches: `const ssh_key = "abcd1234efgh5678";`
   //   Doesn't match: `const ssh_key_path = "/home/u/.ssh/id_rsa";`
   ssh: sshKeywordRules(SSH_PATTERNS),
-  // RX-116: RX-100 for each keyword in RX-068.
+  // RX-068's keywords.
   //   Matches: `const password = "hunter2xyz";`  Doesn't match: `const password = getPassword();`
   password: keywordRules(PASSWORD_PATTERNS),
-  // RX-117: RX-100 for each keyword in RX-067.
+  // RX-067's keywords.
   //   Matches: `apiKey = "abcd1234efgh5678"`  Doesn't match: `type Keys = "password" | "apiKey";`
   apiKey: keywordRules(API_KEY_PATTERNS),
 }

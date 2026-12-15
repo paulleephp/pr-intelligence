@@ -31,14 +31,14 @@ const NON_LITERAL_WORDS = verboseRegex`
   )
 `
 
-// `\1` is the opening quote: the only group in the built regexes.
+// A named group, so the regex that captures a name and its value can hold it too.
 //   Matches: `"abcd"`, `"abcdefg` at the end of a line
 //   Doesn't match: `"abc"`
 const QUOTED_VALUE = verboseRegex`
-  ( ${QUOTE} )              # opening quote, captured as group 1
+  (?<quote> ${QUOTE} )      # opening quote, captured as quote
   [^"'\`\n]{4,}             # 4 or more characters: no quote, backtick or newline
   (?:                       # then
-    \1                      #   the same closing quote
+    \k<quote>               #   the same closing quote
     |
     $                       #   or the end of a cut line
   )
@@ -54,7 +54,7 @@ const NOT_UNION = verboseRegex`
 `
 
 // RX-093: a hard-coded value: the piece of every name rule after the assignment
-//   (constants/secret/rule-builders.ts). Only JS/TS files are scanned, so the value must be quoted.
+//   (ASSIGNED_NAME in names.ts and GENERIC_SECRET_RULE). Only JS/TS files are scanned, so the value must be quoted.
 //   Matches: `"hunter2xyz"`  Doesn't match: `hunter2xyz`, `process.env.TOKEN`
 export const LITERAL_AFTER = verboseRegex`
   ${INTERPOLATION}         # not a template interpolation

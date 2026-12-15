@@ -1,8 +1,8 @@
-import { QUOTE } from '../common'
 import { verboseRegex } from '../verbose'
+import { LITERAL_AFTER } from './literals'
 
-// The name side of the R007 name rules: the name, and what joins it to its value. The rules are
-// put together in constants/secret/rule-builders.ts.
+// The name side of the R007 name rules: the name, and what joins it to its value. The rules
+// themselves are plain data (constants/secret/rules.ts), checked against the names this finds.
 
 // Matches: `: string` in `const password: string = "hunter2xyz";`
 //   Doesn't match: `: string | undefined`
@@ -46,16 +46,29 @@ export const SECRET_NAME = verboseRegex`
   ${ASSIGNMENT}
 `
 
-// Whatever is left of the name after the part a rule looks for; may be empty.
-//   Matches: `_id` in `aws_access_key_id`
-//   Doesn't match: `-prod` in `password-prod`
-export const REST_OF_NAME = verboseRegex`[\w.]*`
-
-// A public SSH key isn't a secret.
-//   Matches: `"abcd1234efgh5678"`  Doesn't match: `"ssh-ed25519 AAAAC3Nza…"`
-export const NOT_PUBLIC_KEY = verboseRegex`
-  (?!                                          # not
-    ${QUOTE}?                                  #   an optional quote,
-    (?: ssh-rsa | ssh-ed25519 | ecdsa-sha2- )  #   then a public key type
+// Each name assigned a hard-coded value, with that value. The lookahead keeps the value out of
+// the match, so a name inside the value is still found. The name is a whole run of letters,
+// digits, `_` and `.`: ASSIGNMENT can't start with one of them.
+//   Matches: `gh_token` (value `"abcd1234"`) in `const gh_token = "abcd1234";`
+//   Doesn't match: `const gh_token = process.env.GH_TOKEN;`  (rules.R007.*.test.ts)
+export const ASSIGNED_NAME = verboseRegex('gi')`
+  (?<! [\w.] )               # the start of a name
+  (?<name> [\w.]+ )          # the name, captured
+  (?=
+    ${ASSIGNMENT}            # then = or : (ASSIGNMENT)
+    (?<value>
+      ${LITERAL_AFTER}       # and a hard-coded value (LITERAL_AFTER), captured
+    )
   )
+`
+
+// RX-113: the Slack token name, optionally with words in between, as in slack_bot_token. Run on
+//   a name alone (ASSIGNED_NAME's name); a `.` can't sit inside the words in between.
+//   Matches: `slack_webhook_token`  Doesn't match: `slack_b.x_token`  (rules.R007.named-rules.test.ts)
+export const SLACK_TOKEN_NAME = verboseRegex`
+  slack [_.]           # slack, then _ or .
+  (?:
+    \w+ [_.]           # optionally words in between, then _ or .
+  )?
+  token
 `
