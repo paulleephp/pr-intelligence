@@ -1,23 +1,28 @@
 # Caddy gets and renews the HTTPS certificates, and redirects HTTP to HTTPS.
-# Don't add a `log` directive: requests can carry users' API keys, so there is no access log.
+# Don't add a `log` directive: there is no access log, so visitors' addresses and the PRs they
+# look at are never written down.
 
 prrev.you {
 	request_body {
 		max_size 16KB
 	}
 	header Strict-Transport-Security "max-age=31536000"
+	# On every response: pages, API answers, 404s and the 405. `defer` sets them just before the
+	# response is sent, replacing any the app sets, so each appears once. S7-T14 replaces this
+	# Content-Security-Policy with the full policy, keeping frame-ancestors 'none'.
+	header {
+		defer
+		Content-Security-Policy "frame-ancestors 'none'"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
 	encode zstd gzip
 
 	# `route` runs these from top to bottom. Without it, Caddy uses its own order.
 	route {
-		# Other methods never reach Node. The AI route is the only one that takes a POST.
-		@not_allowed {
-			not method GET HEAD
-			not {
-				method POST
-				path /api/pr/assessment
-			}
-		}
+		# Other methods never reach Node.
+		@not_allowed not method GET HEAD
 		header @not_allowed Allow "GET, HEAD"
 		respond @not_allowed 405
 
@@ -59,7 +64,7 @@ prrev.you {
 			}
 		}
 
-		# No time limit on answers by default, so a slow AI request isn't cut off.
+		# No time limit on answers by default, so a slow analysis isn't cut off.
 		reverse_proxy 127.0.0.1:3000
 	}
 }
