@@ -23,11 +23,12 @@ describe('SAMPLES', () => {
     expect(new Set(SAMPLES.map((s) => s.title)).size).toBe(3)
   })
 
-  // D9's numbers: 5 findings in 8 files, and 5 findings in 9 files.
+  // Recounted for S7-T22 and S7-T25: 3 findings in 8 files, and 3 in 9. Each also has 2 Not
+  // scanned files (a migration and package.json), which are in no bar.
   it.each([
-    [0, 5, 8],
-    [1, 5, 9],
-  ])('sample %i has %i findings in %i files', (index, findings, files) => {
+    [0, 3, 6],
+    [1, 3, 7],
+  ])('sample %i has %i findings, and %i files in the bars', (index, findings, files) => {
     const sample = withFindings[index]
 
     expect(sum(sample.severityCounts)).toBe(findings)

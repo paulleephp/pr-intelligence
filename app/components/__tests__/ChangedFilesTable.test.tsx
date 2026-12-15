@@ -84,7 +84,7 @@ describe('ChangedFilesTable', () => {
       ['binary', UNSCANNED.binary, 'Binary file'],
       ['no-patch', UNSCANNED.noPatch, 'No diff available'],
       // A placeholder label until D19/S7-T24 settle the copy.
-      ['not-js-ts', UNSCANNED.notJsTs, 'Not JS/TS'],
+      ['not-js-ts', UNSCANNED.notJsTs, 'Not JS or TS'],
     ])("shows 'Not scanned' with the %s reason as a tooltip", (_, file, reason) => {
       render(<ChangedFilesTable analysis={buildAnalysis([file, FILES.clean])} />)
 
