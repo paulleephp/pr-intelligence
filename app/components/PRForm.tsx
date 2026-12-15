@@ -16,27 +16,17 @@ export function PRForm({
   const isDisabled = !trimmedUrl || loading || paused
   const hintId = useId()
   const errorId = useId()
-  const formRef = useRef<HTMLFormElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
-  const wasLoadingRef = useRef(loading)
   const focusOnMountRef = useRef(focusOnMount)
 
-  // "Analyze another PR" brings the form back in place of the button that had the focus.
+  // The form comes back after an error or "Analyze another PR", in place of the PR line,
+  // which took the focus with it. Take it unless the visitor has focused something else.
   useEffect(() => {
-    if (focusOnMountRef.current) inputRef.current?.focus()
-  }, [])
-
-  // Disabling the input while loading drops its focus. After an error it gets the focus
-  // back, unless the visitor has focused something outside the form.
-  useEffect(() => {
-    const failed = wasLoadingRef.current && !loading && error !== null
-    wasLoadingRef.current = loading
-    if (!failed) return
     const focused = document.activeElement
-    if (!focused || focused === document.body || formRef.current?.contains(focused)) {
+    if (focusOnMountRef.current && (!focused || focused === document.body)) {
       inputRef.current?.focus()
     }
-  }, [loading, error])
+  }, [])
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -45,7 +35,7 @@ export function PRForm({
   }
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit}>
+    <form onSubmit={handleSubmit}>
       <div className="relative">
         <input
           ref={inputRef}

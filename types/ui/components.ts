@@ -94,7 +94,7 @@ export interface PRFormProps {
   paused?: boolean
   error: string | null
   onAnalyze: (url: string) => void
-  /** Focus the input when the form appears ("Analyze another PR"). */
+  /** Focus the input when the form comes back (after an error or "Analyze another PR"). */
   focusOnMount?: boolean
 }
 

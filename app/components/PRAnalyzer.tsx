@@ -61,7 +61,7 @@ export function PRAnalyzer() {
             paused={paused}
             error={error}
             onAnalyze={handleAnalyze}
-            focusOnMount={editing}
+            focusOnMount={editing || error !== null}
           />
         ) : (
           <PRLine
