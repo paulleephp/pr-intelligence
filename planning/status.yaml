@@ -21,7 +21,7 @@ tasks:
     owner: boba
     status: in-review
     prs: [167]
-    note: "banh-mi passed the code; with kimchi for tests. One comparison rerun pending (boba): values that contain a name assignment"
+    note: "Code passed; rerun with names inside values: 0 differences. Waiting on kimchi's tests and the timing-test fix, then banh-mi's verdict (no manual checks)"
   - id: D19
     title: '"You may want to look at these files" design'
     owner: galbi
