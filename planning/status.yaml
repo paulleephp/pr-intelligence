@@ -56,19 +56,19 @@ tasks:
     owner: boba
     status: merged
     prs: [151, 156]
-    note: "Test follow-up #156 (kimchi) in review. At the release: the user reruns the server setup and the checks in the private notes"
+    note: "Test follow-up #156 (kimchi) ready to merge. At the release: the user reruns the server setup and the checks in the private notes"
   - id: S7-T20
     title: Overall request budget (private brief)
     owner: boba
     status: merged
     prs: [152, 153]
-    note: "Follow-up (boba): 403 message stops mentioning the token; kimchi updates its test"
+    note: "403 follow-up #157 with tests #158 passed review: merge #158 into sprint-7-t20-403, then #157"
   - id: S7-T21
     title: Analysis timing and regex check (private brief)
     owner: boba
-    status: in-review
+    status: ready-to-merge
     prs: [155]
-    note: "Part 1 done (#154 closed unmerged). Part 2: kimchi's guard test #155"
+    note: "Part 1 done (#154 closed unmerged). Part 2: kimchi's guard test #155, passed review"
   - id: M1
     title: Usage metrics recording (SQLite)
     owner: boba
@@ -193,6 +193,9 @@ tasks:
     blocked_by: [S7-T16]
 
 waiting_on_user:
+  - kind: merge
+    text: "Merge #155 and #156 into sprint-7; #158 into sprint-7-t20-403, then #157 into sprint-7"
+    ref: S7-T21
   - kind: manual-check
     text: "At the release to main: rerun the server setup, then the S7-T19 header checks (private notes)"
     ref: S7-T19
