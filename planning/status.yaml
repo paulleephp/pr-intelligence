@@ -43,7 +43,7 @@ tasks:
     owner: boba
     status: in-review
     prs: [164]
-    note: "banh-mi passed the backend code (1eb3cb9); with kimchi for tests (incl. PATH_MODULES), then re-check. Must reach main in the same release as takoyaki's S7-T26 UI (until then Risk indicators shows an R008 row with count 1)"
+    note: "kimchi's tests in (2b51dd4, 1,898 of 1,898 locally); waiting on banh-mi's re-check with CI. Must reach main in the same release as takoyaki's S7-T26 UI (until then Risk indicators shows an R008 row with count 1)"
   - id: D20
     title: Review size and the largest file (design)
     owner: galbi
