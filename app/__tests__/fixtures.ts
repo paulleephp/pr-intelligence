@@ -73,8 +73,9 @@ export const mockErrorResponses = {
     status: 404,
   },
   rateLimited: {
-    error: 'GitHub rate limit exceeded or invalid token. Check your GITHUB_TOKEN.',
+    error: 'PR Intelligence is busy right now. Try again in about 2 minutes.',
     status: 429,
+    retryAfter: 120,
   },
   internalError: {
     error: 'Failed to fetch PR data',
