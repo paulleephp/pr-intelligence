@@ -1,0 +1,93 @@
+/* D19: "Files to look at". Changed files a reviewer may want to open (S7-T22
+   filesToReview). Not findings: no severity colors, icons or dots. The kind
+   tags look like the Blast radius level badges. */
+.look-intro {
+  max-width: 48rem;
+  margin-bottom: 16px;
+  color: var(--text-secondary);
+}
+/* One row per file, however many kinds it has. Striped like Changed files. */
+.look-list {
+  margin: 0;
+  padding: 0;
+  list-style-type: "";
+}
+.look-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 8px 12px;
+}
+.look-list li:nth-child(odd) {
+  background: var(--surface-inset);
+}
+.look-list .path {
+  min-width: 0;
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  flex: none;
+}
+.kind {
+  border-color: var(--sev-none-border);
+  color: var(--sev-none-text);
+}
+/* More than 10 files: one closed group per kind. A file sits under its first
+   kind in the fixed order (not a ranking); any other kind shows as a tag. */
+.look-group {
+  border-top: 1px solid var(--surface-border);
+}
+.look-group:last-of-type {
+  border-bottom: 1px solid var(--surface-border);
+}
+.look-group summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.look-group summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  border: solid var(--text-faint);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.look-group[open] summary::after {
+  transform: rotate(-135deg);
+}
+.look-group summary::-webkit-details-marker {
+  display: none;
+}
+.look-group summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+.look-group .look-list {
+  margin-bottom: 12px;
+}
+/* Phone: the path on its own line, tags under it, left-aligned. */
+@media (max-width: 640px) {
+  .look-list li {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .kinds {
+    justify-content: flex-start;
+  }
+}
+/* Prototype only: the states page frames. */
+.state-note {
+  margin: 0 0 8px;
+}
