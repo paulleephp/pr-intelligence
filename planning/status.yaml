@@ -167,9 +167,9 @@ tasks:
   - id: S7-T29
     title: GitHub App token helper for agents
     owner: boba
-    status: in-review
+    status: ready-to-merge
     prs: [165]
-    note: "banh-mi: secrecy, JWT and push recipe hold; usage fixed in debe149 (stops when the helper fails); back with banh-mi for a re-check"
+    note: "banh-mi passed debe149, CI green. On merge: AGENTS.md Identity usage; kimchi pushes the S7-T28 fixtures"
 
   # AI work (on hold until S7-T16 says go, user 2026-12-06)
   - id: S7-T27
@@ -215,6 +215,9 @@ tasks:
     blocked_by: [S7-T16]
 
 waiting_on_user:
+  - kind: merge
+    text: "Merge #165 (S7-T29 token helper; no browser checks). Optional: after the next agent push, GitHub shows the App as the actor, not your account"
+    ref: S7-T29
   - kind: manual-check
     text: "S7-T24 (#163), npm run dev at 375 and 1280 px: .env + migration + package.json PR (neutral card above Changed files, one row per file, Not JS or TS on hover); over 10 such files (groups, keyboard, also <kind>); JS/TS-only PR (no card); Not scanned sentences with reason counts; landing sample counts; Blast radius badges unchanged"
     ref: S7-T24

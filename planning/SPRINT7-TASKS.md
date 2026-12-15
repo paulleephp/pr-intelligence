@@ -465,7 +465,7 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 **Access:** agents push through the shared GitHub App. If the App isn't installed on the new repo, kimchi tells mochi, and the user installs it; no personal tokens.
 **Acceptance:** scenarios 1–4 open, each with its expected result, before the user's #163 checks if possible; the S7-T26 ones before takoyaki's S7-T26 UI PR. kimchi sends mochi the list of PR links; mochi adds a "Fixture PRs" section to TESTING.md pointing to the fixtures README.
 
-## S7-T29. GitHub App token helper for agents (boba, XS) — in review (#165); added by the user, 2026-12-16
+## S7-T29. GitHub App token helper for agents (boba, XS) — ready to merge (#165, banh-mi passed debe149); added by the user, 2026-12-16
 **Why (user, 2026-12-16):** agents are meant to push through the shared GitHub App, but nothing makes an App token, so they've been pushing with the user's own `gh` login. The user installed the App on `pr-intelligence-fixtures` (S7-T28) and chose a helper over handing out tokens.
 **What:** a small script, `scripts/gh-app-token.mjs` (Node, no new dependency if `node:crypto` can sign the RS256 JWT), that reads `github_app.app_id`, `installation_id` and `private_key_path` from the local `agents.yaml` (main checkout), makes an installation access token and prints only the token. Agents use it as `GH_TOKEN=$(node scripts/gh-app-token.mjs) gh …`, and for git over HTTPS through the same token (document the exact push command).
 **Rules:** the script holds no secret and prints nothing but the token. Never log, commit or copy the key or a token; no token in a file, a commit, a PR or a message. Errors name the missing field, not its value. Tokens last an hour; make a new one per session or push.
