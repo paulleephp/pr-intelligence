@@ -460,7 +460,7 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 **Design first:** D21 (galbi). Then takoyaki builds; kimchi tests the copied text and the links.
 **Docs (mochi, on go):** `docs/DESIGN-DECISIONS.md` (Planned features → shipped), `docs/FEATURES.md`.
 
-## S7-T28. Fixture PRs for manual checks (kimchi, S) — in progress (helper merged in #165); added by the user, 2026-12-15
+## S7-T28. Fixture PRs for manual checks (kimchi, S) — done (13 PRs, 2026-12-16); added by the user, 2026-12-15
 **Why (user, 2026-12-15):** manual checks need PRs with known contents. Borrowed PRs from other projects change or disappear, and each check means hunting for a new example. The user created the public repo **`paulleephp/pr-intelligence-fixtures`** (empty) for this, with kimchi driving it.
 **How:** one branch and one open PR per scenario, never merged, so the PR stays analyzable. Each PR's description says, in a line or two, what the app should show for it. A README in the fixtures repo lists every PR with its link and expected result (kimchi writes it; the "only mochi edits .md" rule covers this repo, not that one). Seed `main` with a small JS/TS app (a few files under `src/`, a `package.json`, a test folder) so the PRs have something to change.
 **Fake data only:** no real secrets, names or hosts. `.env` values must read as fake (`EXAMPLE_KEY=not-a-real-key`), so GitHub's secret scanning doesn't flag them. Keep in mind that a fixture meant to trigger R007 has to look like a secret to our rules without being one.

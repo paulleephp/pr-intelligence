@@ -165,8 +165,8 @@ tasks:
   - id: S7-T28
     title: Fixture PRs for manual checks (pr-intelligence-fixtures)
     owner: kimchi
-    status: in-progress
-    note: "12 of 13 PRs up (fixtures #1-#12, README lists them). s2 (many files, CI workflows) is pushed by the user: the App gets no Workflows permission (user, 2026-12-16)"
+    status: merged
+    note: "Done 2026-12-16: 13 fixture PRs (#1-#13) in pr-intelligence-fixtures; s2 is #13, pushed by the user"
   - id: S7-T29
     title: GitHub App token helper for agents
     owner: boba
@@ -217,9 +217,6 @@ tasks:
     blocked_by: [S7-T16]
 
 waiting_on_user:
-  - kind: release
-    text: "Push fixture s2 (CI workflow files) to pr-intelligence-fixtures yourself; kimchi sends the branch path and commands"
-    ref: S7-T28
   - kind: manual-check
     text: "Optional: after the next agent push, GitHub shows the App as the actor, not your account"
     ref: S7-T29
