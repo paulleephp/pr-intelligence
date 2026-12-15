@@ -95,7 +95,13 @@ Git checks out a branch in only one worktree at a time, so:
 - `mochi` commits its own doc changes directly to `sprint-<n>`, without a PR.
 
 ### Identity
-All agents push through one shared GitHub App, so GitHub shows the same bot for everyone. Identify yourself:
+All agents push through one shared GitHub App, so GitHub shows the same bot for everyone. **Use the App token for every GitHub call and push, never the user's own login (user, 2026-12-16, S7-T29).** `scripts/gh-app-token.mjs` reads the App settings from the local `agents.yaml` and prints a token that lasts an hour; run it fresh for each call or push. Start every command with `t=$(…) &&`, so nothing runs if the helper fails: an empty `GH_TOKEN` falls back to the user's login.
+- **gh:** `t=$(node scripts/gh-app-token.mjs) && GH_TOKEN=$t env -u GITHUB_TOKEN gh …`
+- **Push:** `t=$(node scripts/gh-app-token.mjs) && GH_TOKEN=$t git -c credential.helper= -c credential.helper='!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f' push origin HEAD:<branch>`. The empty helper turns off the keychain and credential manager, so the token isn't stored and the user's login isn't used.
+- **Never** print, log, commit or message the token or the App's key.
+- The App covers `pr-intelligence` and `pr-intelligence-fixtures`.
+
+Identify yourself:
 - **Commits:** author name = your agent ID (set per worktree: `git config extensions.worktreeConfig true`, then `git config --worktree user.name <id>`), and end the message with an `Agent: <id>` trailer.
 - **PR titles:** `[<id>] S<n>-T<task>: <summary>`, e.g. `[boba] S4-T8: R018 script permission change`.
 - **Reviews and PR comments:** start with `[<id>]`.
