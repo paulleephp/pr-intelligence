@@ -100,7 +100,7 @@ tasks:
     owner: takoyaki
     status: in-review
     prs: [159, 160]
-    note: "#160 (kimchi's tests) targets sprint-7-t6. Waiting on takoyaki's focus fix: after an error, leaving the page and coming back moves focus to the input (#100 test fails). Then banh-mi's verdict and manual checks"
+    note: "takoyaki's focus fix (96f1e4f) in; kimchi confirmed PRAnalyzer and PRForm tests pass 46 of 46 with #160. Merge #160 into sprint-7-t6, then #159. Waiting on banh-mi's re-check and manual checks"
   - id: S7-T8
     title: Repository info for the PR
     owner: boba
