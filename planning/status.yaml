@@ -19,8 +19,7 @@ tasks:
   - id: S7-T23
     title: R007 name rules as data instead of 102 long regexes
     owner: boba
-    status: queued
-    note: After S7-T21
+    status: in-progress
   - id: D19
     title: '"You may want to look at these files" design'
     owner: galbi
