@@ -23,14 +23,12 @@ tasks:
   - id: D19
     title: '"You may want to look at these files" design'
     owner: galbi
-    status: ready-to-merge
+    status: merged
     prs: [161]
-    note: "banh-mi passed 9d97457"
   - id: S7-T24
     title: Show the files-to-review list; landing samples
     owner: takoyaki
-    status: blocked
-    blocked_by: [D19]
+    status: queued
     note: Must reach main in the same release as S7-T22 (merged into sprint-7)
 
   - id: S7-T25
@@ -50,7 +48,7 @@ tasks:
     owner: galbi
     status: ready-to-merge
     prs: [162]
-    note: "banh-mi passed b3903ff; merge after #161"
+    note: "banh-mi passed 6be1899 (sprint-7 merged in after #161), CI green"
 
   # boba's queue (user, 2026-12-09)
   - id: S7-T19
@@ -207,14 +205,8 @@ waiting_on_user:
     text: "D20 (#162): analysis.html, analysis-files.html, size-states.html at 375 and 1280 px (R008 note and Whole PR don't crowd the row; long path wraps in Blast radius); analysis-empty.html at 375 px (Largest file badge lines up); Blast radius help in analysis-files.html at 375 px fits the screen; read size-states.html copy"
     ref: D20
   - kind: merge
-    text: "Merge #162 after #161 (merge approves the size-states.html copy)"
+    text: "Merge #162 (approves the size-states.html copy)"
     ref: D20
-  - kind: manual-check
-    text: "D19 (#161): analysis.html, analysis-files.html, analysis-changed.html, look-states.html at 375 and 1280 px: no severity colors or dots; kind tags wrap under the path at 640 px and below; groups open and close by keyboard with a focus ring; kind pills look like the Blast radius badges"
-    ref: D19
-  - kind: merge
-    text: 'Approve the D19 copy (end of design/look-states.html, including "Not JS or TS") and merge #161'
-    ref: D19
   - kind: manual-check
     text: "At the release to main: rerun the server setup, then the S7-T19 header checks (private notes)"
     ref: S7-T19

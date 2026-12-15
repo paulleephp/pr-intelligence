@@ -402,7 +402,7 @@ Replaces boba's task A (splitting `LITERAL_AFTER` into code, config and shell fi
 **Tests (kimchi, after merge):** name matching per rule, including `slack_bot_token`; the type-alias case.
 **Docs (mochi, on merge):** CODER.md §13 if a new pattern for list-based checks emerges.
 
-## S7-T24. Show the "look at these files" list (takoyaki, S–M) — after D19 and S7-T22 merge; added by the user, 2026-12-11
+## S7-T24. Show the "look at these files" list (takoyaki, S–M) — can start now (D19 merged in #161, S7-T22 in #145); added by the user, 2026-12-11
 Recount `severityCounts` in the landing samples too: R001 findings are low after S7-T25 (boba). Build D19's design with `analysis.filesToReview` from S7-T22 (#145), and replace the "Not JS/TS" placeholder label for the `not-js-ts` unscanned reason with D19's copy. Update the landing samples (`app/components/landing/samples.ts`), which count R003/R005 findings. Remove anything in the UI that only showed the retired rules (e.g. empty Affected Areas). Neutral styling, as D19 has it: these aren't findings. Ships to `main` in the same release as S7-T22.
 **Acceptance:** standard checks; "Manual checks" note for the user (a PR touching `.env`, a migration and `package.json`; what the list shows at mobile and desktop widths).
 **Tests (kimchi, after merge):** rendering per kind; no list when there are no such files.
