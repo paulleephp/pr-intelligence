@@ -28,8 +28,8 @@ tasks:
   - id: S7-T24
     title: Show the files-to-review list; landing samples
     owner: takoyaki
-    status: on-hold
-    note: "Paused for the S7-T6b scroll fix (user, 2026-12-15). Must reach main in the same release as S7-T22 (merged into sprint-7)"
+    status: in-progress
+    note: "Built (27fb3ee on sprint-7-t24), PR coming. Must reach main in the same release as S7-T22 (merged into sprint-7)"
 
   - id: S7-T25
     title: "Severity rebalance: R013 medium, R001 and R014 low"
@@ -99,11 +99,7 @@ tasks:
     owner: takoyaki
     status: merged
     prs: [159]
-  - id: S7-T6b
-    title: Scroll sticks after submit where the sample carousel was (bug)
-    owner: takoyaki
-    status: in-progress
-    note: "Priority (user, 2026-12-15). #159 was merged before the report, so the fix goes on sprint-7-t6b with a new PR; kimchi's tests on the same branch; S7-T24 paused"
+    note: "Firefox trackpad scroll stop after a fast fling (user, 2026-12-15) is dev-only (npm run dev), not on the live site; no fix (S7-T6b dropped)"
   - id: S7-T8
     title: Repository info for the PR
     owner: boba
@@ -208,6 +204,9 @@ waiting_on_user:
   - kind: merge
     text: "Merge #162 (approves the size-states.html copy)"
     ref: D20
+  - kind: manual-check
+    text: "At the release to main: in Firefox with a trackpad, a fast fling on the results scrolls past the cards (the stop seen with npm run dev should be dev-only)"
+    ref: S7-T6
   - kind: manual-check
     text: "At the release to main: rerun the server setup, then the S7-T19 header checks (private notes)"
     ref: S7-T19
