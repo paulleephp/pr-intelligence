@@ -3,26 +3,33 @@
 import { type FormEvent, useEffect, useId, useRef } from 'react'
 import type { PRFormProps } from '@/types/ui/components'
 
-export function PRForm({ url, setUrl, loading, paused = false, error, onAnalyze }: PRFormProps) {
+export function PRForm({
+  url,
+  setUrl,
+  loading,
+  paused = false,
+  error,
+  onAnalyze,
+  focusOnMount = false,
+}: PRFormProps) {
   const trimmedUrl = url.trim()
   const isDisabled = !trimmedUrl || loading || paused
   const hintId = useId()
   const errorId = useId()
-  const formRef = useRef<HTMLFormElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
-  const wasLoadingRef = useRef(loading)
+  const focusOnMountRef = useRef(focusOnMount)
 
-  // Disabling the input while loading drops its focus. After an error it gets the focus
-  // back, unless the visitor has focused something outside the form.
+  // The form comes back after an error or "Analyze another PR", in place of the PR line,
+  // which took the focus with it. Take it unless the visitor has focused something else.
+  // Only once: React re-runs this effect when a hidden <Activity> shows the page again,
+  // and a visitor coming back to the page keeps their focus.
   useEffect(() => {
-    const failed = wasLoadingRef.current && !loading && error !== null
-    wasLoadingRef.current = loading
-    if (!failed) return
     const focused = document.activeElement
-    if (!focused || focused === document.body || formRef.current?.contains(focused)) {
+    if (focusOnMountRef.current && (!focused || focused === document.body)) {
       inputRef.current?.focus()
     }
-  }, [loading, error])
+    focusOnMountRef.current = false
+  }, [])
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -31,7 +38,7 @@ export function PRForm({ url, setUrl, loading, paused = false, error, onAnalyze 
   }
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit}>
+    <form onSubmit={handleSubmit}>
       <div className="relative">
         <input
           ref={inputRef}
