@@ -28,8 +28,8 @@ tasks:
   - id: S7-T24
     title: Show the files-to-review list; landing samples
     owner: takoyaki
-    status: queued
-    note: Must reach main in the same release as S7-T22 (merged into sprint-7)
+    status: on-hold
+    note: "Paused for the S7-T6 scroll fix (user, 2026-12-15). Must reach main in the same release as S7-T22 (merged into sprint-7)"
 
   - id: S7-T25
     title: "Severity rebalance: R013 medium, R001 and R014 low"
@@ -97,9 +97,9 @@ tasks:
   - id: S7-T6
     title: After submit, scroll to results, hide input, analyze another PR
     owner: takoyaki
-    status: ready-to-merge
+    status: in-progress
     prs: [159]
-    note: "Code and kimchi's tests (e53fcc6) on one branch; #160 closed (user, 2026-12-15). Tests pass 46 of 46"
+    note: "Priority (user, 2026-12-15): scrolling sticks after submit where the sample carousel was. takoyaki fixing on sprint-7-t6 (S7-T24 paused); kimchi tests, then banh-mi re-check"
   - id: S7-T8
     title: Repository info for the PR
     owner: boba
@@ -196,7 +196,7 @@ tasks:
 
 waiting_on_user:
   - kind: merge
-    text: "Merge #159 into sprint-7 (code and tests; after the manual checks)"
+    text: "Merge #159 into sprint-7 after the scroll fix and its re-check"
     ref: S7-T6
   - kind: manual-check
     text: "S7-T6 (#159): scroll on submit checked by the user (2026-12-15). Left, at 375 and 1280 px: results line, Analyze another PR, error state, keyboard only"
