@@ -420,7 +420,7 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 **Tests (kimchi):** severity tests for R001, R013, R014; UI tests that expect High for `src/security/legacy.ts`; remove the made-up R000 low finding from the UI fixtures.
 **Docs (mochi, on merge):** `docs/DESIGN-DECISIONS.md`, `docs/RULES.md`.
 
-## S7-T26. Size: R008 review size for the PR, largest file in blast radius (galbi D20, boba, takoyaki; M) — after S7-T25 and D20; added by the user, 2026-12-12
+## S7-T26. Size: R008 review size for the PR, largest file in blast radius (galbi D20, boba, takoyaki; M) — can start now (S7-T25 merged in #148, D20 in #162); added by the user, 2026-12-12
 **Why (user, 2026-12-12):** size matters in two ways. "PR-level line counts drive review risk, while single file line counts drive blast radius (how much breaks in production if a bug slips through)." Review effectiveness drops with size (SmartBear/Cisco study, Google engineering practices): under 100 lines reviewers catch most bugs; 100–200 is the sweet spot; at 200–400 fatigue sets in; over 400 reviewers skim. A large PR isn't a risky pattern, but it makes a thorough review less likely, so it raises risk (user).
 **What counts as a changed line (user, 2026-12-12), for both measures:** JS/TS lines added plus deleted, leaving out:
 - generated files such as lockfiles (already outside JS/TS, plus blast radius's existing exclusions: snapshots, assets, no-patch files);

@@ -41,15 +41,13 @@ tasks:
   - id: S7-T26
     title: "Size: review size for the PR, largest file in blast radius"
     owner: boba
-    status: blocked
-    blocked_by: [D20]
+    status: queued
     note: R008 redefined as a PR-level review-size finding; largest file in blast radius. takoyaki builds after D20
   - id: D20
     title: Review size and the largest file (design)
     owner: galbi
-    status: ready-to-merge
+    status: merged
     prs: [162]
-    note: "banh-mi passed 6be1899 (sprint-7 merged in after #161), CI green"
 
   # boba's queue (user, 2026-12-09)
   - id: S7-T19
@@ -196,15 +194,6 @@ tasks:
     blocked_by: [S7-T16]
 
 waiting_on_user:
-  - kind: manual-check
-    text: "S7-T6 (#159): scroll on submit checked by the user (2026-12-15). Left, at 375 and 1280 px: results line, Analyze another PR, error state, keyboard only"
-    ref: S7-T6
-  - kind: manual-check
-    text: "D20 (#162): analysis.html, analysis-files.html, size-states.html at 375 and 1280 px (R008 note and Whole PR don't crowd the row; long path wraps in Blast radius); analysis-empty.html at 375 px (Largest file badge lines up); Blast radius help in analysis-files.html at 375 px fits the screen; read size-states.html copy"
-    ref: D20
-  - kind: merge
-    text: "Merge #162 (approves the size-states.html copy)"
-    ref: D20
   - kind: manual-check
     text: "S7-T24 (#163), npm run dev at 375 and 1280 px: .env + migration + package.json PR (neutral card above Changed files, one row per file, Not JS or TS on hover); over 10 such files (groups, keyboard, also <kind>); JS/TS-only PR (no card); Not scanned sentences with reason counts; landing sample counts; Blast radius badges unchanged"
     ref: S7-T24
