@@ -315,7 +315,7 @@ The user's change, no design choice left: the PR input's placeholder becomes "En
   - **Table at 1024 px:** the last column's right padding is 12 px instead of 16; paths get about 92 px instead of 103, so more file names wrap (user: "file name wraps are also fine").
   - **Affected areas:** one column up to 1023 px, two from 1024 to 1279 px, three from 1280 px. With more columns, the wider labels leave almost nothing of the file paths (one column up to 1023 px: banh-mi, agreed by the user, 2026-12-04). With three areas, one spot stays empty (user, 2026-12-04: "smaller laptop screens are fine").
 
-## D19. "You may want to look at these files" (Sprint 7, S7-T24) (galbi, S) — in review (#161); added by the user, 2026-12-11
+## D19. "You may want to look at these files" (Sprint 7, S7-T24) (galbi, S) — ready to merge (#161, banh-mi passed 9d97457); added by the user, 2026-12-11
 **Why:** findings become JS/TS only (`SPRINT7-TASKS.md`, "JS/TS-only findings", user 2026-12-11). Changed config, `.env`, migration, dependency, CI, infrastructure and script files are no longer findings. They're listed as "by the way, you may want to take a look", **not as a risky pattern**. The user wants to see how this changes the page before any frontend work.
 - Content: each such file with its kind (migration added/modified/deleted, dependencies, env, config, CI, infrastructure, script, auth, security, tests removed; "likely a permission change" for a script with no content change). Use these kinds; S7-T22 provides them.
 - **Not a severity:** no severity colors, icons or words like "risk", "warning" or "issue". Neutral, like the blast-radius badges.
@@ -333,11 +333,18 @@ The user's change, no design choice left: the PR input's placeholder becomes "En
 - **Sample PR recounted after S7-T22 and S7-T25:** 10 files, 3 findings (R007 critical, R002 high, R001 low), 5 not scanned.
 - **Pages:** `analysis-files.html` went over 10 KB, so Changed files moved to the new `analysis-changed.html`. New `look-states.html` (none and many states, the Not scanned copy, and the full copy list for the user's approval) and `look.css`.
 
-## D20. Review size and the largest file (Sprint 7, S7-T26) (galbi, S) — after D19; added by the user, 2026-12-12
+## D20. Review size and the largest file (Sprint 7, S7-T26) (galbi, S) — in review (#162); added by the user, 2026-12-12
 - **Review size (R008):** the first finding about the whole PR rather than a file (low, medium or high by lines changed; none under 100). Where it shows in the results (near the summary, with the other findings, or both), with the line count and one short line saying why size matters for review.
 - **Largest file in Blast radius:** a third measure next to files and modules, with the file name, its counted lines and its level (neutral badges, like the other blast-radius measures).
 - A short note on what isn't counted (tests, fixtures, mocks, locale files, config files, stories, formatting-only changes), without crowding the section.
 **Acceptance:** prototype in `design/` at mobile and desktop widths; copy for the user's approval.
+
+**Design in #162 (galbi, 2026-12-15; built on #161; the user's merge approves it):**
+- **R008 only with the other findings:** in its severity group in Risk indicators, not a summary tile. Row: "Review size: 391 lines to review", R008, and "Whole PR" where per-file rules show a count. Small text under it: "Reviewers catch fewer bugs past 200 changed lines. Counts JS/TS lines, not tests, config, fixtures, mocks, locales, stories or formatting." It counts in Risk findings, the severity bar and the overall level; Files by severity and Changed files don't change (not tied to a file).
+- **Largest file uses the Blast radius level words:** Contained up to 100, Moderate 101–400, Wide over 400 (the S7-T26 bands, named like the other measures instead of low/medium/high). Row: the path in mono, "142 lines, not counting tests, config or formatting", and the level badge. With no JS/TS lines: "No JS/TS lines to count", no level.
+- **Blast radius help** (both copies) carries the full exclusion list and says "The level is the highest of the three."
+- **Sample PR:** 4 findings (adds R008 medium, 391 counted lines); largest file `src/auth/refresh.ts` (142, Moderate).
+- **New `size-states.html`:** each band, a long path wrapping, and the no-JS/TS state; all copy for the user's approval.
 
 ## D21. "Get an AI review" (Sprint 7, S7-T27) (galbi, S) — **ON HOLD until S7-T16 Part 3**; added by the user, 2026-12-12
 A small section on the results page: a "Copy findings for your AI reviewer" button, plain links to Greptile and Bugbot with one neutral line on cost each, and a short note that these tools work on repositories you control and are separate services. No logos. States: copied, nothing to copy (no findings). May reuse D18's copy/download pattern. Copy for the user's approval. Brief: `SPRINT7-TASKS.md` S7-T27.
