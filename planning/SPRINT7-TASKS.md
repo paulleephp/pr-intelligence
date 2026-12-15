@@ -438,7 +438,7 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 - **Ties:** the largest file goes to the first name in case-insensitive order.
 - **Files without a patch aren't counted, with no fallback (user, 2026-12-15):** GitHub leaves out the patch for very large diffs, so such a file counts 0 lines in R008 and the largest file; "It shouldn't even be analyzed in the first place." KNOWN-LIMITATIONS on merge.
 - **`RISK_RULES` R008** is now "Review size" with severity low (the lowest band; the real severity comes from the bands).
-- **New regexes:** RX-126 fixture/mock folder, RX-127 locale folder, RX-128 tool config file, RX-129 stories file (`lib/diff/regex/review-size.ts`), RX-130 trailing comma (`lib/diff/regex/formatting.ts`).
+- **New regexes, no numbers (user, 2026-12-15; RX-126 to RX-130 removed in 3eba922):** fixture/mock folder, locale folder, tool config file, stories file (`lib/diff/regex/review-size.ts`), trailing comma (`lib/diff/regex/formatting.ts`).
 - **Tests (kimchi, 2b51dd4):** `rules.R008.test.ts` (bands and aggregate), `review-size.test.ts` (what counts), `blast-radius.largest-file.test.ts`, plus schema tests for `reviewSize` and `largestFile`. For the TESTING.md R008 note on merge.
 
 ## S7-T27. "Get an AI review": our findings as context, and where to get one (galbi D21, boba, takoyaki; S) — **ON HOLD until S7-T16 Part 3**; added by the user, 2026-12-12

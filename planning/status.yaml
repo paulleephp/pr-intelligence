@@ -43,7 +43,7 @@ tasks:
     owner: boba
     status: ready-to-merge
     prs: [164]
-    note: "Backend: banh-mi passed 2b51dd4 (code and tests), CI green. Must reach main in the same release as takoyaki's S7-T26 UI (until then Risk indicators shows an R008 row with count 1)"
+    note: "Backend: banh-mi passed 2b51dd4; boba then removed RX-126 to RX-130 (3eba922, comments only), so a quick re-check. Must reach main in the same release as takoyaki's S7-T26 UI (until then Risk indicators shows an R008 row with count 1)"
   - id: S7-T26-UI
     title: "Size: R008 row and largest file on the results page"
     owner: takoyaki
