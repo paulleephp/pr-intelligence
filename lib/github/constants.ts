@@ -28,7 +28,8 @@ export const GITHUB_ERROR_MESSAGES = {
   // Visitors see these, and the token isn't theirs, so they don't mention it.
   BAD_TOKEN: 'PR Intelligence is having a problem right now. Please try again later.',
   RATE_LIMIT: 'PR Intelligence is busy right now. Try again in a few minutes.',
-  FORBIDDEN: "GitHub denied access to this repository. Check the token's permissions.",
+  FORBIDDEN:
+    "GitHub won't let PR Intelligence read this repository. Its owner may limit outside access.",
   FETCH_FAILED: 'Failed to fetch PR data',
   TOO_MANY_FILES: `This PR has more than ${MAX_CHANGED_FILES} changed files, which is too many to analyze.`,
 } as const
