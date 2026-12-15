@@ -2,42 +2,31 @@ import { BLAST_RADIUS_LEVELS } from '@/lib/schemas/constants'
 import type {
   BlastRadius,
   BlastRadiusFileCount,
+  BlastRadiusLargestFile,
   BlastRadiusLevel,
   BlastRadiusSpread,
   BlastRadiusTests,
   LevelThresholds,
 } from '@/lib/types/diff/blast-radius'
+import type { ReviewLines } from '@/lib/types/diff/review-size'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
 import {
-  ASSET_EXTENSIONS,
   CONTAINER_FOLDERS,
   FILE_COUNT_THRESHOLDS,
-  LOCKFILES,
+  LARGEST_FILE_THRESHOLDS,
   ROOT_MODULE,
   SPREAD_THRESHOLDS,
   TEST_SIGNAL_STATUSES,
 } from './constants/blast-radius'
-import { PRFileStatus } from './constants/file'
-import { DOCS_PATTERNS, FIXTURE_PATTERN, SNAPSHOT_PATTERNS } from './regex/blast-radius'
+import { DOCS_PATTERNS, FIXTURE_PATTERN } from './regex/blast-radius'
 import { JS_TS_FILE_PATTERN } from './regex/file'
-import { basename, extension, hasNoContentChange } from './util/changed-file'
-import { isBinaryFile } from './util/is-binary'
+import { countReviewLines } from './review-size'
+import { hasNoContentChange } from './util/changed-file'
+import { isExcludedFromCount } from './util/counted-file'
 import { isTestFile } from './util/test-path'
 
 const matchesAny = (patterns: readonly RegExp[], filename: string): boolean =>
   patterns.some((pattern) => pattern.test(filename))
-
-const isExcludedFromCount = (file: ChangedFile): boolean => {
-  const { filename, patch, status } = file
-  return (
-    status === PRFileStatus.Unchanged ||
-    hasNoContentChange(file) ||
-    LOCKFILES.has(basename(filename).toLowerCase()) ||
-    matchesAny(SNAPSHOT_PATTERNS, filename) ||
-    ASSET_EXTENSIONS.has(extension(filename)) ||
-    (Boolean(patch) && isBinaryFile(patch))
-  )
-}
 
 const isExcludedFromSpread = (filename: string): boolean =>
   isTestFile(filename) || FIXTURE_PATTERN.test(filename) || matchesAny(DOCS_PATTERNS, filename)
@@ -81,6 +70,20 @@ const getSpread = (countedFiles: ChangedFile[]): BlastRadiusSpread => {
   return { modules, level }
 }
 
+// Ties go to the first name in case-insensitive order, so the pick doesn't depend on file order.
+const getLargestFile = (reviewLines: ReviewLines): BlastRadiusLargestFile | null => {
+  let largest: { filename: string; lines: number } | null = null
+  for (const [filename, lines] of reviewLines) {
+    const isLarger =
+      !largest ||
+      lines > largest.lines ||
+      (lines === largest.lines && byCaseInsensitiveName(filename, largest.filename) < 0)
+    if (isLarger) largest = { filename, lines }
+  }
+  if (!largest || largest.lines === 0) return null
+  return { ...largest, level: toLevel(largest.lines, LARGEST_FILE_THRESHOLDS) }
+}
+
 const getTests = (files: ChangedFile[]): BlastRadiusTests => {
   const jsTsFiles = files.filter(
     (file) =>
@@ -97,11 +100,20 @@ const getTests = (files: ChangedFile[]): BlastRadiusTests => {
   return { state, sourceFiles, testFiles }
 }
 
-export const getBlastRadius = (files: ChangedFile[]): BlastRadius => {
+export const getBlastRadius = (
+  files: ChangedFile[],
+  reviewLines: ReviewLines = countReviewLines(files),
+): BlastRadius => {
   const countedFiles = files.filter((file) => !isExcludedFromCount(file))
   const fileCount = getFileCount(files, countedFiles)
   const spread = getSpread(countedFiles)
+  const largestFile = getLargestFile(reviewLines)
   const tests = getTests(files)
-  const level = higherLevel(fileCount.level, spread.level)
-  return { level, fileCount, spread, tests }
+  const levels: BlastRadiusLevel[] = [
+    fileCount.level,
+    spread.level,
+    largestFile?.level ?? 'contained',
+  ]
+  const level = levels.reduce(higherLevel)
+  return { level, fileCount, spread, largestFile, tests }
 }

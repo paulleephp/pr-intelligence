@@ -3,6 +3,7 @@ import type { FileType, PRFileStatus } from '../diff/file'
 import type { FileToReview } from '../diff/files-to-review'
 import type { DiffHunks } from '../diff/hunk'
 import type { Pattern, PatternSeverity } from '../diff/pattern'
+import type { ReviewSize } from '../diff/review-size'
 import type { PrChangeSummary } from '../diff/summary'
 
 export interface ChangedFile {
@@ -57,6 +58,7 @@ export interface PRAnalysis {
   category: CategoryAnalysis[]
   code: CodeAnalysis[]
   fileTypes: Record<string, FileType>
+  reviewSize: ReviewSize
   aggregate: PRAggregate
   blastRadius: BlastRadius
 }

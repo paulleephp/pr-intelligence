@@ -5,6 +5,9 @@ export const FILE_COUNT_THRESHOLDS: LevelThresholds = { contained: 10, moderate:
 
 export const SPREAD_THRESHOLDS: LevelThresholds = { contained: 1, moderate: 3 }
 
+// Counted lines of the largest JS/TS file (S7-T26): up to 100 contained, 101–400 moderate.
+export const LARGEST_FILE_THRESHOLDS: LevelThresholds = { contained: 100, moderate: 400 }
+
 export const CONTAINER_FOLDERS: ReadonlySet<string> = new Set([
   'src',
   'lib',
