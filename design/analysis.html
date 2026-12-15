@@ -35,21 +35,20 @@
 <div class="overall"><span class="label">Overall risk</span><span class="badge sev-critical">Critical</span></div>
 </div>
 <div class="grid-4 help-anchor">
-<div class="inset tile"><p class="label">Files changed</p><p class="value">8</p></div>
-<div class="inset tile"><p class="label">Lines changed</p><p class="value">434</p><p class="hint">+294 / −140</p></div>
-<div class="inset tile"><p class="label">Risk findings</p><p class="value">6</p></div>
+<div class="inset tile"><p class="label">Files changed</p><p class="value">10</p></div>
+<div class="inset tile"><p class="label">Lines changed</p><p class="value">436</p><p class="hint">+296 / −140</p></div>
+<div class="inset tile"><p class="label">Risk findings</p><p class="value">3</p></div>
 <div class="inset tile"><p class="label has-help">Blast radius<button class="help" type="button" aria-label="What is blast radius?" aria-expanded="false" aria-controls="help-sum"><img src="icons/help.svg" width="16" height="16" alt=""></button></p><p class="value"><span class="badge level">Wide</span></p></div>
 <div class="help-pop" id="help-sum" hidden>How far this PR's changes reach. It counts the changed files (lockfiles, snapshots, images and files with no real change are left out) and the top-level modules they touch. The level is the higher of the two: Contained is up to 10 files in 1 module, Moderate 11–30 files or 2–3 modules, Wide 31 or more files or 4 or more modules. It's worked out from the list of changed files only, so it doesn't follow imports into code the PR didn't change. The test line is shown separately and doesn't change the level.</div>
 </div>
 <div class="mt">
 <h3 class="label mb">Severity distribution</h3>
-<div class="bar" role="img" aria-label="6 findings by severity">
-<i class="m-critical" style="flex:1"></i><i class="m-high" style="flex:2"></i><i class="m-medium" style="flex:2"></i><i class="m-low" style="flex:1"></i>
+<div class="bar" role="img" aria-label="3 findings by severity">
+<i class="m-critical" style="flex:1"></i><i class="m-high" style="flex:1"></i><i class="m-low" style="flex:1"></i>
 </div>
 <div class="legend">
 <span><i class="dot m-critical"></i>Critical <b class="t-critical">1</b></span>
-<span><i class="dot m-high"></i>High <b class="t-high">2</b></span>
-<span><i class="dot m-medium"></i>Medium <b class="t-medium">2</b></span>
+<span><i class="dot m-high"></i>High <b class="t-high">1</b></span>
 <span><i class="dot m-low"></i>Low <b class="t-low">1</b></span>
 </div>
 </div>
@@ -75,46 +74,42 @@
 <h2 class="card-title">Risk indicators</h2>
 <div class="level-group"><div class="split m0"><span class="badge sev-critical">Critical</span><span class="t-critical">1 finding</span></div>
 <div class="inset rule"><span>Private key/api key pattern detected<span class="rule-id">R007</span></span><span class="count">1</span></div></div>
-<div class="level-group"><div class="split m0"><span class="badge sev-high">High</span><span class="t-high">2 findings</span></div>
-<div class="inset rule"><span>Authentication check potentially removed<span class="rule-id">R002</span></span><span class="count">1</span></div>
-<div class="inset rule"><span>Production configuration modified<span class="rule-id">R009</span></span><span class="count">1</span></div></div>
-<div class="level-group"><div class="split m0"><span class="badge sev-medium">Medium</span><span class="t-medium">2 findings</span></div>
-<div class="inset rule"><span>Authentication files modified<span class="rule-id">R001</span></span><span class="count">1</span></div>
-<div class="inset rule"><span>Database migration added or modified<span class="rule-id">R003</span></span><span class="count">1</span></div></div>
+<div class="level-group"><div class="split m0"><span class="badge sev-high">High</span><span class="t-high">1 finding</span></div>
+<div class="inset rule"><span>Authentication check potentially removed<span class="rule-id">R002</span></span><span class="count">1</span></div></div>
 <div class="level-group"><div class="split m0"><span class="badge sev-low">Low</span><span class="t-low">1 finding</span></div>
-<div class="inset rule"><span>Dependencies added, removed or upgraded<span class="rule-id">R005</span></span><span class="count">1</span></div></div>
+<div class="inset rule"><span>Authentication files modified<span class="rule-id">R001</span></span><span class="count">1</span></div></div>
 </section>
 
 <section class="card">
 <h2 class="card-title">Line changes</h2>
 <div class="grid-tiles">
-<div class="inset tile"><p class="label">Added</p><p class="value add">+294</p></div>
+<div class="inset tile"><p class="label">Added</p><p class="value add">+296</p></div>
 <div class="inset tile"><p class="label">Removed</p><p class="value del">−140</p></div>
-<div class="inset tile"><p class="label">Net</p><p class="value">+154</p></div>
-<div class="inset tile"><p class="label">Avg / file</p><p class="value">54</p><p class="hint">434 total</p></div>
+<div class="inset tile"><p class="label">Net</p><p class="value">+156</p></div>
+<div class="inset tile"><p class="label">Avg / file</p><p class="value">44</p><p class="hint">436 total</p></div>
 </div>
-<p class="muted mt-s">4 added · 3 modified · 1 removed</p>
+<p class="muted mt-s">4 added · 5 modified · 1 removed</p>
 </section>
 
 <section class="card tall">
 <h2 class="card-title">Files by severity</h2>
 <div class="fbs"><span class="t-critical">Critical</span><div class="track"><i class="m-critical" style="width:50%"></i></div><b class="num r">1</b></div>
-<div class="fbs"><span class="t-high">High</span><div class="track"><i class="m-high" style="width:100%"></i></div><b class="num r">2</b></div>
-<div class="fbs"><span class="t-medium">Medium</span><div class="track"><i class="m-medium" style="width:50%"></i></div><b class="num r">1</b></div>
+<div class="fbs"><span class="t-high">High</span><div class="track"><i class="m-high" style="width:50%"></i></div><b class="num r">1</b></div>
+<div class="fbs"><span class="t-medium">Medium</span><div class="track"><i class="m-medium" style="width:0"></i></div><b class="num r">0</b></div>
 <div class="fbs"><span class="t-low">Low</span><div class="track"><i class="m-low" style="width:50%"></i></div><b class="num r">1</b></div>
 <div class="fbs"><span class="t-none">None</span><div class="track"><i class="m-none" style="width:100%"></i></div><b class="num r">2</b></div>
-<p class="muted">Not scanned: 1 file (binary or no diff)</p>
+<p class="muted">Not scanned: 5 files (4 not JS or TS, 1 binary)</p>
 </section>
 
 <section class="card types">
 <h2 class="card-title">Files by type</h2>
-<div><span>Backend</span><b>5</b><p><span class="add">+285</span> <span class="del">−137</span></p></div>
-<div><span>Config</span><b>2</b><p><span class="add">+9</span> <span class="del">−3</span></p></div>
+<div><span>Backend</span><b>6</b><p><span class="add">+285</span> <span class="del">−137</span></p></div>
+<div><span>Config</span><b>3</b><p><span class="add">+11</span> <span class="del">−3</span></p></div>
 <div><span>Frontend</span><b>1</b><p><span class="add">+0</span> <span class="del">−0</span></p></div>
 </section>
 </div>
 
-<p class="muted">Prototype note: the page continues with <a class="pr-open" href="analysis-files.html">Blast radius and Changed files</a>.</p>
+<p class="muted">Prototype note: the page continues with <a class="pr-open" href="analysis-files.html">Blast radius, Files to look at (D19) and Changed files</a>.</p>
 </div>
 </main>
 
