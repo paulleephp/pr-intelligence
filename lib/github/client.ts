@@ -1,11 +1,22 @@
 import { Octokit, type RestEndpointMethodTypes } from '@octokit/rest'
+import type { GitHubRequestError } from '@/types/github/errors'
 import type { ChangedFile } from '@/types/pr/metadata'
 import type { PRLabel, PRMetadata, PRStatus } from '@/types/pr/metdata'
+import { recordGitHubBudget } from './budget'
 import { CHANGED_FILES_PER_PAGE, GITHUB_API_VERSION, PR_STATUS_MAP } from './constants'
 
 const githubClient = new Octokit({
   auth: process.env.GITHUB_TOKEN,
   headers: { 'X-GitHub-Api-Version': GITHUB_API_VERSION },
+})
+
+// Every response carries GitHub's count for the token; keep the latest (S7-T20).
+githubClient.hook.after('request', (response) => {
+  recordGitHubBudget(response.headers)
+})
+githubClient.hook.error('request', (error) => {
+  recordGitHubBudget((error as GitHubRequestError).response?.headers)
+  throw error
 })
 
 export async function fetchPRMetadata(
