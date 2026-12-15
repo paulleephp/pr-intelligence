@@ -211,6 +211,14 @@ npm test -- --run && npx tsc --noEmit && npm run check && npm run build
 - **`npm run check` runs Biome** (`biome check`: lint, formatting and import order; `biome.jsonc`: single quotes, semicolons only where needed; `design/` isn't formatted). It fails on any of them. `npm run lint` checks lint rules only and misses formatting, so use `check` before committing. Biome skips what `.gitignore` ignores, `public/`, `*.md` files, and any file over 10 KB.
 - **Don't run `lint:fix` / `check:fix` without reading the diff:** one fix it offers turns the Octokit mock's `function` into an arrow function, which breaks `new Octokit()`. Intentional patterns carry a `biome-ignore` comment with the reason.
 
+## Fixture PRs for manual checks
+
+Open PRs with known contents live in the public repo [`paulleephp/pr-intelligence-fixtures`](https://github.com/paulleephp/pr-intelligence-fixtures#readme) (S7-T28, 2026-12-16). Its README lists every PR with the result the app should show, checked against our real `analyzeDiff`. Use them in "Manual checks" notes instead of hunting for public PRs.
+
+- **Never merge a fixture PR**; it has to stay open to be analyzed. A new scenario is a new branch and PR, added to the README, pushed with the App token (AGENTS.md "Identity").
+- **Fake data only:** no real secrets, names or hosts. Values in `.env` files must read as fake, so GitHub's secret scanning stays quiet.
+- When a rule or the page changes what a fixture shows, kimchi updates its PR description and the README in the same task.
+
 ## Tips
 
 - **Probe before writing tests.** To see what the engine does with many inputs, write a throwaway `lib/__tests__/zz-probe.test.ts` that runs `analyzeDiff` on each case and prints the findings, then delete it.

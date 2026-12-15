@@ -163,7 +163,7 @@ tasks:
     title: Fixture PRs for manual checks (pr-intelligence-fixtures)
     owner: kimchi
     status: in-progress
-    note: "Token helper merged (#165); kimchi pushes the 13 scenarios"
+    note: "12 of 13 PRs up (fixtures #1-#12, README lists them). s2 (many files) waits on the App's Workflows permission (user deciding)"
   - id: S7-T29
     title: GitHub App token helper for agents
     owner: boba
@@ -214,6 +214,9 @@ tasks:
     blocked_by: [S7-T16]
 
 waiting_on_user:
+  - kind: decision
+    text: "Workflows: write for the App? Needed for fixture s2 (CI kind) and for S7-T10. Or s2 uses a nested examples/.github/workflows/ path and S7-T10 is pushed by the user"
+    ref: S7-T28
   - kind: manual-check
     text: "Optional: after the next agent push, GitHub shows the App as the actor, not your account"
     ref: S7-T29
