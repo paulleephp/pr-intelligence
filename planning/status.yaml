@@ -162,8 +162,8 @@ tasks:
   - id: S7-T28
     title: Fixture PRs for manual checks (pr-intelligence-fixtures)
     owner: kimchi
-    status: queued
-    note: "Repo created by the user (2026-12-15). Scenarios 1-4 for #163 first, then the S7-T26 size edges"
+    status: blocked
+    note: "Waiting on the user: install the shared App on the fixtures repo and settle how agents get its token (user chose the App over the personal login, 2026-12-16). kimchi builds scenarios 1-4 locally meanwhile"
 
   # AI work (on hold until S7-T16 says go, user 2026-12-06)
   - id: S7-T27
@@ -209,6 +209,9 @@ tasks:
     blocked_by: [S7-T16]
 
 waiting_on_user:
+  - kind: decision
+    text: "S7-T28: install the shared App on pr-intelligence-fixtures, and decide how agents get an App token (no helper exists; agents push as paulleephp today)"
+    ref: S7-T28
   - kind: manual-check
     text: "S7-T24 (#163), npm run dev at 375 and 1280 px: .env + migration + package.json PR (neutral card above Changed files, one row per file, Not JS or TS on hover); over 10 such files (groups, keyboard, also <kind>); JS/TS-only PR (no card); Not scanned sentences with reason counts; landing sample counts; Blast radius badges unchanged"
     ref: S7-T24
