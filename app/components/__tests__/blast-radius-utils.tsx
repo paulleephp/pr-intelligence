@@ -10,6 +10,7 @@ export const BASE_BLAST_RADIUS: BlastRadius = {
   level: 'contained',
   fileCount: { counted: 2, excluded: 0, level: 'contained' },
   spread: { modules: ['src/auth'], level: 'contained' },
+  largestFile: { filename: 'src/auth/login.ts', lines: 12, level: 'contained' },
   tests: { state: 'tests-changed', sourceFiles: 1, testFiles: 1 },
 }
 
