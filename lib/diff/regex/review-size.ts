@@ -3,9 +3,8 @@ import { verboseRegex } from './verbose'
 // Review size (R008) and the largest file in blast radius: files and changes left out of the
 // counted lines (S7-T26). Boilerplate and data, not logic a reviewer has to read.
 
-// RX-126
-//   Matches: `src/__mocks__/api.ts`, `test/fixtures/users.ts`  Doesn't match: `src/mockup.ts`
-//   (review-size.test.ts)
+// Matches: `src/__mocks__/api.ts`, `test/fixtures/users.ts`  Doesn't match: `src/mockup.ts`
+// (review-size.test.ts)
 export const FIXTURE_OR_MOCK_FOLDER = verboseRegex('i')`
   (?: ^ | / )          # start of the path, or after a /
   (?:
@@ -17,9 +16,8 @@ export const FIXTURE_OR_MOCK_FOLDER = verboseRegex('i')`
   /                    # as a folder
 `
 
-// RX-127
-//   Matches: `src/locales/en.ts`, `i18n/de.js`  Doesn't match: `src/locale.ts`
-//   (review-size.test.ts)
+// Matches: `src/locales/en.ts`, `i18n/de.js`  Doesn't match: `src/locale.ts`
+// (review-size.test.ts)
 export const LOCALE_FOLDER = verboseRegex('i')`
   (?: ^ | / )          # start of the path, or after a /
   (?:
@@ -30,7 +28,7 @@ export const LOCALE_FOLDER = verboseRegex('i')`
   /                    # as a folder
 `
 
-// RX-128: a tool's config file, such as `eslint.config.js` or `tailwind.config.ts`.
+// A tool's config file, such as `eslint.config.js` or `tailwind.config.ts`.
 //   Matches: `tailwind.config.ts`  Doesn't match: `src/config.ts`, `app.config.json`
 //   (review-size.test.ts)
 export const CONFIG_FILE = verboseRegex('i')`
@@ -39,7 +37,7 @@ export const CONFIG_FILE = verboseRegex('i')`
   $
 `
 
-// RX-129: a Storybook story.
+// A Storybook story.
 //   Matches: `src/Button.stories.tsx`  Doesn't match: `src/stories/list.ts`
 //   (review-size.test.ts)
 export const STORIES_FILE = verboseRegex('i')`
