@@ -1,7 +1,7 @@
 /**
  * What the API server answers besides a normal GET (S6-T17, #109): HEAD, other methods, unknown paths
  * and unexpected errors. Every error is JSON with an `error` message, which is what lib/api.ts reads.
- * In production, Caddy refuses most other methods before they get here.
+ * In production, Caddy lets only GET and HEAD through (S7-T19), so the rest is a second line.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mockPRAnalysisSuccess, mockPRMetadataSuccess, mockPRUrls } from '@/app/__tests__/fixtures'
@@ -54,11 +54,10 @@ describe('API server', () => {
     expect(mockGetFullPRAnalysis).not.toHaveBeenCalled()
   })
 
-  // Sprint 7 adds POST /api/pr/assessment. Caddy already lets it through.
   it.each([
     ['GET', '/api/nope'],
     ['GET', '/'],
-    ['POST', '/api/pr/assessment'],
+    ['POST', '/api/nope'],
   ])('answers %s %s with a 404 as JSON', async (method, path) => {
     const response = await app.request(path, { method })
 
