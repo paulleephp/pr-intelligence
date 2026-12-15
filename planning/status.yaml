@@ -29,7 +29,7 @@ tasks:
     title: Show the files-to-review list; landing samples
     owner: takoyaki
     status: on-hold
-    note: "Paused for the S7-T6 scroll fix (user, 2026-12-15). Must reach main in the same release as S7-T22 (merged into sprint-7)"
+    note: "Paused for the S7-T6b scroll fix (user, 2026-12-15). Must reach main in the same release as S7-T22 (merged into sprint-7)"
 
   - id: S7-T25
     title: "Severity rebalance: R013 medium, R001 and R014 low"
@@ -97,9 +97,13 @@ tasks:
   - id: S7-T6
     title: After submit, scroll to results, hide input, analyze another PR
     owner: takoyaki
-    status: in-progress
+    status: merged
     prs: [159]
-    note: "Priority (user, 2026-12-15): scrolling sticks after submit where the sample carousel was. takoyaki fixing on sprint-7-t6 (S7-T24 paused); kimchi tests, then banh-mi re-check"
+  - id: S7-T6b
+    title: Scroll sticks after submit where the sample carousel was (bug)
+    owner: takoyaki
+    status: in-progress
+    note: "Priority (user, 2026-12-15). #159 was merged before the report, so the fix goes on sprint-7-t6b with a new PR; kimchi's tests on the same branch; S7-T24 paused"
   - id: S7-T8
     title: Repository info for the PR
     owner: boba
@@ -195,12 +199,9 @@ tasks:
     blocked_by: [S7-T16]
 
 waiting_on_user:
-  - kind: merge
-    text: "Merge #159 into sprint-7 after the scroll fix and its re-check"
-    ref: S7-T6
   - kind: manual-check
     text: "S7-T6 (#159): scroll on submit checked by the user (2026-12-15). Left, at 375 and 1280 px: results line, Analyze another PR, error state, keyboard only"
-    ref: S7-T6
+    ref: S7-T6b
   - kind: manual-check
     text: "D20 (#162): analysis.html, analysis-files.html, size-states.html at 375 and 1280 px (R008 note and Whole PR don't crowd the row; long path wraps in Blast radius); analysis-empty.html at 375 px (Largest file badge lines up); Blast radius help in analysis-files.html at 375 px fits the screen; read size-states.html copy"
     ref: D20
