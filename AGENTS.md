@@ -86,7 +86,7 @@ Several agents share one Mac, so other resource-heavy commands are out too. This
 ### Branches
 Git checks out a branch in only one worktree at a time, so:
 - **No worktree keeps the sprint branch `sprint-<n>` checked out.** Work that only reads it, or adds commits on top of it, uses a detached HEAD at `origin/sprint-<n>`. `mochi` works this way in the main checkout and pushes doc commits with `git push origin HEAD:sprint-<n>`.
-- **Each task branch is checked out only in its owner's worktree.** Two agents never share a branch; the tester's branch is separate from the coder's.
+- **Each task branch is checked out in one worktree at a time.** The coder owns it until the code passes review, then hands it to `kimchi` for the tests (see "Hand-offs"). Only one agent pushes to it at a time: once the coder hands it over, the coder stops pushing and parks on a detached HEAD (user, 2026-12-15).
 - **Start a task from the remote sprint branch:** `git fetch`, then `git switch -c sprint-<n>-t<task> origin/sprint-<n>` (e.g. `sprint-4-t8`). Never base a task on a local `sprint-<n>`; it may be stale.
 - **Between tasks, park on a detached HEAD:** `git switch --detach origin/sprint-<n>`.
 - **Read-only agents (`mochi`, `banh-mi`) only ever use a detached HEAD.** They never create or check out a named branch. `banh-mi` checks out PRs detached (`gh pr checkout <n> --detach`) or reviews from the PR diff.
@@ -114,8 +114,8 @@ All agents push through one shared GitHub App, so GitHub shows the same bot for 
 1. The coder opens a PR and messages `mochi` with the link and any decision that goes beyond the spec.
 2. `mochi` records spec decisions in the docs and sends the PR to `banh-mi`.
 3. `banh-mi` reviews against the brief and spec, and works out fixes with the coder directly.
-4. The user merges.
-5. `kimchi` cuts a test branch from the updated `sprint-<n>` and writes the tests.
+4. When the code passes review, the coder parks on a detached HEAD and tells `kimchi`. `kimchi` commits the tests straight onto the same PR branch and pushes there (plain push, no force); there is no separate test PR (user, 2026-12-15). Fixes needed after that go through `kimchi`, or wait until `kimchi` hands the branch back. `banh-mi` re-checks the branch with the tests.
+5. The user merges the PR with code and tests together.
 
 Only `mochi` edits `.md` files (README, AGENTS.md, planning, STYLEGUIDE). Other agents send doc changes to `mochi`. Design tokens and design decisions from `galbi` reach STYLEGUIDE.md the same way. Only `galbi` edits `design/`, and `galbi` edits nothing else. Only `kimchi` edits test files.
 
