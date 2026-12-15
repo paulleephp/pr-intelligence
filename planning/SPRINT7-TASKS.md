@@ -387,7 +387,7 @@ Replaces boba's task A (splitting `LITERAL_AFTER` into code, config and shell fi
 **Tests (kimchi, after merge):** remove or rewrite the tests for retired rules; R007 gives nothing on `.env`, YAML and shell but still flags quoted secrets in JS/TS; each note kind with a path example; Zod schema.
 **Docs (mochi, on merge):** AGENTS.md Language Scope and `docs/DESIGN-DECISIONS.md`; `docs/KNOWN-LIMITATIONS.md` (remove the retired rules; R007 now JS/TS only); `docs/RULES.md`; `REGRESSION-TESTS.md`.
 
-## S7-T23. R007 name rules as data instead of 102 long regexes (boba, M) — in review (#167); added by the user, 2026-12-11
+## S7-T23. R007 name rules as data instead of 102 long regexes (boba, M) — ready to merge (#167, banh-mi passed 6f5d3db); added by the user, 2026-12-11
 **Why (user, 2026-12-11):** today each name rule (RX-100) is one regex of about 600 characters combining the type-alias lookbehind, the start-of-name lookbehind, `[\w.]*` + name part + rest of name, `ASSIGNMENT` and `LITERAL_AFTER`, built per keyword × file kind: 102 regexes. The user calls this an anti-pattern. Its own PR, separate from S7-T22 (user, 2026-12-11).
 - One regex finds `name = value` pairs and captures the name and the value.
 - Plain code checks the name against plain lists: lower-case it, `.` → `_`, then `includes`, `endsWith` or `split('_')`. Named rules become data, e.g. `{ name: 'GITHUB_TOKEN', parts: ['github_token', 'gh_token'] }`. The type-alias check becomes a plain test on the word before the name.

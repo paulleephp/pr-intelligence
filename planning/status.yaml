@@ -19,9 +19,9 @@ tasks:
   - id: S7-T23
     title: R007 name rules as data instead of 102 long regexes
     owner: boba
-    status: in-review
+    status: ready-to-merge
     prs: [167]
-    note: "Code passed; rerun with names inside values: 0 differences. Waiting on kimchi's tests and the timing-test fix, then banh-mi's verdict (no manual checks)"
+    note: "banh-mi passed 6f5d3db (code and tests), CI green, 0 differences. No manual checks"
   - id: D19
     title: '"You may want to look at these files" design'
     owner: galbi
@@ -217,6 +217,9 @@ tasks:
     blocked_by: [S7-T16]
 
 waiting_on_user:
+  - kind: merge
+    text: "Merge #167 (S7-T23, R007 name rules as data; no manual checks)"
+    ref: S7-T23
   - kind: manual-check
     text: "Optional: after the next agent push, GitHub shows the App as the actor, not your account"
     ref: S7-T29
