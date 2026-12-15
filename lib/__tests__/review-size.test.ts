@@ -62,7 +62,8 @@ describe('countReviewLines: which files count', () => {
     'src/a.ts',
     'src/a.jsx',
     'lib/util.mjs',
-    // Near misses of the exclusions below (RX-126 to RX-129).
+    // Near misses of the exclusions below (FIXTURE_OR_MOCK_FOLDER, LOCALE_FOLDER, CONFIG_FILE and
+    // STORIES_FILE in lib/diff/regex/review-size.ts).
     'src/mockup.ts',
     'src/locale.ts',
     'src/config.ts',
