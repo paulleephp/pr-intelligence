@@ -387,7 +387,7 @@ Replaces boba's task A (splitting `LITERAL_AFTER` into code, config and shell fi
 **Tests (kimchi, after merge):** remove or rewrite the tests for retired rules; R007 gives nothing on `.env`, YAML and shell but still flags quoted secrets in JS/TS; each note kind with a path example; Zod schema.
 **Docs (mochi, on merge):** AGENTS.md Language Scope and `docs/DESIGN-DECISIONS.md`; `docs/KNOWN-LIMITATIONS.md` (remove the retired rules; R007 now JS/TS only); `docs/RULES.md`; `REGRESSION-TESTS.md`.
 
-## S7-T23. R007 name rules as data instead of 102 long regexes (boba, M) — after S7-T22 merges; added by the user, 2026-12-11
+## S7-T23. R007 name rules as data instead of 102 long regexes (boba, M) — in review (#167); added by the user, 2026-12-11
 **Why (user, 2026-12-11):** today each name rule (RX-100) is one regex of about 600 characters combining the type-alias lookbehind, the start-of-name lookbehind, `[\w.]*` + name part + rest of name, `ASSIGNMENT` and `LITERAL_AFTER`, built per keyword × file kind: 102 regexes. The user calls this an anti-pattern. Its own PR, separate from S7-T22 (user, 2026-12-11).
 - One regex finds `name = value` pairs and captures the name and the value.
 - Plain code checks the name against plain lists: lower-case it, `.` → `_`, then `includes`, `endsWith` or `split('_')`. Named rules become data, e.g. `{ name: 'GITHUB_TOKEN', parts: ['github_token', 'gh_token'] }`. The type-alias check becomes a plain test on the word before the name.
@@ -402,6 +402,14 @@ Replaces boba's task A (splitting `LITERAL_AFTER` into code, config and shell fi
 **Acceptance:** standard checks pass; the comparison result is in the PR.
 **Tests (kimchi, after merge):** name matching per rule, including `slack_bot_token`; the type-alias case.
 **Docs (mochi, on merge):** CODER.md §13 if a new pattern for list-based checks emerges.
+**Built in #167 (boba, 2026-12-16):** old and new give identical results on 6,000 seeded generated lines (every rule name and spelling, type aliases, each assignment form and value kind, public SSH keys, several pairs per line), for each detector and the combined report: 0 differences. Beyond the brief:
+- `ASSIGNED_NAME` (`lib/diff/regex/secret/names.ts`, new, no number) captures the name in a lookahead, so it doesn't consume the value and a name inside a value is still found.
+- **Slack stays a small regex on the name** (`SLACK_TOKEN_NAME`, keeps RX-113): a "starts with `slack_`, ends with `_token`" list check would match `slack_b.x_token`, which the old rule doesn't.
+- **Keyword rules match the keyword as written** (`api.key` and `api_key` stay separate), so the finding names the same keyword; only the named rules read `.` as `_`.
+- **`GENERIC_SECRET` (RX-097) is unchanged** and runs after the named rules: its `\b` start differs from a whole-name check, so as data it would change results.
+- **`LITERAL_AFTER`'s quote is a named group** (`\k<quote>`), so it fits in one regex with the name and value groups; RX-093 keeps its number.
+- **RX retired:** RX-100 and RX-107 to RX-117, except RX-113 (now `SLACK_TOKEN_NAME`). POLISH-TASKS "Still numbered" list on merge.
+- **Tests (kimchi, after the code passes):** `regex.backtracking.test.ts` "collects the rule regexes" reads `.regex` from `SECRET_NAME_RULES`/`KEYWORD_RULES`, which are data now (the one failing test, and tsc errors there); plus the brief's name-matching tests, including `slack_bot_token` and the type alias.
 
 ## S7-T24. Show the "look at these files" list (takoyaki, S–M) — ready to merge (#163, banh-mi passed f31fb06); added by the user, 2026-12-11
 Recount `severityCounts` in the landing samples too: R001 findings are low after S7-T25 (boba). Build D19's design with `analysis.filesToReview` from S7-T22 (#145), and replace the "Not JS/TS" placeholder label for the `not-js-ts` unscanned reason with D19's copy. Update the landing samples (`app/components/landing/samples.ts`), which count R003/R005 findings. Remove anything in the UI that only showed the retired rules (e.g. empty Affected Areas). Neutral styling, as D19 has it: these aren't findings. Ships to `main` in the same release as S7-T22.
