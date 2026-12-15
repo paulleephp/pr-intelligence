@@ -7,7 +7,7 @@
 # waiting_on_user kind: merge | manual-check | decision | start-session | release
 
 sprint: 7
-updated: 2026-12-12
+updated: 2026-12-15
 
 tasks:
   # JS/TS-only findings (user, 2026-12-11)
@@ -23,8 +23,8 @@ tasks:
   - id: D19
     title: '"You may want to look at these files" design'
     owner: galbi
-    status: queued
-    note: galbi's session isn't running
+    status: in-progress
+    note: Brief sent to galbi 2026-12-15
   - id: S7-T24
     title: Show the files-to-review list; landing samples
     owner: takoyaki
@@ -99,7 +99,7 @@ tasks:
     owner: takoyaki
     status: in-review
     prs: [159]
-    note: "CI red until kimchi's PRAnalyzer test update lands"
+    note: "banh-mi: one fix pending with takoyaki (focus back on the input after an error); verdict and manual checks follow with kimchi's tests"
   - id: S7-T8
     title: Repository info for the PR
     owner: boba
@@ -201,9 +201,6 @@ waiting_on_user:
   - kind: release
     text: "Don't release sprint-7 to main before S7-T24: S7-T22 removes findings and the files-to-review list isn't on the page yet"
     ref: S7-T24
-  - kind: start-session
-    text: Start galbi for D19
-    ref: D19
   - kind: decision
     text: "Before M3: approve the privacy and terms wording (retention decided: 12 months)"
     ref: M3
