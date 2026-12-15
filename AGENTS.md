@@ -99,6 +99,7 @@ All agents push through one shared GitHub App, so GitHub shows the same bot for 
 - **gh:** `t=$(node scripts/gh-app-token.mjs) && GH_TOKEN=$t env -u GITHUB_TOKEN gh …`
 - **Push:** `t=$(node scripts/gh-app-token.mjs) && GH_TOKEN=$t git -c credential.helper= -c credential.helper='!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f' push origin HEAD:<branch>`. The empty helper turns off the keychain and credential manager, so the token isn't stored and the user's login isn't used.
 - **Never** print, log, commit or message the token or the App's key.
+- **Workflow files:** the App has no Workflows permission (user, 2026-12-16), so it can't push changes under `.github/workflows/`. Prepare the branch and hand it to the user, who commits and pushes it.
 - The App covers `pr-intelligence` and `pr-intelligence-fixtures`.
 
 Identify yourself:
