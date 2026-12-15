@@ -26,7 +26,7 @@ Each rule, what it flags and its history: [RULES.md](RULES.md).
 
 - **Severity display:** critical is its own level in bright red; high is orange, medium yellow, low sky, none grey. "None" means scanned with no findings; files that weren't scanned appear only in a separate "Not scanned" note.
 - **Affected Areas:** changed files grouped by area (Auth, Tests, Security) from the path rules. A file can appear in more than one area. Its badge in an area shows the highest severity among that area's findings, not the file's overall severity. (Database and Configuration went with their rules on 2026-12-11.)
-- **Blast radius uses neutral badges,** not severity colors, because it isn't risk.
+- **Blast radius uses neutral badges,** not severity colors, because it isn't risk. The largest file (planned, S7-T26) uses the same level words, Contained, Moderate and Wide, rather than low, medium and high, so all three measures share one scale and none reads like a severity (user, 2026-12-15).
 
 ## API and limits
 

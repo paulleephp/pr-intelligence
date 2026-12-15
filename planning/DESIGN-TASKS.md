@@ -341,7 +341,7 @@ The user's change, no design choice left: the PR input's placeholder becomes "En
 
 **Design in #162 (galbi, 2026-12-15; built on #161; the user's merge approves it):**
 - **R008 only with the other findings:** in its severity group in Risk indicators, not a summary tile. Row: "Review size: 391 lines to review", R008, and "Whole PR" where per-file rules show a count. Small text under it: "Reviewers catch fewer bugs past 200 changed lines. Counts JS/TS lines, not tests, config, fixtures, mocks, locales, stories or formatting." It counts in Risk findings, the severity bar and the overall level; Files by severity and Changed files don't change (not tied to a file).
-- **Largest file uses the Blast radius level words:** Contained up to 100, Moderate 101–400, Wide over 400 (the S7-T26 bands, named like the other measures instead of low/medium/high). Row: the path in mono, "142 lines, not counting tests, config or formatting", and the level badge. With no JS/TS lines: "No JS/TS lines to count", no level.
+- **Largest file uses the Blast radius level words:** Contained up to 100, Moderate 101–400, Wide over 400 (the S7-T26 bands, named like the other measures instead of low/medium/high; picked by the user, 2026-12-15). Row: the path in mono, "142 lines, not counting tests, config or formatting", and the level badge. With no JS/TS lines: "No JS/TS lines to count", no level.
 - **Blast radius help** (both copies) carries the full exclusion list and says "The level is the highest of the three."
 - **Sample PR:** 4 findings (adds R008 medium, 391 counted lines); largest file `src/auth/refresh.ts` (142, Moderate).
 - **New `size-states.html`:** each band, a long path wrapping, and the no-JS/TS state; all copy for the user's approval.
