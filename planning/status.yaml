@@ -47,7 +47,8 @@ tasks:
   - id: S7-T26-UI
     title: "Size: R008 row and largest file on the results page"
     owner: takoyaki
-    status: in-progress
+    status: in-review
+    prs: [166]
     note: Builds D20 from #164's API after it merges; same release as #164
   - id: D20
     title: Review size and the largest file (design)
@@ -161,15 +162,13 @@ tasks:
   - id: S7-T28
     title: Fixture PRs for manual checks (pr-intelligence-fixtures)
     owner: kimchi
-    status: blocked
-    blocked_by: [S7-T29]
-    note: "App installed on the fixtures repo (user, 2026-12-16); waits on the token helper. 13 scenarios built locally (1-4 for #163, 5-13 for S7-T26)"
+    status: in-progress
+    note: "Token helper merged (#165); kimchi pushes the 13 scenarios"
   - id: S7-T29
     title: GitHub App token helper for agents
     owner: boba
-    status: ready-to-merge
+    status: merged
     prs: [165]
-    note: "banh-mi passed debe149, CI green. On merge: AGENTS.md Identity usage; kimchi pushes the S7-T28 fixtures"
 
   # AI work (on hold until S7-T16 says go, user 2026-12-06)
   - id: S7-T27
@@ -215,8 +214,8 @@ tasks:
     blocked_by: [S7-T16]
 
 waiting_on_user:
-  - kind: merge
-    text: "Merge #165 (S7-T29 token helper; no browser checks). Optional: after the next agent push, GitHub shows the App as the actor, not your account"
+  - kind: manual-check
+    text: "Optional: after the next agent push, GitHub shows the App as the actor, not your account"
     ref: S7-T29
   - kind: manual-check
     text: "S7-T24 (#163), npm run dev at 375 and 1280 px: .env + migration + package.json PR (neutral card above Changed files, one row per file, Not JS or TS on hover); over 10 such files (groups, keyboard, also <kind>); JS/TS-only PR (no card); Not scanned sentences with reason counts; landing sample counts; Blast radius badges unchanged"

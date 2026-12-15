@@ -441,7 +441,7 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 - **`RISK_RULES` R008** is now "Review size" with severity low (the lowest band; the real severity comes from the bands).
 - **New regexes, no numbers (user, 2026-12-15; RX-126 to RX-130 removed in 3eba922):** fixture/mock folder, locale folder, tool config file, stories file (`lib/diff/regex/review-size.ts`), trailing comma (`lib/diff/regex/formatting.ts`).
 - **Tests (kimchi, 2b51dd4):** `rules.R008.test.ts` (bands and aggregate), `review-size.test.ts` (what counts), `blast-radius.largest-file.test.ts`, plus schema tests for `reviewSize` and `largestFile`. For the TESTING.md R008 note on merge.
-- **UI (takoyaki, 2026-12-16):** "No JS/TS lines to count" covers both a PR with no JS/TS and one whose JS/TS lines are all excluded (tests, config, fixtures, formatting), as D20's `size-states.html` labels it. The Blast radius help text waits for S7-T7.
+- **UI (takoyaki, 2026-12-16):** "No JS/TS lines to count" covers both a PR with no JS/TS and one whose JS/TS lines are all excluded (tests, config, fixtures, formatting), as D20's `size-states.html` labels it. The Blast radius help text waits for S7-T7. Built in #166: the R008 row is a plain inset row, not expandable, since no file findings sit under it.
 
 ## S7-T27. "Get an AI review": our findings as context, and where to get one (galbi D21, boba, takoyaki; S) — **ON HOLD until S7-T16 Part 3**; added by the user, 2026-12-12
 **Why (user, 2026-12-12):** full AI reviewers such as Greptile and Bugbot will review better than we can; our job is better information. Point users to them and hand them our findings as context, so they can run those tools themselves. Goes ahead only if S7-T16 Part 3 (Run B) shows our findings improve their reviews; if so, it replaces the built-in Claude call (S7-T2, S7-T4).
@@ -452,7 +452,7 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 **Design first:** D21 (galbi). Then takoyaki builds; kimchi tests the copied text and the links.
 **Docs (mochi, on go):** `docs/DESIGN-DECISIONS.md` (Planned features → shipped), `docs/FEATURES.md`.
 
-## S7-T28. Fixture PRs for manual checks (kimchi, S) — can start now; added by the user, 2026-12-15
+## S7-T28. Fixture PRs for manual checks (kimchi, S) — in progress (helper merged in #165); added by the user, 2026-12-15
 **Why (user, 2026-12-15):** manual checks need PRs with known contents. Borrowed PRs from other projects change or disappear, and each check means hunting for a new example. The user created the public repo **`paulleephp/pr-intelligence-fixtures`** (empty) for this, with kimchi driving it.
 **How:** one branch and one open PR per scenario, never merged, so the PR stays analyzable. Each PR's description says, in a line or two, what the app should show for it. A README in the fixtures repo lists every PR with its link and expected result (kimchi writes it; the "only mochi edits .md" rule covers this repo, not that one). Seed `main` with a small JS/TS app (a few files under `src/`, a `package.json`, a test folder) so the PRs have something to change.
 **Fake data only:** no real secrets, names or hosts. `.env` values must read as fake (`EXAMPLE_KEY=not-a-real-key`), so GitHub's secret scanning doesn't flag them. Keep in mind that a fixture meant to trigger R007 has to look like a secret to our rules without being one.
@@ -465,7 +465,7 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 **Access:** agents push through the shared GitHub App. If the App isn't installed on the new repo, kimchi tells mochi, and the user installs it; no personal tokens.
 **Acceptance:** scenarios 1–4 open, each with its expected result, before the user's #163 checks if possible; the S7-T26 ones before takoyaki's S7-T26 UI PR. kimchi sends mochi the list of PR links; mochi adds a "Fixture PRs" section to TESTING.md pointing to the fixtures README.
 
-## S7-T29. GitHub App token helper for agents (boba, XS) — ready to merge (#165, banh-mi passed debe149); added by the user, 2026-12-16
+## S7-T29. GitHub App token helper for agents (boba, XS) — merged (#165, 2026-12-16); added by the user, 2026-12-16
 **Why (user, 2026-12-16):** agents are meant to push through the shared GitHub App, but nothing makes an App token, so they've been pushing with the user's own `gh` login. The user installed the App on `pr-intelligence-fixtures` (S7-T28) and chose a helper over handing out tokens.
 **What:** a small script, `scripts/gh-app-token.mjs` (Node, no new dependency if `node:crypto` can sign the RS256 JWT), that reads `github_app.app_id`, `installation_id` and `private_key_path` from the local `agents.yaml` (main checkout), makes an installation access token and prints only the token. Agents use it as `GH_TOKEN=$(node scripts/gh-app-token.mjs) gh …`, and for git over HTTPS through the same token (document the exact push command).
 **Rules:** the script holds no secret and prints nothing but the token. Never log, commit or copy the key or a token; no token in a file, a commit, a PR or a message. Errors name the missing field, not its value. Tokens last an hour; make a new one per session or push.
