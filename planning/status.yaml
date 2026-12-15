@@ -30,7 +30,7 @@ tasks:
     owner: takoyaki
     status: in-review
     prs: [163]
-    note: "banh-mi passed the code (27fb3ee); branch with kimchi for tests, then banh-mi re-checks with CI. Must reach main in the same release as S7-T22 (merged into sprint-7)"
+    note: "kimchi's tests in (f31fb06, 1,829 of 1,829 locally); waiting on banh-mi's re-check with CI. Must reach main in the same release as S7-T22 (merged into sprint-7)"
 
   - id: S7-T25
     title: "Severity rebalance: R013 medium, R001 and R014 low"
