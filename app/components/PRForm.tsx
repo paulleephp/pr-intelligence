@@ -21,11 +21,14 @@ export function PRForm({
 
   // The form comes back after an error or "Analyze another PR", in place of the PR line,
   // which took the focus with it. Take it unless the visitor has focused something else.
+  // Only once: React re-runs this effect when a hidden <Activity> shows the page again,
+  // and a visitor coming back to the page keeps their focus.
   useEffect(() => {
     const focused = document.activeElement
     if (focusOnMountRef.current && (!focused || focused === document.body)) {
       inputRef.current?.focus()
     }
+    focusOnMountRef.current = false
   }, [])
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
