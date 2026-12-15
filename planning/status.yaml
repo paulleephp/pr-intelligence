@@ -28,9 +28,9 @@ tasks:
   - id: S7-T24
     title: Show the files-to-review list; landing samples
     owner: takoyaki
-    status: in-review
+    status: ready-to-merge
     prs: [163]
-    note: "kimchi's tests in (f31fb06, 1,829 of 1,829 locally); waiting on banh-mi's re-check with CI. Must reach main in the same release as S7-T22 (merged into sprint-7)"
+    note: "banh-mi passed f31fb06 (code and tests), CI green. Must reach main in the same release as S7-T22 (merged into sprint-7)"
 
   - id: S7-T25
     title: "Severity rebalance: R013 medium, R001 and R014 low"
@@ -196,6 +196,9 @@ tasks:
 waiting_on_user:
   - kind: manual-check
     text: "S7-T24 (#163), npm run dev at 375 and 1280 px: .env + migration + package.json PR (neutral card above Changed files, one row per file, Not JS or TS on hover); over 10 such files (groups, keyboard, also <kind>); JS/TS-only PR (no card); Not scanned sentences with reason counts; landing sample counts; Blast radius badges unchanged"
+    ref: S7-T24
+  - kind: merge
+    text: "Merge #163 after the manual checks (and the samples Not scanned decision)"
     ref: S7-T24
   - kind: decision
     text: "S7-T24 (#163): should the landing samples show a Not scanned line (their migration and package.json aren't scanned)?"
