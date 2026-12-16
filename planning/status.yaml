@@ -24,21 +24,12 @@ waiting_on_user:
   - kind: merge
     text: "Merge #170 (S7-T34, test-only; either order with #169)"
     ref: S7-T34
-  - kind: manual-check
-    text: "S7-T26 UI (#166), fixtures #4-#12 at 375 and 1280 px: Review size row under the right band (none under 100), in the overall and findings counts; Largest file row in Blast radius with Contained/Moderate/Wide; No JS/TS lines to count. Full list in the PR"
-    ref: S7-T26
-  - kind: merge
-    text: "Merge #166 after those checks; then S7-T26 can reach main"
-    ref: S7-T26
   - kind: merge
     text: "Merge #167 (S7-T23, R007 name rules as data; no manual checks)"
     ref: S7-T23
   - kind: manual-check
     text: "Optional: after the next agent push, GitHub shows the App as the actor, not your account"
     ref: S7-T29
-  - kind: release
-    text: "Don't release S7-T26's backend (#164) to main without takoyaki's S7-T26 UI"
-    ref: S7-T26
   - kind: manual-check
     text: "At the release to main: in Firefox with a trackpad, a fast fling on the results scrolls past the cards (the stop seen with npm run dev should be dev-only)"
     ref: S7-T6

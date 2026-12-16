@@ -20,13 +20,13 @@ Each rule, what it flags and its history: [RULES.md](RULES.md).
 
 - **Flag only what a diff can judge.** A navigation write is flagged only when its value isn't a plain relative or `http(s)` string, because a `javascript:` URL can run script in the visitor's browser. HTTP calls aren't flagged: whether a call is guarded can't be told from a diff.
 - **Weak signals get lower severity (2026-12-12).** Checks that only look at a file's path are low, and password hashing is medium because it fires on any hashing call.
-- **Size is measured two ways (S7-T26, 2026-12-12; backend 2026-12-15).** Lines changed across the PR drive review risk, because review quality drops as size grows (SmartBear/Cisco study, Google's engineering practices), so a large PR gets a finding. One large file drives blast radius: it often means a module does too much, invites merge conflicts and overloads the reviewer. Tests, fixtures, mocks, locale files, config files, Storybook stories, lockfiles and formatting-only changes don't count.
+- **Size is measured two ways (S7-T26, 2026-12-12; shipped 2026-12-17).** Lines changed across the PR drive review risk, because review quality drops as size grows (SmartBear/Cisco study, Google's engineering practices), so a large PR gets a finding. One large file drives blast radius: it often means a module does too much, invites merge conflicts and overloads the reviewer. Tests, fixtures, mocks, locale files, config files, Storybook stories, lockfiles and formatting-only changes don't count.
 
 ## Visual elements
 
 - **Severity display:** critical is its own level in bright red; high is orange, medium yellow, low sky, none grey. "None" means scanned with no findings; files that weren't scanned appear only in a separate "Not scanned" note.
 - **Affected Areas:** changed files grouped by area (Auth, Tests, Security) from the path rules. A file can appear in more than one area. Its badge in an area shows the highest severity among that area's findings, not the file's overall severity. (Database and Configuration went with their rules on 2026-12-11.)
-- **Blast radius uses neutral badges,** not severity colors, because it isn't risk. The largest file (planned, S7-T26) uses the same level words, Contained, Moderate and Wide, rather than low, medium and high, so all three measures share one scale and none reads like a severity (user, 2026-12-15).
+- **Blast radius uses neutral badges,** not severity colors, because it isn't risk. The largest file (S7-T26, shipped 2026-12-17) uses the same level words, Contained, Moderate and Wide, rather than low, medium and high, so all three measures share one scale and none reads like a severity (user, 2026-12-15).
 
 ## API and limits
 
