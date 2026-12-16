@@ -17,7 +17,12 @@ export default defineConfig({
     screenshot: 'off',
     video: 'off',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  // The user installs the browsers: `npx playwright install chromium firefox webkit`.
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+  ],
   // Gets E2E_RECORDINGS from scripts/e2e.mjs through the environment.
   webServer: {
     command: `npm run dev -- -p ${PORT} -H 127.0.0.1`,
