@@ -181,7 +181,7 @@ tasks:
     owner: boba
     status: in-review
     prs: [168]
-    note: "With banh-mi; then kimchi adds unit tests and the smoke spec on the branch"
+    note: "Code passed (12743d0); kimchi adding tests and the smoke spec"
   - id: S7-T31
     title: e2e specs for #163
     owner: kimchi
@@ -239,6 +239,12 @@ waiting_on_user:
   - kind: manual-check
     text: "Optional: after the next agent push, GitHub shows the App as the actor, not your account"
     ref: S7-T29
+  - kind: manual-check
+    text: "S7-T30 (#168), after kimchi's smoke spec: the 6 steps in the PR's Manual checks (install Chromium, record, run, missing recording, --live, production build ignores the flag)"
+    ref: S7-T30
+  - kind: merge
+    text: "Merge #168 (S7-T30) after those checks; S7-T31 and #163 wait for it"
+    ref: S7-T30
   - kind: manual-check
     text: "S7-T24 (#163), once S7-T31's specs are on the branch: npm run e2e (behaviour and text), then by eye at 375 and 1280 px: the neutral card's look and colours, Blast radius badges unchanged"
     ref: S7-T24
