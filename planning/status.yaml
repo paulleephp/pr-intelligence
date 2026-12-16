@@ -179,9 +179,9 @@ tasks:
   - id: S7-T30
     title: Playwright e2e setup with recorded GitHub data
     owner: boba
-    status: ready-to-merge
+    status: in-review
     prs: [168]
-    note: "banh-mi passed a380ee1 (code and tests), CI green"
+    note: "Passed a380ee1; adding lib/github/e2e/package.json (type module), then re-check"
   - id: S7-T31
     title: e2e specs for #163
     owner: kimchi
