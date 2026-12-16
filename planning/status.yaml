@@ -15,14 +15,8 @@ waiting_on_user:
   - kind: manual-check
     text: "Optional: after the next agent push, GitHub shows the App as the actor, not your account"
     ref: S7-T29
-  - kind: manual-check
-    text: "S7-T24 (#163), once S7-T31's specs are on the branch (#168 merged): npm run e2e (behaviour and text), then by eye at 375 and 1280 px: the neutral card's look and colours, Blast radius badges unchanged; fixture #1's migration path breaks after migrations/ in both cards"
-    ref: S7-T24
-  - kind: merge
-    text: "Merge #163 after npm run e2e passes and the visual checks (and the samples Not scanned decision)"
-    ref: S7-T24
   - kind: decision
-    text: "S7-T24 (#163): should the landing samples show a Not scanned line (their migration and package.json aren't scanned)?"
+    text: "S7-T24 follow-up (#163 merged): should the landing samples show a Not scanned line (their migration and package.json aren't scanned)?"
     ref: S7-T24
   - kind: release
     text: "Don't release S7-T26's backend (#164) to main without takoyaki's S7-T26 UI"
@@ -33,9 +27,6 @@ waiting_on_user:
   - kind: manual-check
     text: "At the release to main: rerun the server setup, then the S7-T19 header checks (private notes)"
     ref: S7-T19
-  - kind: release
-    text: "Don't release sprint-7 to main before S7-T24: S7-T22 removes findings and the files-to-review list isn't on the page yet"
-    ref: S7-T24
   - kind: decision
     text: "Before M3: approve the privacy and terms wording (retention decided: 12 months)"
     ref: M3

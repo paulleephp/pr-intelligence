@@ -411,7 +411,7 @@ Replaces boba's task A (splitting `LITERAL_AFTER` into code, config and shell fi
 - **RX retired:** RX-100 and RX-107 to RX-117, except RX-113 (now `SLACK_TOKEN_NAME`). POLISH-TASKS "Still numbered" list on merge.
 - **Tests (kimchi, after the code passes):** `regex.backtracking.test.ts` "collects the rule regexes" reads `.regex` from `SECRET_NAME_RULES`/`KEYWORD_RULES`, which are data now (the one failing test, and tsc errors there); plus the brief's name-matching tests, including `slack_bot_token` and the type alias.
 
-## S7-T24. Show the "look at these files" list (takoyaki, S–M) — in review (#163, banh-mi passed f31fb06; held for the e2e specs, S7-T31); added by the user, 2026-12-11
+## S7-T24. Show the "look at these files" list (takoyaki, S–M) — merged (#163, 2026-12-16, with the S7-T31 specs); added by the user, 2026-12-11
 Recount `severityCounts` in the landing samples too: R001 findings are low after S7-T25 (boba). Build D19's design with `analysis.filesToReview` from S7-T22 (#145), and replace the "Not JS/TS" placeholder label for the `not-js-ts` unscanned reason with D19's copy. Update the landing samples (`app/components/landing/samples.ts`), which count R003/R005 findings. Remove anything in the UI that only showed the retired rules (e.g. empty Affected Areas). Neutral styling, as D19 has it: these aren't findings. Ships to `main` in the same release as S7-T22.
 **Acceptance:** standard checks; "Manual checks" note for the user (a PR touching `.env`, a migration and `package.json`; what the list shows at mobile and desktop widths).
 **Tests (kimchi, on the PR branch after review):** rendering per kind; no list when there are no such files.
@@ -482,7 +482,7 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 - gh: `t=$(node scripts/gh-app-token.mjs) && GH_TOKEN=$t env -u GITHUB_TOKEN gh …`
 - push: `t=$(node scripts/gh-app-token.mjs) && GH_TOKEN=$t git -c credential.helper= -c credential.helper='!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f' push origin HEAD:<branch>`. The `&&` stops when the helper fails; an empty `GH_TOKEN` would fall back to the user's login (banh-mi; fixed in debe149). The empty helper turns off the macOS keychain and git-credential-manager, so the token isn't stored and the user's login isn't used.
 
-## S7-T30. Playwright e2e setup with recorded GitHub data (boba, S–M) — in review (#168); added by the user, 2026-12-16
+## S7-T30. Playwright e2e setup with recorded GitHub data (boba, S–M) — merged (#168, 2026-12-16); added by the user, 2026-12-16
 **Why (user, 2026-12-16):** #163's manual checks are long and will come back with every UI change. A Playwright pilot turns the behaviour and text checks into specs, and the user keeps the visual ones (colours, layout at 375 and 1280 px). **Only the user runs it**, locally. Agents write the code and specs but never run Playwright, `npm run e2e`, `npm run e2e:record` or `npx playwright install`; the browser rule and the hook are unchanged. No CI job.
 **What:**
 - `@playwright/test` as a devDependency (approved by the user), Chromium only. `playwright.config.ts` starts the app (API and page) on its own port, keeps failure traces in a gitignored folder and saves no screenshots. Vitest skips `e2e/`.
@@ -502,7 +502,7 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 - **Runner:** `scripts/e2e.mjs` handles `--live` by unsetting the flag. The app runs on port 3210 (`E2E_PORT`) on 127.0.0.1. Failure traces go to `.e2e-results/`, with trace screenshots off.
 - **`.mts` (user, 2026-12-16):** `recordings.ts` became `recordings.mts` (51b2b93) to silence Node's MODULE_TYPELESS_PACKAGE_JSON warning from the record script. The user turned down a root `"type": "module"`, which would break `npm start` (the CommonJS `build/server.js`), and a nested `package.json`.
 
-## S7-T31. e2e specs for #163 (kimchi, S) — after S7-T30 merges; added by the user, 2026-12-16
+## S7-T31. e2e specs for #163 (kimchi, S) — merged with #163 (2026-12-16); added by the user, 2026-12-16
 **Scope (user):** #163 only, behaviour and text only; the user keeps the visual checks. **#163 waits for these specs (user, 2026-12-16).**
 **How:** after S7-T30 merges, kimchi merges `sprint-7` into #163's branch (no rebase, no force-push) and commits the specs under `e2e/` there, as with any tests on a PR branch. Fixtures #1, #2, #3 and #13 plus the landing samples:
 - the "Files to look at" card: card order and row count; the "Not JS or TS" hover label;
