@@ -10,6 +10,7 @@ import {
   LOOK_TITLE,
 } from './_lib/files-to-look'
 import { CARD, CARD_TITLE, COUNT, PILL } from './_lib/surfaces'
+import { BreakablePath } from './report/BreakablePath'
 
 // Phones: the path on its own line, the tags under it. Striped like Changed files.
 const ROW =
@@ -28,7 +29,9 @@ function LookRows({ rows, tags }: LookRowsProps) {
         const rowTags = tags(row)
         return (
           <li key={row.filename} className={ROW}>
-            <span className="min-w-0 font-mono [overflow-wrap:anywhere]">{row.filename}</span>
+            <span className="min-w-0 font-mono [overflow-wrap:anywhere]">
+              <BreakablePath filename={row.filename} />
+            </span>
             {rowTags.length > 0 && (
               <span className={TAGS}>
                 {rowTags.map((tag) => (

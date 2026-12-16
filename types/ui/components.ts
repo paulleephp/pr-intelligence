@@ -157,3 +157,7 @@ export interface LookRowsProps {
   /** The tags beside each path: every kind, or in a group the ones the group doesn't say. */
   tags: (row: LookRow) => string[]
 }
+
+export interface BreakablePathProps {
+  filename: string
+}

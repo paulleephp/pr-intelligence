@@ -1,4 +1,4 @@
-import { type CSSProperties, Fragment } from 'react'
+import type { CSSProperties } from 'react'
 import type { PRAnalysisResponse } from '@/lib/types/pr/metadata'
 import type { ChangedFilesTableProps } from '@/types/ui/components'
 import type { ChangedFileRow } from '@/types/ui/report'
@@ -6,6 +6,7 @@ import { isUnchangedFile } from './_lib/change-summary'
 import { FALLBACK_FILE_TYPE, FILE_TYPE_LABELS, statusClass } from './_lib/file-display'
 import { severityRank } from './_lib/severity'
 import { CARD, CARD_TITLE, LABEL } from './_lib/surfaces'
+import { BreakablePath } from './report/BreakablePath'
 import { FileSeverityCell } from './severity/FileSeverityCell'
 
 const toRows = ({ changedFiles, analysis }: PRAnalysisResponse): ChangedFileRow[] => {
@@ -57,24 +58,6 @@ function PathCell({ filename }: { filename: string }) {
       <span className="name">{name}</span>
     </td>
   )
-}
-
-// Phone list only: a line may break after each "/".
-function BreakablePath({ filename }: { filename: string }) {
-  // The position right after each `/`, so the split keeps the `/` on the part before it.
-  //   Matches: `.github/workflows/ci.yml` (2 positions)  (ChangedFilesTable.list.test.tsx)
-  //   Doesn't match: `README.md` (no test)
-  const parts = filename.split(/(?<=\/)/)
-  let prefix = ''
-  return parts.map((part, i) => {
-    prefix += part
-    return (
-      <Fragment key={prefix}>
-        {part}
-        {i < parts.length - 1 && <wbr />}
-      </Fragment>
-    )
-  })
 }
 
 function FilesTable({ rows }: RowsProps) {
