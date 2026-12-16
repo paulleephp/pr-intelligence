@@ -482,7 +482,7 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 - gh: `t=$(node scripts/gh-app-token.mjs) && GH_TOKEN=$t env -u GITHUB_TOKEN gh …`
 - push: `t=$(node scripts/gh-app-token.mjs) && GH_TOKEN=$t git -c credential.helper= -c credential.helper='!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f' push origin HEAD:<branch>`. The `&&` stops when the helper fails; an empty `GH_TOKEN` would fall back to the user's login (banh-mi; fixed in debe149). The empty helper turns off the macOS keychain and git-credential-manager, so the token isn't stored and the user's login isn't used.
 
-## S7-T30. Playwright e2e setup with recorded GitHub data (boba, S–M) — added by the user, 2026-12-16
+## S7-T30. Playwright e2e setup with recorded GitHub data (boba, S–M) — in review (#168); added by the user, 2026-12-16
 **Why (user, 2026-12-16):** #163's manual checks are long and will come back with every UI change. A Playwright pilot turns the behaviour and text checks into specs, and the user keeps the visual ones (colours, layout at 375 and 1280 px). **Only the user runs it**, locally. Agents write the code and specs but never run Playwright, `npm run e2e`, `npm run e2e:record` or `npx playwright install`; the browser rule and the hook are unchanged. No CI job.
 **What:**
 - `@playwright/test` as a devDependency (approved by the user), Chromium only. `playwright.config.ts` starts the app (API and page) on its own port, keeps failure traces in a gitignored folder and saves no screenshots. Vitest skips `e2e/`.
@@ -495,6 +495,11 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 **Acceptance:** `npm run check`, `npx tsc --noEmit`, the unit tests and the build pass; no spec is run by an agent. `Manual checks` for the user: install Chromium, record, run `npm run e2e` with one trivial spec (kimchi), run it with `--live`, and confirm that `build/server.js` ignores the flag.
 **Tests (kimchi, on the PR branch after review):** unit tests for the replay reader (file lookup, missing recording, flag off means GitHub is called) and the production guard; the one trivial smoke spec under `e2e/`.
 **Docs (mochi, on merge):** TESTING.md (e2e section, recordings), AGENTS.md (done with the brief).
+**Built in #168 (boba, 2026-12-16):** the user ran the `@playwright/test` install in boba's session, because the browser hook blocks any command naming Playwright. The lockfile adds only `@playwright/test`, `playwright` and `playwright-core`.
+- **Production guard:** `vite.server.config.mts` defines `process.env.E2E_RECORDINGS` as `undefined` for `build`. The check in `lib/github/client.ts` can then never be true, and the bundler drops the replay code: `build/server.js` contains no trace of it. `npm run dev`, which Playwright starts, keeps the flag.
+- **Replay:** an Octokit `hook.wrap('request')` that answers `pulls.get` and `pulls.listFiles` from `{ pull, files }` (status and data). All listFiles pages are saved as one array. Recorded HTTP errors replay as Octokit errors, so a 404 fixture works. Any other call, or a missing recording, throws `e2e replay: No e2e recording for owner/repo#n … npm run e2e:record`, and GitHub is never called.
+- **Files:** the PR list is `e2e/recorded-prs.json`. Recordings are named `owner__repo__n.json` (lowercase), and `E2E_RECORDINGS_DIR` overrides the folder (for unit tests). The recording code in `lib/github/e2e/recordings.ts` is shared with the record script.
+- **Runner:** `scripts/e2e.mjs` handles `--live` by unsetting the flag. The app runs on port 3210 (`E2E_PORT`) on 127.0.0.1. Failure traces go to `.e2e-results/`, with trace screenshots off.
 
 ## S7-T31. e2e specs for #163 (kimchi, S) — after S7-T30 merges; added by the user, 2026-12-16
 **Scope (user):** #163 only, behaviour and text only; the user keeps the visual checks. **#163 waits for these specs (user, 2026-12-16).**
