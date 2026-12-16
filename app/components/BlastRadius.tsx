@@ -7,6 +7,7 @@ import {
   isTestWarning,
   WARNING_TEXT_STYLE,
 } from './_lib/blast-radius'
+import { describeLargestFileLines, NO_LARGEST_FILE_LABEL } from './_lib/size'
 import { INSET, LABEL } from './_lib/surfaces'
 import { LevelBadge } from './blast-radius/LevelBadge'
 import { MetricRow } from './blast-radius/MetricRow'
@@ -14,7 +15,7 @@ import { ModuleList } from './blast-radius/ModuleList'
 import { WarningIcon } from './icons'
 
 export function BlastRadiusCard({ blastRadius }: BlastRadiusCardProps) {
-  const { level, fileCount, spread, tests } = blastRadius
+  const { level, fileCount, spread, largestFile, tests } = blastRadius
   const testWarning = isTestWarning(tests)
   const testTone = testWarning ? WARNING_TEXT_STYLE : 'text-primary'
   const excludedHint = fileCount.excluded > 0 ? EXCLUDED_FILES_HINT : undefined
@@ -34,6 +35,19 @@ export function BlastRadiusCard({ blastRadius }: BlastRadiusCardProps) {
             <p>{describeSpread(spread.modules)}</p>
             <ModuleList modules={spread.modules} />
           </div>
+        </MetricRow>
+        {/* D20: the JS/TS file with the most counted lines; no level with none to count. */}
+        <MetricRow label="Largest file" level={largestFile?.level}>
+          {largestFile ? (
+            <>
+              <p className="font-mono [overflow-wrap:anywhere]">{largestFile.filename}</p>
+              <p className="mt-0.5 text-faint text-xs">
+                {describeLargestFileLines(largestFile.lines)}
+              </p>
+            </>
+          ) : (
+            <p>{NO_LARGEST_FILE_LABEL}</p>
+          )}
         </MetricRow>
         <MetricRow label="Tests">
           <p className={`flex items-start gap-1.5 ${testTone}`}>
