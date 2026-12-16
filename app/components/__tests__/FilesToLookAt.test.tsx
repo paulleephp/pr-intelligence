@@ -29,6 +29,17 @@ const manyFiles = (count: number): FileToReview[] =>
   )
 
 describe('FilesToLookAt', () => {
+  // The 375 px check on #163: paths break after each /, like Changed files' list.
+  it.each([
+    ['in the list', [entry('db/migrations/002_x.sql', 'migration')]],
+    ['in a group', [entry('db/migrations/002_x.sql', 'migration'), ...manyFiles(10)]],
+  ])('lets a path break after each / %s, with its text unchanged', (_where, filesToReview) => {
+    render(<FilesToLookAt filesToReview={filesToReview} />)
+
+    const path = within(card()).getByText('db/migrations/002_x.sql')
+    expect(path.innerHTML).toBe('db/<wbr>migrations/<wbr>002_x.sql')
+  })
+
   it('renders nothing for an empty list', () => {
     const { container } = render(<FilesToLookAt filesToReview={[]} />)
 
