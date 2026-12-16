@@ -181,7 +181,7 @@ tasks:
     owner: boba
     status: in-review
     prs: [168]
-    note: "Code passed (12743d0); kimchi adding tests and the smoke spec"
+    note: "Tests on (a380ee1); banh-mi re-checking"
   - id: S7-T31
     title: e2e specs for #163
     owner: kimchi
