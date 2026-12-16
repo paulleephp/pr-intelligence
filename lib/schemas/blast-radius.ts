@@ -16,6 +16,13 @@ export const blastRadiusSchema = z.object({
     modules: z.array(z.string()),
     level: levelSchema,
   }),
+  largestFile: z
+    .object({
+      filename: z.string(),
+      lines: countSchema,
+      level: levelSchema,
+    })
+    .nullable(),
   tests: z.object({
     state: z.enum(TEST_SIGNAL_STATES),
     sourceFiles: countSchema,

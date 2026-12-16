@@ -4,7 +4,7 @@ How PR Intelligence decides what to flag. Every rule is deterministic: the same 
 
 ## How severity works
 
-- Each rule has one fixed severity: **low**, **medium**, **high** or **critical**.
+- Each rule has one fixed severity: **low**, **medium**, **high** or **critical**. The exception is R008 (review size), whose severity depends on how many lines the PR changes.
 - A file's severity is the highest among its findings, and so is the PR's. There is no numeric score.
 - A file with no findings is **None**. A file that wasn't scanned (binary, no diff, or not JS/TS) is listed as **Not scanned**, never as None.
 
@@ -21,6 +21,7 @@ Other changed files, such as config, `.env`, migrations, dependency manifests, C
 | R001 | Authentication files modified | low | Path |
 | R002 | Authentication check potentially removed | high | Code |
 | R007 | Private key, API key or password | critical | Code |
+| R008 | Review size: a large PR | low, medium or high | Whole PR |
 | R010 | Test files removed | medium | Path |
 | R012 | Insecure crypto algorithm | high | Code |
 | R013 | Password hashing changed | medium | Code |
@@ -41,6 +42,9 @@ A permission check such as `if (!user.hasPermission(…))` or `if (user.isAdmin�
 - **Secret-sounding names given a hard-coded value:** a password, API key, SSH key, `*_secret` or a named credential such as `GITHUB_TOKEN` or `JWT_SECRET`, assigned a quoted literal: `const password = "hunter2xyz";`. A name alone isn't flagged, and neither is a value read from elsewhere (`process.env.X`, a variable, a call).
 - Comments are skipped.
 
+### R008: review size
+JS/TS lines added plus deleted across the whole PR: 100–199 is low, 200–400 medium, over 400 high, and under 100 gives no finding. Tests, fixtures, mocks, locale files, config files, Storybook stories and formatting-only changes don't count. It's the only finding about the whole PR rather than a file, so it counts in the PR's totals and overall severity but in no file's severity. The same counting gives blast radius its third measure, the largest file.
+
 ### R010: test files removed
 A deleted file in a test folder (`__tests__/`, `test/`, `tests/`, `e2e/`) or named `*.test.*` or `*.spec.*`.
 
@@ -58,10 +62,6 @@ A write to `window.location` (`=`, `.href =`, `.assign()`, `.replace()`) whose v
 
 ### R016: dangerous code execution or DOM sink
 New `eval(…)`, `new Function(…)`, `innerHTML`/`outerHTML` writes, `document.write(…)`, or a shell command run with `exec`/`execSync` from `child_process`.
-
-## Planned changes
-
-- **Review size (S7-T26):** R008 becomes a finding for the whole PR by lines changed (100–199 low, 200–400 medium, over 400 high), and blast radius gets the largest file as a third measure. Tests, fixtures, mocks, locale files, config files, Storybook stories and formatting-only changes don't count.
 
 ## Retired IDs
 

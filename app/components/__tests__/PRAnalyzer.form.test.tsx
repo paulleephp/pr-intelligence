@@ -1,6 +1,7 @@
 /**
  * The form on the page (S6-T10): the line under the input, where focus goes after an analysis, and
- * leaving the page and coming back.
+ * leaving the page and coming back. Since S7-T6 the form is hidden from a submit until an error or
+ * "Analyze another PR" (PRAnalyzer.after-submit.test.tsx).
  */
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -27,6 +28,7 @@ const SUCCESS: ApiResult<PRMetadata> = { ok: true, error: null, data: mockPRMeta
 const FAILURE: ApiResult<PRMetadata> = { ok: false, error: 'PR not found', data: null }
 
 const input = () => screen.getByRole('textbox', { name: 'GitHub pull request URL' })
+const textbox = () => screen.queryByRole('textbox')
 const button = () => screen.getByRole('button', { name: 'Analyze PR' })
 const report = () => screen.queryByRole('heading', { name: 'Test PR' })
 
@@ -42,7 +44,7 @@ const submit = async () => {
   await user.clear(input())
   await user.type(input(), 'https://github.com/owner/repo/pull/123')
   await user.click(button())
-  expect(input()).toBeDisabled()
+  expect(textbox()).not.toBeInTheDocument()
   return (result: ApiResult<PRMetadata>) => act(async () => resolve(result))
 }
 
@@ -59,21 +61,27 @@ afterEach(() => {
 })
 
 describe('line under the input', () => {
-  it.each([
-    ['a result', SUCCESS, LINE],
-    ['an error, which is read after it', FAILURE, `${LINE} PR not found`],
-  ])('shows before, during and after an analysis with %s', async (_, result, description) => {
+  it('shows before a submit, and after an error, which is read after it', async () => {
     render(<PRAnalyzer />)
     expect(screen.getByText(LINE)).toBeInTheDocument()
     expect(input()).toHaveAccessibleDescription(LINE)
 
     const finish = await submit()
-    expect(screen.getByText(LINE)).toBeInTheDocument()
-    expect(input()).toHaveAccessibleDescription(LINE)
+    expect(screen.queryByText(LINE)).not.toBeInTheDocument()
 
-    await finish(result)
+    await finish(FAILURE)
     expect(screen.getByText(LINE)).toBeInTheDocument()
-    expect(input()).toHaveAccessibleDescription(description)
+    expect(input()).toHaveAccessibleDescription(`${LINE} PR not found`)
+  })
+
+  it('goes with the input while loading and after a result', async () => {
+    render(<PRAnalyzer />)
+    const finish = await submit()
+
+    await finish(SUCCESS)
+
+    expect(report()).toBeInTheDocument()
+    expect(screen.queryByText(LINE)).not.toBeInTheDocument()
   })
 })
 
@@ -96,16 +104,6 @@ describe('focus after an analysis', () => {
     render(<PRAnalyzer />)
     const finish = await submit()
     dropFocus()
-
-    await finish(FAILURE)
-
-    expect(input()).toHaveFocus()
-  })
-
-  it('goes to the input after an error when the browser left it on the button', async () => {
-    render(<PRAnalyzer />)
-    const finish = await submit()
-    expect(button()).toHaveFocus()
 
     await finish(FAILURE)
 

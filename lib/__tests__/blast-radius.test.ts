@@ -50,6 +50,7 @@ describe('getBlastRadius', () => {
       level: 'contained',
       fileCount: { counted: 0, excluded: 0, level: 'contained' },
       spread: { modules: [], level: 'contained' },
+      largestFile: null,
       tests: { state: 'no-source-changes', sourceFiles: 0, testFiles: 0 },
     })
   })

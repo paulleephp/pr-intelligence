@@ -333,7 +333,7 @@ The user's change, no design choice left: the PR input's placeholder becomes "En
 - **Sample PR recounted after S7-T22 and S7-T25:** 10 files, 3 findings (R007 critical, R002 high, R001 low), 5 not scanned.
 - **Pages:** `analysis-files.html` went over 10 KB, so Changed files moved to the new `analysis-changed.html`. New `look-states.html` (none and many states, the Not scanned copy, and the full copy list for the user's approval) and `look.css`.
 
-## D20. Review size and the largest file (Sprint 7, S7-T26) (galbi, S) — ready to merge (#162, banh-mi passed 6be1899); added by the user, 2026-12-12
+## D20. Review size and the largest file (Sprint 7, S7-T26) (galbi, S) — merged (#162, 2026-12-15); added by the user, 2026-12-12
 - **Review size (R008):** the first finding about the whole PR rather than a file (low, medium or high by lines changed; none under 100). Where it shows in the results (near the summary, with the other findings, or both), with the line count and one short line saying why size matters for review.
 - **Largest file in Blast radius:** a third measure next to files and modules, with the file name, its counted lines and its level (neutral badges, like the other blast-radius measures).
 - A short note on what isn't counted (tests, fixtures, mocks, locale files, config files, stories, formatting-only changes), without crowding the section.

@@ -15,7 +15,9 @@
     "test:frontend": "vitest --project frontend",
     "test:backend": "vitest --project backend",
     "test:ui": "vitest --ui",
-    "test:coverage": "vitest --coverage"
+    "test:coverage": "vitest --coverage",
+    "e2e": "node scripts/e2e.mjs",
+    "e2e:record": "node scripts/e2e-record.mjs"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
@@ -31,6 +33,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.7",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",

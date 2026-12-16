@@ -1,212 +1,35 @@
-# Sprint status at a glance. mochi keeps this in step with the briefs: every brief, PR,
-# merge or decision that changes a task's status updates this file in the same commit.
-# Read by the local agent dashboard (not in this repo). Details live in the briefs:
-# SPRINT7-TASKS.md, DESIGN-TASKS.md, POLISH-TASKS.md, METRICS-AND-PRIVACY.md.
+# What's waiting on the user (merges, manual checks, decisions, release items).
+# Read by the local agent dashboard (not in this repo). mochi updates it in the same
+# commit as the change that adds or clears an item. Tasks and their status live on the
+# Fizzy board, not here (user, 2026-12-16): https://app.fizzy.do/6336576/boards/03hfdqs9ezg5uz03d4e2bkuow
 #
-# status: queued | in-progress | in-review | ready-to-merge | merged | blocked | on-hold
-# waiting_on_user kind: merge | manual-check | decision | start-session | release
+# kind: merge | manual-check | decision | start-session | release
 
 sprint: 7
-updated: 2026-12-15
-
-tasks:
-  # JS/TS-only findings (user, 2026-12-11)
-  - id: S7-T22
-    title: JS/TS-only findings and the files-to-review list
-    owner: boba
-    status: merged
-    prs: [145, 146]
-  - id: S7-T23
-    title: R007 name rules as data instead of 102 long regexes
-    owner: boba
-    status: in-progress
-  - id: D19
-    title: '"You may want to look at these files" design'
-    owner: galbi
-    status: merged
-    prs: [161]
-  - id: S7-T24
-    title: Show the files-to-review list; landing samples
-    owner: takoyaki
-    status: queued
-    note: Must reach main in the same release as S7-T22 (merged into sprint-7)
-
-  - id: S7-T25
-    title: "Severity rebalance: R013 medium, R001 and R014 low"
-    owner: boba
-    status: merged
-    prs: [148, 149]
-
-  - id: S7-T26
-    title: "Size: review size for the PR, largest file in blast radius"
-    owner: boba
-    status: blocked
-    blocked_by: [D20]
-    note: R008 redefined as a PR-level review-size finding; largest file in blast radius. takoyaki builds after D20
-  - id: D20
-    title: Review size and the largest file (design)
-    owner: galbi
-    status: ready-to-merge
-    prs: [162]
-    note: "banh-mi passed 6be1899 (sprint-7 merged in after #161), CI green"
-
-  # boba's queue (user, 2026-12-09)
-  - id: S7-T19
-    title: Security hardening (private brief)
-    owner: boba
-    status: merged
-    prs: [151, 156]
-    note: "Test follow-up #156 merged. At the release: the user reruns the server setup and the checks in the private notes"
-  - id: S7-T20
-    title: Overall request budget (private brief)
-    owner: boba
-    status: merged
-    prs: [152, 153]
-    note: "403 follow-up #157 with tests #158 merged"
-  - id: S7-T21
-    title: Analysis timing and regex check (private brief)
-    owner: boba
-    status: merged
-    prs: [155]
-    note: "Part 1 done (#154 closed unmerged); part 2: guard test #155"
-  - id: M1
-    title: Usage metrics recording (SQLite)
-    owner: boba
-    status: queued
-    note: "After S7-T23 and S7-T17; records kept 12 months"
-  - id: M2
-    title: Privacy and terms pages design
-    owner: galbi
-    status: queued
-    note: "After S7-T23 and S7-T17; records kept 12 months"
-  - id: M3
-    title: Privacy and terms pages
-    owner: takoyaki
-    status: blocked
-    blocked_by: [M2]
-    note: Ships with M1 or before it
-
-  # Regex refactor
-  - id: P15
-    title: Regex deep dive and readability refactor
-    owner: boba
-    status: in-progress
-    note: "#144 merged 2026-12-11 (RX-062 to RX-114). RX-101 to RX-106 left"
-
-  # Earlier Sprint 7 tasks
-  - id: S7-T6
-    title: After submit, scroll to results, hide input, analyze another PR
-    owner: takoyaki
-    status: ready-to-merge
-    prs: [159]
-    note: "Code and kimchi's tests (e53fcc6) on one branch; #160 closed (user, 2026-12-15). Tests pass 46 of 46"
-  - id: S7-T8
-    title: Repository info for the PR
-    owner: boba
-    status: queued
-  - id: S7-T9
-    title: Results page in reading order
-    owner: takoyaki
-    status: blocked
-    blocked_by: [S7-T8]
-  - id: S7-T7
-    title: '"What is blast radius?" tooltip'
-    owner: takoyaki
-    status: blocked
-    blocked_by: [S7-T6, S7-T9]
-  - id: S7-T15
-    title: Frontend without Next.js (Vite)
-    owner: boba
-    status: queued
-    note: boba, takoyaki, kimchi, mochi; after the prioritized tasks
-  - id: S7-T14
-    title: Content-Security-Policy
-    owner: boba
-    status: blocked
-    blocked_by: [S7-T15]
-  - id: S7-T10
-    title: Skip CI for doc-only PRs
-    owner: boba
-    status: queued
-  - id: S7-T11
-    title: Check a release before it goes live
-    owner: boba
-    status: queued
-  - id: S7-T12
-    title: Lighter Zod (zod/mini)
-    owner: boba
-    status: queued
-  - id: S7-T13
-    title: One font weight each for Condensed and Mono
-    owner: takoyaki
-    status: merged
-    prs: [140]
-  - id: S7-T18
-    title: "R016: HTML injection in .vue and .svelte files"
-    owner: boba
-    status: queued
-  - id: S7-T17
-    title: "R015: mailto: and tel: literals are safe"
-    owner: boba
-    status: queued
-    note: "Go (user, 2026-12-12); after S7-T23"
-
-  # AI work (on hold until S7-T16 says go, user 2026-12-06)
-  - id: S7-T27
-    title: '"Get an AI review": findings as context, links to Greptile and Bugbot'
-    owner: takoyaki
-    status: on-hold
-    blocked_by: [S7-T16, D21]
-    note: Goes ahead only if S7-T16 Part 3 shows our findings improve AI reviews
-  - id: D21
-    title: '"Get an AI review" design'
-    owner: galbi
-    status: on-hold
-    blocked_by: [S7-T16]
-  - id: S7-T16
-    title: "Due diligence: does AI assessment give meaningful insight?"
-    owner: boba
-    status: queued
-    note: With the user; prerequisite for every AI task
-  - id: S7-T1
-    title: Eligibility and payload builder
-    owner: boba
-    status: on-hold
-    blocked_by: [S7-T16]
-  - id: S7-T2
-    title: Claude client, in the browser
-    owner: boba
-    status: on-hold
-    blocked_by: [S7-T16]
-  - id: S7-T3
-    title: Payload route
-    owner: boba
-    status: on-hold
-    blocked_by: [S7-T16]
-  - id: S7-T4
-    title: AI assessment section
-    owner: takoyaki
-    status: on-hold
-    blocked_by: [S7-T16, S7-T15]
-  - id: S7-T5
-    title: Tests (AI tasks)
-    owner: kimchi
-    status: on-hold
-    blocked_by: [S7-T16]
+updated: 2026-12-16
 
 waiting_on_user:
   - kind: merge
-    text: "Merge #159 into sprint-7 (code and tests; after the manual checks)"
-    ref: S7-T6
+    text: "Merge #167 (S7-T23, R007 name rules as data; no manual checks)"
+    ref: S7-T23
   - kind: manual-check
-    text: "S7-T6 (#159): scroll on submit checked by the user (2026-12-15). Left, at 375 and 1280 px: results line, Analyze another PR, error state, keyboard only"
-    ref: S7-T6
+    text: "Optional: after the next agent push, GitHub shows the App as the actor, not your account"
+    ref: S7-T29
   - kind: manual-check
-    text: "D20 (#162): analysis.html, analysis-files.html, size-states.html at 375 and 1280 px (R008 note and Whole PR don't crowd the row; long path wraps in Blast radius); analysis-empty.html at 375 px (Largest file badge lines up); Blast radius help in analysis-files.html at 375 px fits the screen; read size-states.html copy"
-    ref: D20
+    text: "S7-T24 (#163), once S7-T31's specs are on the branch (#168 merged): npm run e2e (behaviour and text), then by eye at 375 and 1280 px: the neutral card's look and colours, Blast radius badges unchanged"
+    ref: S7-T24
   - kind: merge
-    text: "Merge #162 (approves the size-states.html copy)"
-    ref: D20
+    text: "Merge #163 after npm run e2e passes and the visual checks (and the samples Not scanned decision)"
+    ref: S7-T24
+  - kind: decision
+    text: "S7-T24 (#163): should the landing samples show a Not scanned line (their migration and package.json aren't scanned)?"
+    ref: S7-T24
+  - kind: release
+    text: "Don't release S7-T26's backend (#164) to main without takoyaki's S7-T26 UI"
+    ref: S7-T26
+  - kind: manual-check
+    text: "At the release to main: in Firefox with a trackpad, a fast fling on the results scrolls past the cards (the stop seen with npm run dev should be dev-only)"
+    ref: S7-T6
   - kind: manual-check
     text: "At the release to main: rerun the server setup, then the S7-T19 header checks (private notes)"
     ref: S7-T19
@@ -216,16 +39,3 @@ waiting_on_user:
   - kind: decision
     text: "Before M3: approve the privacy and terms wording (retention decided: 12 months)"
     ref: M3
-
-next_sprint:
-  - id: S8-R1
-    title: "Research: hosting options (private brief)"
-    owner: mochi
-    status: queued
-    note: With boba; research only, no move without the user's decision
-  - id: S8-C1
-    title: Renumber the rules R01 to R10
-    owner: boba
-    status: blocked
-    blocked_by: [S7-T26, S7-T23]
-    note: Proposed mapping in SPRINT8.md; kimchi renames tests
