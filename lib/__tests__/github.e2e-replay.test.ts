@@ -8,7 +8,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { recordingFile, recordingsDir } from '@/lib/github/e2e/recordings'
+import { recordingFile, recordingsDir } from '@/lib/github/e2e/recordings.mjs'
 import { toGitHubErrorResponse } from '@/lib/github/errors'
 import type { PrRecording } from '@/lib/types/github/e2e'
 
