@@ -223,7 +223,7 @@ Open PRs with known contents live in the public repo [`paulleephp/pr-intelligenc
 
 A pilot covering #163 (S7-T30 and S7-T31, user, 2026-12-16). Setup details land with S7-T30.
 - **Only the user runs them,** locally: `npm run e2e`. Agents (kimchi) write the specs and never run them. No CI job.
-- **Behaviour and text only:** what's shown, counts, exact sentences, keyboard. Colours, layout and phone widths stay manual checks, and no screenshots are saved.
+- **User journeys only (user, 2026-12-16):** "Playwright should test high-impact, user-visible journeys across real browsers, not every edge case or business rule that belongs in faster unit or API tests." A spec walks one journey, such as analysing a PR and finding the Files to look at card, or opening a group with the keyboard. Counts, exact sentences, per-kind rows and other edge cases go in unit or component tests. Colours, layout and phone widths stay manual checks, and no screenshots are saved.
 - **Recorded GitHub data by default:** GitHub's responses for each fixture PR are saved in the gitignored `.e2e-recordings/` in the main checkout, and the server replays them when `E2E_RECORDINGS=1` (set by `npm run e2e`). The user refreshes them with `npm run e2e:record` after a fixture changes. `npm run e2e -- --live` checks against real GitHub when an issue needs it. Replay never works in the production build.
 - Selectors: roles, accessible names and visible text first, `data-testid` only when nothing else works.
 

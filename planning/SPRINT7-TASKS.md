@@ -512,3 +512,24 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 - the landing sample finding counts.
 **Selectors:** roles, accessible names and visible text first. If something can't be reached that way, kimchi asks for accessible names or a few `data-testid`s; takoyaki adds them on #163's branch while kimchi hands it over, then hands it back.
 **Acceptance:** kimchi writes the specs but can't run them, so the user's first `npm run e2e` is their first real run; expect a round or two of fixes. banh-mi reviews the specs against this list. Then the user runs `npm run e2e`, does the visual checks (375 and 1280 px, colours) and merges #163.
+
+## S7-T32. Not scanned line on the landing samples (takoyaki, XS) — added by the user, 2026-12-16
+**Why (user, 2026-12-16):** the samples' migration and `package.json` aren't scanned, so the samples should say so, the same way a real analysis does.
+**What:** the landing samples (`app/components/landing/samples.ts`) show the same "Not scanned" sentence and markers as a real result for their non-JS/TS files, with the reason counts. No new copy: reuse what #163 shows.
+**Tests (kimchi, on the PR branch after review):** each sample's Not scanned sentence and counts, as component tests (not e2e).
+**Acceptance:** standard checks; `Manual checks`: the samples at 375 and 1280 px.
+
+## S7-T33. Turn off Next's AGENTS.md block; e2e in three browsers (boba, XS) — added by the user, 2026-12-16
+- **`agentRules: false` in `next.config.ts` (user, 2026-12-16):** `next dev` (so `npm run dev` and `npm run e2e`) writes a "nextjs-agent-rules" block into AGENTS.md in every worktree and re-adds it when removed. Next's own log says `agentRules: false` turns it off (`next/dist/server/lib/start-server.js`). Until S7-T15 removes Next.js.
+- **Firefox and WebKit projects in `playwright.config.ts`** beside Chromium, per the user's e2e principle ("high-impact, user-visible journeys across real browsers", 2026-12-16). The user installs them once with `npx playwright install firefox webkit`.
+**Acceptance:** standard checks; no agent runs Playwright or `npm run dev`. `Manual checks`: run `npm run dev`, then `git status` shows AGENTS.md unchanged; `npm run e2e` runs every spec in all three browsers.
+
+## S7-T34. Trim the e2e specs to user journeys (kimchi, S) — added by the user, 2026-12-16
+**Why (user, 2026-12-16):** "Playwright should test high-impact, user-visible journeys across real browsers, not every edge case or business rule that belongs in faster unit or API tests." The #163 specs check counts, exact sentences and per-kind rows that unit and component tests can check faster.
+**Keep as e2e (one spec each, roughly):**
+1. Paste a fixture PR URL and analyze: results appear, "Files to look at" sits above Changed files, and a non-JS/TS file is marked Not scanned (fixture #1; replaces the smoke spec).
+2. A PR with many such files: open and close a group with the mouse and with the keyboard (fixture #13).
+3. A landing sample opens and shows its results.
+**Move or drop:** row tags per kind, "no groups with 10 or fewer", "also Security", the migration row text, no card on #2, the exact Not scanned sentence and reason counts, the sample finding counts, group order and counts. Before deleting an e2e check, make sure a unit or component test covers it, and add one where none does.
+**After S7-T33:** the kept specs must hold in Chromium, Firefox and WebKit, so avoid browser-specific selectors.
+**Acceptance:** banh-mi checks that every dropped e2e check is covered elsewhere; the user runs `npm run e2e`. Prune `e2e/recorded-prs.json` to the fixtures still used.

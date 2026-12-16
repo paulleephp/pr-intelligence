@@ -21,9 +21,6 @@ waiting_on_user:
   - kind: manual-check
     text: "Optional: after the next agent push, GitHub shows the App as the actor, not your account"
     ref: S7-T29
-  - kind: decision
-    text: "S7-T24 follow-up (#163 merged): should the landing samples show a Not scanned line (their migration and package.json aren't scanned)?"
-    ref: S7-T24
   - kind: release
     text: "Don't release S7-T26's backend (#164) to main without takoyaki's S7-T26 UI"
     ref: S7-T26
