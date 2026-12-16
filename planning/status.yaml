@@ -9,6 +9,12 @@ sprint: 7
 updated: 2026-12-16
 
 waiting_on_user:
+  - kind: manual-check
+    text: "S7-T26 UI (#166), fixtures #4-#12 at 375 and 1280 px: Review size row under the right band (none under 100), in the overall and findings counts; Largest file row in Blast radius with Contained/Moderate/Wide; No JS/TS lines to count. Full list in the PR"
+    ref: S7-T26
+  - kind: merge
+    text: "Merge #166 after those checks; then S7-T26 can reach main"
+    ref: S7-T26
   - kind: merge
     text: "Merge #167 (S7-T23, R007 name rules as data; no manual checks)"
     ref: S7-T23
