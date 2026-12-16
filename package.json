@@ -15,7 +15,9 @@
     "test:frontend": "vitest --project frontend",
     "test:backend": "vitest --project backend",
     "test:ui": "vitest --ui",
-    "test:coverage": "vitest --coverage"
+    "test:coverage": "vitest --coverage",
+    "e2e": "node scripts/e2e.mjs",
+    "e2e:record": "node scripts/e2e-record.mjs"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",

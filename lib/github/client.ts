@@ -4,6 +4,7 @@ import type { ChangedFile } from '@/types/pr/metadata'
 import type { PRLabel, PRMetadata, PRStatus } from '@/types/pr/metdata'
 import { recordGitHubBudget } from './budget'
 import { CHANGED_FILES_PER_PAGE, GITHUB_API_VERSION, PR_STATUS_MAP } from './constants'
+import { replayFromRecordings } from './e2e/replay'
 
 const githubClient = new Octokit({
   auth: process.env.GITHUB_TOKEN,
@@ -18,6 +19,12 @@ githubClient.hook.error('request', (error) => {
   recordGitHubBudget((error as GitHubRequestError).response?.headers)
   throw error
 })
+
+// Local e2e runs only (S7-T30). The server build replaces the flag with undefined
+// (vite.server.config.mts), so build/server.js never replays.
+if (process.env.E2E_RECORDINGS === '1') {
+  replayFromRecordings(githubClient)
+}
 
 export async function fetchPRMetadata(
   owner: string,

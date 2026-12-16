@@ -38,7 +38,8 @@ export default defineConfig({
           name: 'backend',
           environment: 'node',
           include: ['lib/**/*.test.ts', 'app/**/*.test.ts', 'server/**/*.test.ts'],
-          exclude: [...FRONTEND_TESTS, 'node_modules/**'],
+          // e2e/ holds Playwright specs, run by `npm run e2e` (S7-T30).
+          exclude: [...FRONTEND_TESTS, 'node_modules/**', 'e2e/**'],
         },
       },
     ],
