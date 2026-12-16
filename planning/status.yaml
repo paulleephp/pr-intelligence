@@ -30,9 +30,10 @@ tasks:
   - id: S7-T24
     title: Show the files-to-review list; landing samples
     owner: takoyaki
-    status: ready-to-merge
+    status: in-review
     prs: [163]
-    note: "banh-mi passed f31fb06 (code and tests), CI green. Must reach main in the same release as S7-T22 (merged into sprint-7)"
+    blocked_by: [S7-T31]
+    note: "banh-mi passed f31fb06 (code and tests), CI green. Held for the e2e specs (S7-T31; user, 2026-12-16). Must reach main in the same release as S7-T22 (merged into sprint-7)"
 
   - id: S7-T25
     title: "Severity rebalance: R013 medium, R001 and R014 low"
@@ -174,6 +175,18 @@ tasks:
     status: merged
     prs: [165]
 
+  # e2e pilot (user, 2026-12-16): only the user runs it; agents write specs, never run them
+  - id: S7-T30
+    title: Playwright e2e setup with recorded GitHub data
+    owner: boba
+    status: queued
+  - id: S7-T31
+    title: e2e specs for #163
+    owner: kimchi
+    status: queued
+    blocked_by: [S7-T30]
+    note: Committed onto #163's branch; the user's first run is the first real test
+
   # AI work (on hold until S7-T16 says go, user 2026-12-06)
   - id: S7-T27
     title: '"Get an AI review": findings as context, links to Greptile and Bugbot'
@@ -225,10 +238,10 @@ waiting_on_user:
     text: "Optional: after the next agent push, GitHub shows the App as the actor, not your account"
     ref: S7-T29
   - kind: manual-check
-    text: "S7-T24 (#163), npm run dev at 375 and 1280 px: .env + migration + package.json PR (neutral card above Changed files, one row per file, Not JS or TS on hover); over 10 such files (groups, keyboard, also <kind>); JS/TS-only PR (no card); Not scanned sentences with reason counts; landing sample counts; Blast radius badges unchanged"
+    text: "S7-T24 (#163), once S7-T31's specs are on the branch: npm run e2e (behaviour and text), then by eye at 375 and 1280 px: the neutral card's look and colours, Blast radius badges unchanged"
     ref: S7-T24
   - kind: merge
-    text: "Merge #163 after the manual checks (and the samples Not scanned decision)"
+    text: "Merge #163 after npm run e2e passes and the visual checks (and the samples Not scanned decision)"
     ref: S7-T24
   - kind: decision
     text: "S7-T24 (#163): should the landing samples show a Not scanned line (their migration and package.json aren't scanned)?"

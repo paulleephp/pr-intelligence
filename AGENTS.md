@@ -74,6 +74,8 @@ Several agents work on this repo at the same time. Agents message each other by 
 
 A hook in the user's Claude Code settings blocks commands and tools that start a browser, in every agent's folder. It doesn't catch everything, and the rule also applies to what it misses. If it blocks you, don't look for a way around it and don't change the hook. If it blocked something that has nothing to do with a browser, tell the user.
 
+**e2e tests (user, 2026-12-16, S7-T30):** Playwright specs live in `e2e/`. Agents may write them, but **only the user runs them** (`npm run e2e`, `npm run e2e:record`, `npx playwright install`). Agents never run these commands, not even once to see if a spec works; the rule and the hook above are unchanged. A spec the user hasn't run counts as not checked.
+
 If something can only be checked in a browser, don't check it. Write it down for the user, as below, and carry on.
 
 Several agents share one Mac, so other resource-heavy commands are out too. This applies to every agent, including reviews.

@@ -411,7 +411,7 @@ Replaces boba's task A (splitting `LITERAL_AFTER` into code, config and shell fi
 - **RX retired:** RX-100 and RX-107 to RX-117, except RX-113 (now `SLACK_TOKEN_NAME`). POLISH-TASKS "Still numbered" list on merge.
 - **Tests (kimchi, after the code passes):** `regex.backtracking.test.ts` "collects the rule regexes" reads `.regex` from `SECRET_NAME_RULES`/`KEYWORD_RULES`, which are data now (the one failing test, and tsc errors there); plus the brief's name-matching tests, including `slack_bot_token` and the type alias.
 
-## S7-T24. Show the "look at these files" list (takoyaki, S–M) — ready to merge (#163, banh-mi passed f31fb06); added by the user, 2026-12-11
+## S7-T24. Show the "look at these files" list (takoyaki, S–M) — in review (#163, banh-mi passed f31fb06; held for the e2e specs, S7-T31); added by the user, 2026-12-11
 Recount `severityCounts` in the landing samples too: R001 findings are low after S7-T25 (boba). Build D19's design with `analysis.filesToReview` from S7-T22 (#145), and replace the "Not JS/TS" placeholder label for the `not-js-ts` unscanned reason with D19's copy. Update the landing samples (`app/components/landing/samples.ts`), which count R003/R005 findings. Remove anything in the UI that only showed the retired rules (e.g. empty Affected Areas). Neutral styling, as D19 has it: these aren't findings. Ships to `main` in the same release as S7-T22.
 **Acceptance:** standard checks; "Manual checks" note for the user (a PR touching `.env`, a migration and `package.json`; what the list shows at mobile and desktop widths).
 **Tests (kimchi, on the PR branch after review):** rendering per kind; no list when there are no such files.
@@ -481,3 +481,28 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 **Built in #165 (boba, 2026-12-16):** the installation covers `pr-intelligence` and `pr-intelligence-fixtures` (boba's read call; the push and PR went through the App token). `agents.yaml` is found at `$AGENTS_YAML`, else in the main checkout (via `git rev-parse --git-common-dir`), so it works from any worktree. A relative `private_key_path` resolves against `agents.yaml`'s folder, and `~` works. No YAML dependency: it reads only the indented lines under `github_app:`. Errors name the field or the file problem, never a value. No tests (a dev tool that calls GitHub). Usage, for AGENTS.md "Identity" on merge:
 - gh: `t=$(node scripts/gh-app-token.mjs) && GH_TOKEN=$t env -u GITHUB_TOKEN gh …`
 - push: `t=$(node scripts/gh-app-token.mjs) && GH_TOKEN=$t git -c credential.helper= -c credential.helper='!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f' push origin HEAD:<branch>`. The `&&` stops when the helper fails; an empty `GH_TOKEN` would fall back to the user's login (banh-mi; fixed in debe149). The empty helper turns off the macOS keychain and git-credential-manager, so the token isn't stored and the user's login isn't used.
+
+## S7-T30. Playwright e2e setup with recorded GitHub data (boba, S–M) — added by the user, 2026-12-16
+**Why (user, 2026-12-16):** #163's manual checks are long and will come back with every UI change. A Playwright pilot turns the behaviour and text checks into specs, and the user keeps the visual ones (colours, layout at 375 and 1280 px). **Only the user runs it**, locally. Agents write the code and specs but never run Playwright, `npm run e2e`, `npm run e2e:record` or `npx playwright install`; the browser rule and the hook are unchanged. No CI job.
+**What:**
+- `@playwright/test` as a devDependency (approved by the user), Chromium only. `playwright.config.ts` starts the app (API and page) on its own port, keeps failure traces in a gitignored folder and saves no screenshots. Vitest skips `e2e/`.
+- **Recordings by default (user, 2026-12-16):** one JSON file per fixture PR holding GitHub's responses as our server receives them (`pulls.get` and `pulls.listFiles`): response bodies only, never request headers or the token. They live in one gitignored folder in the main checkout, `.e2e-recordings/`, which each worktree finds through `git rev-parse --git-common-dir` (as `scripts/gh-app-token.mjs` finds `agents.yaml`). Add it to `.gitignore`.
+- `npm run e2e:record`: the user runs it after a fixture changes or a recording is missing. It fetches the fixture PRs listed for the specs, with the token in `.env`.
+- **Replay:** with `E2E_RECORDINGS=1`, which `npm run e2e` sets, the server's GitHub client reads the recordings instead of calling GitHub, so the server path is still tested. A missing recording fails with a clear message naming `npm run e2e:record`; it never falls back to GitHub quietly.
+- **Never in production:** the flag must have no effect in `build/server.js` or on the deployed server (e.g. the replay code is left out of the production bundle, or the server refuses to start with the flag in production). Show how in the message to mochi.
+- **Live runs:** `npm run e2e -- --live` (or similar) runs the same specs against real GitHub when an issue needs it.
+- `npm run e2e` script; a one-line note in the PR on the user's one-time `npx playwright install chromium`.
+**Acceptance:** `npm run check`, `npx tsc --noEmit`, the unit tests and the build pass; no spec is run by an agent. `Manual checks` for the user: install Chromium, record, run `npm run e2e` with one trivial spec (kimchi), run it with `--live`, and confirm that `build/server.js` ignores the flag.
+**Tests (kimchi, on the PR branch after review):** unit tests for the replay reader (file lookup, missing recording, flag off means GitHub is called) and the production guard; the one trivial smoke spec under `e2e/`.
+**Docs (mochi, on merge):** TESTING.md (e2e section, recordings), AGENTS.md (done with the brief).
+
+## S7-T31. e2e specs for #163 (kimchi, S) — after S7-T30 merges; added by the user, 2026-12-16
+**Scope (user):** #163 only, behaviour and text only; the user keeps the visual checks. **#163 waits for these specs (user, 2026-12-16).**
+**How:** after S7-T30 merges, kimchi merges `sprint-7` into #163's branch (no rebase, no force-push) and commits the specs under `e2e/` there, as with any tests on a PR branch. Fixtures #1, #2, #3 and #13 plus the landing samples:
+- the "Files to look at" card: card order and row count; the "Not JS or TS" hover label;
+- groups with counts, opening and closing by click, Enter and Space, and "also Security";
+- no card on fixture #2 (JS/TS only);
+- on #3, the exact sentence "3 files weren't scanned (2 no diff, 1 not JS or TS)";
+- the landing sample finding counts.
+**Selectors:** roles, accessible names and visible text first. If something can't be reached that way, kimchi asks for accessible names or a few `data-testid`s; takoyaki adds them on #163's branch while kimchi hands it over, then hands it back.
+**Acceptance:** kimchi writes the specs but can't run them, so the user's first `npm run e2e` is their first real run; expect a round or two of fixes. banh-mi reviews the specs against this list. Then the user runs `npm run e2e`, does the visual checks (375 and 1280 px, colours) and merges #163.
