@@ -76,7 +76,7 @@ export const UNSCANNED = {
     deletions: 0,
     patch: '',
   },
-  /** Not JS/TS, so not scanned (S7-T22), and on the files-to-review list as a dependency file. */
+  /** Not JS or TS, so not scanned (S7-T22), and on the files-to-review list as a dependency file. */
   notJsTs: changed('package.json', '+    "zod": "^3.22.0",', { additions: 1, deletions: 0 }),
   /** No patch, but a path rule still fires (R014, low since S7-T25). Was a deleted migration (R004) before S7-T22. */
   deletedSecurity: {

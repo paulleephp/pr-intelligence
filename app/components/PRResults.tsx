@@ -4,6 +4,7 @@ import { getUnscannedChangedFiles } from './_lib/change-summary'
 import { AffectedAreas } from './AffectedAreas'
 import { ChangedFilesTable } from './ChangedFilesTable'
 import { FilesByType } from './FilesByType'
+import { FilesToLookAt } from './FilesToLookAt'
 import { LoadingLayer } from './loading/LoadingLayer'
 import { PRDashboard } from './PRDashboard'
 import { PRSummary } from './PRSummary'
@@ -38,7 +39,7 @@ export function PRResults({ report, loading }: PRResultsProps) {
 function PRReportSections({ report }: PRReportProps) {
   const { analysis } = report
   const { aggregate } = analysis.analysis
-  const unscannedCount = getUnscannedChangedFiles(analysis).length
+  const unscanned = getUnscannedChangedFiles(analysis)
 
   return (
     <div className="space-y-8">
@@ -51,12 +52,14 @@ function PRReportSections({ report }: PRReportProps) {
           one column in the same order (D11). */}
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2">
         <div className="min-w-0">
-          <RiskIndicator aggregate={aggregate} unscannedCount={unscannedCount} />
+          <RiskIndicator aggregate={aggregate} unscanned={unscanned} />
         </div>
         {/* No wrapper: with no changed files the card is null, and an empty grid cell
             would add a gap on phones. Its rows are short, so it never overflows. */}
         <FilesByType analysis={analysis} />
       </div>
+      {/* D19: just above Changed files, where these files are marked Not scanned. */}
+      <FilesToLookAt filesToReview={analysis.analysis.filesToReview} />
       <ChangedFilesTable analysis={analysis} />
     </div>
   )

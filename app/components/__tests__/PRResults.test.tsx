@@ -1,7 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { SEVERITY_SCORES } from '@/lib/diff/constants/patterns'
-import { NOT_SCANNED_REASONS } from '../_lib/file-display'
 import { PRResults } from '../PRResults'
 import { buildReport, cleanReport, FILES, mixedReport, UNSCANNED } from './fixtures'
 
@@ -38,8 +37,9 @@ describe('PRResults', () => {
   // in full.
   describe('severity breakdowns', () => {
     const BREAKDOWNS = ['Severity distribution', 'Files by severity']
-    const OLD_NOTE = `Not scanned: 2 files ${NOT_SCANNED_REASONS}`
-    const NEW_NOTE = `2 files weren't scanned ${NOT_SCANNED_REASONS}.`
+    // D19: the reasons with counts; a tie keeps the order not JS or TS, binary, no diff.
+    const OLD_NOTE = 'Not scanned: 2 files (1 binary, 1 no diff)'
+    const NEW_NOTE = "2 files weren't scanned (1 binary, 1 no diff)."
     // The unchanged file has no patch either, but isn't counted as unscanned.
     const unscanned = [UNSCANNED.binary, UNSCANNED.noPatch, UNSCANNED.unchanged]
 

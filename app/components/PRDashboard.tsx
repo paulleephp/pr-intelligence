@@ -1,7 +1,7 @@
 import type { PRDashboardProps } from '@/types/ui/components'
 import type { SeverityCountMap } from '@/types/ui/report'
 import { countChangedFiles, getUnscannedChangedFiles } from './_lib/change-summary'
-import { NOT_SCANNED_LABEL, NOT_SCANNED_REASONS } from './_lib/file-display'
+import { describeUnscannedReasons, NOT_SCANNED_LABEL } from './_lib/file-display'
 import { pluralize } from './_lib/format'
 import { CARD, CARD_TITLE } from './_lib/surfaces'
 import { LineChanges } from './report/LineChanges'
@@ -25,7 +25,7 @@ export function PRDashboard({ analysis }: PRDashboardProps) {
         <FileSeverityBars counts={filesBySeverity} />
         {unscannedCount > 0 && (
           <p className="mt-3 text-faint">
-            {NOT_SCANNED_LABEL}: {pluralize(unscannedCount, 'file')} {NOT_SCANNED_REASONS}
+            {`${NOT_SCANNED_LABEL}: ${pluralize(unscannedCount, 'file')} (${describeUnscannedReasons(unscannedChanged)})`}
           </p>
         )}
       </div>

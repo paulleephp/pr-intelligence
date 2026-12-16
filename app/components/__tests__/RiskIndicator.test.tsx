@@ -1,9 +1,13 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { NOT_SCANNED_REASONS } from '../_lib/file-display'
+import type { UnscannedFile, UnscannedReason } from '@/lib/types/pr/metadata'
 import { RiskIndicator } from '../RiskIndicator'
 import { buildAnalysis, FILES, mixedReport } from './fixtures'
+
+/** Unscanned files with these reasons, one file each. */
+const unscannedOf = (...reasons: UnscannedReason[]): UnscannedFile[] =>
+  reasons.map((reason, i) => ({ filename: `file-${i}`, reason }))
 
 const aggregateOf = (files: Parameters<typeof buildAnalysis>[0]) =>
   buildAnalysis(files).analysis.aggregate
@@ -24,17 +28,21 @@ describe('RiskIndicator', () => {
       ).toBeInTheDocument()
     })
 
+    // D19: the reasons with their counts, largest first.
     it.each([
-      [1, `1 file wasn't scanned ${NOT_SCANNED_REASONS}.`],
-      [3, `3 files weren't scanned ${NOT_SCANNED_REASONS}.`],
-    ])('with %i unscanned, says: %s', (unscannedCount, note) => {
-      render(<RiskIndicator aggregate={clean} unscannedCount={unscannedCount} />)
+      [unscannedOf('binary'), "1 file wasn't scanned (1 binary)."],
+      [
+        unscannedOf('binary', 'not-js-ts', 'not-js-ts'),
+        "3 files weren't scanned (2 not JS or TS, 1 binary).",
+      ],
+    ])('with unscanned files, says: %#', (unscanned, note) => {
+      render(<RiskIndicator aggregate={clean} unscanned={unscanned} />)
 
       expect(screen.getByText(note)).toBeInTheDocument()
     })
 
     it('has no unscanned note when every file was scanned', () => {
-      render(<RiskIndicator aggregate={clean} unscannedCount={0} />)
+      render(<RiskIndicator aggregate={clean} unscanned={[]} />)
 
       expect(screen.queryByText(/scanned/)).not.toBeInTheDocument()
     })
@@ -42,7 +50,12 @@ describe('RiskIndicator', () => {
 
   // PRDashboard shows the unscanned count when there are findings.
   it('shows neither the no-findings message nor the unscanned note when there are findings', () => {
-    render(<RiskIndicator aggregate={aggregateOf([FILES.low])} unscannedCount={2} />)
+    render(
+      <RiskIndicator
+        aggregate={aggregateOf([FILES.low])}
+        unscanned={unscannedOf('binary', 'no-patch')}
+      />,
+    )
 
     expect(screen.queryByText('No risky changes detected')).not.toBeInTheDocument()
     expect(screen.queryByText(/scanned/)).not.toBeInTheDocument()
