@@ -5,6 +5,7 @@ import { LABEL } from '../_lib/surfaces'
 import { NoFindings } from '../RiskIndicator'
 import { StatTile } from '../report/StatTile'
 import { FileSeverityBars } from '../severity/FileSeverityBars'
+import { NotScannedNote } from '../severity/NotScannedNote'
 import { SeverityBadge } from '../severity/SeverityBadge'
 import { SeverityBar } from '../severity/SeverityBar'
 
@@ -27,6 +28,7 @@ function Charts({ sample }: { sample: SampleWithFindings }) {
       <div className="min-w-0">
         <h4 className={CHART_TITLE}>Files by severity</h4>
         <FileSeverityBars counts={sample.filesBySeverity} />
+        <NotScannedNote files={sample.unscanned} />
       </div>
     </div>
   )

@@ -161,3 +161,7 @@ export interface LookRowsProps {
 export interface BreakablePathProps {
   filename: string
 }
+
+export interface NotScannedNoteProps {
+  files: readonly UnscannedFile[]
+}
