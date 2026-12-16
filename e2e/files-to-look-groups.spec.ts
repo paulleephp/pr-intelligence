@@ -36,7 +36,10 @@ test('shows "Files to look at (14)" in closed groups, in order, with counts', as
   )
   for (const [label, count] of GROUPS) {
     await expect(group(page, label), label).not.toHaveAttribute('open')
-    await expect(group(page, label).getByRole('listitem'), label).toHaveCount(count)
+    await expect(
+      group(page, label).getByRole('listitem', { includeHidden: true }),
+      label,
+    ).toHaveCount(count)
   }
 })
 
