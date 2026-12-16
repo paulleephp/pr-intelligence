@@ -10,6 +10,12 @@ updated: 2026-12-16
 
 waiting_on_user:
   - kind: manual-check
+    text: "S7-T33 (#169): npx playwright install firefox webkit; npm run dev, then git status shows AGENTS.md unchanged (Next may remove an old block once); npm run e2e in all three browsers (best after #170)"
+    ref: S7-T33
+  - kind: merge
+    text: "Merge #169 (S7-T33) after those checks"
+    ref: S7-T33
+  - kind: manual-check
     text: "S7-T26 UI (#166), fixtures #4-#12 at 375 and 1280 px: Review size row under the right band (none under 100), in the overall and findings counts; Largest file row in Blast radius with Contained/Moderate/Wide; No JS/TS lines to count. Full list in the PR"
     ref: S7-T26
   - kind: merge
