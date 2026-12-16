@@ -513,11 +513,12 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 **Selectors:** roles, accessible names and visible text first. If something can't be reached that way, kimchi asks for accessible names or a few `data-testid`s; takoyaki adds them on #163's branch while kimchi hands it over, then hands it back.
 **Acceptance:** kimchi writes the specs but can't run them, so the user's first `npm run e2e` is their first real run; expect a round or two of fixes. banh-mi reviews the specs against this list. Then the user runs `npm run e2e`, does the visual checks (375 and 1280 px, colours) and merges #163.
 
-## S7-T32. Not scanned line on the landing samples (takoyaki, XS) — added by the user, 2026-12-16
+## S7-T32. Not scanned line on the landing samples (takoyaki, XS) — in review (#171); added by the user, 2026-12-16
 **Why (user, 2026-12-16):** the samples' migration and `package.json` aren't scanned, so the samples should say so, the same way a real analysis does.
 **What:** the landing samples (`app/components/landing/samples.ts`) show the same "Not scanned" sentence and markers as a real result for their non-JS/TS files, with the reason counts. No new copy: reuse what #163 shows.
 **Tests (kimchi, on the PR branch after review):** each sample's Not scanned sentence and counts, as component tests (not e2e).
 **Acceptance:** standard checks; `Manual checks`: the samples at 375 and 1280 px.
+**Built in #171 (takoyaki, 2026-12-16):** the Not scanned line is one shared component, `severity/NotScannedNote.tsx`, used by the samples and by real results, so the wording can't drift. Each sample has an `unscanned` list with made-up paths (two migrations and `package.json`). The samples have no file list, so this line is their only Not scanned marker.
 
 ## S7-T33. Turn off Next's AGENTS.md block; e2e in three browsers (boba, XS) — added by the user, 2026-12-16
 - **`agentRules: false` in `next.config.ts` (user, 2026-12-16):** `next dev` (so `npm run dev` and `npm run e2e`) writes a "nextjs-agent-rules" block into AGENTS.md in every worktree and re-adds it when removed. Next's own log says `agentRules: false` turns it off (`next/dist/server/lib/start-server.js`). Until S7-T15 removes Next.js.
