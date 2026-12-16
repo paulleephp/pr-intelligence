@@ -33,6 +33,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.7",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
