@@ -6,7 +6,7 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { Octokit } from '@octokit/rest'
-import { recordingFile, recordingsDir } from '../lib/github/e2e/recordings.ts'
+import { recordingFile, recordingsDir } from '../lib/github/e2e/recordings.mts'
 
 const PR_LIST = 'e2e/recorded-prs.json'
 const PER_PAGE = 100

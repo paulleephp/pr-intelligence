@@ -1,6 +1,6 @@
 import type { Octokit } from '@octokit/rest'
 import type { RecordedRequest } from '@/types/github/e2e'
-import { readRecording } from './recordings'
+import { readRecording } from './recordings.mjs'
 
 // With E2E_RECORDINGS=1 (local e2e runs only, S7-T30), every GitHub request is answered from
 // the recordings and nothing reaches GitHub. A request without a recording fails loudly.
