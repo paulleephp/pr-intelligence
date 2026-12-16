@@ -10,6 +10,12 @@ updated: 2026-12-16
 
 waiting_on_user:
   - kind: manual-check
+    text: "S7-T32 (#171), landing page at 375 and 1280 px: password reset and checkout samples show a faint Not scanned: 2 files line under Files by severity, cards stay the same height; typo sample unchanged; a real result shows the same line"
+    ref: S7-T32
+  - kind: merge
+    text: "Merge #171 (S7-T32) after those checks"
+    ref: S7-T32
+  - kind: manual-check
     text: "S7-T33 (#169): npx playwright install firefox webkit; npm run dev, then git status shows AGENTS.md unchanged (Next may remove an old block once); after #170 merges, npm run e2e:record then npm run e2e: 4 specs x 3 browsers = 12 passes"
     ref: S7-T33
   - kind: merge
