@@ -500,6 +500,7 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 - **Replay:** an Octokit `hook.wrap('request')` that answers `pulls.get` and `pulls.listFiles` from `{ pull, files }` (status and data). All listFiles pages are saved as one array. Recorded HTTP errors replay as Octokit errors, so a 404 fixture works. Any other call, or a missing recording, throws `e2e replay: No e2e recording for owner/repo#n … npm run e2e:record`, and GitHub is never called.
 - **Files:** the PR list is `e2e/recorded-prs.json`. Recordings are named `owner__repo__n.json` (lowercase), and `E2E_RECORDINGS_DIR` overrides the folder (for unit tests). The recording code in `lib/github/e2e/recordings.ts` is shared with the record script.
 - **Runner:** `scripts/e2e.mjs` handles `--live` by unsetting the flag. The app runs on port 3210 (`E2E_PORT`) on 127.0.0.1. Failure traces go to `.e2e-results/`, with trace screenshots off.
+- **`.mts` (user, 2026-12-16):** `recordings.ts` became `recordings.mts` (51b2b93) to silence Node's MODULE_TYPELESS_PACKAGE_JSON warning from the record script. The user turned down a root `"type": "module"`, which would break `npm start` (the CommonJS `build/server.js`), and a nested `package.json`.
 
 ## S7-T31. e2e specs for #163 (kimchi, S) — after S7-T30 merges; added by the user, 2026-12-16
 **Scope (user):** #163 only, behaviour and text only; the user keeps the visual checks. **#163 waits for these specs (user, 2026-12-16).**

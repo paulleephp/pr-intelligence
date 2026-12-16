@@ -181,7 +181,7 @@ tasks:
     owner: boba
     status: in-review
     prs: [168]
-    note: "Passed a380ee1; adding lib/github/e2e/package.json (type module), then re-check"
+    note: "51b2b93: recordings.mts (user); kimchi fixes a test import, then re-check"
   - id: S7-T31
     title: e2e specs for #163
     owner: kimchi
@@ -241,6 +241,9 @@ waiting_on_user:
     ref: S7-T29
   - kind: manual-check
     text: "S7-T30 (#168), after kimchi's smoke spec: the 6 steps in the PR's Manual checks (install Chromium, record, run, missing recording, --live, production build ignores the flag)"
+    ref: S7-T30
+  - kind: manual-check
+    text: "Re-run npm run e2e:record: boba's check overwrote the fixtures#2 recording with 401s"
     ref: S7-T30
   - kind: merge
     text: "Merge #168 (S7-T30) after those checks; S7-T31 and #163 wait for it"
