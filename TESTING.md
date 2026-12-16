@@ -1,6 +1,6 @@
 # Testing Standards
 
-**Vitest** handles unit and integration tests, for both backend and frontend. **React Testing Library** is used for components. **Playwright** is planned but not installed. Agents never run a browser on the Mac, headless or not (AGENTS.md "No browsers, no heavy commands"); the user does all visual and browser checks.
+**Vitest** handles unit and integration tests, for both backend and frontend. **React Testing Library** is used for components. **Playwright** runs end-to-end specs in `e2e/` (pilot for #163; S7-T30 and S7-T31, 2026-12-16). Agents write the specs but never run them: only the user runs `npm run e2e`, and agents never run a browser on the Mac, headless or not (AGENTS.md "No browsers, no heavy commands"). The user also does all visual checks, which the specs leave out.
 
 Don't hard-code test counts or coverage figures in this file, because they go stale. Run `npm test -- --run` or `npm run test:coverage` for current numbers.
 
@@ -211,6 +211,22 @@ npm test -- --run && npx tsc --noEmit && npm run check && npm run build
 - **`npm run check` runs Biome** (`biome check`: lint, formatting and import order; `biome.jsonc`: single quotes, semicolons only where needed; `design/` isn't formatted). It fails on any of them. `npm run lint` checks lint rules only and misses formatting, so use `check` before committing. Biome skips what `.gitignore` ignores, `public/`, `*.md` files, and any file over 10 KB.
 - **Don't run `lint:fix` / `check:fix` without reading the diff:** one fix it offers turns the Octokit mock's `function` into an arrow function, which breaks `new Octokit()`. Intentional patterns carry a `biome-ignore` comment with the reason.
 
+## Fixture PRs for manual checks
+
+Open PRs with known contents live in the public repo [`paulleephp/pr-intelligence-fixtures`](https://github.com/paulleephp/pr-intelligence-fixtures#readme) (S7-T28, 2026-12-16). Its README lists every PR with the result the app should show, checked against our real `analyzeDiff`. Use them in "Manual checks" notes instead of hunting for public PRs.
+
+- **Never merge a fixture PR**; it has to stay open to be analyzed. A new scenario is a new branch and PR, added to the README, pushed with the App token (AGENTS.md "Identity").
+- **Fake data only:** no real secrets, names or hosts. Values in `.env` files must read as fake, so GitHub's secret scanning stays quiet.
+- When a rule or the page changes what a fixture shows, kimchi updates its PR description and the README in the same task.
+
+## End-to-end specs (Playwright)
+
+A pilot covering #163 (S7-T30 and S7-T31, user, 2026-12-16). Setup details land with S7-T30.
+- **Only the user runs them,** locally: `npm run e2e`. Agents (kimchi) write the specs and never run them. No CI job.
+- **Behaviour and text only:** what's shown, counts, exact sentences, keyboard. Colours, layout and phone widths stay manual checks, and no screenshots are saved.
+- **Recorded GitHub data by default:** GitHub's responses for each fixture PR are saved in the gitignored `.e2e-recordings/` in the main checkout, and the server replays them when `E2E_RECORDINGS=1` (set by `npm run e2e`). The user refreshes them with `npm run e2e:record` after a fixture changes. `npm run e2e -- --live` checks against real GitHub when an issue needs it. Replay never works in the production build.
+- Selectors: roles, accessible names and visible text first, `data-testid` only when nothing else works.
+
 ## Tips
 
 - **Probe before writing tests.** To see what the engine does with many inputs, write a throwaway `lib/__tests__/zz-probe.test.ts` that runs `analyzeDiff` on each case and prints the findings, then delete it.
@@ -233,6 +249,6 @@ npm test -- --run && npx tsc --noEmit && npm run check && npm run build
 | Issue | Impact | Fix |
 |---|---|---|
 | Rule coverage incomplete | R001, R012 and R014 have only a few cases (in `aggregate.test.ts` / `rules.js-ts-scope.test.ts`) | Add a `rules.<RULE_ID>.test.ts` file for each |
-| No browser E2E tests | Playwright isn't installed. Component and integration tests run in happy-dom, so they can't catch real layout, CSS or `next/image` behavior | Add Playwright for a smoke flow once the UI settles |
+| Few browser E2E tests | Only #163's card has Playwright specs (pilot, S7-T30/T31), run by the user. Elsewhere component and integration tests run in happy-dom, so they can't catch real layout, CSS or `next/image` behavior | Widen e2e if the pilot works out |
 | `.vue` / `.svelte` not scanned for HTML injection (KNOWN GAP; fix in S7-T18) | Decided 2026-11-23: the other code-pattern rules stay off for these files, but they should be scanned for the innerHTML part of R016. 4 `it.fails` in `rules.R016.test.ts`: 2 DOM sinks in `<script>` and 2 framework raw-HTML directives (`v-html`, `{@html}`). Vue's and Svelte's auto-escaping doesn't make the gap redundant: these opt-outs and direct DOM writes bypass it, as `dangerouslySetInnerHTML` does in React | Run R016's HTML-injection patterns on these files; add patterns for the two directives |
 | Dockerfile edge cases (untested, low priority) | `Dockerfile.md` and `Dockerfile.json` count as Dockerfiles. The old `ENV KEY value` form and `*.Dockerfile` names aren't detected | Not decided |

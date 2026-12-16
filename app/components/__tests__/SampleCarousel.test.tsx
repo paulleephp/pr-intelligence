@@ -146,8 +146,8 @@ describe('SampleCarousel', () => {
       .getAllByRole('listitem')
       .map((row) => Number(row.lastElementChild?.textContent))
 
-    expect(barCounts).toEqual([0, 1, 3, 1, 3])
-    expect(within(high).getByRole('img', { name: '5 findings by severity' })).toBeInTheDocument()
+    expect(barCounts).toEqual([0, 1, 0, 2, 3])
+    expect(within(high).getByRole('img', { name: '3 findings by severity' })).toBeInTheDocument()
     expect(within(none).queryByText('Files by severity')).not.toBeInTheDocument()
     expect(within(none).getByText('Files changed').nextElementSibling).toHaveTextContent('3')
     expect(within(none).getByText('Lines changed').nextElementSibling).toHaveTextContent('7')

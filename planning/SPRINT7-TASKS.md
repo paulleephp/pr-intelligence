@@ -387,7 +387,7 @@ Replaces boba's task A (splitting `LITERAL_AFTER` into code, config and shell fi
 **Tests (kimchi, after merge):** remove or rewrite the tests for retired rules; R007 gives nothing on `.env`, YAML and shell but still flags quoted secrets in JS/TS; each note kind with a path example; Zod schema.
 **Docs (mochi, on merge):** AGENTS.md Language Scope and `docs/DESIGN-DECISIONS.md`; `docs/KNOWN-LIMITATIONS.md` (remove the retired rules; R007 now JS/TS only); `docs/RULES.md`; `REGRESSION-TESTS.md`.
 
-## S7-T23. R007 name rules as data instead of 102 long regexes (boba, M) — after S7-T22 merges; added by the user, 2026-12-11
+## S7-T23. R007 name rules as data instead of 102 long regexes (boba, M) — ready to merge (#167, banh-mi passed 6f5d3db); added by the user, 2026-12-11
 **Why (user, 2026-12-11):** today each name rule (RX-100) is one regex of about 600 characters combining the type-alias lookbehind, the start-of-name lookbehind, `[\w.]*` + name part + rest of name, `ASSIGNMENT` and `LITERAL_AFTER`, built per keyword × file kind: 102 regexes. The user calls this an anti-pattern. Its own PR, separate from S7-T22 (user, 2026-12-11).
 - One regex finds `name = value` pairs and captures the name and the value.
 - Plain code checks the name against plain lists: lower-case it, `.` → `_`, then `includes`, `endsWith` or `split('_')`. Named rules become data, e.g. `{ name: 'GITHUB_TOKEN', parts: ['github_token', 'gh_token'] }`. The type-alias check becomes a plain test on the word before the name.
@@ -402,8 +402,16 @@ Replaces boba's task A (splitting `LITERAL_AFTER` into code, config and shell fi
 **Acceptance:** standard checks pass; the comparison result is in the PR.
 **Tests (kimchi, after merge):** name matching per rule, including `slack_bot_token`; the type-alias case.
 **Docs (mochi, on merge):** CODER.md §13 if a new pattern for list-based checks emerges.
+**Built in #167 (boba, 2026-12-16):** old and new give identical results on 6,000 seeded generated lines (every rule name and spelling, type aliases, each assignment form and value kind, public SSH keys, several pairs per line), for each detector and the combined report: 0 differences. Beyond the brief:
+- `ASSIGNED_NAME` (`lib/diff/regex/secret/names.ts`, new, no number) captures the name in a lookahead, so it doesn't consume the value and a name inside a value is still found.
+- **Slack stays a small regex on the name** (`SLACK_TOKEN_NAME`, keeps RX-113): a "starts with `slack_`, ends with `_token`" list check would match `slack_b.x_token`, which the old rule doesn't.
+- **Keyword rules match the keyword as written** (`api.key` and `api_key` stay separate), so the finding names the same keyword; only the named rules read `.` as `_`.
+- **`GENERIC_SECRET` (RX-097) is unchanged** and runs after the named rules: its `\b` start differs from a whole-name check, so as data it would change results.
+- **`LITERAL_AFTER`'s quote is a named group** (`\k<quote>`), so it fits in one regex with the name and value groups; RX-093 keeps its number.
+- **RX retired:** RX-100 and RX-107 to RX-117, except RX-113 (now `SLACK_TOKEN_NAME`). POLISH-TASKS "Still numbered" list on merge.
+- **Tests (kimchi, after the code passes):** `regex.backtracking.test.ts` "collects the rule regexes" reads `.regex` from `SECRET_NAME_RULES`/`KEYWORD_RULES`, which are data now (the one failing test, and tsc errors there); plus the brief's name-matching tests, including `slack_bot_token` and the type alias.
 
-## S7-T24. Show the "look at these files" list (takoyaki, S–M) — ready to merge (#163, banh-mi passed f31fb06); added by the user, 2026-12-11
+## S7-T24. Show the "look at these files" list (takoyaki, S–M) — in review (#163, banh-mi passed f31fb06; held for the e2e specs, S7-T31); added by the user, 2026-12-11
 Recount `severityCounts` in the landing samples too: R001 findings are low after S7-T25 (boba). Build D19's design with `analysis.filesToReview` from S7-T22 (#145), and replace the "Not JS/TS" placeholder label for the `not-js-ts` unscanned reason with D19's copy. Update the landing samples (`app/components/landing/samples.ts`), which count R003/R005 findings. Remove anything in the UI that only showed the retired rules (e.g. empty Affected Areas). Neutral styling, as D19 has it: these aren't findings. Ships to `main` in the same release as S7-T22.
 **Acceptance:** standard checks; "Manual checks" note for the user (a PR touching `.env`, a migration and `package.json`; what the list shows at mobile and desktop widths).
 **Tests (kimchi, on the PR branch after review):** rendering per kind; no list when there are no such files.
@@ -441,7 +449,7 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 - **`RISK_RULES` R008** is now "Review size" with severity low (the lowest band; the real severity comes from the bands).
 - **New regexes, no numbers (user, 2026-12-15; RX-126 to RX-130 removed in 3eba922):** fixture/mock folder, locale folder, tool config file, stories file (`lib/diff/regex/review-size.ts`), trailing comma (`lib/diff/regex/formatting.ts`).
 - **Tests (kimchi, 2b51dd4):** `rules.R008.test.ts` (bands and aggregate), `review-size.test.ts` (what counts), `blast-radius.largest-file.test.ts`, plus schema tests for `reviewSize` and `largestFile`. For the TESTING.md R008 note on merge.
-- **UI (takoyaki, 2026-12-16):** "No JS/TS lines to count" covers both a PR with no JS/TS and one whose JS/TS lines are all excluded (tests, config, fixtures, formatting), as D20's `size-states.html` labels it. The Blast radius help text waits for S7-T7.
+- **UI (takoyaki, 2026-12-16):** "No JS/TS lines to count" covers both a PR with no JS/TS and one whose JS/TS lines are all excluded (tests, config, fixtures, formatting), as D20's `size-states.html` labels it. The Blast radius help text waits for S7-T7. Built in #166: the R008 row is a plain inset row, not expandable, since no file findings sit under it.
 
 ## S7-T27. "Get an AI review": our findings as context, and where to get one (galbi D21, boba, takoyaki; S) — **ON HOLD until S7-T16 Part 3**; added by the user, 2026-12-12
 **Why (user, 2026-12-12):** full AI reviewers such as Greptile and Bugbot will review better than we can; our job is better information. Point users to them and hand them our findings as context, so they can run those tools themselves. Goes ahead only if S7-T16 Part 3 (Run B) shows our findings improve their reviews; if so, it replaces the built-in Claude call (S7-T2, S7-T4).
@@ -452,7 +460,7 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 **Design first:** D21 (galbi). Then takoyaki builds; kimchi tests the copied text and the links.
 **Docs (mochi, on go):** `docs/DESIGN-DECISIONS.md` (Planned features → shipped), `docs/FEATURES.md`.
 
-## S7-T28. Fixture PRs for manual checks (kimchi, S) — can start now; added by the user, 2026-12-15
+## S7-T28. Fixture PRs for manual checks (kimchi, S) — done (13 PRs, 2026-12-16); added by the user, 2026-12-15
 **Why (user, 2026-12-15):** manual checks need PRs with known contents. Borrowed PRs from other projects change or disappear, and each check means hunting for a new example. The user created the public repo **`paulleephp/pr-intelligence-fixtures`** (empty) for this, with kimchi driving it.
 **How:** one branch and one open PR per scenario, never merged, so the PR stays analyzable. Each PR's description says, in a line or two, what the app should show for it. A README in the fixtures repo lists every PR with its link and expected result (kimchi writes it; the "only mochi edits .md" rule covers this repo, not that one). Seed `main` with a small JS/TS app (a few files under `src/`, a `package.json`, a test folder) so the PRs have something to change.
 **Fake data only:** no real secrets, names or hosts. `.env` values must read as fake (`EXAMPLE_KEY=not-a-real-key`), so GitHub's secret scanning doesn't flag them. Keep in mind that a fixture meant to trigger R007 has to look like a secret to our rules without being one.
@@ -465,7 +473,7 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 **Access:** agents push through the shared GitHub App. If the App isn't installed on the new repo, kimchi tells mochi, and the user installs it; no personal tokens.
 **Acceptance:** scenarios 1–4 open, each with its expected result, before the user's #163 checks if possible; the S7-T26 ones before takoyaki's S7-T26 UI PR. kimchi sends mochi the list of PR links; mochi adds a "Fixture PRs" section to TESTING.md pointing to the fixtures README.
 
-## S7-T29. GitHub App token helper for agents (boba, XS) — ready to merge (#165, banh-mi passed debe149); added by the user, 2026-12-16
+## S7-T29. GitHub App token helper for agents (boba, XS) — merged (#165, 2026-12-16); added by the user, 2026-12-16
 **Why (user, 2026-12-16):** agents are meant to push through the shared GitHub App, but nothing makes an App token, so they've been pushing with the user's own `gh` login. The user installed the App on `pr-intelligence-fixtures` (S7-T28) and chose a helper over handing out tokens.
 **What:** a small script, `scripts/gh-app-token.mjs` (Node, no new dependency if `node:crypto` can sign the RS256 JWT), that reads `github_app.app_id`, `installation_id` and `private_key_path` from the local `agents.yaml` (main checkout), makes an installation access token and prints only the token. Agents use it as `GH_TOKEN=$(node scripts/gh-app-token.mjs) gh …`, and for git over HTTPS through the same token (document the exact push command).
 **Rules:** the script holds no secret and prints nothing but the token. Never log, commit or copy the key or a token; no token in a file, a commit, a PR or a message. Errors name the missing field, not its value. Tokens last an hour; make a new one per session or push.
@@ -473,3 +481,34 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 **Built in #165 (boba, 2026-12-16):** the installation covers `pr-intelligence` and `pr-intelligence-fixtures` (boba's read call; the push and PR went through the App token). `agents.yaml` is found at `$AGENTS_YAML`, else in the main checkout (via `git rev-parse --git-common-dir`), so it works from any worktree. A relative `private_key_path` resolves against `agents.yaml`'s folder, and `~` works. No YAML dependency: it reads only the indented lines under `github_app:`. Errors name the field or the file problem, never a value. No tests (a dev tool that calls GitHub). Usage, for AGENTS.md "Identity" on merge:
 - gh: `t=$(node scripts/gh-app-token.mjs) && GH_TOKEN=$t env -u GITHUB_TOKEN gh …`
 - push: `t=$(node scripts/gh-app-token.mjs) && GH_TOKEN=$t git -c credential.helper= -c credential.helper='!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f' push origin HEAD:<branch>`. The `&&` stops when the helper fails; an empty `GH_TOKEN` would fall back to the user's login (banh-mi; fixed in debe149). The empty helper turns off the macOS keychain and git-credential-manager, so the token isn't stored and the user's login isn't used.
+
+## S7-T30. Playwright e2e setup with recorded GitHub data (boba, S–M) — in review (#168); added by the user, 2026-12-16
+**Why (user, 2026-12-16):** #163's manual checks are long and will come back with every UI change. A Playwright pilot turns the behaviour and text checks into specs, and the user keeps the visual ones (colours, layout at 375 and 1280 px). **Only the user runs it**, locally. Agents write the code and specs but never run Playwright, `npm run e2e`, `npm run e2e:record` or `npx playwright install`; the browser rule and the hook are unchanged. No CI job.
+**What:**
+- `@playwright/test` as a devDependency (approved by the user), Chromium only. `playwright.config.ts` starts the app (API and page) on its own port, keeps failure traces in a gitignored folder and saves no screenshots. Vitest skips `e2e/`.
+- **Recordings by default (user, 2026-12-16):** one JSON file per fixture PR holding GitHub's responses as our server receives them (`pulls.get` and `pulls.listFiles`): response bodies only, never request headers or the token. They live in one gitignored folder in the main checkout, `.e2e-recordings/`, which each worktree finds through `git rev-parse --git-common-dir` (as `scripts/gh-app-token.mjs` finds `agents.yaml`). Add it to `.gitignore`.
+- `npm run e2e:record`: the user runs it after a fixture changes or a recording is missing. It fetches the fixture PRs listed for the specs, with the token in `.env`.
+- **Replay:** with `E2E_RECORDINGS=1`, which `npm run e2e` sets, the server's GitHub client reads the recordings instead of calling GitHub, so the server path is still tested. A missing recording fails with a clear message naming `npm run e2e:record`; it never falls back to GitHub quietly.
+- **Never in production:** the flag must have no effect in `build/server.js` or on the deployed server (e.g. the replay code is left out of the production bundle, or the server refuses to start with the flag in production). Show how in the message to mochi.
+- **Live runs:** `npm run e2e -- --live` (or similar) runs the same specs against real GitHub when an issue needs it.
+- `npm run e2e` script; a one-line note in the PR on the user's one-time `npx playwright install chromium`.
+**Acceptance:** `npm run check`, `npx tsc --noEmit`, the unit tests and the build pass; no spec is run by an agent. `Manual checks` for the user: install Chromium, record, run `npm run e2e` with one trivial spec (kimchi), run it with `--live`, and confirm that `build/server.js` ignores the flag.
+**Tests (kimchi, on the PR branch after review):** unit tests for the replay reader (file lookup, missing recording, flag off means GitHub is called) and the production guard; the one trivial smoke spec under `e2e/`.
+**Docs (mochi, on merge):** TESTING.md (e2e section, recordings), AGENTS.md (done with the brief).
+**Built in #168 (boba, 2026-12-16):** the user ran the `@playwright/test` install in boba's session, because the browser hook blocks any command naming Playwright. The lockfile adds only `@playwright/test`, `playwright` and `playwright-core`.
+- **Production guard:** `vite.server.config.mts` defines `process.env.E2E_RECORDINGS` as `undefined` for `build`. The check in `lib/github/client.ts` can then never be true, and the bundler drops the replay code: `build/server.js` contains no trace of it. `npm run dev`, which Playwright starts, keeps the flag.
+- **Replay:** an Octokit `hook.wrap('request')` that answers `pulls.get` and `pulls.listFiles` from `{ pull, files }` (status and data). All listFiles pages are saved as one array. Recorded HTTP errors replay as Octokit errors, so a 404 fixture works. Any other call, or a missing recording, throws `e2e replay: No e2e recording for owner/repo#n … npm run e2e:record`, and GitHub is never called.
+- **Files:** the PR list is `e2e/recorded-prs.json`. Recordings are named `owner__repo__n.json` (lowercase), and `E2E_RECORDINGS_DIR` overrides the folder (for unit tests). The recording code in `lib/github/e2e/recordings.ts` is shared with the record script.
+- **Runner:** `scripts/e2e.mjs` handles `--live` by unsetting the flag. The app runs on port 3210 (`E2E_PORT`) on 127.0.0.1. Failure traces go to `.e2e-results/`, with trace screenshots off.
+- **`.mts` (user, 2026-12-16):** `recordings.ts` became `recordings.mts` (51b2b93) to silence Node's MODULE_TYPELESS_PACKAGE_JSON warning from the record script. The user turned down a root `"type": "module"`, which would break `npm start` (the CommonJS `build/server.js`), and a nested `package.json`.
+
+## S7-T31. e2e specs for #163 (kimchi, S) — after S7-T30 merges; added by the user, 2026-12-16
+**Scope (user):** #163 only, behaviour and text only; the user keeps the visual checks. **#163 waits for these specs (user, 2026-12-16).**
+**How:** after S7-T30 merges, kimchi merges `sprint-7` into #163's branch (no rebase, no force-push) and commits the specs under `e2e/` there, as with any tests on a PR branch. Fixtures #1, #2, #3 and #13 plus the landing samples:
+- the "Files to look at" card: card order and row count; the "Not JS or TS" hover label;
+- groups with counts, opening and closing by click, Enter and Space, and "also Security";
+- no card on fixture #2 (JS/TS only);
+- on #3, the exact sentence "3 files weren't scanned (2 no diff, 1 not JS or TS)";
+- the landing sample finding counts.
+**Selectors:** roles, accessible names and visible text first. If something can't be reached that way, kimchi asks for accessible names or a few `data-testid`s; takoyaki adds them on #163's branch while kimchi hands it over, then hands it back.
+**Acceptance:** kimchi writes the specs but can't run them, so the user's first `npm run e2e` is their first real run; expect a round or two of fixes. banh-mi reviews the specs against this list. Then the user runs `npm run e2e`, does the visual checks (375 and 1280 px, colours) and merges #163.

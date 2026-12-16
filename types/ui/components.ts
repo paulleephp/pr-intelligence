@@ -1,11 +1,13 @@
 import type { Dispatch, ReactNode, Ref, SetStateAction } from 'react'
 import type { BlastRadius, BlastRadiusLevel } from '@/lib/types/diff/blast-radius'
+import type { FileToReview } from '@/lib/types/diff/files-to-review'
 import type { ReviewSize } from '@/lib/types/diff/review-size'
 import type { PrChangeSummary } from '@/lib/types/diff/summary'
-import type { PRAggregate, PRAnalysisResponse } from '@/lib/types/pr/metadata'
+import type { PRAggregate, PRAnalysisResponse, UnscannedFile } from '@/lib/types/pr/metadata'
 import type {
   ChangedFileRow,
   FileSeverity,
+  LookRow,
   PRReport,
   SampleAnalysis,
   SeverityCountMap,
@@ -78,11 +80,11 @@ export interface RiskIndicatorProps {
   /** R008's counted lines; its row comes from ruleCounts (D20). */
   reviewSize?: ReviewSize
   /** Changed files that weren't scanned; mentioned only when there are no findings. */
-  unscannedCount?: number
+  unscanned?: readonly UnscannedFile[]
 }
 
 export interface NoFindingsProps {
-  unscannedCount: number
+  unscanned: readonly UnscannedFile[]
 }
 
 export interface LineChangesProps {
@@ -151,4 +153,18 @@ export interface SampleDotProps {
 
 export interface ReviewSizeRowProps {
   lines: number
+}
+
+export interface FilesToLookAtProps {
+  filesToReview: readonly FileToReview[]
+}
+
+export interface LookRowsProps {
+  rows: readonly LookRow[]
+  /** The tags beside each path: every kind, or in a group the ones the group doesn't say. */
+  tags: (row: LookRow) => string[]
+}
+
+export interface BreakablePathProps {
+  filename: string
 }

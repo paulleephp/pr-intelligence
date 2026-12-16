@@ -8,6 +8,10 @@ export const LABEL = 'text-faint text-xs uppercase tracking-[0.06em]'
 
 export const INSET = 'rounded-inset border border-border bg-inset'
 
+// A neutral pill: the Blast radius level badges and the Files to look at kinds (D19).
+export const PILL =
+  'inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-2.5 py-px font-medium text-xs'
+
 export const COUNT = 'shrink-0 rounded-full bg-page px-2 py-px font-semibold text-xs tabular-nums'
 
 // A row of the blast radius card: label, then value and level badge.

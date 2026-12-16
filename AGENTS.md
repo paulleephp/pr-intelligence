@@ -47,7 +47,7 @@ Rules and severity are fully deterministic; no AI is involved in detection or se
 
 ## Project Roadmap
 
-Sprint status, delivered work and plans: `planning/ROADMAP.md`. Specs and task briefs: `planning/SPRINT<n>.md` and `planning/SPRINT<n>-TASKS.md`. Current status at a glance (tasks, owners, blockers, what's waiting on the user): `planning/status.yaml`, kept by mochi in the same commit as any status change (user, 2026-12-12). Keep sprint and planning detail out of README.md; README is a short reader-facing summary of what the app does today, linking to the details in `docs/` (FEATURES, RULES, KNOWN-LIMITATIONS, DESIGN-DECISIONS, ARCHITECTURE); keep specs and detail out of it (user, 2026-12-12). Known limitations, rule by rule, live in `docs/KNOWN-LIMITATIONS.md`; README links to it with a short summary. When a shipped rule changes what it misses or wrongly flags in JS/TS code (or in `.env` and `package.json`), update that file. Gaps outside JS/TS aren't listed there (user, 2026-12-03).
+Sprint status, delivered work and plans: `planning/ROADMAP.md`. Specs and task briefs: `planning/SPRINT<n>.md` and `planning/SPRINT<n>-TASKS.md`. Task status (owners, blockers, PRs) is on the Fizzy board (https://app.fizzy.do/6336576/boards/03hfdqs9ezg5uz03d4e2bkuow), kept by mochi as each status changes (user, 2026-12-16). What's waiting on the user (merges, checks, decisions, release items) stays in `planning/status.yaml` for the dashboard, kept by mochi in the same commit as the change. Keep sprint and planning detail out of README.md; README is a short reader-facing summary of what the app does today, linking to the details in `docs/` (FEATURES, RULES, KNOWN-LIMITATIONS, DESIGN-DECISIONS, ARCHITECTURE); keep specs and detail out of it (user, 2026-12-12). Known limitations, rule by rule, live in `docs/KNOWN-LIMITATIONS.md`; README links to it with a short summary. When a shipped rule changes what it misses or wrongly flags in JS/TS code (or in `.env` and `package.json`), update that file. Gaps outside JS/TS aren't listed there (user, 2026-12-03).
 
 ## Agent Workflow
 
@@ -74,6 +74,8 @@ Several agents work on this repo at the same time. Agents message each other by 
 
 A hook in the user's Claude Code settings blocks commands and tools that start a browser, in every agent's folder. It doesn't catch everything, and the rule also applies to what it misses. If it blocks you, don't look for a way around it and don't change the hook. If it blocked something that has nothing to do with a browser, tell the user.
 
+**e2e tests (user, 2026-12-16, S7-T30):** Playwright specs live in `e2e/`. Agents may write them, but **only the user runs them** (`npm run e2e`, `npm run e2e:record`, `npx playwright install`). Agents never run these commands, not even once to see if a spec works; the rule and the hook above are unchanged. A spec the user hasn't run counts as not checked.
+
 If something can only be checked in a browser, don't check it. Write it down for the user, as below, and carry on.
 
 Several agents share one Mac, so other resource-heavy commands are out too. This applies to every agent, including reviews.
@@ -95,7 +97,14 @@ Git checks out a branch in only one worktree at a time, so:
 - `mochi` commits its own doc changes directly to `sprint-<n>`, without a PR.
 
 ### Identity
-All agents push through one shared GitHub App, so GitHub shows the same bot for everyone. Identify yourself:
+All agents push through one shared GitHub App, so GitHub shows the same bot for everyone. **Use the App token for every GitHub call and push, never the user's own login (user, 2026-12-16, S7-T29).** `scripts/gh-app-token.mjs` reads the App settings from the local `agents.yaml` and prints a token that lasts an hour; run it fresh for each call or push. Start every command with `t=$(…) &&`, so nothing runs if the helper fails: an empty `GH_TOKEN` falls back to the user's login.
+- **gh:** `t=$(node scripts/gh-app-token.mjs) && GH_TOKEN=$t env -u GITHUB_TOKEN gh …`
+- **Push:** `t=$(node scripts/gh-app-token.mjs) && GH_TOKEN=$t git -c credential.helper= -c credential.helper='!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f' push origin HEAD:<branch>`. The empty helper turns off the keychain and credential manager, so the token isn't stored and the user's login isn't used.
+- **Never** print, log, commit or message the token or the App's key.
+- **Workflow files:** the App has no Workflows permission (user, 2026-12-16), so it can't push changes under `.github/workflows/`. Prepare the branch and hand it to the user, who commits and pushes it.
+- The App covers `pr-intelligence` and `pr-intelligence-fixtures`.
+
+Identify yourself:
 - **Commits:** author name = your agent ID (set per worktree: `git config extensions.worktreeConfig true`, then `git config --worktree user.name <id>`), and end the message with an `Agent: <id>` trailer.
 - **PR titles:** `[<id>] S<n>-T<task>: <summary>`, e.g. `[boba] S4-T8: R018 script permission change`.
 - **Reviews and PR comments:** start with `[<id>]`.
