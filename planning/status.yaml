@@ -7,7 +7,7 @@
 # waiting_on_user kind: merge | manual-check | decision | start-session | release
 
 sprint: 7
-updated: 2026-12-15
+updated: 2026-12-16
 
 tasks:
   # JS/TS-only findings (user, 2026-12-11)
@@ -46,7 +46,6 @@ tasks:
     owner: boba
     status: merged
     prs: [164]
-    note: "Backend merged 2026-12-15 (154374e). Must reach main in the same release as S7-T26-UI"
   - id: S7-T26-UI
     title: "Size: R008 row and largest file on the results page"
     owner: takoyaki
@@ -65,19 +64,16 @@ tasks:
     owner: boba
     status: merged
     prs: [151, 156]
-    note: "Test follow-up #156 merged. At the release: the user reruns the server setup and the checks in the private notes"
   - id: S7-T20
     title: Overall request budget (private brief)
     owner: boba
     status: merged
     prs: [152, 153]
-    note: "403 follow-up #157 with tests #158 merged"
   - id: S7-T21
     title: Analysis timing and regex check (private brief)
     owner: boba
     status: merged
     prs: [155]
-    note: "Part 1 done (#154 closed unmerged); part 2: guard test #155"
   - id: M1
     title: Usage metrics recording (SQLite)
     owner: boba
@@ -109,7 +105,6 @@ tasks:
     owner: takoyaki
     status: merged
     prs: [159]
-    note: "Firefox trackpad scroll stop after a fast fling (user, 2026-12-15) is dev-only (npm run dev), not on the live site; no fix (S7-T6b dropped)"
   - id: S7-T8
     title: Repository info for the PR
     owner: boba
@@ -168,7 +163,6 @@ tasks:
     title: Fixture PRs for manual checks (pr-intelligence-fixtures)
     owner: kimchi
     status: merged
-    note: "Done 2026-12-16: 13 fixture PRs (#1-#13) in pr-intelligence-fixtures; s2 is #13, pushed by the user"
   - id: S7-T29
     title: GitHub App token helper for agents
     owner: boba
@@ -179,9 +173,9 @@ tasks:
   - id: S7-T30
     title: Playwright e2e setup with recorded GitHub data
     owner: boba
-    status: in-review
+    status: ready-to-merge
     prs: [168]
-    note: "51b2b93: recordings.mts (user); kimchi fixes a test import, then re-check"
+    note: "banh-mi passed f3003d7 (code and tests), CI green"
   - id: S7-T31
     title: e2e specs for #163
     owner: kimchi
