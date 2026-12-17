@@ -12,8 +12,9 @@ readonly SOURCE
 readonly BASE=/opt/pr-intelligence
 readonly ENV_FILE=/etc/pr-intelligence.env
 readonly CDN_ONLY=/etc/pr-intelligence-cdn-only
-readonly ORIGIN_CERT=/etc/caddy/origin/cert.pem
-readonly ORIGIN_KEY=/etc/caddy/origin/key.pem
+readonly ORIGIN_DIR=/etc/caddy/origin
+readonly ORIGIN_CERT=$ORIGIN_DIR/cert.pem
+readonly ORIGIN_KEY=$ORIGIN_DIR/key.pem
 # The firewall rules for the CDN's ranges carry this comment, so a refresh can find old ones.
 readonly CDN_RULE=cdn
 
@@ -122,10 +123,16 @@ check_cdn_only() {
     echo "--cdn-only needs the CDN's origin certificate in $ORIGIN_CERT and $ORIGIN_KEY" >&2
     exit 1
   fi
-  # Caddy runs as the caddy user, which must read the key; nobody else may.
-  chown root:caddy "$ORIGIN_CERT" "$ORIGIN_KEY"
+  # Caddy runs as the caddy user, which must read the key; nobody else may. `caddy validate` runs
+  # as root, so it wouldn't notice if caddy couldn't.
+  chown root:caddy "$ORIGIN_DIR" "$ORIGIN_CERT" "$ORIGIN_KEY"
+  chmod 750 "$ORIGIN_DIR"
   chmod 644 "$ORIGIN_CERT"
   chmod 640 "$ORIGIN_KEY"
+  if ! runuser -u caddy -- test -r "$ORIGIN_KEY"; then
+    echo "The caddy user can't read $ORIGIN_KEY. Check the folders above it" >&2
+    exit 1
+  fi
   touch "$CDN_ONLY"
 }
 
@@ -184,7 +191,10 @@ install_caddy_config() {
   staging=$(mktemp -d)
   install -m 644 "$SOURCE/Caddyfile" "$SOURCE/cdn-ranges.caddy" "$staging/"
   install -m 644 "$SOURCE/$tls" "$staging/tls.caddy"
-  caddy validate --adapter caddyfile --config "$staging/Caddyfile"
+  if ! caddy validate --adapter caddyfile --config "$staging/Caddyfile"; then
+    rm -rf "$staging"
+    exit 1
+  fi
   install -m 644 "$staging"/{Caddyfile,cdn-ranges.caddy,tls.caddy} /etc/caddy/
   rm -rf "$staging"
 }
