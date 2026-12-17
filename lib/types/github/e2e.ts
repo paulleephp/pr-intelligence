@@ -10,4 +10,9 @@ export interface PrRecording {
   files: RecordedResponse
 }
 
-export type RecordedRequest = keyof PrRecording
+// One fixture repository's recording (S7-T35): repos.get and repos.getLatestRelease. Kept apart
+// from PrRecording because these requests have no PR number, and PRs in one repo share them.
+export interface RepoRecording {
+  repo: RecordedResponse
+  release: RecordedResponse
+}
