@@ -387,7 +387,7 @@ Replaces boba's task A (splitting `LITERAL_AFTER` into code, config and shell fi
 **Tests (kimchi, after merge):** remove or rewrite the tests for retired rules; R007 gives nothing on `.env`, YAML and shell but still flags quoted secrets in JS/TS; each note kind with a path example; Zod schema.
 **Docs (mochi, on merge):** AGENTS.md Language Scope and `docs/DESIGN-DECISIONS.md`; `docs/KNOWN-LIMITATIONS.md` (remove the retired rules; R007 now JS/TS only); `docs/RULES.md`; `REGRESSION-TESTS.md`.
 
-## S7-T23. R007 name rules as data instead of 102 long regexes (boba, M) — ready to merge (#167, banh-mi passed 6f5d3db); added by the user, 2026-12-11
+## S7-T23. R007 name rules as data instead of 102 long regexes (boba, M) — merged (#167, 2026-12-17); added by the user, 2026-12-11
 **Why (user, 2026-12-11):** today each name rule (RX-100) is one regex of about 600 characters combining the type-alias lookbehind, the start-of-name lookbehind, `[\w.]*` + name part + rest of name, `ASSIGNMENT` and `LITERAL_AFTER`, built per keyword × file kind: 102 regexes. The user calls this an anti-pattern. Its own PR, separate from S7-T22 (user, 2026-12-11).
 - One regex finds `name = value` pairs and captures the name and the value.
 - Plain code checks the name against plain lists: lower-case it, `.` → `_`, then `includes`, `endsWith` or `split('_')`. Named rules become data, e.g. `{ name: 'GITHUB_TOKEN', parts: ['github_token', 'gh_token'] }`. The type-alias check becomes a plain test on the word before the name.
@@ -520,7 +520,7 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 **Acceptance:** standard checks; `Manual checks`: the samples at 375 and 1280 px.
 **Built in #171 (takoyaki, 2026-12-16):** the Not scanned line is one shared component, `severity/NotScannedNote.tsx`, used by the samples and by real results, so the wording can't drift. Each sample has an `unscanned` list with made-up paths (two migrations and `package.json`). The samples have no file list, so this line is their only Not scanned marker.
 
-## S7-T33. Turn off Next's AGENTS.md block; e2e in three browsers (boba, XS) — added by the user, 2026-12-16
+## S7-T33. Turn off Next's AGENTS.md block; e2e in three browsers (boba, XS) — merged (#169, 2026-12-17); added by the user, 2026-12-16
 - **`agentRules: false` in `next.config.ts` (user, 2026-12-16):** `next dev` (so `npm run dev` and `npm run e2e`) writes a "nextjs-agent-rules" block into AGENTS.md in every worktree and re-adds it when removed. Next's own log says `agentRules: false` turns it off (`next/dist/server/lib/start-server.js`). Until S7-T15 removes Next.js.
 - **Firefox and WebKit projects in `playwright.config.ts`** beside Chromium, per the user's e2e principle ("high-impact, user-visible journeys across real browsers", 2026-12-16). The user installs them once with `npx playwright install firefox webkit`.
 **Acceptance:** standard checks; no agent runs Playwright or `npm run dev`. `Manual checks`: run `npm run dev`, then `git status` shows AGENTS.md unchanged; `npm run e2e` runs every spec in all three browsers.

@@ -34,7 +34,7 @@ Rules and severity are fully deterministic; no AI is involved in detection or se
 | Database | None yet. Usage metrics (M1, `planning/METRICS-AND-PRIVACY.md`) will use SQLite on our own server (user, 2026-12-09). A Supabase verdict cache is deferred until after Sprint 7 |
 | DB client / ORM | To be decided if the cache is picked up (recommended: Supabase JS client) |
 | DB management | Supabase MCP server (agents manage schema and migrations through it; see `planning/SPRINT8.md`) |
-| Testing | Vitest (Playwright planned) |
+| Testing | Vitest; Playwright e2e specs in `e2e/`, run by the user only |
 | CI/CD | GitHub Actions: CI on every PR (`checks`, P17, #61); deploy on merge to `main` (P18) |
 | Hosting | Our own server, deployed on merge to `main`. Details are private: `private/HOSTING-AND-SECURITY.md` |
 
