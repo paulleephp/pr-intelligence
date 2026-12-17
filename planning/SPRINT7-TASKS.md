@@ -550,5 +550,5 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 - Agents don't run `npm run e2e:record` or `npm run e2e`. After the merge, the user re-records and runs the specs.
 **Tests (kimchi):** replay returns the recorded repository and release, and a recorded 404 gives null.
 
-## S7-T36. CDN in front of the site against floods (the user + boba, S) — merged (#176), deployed (#177); rollout by the user; added by the user, 2026-12-17
+## S7-T36. CDN in front of the site against floods (the user + boba, S) — done 2026-12-17 (#176, fix #179; rolled out and checked by the user); added by the user, 2026-12-17
 The brief is in the private notes (`private/HOSTING-AND-SECURITY.md`, S7-T36). The PR stays general: a CDN in front of the site absorbs request floods, and the per-visitor limit keeps counting the real visitor. Rollout steps and manual checks are for the user.
