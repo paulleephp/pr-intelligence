@@ -25,7 +25,7 @@ waiting_on_user:
     text: "Merge #170 (S7-T34, test-only; either order with #169)"
     ref: S7-T34
   - kind: merge
-    text: "Merge #167 (S7-T23, R007 name rules as data; no manual checks)"
+    text: "Merge #167 (S7-T23; now also removes its RX numbers, user) after banh-mi re-checks; no manual checks"
     ref: S7-T23
   - kind: manual-check
     text: "Optional: after the next agent push, GitHub shows the App as the actor, not your account"
