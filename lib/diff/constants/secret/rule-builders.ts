@@ -61,6 +61,7 @@ export const sshKeywordRules = (keywords: readonly string[]): NameRule[] =>
     const mayContinue = PRIVATE_KEY_PATTERNS.includes(keyword)
     return {
       name: keyword,
+      // Private-key keyword: anywhere in the name. Others: at its end. Value: not a public key.
       matches: ({ name, value }) =>
         (mayContinue ? name.includes(keyword) : name.endsWith(keyword)) && !isPublicKey(value),
     }
