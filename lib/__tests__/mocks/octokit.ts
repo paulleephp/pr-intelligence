@@ -7,9 +7,13 @@
  *   vi.mock("@octokit/rest", () => ({ Octokit: mockOctokit }));
  */
 import { vi } from 'vitest'
+import { releaseData, repoData } from '../fixtures/github-repository'
 
 export const mockPullsGet = vi.fn()
 export const mockListFiles = vi.fn()
+/** By default the repository is found and has a release (S7-T8); mockReset brings these back. */
+export const mockReposGet = vi.fn(async () => ({ data: repoData }))
+export const mockGetLatestRelease = vi.fn(async () => ({ data: releaseData }))
 /** client.ts registers its budget hooks on these when it loads (S7-T20). */
 export const mockHookAfter = vi.fn()
 export const mockHookError = vi.fn()
@@ -32,6 +36,7 @@ export const mockPaginate = vi.fn(
 export const mockOctokit = vi.fn(function () {
   return {
     pulls: { get: mockPullsGet, listFiles: mockListFiles },
+    repos: { get: mockReposGet, getLatestRelease: mockGetLatestRelease },
     paginate: mockPaginate,
     hook: { after: mockHookAfter, error: mockHookError },
   }

@@ -5,6 +5,9 @@ export const CHANGED_FILES_PER_PAGE = 100
 /** PRs with more files are refused, because every page of files costs a GitHub request. */
 export const MAX_CHANGED_FILES = 300
 
+/** The repository website is shown as a link only with one of these protocols (S7-T8). */
+export const WEBSITE_PROTOCOLS = ['http:', 'https:']
+
 export const PR_STATUS_MAP = {
   OPEN: 'open',
   CLOSED: 'closed',
@@ -19,7 +22,7 @@ export const GITHUB_RATE_LIMIT_EXHAUSTED = '0'
 /**
  * Requests left in the token's hour below which the site answers "busy" without calling GitHub.
  * Leaves room for calls made outside the site (the deploy check) and for analyses already
- * running, each of which can use up to 5 requests.
+ * running: a PR's metadata takes 3 requests and its analysis up to 4.
  */
 export const GITHUB_BUDGET_RESERVE = 500
 

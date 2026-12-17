@@ -3,6 +3,7 @@
  * Organized by API endpoint response. The Octokit mock itself is in ../mocks/octokit.ts.
  */
 import { HTTP_STATUS } from '../../constants'
+import { mappedRepository, prBaseRepo } from './github-repository'
 
 export const octokit = {
   /**
@@ -24,7 +25,7 @@ export const octokit = {
       labels: [],
       head: { repo: { url: 'https://api.github.com/repos/testuser/repo' } },
       base: {
-        repo: { url: 'https://api.github.com/repos/owner/repo' },
+        repo: prBaseRepo,
         ref: 'main',
       },
       html_url: 'https://github.com/owner/repo/pull/123',
@@ -53,7 +54,7 @@ export const octokit = {
       ],
       head: { repo: { url: 'https://api.github.com/repos/user/repo' } },
       base: {
-        repo: { url: 'https://api.github.com/repos/owner/repo' },
+        repo: prBaseRepo,
         ref: 'main',
       },
       html_url: 'https://github.com/owner/repo/pull/1',
@@ -79,7 +80,7 @@ export const octokit = {
       labels: null,
       head: { repo: { url: 'https://api.github.com/repos/user/repo' } },
       base: {
-        repo: { url: 'https://api.github.com/repos/owner/repo' },
+        repo: prBaseRepo,
         ref: 'main',
       },
       html_url: 'https://github.com/owner/repo/pull/1',
@@ -159,7 +160,8 @@ export const octokit = {
 
 /**
  * What fetchPRMetadata should return for octokit.pullsGetSuccess
- * (snake_case dates become camelCase; everything else is copied through).
+ * (snake_case dates become camelCase; everything else is copied through), with the repository
+ * from ./github-repository.ts.
  */
 export const mappedPRMetadata = {
   number: 123,
@@ -177,6 +179,7 @@ export const mappedPRMetadata = {
   head: { repo: { url: 'https://api.github.com/repos/testuser/repo' } },
   base: { repo: { url: 'https://api.github.com/repos/owner/repo' }, ref: 'main' },
   html_url: 'https://github.com/owner/repo/pull/123',
+  repository: mappedRepository,
 }
 
 /**

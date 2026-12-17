@@ -1,3 +1,4 @@
+import { mappedRepository } from '@/lib/__tests__/fixtures/github-repository'
 import { analyzeDiff, summarizePr } from '@/lib/diff/core'
 import type { ChangedFile, PRAnalysisResponse } from '@/lib/types/pr/metadata'
 import type { PRMetadata } from '@/types/pr/metdata'
@@ -24,6 +25,7 @@ export const mockPRMetadataSuccess: PRMetadata = {
     ref: 'main',
   },
   html_url: 'https://github.com/owner/repo/pull/123',
+  repository: mappedRepository,
 }
 
 /**
