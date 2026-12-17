@@ -19,22 +19,22 @@ export const SECRET_MESSAGES: Readonly<Record<string, string>> = {
 }
 
 export const SECRET_VALUE_RULES: readonly SecretScan[] = [
-  // RX-101: the header line of a private key of any type.
+  // The header line of a private key of any type.
   //   Matches: `-----BEGIN RSA PRIVATE KEY-----`  Doesn't match: `-----BEGIN PUBLIC KEY-----`
   valueRule('PRIVATE_KEY', /-----BEGIN [A-Z ]*PRIVATE KEY-----/),
-  // RX-102: an AWS access key ID: AKIA (or ASIA, temporary) and exactly 16 capitals or digits.
+  // An AWS access key ID: AKIA (or ASIA, temporary) and exactly 16 capitals or digits.
   //   Matches: `AKIA` + 16 characters  Doesn't match: `AKIAIOSFODNN7XAMPL3` (15)
   valueRule('AWS_ACCESS_KEY', /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/),
-  // RX-103: a GitHub token: ghp_, gho_, ghu_, ghs_, ghr_ or github_pat_ and 20 or more characters.
+  // A GitHub token: ghp_, gho_, ghu_, ghs_, ghr_ or github_pat_ and 20 or more characters.
   //   Matches: `ghp_` + 36 characters  Doesn't match: `ghp_abc`
   valueRule('GITHUB_TOKEN', /\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})/),
-  // RX-104: a Slack token: xox, a type letter, `-` and 10 or more characters.
+  // A Slack token: xox, a type letter, `-` and 10 or more characters.
   //   Matches: `xoxb-` + 10 or more characters  Doesn't match: `xoxb-abc`
   valueRule('SLACK_TOKEN', /\bxox[abposr]-[A-Za-z0-9-]{10,}/),
-  // RX-105: a live Stripe key, secret (sk) or restricted (rk), with 16 or more characters.
+  // A live Stripe key, secret (sk) or restricted (rk), with 16 or more characters.
   //   Matches: `sk_live_` + 16 or more characters  Doesn't match: `sk_test_…`
   valueRule('STRIPE_SECRET', /\b[sr]k_live_[A-Za-z0-9]{16,}/),
-  // RX-106: a JWT: its header and payload both start with `eyJ`, each with 10 or more characters after.
+  // A JWT: its header and payload both start with `eyJ`, each with 10 or more characters after.
   //   Matches: `eyJhbGciOiJIUzI1NiJ9.eyJ…`  Doesn't match: `eyJhbGciOiJIUzI1.eyJzdWIi`
   valueRule('JWT', /\beyJ[\w-]{10,}\.eyJ[\w-]{10,}/),
 ]
@@ -64,18 +64,18 @@ const NAMED_RULES: readonly NamedRuleData[] = [
   { name: 'JWT_SECRET', parts: ['jwt_secret'] },
 ]
 
-// After these, the catch-all `*_secret` rule (GENERIC_SECRET_RULE, RX-097) runs on the line.
+// After these, the catch-all `*_secret` rule (GENERIC_SECRET_RULE) runs on the line.
 export const SECRET_NAME_RULES: readonly NameRule[] = NAMED_RULES.map(namedRule)
 
 export const KEYWORD_RULES: Record<KeywordScanType, readonly NameRule[]> = {
-  // RX-070's keywords, where an SSH keyword must end the name.
+  // SSH_PATTERNS, where an SSH keyword must end the name.
   //   Matches: `const ssh_key = "abcd1234efgh5678";`
   //   Doesn't match: `const ssh_key_path = "/home/u/.ssh/id_rsa";`
   ssh: sshKeywordRules(SSH_PATTERNS),
-  // RX-068's keywords.
+  // PASSWORD_PATTERNS.
   //   Matches: `const password = "hunter2xyz";`  Doesn't match: `const password = getPassword();`
   password: keywordRules(PASSWORD_PATTERNS),
-  // RX-067's keywords.
+  // API_KEY_PATTERNS.
   //   Matches: `apiKey = "abcd1234efgh5678"`  Doesn't match: `type Keys = "password" | "apiKey";`
   apiKey: keywordRules(API_KEY_PATTERNS),
 }

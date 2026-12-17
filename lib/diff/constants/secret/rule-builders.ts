@@ -15,7 +15,7 @@ export const valueRule = (name: string, regex: RegExp): SecretScan => ({
   regex,
 })
 
-// RX-097: the catch-all `*_secret` rule (GENERIC_SECRET).
+// The catch-all `*_secret` rule (GENERIC_SECRET).
 //   Matches: `client_secret = "abcd1234"`  Doesn't match: `const secret = getSecret();`
 export const GENERIC_SECRET_RULE: SecretScan = {
   name: 'GENERIC_SECRET',

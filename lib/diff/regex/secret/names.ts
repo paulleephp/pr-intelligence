@@ -62,7 +62,7 @@ export const ASSIGNED_NAME = verboseRegex('gi')`
   )
 `
 
-// RX-113: the Slack token name, optionally with words in between, as in slack_bot_token. Run on
+// The Slack token name, optionally with words in between, as in slack_bot_token. Run on
 //   a name alone (ASSIGNED_NAME's name); a `.` can't sit inside the words in between.
 //   Matches: `slack_webhook_token`  Doesn't match: `slack_b.x_token`  (rules.R007.named-rules.test.ts)
 export const SLACK_TOKEN_NAME = verboseRegex`

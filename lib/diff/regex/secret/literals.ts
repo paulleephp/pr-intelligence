@@ -53,7 +53,7 @@ const NOT_UNION = verboseRegex`
   )
 `
 
-// RX-093: a hard-coded value: the piece of every name rule after the assignment
+// A hard-coded value: the piece of every name rule after the assignment
 //   (ASSIGNED_NAME in names.ts and GENERIC_SECRET_RULE). Only JS/TS files are scanned, so the value must be quoted.
 //   Matches: `"hunter2xyz"`  Doesn't match: `hunter2xyz`, `process.env.TOKEN`
 export const LITERAL_AFTER = verboseRegex`
