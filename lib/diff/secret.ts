@@ -9,8 +9,10 @@ import type {
 } from '@/types/diff/secret'
 import type { SecretAnalysis } from '@/types/pr/metadata'
 import { SECRET_SCAN_LINE_LIMIT } from './constants/secret/line-filters'
+import { GENERIC_SECRET_RULE } from './constants/secret/rule-builders'
 import { KEYWORD_RULES, SECRET_NAME_RULES, SECRET_VALUE_RULES } from './constants/secret/rules'
 import { BLOCK_COMMENT_LINE, LOW_RISK_LINE } from './regex/secret/line-filters'
+import { findAssignedNames } from './util/assigned-names'
 import { withLine } from './util/finding-id'
 import {
   getApiKeyFoundData,
@@ -54,8 +56,12 @@ export const detectSSHKeys = (hunks: DiffHunks, filename: string): Pattern | nul
   detectRiskyPatterns({ hunks, filename, type: 'ssh' })
 
 const findNameMatch = ({ code, type }: SecretLineContext): string | null => {
+  const assignedNames = findAssignedNames(code)
   const rules = type === 'secret' ? SECRET_NAME_RULES : KEYWORD_RULES[type]
-  return rules.find((scan) => scan.regex.test(code))?.name ?? null
+  const rule = rules.find((nameRule) => assignedNames.some(nameRule.matches))
+  if (rule) return rule.name
+  const isGenericSecret = type === 'secret' && GENERIC_SECRET_RULE.regex.test(code)
+  return isGenericSecret ? GENERIC_SECRET_RULE.name : null
 }
 
 const findValueMatch = ({ code, type }: SecretLineContext): string | null =>

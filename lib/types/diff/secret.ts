@@ -32,3 +32,22 @@ export type GetSecretReportArg = {
   hunks: DiffHunks
   filename: string
 }
+
+// A name assigned a hard-coded value on one line (ASSIGNED_NAME). The name is lowercased; the
+// value keeps its opening quote.
+export interface AssignedName {
+  name: string
+  value: string
+}
+
+// An R007 name rule: its name, and whether an assigned name on the line is one it looks for.
+export interface NameRule {
+  name: string
+  matches: (assigned: AssignedName) => boolean
+}
+
+// A named rule as data: the parts a name may contain, written with `_` (a `.` in the name counts
+// as `_`), or its own check on the lowercased name, for a name that doesn't fit a list.
+export type NamedRuleData =
+  | { name: string; parts: readonly string[] }
+  | { name: string; check: (name: string) => boolean }

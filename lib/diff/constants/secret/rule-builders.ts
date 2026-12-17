@@ -1,16 +1,12 @@
-import type { SecretScan } from '@/types/diff/secret'
+import type { NamedRuleData, NameRule, SecretScan } from '@/types/diff/secret'
 import { LITERAL_AFTER } from '../../regex/secret/literals'
-import {
-  ASSIGNMENT,
-  NOT_AFTER_TYPE,
-  NOT_PUBLIC_KEY,
-  REST_OF_NAME,
-  SECRET_NAME,
-} from '../../regex/secret/names'
+import { SECRET_NAME } from '../../regex/secret/names'
 import { verboseRegex } from '../../regex/verbose'
-import { PRIVATE_KEY_PATTERNS } from '../patterns'
+import { PRIVATE_KEY_PATTERNS, PUBLIC_KEY_TYPES } from '../patterns'
 
-// A name rule is a name, then an assignment (ASSIGNMENT), then a hard-coded value (LITERAL_AFTER).
+// A name rule recognises a secret-sounding name assigned a hard-coded value. ASSIGNED_NAME finds
+// the names with a hard-coded value on the line; a rule only checks the name (lowercased, with
+// camelCase already split into `_`).
 
 // A value rule recognises a secret by its format, so its regex is used as it is.
 export const valueRule = (name: string, regex: RegExp): SecretScan => ({
@@ -19,7 +15,7 @@ export const valueRule = (name: string, regex: RegExp): SecretScan => ({
   regex,
 })
 
-// RX-097: the catch-all `*_secret` rule (GENERIC_SECRET).
+// The catch-all `*_secret` rule (GENERIC_SECRET).
 //   Matches: `client_secret = "abcd1234"`  Doesn't match: `const secret = getSecret();`
 export const GENERIC_SECRET_RULE: SecretScan = {
   name: 'GENERIC_SECRET',
@@ -30,49 +26,46 @@ export const GENERIC_SECRET_RULE: SecretScan = {
   `,
 }
 
-// RX-100: a name that contains `core`.
-//   Matches: `const gh_token = "abcd1234";`  Doesn't match: `type GITHUB_TOKEN_KIND = "classic";`
-export const assignedNameRules = (
-  name: string,
-  core: RegExp | string,
-  afterCore: RegExp = verboseRegex`${REST_OF_NAME}${ASSIGNMENT}`,
-): SecretScan => ({
-  name,
-  kind: 'name',
-  regex: verboseRegex('i')`
-    ${NOT_AFTER_TYPE}            # not preceded by the word type and whitespace (a type alias)
-    (?<! [\w.] )                 # not preceded by a letter, digit, _ or ., so the match starts
-                                 #   at the first character of the name. Without it, in
-                                 #   type DB_PASSWORD = "…" the match starts at B_PASSWORD,
-                                 #   and the type check above sees D instead of type
-    [\w.]*                       # 0 or more letters, digits, _ or . before the name part,
-                                 #   such as deploy_ in deploy_ssh_key
-    (?: ${core} )                # the name part the rule looks for, such as gh[_.]token
-    ${afterCore}                 # by default, 0 or more letters, digits, _ or . (REST_OF_NAME),
-                                 #   then = or : (ASSIGNMENT). The SSH rules pass their own
-    ${LITERAL_AFTER}             # then a hard-coded value (LITERAL_AFTER)
-  `,
+// In a named rule, `.` and `_` both join words: github.token is github_token.
+const withUnderscores = (name: string): string => name.replaceAll('.', '_')
+
+// A rule with `parts` matches a name that contains one of them, after `.` becomes `_`:
+//   { parts: ['github_token'] } matches `config.github.token` (read as config_github_token).
+// A rule with `check` runs it on the lowercased name as written, `.` included:
+//   { check: (name) => SLACK_TOKEN_NAME.test(name) } matches `slack_bot_token`, but not
+//   `slack_b.x_token`.
+export const namedRule = (rule: NamedRuleData): NameRule => ({
+  name: rule.name,
+  matches: ({ name }) => {
+    const joined = withUnderscores(name)
+    return 'parts' in rule ? rule.parts.some((part) => joined.includes(part)) : rule.check(name)
+  },
 })
 
-// A `.` in a keyword is a real dot, as in config.api.key.
-const escapeKeyword = (keyword: string): string => keyword.replaceAll('.', String.raw`\.`)
+// More name may follow the keyword: DB_PASSWORD_PROD counts. A keyword is matched as written, so
+// api.key and api_key are separate keywords; the finding names the first one that matches.
+export const keywordRules = (keywords: readonly string[]): NameRule[] =>
+  keywords.map((keyword) => ({ name: keyword, matches: ({ name }) => name.includes(keyword) }))
 
-// One RX-100 rule per keyword. More name may follow the keyword: DB_PASSWORD_PROD counts.
-export const keywordRules = (keywords: readonly string[]): SecretScan[] =>
-  keywords.map((keyword) => assignedNameRules(keyword, escapeKeyword(keyword)))
+// The value keeps its opening quote.
+const isPublicKey = (value: string): boolean => {
+  const text = value.slice(1).toLowerCase()
+  return PUBLIC_KEY_TYPES.some((type) => text.startsWith(type))
+}
 
-// An SSH keyword must end the name: SSH_KEY_PATH and SSH_KEYGEN_ARGS don't hold a key. A private key
-// may not: PRIVATE_KEY_BASE64 does hold one. A public key isn't a secret, so its value is skipped.
-export const sshKeywordRules = (keywords: readonly string[]): SecretScan[] =>
+// An SSH keyword must end the name: SSH_KEY_PATH and SSH_KEYGEN_ARGS don't hold a key. A private
+// key may not: PRIVATE_KEY_BASE64 does hold one. A public key isn't a secret, so its value is
+// skipped.
+export const sshKeywordRules = (keywords: readonly string[]): NameRule[] =>
   keywords.map((keyword) => {
-    const restOfName = PRIVATE_KEY_PATTERNS.includes(keyword) ? REST_OF_NAME : ''
-    return assignedNameRules(
-      keyword,
-      escapeKeyword(keyword),
-      verboseRegex`
-        ${restOfName}       # private key keywords only: 0 or more letters, digits, _ or .
-        ${ASSIGNMENT}       # then = or : (ASSIGNMENT)
-        ${NOT_PUBLIC_KEY}   # not followed by a public key type such as ssh-rsa
-      `,
-    )
+    const isPrivateKey = PRIVATE_KEY_PATTERNS.includes(keyword)
+    return {
+      name: keyword,
+      matches: ({ name, value }) => {
+        if (isPublicKey(value)) {
+          return false
+        }
+        return isPrivateKey ? name.includes(keyword) : name.endsWith(keyword)
+      },
+    }
   })

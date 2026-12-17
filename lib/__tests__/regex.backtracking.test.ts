@@ -15,14 +15,11 @@
  */
 import { describe, expect, it } from 'vitest'
 import { SECRET_SCAN_LINE_LIMIT } from '@/lib/diff/constants/secret/line-filters'
-import {
-  KEYWORD_RULES,
-  SECRET_NAME_RULES,
-  SECRET_VALUE_RULES,
-} from '@/lib/diff/constants/secret/rules'
+import { GENERIC_SECRET_RULE } from '@/lib/diff/constants/secret/rule-builders'
+import { SECRET_VALUE_RULES } from '@/lib/diff/constants/secret/rules'
 import { analyzeDiff, summarizePr } from '@/lib/diff/core'
 import { AUTH_PATHS, SECURITY_PATHS, TEST_FILE_PATTERNS, TEST_PATHS } from '@/lib/diff/regex/paths'
-import { ASSIGNMENT } from '@/lib/diff/regex/secret/names'
+import { ASSIGNED_NAME, ASSIGNMENT, SLACK_TOKEN_NAME } from '@/lib/diff/regex/secret/names'
 import { splitCamelCase } from '@/lib/diff/util/split-camel-case'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
 import { type AttackParts, buildAttack, CHECKER_ATTACKS, LONG_RUNS } from './fixtures/regex-attacks'
@@ -38,8 +35,8 @@ const LIMIT_MS = 250
 
 /**
  * Pieces that only ever run inside a larger regex, never on a line alone. ASSIGNMENT alone
- * backtracks cubically on runs of whitespace (~4 ms per 300-character line); inside the name rules
- * it comes after a name, and those rules are timed here like any other.
+ * backtracks cubically on runs of whitespace (~4 ms per 300-character line); inside ASSIGNED_NAME
+ * and SECRET_NAME it comes after a name, and those are timed here like any other.
  */
 const PIECES_ONLY: ReadonlySet<RegExp> = new Set([ASSIGNMENT])
 
@@ -125,8 +122,10 @@ describe('regex backtracking guard', () => {
       ...TEST_PATHS,
       ...TEST_FILE_PATTERNS,
       ...SECRET_VALUE_RULES.map(({ regex }) => regex),
-      ...SECRET_NAME_RULES.map(({ regex }) => regex),
-      ...Object.values(KEYWORD_RULES).flatMap((rules) => rules.map(({ regex }) => regex)),
+      // R007 name rules are data since S7-T23: these regexes find the names they check.
+      ASSIGNED_NAME,
+      SLACK_TOKEN_NAME,
+      GENERIC_SECRET_RULE.regex,
     ]
     expect(expected.filter((regex) => !collected.has(regex))).toEqual([])
     const kinds = new Set(FOUND.map(({ kind }) => kind))
