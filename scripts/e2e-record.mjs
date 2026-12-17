@@ -6,7 +6,7 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { Octokit } from '@octokit/rest'
-import { recordingFile, recordingsDir } from '../lib/github/e2e/recordings.mts'
+import { recordingFile, recordingsDir, repoRecordingFile } from '../lib/github/e2e/recordings.mts'
 
 const PR_LIST = 'e2e/recorded-prs.json'
 const PER_PAGE = 100
@@ -55,5 +55,24 @@ for (const pr of prs) {
   )
   process.stdout.write(
     `recorded ${pr.owner}/${pr.repo}#${pr.pull_number} (pull ${pull.status}, files ${files.status})\n`,
+  )
+}
+
+// Each repository once, however many of its PRs are listed (S7-T35). No release is a 404,
+// recorded like any other answer.
+const repos = new Map(
+  prs.map(({ owner, repo }) => [`${owner}/${repo}`.toLowerCase(), { owner, repo }]),
+)
+for (const { owner, repo } of repos.values()) {
+  const repoResponse = await capture(async () => (await octokit.repos.get({ owner, repo })).data)
+  const release = await capture(
+    async () => (await octokit.repos.getLatestRelease({ owner, repo })).data,
+  )
+  writeFileSync(
+    repoRecordingFile(owner, repo),
+    `${JSON.stringify({ repo: repoResponse, release }, null, 2)}\n`,
+  )
+  process.stdout.write(
+    `recorded ${owner}/${repo} (repo ${repoResponse.status}, release ${release.status})\n`,
   )
 }

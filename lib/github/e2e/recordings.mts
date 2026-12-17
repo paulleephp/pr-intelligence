@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import type { PrRecording } from '@/types/github/e2e'
+import type { PrRecording, RepoRecording } from '@/types/github/e2e'
 
 // Recorded GitHub responses for the e2e specs (S7-T30). Also imported by scripts/e2e-record.mjs,
 // so this file uses Node built-ins and type-only imports.
@@ -34,4 +34,18 @@ export const readRecording = (owner: string, repo: string, prNumber: number): Pr
   const file = recordingFile(owner, repo, prNumber)
   if (!existsSync(file)) throw new Error(missingRecordingMessage(owner, repo, prNumber))
   return JSON.parse(readFileSync(file, 'utf8')) as PrRecording
+}
+
+// The repository's own requests, which its PRs share (S7-T35): owner__repo.json.
+export const repoRecordingFile = (owner: string, repo: string): string =>
+  join(recordingsDir(), `${owner}__${repo}.json`.toLowerCase())
+
+export const readRepoRecording = (owner: string, repo: string): RepoRecording => {
+  const file = repoRecordingFile(owner, repo)
+  if (!existsSync(file)) {
+    throw new Error(
+      `No e2e recording for the repository ${owner}/${repo}. Run \`npm run e2e:record\`.`,
+    )
+  }
+  return JSON.parse(readFileSync(file, 'utf8')) as RepoRecording
 }
