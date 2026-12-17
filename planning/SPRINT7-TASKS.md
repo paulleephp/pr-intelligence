@@ -262,7 +262,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 
 ## S7-T15. Frontend without Next.js: Vite (boba, takoyaki, kimchi, mochi; M–L, 3–4 agent days) — after the prioritized tasks, before S7-T14 and S7-T4; added by the user, 2026-12-06
 **Why (user, 2026-12-06):** "they need to be placed after high-priority tasks, so that the later tasks no longer rely on next.js". About 49 KB less JavaScript, no Next.js upgrade churn, one dev server, and a CSP without inline-script exceptions.
-**Depends on:** S7-T6, S7-T9 and S7-T7 merged (they change the same components); S7-T13 merged (its weights carry over to Fontsource).
+**Depends on:** S7-T6, S7-T9 and S7-T7 merged (they change the same components); S7-T13 merged (its weights carry over to Fontsource). S7-T6 and S7-T13 are merged. **Order (user, 2026-12-17):** the Stripe/JWT comment PR, S7-T8, S7-T9, S7-T7, then S7-T15.
 **Plan and parts:** `VITE-FRONTEND.md` (V1–V5). Each part is its own PR into `sprint-7`, titled `S7-T15 V<n>: …`. V1 → V2 and V3 in parallel → V4 → V5.
 **Server side:** the hashed files move from `/_next/static/` to `/assets/`, so the server config changes in V1 (details in `private/HOSTING-AND-SECURITY.md`).
 **Acceptance:** as in `VITE-FRONTEND.md`; no `next` package left; "Manual checks" for the user at 375 and 1280 px (fonts, images, first paint with JavaScript slowed or off, the 404 page).
