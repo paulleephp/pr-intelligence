@@ -1,3 +1,5 @@
+import type { RepositoryInfo } from '@/lib/types/github/repository'
+
 export interface ChangedFile {
   filename: string
   status: string
@@ -30,4 +32,5 @@ export interface PRMetadata {
   head: { repo: { url: string } }
   base: { repo: { url: string }; ref: string }
   html_url: string
+  repository: RepositoryInfo
 }

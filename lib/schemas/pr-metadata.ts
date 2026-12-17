@@ -1,8 +1,28 @@
 import { z } from 'zod'
 import { PR_STATUS_MAP } from '@/lib/github/constants'
+import type { LatestRelease, RepositoryInfo } from '@/types/github/repository'
 import type { PRMetadata } from '@/types/pr/metdata'
+import { countSchema } from './common'
 
 const repoRefSchema = z.object({ url: z.string() })
+
+const latestReleaseSchema = z.object({
+  name: z.string(),
+  tag: z.string(),
+  url: z.string(),
+  publishedAt: z.string().nullable(),
+}) satisfies z.ZodType<LatestRelease>
+
+const repositorySchema = z.object({
+  fullName: z.string(),
+  url: z.string(),
+  stars: countSchema.nullable(),
+  forks: countSchema.nullable(),
+  description: z.string().nullable(),
+  website: z.string().nullable(),
+  topics: z.array(z.string()),
+  latestRelease: latestReleaseSchema.nullable(),
+}) satisfies z.ZodType<RepositoryInfo>
 
 export const prMetadataSchema = z.object({
   number: z.int().positive(),
@@ -20,4 +40,5 @@ export const prMetadataSchema = z.object({
   head: z.object({ repo: repoRefSchema }),
   base: z.object({ repo: repoRefSchema, ref: z.string() }),
   html_url: z.string(),
+  repository: repositorySchema,
 }) satisfies z.ZodType<PRMetadata>
