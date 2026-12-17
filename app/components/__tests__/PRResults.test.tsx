@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { SEVERITY_SCORES } from '@/lib/diff/constants/patterns'
+import { NO_AREAS_TEXT } from '../_lib/areas'
 import { PRResults } from '../PRResults'
 import { buildReport, cleanReport, FILES, mixedReport, UNSCANNED } from './fixtures'
 
@@ -23,17 +24,20 @@ describe('PRResults', () => {
     expect(screen.getByRole('heading', { name: 'Changed files (5)' })).toBeInTheDocument()
   })
 
-  it('leaves out Affected areas, and keeps the other sections, when no file is in an area', () => {
+  // banh-mi, #131: R013 is a finding with no area, so having findings isn't having areas (D16).
+  it('shows the no-areas text, and the other sections, with findings but no file in an area', () => {
     render(<PRResults report={buildReport([FILES.clean, FILES.medium])} loading={false} />)
 
-    expect(screen.queryByRole('heading', { name: 'Affected areas' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Files by severity' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Affected areas' })).toBeInTheDocument()
+    expect(screen.getByText(NO_AREAS_TEXT)).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Risk indicators' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Changed files (2)' })).toBeInTheDocument()
   })
 
   // D3 (user, 2026-12-04): severity breakdowns say nothing about a PR with no findings, so they
-  // aren't rendered. Line changes moves into the summary card, and the unscanned count into Risk
-  // indicators. Each unscanned file also has its own "Not scanned" badge, so the notes are matched
+  // aren't rendered, and the unscanned count moves into Risk indicators. Line changes keeps its
+  // own card either way (D16). Each unscanned file also has its own "Not scanned" badge, so the notes are matched
   // in full.
   describe('severity breakdowns', () => {
     const BREAKDOWNS = ['Severity distribution', 'Files by severity']
@@ -72,13 +76,13 @@ describe('PRResults', () => {
 
     // getByRole fails on a second match, so this also checks that the section isn't shown twice.
     it.each([
-      ['0 findings', 'in the summary card', FILES.clean, 3, '+2'],
-      ['1 finding', 'in its own card', FILES.low, 2, '+1'],
-    ])('with %s, shows Line changes once, %s', (_, _place, file, level, added) => {
+      ['0 findings', FILES.clean, '+2'],
+      ['1 finding', FILES.low, '+1'],
+    ])('with %s, shows Line changes once, in its own card', (_, file, added) => {
       render(<PRResults report={buildReport([file])} loading={false} />)
       const section = screen.getByRole('heading', { name: 'Line changes' })
 
-      expect(section.tagName).toBe(`H${level}`)
+      expect(section.tagName).toBe('H2')
       expect(
         within(section.parentElement as HTMLElement).getByText('Added').nextElementSibling,
       ).toHaveTextContent(added)

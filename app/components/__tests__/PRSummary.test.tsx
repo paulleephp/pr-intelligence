@@ -1,12 +1,12 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { PRSummary } from '../PRSummary'
 import { buildReport, cleanReport, FILES, mixedReport, UNSCANNED } from './fixtures'
 
 const statValue = (label: string) => screen.getByText(label).nextElementSibling
-/** The "PR #123 · Open" line; the state is wrapped in its own coloured span. */
+/** The "owner/repo · PR #123 · Open" line; the state is wrapped in its own coloured span. */
 const prLine = () =>
-  screen.getByText((_, el) => el?.tagName === 'P' && /^PR #\d+/.test(el.textContent ?? ''))
+  screen.getByText((_, el) => el?.tagName === 'P' && / · PR #\d+ · /.test(el.textContent ?? ''))
 
 describe('PRSummary', () => {
   it('links the PR title to GitHub in a new tab', () => {
@@ -21,8 +21,8 @@ describe('PRSummary', () => {
   it('shows the PR number, state and author', () => {
     render(<PRSummary report={mixedReport()} />)
 
-    expect(prLine()).toHaveTextContent('PR #123 · Open')
-    expect(screen.getByText('@user')).toBeInTheDocument()
+    expect(prLine()).toHaveTextContent(/^owner\/repo · PR #123 · Open$/)
+    expect(screen.getByText(/^@user\b/)).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'user' })).toBeInTheDocument()
   })
 
@@ -98,28 +98,37 @@ describe('PRSummary', () => {
     expect(screen.getByRole('img', { name: '4 findings by severity' })).toBeInTheDocument()
   })
 
-  // happy-dom has no layout, so the class stands in for "no layout break with a long module list"
-  // (S4-T2): min-w-0 lets each grid column shrink instead of widening the page.
-  it("lets the severity and blast radius columns shrink, so a long module list can't widen the page", () => {
+  // D16: four tiles; Blast radius shows only its level, the details are in the Blast radius
+  // section. mixedReport reaches 3 modules, so its level is Moderate.
+  it('shows four tiles, the last with only the blast radius level', () => {
     render(<PRSummary report={mixedReport()} />)
-    const severity = screen.getByRole('heading', { name: 'Severity distribution' }).parentElement
-    const columns = [...(severity?.parentElement?.children ?? [])] as HTMLElement[]
 
-    expect(columns).toHaveLength(2)
-    expect(within(columns[1]).getByRole('heading', { name: 'Blast radius' })).toBeInTheDocument()
-    for (const column of columns) {
-      expect(column).toHaveClass('min-w-0')
+    const tiles = screen.getByText('Files changed').parentElement?.parentElement
+
+    expect([...(tiles?.children ?? [])].map((tile) => tile.firstElementChild?.textContent)).toEqual(
+      ['Files changed', 'Lines changed', 'Risk findings', 'Blast radius'],
+    )
+    expect(statValue('Blast radius')?.textContent).toBe('Moderate')
+    expect(screen.queryByRole('heading', { name: 'Blast radius' })).toBeNull()
+    expect(screen.queryByText('3 modules')).toBeNull()
+    expect(screen.queryByText(/source files/)).toBeNull()
+  })
+
+  it('has no Line changes section, with or without findings', () => {
+    for (const report of [mixedReport(), cleanReport()]) {
+      const { unmount } = render(<PRSummary report={report} />)
+
+      expect(screen.queryByRole('heading', { name: 'Line changes' })).toBeNull()
+      unmount()
     }
   })
 
-  // mixedReport: docs/example.ts is counted but left out of the modules; auth.config.ts is (root).
-  // The three src/ files are the JS/TS source files, none of them tests.
-  it('shows the blast radius card for the PR', () => {
-    render(<PRSummary report={mixedReport()} />)
+  it.each([
+    ['shows', 'with findings', mixedReport, 1],
+    ['leaves out', 'with no findings', cleanReport, 0],
+  ])('%s the severity distribution %s', (_, _when, report, count) => {
+    render(<PRSummary report={report()} />)
 
-    expect(screen.getByRole('heading', { name: 'Blast radius' })).toBeInTheDocument()
-    expect(screen.getByText('5 files')).toBeInTheDocument()
-    expect(screen.getByText('3 modules')).toBeInTheDocument()
-    expect(screen.getByText('No tests changed for 5 source files')).toBeInTheDocument()
+    expect(screen.queryAllByRole('heading', { name: 'Severity distribution' })).toHaveLength(count)
   })
 })
