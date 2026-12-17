@@ -65,11 +65,7 @@ export const sshKeywordRules = (keywords: readonly string[]): NameRule[] =>
         if (isPublicKey(value)) {
           return false
         }
-        if (isPrivateKey) {
-          return name.includes(keyword)
-        } else {
-          return name.endsWith(keyword)
-        }
+        return isPrivateKey ? name.includes(keyword) : name.endsWith(keyword)
       },
     }
   })
