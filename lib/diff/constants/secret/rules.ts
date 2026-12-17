@@ -64,8 +64,8 @@ export const SECRET_VALUE_RULES: readonly SecretScan[] = [
     verboseRegex`
       \b
       eyJ [\w-]{10,}    # the header: eyJ, then 10 or more letters, digits, _ or -;
-                        #   eyJ is base64 for {" (the start of a JSON object), which is
-                        #   why both parts start with it
+                        #   eyJ is base64 for {" plus a letter, the start of a JSON
+                        #   object such as {"alg", which is why both parts start with it
       \.                # a dot
       eyJ [\w-]{10,}    # the payload, the same way
     `,
