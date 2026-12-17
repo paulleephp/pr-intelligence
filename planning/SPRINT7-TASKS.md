@@ -204,7 +204,15 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 - Not a conflict-prone file this time, but `lib/schemas/pr-metadata.ts` and the metadata type change: S7-T9 starts after this is merged.
 **Tests (kimchi, after merge):** all fields mapped; no release gives null; a failed `repos.get` still returns the PR; a website that isn't http(s) gives null; the schema rejects a malformed `repository`.
 
-## S7-T9. Results page in reading order (takoyaki, M) — prioritized, after D16 and S7-T8; added by the user, 2026-12-05
+## S7-T9. Results page in reading order (takoyaki, M) — in review (#178); added by the user, 2026-12-05
+**Decisions in #178 (takoyaki, accepted by mochi 2026-12-17):**
+- Links: the project link opens the meta line, and the PR link covers only the title, since links can't nest.
+- Dates are shown in UTC ("Dec 3, 2026", with the full time in the tooltip). An unparseable `createdAt` drops "· opened".
+- Project tiles: a null stars or forks tile is left out, but 0 still shows. The release date shows only when `publishedAt` is set. The website is shown without its scheme or a trailing slash.
+- Skeleton: it has a Largest file row (D20), and 3 Changed files rows at every width.
+- The help button is left to S7-T7.
+- `PRDashboard` is split into FilesBySeverity and LineChangesCard, and `BlastRadiusCard` becomes BlastRadiusSection.
+- Files to look at stays full width (D19).
 **Why (user, 2026-12-05):** "I think we need to organize the way the information is presented on the analysis result page. Currently the result page looks visually appealing because there is right mix of text and visual elements however, when you actually use the anlaysis results, I find that I have to jump between each sections a lot of times to really comprehend the results."
 **Depends on:** D16 (layout) and S7-T8 (repository info) merged. Built from the merged prototype.
 **Order, top to bottom, left to right (user):**
@@ -542,5 +550,5 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 - Agents don't run `npm run e2e:record` or `npm run e2e`. After the merge, the user re-records and runs the specs.
 **Tests (kimchi):** replay returns the recorded repository and release, and a recorded 404 gives null.
 
-## S7-T36. CDN in front of the site against floods (the user + boba, S) — ready to merge (#176); added by the user, 2026-12-17
+## S7-T36. CDN in front of the site against floods (the user + boba, S) — merged (#176), deployed (#177); rollout by the user; added by the user, 2026-12-17
 The brief is in the private notes (`private/HOSTING-AND-SECURITY.md`, S7-T36). The PR stays general: a CDN in front of the site absorbs request floods, and the per-visitor limit keeps counting the real visitor. Rollout steps and manual checks are for the user.
