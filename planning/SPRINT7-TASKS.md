@@ -541,3 +541,6 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 - Extend `PrRecording`, `lib/github/e2e/replay.ts` and `scripts/e2e-record.mjs` to record and replay both requests. A recorded 404 (no release) replays as a 404, which gives `latestRelease: null`.
 - Agents don't run `npm run e2e:record` or `npm run e2e`. After the merge, the user re-records and runs the specs.
 **Tests (kimchi):** replay returns the recorded repository and release, and a recorded 404 gives null.
+
+## S7-T36. CDN in front of the site against floods (the user + boba, S) — boba starts now; added by the user, 2026-12-17
+The brief is in the private notes (`private/HOSTING-AND-SECURITY.md`, S7-T36). The PR stays general: a CDN in front of the site absorbs request floods, and the per-visitor limit keeps counting the real visitor. Rollout steps and manual checks are for the user.
