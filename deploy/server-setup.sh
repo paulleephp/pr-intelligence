@@ -86,8 +86,9 @@ if [[ \$(git rev-parse "origin/\$1") != "\$2" ]]; then
   exit 1
 fi
 git switch --detach "origin/\$1"
+# \${3:-}: ssh joins its arguments into one line, so an empty --cdn-only argument never arrives.
 # </dev/null: the rest of this script arrives on stdin, so nothing in setup.sh may read it.
-deploy/setup.sh $DEPLOY_KEY \$3 </dev/null
+deploy/setup.sh $DEPLOY_KEY \${3:-} </dev/null
 EOF
 }
 
