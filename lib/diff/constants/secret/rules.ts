@@ -54,7 +54,8 @@ export const SECRET_VALUE_RULES: readonly SecretScan[] = [
     'STRIPE_SECRET',
     verboseRegex`
       \b
-      [sr]k_live_          # sk_live_ (secret) or rk_live_ (restricted)
+      [sr]k_live_          # sk_live_ (secret) or rk_live_ (restricted); a test key
+                           #   (sk_test_) isn't a secret, so it isn't matched
       [A-Za-z0-9]{16,}     # then 16 or more letters or digits
     `,
   ),
@@ -62,7 +63,9 @@ export const SECRET_VALUE_RULES: readonly SecretScan[] = [
     'JWT',
     verboseRegex`
       \b
-      eyJ [\w-]{10,}    # the header: eyJ, then 10 or more letters, digits, _ or -
+      eyJ [\w-]{10,}    # the header: eyJ, then 10 or more letters, digits, _ or -;
+                        #   eyJ is base64 for {" (the start of a JSON object), which is
+                        #   why both parts start with it
       \.                # a dot
       eyJ [\w-]{10,}    # the payload, the same way
     `,
