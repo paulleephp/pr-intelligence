@@ -20,11 +20,7 @@ export const SECRET_MESSAGES: Readonly<Record<string, string>> = {
 }
 
 export const SECRET_VALUE_RULES: readonly SecretScan[] = [
-  // The header line of a private key of any type.
-  //   Matches: `-----BEGIN RSA PRIVATE KEY-----`  Doesn't match: `-----BEGIN PUBLIC KEY-----`
   valueRule('PRIVATE_KEY', /-----BEGIN [A-Z ]*PRIVATE KEY-----/),
-  // An AWS access key ID.
-  //   Matches: `AKIA` + 16 characters  Doesn't match: `AKIAIOSFODNN7XAMPL3` (15)
   valueRule(
     'AWS_ACCESS_KEY',
     verboseRegex`
@@ -34,8 +30,6 @@ export const SECRET_VALUE_RULES: readonly SecretScan[] = [
       \b
     `,
   ),
-  // A GitHub token.
-  //   Matches: `ghp_` + 36 characters  Doesn't match: `ghp_abc`
   valueRule(
     'GITHUB_TOKEN',
     verboseRegex`
@@ -48,8 +42,6 @@ export const SECRET_VALUE_RULES: readonly SecretScan[] = [
       )
     `,
   ),
-  // A Slack token.
-  //   Matches: `xoxb-` + 10 or more characters  Doesn't match: `xoxb-abc`
   valueRule(
     'SLACK_TOKEN',
     verboseRegex`
@@ -58,8 +50,6 @@ export const SECRET_VALUE_RULES: readonly SecretScan[] = [
       [A-Za-z0-9-]{10,}    # then 10 or more letters, digits or -
     `,
   ),
-  // A live Stripe key. A test key (sk_test_) isn't a secret.
-  //   Matches: `sk_live_` + 16 or more characters  Doesn't match: `sk_test_…`
   valueRule(
     'STRIPE_SECRET',
     verboseRegex`
@@ -68,8 +58,6 @@ export const SECRET_VALUE_RULES: readonly SecretScan[] = [
       [A-Za-z0-9]{16,}     # then 16 or more letters or digits
     `,
   ),
-  // A JWT: its header and payload are base64 JSON, so both start with `eyJ` ({").
-  //   Matches: `eyJhbGciOiJIUzI1NiJ9.eyJ…`  Doesn't match: `eyJhbGciOiJIUzI1.eyJzdWIi`
   valueRule(
     'JWT',
     verboseRegex`
