@@ -101,8 +101,6 @@
 ```ts
 const quote = String.raw`["'\`]?` // shared piece, reused with ${}
 
-//   Matches: `NODE_ENV=production`  Doesn't match: `if (env.NODE_ENV == "production") {}`
-//   (rules.R009.test.ts)
 const nodeEnvRegex = verboseRegex('i')`
   \b NODE_ENV            # the name, as a whole word
   (?:                    # separator:
@@ -134,7 +132,7 @@ const nodeEnvRegex = verboseRegex('i')`
 - **Case-insensitive parts (user, 2026-12-09):** when only part of a regex should ignore case, put that part in an inline `(?i: … )` group instead of the `i` flag or `[aA]` classes (e.g. `keywordSegment` in `lib/diff/regex/paths.ts`, #143, whose camelCase check needs case). Inline flags need Node 23+; `.nvmrc` pins Node 26, and `lib/diff/regex/` runs only in the API server. Don't use them in code that ships to the browser (`app/`, or anything `app/` imports, such as `lib/url.ts` or `lib/diff/constants/file.ts`) without checking browser support. (Chrome 125, Firefox 132; an unsupported inline flag makes the whole module fail to parse, and tsc doesn't warn.) Without the `u` flag the case folding is ASCII-only, which is what we want; adding `u` makes `ſ` match `s` and the Kelvin sign match `k`, so don't combine them without thinking it through.
 - **Conversions are finished (P15, #172, 2026-12-17).** Changing an existing regex's layout or comments must not change behaviour: same matches, same flags. A behaviour change is a separate, briefed change.
 
-**Comment.** Every non-trivial regex has a comment above it, added in the same PR that adds or changes the regex: a match and a non-match example, and the test file (format in the example above). **No `RX-nnn` numbers (user, 2026-12-16):** the user cleared them all, and #172 removed the last ones (2026-12-17). Don't add numbers. **The comment above doesn't repeat the inline `# …` comments (user, 2026-12-11, #144).** They already say what each piece matches, so the outer comment adds only what they don't: a reason or context (why the regex exists, why a case is left out). **Export it from `lib/diff` (#155, 2026-12-15).** A regex exported from a module under `lib/diff` is timed on long inputs by `lib/__tests__/regex.backtracking.test.ts` automatically. A new module that matches file paths has to be added to that test's `PATH_MODULES` (tell kimchi).
+**Comment.** The inline `# …` comments say what each piece matches. **No examples by default (user, 2026-12-17):** don't add Matches / Doesn't match examples or the test file above a regex unless the user asks for them. **No `RX-nnn` numbers (user, 2026-12-16):** the user cleared them all, and #172 removed the last ones (2026-12-17). Don't add numbers. **The comment above doesn't repeat the inline `# …` comments (user, 2026-12-11, #144).** They already say what each piece matches, so a comment above is only for what they don't say: a reason or context (why the regex exists, why a case is left out), and it's optional. **Export it from `lib/diff` (#155, 2026-12-15).** A regex exported from a module under `lib/diff` is timed on long inputs by `lib/__tests__/regex.backtracking.test.ts` automatically. A new module that matches file paths has to be added to that test's `PATH_MODULES` (tell kimchi).
 
 **Trivial, so no comment:** a plain word, a literal path or file extension, or any regex under 10 characters between the slashes (user, 2026-12-03), e.g. `/\s/`, `/^\.npmrc$/`.
 

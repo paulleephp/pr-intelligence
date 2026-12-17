@@ -167,7 +167,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 - S7-T3: private repo rejected; the 30 KB limit; nothing dropped by S7-T1 in the response; per-visitor limit applies.
 - S7-T4: every UI state; the key isn't in storage, the URL or the DOM after submit; **no `fetch` to our own origin contains the key** (spy on `fetch`); copy and download content; the AI components render with `renderToString` without touching browser globals (the prerender rule).
 
-## S7-T6. After submit: scroll to the results, hide the input, analyze another PR (takoyaki, S) — **in review, #159 (takoyaki, 2026-12-15); tests: kimchi updates the 9 PRAnalyzer tests that expected the input to stay (user's request), CI red until then**; added by the user, 2026-12-05
+## S7-T6. After submit: scroll to the results, hide the input, analyze another PR (takoyaki, S) — merged (#159); added by the user, 2026-12-05
 **Why (user, 2026-12-05):** "Also, on mobile, after clicking analyzing PR, the page should scroll to below; it currently looks like nothing happened. We can also Hide the input after entering the PR URL and give user option to analyze another PR after the analysis is complete. This can be put on next sprint, but with higher priority than the rest"
 **Depends on:** D13, merged (#130): `design/after-submit.html` and `design/after-submit.css`. Built from that prototype.
 
