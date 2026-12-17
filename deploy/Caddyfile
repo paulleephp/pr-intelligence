@@ -1,8 +1,19 @@
-# Caddy gets and renews the HTTPS certificates, and redirects HTTP to HTTPS.
+# Caddy redirects HTTP to HTTPS. The certificate comes from tls.caddy (S7-T36).
 # Don't add a `log` directive: there is no access log, so visitors' addresses and the PRs they
 # look at are never written down.
 
+# Behind the CDN, every request arrives from one of its addresses. Trusting its ranges lets
+# {client_ip} be the visitor named in CF-Connecting-IP, so each visitor keeps their own rate-limit
+# count (S7-T36). A request from anywhere else is counted by its own address.
+{
+	servers {
+		import cdn-ranges.caddy
+		client_ip_headers CF-Connecting-IP
+	}
+}
+
 prrev.you {
+	import tls.caddy
 	request_body {
 		max_size 16KB
 	}
@@ -64,11 +75,15 @@ prrev.you {
 			}
 		}
 
-		# No time limit on answers by default, so a slow analysis isn't cut off.
-		reverse_proxy 127.0.0.1:3000
+		# No time limit on answers by default, so a slow analysis isn't cut off. The app counts a
+		# visitor by the last X-Forwarded-For address (lib/visitor.ts), so it gets only theirs.
+		reverse_proxy 127.0.0.1:3000 {
+			header_up X-Forwarded-For {client_ip}
+		}
 	}
 }
 
 www.prrev.you {
+	import tls.caddy
 	redir https://prrev.you{uri} permanent
 }

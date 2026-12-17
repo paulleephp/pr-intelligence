@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Runs setup.sh on the server, as root, from your own computer. Never from GitHub Actions, so GitHub
 # never holds root access. The server address comes from DEPLOY_HOST only:
-#   DEPLOY_HOST=<address or ~/.ssh/config alias> deploy/server-setup.sh <branch>
-# Rollback: run it again with `main`.
+#   DEPLOY_HOST=<address or ~/.ssh/config alias> deploy/server-setup.sh <branch> [--cdn-only]
+# --cdn-only: see setup.sh (S7-T36). Rollback: run it again with `main`.
 set -euo pipefail
 
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -67,13 +67,13 @@ EOF
 
 confirm() {
   local answer
-  read -r -p "Run setup.sh from $branch on $DEPLOY_HOST? [y/N] " answer || true
+  read -r -p "Run setup.sh ${cdn_only:+$cdn_only }from $branch on $DEPLOY_HOST? [y/N] " answer || true
   [[ $answer == y ]] || stop "Stopped. Nothing was changed on the server."
 }
 
 # One SSH session. Moves to the commit that was shown, not a newer one pushed since.
 run_setup() {
-  on_server bash -s -- "$branch" "$target" <<EOF
+  on_server bash -s -- "$branch" "$target" "$cdn_only" <<EOF
 set -euo pipefail
 cd $CHECKOUT
 if [[ -n \$(git status --porcelain --untracked-files=no) ]]; then
@@ -87,7 +87,7 @@ if [[ \$(git rev-parse "origin/\$1") != "\$2" ]]; then
 fi
 git switch --detach "origin/\$1"
 # </dev/null: the rest of this script arrives on stdin, so nothing in setup.sh may read it.
-deploy/setup.sh $DEPLOY_KEY </dev/null
+deploy/setup.sh $DEPLOY_KEY \$3 </dev/null
 EOF
 }
 
@@ -103,7 +103,9 @@ check_site() {
 }
 
 branch=${1:-}
-[[ $# -eq 1 && -n $branch ]] || stop "usage: deploy/server-setup.sh <branch>, e.g. deploy/server-setup.sh staging"
+cdn_only=${2:-}
+[[ -n $branch && ($# -eq 1 || ($# -eq 2 && $cdn_only == --cdn-only)) ]] ||
+  stop "usage: deploy/server-setup.sh <branch> [--cdn-only], e.g. deploy/server-setup.sh staging"
 check_arguments
 changes=$(show_changes) || stop "Couldn't read the server checkout"
 target=${changes##*$'\n'}
