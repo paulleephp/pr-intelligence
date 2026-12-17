@@ -1,0 +1,4 @@
+# The CDN's origin certificate (S7-T36), installed as tls.caddy by setup.sh --cdn-only. Once the
+# firewall only lets the CDN in, Let's Encrypt can't reach the server to renew, and this one
+# lasts for years. The files are put on the server by hand and never go in the repo.
+tls /etc/caddy/origin/cert.pem /etc/caddy/origin/key.pem
