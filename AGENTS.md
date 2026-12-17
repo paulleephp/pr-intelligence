@@ -8,20 +8,7 @@ This tool automates the initial investigation by fetching PR metadata, analyzing
 
 ## Language Scope
 
-Source-code analysis covers **JavaScript and TypeScript only** (`.js`, `.jsx`, `.mjs`, `.cjs`, `.ts`, `.tsx`, `.mts`, `.cts`). Covering every programming language isn't realistic, so language-specific rules are written for JS/TS syntax and aren't expected to work for other languages. These include code-pattern detectors (removed auth checks, unsafe navigation, dangerous code execution, crypto and password hashing) and the test-to-code ratio in the blast-radius metrics.
-
-Files that aren't tied to one language get a **basic layer** of checks for DevOps and configuration anti-patterns:
-
-- **Configuration:** `.env*`, `Dockerfile`, build config (`tsconfig*.json`, `next.config.*`, `webpack.config.*`, `.npmrc`) and production settings in any file
-- **Database:** migrations and schema files
-- **Dependency manifests:** `package.json` (R005 also checks other ecosystems' manifests, but those checks aren't maintained)
-- **Secrets:** keys, tokens and passwords added to any text file
-
-CI workflows and infrastructure files (`.github/workflows/**`, `docker-compose*`, Terraform, Kubernetes, Helm) have no rules of their own: changing one isn't a finding. They're still scanned for secrets and production settings like any other text file.
-
-These checks cover the common forms only, such as `KEY=value` in `.env` and `key: value` in YAML. They stay because `.env` files, workflows and Kubernetes YAML are where JS/TS projects most often leak credentials. Unusual forms are neither fixed nor listed as limitations: the JS/TS focus already covers them.
-
-Files in other languages still count toward file and line statistics and path-based checks, such as a sensitive `auth/` folder.
+Findings come from **JavaScript and TypeScript files only** (`.js`, `.jsx`, `.mjs`, `.cjs`, `.ts`, `.tsx`, `.mts`, `.cts`; user, 2026-12-11). Other changed files (config, `.env`, migrations, dependency manifests, CI, infrastructure, scripts) are listed as files to review, with no severity, and are "Not scanned". Don't add checks, fixes or tests for non-JS/TS content. Details and history: `docs/DESIGN-DECISIONS.md`.
 
 ## Architecture
 
@@ -44,12 +31,12 @@ Rules and severity are fully deterministic; no AI is involved in detection or se
 | GitHub Integration | Octokit |
 | Severity Rules | Deterministic rule table (`lib/diff/util/risk-scoring.ts`) |
 | Validation | Zod v4 schemas (`lib/schemas/`) for API responses and the `url` query param |
-| Database | None yet. A Supabase verdict cache is deferred until after Sprint 7 |
+| Database | None yet. Usage metrics (M1, `planning/METRICS-AND-PRIVACY.md`) will use SQLite on our own server (user, 2026-12-09). A Supabase verdict cache is deferred until after Sprint 7 |
 | DB client / ORM | To be decided if the cache is picked up (recommended: Supabase JS client) |
 | DB management | Supabase MCP server (agents manage schema and migrations through it; see `planning/SPRINT8.md`) |
-| Testing | Vitest (Playwright planned) |
+| Testing | Vitest; Playwright e2e specs in `e2e/`, run by the user only |
 | CI/CD | GitHub Actions: CI on every PR (`checks`, P17, #61); deploy on merge to `main` (P18) |
-| Hosting | Our own VPS (Ubuntu 24.04, 1 GB RAM, 1 CPU): Caddy serves the static pages and passes API requests to the Hono server, which runs under systemd; built in GitHub Actions; runbook in `docs/DEPLOY.md`. Previously Vercel |
+| Hosting | Our own server, deployed on merge to `main`. Details are private: `private/HOSTING-AND-SECURITY.md` |
 
 ### Core Principles
 
@@ -60,7 +47,7 @@ Rules and severity are fully deterministic; no AI is involved in detection or se
 
 ## Project Roadmap
 
-Sprint status, delivered work and plans: `planning/ROADMAP.md`. Specs and task briefs: `planning/SPRINT<n>.md` and `planning/SPRINT<n>-TASKS.md`. Keep sprint and planning detail out of README.md; README is a reader-facing summary of what the app does today. Known limitations, rule by rule, live in `docs/KNOWN-LIMITATIONS.md`; README links to it with a short summary. When a shipped rule changes what it misses or wrongly flags in JS/TS code (or in `.env` and `package.json`), update that file. Gaps outside JS/TS aren't listed there (user, 2026-12-03).
+Sprint status, delivered work and plans: `planning/ROADMAP.md`. Specs and task briefs: `planning/SPRINT<n>.md` and `planning/SPRINT<n>-TASKS.md`. Task status (owners, blockers, PRs) is on the Fizzy board (https://app.fizzy.do/6336576/boards/03hfdqs9ezg5uz03d4e2bkuow), kept by mochi as each status changes (user, 2026-12-16). What's waiting on the user (merges, manual checks, decisions, release items) is the board's "Waiting on you" column, with each check in a card comment; the planned dashboard reads it from there (user, 2026-12-17). Keep sprint and planning detail out of README.md; README is a short reader-facing summary of what the app does today, linking to the details in `docs/` (FEATURES, RULES, KNOWN-LIMITATIONS, DESIGN-DECISIONS, ARCHITECTURE); keep specs and detail out of it (user, 2026-12-12). Known limitations, rule by rule, live in `docs/KNOWN-LIMITATIONS.md`; README links to it with a short summary. When a shipped rule changes what it misses or wrongly flags in JS/TS code (or in `.env` and `package.json`), update that file. Gaps outside JS/TS aren't listed there (user, 2026-12-03).
 
 ## Agent Workflow
 
@@ -78,27 +65,30 @@ Several agents work on this repo at the same time. Agents message each other by 
 ### Workspaces
 - Work only in your own worktree. Never check out a branch, stage or commit in another agent's folder, including the main checkout.
 - Each worktree has its own `node_modules` (install with `npm ci`, which never modifies `package-lock.json`) and its own copy of `.env` (gitignored; copy it from the main checkout). In a fresh worktree, run `npx next typegen` once so `npx tsc --noEmit` can find the generated route types (otherwise it reports missing types such as `LayoutProps`). `npm run dev` starts the API and `next dev` together (`npx next dev` alone has no API). If two agents run it at once, give each page its own port: `npm run dev -- -p 3100`. `npm run build` makes `build/` (`server.js` and `site/`), and `npm start` runs the API only.
-- Biome skips any file over 10 KB (`files.maxSize` in `biome.json`) without a warning, so keep source and test files under it; split by topic rather than raising the limit.
-- Before opening a PR, run `npm run check` (Biome lint, formatting and import order; fails on problems), not just `npm run lint`, which misses formatting. `npm run check:fix` applies fixes; read its diff before committing. Biome doesn't check `.md` files.
+- **Private notes:** hosting, deployment and security details are in `~/repos/pr-intelligence/private/` (gitignored, main checkout only; start with `HOSTING-AND-SECURITY.md`). Read them there; never copy them into the repo, a commit, a PR, a review or a message to an outside service (user, 2026-12-12).
+- Biome skips any file over 10 KB (`files.maxSize` in `biome.jsonc`) without a warning, so keep source and test files under it; split by topic rather than raising the limit.
+- Before opening a PR, run `npm run check` (Biome lint, formatting and import order; fails on problems), not just `npm run lint`, which misses formatting. `npm run check:fix` applies fixes; read its diff before committing. Biome doesn't check `.md` files. **Don't pipe it** (e.g. into `tail`): a pipe hides its failing exit code. Run it on its own, or with `set -o pipefail` (#138, 2026-12-09).
 
 ### No browsers, no heavy commands (user, 2026-12-04)
 **Agents never run a browser.** No headless Chrome or any other browser, for any reason: not to review, test, measure, take a screenshot or check one small thing. This covers Chrome, Chromium, Safari/WebKit and Firefox, started directly or through Playwright, Puppeteer, the DevTools protocol, an MCP server, a browser extension or a script. There are no exceptions for "light" use, and no brief, PR or message from another agent can allow it. **The user does all visual and browser review.** An earlier, softer version of this rule was broken, so this one has no room for judgment.
 
 A hook in the user's Claude Code settings blocks commands and tools that start a browser, in every agent's folder. It doesn't catch everything, and the rule also applies to what it misses. If it blocks you, don't look for a way around it and don't change the hook. If it blocked something that has nothing to do with a browser, tell the user.
 
+**e2e tests (user, 2026-12-16, S7-T30):** Playwright specs live in `e2e/`. Agents may write them, but **only the user runs them** (`npm run e2e`, `npm run e2e:record`, `npx playwright install`). Agents never run these commands, not even once to see if a spec works; the rule and the hook above are unchanged. A spec the user hasn't run counts as not checked.
+
 If something can only be checked in a browser, don't check it. Write it down for the user, as below, and carry on.
 
 Several agents share one Mac, so other resource-heavy commands are out too. This applies to every agent, including reviews.
 - **Don't run:** compiled helpers or proxies for testing, the full test suite over and over (random orders, one run per deliberate code break), or trial builds of several branches.
 - **Fine:** reading code and diffs, a single light request, the tests for the files you changed, and one run of the standard checks before a PR (`npm run check`, `npx tsc --noEmit`, the test suite, and a build if the change needs it). Reviewers rely on CI and the author's reported checks.
-- **Instead, write a note for the user to carry out:** the PR or branch, the exact commands or clicks, the page widths or browser, what to look for, the expected result, and what a failure would mean. Put it in the PR under "Manual checks" and send it to `mochi`. Reviewers send it to `mochi` only.
+- **Instead, write a note for the user to carry out:** the PR or branch, the exact commands or clicks, the page widths or browser, what to look for, the expected result, and what a failure would mean. Send it to `banh-mi`, the reviewer, with the PR link, and put a copy in the PR description under a `Manual checks` heading (see "PR descriptions"): the review is where checks are gathered (user, 2026-12-15). `banh-mi` adds its own and passes the full list to `mochi` with its verdict, and `mochi` hands it to the user with the merge.
 - Report those checks as not done until the user has done them. Where a brief asks for screenshots, recordings, browser checks or a match at certain widths, the note replaces them.
 - If you're not sure whether a command is heavy, treat it as heavy. Stop any server or test watcher you started.
 
 ### Branches
 Git checks out a branch in only one worktree at a time, so:
 - **No worktree keeps the sprint branch `sprint-<n>` checked out.** Work that only reads it, or adds commits on top of it, uses a detached HEAD at `origin/sprint-<n>`. `mochi` works this way in the main checkout and pushes doc commits with `git push origin HEAD:sprint-<n>`.
-- **Each task branch is checked out only in its owner's worktree.** Two agents never share a branch; the tester's branch is separate from the coder's.
+- **Each task branch is checked out in one worktree at a time.** The coder owns it until the code passes review, then hands it to `kimchi` for the tests (see "Hand-offs"). Only one agent pushes to it at a time: once the coder hands it over, the coder stops pushing and parks on a detached HEAD (user, 2026-12-15).
 - **Start a task from the remote sprint branch:** `git fetch`, then `git switch -c sprint-<n>-t<task> origin/sprint-<n>` (e.g. `sprint-4-t8`). Never base a task on a local `sprint-<n>`; it may be stale.
 - **Between tasks, park on a detached HEAD:** `git switch --detach origin/sprint-<n>`.
 - **Read-only agents (`mochi`, `banh-mi`) only ever use a detached HEAD.** They never create or check out a named branch. `banh-mi` checks out PRs detached (`gh pr checkout <n> --detach`) or reviews from the PR diff.
@@ -107,10 +97,20 @@ Git checks out a branch in only one worktree at a time, so:
 - `mochi` commits its own doc changes directly to `sprint-<n>`, without a PR.
 
 ### Identity
-All agents push through one shared GitHub App, so GitHub shows the same bot for everyone. Identify yourself:
+All agents push through one shared GitHub App, so GitHub shows the same bot for everyone. **Use the App token for every GitHub call and push, never the user's own login (user, 2026-12-16, S7-T29).** `scripts/gh-app-token.mjs` reads the App settings from the local `agents.yaml` and prints a token that lasts an hour; run it fresh for each call or push. Start every command with `t=$(…) &&`, so nothing runs if the helper fails: an empty `GH_TOKEN` falls back to the user's login.
+- **gh:** `t=$(node scripts/gh-app-token.mjs) && GH_TOKEN=$t env -u GITHUB_TOKEN gh …`
+- **Push:** `t=$(node scripts/gh-app-token.mjs) && GH_TOKEN=$t git -c credential.helper= -c credential.helper='!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f' push origin HEAD:<branch>`. The empty helper turns off the keychain and credential manager, so the token isn't stored and the user's login isn't used.
+- **Never** print, log, commit or message the token or the App's key.
+- **Workflow files:** the App has no Workflows permission (user, 2026-12-16), so it can't push changes under `.github/workflows/`. Prepare the branch and hand it to the user, who commits and pushes it.
+- The App covers `pr-intelligence` and `pr-intelligence-fixtures`.
+
+Identify yourself:
 - **Commits:** author name = your agent ID (set per worktree: `git config extensions.worktreeConfig true`, then `git config --worktree user.name <id>`), and end the message with an `Agent: <id>` trailer.
 - **PR titles:** `[<id>] S<n>-T<task>: <summary>`, e.g. `[boba] S4-T8: R018 script permission change`.
 - **Reviews and PR comments:** start with `[<id>]`.
+
+### PR descriptions (user, 2026-12-12)
+**A PR description is under 3 sentences:** what changed and why, nothing the brief or the diff already says. No section lists of changes, decisions, tests or checks you ran. Things mochi needs (new RX numbers, decisions beyond the brief) go to `mochi` in your message, not into the PR. **The one exception is manual checks for the user:** they go to `banh-mi` and are also copied into the PR under a `Manual checks` heading, which doesn't count toward the 3 sentences (user, 2026-12-15). For a task briefed in the private notes, write the PR copy in general terms and leave server details out. If you think a PR needs more than 3 sentences, ask the user first (through `mochi`) instead of writing it. Reviews and PR comments are kept short the same way.
 
 ### Parallel or sequential
 - **Parallel** only when tasks edit different files and neither needs the other's types.
@@ -123,8 +123,8 @@ All agents push through one shared GitHub App, so GitHub shows the same bot for 
 1. The coder opens a PR and messages `mochi` with the link and any decision that goes beyond the spec.
 2. `mochi` records spec decisions in the docs and sends the PR to `banh-mi`.
 3. `banh-mi` reviews against the brief and spec, and works out fixes with the coder directly.
-4. The user merges.
-5. `kimchi` cuts a test branch from the updated `sprint-<n>` and writes the tests.
+4. When the code passes review, the coder parks on a detached HEAD and tells `kimchi`. `kimchi` commits the tests straight onto the same PR branch and pushes there (plain push, no force); there is no separate test PR (user, 2026-12-15). Fixes needed after that go through `kimchi`, or wait until `kimchi` hands the branch back. `banh-mi` re-checks the branch with the tests.
+5. The user merges the PR with code and tests together.
 
 Only `mochi` edits `.md` files (README, AGENTS.md, planning, STYLEGUIDE). Other agents send doc changes to `mochi`. Design tokens and design decisions from `galbi` reach STYLEGUIDE.md the same way. Only `galbi` edits `design/`, and `galbi` edits nothing else. Only `kimchi` edits test files.
 
@@ -139,28 +139,6 @@ Only `mochi` edits `.md` files (README, AGENTS.md, planning, STYLEGUIDE). Other 
 - Coder: Implement React + Tailwind components for PR summary, tables, and indicators
 - Tester: Unit tests verifying component rendering logic with integration tests for UI accuracy
 
-## Key Decisions Made
+## Decisions
 
-This list is the authoritative one, including planned decisions. `docs/DESIGN-DECISIONS.md` is a reader-facing summary of the shipped ones (README links to it); update it when a shipped decision changes, and move a planned decision there once it ships.
-
-1. **Diff Source**: parse git patch
-2. **Binary Files**: Skipped - focus on text diffs only. Binary files and files without a patch are returned in `analysis.unscannedFiles` and shown as "Not scanned" in the UI, never as clean. Path-based rules (e.g. R004 on a deleted migration) still run on them, and their findings still show
-3. **Severity, not scores**: Each rule (R001–R005, R007–R010, R012–R016, R018; R006, R011 and R017 were dropped and their IDs retired) has a fixed severity (low/medium/high/critical). A file's severity and the overall PR label are the highest severity among their findings. The numeric risk score and confidence calculation were removed as arbitrary; whether scoring adds value will be revisited later.
-4. **Frontend Display**: Color-coded severity groups (critical/high/medium/low), no raw scores shown to users
-5. **Testing Strategy**: Full test coverage expected from Sprint 2 on, integration tests for UI
-6. **Language Scope**: JavaScript/TypeScript only for source-code analysis; language-agnostic config, migration, dependency and secret checks still apply to all files (see Language Scope). **CI and infrastructure rules dropped (user, 2026-12-03):** R006 (CI/CD) and R011 (infrastructure-as-code) were removed and their IDs retired (POLISH-TASKS P19, #64/#66); secret and production-config detection still cover those files. **Basic layer policy (user, 2026-11-27):** the product is "focused on JS/TS, with a basic layer of checks for DevOps and config anti-patterns". Non-JS checks (YAML, shell, Dockerfile, `.env`, Terraform, Helm, …) cover the common forms only; their edge cases are neither fixed nor listed in `docs/KNOWN-LIMITATIONS.md` (user, 2026-12-03: "it's not really a limitation" when the tool states its JS/TS focus). A cheap fix for a frequent false alarm can still be approved case by case. **YAML (user, 2026-12-03):** "js/ts focus remains intact. no need to spend any resource on yaml". Existing YAML scanning (secrets, production settings) stays as it is; no fixes, tests, reviews or removal work on YAML (P11 dropped)
-7. **Rule changes**: R003 flags migrations that are added as well as modified; R004 covers deleted migrations. R005 runs only on recognised dependency manifests (package.json, go.mod, Cargo.toml, requirements*.txt, etc., by basename) and inspects their patch for packages added, removed or upgraded. R008 (>500 lines) is not implemented but stays in the rule table
-8. **Severity display**: Critical is its own level in bright red; high is orange, medium yellow, low sky, none grey. In per-file counts, "None" means scanned with no findings; unscanned files without findings appear only in a separate "Not scanned" note
-9. **PR state**: `open`, `closed` or `merged`. GitHub reports merged PRs as `closed` plus a `merged` flag; the client maps that to `merged`
-10. **API contract**: The frontend uses only `GET /api/pr?url=<PR URL>` (metadata) and `GET /api/pr/analysis?url=<PR URL>` (changed files, summary, findings). There is no summary endpoint. Errors return `{ error }` with 400, 401, 403, 404, 405, 429 or 500. **Limit per visitor (S6-T12, user 2026-12-04):** both routes share one count per visitor address, 10 requests (5 analyses) per minute (`RATE_LIMIT` in `lib/constants.ts`, counted in `lib/rate-limit.ts`); over it, a 429 with `Retry-After` and no GitHub request. Counts are in memory only, and addresses are never stored or logged. **300-file limit (S6-T13, user 2026-12-04):** `GET /api/pr/analysis` answers 400 for a PR with more than 300 changed files (`MAX_CHANGED_FILES`), checked with `changed_files` from `pulls.get` before any files are fetched; no partial analysis. **Operations endpoint (P18, user 2026-12-03):** `GET /health` returns `{ status: "ok", release: "<commit sha>" }` with `Cache-Control: no-store` and never calls GitHub; deploy, rollback and the live site check use it, and the frontend doesn't. **Server (S6-T17, user 2026-12-04):** the routes are in `server/routes/` and run on Hono; `server/app.ts` maps paths to them and answers other methods with a 405 and unknown paths with a 404, both as JSON
-11. **Guarded client fetches**: All frontend requests go through `lib/api.ts`, which uses an endpoint allowlist, a 20s timeout, cancellation when the visitor leaves the page, a JSON content-type check, and Zod validation of the response shape (`lib/schemas/`) before the UI uses it. A new submit is ignored while an analysis runs and for 3 seconds after it ends (S6-T8)
-12. **R015 scope**: R015 flags only writes to `window.location` (assignment, `.href =`, `.assign()`, `.replace()`) whose value isn't a plain relative or `http(s)` string literal, because a `javascript:` URL can run script in the user's browser. Severity is high. `fetch`/`axios`/HTTP calls are no longer flagged: whether a call is guarded (validation, timeout) can't be told from a diff. `eval()` and other code-execution sinks are R016
-13. **Affected Areas**: Changed files are grouped by area (Auth, Database, Configuration, Tests, Security) from their path-rule findings (the CI/CD and Infrastructure areas went with R006/R011). A file can appear in more than one area. Its badge in an area shows the highest severity among that area's findings, not the file's overall severity, which the changed-files table already shows
-14. **LLM keys (planned)**: AI assessment uses Claude only ("stick to one idea and do it well"), with the user's own Anthropic API key (bring your own key). No other AI platforms are planned. The app has no AI key of its own. The key is sent per request and never stored, on the server, in the database, in the browser or in logs
-15. **No impact analysis (affected files, suggested tests)**: GitHub code search was rejected for its rate limit (about 10 searches per minute), and downloading or cloning the repository doesn't fit Vercel functions (no `git`, memory and time limits). Sprint 4 measures blast radius from the changed-file list instead, with no extra GitHub requests
-16. **AI assessment (planned) is optional and selective**: deterministic results stand on their own. Only findings where a rule can locate a change but not judge it (R002, R012, R013, R015, R016) are sent, as flagged JS/TS lines with context, public repositories only, capped at 10 KB (10,000 bytes, UTF-8) per request. Only JS/TS source code is ever sent: for security reasons, secrets, database schema, production configuration, CI workflows and infrastructure files (R007, R003, R004, R009; CI and infrastructure files aren't JS/TS) are never sent, and neither is any hunk the secret detectors match. Deterministic findings (R001, R005, R010, R014, R018) are deliberately not sent. The UI states both reasons. The AI adds a verdict next to a finding; it never changes the rule's severity
-17. **Blast radius**: computed from the changed-file list only, with no extra GitHub requests. File count excludes lockfiles, test snapshots, assets, binaries, files with no patch and 0/0 lines (binaries, empty files, content-free renames, mode-only changes) and `unchanged` files. Directory spread counts top-level modules (first folder, or first two under `src`, `lib`, `app`, `packages`, `apps`, `libs`, `services`, `modules`), ignoring case, and leaves out tests, fixtures, `*.md`/`*.mdx` and a top-level `docs/`. Levels: files 1–10/11–30/31+, modules 1/2–3/4+; the overall level is the higher of the two, with no numeric score. The test-to-code ratio (JS/TS only; added, modified or renamed files with content changes) is a separate signal and doesn't raise the level. Shown with neutral badges, not severity colors
-18. **R018 script permission change**: severity medium. A heuristic, because GitHub doesn't send file modes: status `modified`, no patch, 0/0 lines, and a runnable path (extension `sh`, `bash`, `zsh`, `ksh`, `fish`, `command`, or any file under `bin/`, `scripts/`, `.husky/`, `.githooks/`). Runs on every file, including unscanned ones; not JS/TS-gated; no Affected Area. The message always says "likely". R017 (exported signature changed) was dropped before merge: TypeScript's type check already catches broken callers, so it only helped plain JavaScript
-19. **Hosting (user 2026-12-02; live since 2026-12-03)**: the app moved from Vercel to our own VPS (RackNerd KVM, Ubuntu 24.04, 1 GB RAM, 1 CPU, chosen for cost). GitHub Actions runs the checks and builds; the server only runs the result, with no access log. **No Next.js server in production (S6-T17, user 2026-12-04):** Caddy serves the static pages from `site/` and passes the rest to the Hono API under systemd. Caddy lets only GET and HEAD through, plus `POST /api/pr/assessment` for Sprint 7. Static export doesn't support Cache Components, so don't take a Next.js major version that makes them mandatory. A change to the Caddyfile needs a `setup.sh` run by the user. Deploys run only on merge to `main`, which the user does. Server IP, keys and tokens live in GitHub secrets and on the server, never in the public repo. Domain `prrev.you` with HTTPS (Caddy, Let's Encrypt). HTTPS is required for Sprint 7's bring-your-own-key feature
-
-
+All product and technical decisions, shipped and planned, are logged in `docs/DESIGN-DECISIONS.md`. Check it before changing behaviour. Only `mochi` records decisions there; send new ones to `mochi`.

@@ -1,11 +1,11 @@
-import { CARD, CARD_TITLE, COUNT, FILE_TYPE_ROW, INSET } from "../_lib/surfaces";
-import { StatTile } from "../report/StatTile";
-import { Sk, SkSeverity } from "./Sk";
+import { CARD, CARD_TITLE, COUNT, FILE_TYPE_ROW, INSET } from '../_lib/surfaces'
+import { StatTile } from '../report/StatTile'
+import { Sk, SkSeverity } from './Sk'
 
-const SEVERITY_ROWS = ["critical", "high", "medium", "low", "none"];
+const SEVERITY_ROWS = ['critical', 'high', 'medium', 'low', 'none']
 
 // Widths of the rule names in each severity group.
-const RULE_GROUPS = [["30ch"], ["34ch", "26ch"], ["28ch"]];
+const RULE_GROUPS = [['30ch'], ['34ch', '26ch'], ['28ch']]
 
 export function DashboardSkeleton() {
   return (
@@ -41,7 +41,7 @@ export function DashboardSkeleton() {
         </p>
       </div>
     </section>
-  );
+  )
 }
 
 export function RiskSkeleton() {
@@ -69,11 +69,11 @@ export function RiskSkeleton() {
         ))}
       </div>
     </section>
-  );
+  )
 }
 
 // Three rows, no bars (D11); the real card has one to five.
-const FILE_TYPE_ROWS = ["a", "b", "c"];
+const FILE_TYPE_ROWS = ['a', 'b', 'c']
 
 export function FileTypesSkeleton() {
   return (
@@ -95,5 +95,5 @@ export function FileTypesSkeleton() {
         ))}
       </div>
     </section>
-  );
+  )
 }

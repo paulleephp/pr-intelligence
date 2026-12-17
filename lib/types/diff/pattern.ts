@@ -1,26 +1,26 @@
-export type PatternSeverity = "low" | "medium" | "high" | "critical";
+export type PatternSeverity = 'low' | 'medium' | 'high' | 'critical'
 
 export type PatternCriteria =
-  | "AUTHENTICATION"
-  | "AUTHORIZATION"
-  | "DATABASE"
-  | "SECURITY"
-  | "CONFIGURATION"
-  | "DEPENDENCIES";
+  | 'AUTHENTICATION'
+  | 'AUTHORIZATION'
+  | 'DATABASE'
+  | 'SECURITY'
+  | 'CONFIGURATION'
+  | 'DEPENDENCIES'
 
 export interface Pattern {
-  ruleId: string;
-  severity: PatternSeverity;
-  filename: string;
-  message: string;
-  evidence?: string;
-  line?: number;
-  id?: string;
+  ruleId: string
+  severity: PatternSeverity
+  filename: string
+  message: string
+  evidence?: string
+  line?: number
+  id?: string
 }
 
 export type PatternDetail = {
-  pattern: string;
-  ruleId: string;
-  severity: PatternSeverity;
-  description: string;
-};
+  pattern: string
+  ruleId: string
+  severity: PatternSeverity
+  description: string
+}

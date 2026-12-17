@@ -1,27 +1,27 @@
-import type { ChangedFile } from "@/types/pr/metadata";
-import type { PRMetadata } from "@/types/pr/metdata";
+import type { ChangedFile } from '@/types/pr/metadata'
+import type { PRMetadata } from '@/types/pr/metdata'
 export interface GenericResponse<T> {
-  data: T;
+  data: T
 }
 
 export interface PRFetchError {
-  status: number;
-  error: string;
+  status: number
+  error: string
 }
 
 export interface PRMetadataResponse {
-  prMetadata: unknown;
-  changedFiles: unknown[];
+  prMetadata: unknown
+  changedFiles: unknown[]
 }
 
 export interface PRAnalyzeData {
-  prMetadata: PRMetadata;
-  changedFiles: ChangedFile[];
+  prMetadata: PRMetadata
+  changedFiles: ChangedFile[]
 }
 
 export interface OctokitErrorShape {
-  response?: { status?: number };
-  message?: string;
+  response?: { status?: number }
+  message?: string
 }
 
-export type AnalyzePRResult = GenericResponse<PRAnalyzeData> | PRFetchError;
+export type AnalyzePRResult = GenericResponse<PRAnalyzeData> | PRFetchError

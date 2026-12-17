@@ -94,18 +94,47 @@
 
 ### 12. Use optional chaining
 
-### 13. Regex Comments
+### 13. Regexes: `verboseRegex` and comments (user, 2026-12-08, #134)
 
-Every non-trivial regex gets a numbered comment in the same PR that adds or changes it:
+**Every non-trivial regex is written with `verboseRegex`** (`lib/diff/regex/verbose.ts`), the standard set by #134. Whitespace and newlines are ignored and `# …` starts a comment, so each piece of the pattern sits on its own line and says what it does. Model files: `lib/diff/regex/prod-config.ts` and `PR_URL_REGEX` in `lib/url.ts`.
 
 ```ts
-// RX-012: <what it matches, in plain words>.
-//   Matches: <example>. Doesn't match: <example>. (<test file>)
+const quote = String.raw`["'\`]?` // shared piece, reused with ${}
+
+const nodeEnvRegex = verboseRegex('i')`
+  \b NODE_ENV            # the name, as a whole word
+  (?:                    # separator:
+    \s*                  #   any spaces,
+    (?:
+      :                  #   ':'
+      |
+      =(?!=)             #   or a single '=' (not '==')
+    )
+    \s*                  #   then any spaces
+    |
+    \s+                  #   or at least one space
+  )
+  ${quote}               # optional quote
+  prod(?:uction)?        # prod or production
+  \b
+`
 ```
 
-Take the next free number from `planning/REGEX-INVENTORY.md` and list it in the PR body as `RX-nnn  file:line  one-line summary`, so mochi can add it to the inventory. This holds until the regex refactor (POLISH-TASKS P15) decides whether the numbers stay.
+- Flags go in the first call: `verboseRegex('gi')`…``. With no flags, use the tag directly: `verboseRegex`…``.
+- **A literal space is written `\x20`:** all whitespace is stripped, escaped or not, so `\ ` doesn't work. **A `#` at the start of a line or after whitespace starts a comment**, so write it `\#` there; elsewhere (e.g. `[/?#]`) it's kept as is. `\#` and `` \` `` rely on the regex having no `u` or `v` flag (with either, they're a SyntaxError).
+- **Short regexes too (user, 2026-12-11, #144):** a short regex is still written over several lines, one commented piece per line (e.g. the shell file kind in `lib/diff/regex/secret/file-kinds.ts`: `\. (?: sh | bash | zsh )` on one line, `$` on the next).
+- **`|` on its own line (user, 2026-12-11, #144):** in an alternation of patterns, each `|` sits on a line of its own between the alternatives, not at the start of the next one ("leaving | on its own line improves readability"). A plain word list such as `true | false | null` stays on one line.
+- **Groups and lookarounds open on their own line (user, 2026-12-11, #144):** not `(?! a b c )   # …` on one line, but `(?!` on its own line, one commented part per line, then `)`. Example: `BARE_VALUE` and `NOT_UNION` in `lib/diff/regex/secret/literals.ts`. A lookaround around a single named piece, such as `(?! ${DOTTED_REFERENCE} )`, stays on one line.
+- **Escape `.`** when you mean a dot (`github\.com`); in a verbose pattern an unescaped dot is just as much a wildcard as in a one-liner.
+- **Named pieces only when shared (user, 2026-12-08):** a piece used by two or more regexes is a named constant (`quote` above), interpolated with `${}`. A piece used by only one regex is written inline in that regex, with its own comments, not as a separate constant. A piece can be a string or a `RegExp`; a `RegExp` is pasted in as its `.source`. **A piece that would silently change the pattern throws when the regex is built:** a `RegExp` with flags (they'd be dropped), or a piece containing whitespace or starting with `#` (the cleanup would strip it).
+- **Files (user, 2026-12-08):** regexes live in `lib/diff/regex/<topic>.ts`. A piece shared within one topic stays private (not exported) in that topic's file. A piece shared across topics goes in `lib/diff/regex/common.ts`. A piece likely to be shared across topics later may go there early (user, 2026-12-09: `["']`, used today only in `dependency.ts`, #142; the secret rules are expected to use it once converted). Names in #144 (user, 2026-12-11): `SHELL_QUOTE` is `["']` (Gemfile and Gradle lines in `dependency.ts`), and `QUOTE` is ``["'`]`` (it was `QUOTE_OR_BACKTICK`).
+- **Regex files hold regexes only (user, 2026-12-11, #144):** no selection logic in `lib/diff/regex/`, such as a function that picks a regex by file kind. Write one regex per case (e.g. `LITERAL_AFTER`, one per file kind, in `lib/diff/regex/secret/literals.ts`) and keep the choosing in the code that uses them. **Don't use a regex where a plain list does the job:** a fixed set of names or kinds is a list (e.g. `SECRET_FILE_KINDS` in `lib/diff/constants/secret/rule-builders.ts`), not an alternation.
+- **Case-insensitive parts (user, 2026-12-09):** when only part of a regex should ignore case, put that part in an inline `(?i: … )` group instead of the `i` flag or `[aA]` classes (e.g. `keywordSegment` in `lib/diff/regex/paths.ts`, #143, whose camelCase check needs case). Inline flags need Node 23+; `.nvmrc` pins Node 26, and `lib/diff/regex/` runs only in the API server. Don't use them in code that ships to the browser (`app/`, or anything `app/` imports, such as `lib/url.ts` or `lib/diff/constants/file.ts`) without checking browser support. (Chrome 125, Firefox 132; an unsupported inline flag makes the whole module fail to parse, and tsc doesn't warn.) Without the `u` flag the case folding is ASCII-only, which is what we want; adding `u` makes `ſ` match `s` and the Kelvin sign match `k`, so don't combine them without thinking it through.
+- **Conversions are finished (P15, #172, 2026-12-17).** Changing an existing regex's layout or comments must not change behaviour: same matches, same flags. A behaviour change is a separate, briefed change.
 
-**Trivial, so no comment and no number:** a plain word, a literal path or file extension, or any regex under 10 characters between the slashes (user, 2026-12-03), e.g. `/\s/`, `/^\.npmrc$/`. Existing numbers on short regexes stay.
+**Comment.** The inline `# …` comments say what each piece matches. **No examples by default (user, 2026-12-17):** don't add Matches / Doesn't match examples or the test file above a regex unless the user asks for them. **No `RX-nnn` numbers (user, 2026-12-16):** the user cleared them all, and #172 removed the last ones (2026-12-17). Don't add numbers. **The comment above doesn't repeat the inline `# …` comments (user, 2026-12-11, #144).** They already say what each piece matches, so a reason goes inline too, next to the piece it explains (user, 2026-12-17: e.g. why `sk_test_` isn't matched). A comment above the regex is only for context about the whole regex, and is optional. **Export it from `lib/diff` (#155, 2026-12-15).** A regex exported from a module under `lib/diff` is timed on long inputs by `lib/__tests__/regex.backtracking.test.ts` automatically. A new module that matches file paths has to be added to that test's `PATH_MODULES` (tell kimchi).
+
+**Trivial, so no comment:** a plain word, a literal path or file extension, or any regex under 10 characters between the slashes (user, 2026-12-03), e.g. `/\s/`, `/^\.npmrc$/`.
 
 ### 14. Class Names with `cn()` (user, 2026-12-06)
 - **New components** build their `className` with `cn()` from `app/components/_lib/cn.ts` (`clsx` + `tailwind-merge`), not template strings.

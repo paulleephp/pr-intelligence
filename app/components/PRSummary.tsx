@@ -1,23 +1,23 @@
-import Image from "next/image";
-import type { PRSummaryProps } from "@/types/ui/components";
-import { countChangedFiles } from "./_lib/change-summary";
-import { PR_STATE_STYLES } from "./_lib/file-display";
-import { SEVERITY_ORDER } from "./_lib/severity";
-import { CARD, LABEL } from "./_lib/surfaces";
-import { BlastRadiusCard } from "./BlastRadius";
-import { LineChanges } from "./report/LineChanges";
-import { StatTile } from "./report/StatTile";
-import { SeverityBadge } from "./severity/SeverityBadge";
-import { SeverityBar } from "./severity/SeverityBar";
+import Image from 'next/image'
+import type { PRSummaryProps } from '@/types/ui/components'
+import { countChangedFiles } from './_lib/change-summary'
+import { PR_STATE_STYLES } from './_lib/file-display'
+import { SEVERITY_ORDER } from './_lib/severity'
+import { CARD, LABEL } from './_lib/surfaces'
+import { BlastRadiusCard } from './BlastRadius'
+import { LineChanges } from './report/LineChanges'
+import { StatTile } from './report/StatTile'
+import { SeverityBadge } from './severity/SeverityBadge'
+import { SeverityBar } from './severity/SeverityBar'
 
 export function PRSummary({ report }: PRSummaryProps) {
-  const { metadata, analysis } = report;
-  const { totalLinesAdded, totalLinesRemoved } = analysis.prChangeSummary;
-  const changedCount = countChangedFiles(analysis.prChangeSummary);
-  const { aggregate, blastRadius } = analysis.analysis;
-  const { severityCounts, totalFindings, overallSeverity } = aggregate;
-  const stateStyle = PR_STATE_STYLES[metadata.state];
-  const linesChanged = totalLinesAdded + totalLinesRemoved;
+  const { metadata, analysis } = report
+  const { totalLinesAdded, totalLinesRemoved } = analysis.prChangeSummary
+  const changedCount = countChangedFiles(analysis.prChangeSummary)
+  const { aggregate, blastRadius } = analysis.analysis
+  const { severityCounts, totalFindings, overallSeverity } = aggregate
+  const stateStyle = PR_STATE_STYLES[metadata.state]
+  const linesChanged = totalLinesAdded + totalLinesRemoved
 
   return (
     <section className={CARD}>
@@ -90,5 +90,5 @@ export function PRSummary({ report }: PRSummaryProps) {
         </div>
       </div>
     </section>
-  );
+  )
 }

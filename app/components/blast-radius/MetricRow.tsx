@@ -1,6 +1,6 @@
-import type { MetricRowProps } from "@/types/ui/components";
-import { LABEL, METRIC_ROW } from "../_lib/surfaces";
-import { LevelBadge } from "./LevelBadge";
+import type { MetricRowProps } from '@/types/ui/components'
+import { LABEL, METRIC_ROW } from '../_lib/surfaces'
+import { LevelBadge } from './LevelBadge'
 
 export function MetricRow({ label, level, children }: MetricRowProps) {
   return (
@@ -13,5 +13,5 @@ export function MetricRow({ label, level, children }: MetricRowProps) {
         </div>
       </dd>
     </div>
-  );
+  )
 }

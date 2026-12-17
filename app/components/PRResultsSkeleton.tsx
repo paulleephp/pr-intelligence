@@ -1,6 +1,6 @@
-import { FilesSkeleton } from "./loading/FilesSkeleton";
-import { DashboardSkeleton, FileTypesSkeleton, RiskSkeleton } from "./loading/SectionSkeletons";
-import { SummarySkeleton } from "./loading/SummarySkeleton";
+import { FilesSkeleton } from './loading/FilesSkeleton'
+import { DashboardSkeleton, FileTypesSkeleton, RiskSkeleton } from './loading/SectionSkeletons'
+import { SummarySkeleton } from './loading/SummarySkeleton'
 
 // The layout of a PR with findings, so the cards stay in place when the results arrive.
 export function PRResultsSkeleton() {
@@ -18,5 +18,5 @@ export function PRResultsSkeleton() {
       </div>
       <FilesSkeleton />
     </div>
-  );
+  )
 }

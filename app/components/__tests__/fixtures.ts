@@ -1,8 +1,8 @@
-import { mockPRMetadataSuccess } from "@/app/__tests__/fixtures";
-import { analyzeDiff, summarizePr } from "@/lib/diff/core";
-import type { ChangedFile, PRAnalysisResponse } from "@/lib/types/pr/metadata";
-import type { PRMetadata } from "@/types/pr/metdata";
-import type { PRReport } from "@/types/ui/report";
+import { mockPRMetadataSuccess } from '@/app/__tests__/fixtures'
+import { analyzeDiff, summarizePr } from '@/lib/diff/core'
+import type { ChangedFile, PRAnalysisResponse } from '@/lib/types/pr/metadata'
+import type { PRMetadata } from '@/types/pr/metdata'
+import type { PRReport } from '@/types/ui/report'
 
 /**
  * Build an analysis response with the REAL deterministic engine, so component tests
@@ -12,7 +12,7 @@ export const buildAnalysis = (changedFiles: ChangedFile[]): PRAnalysisResponse =
   changedFiles,
   prChangeSummary: summarizePr(changedFiles),
   analysis: analyzeDiff(changedFiles),
-});
+})
 
 export const buildReport = (
   changedFiles: ChangedFile[],
@@ -20,7 +20,7 @@ export const buildReport = (
 ): PRReport => ({
   metadata: { ...mockPRMetadataSuccess, ...metadata },
   analysis: buildAnalysis(changedFiles),
-});
+})
 
 const changed = (
   filename: string,
@@ -28,58 +28,67 @@ const changed = (
   overrides: Partial<ChangedFile> = {},
 ): ChangedFile => ({
   filename,
-  status: "modified",
+  status: 'modified',
   additions: 1,
   deletions: 0,
   patch: `@@ -1 +1 @@\n${patch}`,
   ...overrides,
-});
+})
 
 /** One file per severity level, plus one clean file. */
 export const FILES = {
-  critical: changed("src/config.ts", '+const github_token = "abcd1234";', {
+  critical: changed('src/config.ts', '+const github_token = "abcd1234";', {
     additions: 10,
     deletions: 2,
   }),
-  high: changed("src/hash.ts", "+const d = md5(input);", { additions: 4, deletions: 4 }),
-  // R001 (auth path). Was a CI workflow until R006 was removed (P19).
-  medium: changed("src/auth/session.ts", "+export const maxAgeSeconds = 3600;", {
+  high: changed('src/hash.ts', '+const d = md5(input);', { additions: 4, deletions: 4 }),
+  // R013 (password hashing), medium since S7-T25. Was an auth path (R001) until S7-T25 made R001 low.
+  medium: changed('src/users/password.ts', '+const hash = await bcrypt.hash(pw, 10);', {
     additions: 3,
     deletions: 0,
   }),
-  low: changed("package.json", '+    "zod": "^3.22.0",', { additions: 1, deletions: 0 }),
-  clean: changed("README.md", "+Some docs", { additions: 2, deletions: 1, status: "added" }),
-} satisfies Record<string, ChangedFile>;
+  // R001 (auth path), low since S7-T25. A Config file, as vite.config.ts was before.
+  low: changed('auth.config.ts', '+  base: "/",', { additions: 1, deletions: 0 }),
+  // Scanned (JS/TS) with no finding. Was README.md until S7-T22, when non-JS/TS files stopped
+  // being scanned.
+  clean: changed('docs/example.ts', '+export const a = 1', {
+    additions: 2,
+    deletions: 1,
+    status: 'added',
+  }),
+} satisfies Record<string, ChangedFile>
 
 /** Files the engine can't scan for content (analysis.unscannedFiles). */
 export const UNSCANNED = {
   binary: {
-    filename: "assets/logo.png",
-    status: "modified",
+    filename: 'assets/logo.png',
+    status: 'modified',
     additions: 0,
     deletions: 0,
-    patch: "Binary files a/assets/logo.png and b/assets/logo.png differ",
+    patch: 'Binary files a/assets/logo.png and b/assets/logo.png differ',
   },
-  noPatch: { filename: "src/old.ts", status: "removed", additions: 0, deletions: 40, patch: "" },
+  noPatch: { filename: 'src/old.ts', status: 'removed', additions: 0, deletions: 40, patch: '' },
   /** GitHub sends no patch for a file it lists as unchanged. */
   unchanged: {
-    filename: "src/same.ts",
-    status: "unchanged",
+    filename: 'src/same.ts',
+    status: 'unchanged',
     additions: 0,
     deletions: 0,
-    patch: "",
+    patch: '',
   },
-  /** No patch, but a path rule still fires (R004, high). */
-  deletedMigration: {
-    filename: "db/migrations/001_init.sql",
-    status: "removed",
+  /** Not JS or TS, so not scanned (S7-T22), and on the files-to-review list as a dependency file. */
+  notJsTs: changed('package.json', '+    "zod": "^3.22.0",', { additions: 1, deletions: 0 }),
+  /** No patch, but a path rule still fires (R014, low since S7-T25). Was a deleted migration (R004) before S7-T22. */
+  deletedSecurity: {
+    filename: 'src/security/legacy.ts',
+    status: 'removed',
     additions: 0,
     deletions: 30,
-    patch: "",
+    patch: '',
   },
-} satisfies Record<string, ChangedFile>;
+} satisfies Record<string, ChangedFile>
 
 export const mixedReport = (): PRReport =>
-  buildReport([FILES.clean, FILES.low, FILES.medium, FILES.high, FILES.critical]);
+  buildReport([FILES.clean, FILES.low, FILES.medium, FILES.high, FILES.critical])
 
-export const cleanReport = (): PRReport => buildReport([FILES.clean]);
+export const cleanReport = (): PRReport => buildReport([FILES.clean])

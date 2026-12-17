@@ -1,136 +1,174 @@
-import type { Dispatch, ReactNode, SetStateAction } from "react";
-import type { BlastRadius, BlastRadiusLevel } from "@/lib/types/diff/blast-radius";
-import type { PrChangeSummary } from "@/lib/types/diff/summary";
-import type { PRAggregate, PRAnalysisResponse } from "@/lib/types/pr/metadata";
+import type { Dispatch, ReactNode, Ref, SetStateAction } from 'react'
+import type { BlastRadius, BlastRadiusLevel } from '@/lib/types/diff/blast-radius'
+import type { FileToReview } from '@/lib/types/diff/files-to-review'
+import type { ReviewSize } from '@/lib/types/diff/review-size'
+import type { PrChangeSummary } from '@/lib/types/diff/summary'
+import type { PRAggregate, PRAnalysisResponse, UnscannedFile } from '@/lib/types/pr/metadata'
 import type {
   ChangedFileRow,
   FileSeverity,
+  LookRow,
   PRReport,
   SampleAnalysis,
   SeverityCountMap,
-} from "./report";
+} from './report'
 
 export interface StatTileProps {
-  label: ReactNode;
-  value: ReactNode;
-  tone?: string;
-  hint?: ReactNode;
+  label: ReactNode
+  value: ReactNode
+  tone?: string
+  hint?: ReactNode
   /** Phones: label and value on one line (the landing page's sample, D9). */
-  inline?: boolean;
+  inline?: boolean
 }
 
 export interface SkProps {
   /** CSS width of the block, e.g. "12ch". */
-  w: string;
+  w: string
 }
 
 export interface LoadingLayerProps {
   /** The results are in: fade out, then call onGone. */
-  done: boolean;
-  onGone: () => void;
+  done: boolean
+  onGone: () => void
 }
 
 export interface SeverityBadgeProps {
-  severity: FileSeverity;
-  label?: string;
+  severity: FileSeverity
+  label?: string
 }
 
 export interface SeverityBarProps {
-  counts: SeverityCountMap;
-  order: readonly FileSeverity[];
-  ariaLabel: string;
+  counts: SeverityCountMap
+  order: readonly FileSeverity[]
+  ariaLabel: string
   /** Column gap of the legend; the landing page's sample uses a tighter one (D9). */
-  legendGap?: string;
+  legendGap?: string
 }
 
 export interface FileSeverityCellProps {
-  row: ChangedFileRow;
+  row: ChangedFileRow
 }
 
 export interface ChangedFilesTableProps {
-  analysis: PRAnalysisResponse;
+  analysis: PRAnalysisResponse
 }
 
 export interface PRDashboardProps {
-  analysis: PRAnalysisResponse;
+  analysis: PRAnalysisResponse
 }
 
 export interface PRResultsProps {
-  report: PRReport | null;
-  loading: boolean;
+  report: PRReport | null
+  loading: boolean
 }
 
 export interface PRReportProps {
-  report: PRReport;
+  report: PRReport
 }
 
 export interface PRSummaryProps {
-  report: PRReport;
+  report: PRReport
 }
 
 export interface AffectedAreasProps {
-  analysis: PRAnalysisResponse;
+  analysis: PRAnalysisResponse
 }
 
 export interface RiskIndicatorProps {
-  aggregate: PRAggregate;
+  aggregate: PRAggregate
+  /** R008's counted lines; its row comes from ruleCounts (D20). */
+  reviewSize?: ReviewSize
   /** Changed files that weren't scanned; mentioned only when there are no findings. */
-  unscannedCount?: number;
+  unscanned?: readonly UnscannedFile[]
 }
 
 export interface NoFindingsProps {
-  unscannedCount: number;
+  unscanned: readonly UnscannedFile[]
 }
 
 export interface LineChangesProps {
-  summary: PrChangeSummary;
+  summary: PrChangeSummary
 }
 
 export interface PRFormProps {
-  url: string;
-  setUrl: Dispatch<SetStateAction<string>>;
-  loading: boolean;
+  url: string
+  setUrl: Dispatch<SetStateAction<string>>
+  loading: boolean
   /** Only the button waits; the input can be edited. */
-  paused?: boolean;
-  error: string | null;
-  onAnalyze: (url: string) => void;
+  paused?: boolean
+  error: string | null
+  onAnalyze: (url: string) => void
+  /** Focus the input when the form comes back (after an error or "Analyze another PR"). */
+  focusOnMount?: boolean
+}
+
+export interface PRLineProps {
+  ref?: Ref<HTMLDivElement>
+  /** The submitted URL; the line names its repository and PR number. */
+  url: string
+  /** Results or the no-findings result are shown: offer "Analyze another PR". */
+  complete: boolean
+  onAnalyzeAnother: () => void
 }
 
 export interface BlastRadiusCardProps {
-  blastRadius: BlastRadius;
+  blastRadius: BlastRadius
 }
 
 export interface LevelBadgeProps {
-  level: BlastRadiusLevel;
+  level: BlastRadiusLevel
 }
 
 export interface MetricRowProps {
-  label: string;
-  level?: BlastRadiusLevel;
-  children: ReactNode;
+  label: string
+  level?: BlastRadiusLevel
+  children: ReactNode
 }
 
 export interface ModuleListProps {
-  modules: readonly string[];
+  modules: readonly string[]
 }
 
 export interface FilesByTypeProps {
-  analysis: PRAnalysisResponse;
+  analysis: PRAnalysisResponse
 }
 
 export interface FileSeverityBarsProps {
   /** Files per severity, "none" included. */
-  counts: SeverityCountMap;
+  counts: SeverityCountMap
 }
 
 export interface SampleCardProps {
-  sample: SampleAnalysis;
+  sample: SampleAnalysis
 }
 
 export interface SampleDotProps {
   /** Name for screen readers, e.g. "Sample 1 of 3: High risk". */
-  label: string;
+  label: string
   /** The sample this dot opens is the one in view. */
-  current: boolean;
-  onSelect: () => void;
+  current: boolean
+  onSelect: () => void
+}
+
+export interface ReviewSizeRowProps {
+  lines: number
+}
+
+export interface FilesToLookAtProps {
+  filesToReview: readonly FileToReview[]
+}
+
+export interface LookRowsProps {
+  rows: readonly LookRow[]
+  /** The tags beside each path: every kind, or in a group the ones the group doesn't say. */
+  tags: (row: LookRow) => string[]
+}
+
+export interface BreakablePathProps {
+  filename: string
+}
+
+export interface NotScannedNoteProps {
+  files: readonly UnscannedFile[]
 }

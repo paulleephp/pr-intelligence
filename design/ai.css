@@ -142,6 +142,38 @@
   color: var(--text-secondary);
 }
 
+/* Copy and download (D18): no key needed. Outlined buttons (.btn-secondary,
+   after-submit.css) below "Assess", so they don't compete with it. */
+.share {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--surface-border);
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+.share-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.share-btns .btn-secondary {
+  display: inline-flex;
+  flex: 1 1 auto;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+/* "Copied": the label changes and the line below is announced (role=status),
+   so it never relies on colour. */
+.btn-secondary.is-done {
+  border-color: var(--cta-bg);
+  color: var(--cta-bg);
+}
+.copied {
+  color: var(--text-primary);
+}
+
 /* Callouts: state messages, loading, errors */
 .callout {
   display: flex;
@@ -187,6 +219,7 @@
   font-weight: 600;
   white-space: nowrap;
 }
+.btn-secondary .ico,
 .verdict .ico {
   width: 16px;
   height: 16px;

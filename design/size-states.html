@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review size and largest file: states · PR Intelligence prototype</title>
+<link rel="icon" href="brand/favicon.svg">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="paper.css">
+<link rel="stylesheet" href="analysis.css">
+<link rel="stylesheet" href="size.css">
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <div class="lockup"><img src="brand/mark.svg" alt=""><span class="wordmark">PR Intelligence</span><span class="tagline">GitHub PR Analysis Tool</span></div>
+  <nav class="nav"><a href="https://github.com/paulleephp/pr-intelligence">GitHub ↗</a></nav>
+</div></header>
+
+<main class="wrap">
+<div class="results">
+<p class="muted">Prototype note (D20): states of review size (R008) and the largest file. The full page: <a class="pr-open" href="analysis.html">analysis.html</a> (R008 in Risk indicators, medium) and <a class="pr-open" href="analysis-files.html">analysis-files.html</a> (Largest file in Blast radius).</p>
+<section class="card">
+<h2 class="card-title">Review size (R008)</h2>
+<p class="label state-note">Under 100 lines: no finding, no row</p>
+<p class="label state-note mt">100–199 lines: low</p>
+<div class="level-group"><div class="split m0"><span class="badge sev-low">Low</span><span class="t-low">1 finding</span></div>
+<div class="inset rule size"><span>Review size: 142 lines to review<span class="rule-id">R008</span><span class="size-why">Reviewers catch fewer bugs past 200 changed lines. Counts JS/TS lines, not tests, config, fixtures, mocks, locales, stories or formatting.</span></span><span class="count">Whole PR</span></div></div>
+<p class="label state-note mt">200–400 lines: medium</p>
+<div class="level-group"><div class="split m0"><span class="badge sev-medium">Medium</span><span class="t-medium">1 finding</span></div>
+<div class="inset rule size"><span>Review size: 391 lines to review<span class="rule-id">R008</span><span class="size-why">Reviewers catch fewer bugs past 200 changed lines. Counts JS/TS lines, not tests, config, fixtures, mocks, locales, stories or formatting.</span></span><span class="count">Whole PR</span></div></div>
+<p class="label state-note mt">Over 400 lines: high</p>
+<div class="level-group"><div class="split m0"><span class="badge sev-high">High</span><span class="t-high">1 finding</span></div>
+<div class="inset rule size"><span>Review size: 1284 lines to review<span class="rule-id">R008</span><span class="size-why">Reviewers catch fewer bugs past 200 changed lines. Counts JS/TS lines, not tests, config, fixtures, mocks, locales, stories or formatting.</span></span><span class="count">Whole PR</span></div></div>
+<p class="muted mt-s">R008 sits in its severity group with the other findings, counts toward the summary and the overall level, and isn't tied to a file (Whole PR), so Files by severity and Changed files don't change.</p>
+</section>
+<section class="card">
+<h2 class="card-title">Largest file (Blast radius)</h2>
+<p class="label state-note">Up to 100 lines: Contained</p>
+<dl class="inset m0"><div class="metric"><dt class="label">Largest file</dt><dd class="m0"><span class="mono">src/utils/format-date.ts</span><span class="size-hint">38 lines, not counting tests, config or formatting</span></dd><span class="badge level">Contained</span></div></dl>
+<p class="label state-note mt">101–400 lines: Moderate</p>
+<dl class="inset m0"><div class="metric"><dt class="label">Largest file</dt><dd class="m0"><span class="mono">src/auth/refresh.ts</span><span class="size-hint">142 lines, not counting tests, config or formatting</span></dd><span class="badge level">Moderate</span></div></dl>
+<p class="label state-note mt">Over 400 lines: Wide; a long path wraps</p>
+<dl class="inset m0"><div class="metric"><dt class="label">Largest file</dt><dd class="m0"><span class="mono">packages/billing/src/invoices/reconcile-stripe-payouts.ts</span><span class="size-hint">612 lines, not counting tests, config or formatting</span></dd><span class="badge level">Wide</span></div></dl>
+<p class="label state-note mt">No JS/TS lines counted (e.g. only docs, tests or config): no level</p>
+<dl class="inset m0"><div class="metric"><dt class="label">Largest file</dt><dd class="m0"><span class="muted">No JS/TS lines to count</span></dd></div></dl>
+</section>
+</div>
+</main>
+
+<footer class="site-footer">PR Intelligence • GitHub PR Analysis Tool</footer>
+</body>
+</html>

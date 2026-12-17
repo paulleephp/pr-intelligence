@@ -1,10 +1,10 @@
-import { HTTP_STATUS } from "@/lib/constants";
-import { analyzeDiff, summarizePr } from "@/lib/diff/core";
-import type { ErrorResponse, PRAnalysisResponse } from "@/lib/types/pr/metadata";
-import type { PRMetadata } from "@/types/pr/metdata";
-import { fetchChangedFileCount, fetchChangedFiles, fetchPRMetadata } from "../client";
-import { GITHUB_ERROR_MESSAGES, MAX_CHANGED_FILES } from "../constants";
-import { toGitHubErrorResponse } from "../errors";
+import { HTTP_STATUS } from '@/lib/constants'
+import { analyzeDiff, summarizePr } from '@/lib/diff/core'
+import type { ErrorResponse, PRAnalysisResponse } from '@/lib/types/pr/metadata'
+import type { PRMetadata } from '@/types/pr/metdata'
+import { fetchChangedFileCount, fetchChangedFiles, fetchPRMetadata } from '../client'
+import { GITHUB_ERROR_MESSAGES, MAX_CHANGED_FILES } from '../constants'
+import { toGitHubErrorResponse } from '../errors'
 
 export async function getPRMetadata(
   owner: string,
@@ -12,9 +12,9 @@ export async function getPRMetadata(
   prNumber: number,
 ): Promise<PRMetadata | ErrorResponse> {
   try {
-    return await fetchPRMetadata(owner, repo, prNumber);
+    return await fetchPRMetadata(owner, repo, prNumber)
   } catch (error) {
-    return toGitHubErrorResponse(error);
+    return toGitHubErrorResponse(error)
   }
 }
 
@@ -24,16 +24,16 @@ export async function getFullPRAnalysis(
   prNumber: number,
 ): Promise<PRAnalysisResponse | ErrorResponse> {
   try {
-    const fileCount = await fetchChangedFileCount(owner, repo, prNumber);
+    const fileCount = await fetchChangedFileCount(owner, repo, prNumber)
     if (fileCount > MAX_CHANGED_FILES) {
-      return { error: GITHUB_ERROR_MESSAGES.TOO_MANY_FILES, status: HTTP_STATUS.BAD_REQUEST };
+      return { error: GITHUB_ERROR_MESSAGES.TOO_MANY_FILES, status: HTTP_STATUS.BAD_REQUEST }
     }
 
-    const changedFiles = await fetchChangedFiles(owner, repo, prNumber);
-    const prChangeSummary = summarizePr(changedFiles);
-    const analysis = analyzeDiff(changedFiles);
-    return { changedFiles, prChangeSummary, analysis };
+    const changedFiles = await fetchChangedFiles(owner, repo, prNumber)
+    const prChangeSummary = summarizePr(changedFiles)
+    const analysis = analyzeDiff(changedFiles)
+    return { changedFiles, prChangeSummary, analysis }
   } catch (error) {
-    return toGitHubErrorResponse(error);
+    return toGitHubErrorResponse(error)
   }
 }

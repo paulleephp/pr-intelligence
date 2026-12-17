@@ -1,21 +1,21 @@
-import { statusClass } from "../_lib/file-display";
-import { CARD, CARD_TITLE, LABEL } from "../_lib/surfaces";
-import { Sk, SkSeverity } from "./Sk";
+import { statusClass } from '../_lib/file-display'
+import { CARD, CARD_TITLE, LABEL } from '../_lib/surfaces'
+import { Sk, SkSeverity } from './Sk'
 
-const HEADINGS = ["4ch", "5ch", "6ch", "5.1ch", "8ch"];
+const HEADINGS = ['4ch', '5ch', '6ch', '5.1ch', '8ch']
 
-const PATHS = ["18ch", "14ch", "26ch", "22ch", "16ch"];
+const PATHS = ['18ch', '14ch', '26ch', '22ch', '16ch']
 
-const PHONE_PATHS = PATHS.slice(0, 3);
+const PHONE_PATHS = PATHS.slice(0, 3)
 
-const CELL = "whitespace-nowrap py-2.5 pr-4";
+const CELL = 'whitespace-nowrap py-2.5 pr-4'
 
 function SkStatus() {
   return (
-    <span className={statusClass("changed")}>
+    <span className={statusClass('changed')}>
       <Sk w="7ch" />
     </span>
-  );
+  )
 }
 
 // The same two layouts as ChangedFilesTable: a table above 640 px, a list at 640 px and below.
@@ -72,5 +72,5 @@ export function FilesSkeleton() {
         ))}
       </div>
     </section>
-  );
+  )
 }

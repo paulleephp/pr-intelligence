@@ -1,8 +1,8 @@
-import type { ModuleListProps } from "@/types/ui/components";
-import { SHOW_LESS_LABEL, splitModules } from "../_lib/blast-radius";
+import type { ModuleListProps } from '@/types/ui/components'
+import { SHOW_LESS_LABEL, splitModules } from '../_lib/blast-radius'
 
 const CHIP_STYLE =
-  "block max-w-full truncate rounded border border-border px-1.5 py-px font-mono text-secondary text-xs leading-[normal]";
+  'block max-w-full truncate rounded border border-border px-1.5 py-px font-mono text-secondary text-xs leading-[normal]'
 
 const renderChips = (modules: readonly string[]) =>
   modules.map((name) => (
@@ -11,13 +11,13 @@ const renderChips = (modules: readonly string[]) =>
         {name}
       </span>
     </li>
-  ));
+  ))
 
 export function ModuleList({ modules }: ModuleListProps) {
-  const { shown, hidden } = splitModules(modules);
+  const { shown, hidden } = splitModules(modules)
 
   if (shown.length === 0) {
-    return null;
+    return null
   }
 
   return (
@@ -33,5 +33,5 @@ export function ModuleList({ modules }: ModuleListProps) {
         </details>
       )}
     </div>
-  );
+  )
 }

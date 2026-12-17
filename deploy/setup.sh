@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # One-time server setup for Ubuntu 24.04. Run as root from a checkout of this repo; safe to run again:
-#   deploy/setup.sh <public key file for the deploy user>
+#   deploy/setup.sh <public key file for the deploy user> [--cdn-only]
+# --cdn-only (S7-T36) lets only the CDN reach ports 80 and 443 and switches Caddy to the CDN's
+# origin certificate. It's remembered, so later runs keep it. To undo it, delete $CDN_ONLY and run
+# this again.
 set -euo pipefail
 umask 022
 
@@ -8,11 +11,17 @@ SOURCE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 readonly SOURCE
 readonly BASE=/opt/pr-intelligence
 readonly ENV_FILE=/etc/pr-intelligence.env
+readonly CDN_ONLY=/etc/pr-intelligence-cdn-only
+readonly ORIGIN_DIR=/etc/caddy/origin
+readonly ORIGIN_CERT=$ORIGIN_DIR/cert.pem
+readonly ORIGIN_KEY=$ORIGIN_DIR/key.pem
+# The firewall rules for the CDN's ranges carry this comment, so a refresh can find old ones.
+readonly CDN_RULE=cdn
 
 check_preconditions() {
   [[ $EUID -eq 0 ]] || { echo "Run this as root" >&2; exit 1; }
-  ssh-keygen -l -f "${1:-}" >/dev/null 2>&1 || {
-    echo "usage: deploy/setup.sh <public key file for the deploy user>" >&2
+  ssh-keygen -l -f "${1:-}" >/dev/null 2>&1 && [[ $# -eq 1 || ($# -eq 2 && $2 == --cdn-only) ]] || {
+    echo "usage: deploy/setup.sh <public key file for the deploy user> [--cdn-only]" >&2
     exit 1
   }
   if grep -q "PRIVATE KEY" "$1"; then
@@ -106,22 +115,98 @@ add_swap() {
   swapon --show=NAME --noheadings | grep -x /swapfile >/dev/null || swapon /swapfile
 }
 
+# With --cdn-only, the origin certificate must be in place before anything changes. The mode is
+# kept in $CDN_ONLY from then on.
+check_cdn_only() {
+  [[ ${1:-} == --cdn-only || -e $CDN_ONLY ]] || return 0
+  if [[ ! -s $ORIGIN_CERT || ! -s $ORIGIN_KEY ]]; then
+    echo "--cdn-only needs the CDN's origin certificate in $ORIGIN_CERT and $ORIGIN_KEY" >&2
+    exit 1
+  fi
+  # Caddy runs as the caddy user, which must read the key; nobody else may. `caddy validate` runs
+  # as root, so it wouldn't notice if caddy couldn't.
+  chown root:caddy "$ORIGIN_DIR" "$ORIGIN_CERT" "$ORIGIN_KEY"
+  chmod 750 "$ORIGIN_DIR"
+  chmod 644 "$ORIGIN_CERT"
+  chmod 640 "$ORIGIN_KEY"
+  if ! runuser -u caddy -- test -r "$ORIGIN_KEY"; then
+    echo "The caddy user can't read $ORIGIN_KEY. Check the folders above it" >&2
+    exit 1
+  fi
+  touch "$CDN_ONLY"
+}
+
+# The ranges listed in cdn-ranges.caddy, one per line.
+cdn_ranges() {
+  grep -oE '^[[:blank:]]+[0-9a-f.:]+/[0-9]+' "$SOURCE/cdn-ranges.caddy" | tr -d '[:blank:]'
+}
+
+# Each `ufw allow <rule>` that was added, removed only if it's there.
+remove_rule() {
+  if ufw show added | grep -qxF "ufw allow $1"; then
+    ufw delete allow "$1"
+  fi
+}
+
+# Removes the CDN rules whose range is no longer in cdn-ranges.caddy, last first so the numbers of
+# the rest don't change. The source is the last column before the comment.
+remove_old_cdn_rules() {
+  local ranges=$1 number source
+  ufw status numbered | sed -n "s/^\[ *\([0-9]*\)\] \(.*\)# $CDN_RULE\$/\1 \2/p" |
+    awk '{ print $1, $NF }' | sort -rn |
+    while read -r number source; do
+      grep -qxF "$source" <<<"$ranges" || ufw --force delete "$number"
+    done
+}
+
 configure_firewall() {
+  local ranges range
   ufw default deny incoming
   ufw default allow outgoing
   ufw allow 22/tcp
-  ufw allow 80/tcp
-  ufw allow 443
+  if [[ ! -e $CDN_ONLY ]]; then
+    ufw allow 80/tcp
+    ufw allow 443
+    ufw --force enable
+    return
+  fi
+  # The CDN's rules go in before the open ones come out, so the site never closes. The CDN
+  # reaches the server over TCP only.
+  ranges=$(cdn_ranges)
+  [[ -n $ranges ]] || { echo "No ranges in cdn-ranges.caddy" >&2; exit 1; }
+  for range in $ranges; do
+    ufw allow proto tcp from "$range" to any port 80,443 comment "$CDN_RULE"
+  done
   ufw --force enable
+  remove_rule 80/tcp
+  remove_rule 443
+  remove_old_cdn_rules "$ranges"
+}
+
+# The Caddy files are checked together in a staging folder before any is installed. tls.caddy
+# is the Let's Encrypt one, or the origin certificate's with --cdn-only.
+install_caddy_config() {
+  local staging tls=tls.caddy
+  [[ -e $CDN_ONLY ]] && tls=tls-origin.caddy
+  staging=$(mktemp -d)
+  install -m 644 "$SOURCE/Caddyfile" "$SOURCE/cdn-ranges.caddy" "$staging/"
+  install -m 644 "$SOURCE/$tls" "$staging/tls.caddy"
+  if ! caddy validate --adapter caddyfile --config "$staging/Caddyfile"; then
+    rm -rf "$staging"
+    exit 1
+  fi
+  install -m 644 "$staging"/{Caddyfile,cdn-ranges.caddy,tls.caddy} /etc/caddy/
+  rm -rf "$staging"
 }
 
 install_services() {
-  caddy validate --adapter caddyfile --config "$SOURCE/Caddyfile"
-  install -m 644 "$SOURCE/Caddyfile" /etc/caddy/Caddyfile
+  install_caddy_config
   install -m 644 "$SOURCE"/pr-intelligence{,-restart}.service "$SOURCE/pr-intelligence-restart.path" /etc/systemd/system/
   systemctl daemon-reload
   systemctl enable pr-intelligence.service pr-intelligence-restart.path caddy.service
-  systemctl restart pr-intelligence-restart.path caddy.service
+  systemctl restart pr-intelligence-restart.path
+  # A reload keeps open connections, so switching the certificate doesn't drop visitors.
+  systemctl reload-or-restart caddy.service
   # Before the first deploy there is nothing to run yet.
   if [[ -e $BASE/current ]]; then
     systemctl restart pr-intelligence.service
@@ -131,6 +216,7 @@ install_services() {
 main() {
   check_preconditions "$@"
   install_packages
+  check_cdn_only "${2:-}"
   install_node
   create_users "$1"
   forbid_sudo

@@ -1,8 +1,8 @@
-import { CARD, INSET, LABEL, METRIC_ROW } from "../_lib/surfaces";
-import { StatTile } from "../report/StatTile";
-import { Sk, SkBadge, SkSeverity } from "./Sk";
+import { CARD, INSET, LABEL, METRIC_ROW } from '../_lib/surfaces'
+import { StatTile } from '../report/StatTile'
+import { Sk, SkBadge, SkSeverity } from './Sk'
 
-const LEGEND_ITEMS = ["critical", "high", "medium", "low"];
+const LEGEND_ITEMS = ['critical', 'high', 'medium', 'low']
 
 // PRSummary with blocks for the data. A label is real text only if it's in the same place
 // in every result; a PR with no findings has no severity distribution (D3, D4).
@@ -53,7 +53,7 @@ export function SummarySkeleton() {
         <BlastRadiusSkeleton />
       </div>
     </section>
-  );
+  )
 }
 
 function BlastRadiusSkeleton() {
@@ -91,5 +91,5 @@ function BlastRadiusSkeleton() {
         </div>
       </div>
     </div>
-  );
+  )
 }
