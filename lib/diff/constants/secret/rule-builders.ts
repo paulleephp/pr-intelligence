@@ -58,11 +58,11 @@ const isPublicKey = (value: string): boolean => {
 // skipped.
 export const sshKeywordRules = (keywords: readonly string[]): NameRule[] =>
   keywords.map((keyword) => {
-    const mayContinue = PRIVATE_KEY_PATTERNS.includes(keyword)
+    const isPrivateKey = PRIVATE_KEY_PATTERNS.includes(keyword)
     return {
       name: keyword,
       // Private-key keyword: anywhere in the name. Others: at its end. Value: not a public key.
       matches: ({ name, value }) =>
-        (mayContinue ? name.includes(keyword) : name.endsWith(keyword)) && !isPublicKey(value),
+        (isPrivateKey ? name.includes(keyword) : name.endsWith(keyword)) && !isPublicKey(value),
     }
   })
