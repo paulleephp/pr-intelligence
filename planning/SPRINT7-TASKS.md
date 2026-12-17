@@ -513,7 +513,7 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 **Selectors:** roles, accessible names and visible text first. If something can't be reached that way, kimchi asks for accessible names or a few `data-testid`s; takoyaki adds them on #163's branch while kimchi hands it over, then hands it back.
 **Acceptance:** kimchi writes the specs but can't run them, so the user's first `npm run e2e` is their first real run; expect a round or two of fixes. banh-mi reviews the specs against this list. Then the user runs `npm run e2e`, does the visual checks (375 and 1280 px, colours) and merges #163.
 
-## S7-T32. Not scanned line on the landing samples (takoyaki, XS) — in review (#171); added by the user, 2026-12-16
+## S7-T32. Not scanned line on the landing samples (takoyaki, XS) — merged (#171, 2026-12-17); added by the user, 2026-12-16
 **Why (user, 2026-12-16):** the samples' migration and `package.json` aren't scanned, so the samples should say so, the same way a real analysis does.
 **What:** the landing samples (`app/components/landing/samples.ts`) show the same "Not scanned" sentence and markers as a real result for their non-JS/TS files, with the reason counts. No new copy: reuse what #163 shows.
 **Tests (kimchi, on the PR branch after review):** each sample's Not scanned sentence and counts, as component tests (not e2e).
@@ -525,7 +525,7 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 - **Firefox and WebKit projects in `playwright.config.ts`** beside Chromium, per the user's e2e principle ("high-impact, user-visible journeys across real browsers", 2026-12-16). The user installs them once with `npx playwright install firefox webkit`.
 **Acceptance:** standard checks; no agent runs Playwright or `npm run dev`. `Manual checks`: run `npm run dev`, then `git status` shows AGENTS.md unchanged; `npm run e2e` runs every spec in all three browsers.
 
-## S7-T34. Trim the e2e specs to user journeys (kimchi, S) — added by the user, 2026-12-16
+## S7-T34. Trim the e2e specs to user journeys (kimchi, S) — merged (#170, 2026-12-17); added by the user, 2026-12-16
 **Why (user, 2026-12-16):** "Playwright should test high-impact, user-visible journeys across real browsers, not every edge case or business rule that belongs in faster unit or API tests." The #163 specs check counts, exact sentences and per-kind rows that unit and component tests can check faster.
 **Keep as e2e (one spec each, roughly):**
 1. Paste a fixture PR URL and analyze: results appear, "Files to look at" sits above Changed files, and a non-JS/TS file is marked Not scanned (fixture #1; replaces the smoke spec).
