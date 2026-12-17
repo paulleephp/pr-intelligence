@@ -29,6 +29,11 @@ export const GENERIC_SECRET_RULE: SecretScan = {
 // In a named rule, `.` and `_` both join words: github.token is github_token.
 const withUnderscores = (name: string): string => name.replaceAll('.', '_')
 
+// A rule with `parts` matches a name that contains one of them, after `.` becomes `_`:
+//   { parts: ['github_token'] } matches `config.github.token` (read as config_github_token).
+// A rule with `check` runs it on the lowercased name as written, `.` included:
+//   { check: (name) => SLACK_TOKEN_NAME.test(name) } matches `slack_bot_token`, but not
+//   `slack_b.x_token`.
 export const namedRule = (rule: NamedRuleData): NameRule => ({
   name: rule.name,
   matches: ({ name }) => {
