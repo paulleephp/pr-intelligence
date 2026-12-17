@@ -194,7 +194,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 **Acceptance:** matches D15; works with mouse, keyboard and touch; "Manual checks" note (375 and 1280 px; hover, Tab + Escape, tap and tap outside).
 **Tests (kimchi, after merge):** the button's name and `aria-expanded`; opens on click, focus and hover, closes on Escape and outside click; the text's level numbers match the blast-radius constants.
 
-## S7-T8. Repository info for the PR (boba, S) — in review (#174); added by the user, 2026-12-05
+## S7-T8. Repository info for the PR (boba, S) — merged (#174, 2026-12-17); added by the user, 2026-12-05
 **Decisions in #174 (boba, accepted by mochi 2026-12-17):** `stars` and `forks` are `number | null` (null when `repos.get` fails, so a failure doesn't read as 0; then `description` and `website` are null and `topics` is []). `latestRelease.name` falls back to the tag, and `publishedAt` is nullable. `fullName` and `url` fall back to the PR's `base.repo`. `/api/pr` makes 3 GitHub requests; the per-visitor limit and the 500-request reserve are unchanged.
 **Why (user, 2026-12-05):** the results need to say which project the PR belongs to: "project name, url, stars, forks, description, website and list of tags with latest release link".
 - `GET /api/pr` adds a `repository` object: `fullName` (`owner/repo`), `url`, `stars`, `forks`, `description` (nullable), `website` (GitHub's `homepage`, nullable), `topics` (array), and `latestRelease` (`{ name, tag, url, publishedAt }` or null).
@@ -536,11 +536,11 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 **After S7-T33:** the kept specs must hold in Chromium, Firefox and WebKit, so avoid browser-specific selectors.
 **Acceptance:** banh-mi checks that every dropped e2e check is covered elsewhere; the user runs `npm run e2e`. Prune `e2e/recorded-prs.json` to the fixtures still used.
 
-## S7-T35. e2e recordings for the repository requests (boba, XS) — after #174 passes review, before S7-T9's e2e; added by mochi, 2026-12-17
+## S7-T35. e2e recordings for the repository requests (boba, XS) — merged (#175, 2026-12-17); added by mochi, 2026-12-17
 **Why:** S7-T8 adds `repos.get` and `repos.getLatestRelease`, and the recordings only cover `pulls.get` and `listFiles`. In replay, both new requests fail with "no recording", so repository info falls back to name and link, and each failure logs a console.error.
 - Extend `PrRecording`, `lib/github/e2e/replay.ts` and `scripts/e2e-record.mjs` to record and replay both requests. A recorded 404 (no release) replays as a 404, which gives `latestRelease: null`.
 - Agents don't run `npm run e2e:record` or `npm run e2e`. After the merge, the user re-records and runs the specs.
 **Tests (kimchi):** replay returns the recorded repository and release, and a recorded 404 gives null.
 
-## S7-T36. CDN in front of the site against floods (the user + boba, S) — boba starts now; added by the user, 2026-12-17
+## S7-T36. CDN in front of the site against floods (the user + boba, S) — ready to merge (#176); added by the user, 2026-12-17
 The brief is in the private notes (`private/HOSTING-AND-SECURITY.md`, S7-T36). The PR stays general: a CDN in front of the site absorbs request floods, and the per-visitor limit keeps counting the real visitor. Rollout steps and manual checks are for the user.

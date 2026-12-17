@@ -30,9 +30,10 @@ Each rule, what it flags and its history: [RULES.md](RULES.md).
 
 ## API and limits
 
-- **Two routes for the page:** `GET /api/pr?url=<PR URL>` returns PR metadata and `GET /api/pr/analysis?url=<PR URL>` returns changed files, summary, findings and the files to review. Errors return `{ error }` with 400, 401, 403, 404, 405, 429 or 500; other methods get a 405 and unknown paths a 404, both as JSON. `GET /health` returns `{ status, release }` for deploys and never calls GitHub.
+- **Two routes for the page:** `GET /api/pr?url=<PR URL>` returns PR metadata and the repository's details (name, link, stars, forks, description, website, topics and latest release; S7-T8, 2026-12-17) and `GET /api/pr/analysis?url=<PR URL>` returns changed files, summary, findings and the files to review. Errors return `{ error }` with 400, 401, 403, 404, 405, 429 or 500; other methods get a 405 and unknown paths a 404, both as JSON. `GET /health` returns `{ status, release }` for deploys and never calls GitHub.
 - **Guarded requests from the page:** every request goes through one client with an endpoint allowlist, a 20-second timeout, cancellation when the visitor leaves, a JSON content-type check and Zod validation of the response before the UI uses it. A new submit is ignored while an analysis runs and for 3 seconds after.
 - **Limit per visitor (2026-12-04):** GitHub's request limit is shared by everyone using the app, so each visitor can run 5 analyses per minute (10 API requests); over it, a 429 with `Retry-After` and no GitHub request. Counts are kept in memory only, and addresses are never stored or logged.
+- **Repository details never block the PR (S7-T8, 2026-12-17):** they cost two more GitHub requests (three per `/api/pr`). If either fails, the PR still loads with the name and link from the PR; stars and forks are then unknown, not 0. A website is shown only if it's an `http(s)` URL.
 - **No PRs over 300 changed files (2026-12-04):** they're refused before any files are fetched, because every 100 files cost another GitHub request. There's no partial analysis, so a report always covers the whole PR.
 
 ## Planned features
