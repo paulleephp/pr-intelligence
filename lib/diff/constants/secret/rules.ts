@@ -1,5 +1,6 @@
 import type { KeywordScanType, NamedRuleData, NameRule, SecretScan } from '@/types/diff/secret'
 import { SLACK_TOKEN_NAME } from '../../regex/secret/names'
+import { verboseRegex } from '../../regex/verbose'
 import { API_KEY_PATTERNS, PASSWORD_PATTERNS, SSH_PATTERNS } from '../patterns'
 import { keywordRules, namedRule, sshKeywordRules, valueRule } from './rule-builders'
 
@@ -22,21 +23,62 @@ export const SECRET_VALUE_RULES: readonly SecretScan[] = [
   // The header line of a private key of any type.
   //   Matches: `-----BEGIN RSA PRIVATE KEY-----`  Doesn't match: `-----BEGIN PUBLIC KEY-----`
   valueRule('PRIVATE_KEY', /-----BEGIN [A-Z ]*PRIVATE KEY-----/),
-  // An AWS access key ID: AKIA (or ASIA, temporary) and exactly 16 capitals or digits.
+  // An AWS access key ID.
   //   Matches: `AKIA` + 16 characters  Doesn't match: `AKIAIOSFODNN7XAMPL3` (15)
-  valueRule('AWS_ACCESS_KEY', /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/),
-  // A GitHub token: ghp_, gho_, ghu_, ghs_, ghr_ or github_pat_ and 20 or more characters.
+  valueRule(
+    'AWS_ACCESS_KEY',
+    verboseRegex`
+      \b
+      (?: AKIA | ASIA )   # AKIA, or ASIA for a temporary key
+      [0-9A-Z]{16}        # then exactly 16 capitals or digits
+      \b
+    `,
+  ),
+  // A GitHub token.
   //   Matches: `ghp_` + 36 characters  Doesn't match: `ghp_abc`
-  valueRule('GITHUB_TOKEN', /\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})/),
-  // A Slack token: xox, a type letter, `-` and 10 or more characters.
+  valueRule(
+    'GITHUB_TOKEN',
+    verboseRegex`
+      \b
+      (?:
+        gh[pousr]_                      # ghp_, gho_, ghu_, ghs_ or ghr_,
+        [A-Za-z0-9]{20,}                #   then 20 or more letters or digits
+        |
+        github_pat_ [A-Za-z0-9_]{20,}   # or github_pat_, then 20 or more letters, digits or _
+      )
+    `,
+  ),
+  // A Slack token.
   //   Matches: `xoxb-` + 10 or more characters  Doesn't match: `xoxb-abc`
-  valueRule('SLACK_TOKEN', /\bxox[abposr]-[A-Za-z0-9-]{10,}/),
-  // A live Stripe key, secret (sk) or restricted (rk), with 16 or more characters.
+  valueRule(
+    'SLACK_TOKEN',
+    verboseRegex`
+      \b
+      xox [abposr] -       # xox, a type letter, then -
+      [A-Za-z0-9-]{10,}    # then 10 or more letters, digits or -
+    `,
+  ),
+  // A live Stripe key. A test key (sk_test_) isn't a secret.
   //   Matches: `sk_live_` + 16 or more characters  Doesn't match: `sk_test_…`
-  valueRule('STRIPE_SECRET', /\b[sr]k_live_[A-Za-z0-9]{16,}/),
-  // A JWT: its header and payload both start with `eyJ`, each with 10 or more characters after.
+  valueRule(
+    'STRIPE_SECRET',
+    verboseRegex`
+      \b
+      [sr]k_live_          # sk_live_ (secret) or rk_live_ (restricted)
+      [A-Za-z0-9]{16,}     # then 16 or more letters or digits
+    `,
+  ),
+  // A JWT: its header and payload are base64 JSON, so both start with `eyJ` ({").
   //   Matches: `eyJhbGciOiJIUzI1NiJ9.eyJ…`  Doesn't match: `eyJhbGciOiJIUzI1.eyJzdWIi`
-  valueRule('JWT', /\beyJ[\w-]{10,}\.eyJ[\w-]{10,}/),
+  valueRule(
+    'JWT',
+    verboseRegex`
+      \b
+      eyJ [\w-]{10,}    # the header: eyJ, then 10 or more letters, digits, _ or -
+      \.                # a dot
+      eyJ [\w-]{10,}    # the payload, the same way
+    `,
+  ),
 ]
 
 // Named rules as data. A name matches if it contains one of the parts, with `.` read as `_`.
