@@ -14,6 +14,10 @@ export const SAMPLES: readonly SampleAnalysis[] = [
     overallSeverity: 'high',
     severityCounts: { critical: 0, high: 1, medium: 0, low: 2 },
     filesBySeverity: { critical: 0, high: 1, medium: 0, low: 2, none: 3 },
+    unscanned: [
+      { filename: 'db/migrations/0012_password_reset_tokens.sql', reason: 'not-js-ts' },
+      { filename: 'package.json', reason: 'not-js-ts' },
+    ],
   },
   {
     // 9 files, 3 findings: R007 in a TS file; R012 and R015. Not scanned: a migration,
@@ -24,6 +28,10 @@ export const SAMPLES: readonly SampleAnalysis[] = [
     overallSeverity: 'critical',
     severityCounts: { critical: 1, high: 2, medium: 0, low: 0 },
     filesBySeverity: { critical: 1, high: 2, medium: 0, low: 0, none: 4 },
+    unscanned: [
+      { filename: 'db/migrations/0019_payments.sql', reason: 'not-js-ts' },
+      { filename: 'package.json', reason: 'not-js-ts' },
+    ],
   },
   {
     kind: 'no-findings',

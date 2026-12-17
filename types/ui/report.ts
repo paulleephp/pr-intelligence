@@ -1,7 +1,7 @@
 import type { FileType } from '@/lib/types/diff/file'
 import type { FileToReview, FileToReviewKind } from '@/lib/types/diff/files-to-review'
 import type { PatternSeverity } from '@/lib/types/diff/pattern'
-import type { PRAnalysisResponse, UnscannedReason } from '@/lib/types/pr/metadata'
+import type { PRAnalysisResponse, UnscannedFile, UnscannedReason } from '@/lib/types/pr/metadata'
 import type { PRMetadata } from '@/types/pr/metdata'
 
 export interface PRReport {
@@ -85,6 +85,8 @@ export interface SampleWithFindings extends SampleBase {
   overallSeverity: PatternSeverity
   severityCounts: SeverityCountMap
   filesBySeverity: SeverityCountMap
+  /** In no Files by severity bar; listed under it as on a result (S7-T32). */
+  unscanned: readonly UnscannedFile[]
 }
 
 export interface SampleWithoutFindings extends SampleBase {
