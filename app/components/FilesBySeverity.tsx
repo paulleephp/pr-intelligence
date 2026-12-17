@@ -1,33 +1,24 @@
-import type { PRDashboardProps } from '@/types/ui/components'
+import type { FilesBySeverityProps } from '@/types/ui/components'
 import type { SeverityCountMap } from '@/types/ui/report'
 import { countChangedFiles, getUnscannedChangedFiles } from './_lib/change-summary'
 import { CARD, CARD_TITLE } from './_lib/surfaces'
-import { LineChanges } from './report/LineChanges'
 import { FileSeverityBars } from './severity/FileSeverityBars'
 import { NotScannedNote } from './severity/NotScannedNote'
 
-export function PRDashboard({ analysis }: PRDashboardProps) {
-  const summary = analysis.prChangeSummary
+export function FilesBySeverity({ analysis }: FilesBySeverityProps) {
   const { fileSeverityCounts, fileSeverity } = analysis.analysis.aggregate
   const flaggedFiles = Object.values(fileSeverityCounts).reduce((sum, n) => sum + n, 0)
-  const changedCount = countChangedFiles(summary)
+  const changedCount = countChangedFiles(analysis.prChangeSummary)
   const unscannedChanged = getUnscannedChangedFiles(analysis)
   const unscannedUnflagged = unscannedChanged.filter((f) => !fileSeverity[f.filename]).length
   const cleanFiles = Math.max(changedCount - flaggedFiles - unscannedUnflagged, 0)
   const filesBySeverity: SeverityCountMap = { ...fileSeverityCounts, none: cleanFiles }
 
   return (
-    <section className={`grid gap-8 lg:grid-cols-2 ${CARD}`}>
-      <div>
-        <h2 className={CARD_TITLE}>Files by severity</h2>
-        <FileSeverityBars counts={filesBySeverity} />
-        <NotScannedNote files={unscannedChanged} />
-      </div>
-
-      <div>
-        <h2 className={CARD_TITLE}>Line changes</h2>
-        <LineChanges summary={summary} />
-      </div>
+    <section className={CARD}>
+      <h2 className={CARD_TITLE}>Files by severity</h2>
+      <FileSeverityBars counts={filesBySeverity} />
+      <NotScannedNote files={unscannedChanged} />
     </section>
   )
 }

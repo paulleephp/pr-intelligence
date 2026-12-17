@@ -3,6 +3,7 @@ import type { BlastRadius, BlastRadiusLevel } from '@/lib/types/diff/blast-radiu
 import type { FileToReview } from '@/lib/types/diff/files-to-review'
 import type { ReviewSize } from '@/lib/types/diff/review-size'
 import type { PrChangeSummary } from '@/lib/types/diff/summary'
+import type { RepositoryInfo } from '@/lib/types/github/repository'
 import type { PRAggregate, PRAnalysisResponse, UnscannedFile } from '@/lib/types/pr/metadata'
 import type {
   ChangedFileRow,
@@ -54,7 +55,19 @@ export interface ChangedFilesTableProps {
   analysis: PRAnalysisResponse
 }
 
-export interface PRDashboardProps {
+export interface FilesBySeverityProps {
+  analysis: PRAnalysisResponse
+}
+
+export interface LineChangesCardProps {
+  summary: PrChangeSummary
+}
+
+export interface ProjectInfoProps {
+  repository: RepositoryInfo
+}
+
+export interface BlastRadiusSectionProps {
   analysis: PRAnalysisResponse
 }
 
@@ -112,7 +125,7 @@ export interface PRLineProps {
   onAnalyzeAnother: () => void
 }
 
-export interface BlastRadiusCardProps {
+export interface BlastRadiusDetailsProps {
   blastRadius: BlastRadius
 }
 
