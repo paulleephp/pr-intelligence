@@ -59,3 +59,6 @@ agents.yaml
 
 # private hosting and security notes (never commit)
 /private/
+
+# agent token and time metrics (npm run agent-metrics, E2)
+/metrics/
