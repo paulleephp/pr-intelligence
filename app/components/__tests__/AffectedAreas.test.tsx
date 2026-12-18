@@ -63,4 +63,39 @@ describe('AffectedAreas', () => {
       ['src/security/legacy.ts', 'removed', 'Low'],
     ])
   })
+
+  // #178, user's check 1: paths were cut off at 375 px. At 640 px and below the path takes its
+  // own line and may break after a "/"; above that it's truncated on one line as before.
+  describe('file paths', () => {
+    const pathOf = (filename: string) => {
+      render(<AffectedAreas analysis={buildAnalysis([FILES.low, removedTest])} />)
+      return screen.getByTitle(filename)
+    }
+
+    it('may break only after a "/", and keeps the full path in the title', () => {
+      const path = pathOf('src/__tests__/users.test.ts')
+
+      expect(path.innerHTML).toBe('src/<wbr>__tests__/<wbr>users.test.ts')
+      expect(path).toHaveTextContent(/^src\/__tests__\/users\.test\.ts$/)
+    })
+
+    it('at 640 px and below, gives the full path its own line instead of truncating it', () => {
+      const path = pathOf('src/__tests__/users.test.ts')
+
+      expect(path).toHaveClass('basis-full', '[overflow-wrap:anywhere]')
+      expect(path).not.toHaveClass('truncate')
+      expect(path.parentElement).toHaveClass('flex-wrap')
+    })
+
+    it('above 640 px, keeps the row on one line with the path truncated', () => {
+      const path = pathOf('src/__tests__/users.test.ts')
+
+      expect(path).toHaveClass(
+        'min-[641px]:flex-1',
+        'min-[641px]:basis-auto',
+        'min-[641px]:truncate',
+      )
+      expect(path.parentElement).toHaveClass('min-[641px]:flex-nowrap')
+    })
+  })
 })
