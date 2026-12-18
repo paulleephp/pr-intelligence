@@ -205,7 +205,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 - Not a conflict-prone file this time, but `lib/schemas/pr-metadata.ts` and the metadata type change: S7-T9 starts after this is merged.
 **Tests (kimchi, after merge):** all fields mapped; no release gives null; a failed `repos.get` still returns the PR; a website that isn't http(s) gives null; the schema rejects a malformed `repository`.
 
-## S7-T9. Results page in reading order (takoyaki, M) — in review (#178); added by the user, 2026-12-05
+## S7-T9. Results page in reading order (takoyaki, M) — merged (#178, 2026-12-18); added by the user, 2026-12-05
 **Decisions in #178 (takoyaki, accepted by mochi 2026-12-17):**
 - Links: the project link opens the meta line, and the PR link covers only the title, since links can't nest.
 - Dates are shown in UTC ("Dec 3, 2026", with the full time in the tooltip). An unparseable `createdAt` drops "· opened".
