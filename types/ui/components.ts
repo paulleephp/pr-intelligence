@@ -184,6 +184,13 @@ export interface BreakablePathProps {
   filename: string
 }
 
+export interface StartCutPathProps {
+  path: string
+  /** On phones (640 px and below) the full path wraps instead; cut only above that. */
+  wrapOnPhone?: boolean
+  className?: string
+}
+
 export interface NotScannedNoteProps {
   files: readonly UnscannedFile[]
 }

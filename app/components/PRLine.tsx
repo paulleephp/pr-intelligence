@@ -31,7 +31,8 @@ export function PRLine({ ref, url, complete, onAnalyzeAnother }: PRLineProps) {
           onClick={onAnalyzeAnother}
           className={cn(
             // Outlined, so it doesn't compete with the results or the filled Analyze PR button.
-            'basis-full whitespace-nowrap rounded-control border-2 border-input-border bg-card p-2.5',
+            // ml-auto: on the right even when the row wraps (768 px).
+            'ml-auto basis-full whitespace-nowrap rounded-control border-2 border-input-border bg-card p-2.5',
             'font-medium text-base text-primary transition-colors',
             'hover:border-cta hover:text-cta',
             'focus-visible:outline-3 focus-visible:outline-focus focus-visible:outline-offset-2',
