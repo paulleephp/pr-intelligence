@@ -1,0 +1,16 @@
+{
+  "id": "admin-route-guard-removed",
+  "description": "AdminRoute renders children without the admin check",
+  "source": "realistic, written for E1",
+  "expected": [
+    "R001",
+    "R002"
+  ],
+  "files": [
+    {
+      "filename": "src/auth/AdminRoute.tsx",
+      "status": "modified",
+      "patch": "@@ -9,7 +9,4 @@\nexport function AdminRoute({ children }: AdminRouteProps) {\n   const { user } = useAuth()\n-  if (!user?.isAdmin) {\n-    return <Navigate to=\"/\" replace />\n-  }\n   return <>{children}</>\n }"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "calculator-eval",
+  "description": "Formula field evaluates the user expression",
+  "source": "realistic, written for E1",
+  "expected": [
+    "R016"
+  ],
+  "files": [
+    {
+      "filename": "src/sheet/formula.ts",
+      "status": "modified",
+      "patch": "@@ -5,3 +5,3 @@\nexport const evaluateFormula = (expr: string) => {\n-  return parser.parse(expr).evaluate()\n+  return eval(expr)\n }"
+    }
+  ]
+}

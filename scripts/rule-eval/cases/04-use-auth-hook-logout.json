@@ -1,0 +1,16 @@
+{
+  "id": "use-auth-hook-logout",
+  "description": "useAuth hook clears cached queries on logout",
+  "source": "realistic, written for E1",
+  "expected": [
+    "R001"
+  ],
+  "notes": "An auth hook: a reviewer treats it as an auth file even though the keyword is mid-name.",
+  "files": [
+    {
+      "filename": "src/hooks/useAuth.ts",
+      "status": "modified",
+      "patch": "@@ -41,4 +41,5 @@\n   const logout = useCallback(async () => {\n     await fetch('/api/logout', { method: 'POST' })\n+    queryClient.clear()\n     setUser(null)\n   }, [])"
+    }
+  ]
+}

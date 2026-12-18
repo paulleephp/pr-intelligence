@@ -1,0 +1,15 @@
+{
+  "id": "location-assign-variable",
+  "description": "Checkout sends the user to the provider URL from the API",
+  "source": "realistic, written for E1",
+  "expected": [
+    "R015"
+  ],
+  "files": [
+    {
+      "filename": "src/checkout/pay.ts",
+      "status": "modified",
+      "patch": "@@ -18,1 +18,2 @@\n   const { redirectUrl } = await api.createPayment(cart)\n+  window.location.assign(redirectUrl)"
+    }
+  ]
+}

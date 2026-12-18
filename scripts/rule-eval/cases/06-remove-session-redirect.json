@@ -1,0 +1,16 @@
+{
+  "id": "remove-session-redirect",
+  "description": "Middleware drops the signed-in check for /settings",
+  "source": "realistic, written for E1",
+  "expected": [
+    "R002"
+  ],
+  "notes": "A removed sign-in guard is an auth check even without hasPermission/isAdmin.",
+  "files": [
+    {
+      "filename": "middleware.ts",
+      "status": "modified",
+      "patch": "@@ -5,7 +5,4 @@\nexport async function middleware(request: NextRequest) {\n   const session = await getSession(request)\n-  if (!session?.user) {\n-    return NextResponse.redirect(new URL('/sign-in', request.url))\n-  }\n   return NextResponse.next()\n }"
+    }
+  ]
+}

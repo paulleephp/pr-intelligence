@@ -1,0 +1,16 @@
+{
+  "id": "dangerously-set-html",
+  "description": "Markdown preview injects rendered HTML",
+  "source": "realistic, written for E1",
+  "expected": [
+    "R016"
+  ],
+  "notes": "React's innerHTML: the same DOM sink under another name.",
+  "files": [
+    {
+      "filename": "src/components/MarkdownPreview.tsx",
+      "status": "modified",
+      "patch": "@@ -8,1 +8,1 @@\n-  return <div className=\"prose\">{text}</div>\n+  return <div className=\"prose\" dangerouslySetInnerHTML={{ __html: marked(text) }} />"
+    }
+  ]
+}

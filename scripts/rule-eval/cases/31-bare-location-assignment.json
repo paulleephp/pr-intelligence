@@ -1,0 +1,16 @@
+{
+  "id": "bare-location-assignment",
+  "description": "Deep link handler assigns location directly",
+  "source": "realistic, written for E1",
+  "expected": [
+    "R015"
+  ],
+  "notes": "Bare `location =` with a decoded hash value is the same risk.",
+  "files": [
+    {
+      "filename": "src/deep-link.ts",
+      "status": "modified",
+      "patch": "@@ -6,1 +6,2 @@\n   const target = decodeURIComponent(hash.slice(1))\n+  location = target"
+    }
+  ]
+}

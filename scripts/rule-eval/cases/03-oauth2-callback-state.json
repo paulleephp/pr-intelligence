@@ -1,0 +1,15 @@
+{
+  "id": "oauth2-callback-state",
+  "description": "OAuth callback route checks the state parameter",
+  "source": "realistic, written for E1",
+  "expected": [
+    "R001"
+  ],
+  "files": [
+    {
+      "filename": "app/api/oauth2/callback/route.ts",
+      "status": "modified",
+      "patch": "@@ -8,2 +8,6 @@\n   const code = url.searchParams.get('code')\n+  const state = url.searchParams.get('state')\n+  if (!state || state !== cookies().get('oauth_state')?.value) {\n+    return new Response('Invalid state', { status: 400 })\n+  }\n   const tokens = await exchangeCode(code)"
+    }
+  ]
+}

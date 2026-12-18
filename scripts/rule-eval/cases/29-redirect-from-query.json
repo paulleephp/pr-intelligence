@@ -1,0 +1,15 @@
+{
+  "id": "redirect-from-query",
+  "description": "After sign-in, go to the ?next= URL",
+  "source": "realistic, written for E1",
+  "expected": [
+    "R015"
+  ],
+  "files": [
+    {
+      "filename": "src/pages/sign-in/redirect.ts",
+      "status": "modified",
+      "patch": "@@ -3,2 +3,2 @@\n   const next = new URLSearchParams(window.location.search).get('next')\n-  window.location.href = '/dashboard'\n+  window.location.href = next ?? '/dashboard'"
+    }
+  ]
+}

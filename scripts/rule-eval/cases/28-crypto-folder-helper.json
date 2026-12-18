@@ -1,0 +1,15 @@
+{
+  "id": "crypto-folder-helper",
+  "description": "Adds a key-rotation helper next to the encryption code",
+  "source": "realistic, written for E1",
+  "expected": [
+    "R014"
+  ],
+  "files": [
+    {
+      "filename": "lib/crypto/encrypt.ts",
+      "status": "modified",
+      "patch": "@@ -40,0 +40,5 @@\n+export const rotateKey = async (oldKeyId: string) => {\n+  const next = await keyStore.create()\n+  await keyStore.retire(oldKeyId, next.id)\n+  return next.id\n+}"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "clean-session-storage-helper",
+  "description": "Adds a typed sessionStorage helper",
+  "source": "realistic, written for E1",
+  "expected": [],
+  "notes": "Browser storage, not a login session.",
+  "files": [
+    {
+      "filename": "src/lib/sessionStorage.ts",
+      "status": "added",
+      "patch": "@@ -0,0 +1,4 @@\n+export const readJson = <T>(key: string): T | null => {\n+  const raw = window.sessionStorage.getItem(key)\n+  return raw ? (JSON.parse(raw) as T) : null\n+}"
+    }
+  ]
+}

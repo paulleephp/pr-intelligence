@@ -1,0 +1,15 @@
+{
+  "id": "delete-unit-test",
+  "description": "Removes the unit tests for formatDate",
+  "source": "realistic, written for E1",
+  "expected": [
+    "R010"
+  ],
+  "files": [
+    {
+      "filename": "src/utils/__tests__/format-date.test.ts",
+      "status": "removed",
+      "patch": "@@ -1,5 +0,0 @@\n-import { formatDate } from '../format-date'\n-\n-it('formats an ISO date', () => {\n-  expect(formatDate('2026-01-02')).toBe('2 Jan 2026')\n-})"
+    }
+  ]
+}

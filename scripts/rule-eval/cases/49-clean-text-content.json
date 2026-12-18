@@ -1,0 +1,13 @@
+{
+  "id": "clean-text-content",
+  "description": "Stops rendering notifications as HTML",
+  "source": "realistic, written for E1",
+  "expected": [],
+  "files": [
+    {
+      "filename": "src/notifications/toast.ts",
+      "status": "modified",
+      "patch": "@@ -6,1 +6,1 @@\n-  node.innerHTML = message\n+  node.textContent = message"
+    }
+  ]
+}

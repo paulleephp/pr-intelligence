@@ -1,0 +1,16 @@
+{
+  "id": "aws-key-in-upload-script",
+  "description": "Upload helper hard-codes an AWS access key",
+  "source": "realistic, written for E1",
+  "expected": [
+    "R007"
+  ],
+  "notes": "AWS's documented example key, so push protection allows it; the format is what counts.",
+  "files": [
+    {
+      "filename": "src/storage/s3.ts",
+      "status": "added",
+      "patch": "@@ -0,0 +1,6 @@\n+import { S3Client } from '@aws-sdk/client-s3'\n+\n+export const s3 = new S3Client({\n+  region: 'eu-west-1',\n+  credentials: { accessKeyId: 'AKIAIOSFODNN7EXAMPLE', secretAccessKey: process.env.AWS_SECRET! },\n+})"
+    }
+  ]
+}

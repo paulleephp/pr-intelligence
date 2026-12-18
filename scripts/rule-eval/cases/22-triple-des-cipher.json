@@ -1,0 +1,15 @@
+{
+  "id": "triple-des-cipher",
+  "description": "Encrypts exports with 3DES for a partner",
+  "source": "realistic, written for E1",
+  "expected": [
+    "R012"
+  ],
+  "files": [
+    {
+      "filename": "src/exports/partner-cipher.ts",
+      "status": "added",
+      "patch": "@@ -0,0 +1,6 @@\n+import { createCipheriv } from 'node:crypto'\n+\n+export const encryptForPartner = (data: Buffer, key: Buffer, iv: Buffer) => {\n+  const cipher = createCipheriv('des-ede3-cbc', key, iv)\n+  return Buffer.concat([cipher.update(data), cipher.final()])\n+}"
+    }
+  ]
+}
