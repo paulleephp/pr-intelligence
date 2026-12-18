@@ -12,7 +12,7 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 - **After S7-T21: usage metrics M1 (boba, SQLite) with M2 (galbi) and M3 (takoyaki)** from `METRICS-AND-PRIVACY.md` (user, 2026-12-09). The privacy page ships in the same release as the recording, or before it. Open for the user before M3: how long records are kept (proposed 12 months) and the wording.
 - **Before everything else: D13, then S7-T6** (after submit: scroll to the results, hide the input, analyze another PR; user, 2026-12-05, "higher priority than the rest"). Independent of the AI work.
 - **Next: the results page in reading order (user, 2026-12-05, "second prioritized task"):** D16 (galbi, layout, includes the D15 tooltip) and S7-T8 (boba, repository info) in parallel, then S7-T9 (takoyaki, the new layout), then S7-T7 (the Blast radius tooltip, on the heading where S7-T9 puts it).
-- **Follow-ups from the user's #178 checks (2026-12-18):** S7-T37 (takoyaki, XS–S) after #178 merges; D22 (galbi) now, then S7-T38 (takoyaki). Proposed (mochi): both before S7-T7 and S7-T15, since they change the same components; the user decides.
+- **Follow-ups from the user's #178 checks (2026-12-18):** S7-T37 (takoyaki, XS–S) after #178 merges. Proposed (mochi): before S7-T7 and S7-T15, since they change the same components; the user decides. The gap-free grid (D22, then S8-L1) moved to Sprint 8 (user, 2026-12-18).
 - **Then: S7-T15, the frontend without Next.js (Vite)** (user, 2026-12-06: "they need to be placed after high-priority tasks, so that the later tasks no longer rely on next.js"). Plan: `VITE-FRONTEND.md`.
 - All of these come before the AI work. **S7-T14 (CSP; no longer on the AI hold, user 2026-12-09) and S7-T4 (AI section) start only after S7-T15 merges**, so they're written for the Vite build. S7-T1, S7-T2 and S7-T3 don't touch Next.js (server code, `lib/`) and may run alongside S7-T15 if someone is free.
 - **Any time, alongside (boba, XS): S7-T10**, no CI run for a PR that only changes docs (user, 2026-12-06).
@@ -563,10 +563,3 @@ The brief is in the private notes (`private/HOSTING-AND-SECURITY.md`, S7-T36). T
 - **Paths cut from the start (decision, user 2026-12-18; `docs/DESIGN-DECISIONS.md`):** when a path doesn't fit, keep the file name and cut from the start: "…auth/session.ts", not "src/auth/session…". Covers the Affected areas rows above 640 px (`AffectedAreas.tsx`, today `min-[641px]:truncate`), Blast radius → Modules chips (`ModuleList.tsx`, today "src/a…" at 1024 px in the narrow third column) and any other path cut at the end. Changed files' `PathCell` already keeps the file name; reuse it if it fits.
 **Tests (kimchi):** the button keeps its right-alignment class; each changed path renders with the start-cut pattern (classes and structure only; the look is a manual check).
 **Acceptance:** "Manual checks" note: 768 px, the button on the right; 1024 px, Modules chips show the file or folder name; 1280 px, Affected areas → Auth reads "…auth/session.ts" and "…security/csrf.ts" (fixtures#14); 375 px unchanged (full paths, from #178).
-
-## S7-T38. Results grid without gaps (takoyaki, S); added by the user, 2026-12-18
-**Depends on:** D22 merged (it changes D16's layout); #178 merged.
-From 1024 px, build D22's packed layout in `PRResults.tsx` (today a 2-column CSS grid at line 55, so each row is as tall as its taller card, and `lg:row-span-2` on Files by severity leaves a hole beside the shorter side). Below 1024 px, the one-column order from S7-T9 stays. `PRResultsSkeleton.tsx` matches, so nothing jumps.
-**Tests (kimchi):** below 1024 px the section order is unchanged; from 1024 px the DOM order is the one D22 states (screen readers follow the DOM, not the columns).
-**Acceptance:** matches D22; "Manual checks" note at 1024 and 1280 px with fixtures#14 and a PR with no findings: no hole under Project info or beside Files by severity.
-

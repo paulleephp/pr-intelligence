@@ -13,7 +13,7 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 | **5** | Polish: R007 secret detection false alarms and slowdowns, app subtitle, screenshots, Pages site, phone layout; CI and deploy to our own server | Done and released 2026-12-03, the first deploy to `prrev.you` (`release-2026-12-03-1`). P15 (user's regex refactor) moved to the iteration after Sprint 6 (`POLISH-TASKS.md`) |
 | **6** | Design: the approved prototype applied to the app (palette, fonts, logo, favicon), with room for polish, and a limit on requests per visitor | Done and released 2026-12-06 (`release-2026-12-06-3`): the design, the landing page, files by type, the per-visitor and 300-file limits, and the Hono API server with static pages |
 | **7** | Optional AI assessment of flagged JS/TS findings, with the user's own Anthropic key (Claude only), no database (CI moved to Sprint 5) | In progress (`SPRINT7.md`, `SPRINT7-TASKS.md`), branch `sprint-7` from 2026-12-06 |
-| **8** | Saved AI results (draft, not scoped) | Draft (`SPRINT8.md`) |
+| **8** | First the results grid without gaps (D22, S8-L1; user, 2026-12-18), then saved AI results (draft, not scoped) | Draft (`SPRINT8.md`) |
 | **9** | Release readiness: LLM response validation, docs, demos of failure cases, v1.0.0 (draft, not scoped) | Draft (`SPRINT9.md`) |
 | Later | See "Later" below | Unscheduled |
 

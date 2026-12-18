@@ -14,6 +14,14 @@ User's draft, not scoped yet. Some lines predate the Claude-only decision (`docs
 - user should have option to 'flush' ai data.
 - if LLM data retrieval fails, we should show the error
 
+**First in Sprint 8, before any AI work (user, 2026-12-18): D22 (galbi), then S8-L1 (takoyaki)**, the results grid without gaps. The masonry layout is approved; it moved here from Sprint 7.
+
+## S8-L1. Results grid without gaps (takoyaki, S) — top priority in Sprint 8; was S7-T38; added by the user, 2026-12-18
+**Depends on:** D22 merged (it changes D16's layout); #178 (S7-T9) merged.
+From 1024 px, build D22's packed layout in the results page (today `PRResults.tsx` is a 2-column CSS grid, so each row is as tall as its taller card, and `lg:row-span-2` on Files by severity leaves a hole beside the shorter side). Below 1024 px, the one-column order from S7-T9 stays. The skeleton (`PRResultsSkeleton.tsx`) matches, so nothing jumps. If S7-T15 (Vite) has merged by then, the file names may differ; build on the current frontend.
+**Tests (kimchi):** below 1024 px the section order is unchanged; from 1024 px the DOM order is the one D22 states (screen readers follow the DOM, not the columns).
+**Acceptance:** matches D22; "Manual checks" note at 1024 and 1280 px with fixtures#14 and a PR with no findings: no hole under Project info or beside Files by severity.
+
 ## S8-R1. Research: hosting options — brief in `private/HOSTING-AND-SECURITY.md` (gitignored)
 
 ## S8-C1. Renumber the rules R01 to R10 (boba, then kimchi; S–M) — next sprint, after S7-T26 and S7-T23 merge; added by the user, 2026-12-12
