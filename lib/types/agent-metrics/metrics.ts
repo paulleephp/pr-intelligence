@@ -56,8 +56,8 @@ export interface AgentSummary {
   tokens: TokenCounts
   outputPerResponse: Distribution
   secondsPerResponse: Distribution
-  tasks: number
-  hoursPerTask: Distribution
+  // Share of responses from sessions on a detached HEAD, which no task row can count.
+  detachedShare: number
 }
 
 export interface MetricsReport {

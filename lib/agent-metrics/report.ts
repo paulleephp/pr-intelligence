@@ -45,8 +45,7 @@ const agentRow = (a: AgentSummary): string[] => [
   ...tokenCells(a.tokens),
   dist(a.outputPerResponse, 0),
   dist(a.secondsPerResponse, 1),
-  String(a.tasks),
-  dist(a.hoursPerTask, 1),
+  `${Math.round(a.detachedShare * 100)}%`,
 ]
 
 const taskRow = (t: TaskSummary): string[] => [
@@ -66,13 +65,13 @@ export const formatMetrics = (report: MetricsReport): string => {
   return [
     `Generated ${report.generatedAt} from ${report.transcriptFiles} transcript files.`,
     'Distributions are median/p90/mean. Sec/resp is approximate: from the record before a',
-    'response to its last line. Hours are wall-clock, idle time included. Tasks leave out',
-    '(detached), (none), sprint-<n>, staging and main. On a Claude plan, tokens are not billed.',
+    'response to its last line. On a Claude plan, tokens are not billed.',
     '',
-    'Per agent',
-    ...table(['Agent', ...RESPONSE_HEADER, 'Tasks', 'Hours/task'], agentRows),
+    'Per agent (Detached: share of responses from sessions on a detached HEAD)',
+    ...table(['Agent', ...RESPONSE_HEADER, 'Detached'], agentRows),
     '',
-    'Per agent and branch',
+    'Per task branch: PARTIAL. Only sessions started on a task branch count; most agents',
+    'start detached, so this mostly covers boba. Hours are wall-clock, idle time included.',
     ...table(['Agent branch', ...RESPONSE_HEADER, 'Hours'], taskRows),
     '',
   ].join('\n')

@@ -4,7 +4,13 @@ import type {
   MetricsReport,
   TaskSummary,
 } from '../types/agent-metrics/metrics'
-import { MS_PER_HOUR, MS_PER_SECOND, NON_TASK_BRANCHES, SPRINT_BRANCH } from './constants'
+import {
+  DETACHED_BRANCH,
+  MS_PER_HOUR,
+  MS_PER_SECOND,
+  NON_TASK_BRANCHES,
+  SPRINT_BRANCH,
+} from './constants'
 import { addTokens, distribution, emptyTokens } from './stats'
 
 const groupBy = (responses: AgentResponse[], key: (r: AgentResponse) => string) => {
@@ -44,30 +50,29 @@ const summarizeTask = (responses: AgentResponse[]): TaskSummary => {
   return { agent, branch, ...totals(responses), spanHours: spanHours(responses) }
 }
 
-const isTask = ({ branch }: TaskSummary): boolean =>
+const isTaskBranch = (branch: string): boolean =>
   !NON_TASK_BRANCHES.includes(branch) && !SPRINT_BRANCH.test(branch)
 
-const summarizeAgent = (agent: string, tasks: TaskSummary[], responses: AgentResponse[]) => {
-  const ownTasks = tasks.filter((task) => task.agent === agent && isTask(task))
-  const hoursPerTask = distribution(ownTasks.map((task) => task.spanHours))
-  const summary: AgentSummary = {
-    agent,
-    ...totals(responses),
-    tasks: ownTasks.length,
-    hoursPerTask,
-  }
-  return summary
+const summarizeAgent = (agent: string, responses: AgentResponse[]): AgentSummary => {
+  const detached = responses.filter((r) => r.branch === DETACHED_BRANCH).length
+  const detachedShare = detached / responses.length
+  return { agent, ...totals(responses), detachedShare }
 }
 
-/** Per agent and per agent + branch. Subagent responses count toward the agent that ran them. */
+/**
+ * Totals per agent, and rows per task branch. A response's branch is its session's start folder's,
+ * and most sessions start in the detached main checkout (#182), so the task rows are partial.
+ * Subagent responses count toward the agent that ran them.
+ */
 export const summarize = (responses: AgentResponse[], transcriptFiles: number): MetricsReport => {
   const byTask = groupBy(responses, (r) => `${r.agent}\u0000${r.branch}`)
   const tasks = [...byTask.values()]
     .map(summarizeTask)
+    .filter(({ branch }) => isTaskBranch(branch))
     .sort((a, b) => a.agent.localeCompare(b.agent) || a.branch.localeCompare(b.branch))
   const byAgent = groupBy(responses, (r) => r.agent)
   const agents = [...byAgent.entries()]
-    .map(([agent, own]) => summarizeAgent(agent, tasks, own))
+    .map(([agent, own]) => summarizeAgent(agent, own))
     .sort((a, b) => a.agent.localeCompare(b.agent))
   const generatedAt = new Date().toISOString()
   return { generatedAt, transcriptFiles, agents, tasks }
