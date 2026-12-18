@@ -214,7 +214,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 - `PRDashboard` is split into FilesBySeverity and LineChangesCard, and `BlastRadiusCard` becomes BlastRadiusSection.
 - Files to look at stays full width (D19).
 **Fixes after the user's manual check 1 (fixtures#14, 2026-12-18; takoyaki, e615b94):**
-- From 1024 to 1279 px, Blast radius "Largest file" puts its path and line text on a full-width line under the label and badge, through a new `wide` option on `MetricRow`.
+- From 1024 to 1279 px, Blast radius "Largest file" puts its path and line text on a full-width line under the label and badge, through a new `wide` option on `MetricRow`. It applies only when the row has a level badge; without one (no JS/TS lines), the row keeps its two-column layout, since the text otherwise drew over the label (d04f5f4, after banh-mi's re-review).
 - At 640 px and below, Affected areas shows full paths with `BreakablePath`, like Changed files' phone list.
 **Why (user, 2026-12-05):** "I think we need to organize the way the information is presented on the analysis result page. Currently the result page looks visually appealing because there is right mix of text and visual elements however, when you actually use the anlaysis results, I find that I have to jump between each sections a lot of times to really comprehend the results."
 **Depends on:** D16 (layout) and S7-T8 (repository info) merged. Built from the merged prototype.
