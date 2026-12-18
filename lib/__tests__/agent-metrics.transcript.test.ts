@@ -13,6 +13,7 @@ const ASSISTANT_LINE = {
   timestamp: '2026-12-18T10:00:00.000Z',
   gitBranch: 'sprint-7-t9',
   requestId: 'req_abc',
+  effort: 'high',
   cwd: '/Users/someone/repos/project',
   message: {
     id: 'msg_123',
@@ -40,6 +41,7 @@ describe('parseTranscriptLine', () => {
       gitBranch: 'sprint-7-t9',
       requestId: 'req_abc',
       model: 'claude-opus-5-5',
+      effort: 'high',
       tokens: {
         input: 10,
         output: 200,
@@ -63,6 +65,13 @@ describe('parseTranscriptLine', () => {
       expect(result).not.toContain(SECRET)
       expect(result).not.toContain('/Users/someone')
     }
+  })
+
+  it('reads effort from the top level only, and drops a non-string one', () => {
+    const inMessage = { ...ASSISTANT_LINE, effort: undefined, message: { effort: 'low' } }
+
+    expect(parse(inMessage)?.effort).toBeUndefined()
+    expect(parse({ ...ASSISTANT_LINE, effort: 3 })?.effort).toBeUndefined()
   })
 
   it('falls back to message.id when there is no requestId', () => {

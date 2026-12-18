@@ -1,5 +1,5 @@
 /** Shared in-memory builders for the agent-metrics tests (E2, #182). Nothing is read from disk. */
-import type { AgentResponse, TokenCounts, TranscriptRecord } from '../types/agent-metrics/metrics'
+import type { PendingResponse, TokenCounts, TranscriptRecord } from '../types/agent-metrics/metrics'
 
 export const T0 = Date.parse('2026-12-18T10:00:00.000Z')
 
@@ -23,6 +23,10 @@ export const record = (
   ...overrides,
 })
 
+/** The record that names a session. */
+export const named = (agentName: string): TranscriptRecord =>
+  record('agent-name', null, { agentName })
+
 /** One line of a model response, with usage. */
 export const assistantLine = (
   requestId: string,
@@ -38,16 +42,15 @@ export const assistantLine = (
     ...overrides,
   })
 
-export const response = (overrides: Partial<AgentResponse> = {}): AgentResponse => ({
+export const pending = (overrides: Partial<PendingResponse> = {}): PendingResponse => ({
   requestId: 'req-1',
   agent: 'boba',
-  branch: 'sprint-7-t9',
   model: 'claude-opus-5-5',
-  requestedAt: T0,
-  start: T0 + 1000,
-  end: T0 + 2000,
-  latencyMs: 2000,
+  effort: 'medium',
+  branch: 'sprint-7-t9',
+  subagent: false,
+  startedAt: T0,
+  endedAt: T0 + 2000,
   tokens: tokens({ output: 100 }),
-  sidechain: false,
   ...overrides,
 })
