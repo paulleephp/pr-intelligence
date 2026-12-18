@@ -70,8 +70,8 @@ export const formatMetrics = (report: MetricsReport): string => {
     'Per agent (Detached: share of responses from sessions on a detached HEAD)',
     ...table(['Agent', ...RESPONSE_HEADER, 'Detached'], agentRows),
     '',
-    'Per task branch: PARTIAL. Only sessions started on a task branch count; most agents',
-    'start detached, so this mostly covers boba. Hours are wall-clock, idle time included.',
+    'Per task branch: PARTIAL. Only sessions started on a task branch count; the Detached',
+    "column above shows each agent's share left out. Hours are wall-clock, idle time included.",
     ...table(['Agent branch', ...RESPONSE_HEADER, 'Hours'], taskRows),
     '',
   ].join('\n')
