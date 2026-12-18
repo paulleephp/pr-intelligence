@@ -5,9 +5,10 @@ const tokenCount = z.number().int().nonnegative()
 
 /**
  * One model response, one line of metrics/agent-responses.jsonl (E2). The agent-dashboard project
- * reads these names, so change them only with a new schemaVersion.
+ * reads these names, so change them only with a new schemaVersion. Strict: a field not listed here
+ * fails the run instead of being dropped, so nothing unvetted reaches the file.
  */
-export const agentResponseSchema = z.object({
+export const agentResponseSchema = z.strictObject({
   schemaVersion: z.literal(AGENT_RESPONSE_SCHEMA_VERSION),
   // Anthropic's request ID: a response split over several transcript lines is written once.
   requestId: z.string().min(1),
@@ -23,7 +24,7 @@ export const agentResponseSchema = z.object({
   // null for a session's first line; and the response's last line.
   startedAt: z.iso.datetime().nullable(),
   endedAt: z.iso.datetime(),
-  tokens: z.object({
+  tokens: z.strictObject({
     input: tokenCount,
     output: tokenCount,
     cacheRead: tokenCount,
