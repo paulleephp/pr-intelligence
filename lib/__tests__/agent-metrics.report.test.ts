@@ -117,6 +117,12 @@ describe('formatMetrics', () => {
     [1_000_000, '1.0M'],
     [1_000_000_000, '1.0B'],
     [12_000_000_000, '12.0B'],
+    // A value that rounds to 1.0 of a unit takes that unit, never "1000.0" of the one below.
+    [999_499, '999.5k'],
+    [999_500, '1.0M'],
+    [999_999, '1.0M'],
+    [999_499_999, '999.5M'],
+    [999_950_000, '1.0B'],
   ])('compacts %i tokens as %s', (input, expected) => {
     const text = formatMetrics(report({ agents: [agent({ tokens: tokens({ input }) })] }))
 
