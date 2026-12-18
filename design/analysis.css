@@ -183,10 +183,12 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* D16: the sections in reading order. From 1024 px two columns: Project info
-   and Risk indicators, then Line changes beside Files by severity (.tall), with
-   Files by type under Line changes. Blast radius and Changed files (.full) take
-   the whole width. One column below 1024 px, in the same order. */
+/* D22: from 1024 px two independent columns (.col), each stacking its cards
+   with no gaps. Left: Project info, Line changes, Files by type. Right: Risk
+   indicators, Files by severity; with no findings, Files by type instead.
+   Screen readers and Tab follow the DOM: the left column, then the right.
+   .full cards take the whole width. Below 1024 px, one column in the D16 order:
+   the app renders the cards flat there; the prototype uses `order`. */
 .sections {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -196,8 +198,11 @@
 .sections > .full {
   grid-column: 1 / -1;
 }
-.sections > .tall {
-  grid-row: span 2;
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-width: 0;
 }
 /* Links to GitHub: the project in the summary and in Project info. */
 .repo,
@@ -408,8 +413,30 @@ tbody td:nth-child(2) {
   .blast {
     grid-template-columns: minmax(0, 1fr);
   }
-  .sections > .tall {
-    grid-row: auto;
+  .col {
+    display: contents;
+  }
+  .col > :first-child {
+    order: 1;
+  }
+  .col + .col > :first-child {
+    order: 2;
+  }
+  .col > :nth-child(2) {
+    order: 3;
+  }
+  .col + .col > :nth-child(2) {
+    order: 4;
+  }
+  .col > :nth-child(3) {
+    order: 5;
+  }
+  .sections > .full {
+    order: 6;
+  }
+  /* grid-alt.html: the DOM is already in the D16 order. */
+  .sections.alt .col > * {
+    order: 0;
   }
 }
 @media (max-width: 640px) {
