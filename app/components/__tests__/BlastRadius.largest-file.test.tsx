@@ -36,6 +36,16 @@ describe('BlastRadiusDetails largest file', () => {
     ).toBeInTheDocument()
   })
 
+  // #183, user's check: at 375 px the file name was split mid-word. It may break only after a "/".
+  it('lets the path break only after a "/"', () => {
+    renderDetails({
+      largestFile: { filename: 'app/(auth)/login/[id]/page.tsx', lines: 12, level: 'contained' },
+    })
+
+    const path = row('Largest file').getByText('app/(auth)/login/[id]/page.tsx')
+    expect(path.innerHTML).toBe('app/<wbr>(auth)/<wbr>login/<wbr>[id]/<wbr>page.tsx')
+  })
+
   it('says "1 line" for one line', () => {
     renderDetails(largest(1))
 

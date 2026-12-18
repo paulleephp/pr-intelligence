@@ -87,19 +87,33 @@ describe('AffectedAreas', () => {
       expect(path.parentElement).toHaveClass('flex-wrap')
     })
 
-    // S7-T37: cut from the start, so the file name shows ("…tests__/users.test.ts").
-    it('above 640 px, keeps the row on one line with the path cut from the start', () => {
+    // #183, user's check: the path is on its own line at every width, status and badge on the
+    // next. Above 640 px it's cut from the start ("…tests__/users.test.ts") if it still doesn't fit.
+    it('above 640 px, keeps the path on its own line, cut from the start', () => {
       const path = pathOf('src/__tests__/users.test.ts')
 
       expect(path).toHaveClass(
-        'min-[641px]:flex-1',
-        'min-[641px]:basis-auto',
+        'basis-full',
         'min-[641px]:truncate',
         'min-[641px]:[direction:rtl]',
         'min-[641px]:text-left',
       )
-      expect(path).not.toHaveClass('[direction:rtl]')
-      expect(path.parentElement).toHaveClass('min-[641px]:flex-nowrap')
+      expect(path).not.toHaveClass(
+        '[direction:rtl]',
+        'min-[641px]:flex-1',
+        'min-[641px]:basis-auto',
+      )
+      expect(path.parentElement).toHaveClass('flex-wrap')
+      expect(path.parentElement).not.toHaveClass('min-[641px]:flex-nowrap')
+    })
+
+    it('puts status and badge after the path, on the next line', () => {
+      const path = pathOf('src/__tests__/users.test.ts')
+      const [status, badge] = [...(path.parentElement as HTMLElement).children].slice(1)
+
+      expect(path.parentElement?.firstElementChild).toBe(path)
+      expect(status).toHaveTextContent('removed')
+      expect(badge).toHaveTextContent('Medium')
     })
   })
 })
