@@ -557,7 +557,8 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 ## S7-T36. CDN in front of the site against floods (the user + boba, S) — done 2026-12-17 (#176, fix #179; rolled out and checked by the user); added by the user, 2026-12-17
 The brief is in the private notes (`private/HOSTING-AND-SECURITY.md`, S7-T36). The PR stays general: a CDN in front of the site absorbs request floods, and the per-visitor limit keeps counting the real visitor. Rollout steps and manual checks are for the user.
 
-## S7-T37. Results page fixes from the #178 checks (takoyaki, XS–S); added by the user, 2026-12-18
+## S7-T37. Results page fixes from the #178 checks (takoyaki, XS–S) — in review (#183); added by the user, 2026-12-18
+**Decision in #183 (takoyaki, accepted by mochi 2026-12-18):** Changed files keeps `PathCell`, which cuts the end of the folder and keeps the file name. The start cut is a new `StartCutPath` (an rtl box with an ltr `<bdi>`), used in Affected areas above 640 px and in the Modules chips.
 **Depends on:** #178 (S7-T9) merged; it changes the same components. Found by the user in the #178 manual checks; causes from banh-mi.
 - **"Analyze another PR" always on the right.** At 768 px the button wraps onto its own line and sits on the left. In `PRLine.tsx` nothing pushes it right once the row wraps (e.g. `ml-auto`, or `justify-between` on the wrapping row).
 - **Paths cut from the start (decision, user 2026-12-18; `docs/DESIGN-DECISIONS.md`):** when a path doesn't fit, keep the file name and cut from the start: "…auth/session.ts", not "src/auth/session…". Covers the Affected areas rows above 640 px (`AffectedAreas.tsx`, today `min-[641px]:truncate`), Blast radius → Modules chips (`ModuleList.tsx`, today "src/a…" at 1024 px in the narrow third column) and any other path cut at the end. Changed files' `PathCell` already keeps the file name; reuse it if it fits.
