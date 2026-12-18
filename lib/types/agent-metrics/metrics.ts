@@ -1,3 +1,6 @@
+import type { z } from 'zod'
+import type { agentResponseSchema } from '../../schemas/agent-response'
+
 export interface TokenCounts {
   input: number
   output: number
@@ -14,55 +17,21 @@ export interface TranscriptRecord {
   gitBranch?: string
   requestId?: string
   model?: string
+  effort?: string
   tokens?: TokenCounts
 }
 
-/** One model response, counted once however many transcript lines it was split over. */
-export interface AgentResponse {
+export type AgentResponseRecord = z.infer<typeof agentResponseSchema>
+
+/** A response while its lines are gathered; times in ms. */
+export interface PendingResponse {
   requestId: string
   agent: string
+  model: string | null
+  effort: string | null
   branch: string
-  model: string
-  // The record the request followed (user turn, tool result or earlier response), if any.
-  requestedAt: number | null
-  start: number
-  end: number
-  latencyMs: number | null
+  subagent: boolean
+  startedAt: number | null
+  endedAt: number
   tokens: TokenCounts
-  sidechain: boolean
-}
-
-export interface Distribution {
-  median: number | null
-  p90: number | null
-  mean: number | null
-}
-
-export interface TaskSummary {
-  agent: string
-  branch: string
-  responses: number
-  subagentResponses: number
-  tokens: TokenCounts
-  outputPerResponse: Distribution
-  secondsPerResponse: Distribution
-  spanHours: number
-}
-
-export interface AgentSummary {
-  agent: string
-  responses: number
-  subagentResponses: number
-  tokens: TokenCounts
-  outputPerResponse: Distribution
-  secondsPerResponse: Distribution
-  // Share of responses from sessions on a detached HEAD, which no task row can count.
-  detachedShare: number
-}
-
-export interface MetricsReport {
-  generatedAt: string
-  transcriptFiles: number
-  agents: AgentSummary[]
-  tasks: TaskSummary[]
 }

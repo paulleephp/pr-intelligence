@@ -1,7 +1,12 @@
 import type { TranscriptFile } from '../types/agent-metrics/collect'
-import type { AgentResponse, TranscriptRecord } from '../types/agent-metrics/metrics'
+import type {
+  AgentResponseRecord,
+  PendingResponse,
+  TranscriptRecord,
+} from '../types/agent-metrics/metrics'
 import {
   AGENT_NAME_TYPE,
+  AGENT_RESPONSE_SCHEMA_VERSION,
   ASSISTANT_TYPE,
   DETACHED_BRANCH,
   DETACHED_HEAD,
@@ -13,22 +18,24 @@ import {
 const branchLabel = (branch?: string): string =>
   branch === DETACHED_HEAD ? DETACHED_BRANCH : (branch ?? NO_BRANCH)
 
+const toIso = (ms: number | null): string | null =>
+  ms === null ? null : new Date(ms).toISOString()
+
 /** The session's name: the last `agent-name` record, since a session can be renamed. */
 export const agentNameOf = (records: TranscriptRecord[]): string | undefined =>
   records.findLast(({ type, agentName }) => type === AGENT_NAME_TYPE && agentName)?.agentName
 
 /**
- * Responses in one transcript file. Lines of one response share a requestId: the first line
- * starts it, the last one ends it and carries its final usage. Latency is measured from the
- * record before the response (a user turn or tool result), so it's approximate.
+ * Responses in one transcript file. Lines of one response share a requestId: the last one ends it
+ * and carries its final usage. A response starts at the record before its first line.
  */
 export const collectResponses = ({
   records,
   agent,
   sidechain,
-}: TranscriptFile): AgentResponse[] => {
+}: TranscriptFile): PendingResponse[] => {
   const name = agent ?? agentNameOf(records) ?? UNNAMED_AGENT
-  const byRequest = new Map<string, AgentResponse>()
+  const byRequest = new Map<string, PendingResponse>()
   let previousTurn: number | null = null
   for (const record of records) {
     const { type, timestamp, requestId, tokens } = record
@@ -40,36 +47,43 @@ export const collectResponses = ({
     }
     const existing = byRequest.get(requestId)
     if (existing) {
-      existing.end = Math.max(existing.end, timestamp)
+      existing.endedAt = Math.max(existing.endedAt, timestamp)
       existing.tokens = tokens
     } else {
       byRequest.set(requestId, {
         requestId,
         agent: name,
+        model: record.model ?? null,
+        effort: record.effort ?? null,
         branch: branchLabel(record.gitBranch),
-        model: record.model ?? '',
-        requestedAt: previousTurn,
-        start: timestamp,
-        end: timestamp,
-        latencyMs: null,
+        subagent: sidechain,
+        startedAt: previousTurn,
+        endedAt: timestamp,
         tokens,
-        sidechain,
       })
     }
     previousTurn = timestamp
   }
-  return [...byRequest.values()].map((response) => {
-    const { requestedAt, end } = response
-    const latencyMs = requestedAt === null ? null : end - requestedAt
-    return { ...response, latencyMs }
-  })
+  return [...byRequest.values()]
 }
 
 /** Counts a response once across files: a resumed or forked session repeats earlier lines. */
-export const dedupeResponses = (responses: AgentResponse[]): AgentResponse[] => {
-  const seen = new Map<string, AgentResponse>()
+export const dedupeResponses = (responses: PendingResponse[]): PendingResponse[] => {
+  const seen = new Map<string, PendingResponse>()
   for (const response of responses) {
     if (!seen.has(response.requestId)) seen.set(response.requestId, response)
   }
   return [...seen.values()]
+}
+
+export const toResponseRecord = (response: PendingResponse): AgentResponseRecord => {
+  const { startedAt, endedAt, ...rest } = response
+  const startedIso = toIso(startedAt)
+  const endedIso = new Date(endedAt).toISOString()
+  return {
+    schemaVersion: AGENT_RESPONSE_SCHEMA_VERSION,
+    ...rest,
+    startedAt: startedIso,
+    endedAt: endedIso,
+  }
 }

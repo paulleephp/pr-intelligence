@@ -38,6 +38,7 @@ export const parseTranscriptLine = (line: string): TranscriptRecord | null => {
     gitBranch: str(raw.gitBranch),
     requestId: str(raw.requestId) ?? str(message.id),
     model: str(message.model),
+    effort: str(raw.effort),
     tokens: usage,
   }
 }

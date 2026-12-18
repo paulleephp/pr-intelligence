@@ -1,6 +1,6 @@
-// E2: tokens and time per agent and per task branch, from the agents' local Claude Code
-// transcripts. `npm run agent-metrics` prints the report and saves it to metrics/ (gitignored).
-// Only usage fields, timestamps, agent names and branch names are read; never prompts or code.
+// E2: one record per model response from the agents' local Claude Code transcripts, written to
+// metrics/agent-responses.jsonl (gitignored) for the agent-dashboard project to analyse.
+// Shape: lib/schemas/agent-response.ts. Only usage fields, timestamps and IDs; never prompts or code.
 import { execFileSync } from 'node:child_process'
 import { createReadStream, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -9,6 +9,7 @@ import { createInterface } from 'node:readline'
 import { createServer } from 'vite'
 
 const OUT_DIR = 'metrics'
+const OUT_FILE = 'agent-responses.jsonl'
 const SUBAGENTS = 'subagents'
 const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim()
 
@@ -48,7 +49,9 @@ const vite = await createServer({
 try {
   const { parseTranscriptLine } = await vite.ssrLoadModule('/lib/agent-metrics/transcript.ts')
   const { agentNameOf } = await vite.ssrLoadModule('/lib/agent-metrics/collect.ts')
-  const { buildMetrics } = await vite.ssrLoadModule('/lib/agent-metrics/collect-all.ts')
+  const { buildResponseRecords, toJsonLines } = await vite.ssrLoadModule(
+    '/lib/agent-metrics/collect-all.ts',
+  )
 
   const readRecords = async (file: string) => {
     const records = []
@@ -75,13 +78,13 @@ try {
     }
   }
 
-  const { report, text } = buildMetrics(files)
-  process.stdout.write(text)
+  const records = buildResponseRecords(files)
   const outDir = join(git('rev-parse', '--show-toplevel'), OUT_DIR)
-  const stamp = report.generatedAt.replace(/[:.]/g, '-')
   mkdirSync(outDir, { recursive: true })
-  writeFileSync(join(outDir, `agent-metrics-${stamp}.txt`), text)
-  writeFileSync(join(outDir, `agent-metrics-${stamp}.json`), `${JSON.stringify(report, null, 2)}\n`)
+  writeFileSync(join(outDir, OUT_FILE), toJsonLines(records))
+  console.log(
+    `${records.length} responses from ${files.length} transcripts: ${OUT_DIR}/${OUT_FILE}`,
+  )
 } catch (error) {
   console.error('Agent metrics failed:', error)
   process.exitCode = 1
