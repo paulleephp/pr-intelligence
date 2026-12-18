@@ -11,6 +11,7 @@ import {
   DETACHED_BRANCH,
   DETACHED_HEAD,
   NO_BRANCH,
+  SYNTHETIC_MODEL,
   TURN_RECORD_TYPES,
   UNNAMED_AGENT,
 } from './constants'
@@ -40,6 +41,7 @@ export const collectResponses = ({
   for (const record of records) {
     const { type, timestamp, requestId, tokens } = record
     if (timestamp === null || !TURN_RECORD_TYPES.includes(type)) continue
+    if (record.model === SYNTHETIC_MODEL) continue
     const isResponse = type === ASSISTANT_TYPE && requestId && tokens
     if (!isResponse) {
       previousTurn = timestamp

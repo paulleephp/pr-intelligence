@@ -5,7 +5,7 @@ import { collectResponses, dedupeResponses, toResponseRecord } from './collect'
 
 /**
  * One record per response from all files, each counted once, oldest first. Each record is checked
- * against the schema, so the file never holds a field the dashboard doesn't expect.
+ * against the strict schema: a field it doesn't list fails the run rather than reaching the file.
  */
 export const buildResponseRecords = (files: TranscriptFile[]): AgentResponseRecord[] =>
   dedupeResponses(files.flatMap(collectResponses))
