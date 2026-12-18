@@ -1,15 +1,14 @@
 import type { ModuleListProps } from '@/types/ui/components'
 import { SHOW_LESS_LABEL, splitModules } from '../_lib/blast-radius'
 import { CHIP } from '../_lib/surfaces'
+import { StartCutPath } from '../report/StartCutPath'
 
-const CHIP_STYLE = `block max-w-full truncate ${CHIP}`
+const CHIP_STYLE = `block max-w-full ${CHIP}`
 
 const renderChips = (modules: readonly string[]) =>
   modules.map((name) => (
     <li key={name} className="min-w-0 max-w-full">
-      <span className={CHIP_STYLE} title={name}>
-        {name}
-      </span>
+      <StartCutPath path={name} className={CHIP_STYLE} />
     </li>
   ))
 
