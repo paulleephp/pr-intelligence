@@ -75,7 +75,7 @@ describe('AffectedAreas', () => {
     it('may break only after a "/", and keeps the full path in the title', () => {
       const path = pathOf('src/__tests__/users.test.ts')
 
-      expect(path.innerHTML).toBe('src/<wbr>__tests__/<wbr>users.test.ts')
+      expect(path.innerHTML).toBe('<bdi dir="ltr">src/<wbr>__tests__/<wbr>users.test.ts</bdi>')
       expect(path).toHaveTextContent(/^src\/__tests__\/users\.test\.ts$/)
     })
 
@@ -87,14 +87,18 @@ describe('AffectedAreas', () => {
       expect(path.parentElement).toHaveClass('flex-wrap')
     })
 
-    it('above 640 px, keeps the row on one line with the path truncated', () => {
+    // S7-T37: cut from the start, so the file name shows ("…tests__/users.test.ts").
+    it('above 640 px, keeps the row on one line with the path cut from the start', () => {
       const path = pathOf('src/__tests__/users.test.ts')
 
       expect(path).toHaveClass(
         'min-[641px]:flex-1',
         'min-[641px]:basis-auto',
         'min-[641px]:truncate',
+        'min-[641px]:[direction:rtl]',
+        'min-[641px]:text-left',
       )
+      expect(path).not.toHaveClass('[direction:rtl]')
       expect(path.parentElement).toHaveClass('min-[641px]:flex-nowrap')
     })
   })
