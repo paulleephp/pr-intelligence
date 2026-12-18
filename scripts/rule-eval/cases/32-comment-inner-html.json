@@ -1,0 +1,13 @@
+{
+  "id": "comment-inner-html",
+  "description": "Renders comment bodies as HTML",
+  "source": "realistic, written for E1",
+  "expected": ["R016"],
+  "files": [
+    {
+      "filename": "src/comments/render.ts",
+      "status": "modified",
+      "patch": "@@ -10,1 +10,1 @@\n-  el.textContent = comment.body\n+  el.innerHTML = comment.body"
+    }
+  ]
+}

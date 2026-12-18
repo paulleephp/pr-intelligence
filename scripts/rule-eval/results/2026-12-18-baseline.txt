@@ -1,0 +1,33 @@
+Cases: 50
+
+Rule   TP  FP  FN  Precision  Recall
+R001    5   2   1        71%      83%
+R002    2   0   2       100%      50%
+R007    5   2   0        71%     100%
+R008    2   0   0       100%     100%
+R010    2   0   0       100%     100%
+R012    4   1   0        80%     100%
+R013    2   0   0       100%     100%
+R014    3   0   0       100%     100%
+R015    2   0   1       100%      67%
+R016    4   0   0       100%     100%
+
+False alarms (flagged, not expected): 5
+  R012  sha1-etag
+  R007  clean-password-message
+  R001  clean-relative-redirect
+  R007  clean-supabase-anon-key
+  R001  clean-session-storage-helper
+
+Misses (expected, not flagged): 4
+  R001  use-auth-hook-logout
+  R002  remove-session-redirect
+  R002  admin-route-guard-removed
+  R015  bare-location-assignment
+
+Clean cases with any alarm: 5
+  sha1-etag
+  clean-password-message
+  clean-relative-redirect
+  clean-supabase-anon-key
+  clean-session-storage-helper

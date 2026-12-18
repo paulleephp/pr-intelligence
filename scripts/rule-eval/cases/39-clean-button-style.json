@@ -1,0 +1,13 @@
+{
+  "id": "clean-button-style",
+  "description": "Tweaks button padding",
+  "source": "realistic, written for E1",
+  "expected": [],
+  "files": [
+    {
+      "filename": "src/components/Button.tsx",
+      "status": "modified",
+      "patch": "@@ -12,1 +12,1 @@\n-    <button className={cn('px-3 py-1', className)} {...props} />\n+    <button className={cn('px-4 py-2', className)} {...props} />"
+    }
+  ]
+}

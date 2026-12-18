@@ -1,0 +1,13 @@
+{
+  "id": "exec-sync-branch",
+  "description": "Release script checks out a branch named by an argument",
+  "source": "realistic, written for E1",
+  "expected": ["R016"],
+  "files": [
+    {
+      "filename": "scripts/checkout-release.ts",
+      "status": "added",
+      "patch": "@@ -0,0 +1,4 @@\n+import { execSync } from 'node:child_process'\n+\n+const branch = process.argv[2]\n+execSync(`git checkout ${branch}`, { stdio: 'inherit' })"
+    }
+  ]
+}
