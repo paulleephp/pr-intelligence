@@ -53,7 +53,7 @@ export function BlastRadiusDetails({ blastRadius }: BlastRadiusDetailsProps) {
         </div>
       </MetricRow>
       {/* D20: the JS/TS file with the most counted lines; no level with none to count. */}
-      <MetricRow label="Largest file" level={largestFile?.level}>
+      <MetricRow label="Largest file" level={largestFile?.level} wide>
         {largestFile ? (
           <>
             <p className="font-mono [overflow-wrap:anywhere]">{largestFile.filename}</p>

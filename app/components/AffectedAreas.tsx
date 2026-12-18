@@ -3,6 +3,7 @@ import { buildAffectedAreas, NO_AREAS_TEXT } from './_lib/areas'
 import { statusClass } from './_lib/file-display'
 import { pluralize } from './_lib/format'
 import { COUNT, INSET, LABEL } from './_lib/surfaces'
+import { BreakablePath } from './report/BreakablePath'
 import { SeverityBadge } from './severity/SeverityBadge'
 
 // Part of the Blast radius section (D16). Areas come only from path-rule findings, so a PR
@@ -26,9 +27,17 @@ export function AffectedAreas({ analysis }: AffectedAreasProps) {
               </div>
               <ul className="divide-y divide-border">
                 {files.map((file) => (
-                  <li key={file.filename} className="flex items-center gap-2 px-3 py-2 text-xs">
-                    <span className="min-w-0 flex-1 truncate font-mono" title={file.filename}>
-                      {file.filename}
+                  // At 640 px and below the full path on its own line, as in Changed files'
+                  // phone list; status and badge go to the next line.
+                  <li
+                    key={file.filename}
+                    className="flex flex-wrap items-center gap-2 px-3 py-2 text-xs min-[641px]:flex-nowrap"
+                  >
+                    <span
+                      className="min-w-0 basis-full font-mono [overflow-wrap:anywhere] min-[641px]:flex-1 min-[641px]:basis-auto min-[641px]:truncate"
+                      title={file.filename}
+                    >
+                      <BreakablePath filename={file.filename} />
                     </span>
                     <span className={`shrink-0 ${statusClass(file.status)}`}>{file.status}</span>
                     <SeverityBadge severity={file.severity} />
