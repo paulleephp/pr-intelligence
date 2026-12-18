@@ -13,8 +13,11 @@ const UNITS: [number, string][] = [
   [1e3, 'k'],
 ]
 
+// A value that rounds up to 1.0 of a unit takes that unit: 999_999 is "1.0M", not "1000.0k".
+const ROUNDS_TO_ONE = 0.9995
+
 const compact = (value: number): string => {
-  const unit = UNITS.find(([size]) => value >= size)
+  const unit = UNITS.find(([size]) => value >= size * ROUNDS_TO_ONE)
   return unit ? `${(value / unit[0]).toFixed(1)}${unit[1]}` : String(Math.round(value))
 }
 
