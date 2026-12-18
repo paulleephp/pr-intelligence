@@ -12,7 +12,8 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 - **After S7-T21: usage metrics M1 (boba, SQLite) with M2 (galbi) and M3 (takoyaki)** from `METRICS-AND-PRIVACY.md` (user, 2026-12-09). The privacy page ships in the same release as the recording, or before it. Open for the user before M3: how long records are kept (proposed 12 months) and the wording.
 - **Before everything else: D13, then S7-T6** (after submit: scroll to the results, hide the input, analyze another PR; user, 2026-12-05, "higher priority than the rest"). Independent of the AI work.
 - **Next: the results page in reading order (user, 2026-12-05, "second prioritized task"):** D16 (galbi, layout, includes the D15 tooltip) and S7-T8 (boba, repository info) in parallel, then S7-T9 (takoyaki, the new layout), then S7-T7 (the Blast radius tooltip, on the heading where S7-T9 puts it).
-- **Follow-ups from the user's #178 checks (2026-12-18):** S7-T37 (takoyaki, XS–S) after #178 merges, before S7-T7 and S7-T15, since they change the same components (user: yes, 2026-12-18). The gap-free grid (D22, then S7.1-T1) is Sprint 7.1, its own release after Sprint 7 (user, 2026-12-18; `SPRINT7.1.md`).
+- **Follow-ups from the user's #178 checks (2026-12-18):** S7-T37 (takoyaki) before S7-T7 and S7-T15, since they change the same components. Then the gap-free grid: D22 (galbi, now), then S7-T38 (takoyaki) after S7-T37 merges (user, 2026-12-18: back in Sprint 7; Sprint 7.1 dropped).
+- **boba (user, 2026-12-18): S7-T39**, the R001 and R002 gaps found by the rule benchmark.
 - **Then: S7-T15, the frontend without Next.js (Vite)** (user, 2026-12-06: "they need to be placed after high-priority tasks, so that the later tasks no longer rely on next.js"). Plan: `VITE-FRONTEND.md`.
 - All of these come before the AI work. **S7-T14 (CSP; no longer on the AI hold, user 2026-12-09) and S7-T4 (AI section) start only after S7-T15 merges**, so they're written for the Vite build. S7-T1, S7-T2 and S7-T3 don't touch Next.js (server code, `lib/`) and may run alongside S7-T15 if someone is free.
 - **Any time, alongside (boba, XS): S7-T10**, no CI run for a PR that only changes docs (user, 2026-12-06).
@@ -21,6 +22,8 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 - **Any time, alongside (boba, XS–S): S7-T12**, `zod/mini` instead of `zod` to cut about 35 KB from the page (user, 2026-12-06).
 - **boba, S, after #139 merges: S7-T18**, R016's HTML-injection check on `.vue` and `.svelte` files (user, 2026-12-08).
 - S7-T0 (CI) is done: it shipped in Sprint 5 as P17.
+
+**Moved to Sprint 8 (user, 2026-12-18):** S7-T16, S7-T1 to S7-T5, S7-T27, D21 and building D18, so Sprint 7 can finish and ship without them. They keep their S7 IDs, and their briefs stay below. S7-T14 (CSP) stays in Sprint 7.
 
 **AI work: ON HOLD (user, 2026-12-06).** First S7-T16, a due-diligence study of whether AI assessment gives meaningful insight. Every AI task below (S7-T1 to S7-T5, D18; S7-T14 no longer, user 2026-12-09) waits for its result and for the user's go. If the answer is no, the AI tasks are dropped or reshaped; if yes, they resume in the order below, adjusted by what S7-T16 found.
 | Step | Task | Who | Size | Starts when |
@@ -565,3 +568,23 @@ The brief is in the private notes (`private/HOSTING-AND-SECURITY.md`, S7-T36). T
 - **Paths cut from the start (decision, user 2026-12-18; `docs/DESIGN-DECISIONS.md`):** when a path doesn't fit, keep the file name and cut from the start: "…auth/session.ts", not "src/auth/session…". Covers the Affected areas rows above 640 px (`AffectedAreas.tsx`, today `min-[641px]:truncate`), Blast radius → Modules chips (`ModuleList.tsx`, today "src/a…" at 1024 px in the narrow third column) and any other path cut at the end. Changed files' `PathCell` already keeps the file name; reuse it if it fits.
 **Tests (kimchi):** the button keeps its right-alignment class; each changed path renders with the start-cut pattern (classes and structure only; the look is a manual check).
 **Acceptance:** "Manual checks" note: 768 px, the button on the right; 1024 px, Modules chips show the file or folder name; 1280 px, Affected areas → Auth reads "…auth/session.ts" and "…security/csrf.ts" (fixtures#14); 375 px unchanged (full paths, from #178).
+
+## S7-T38. Results grid without gaps (takoyaki, S) — back in Sprint 7 (user, 2026-12-18; was S8-L1, then S7.1-T1); added by the user, 2026-12-18
+**Depends on:** D22 merged (it changes D16's layout); S7-T37 merged (same components).
+From 1024 px, build D22's packed layout in the results page (today `PRResults.tsx` is a 2-column CSS grid, so each row is as tall as its taller card, and `lg:row-span-2` on Files by severity leaves a hole beside the shorter side). Below 1024 px, the one-column order from S7-T9 stays. The skeleton (`PRResultsSkeleton.tsx`) matches, so nothing jumps. If S7-T15 (Vite) has merged by then, the file names may differ; build on the current frontend.
+**Tests (kimchi):** below 1024 px the section order is unchanged; from 1024 px the DOM order is the one D22 states (screen readers follow the DOM, not the columns).
+**Acceptance:** matches D22; "Manual checks" note at 1024 and 1280 px with fixtures#14 and a PR with no findings: no hole under Project info or beside Files by severity.
+
+## S7-T39. R001 and R002 gaps found by the rule benchmark (boba, S) — added by the user, 2026-12-18
+**Why:** E1's benchmark (`scripts/rule-eval/`, #181) and kimchi's fixtures#16 found gaps listed in `docs/KNOWN-LIMITATIONS.md`. This is the first rule change since the baseline, so it also gives E1 its "after" run.
+**R001 (auth paths, `lib/diff/regex/paths.ts`):**
+- A keyword inside parentheses, such as a Next.js route group: `app/(auth)/page.tsx`.
+- New keywords: `sign-in`, `signin`, `sign-up`, `signup`.
+- A keyword after a camelCase capital mid-name (user, 2026-12-18): `useAuth.ts`, `getSession.ts`. Expect new false alarms such as `useSessionStorage.ts`; the benchmark shows the cost.
+**R002 (removed permission checks):**
+- Checks written with optional chaining: `if (!user?.isAdmin)`.
+- Removed login checks such as `if (!session?.user)` with a redirect.
+**Labels (user, 2026-12-18):** an auth file is code that handles sign-in, sessions or permissions (hooks, services, middleware, auth route groups); UI that only calls it (`LogoutButton.tsx`) isn't. The E1 labels already follow this; don't relabel to fit the new output.
+**Benchmark:** run `npm run rule-eval -- --out scripts/rule-eval/results/<date>-r001-r002.txt` on the branch and commit it. Report the before and after precision and recall per rule to mochi.
+**Tests (kimchi):** each new match and each case that must stay unflagged (`author.ts`, `authority/`, a keyword mid-word in lowercase).
+**Docs (mochi, on merge):** RULES.md for R002's wider scope; KNOWN-LIMITATIONS for what's fixed and any new false alarms.

@@ -1,4 +1,6 @@
-# Sprint 8 (draft): saved AI results
+# Sprint 8 (draft): AI assessment, then saved AI results
+
+**First: the AI work moved from Sprint 7 (user, 2026-12-18).** S7-T16 (due diligence) first, then S7-T1 to S7-T5, S7-T27 and D21 as S7-T16 decides. Their IDs stay S7-T*; the specs and briefs stay in `SPRINT7.md` and `SPRINT7-TASKS.md`. Saved AI results (below) come after.
 
 User's draft, not scoped yet. Some lines predate the Claude-only decision (`docs/DESIGN-DECISIONS.md`): "different LLM" and "via which platform" no longer apply.
 
