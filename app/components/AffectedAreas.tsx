@@ -27,17 +27,17 @@ export function AffectedAreas({ analysis }: AffectedAreasProps) {
               </div>
               <ul className="divide-y divide-border">
                 {files.map((file) => (
-                  // At 640 px and below the full path on its own line, as in Changed files'
-                  // phone list; status and badge go to the next line. Above that, the path
-                  // is cut from the start.
+                  // The path on its own line at every width, status and badge on the next
+                  // (user, 2026-12-18). On phones the full path wraps after a "/"; above
+                  // 640 px it's cut from the start if it still doesn't fit.
                   <li
                     key={file.filename}
-                    className="flex flex-wrap items-center gap-2 px-3 py-2 text-xs min-[641px]:flex-nowrap"
+                    className="flex flex-wrap items-center gap-2 px-3 py-2 text-xs"
                   >
                     <StartCutPath
                       path={file.filename}
                       wrapOnPhone
-                      className="min-w-0 basis-full font-mono min-[641px]:flex-1 min-[641px]:basis-auto"
+                      className="min-w-0 basis-full font-mono"
                     />
                     <span className={`shrink-0 ${statusClass(file.status)}`}>{file.status}</span>
                     <SeverityBadge severity={file.severity} />

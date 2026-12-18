@@ -136,7 +136,8 @@ export interface LevelBadgeProps {
 export interface MetricRowProps {
   label: string
   level?: BlastRadiusLevel
-  /** The value on its own full-width line from 1024 to 1279 px (Largest file). */
+  /** The value on its own full-width line at 640 px and below and from 1024 to 1279 px
+   *  (Largest file); only when there is a level badge. */
   wide?: boolean
   children: ReactNode
 }

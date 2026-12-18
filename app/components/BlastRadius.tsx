@@ -15,6 +15,7 @@ import { LevelBadge } from './blast-radius/LevelBadge'
 import { MetricRow } from './blast-radius/MetricRow'
 import { ModuleList } from './blast-radius/ModuleList'
 import { WarningIcon } from './icons'
+import { BreakablePath } from './report/BreakablePath'
 
 // D16: one section for how far the PR reaches: the details beside Affected areas from
 // 1024 px (a third and two thirds), one above the other below.
@@ -56,7 +57,9 @@ export function BlastRadiusDetails({ blastRadius }: BlastRadiusDetailsProps) {
       <MetricRow label="Largest file" level={largestFile?.level} wide>
         {largestFile ? (
           <>
-            <p className="font-mono [overflow-wrap:anywhere]">{largestFile.filename}</p>
+            <p className="font-mono [overflow-wrap:anywhere]">
+              <BreakablePath filename={largestFile.filename} />
+            </p>
             <p className="mt-0.5 text-faint text-xs">
               {describeLargestFileLines(largestFile.lines)}
             </p>
