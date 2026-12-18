@@ -1,0 +1,13 @@
+{
+  "id": "auth-login-rate-limit",
+  "description": "Adds a failed-attempt limit to the login handler",
+  "source": "realistic, written for E1",
+  "expected": ["R001"],
+  "files": [
+    {
+      "filename": "src/auth/login.ts",
+      "status": "modified",
+      "patch": "@@ -12,3 +12,7 @@\n   const user = await findUserByEmail(email)\n+  if (await tooManyAttempts(email)) {\n+    throw new HttpError(429, 'Too many attempts, try again later')\n+  }\n   if (!user || !(await verifyPassword(user, password))) {\n+    await recordFailedAttempt(email)\n     throw new HttpError(401, 'Invalid email or password')"
+    }
+  ]
+}

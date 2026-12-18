@@ -1,5 +1,5 @@
 /**
- * NotScannedNote (D19, S7-T32): the line under Files by severity, on a result (PRDashboard) and
+ * NotScannedNote (D19, S7-T32): the line under Files by severity, on a result (FilesBySeverity) and
  * on the landing samples. The reason words and their order: unscanned-reasons.test.ts.
  */
 import { render, screen } from '@testing-library/react'

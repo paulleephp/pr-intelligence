@@ -1,0 +1,14 @@
+{
+  "id": "size-just-under",
+  "description": "Adds 90 lines of labels",
+  "source": "realistic, written for E1",
+  "expected": [],
+  "notes": "Under 100 JS/TS lines.",
+  "files": [
+    {
+      "filename": "src/features/report/short-labels.ts",
+      "status": "added",
+      "patch": "@@ -0,0 +1,90 @@\n+export const SHORT = {\n+  metric1: 'Metric 1',\n+  metric2: 'Metric 2',\n+  metric3: 'Metric 3',\n+  metric4: 'Metric 4',\n+  metric5: 'Metric 5',\n+  metric6: 'Metric 6',\n+  metric7: 'Metric 7',\n+  metric8: 'Metric 8',\n+  metric9: 'Metric 9',\n+  metric10: 'Metric 10',\n+  metric11: 'Metric 11',\n+  metric12: 'Metric 12',\n+  metric13: 'Metric 13',\n+  metric14: 'Metric 14',\n+  metric15: 'Metric 15',\n+  metric16: 'Metric 16',\n+  metric17: 'Metric 17',\n+  metric18: 'Metric 18',\n+  metric19: 'Metric 19',\n+  metric20: 'Metric 20',\n+  metric21: 'Metric 21',\n+  metric22: 'Metric 22',\n+  metric23: 'Metric 23',\n+  metric24: 'Metric 24',\n+  metric25: 'Metric 25',\n+  metric26: 'Metric 26',\n+  metric27: 'Metric 27',\n+  metric28: 'Metric 28',\n+  metric29: 'Metric 29',\n+  metric30: 'Metric 30',\n+  metric31: 'Metric 31',\n+  metric32: 'Metric 32',\n+  metric33: 'Metric 33',\n+  metric34: 'Metric 34',\n+  metric35: 'Metric 35',\n+  metric36: 'Metric 36',\n+  metric37: 'Metric 37',\n+  metric38: 'Metric 38',\n+  metric39: 'Metric 39',\n+  metric40: 'Metric 40',\n+  metric41: 'Metric 41',\n+  metric42: 'Metric 42',\n+  metric43: 'Metric 43',\n+  metric44: 'Metric 44',\n+  metric45: 'Metric 45',\n+  metric46: 'Metric 46',\n+  metric47: 'Metric 47',\n+  metric48: 'Metric 48',\n+  metric49: 'Metric 49',\n+  metric50: 'Metric 50',\n+  metric51: 'Metric 51',\n+  metric52: 'Metric 52',\n+  metric53: 'Metric 53',\n+  metric54: 'Metric 54',\n+  metric55: 'Metric 55',\n+  metric56: 'Metric 56',\n+  metric57: 'Metric 57',\n+  metric58: 'Metric 58',\n+  metric59: 'Metric 59',\n+  metric60: 'Metric 60',\n+  metric61: 'Metric 61',\n+  metric62: 'Metric 62',\n+  metric63: 'Metric 63',\n+  metric64: 'Metric 64',\n+  metric65: 'Metric 65',\n+  metric66: 'Metric 66',\n+  metric67: 'Metric 67',\n+  metric68: 'Metric 68',\n+  metric69: 'Metric 69',\n+  metric70: 'Metric 70',\n+  metric71: 'Metric 71',\n+  metric72: 'Metric 72',\n+  metric73: 'Metric 73',\n+  metric74: 'Metric 74',\n+  metric75: 'Metric 75',\n+  metric76: 'Metric 76',\n+  metric77: 'Metric 77',\n+  metric78: 'Metric 78',\n+  metric79: 'Metric 79',\n+  metric80: 'Metric 80',\n+  metric81: 'Metric 81',\n+  metric82: 'Metric 82',\n+  metric83: 'Metric 83',\n+  metric84: 'Metric 84',\n+  metric85: 'Metric 85',\n+  metric86: 'Metric 86',\n+  metric87: 'Metric 87',\n+  metric88: 'Metric 88',\n+}"
+    }
+  ]
+}

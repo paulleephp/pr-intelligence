@@ -109,3 +109,12 @@ export interface LookGroup {
   label: string
   rows: LookRow[]
 }
+
+/** Project info's fields (S7-T9); each is null or empty when GitHub has no value. */
+export interface ProjectFacts {
+  /** Stars and forks, without the ones GitHub didn't return. */
+  counts: { label: string; value: number }[]
+  website: { url: string; text: string } | null
+  release: { url: string; name: string; date: string | null } | null
+  topics: readonly string[]
+}

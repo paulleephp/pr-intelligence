@@ -1,0 +1,14 @@
+{
+  "id": "security-md5-fingerprint",
+  "description": "Security module fingerprints API keys with MD5",
+  "source": "realistic, written for E1",
+  "expected": ["R012", "R014"],
+  "notes": "MD5 over a secret in a security module: both rules apply.",
+  "files": [
+    {
+      "filename": "src/security/api-keys.ts",
+      "status": "modified",
+      "patch": "@@ -14,0 +14,1 @@\n+export const fingerprint = (key: string) => createHash('md5').update(key).digest('hex')"
+    }
+  ]
+}

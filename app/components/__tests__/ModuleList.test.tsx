@@ -1,5 +1,5 @@
 /**
- * app/components/blast-radius/ModuleList.tsx: the module chips in the blast radius card. The
+ * app/components/blast-radius/ModuleList.tsx: the module chips in the blast radius details. The
  * first six show as chips; the rest sit in a <details> behind "+N more".
  */
 import { render, screen, within } from '@testing-library/react'

@@ -18,6 +18,7 @@
     "test:coverage": "vitest --coverage",
     "e2e": "node scripts/e2e.mjs",
     "e2e:record": "node scripts/e2e-record.mjs",
+    "rule-eval": "node scripts/rule-eval/run.mts",
     "agent-metrics": "node scripts/agent-metrics/run.mts"
   },
   "dependencies": {

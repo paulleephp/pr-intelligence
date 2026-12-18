@@ -1,0 +1,13 @@
+{
+  "id": "delete-e2e-spec",
+  "description": "Removes the checkout e2e spec",
+  "source": "realistic, written for E1",
+  "expected": ["R010"],
+  "files": [
+    {
+      "filename": "e2e/checkout.spec.ts",
+      "status": "removed",
+      "patch": "@@ -1,5 +0,0 @@\n-import { test, expect } from '@playwright/test'\n-test('pays with a card', async ({ page }) => {\n-  await page.goto('/checkout')\n-  await expect(page.getByText('Paid')).toBeVisible()\n-})"
+    }
+  ]
+}

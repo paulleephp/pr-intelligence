@@ -1,0 +1,14 @@
+{
+  "id": "clean-supabase-anon-key",
+  "description": "Adds the public Supabase anon key to the browser client",
+  "source": "realistic, written for E1",
+  "expected": [],
+  "notes": "Payload decodes to role \"anon\": public by design. Known false alarm in KNOWN-LIMITATIONS.",
+  "files": [
+    {
+      "filename": "src/lib/supabase-browser.ts",
+      "status": "added",
+      "patch": "@@ -0,0 +1,5 @@\n+import { createClient } from '@supabase/supabase-js'\n+\n+const supabaseAnonKey =\n+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiJ9.c2lnbmF0dXJlLWZha2U'\n+export const supabase = createClient('https://example.supabase.co', supabaseAnonKey)"
+    }
+  ]
+}

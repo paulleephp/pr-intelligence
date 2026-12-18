@@ -12,7 +12,7 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 - **After S7-T21: usage metrics M1 (boba, SQLite) with M2 (galbi) and M3 (takoyaki)** from `METRICS-AND-PRIVACY.md` (user, 2026-12-09). The privacy page ships in the same release as the recording, or before it. Open for the user before M3: how long records are kept (proposed 12 months) and the wording.
 - **Before everything else: D13, then S7-T6** (after submit: scroll to the results, hide the input, analyze another PR; user, 2026-12-05, "higher priority than the rest"). Independent of the AI work.
 - **Next: the results page in reading order (user, 2026-12-05, "second prioritized task"):** D16 (galbi, layout, includes the D15 tooltip) and S7-T8 (boba, repository info) in parallel, then S7-T9 (takoyaki, the new layout), then S7-T7 (the Blast radius tooltip, on the heading where S7-T9 puts it).
-- **Follow-ups from the user's #178 checks (2026-12-18):** S7-T37 (takoyaki, XS–S) after #178 merges, before S7-T7 and S7-T15, since they change the same components (user: yes, 2026-12-18). The gap-free grid (D22, then S8-L1) moved to Sprint 8 (user, 2026-12-18).
+- **Follow-ups from the user's #178 checks (2026-12-18):** S7-T37 (takoyaki, XS–S) after #178 merges, before S7-T7 and S7-T15, since they change the same components (user: yes, 2026-12-18). The gap-free grid (D22, then S7.1-T1) is Sprint 7.1, its own release after Sprint 7 (user, 2026-12-18; `SPRINT7.1.md`).
 - **Then: S7-T15, the frontend without Next.js (Vite)** (user, 2026-12-06: "they need to be placed after high-priority tasks, so that the later tasks no longer rely on next.js"). Plan: `VITE-FRONTEND.md`.
 - All of these come before the AI work. **S7-T14 (CSP; no longer on the AI hold, user 2026-12-09) and S7-T4 (AI section) start only after S7-T15 merges**, so they're written for the Vite build. S7-T1, S7-T2 and S7-T3 don't touch Next.js (server code, `lib/`) and may run alongside S7-T15 if someone is free.
 - **Any time, alongside (boba, XS): S7-T10**, no CI run for a PR that only changes docs (user, 2026-12-06).
@@ -205,7 +205,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 - Not a conflict-prone file this time, but `lib/schemas/pr-metadata.ts` and the metadata type change: S7-T9 starts after this is merged.
 **Tests (kimchi, after merge):** all fields mapped; no release gives null; a failed `repos.get` still returns the PR; a website that isn't http(s) gives null; the schema rejects a malformed `repository`.
 
-## S7-T9. Results page in reading order (takoyaki, M) — in review (#178); added by the user, 2026-12-05
+## S7-T9. Results page in reading order (takoyaki, M) — merged (#178, 2026-12-18); added by the user, 2026-12-05
 **Decisions in #178 (takoyaki, accepted by mochi 2026-12-17):**
 - Links: the project link opens the meta line, and the PR link covers only the title, since links can't nest.
 - Dates are shown in UTC ("Dec 3, 2026", with the full time in the tooltip). An unparseable `createdAt` drops "· opened".
@@ -557,7 +557,8 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 ## S7-T36. CDN in front of the site against floods (the user + boba, S) — done 2026-12-17 (#176, fix #179; rolled out and checked by the user); added by the user, 2026-12-17
 The brief is in the private notes (`private/HOSTING-AND-SECURITY.md`, S7-T36). The PR stays general: a CDN in front of the site absorbs request floods, and the per-visitor limit keeps counting the real visitor. Rollout steps and manual checks are for the user.
 
-## S7-T37. Results page fixes from the #178 checks (takoyaki, XS–S); added by the user, 2026-12-18
+## S7-T37. Results page fixes from the #178 checks (takoyaki, XS–S) — in review (#183); added by the user, 2026-12-18
+**Decision in #183 (takoyaki, accepted by mochi 2026-12-18):** Changed files keeps `PathCell`, which cuts the end of the folder and keeps the file name. The start cut is a new `StartCutPath` (an rtl box with an ltr `<bdi>`), used in Affected areas above 640 px and in the Modules chips.
 **Depends on:** #178 (S7-T9) merged; it changes the same components. Found by the user in the #178 manual checks; causes from banh-mi.
 - **"Analyze another PR" always on the right.** At 768 px the button wraps onto its own line and sits on the left. In `PRLine.tsx` nothing pushes it right once the row wraps (e.g. `ml-auto`, or `justify-between` on the wrapping row).
 - **Paths cut from the start (decision, user 2026-12-18; `docs/DESIGN-DECISIONS.md`):** when a path doesn't fit, keep the file name and cut from the start: "…auth/session.ts", not "src/auth/session…". Covers the Affected areas rows above 640 px (`AffectedAreas.tsx`, today `min-[641px]:truncate`), Blast radius → Modules chips (`ModuleList.tsx`, today "src/a…" at 1024 px in the narrow third column) and any other path cut at the end. Changed files' `PathCell` already keeps the file name; reuse it if it fits.

@@ -1,15 +1,18 @@
+/**
+ * app/components/FilesBySeverity.tsx: the Files by severity card, with the Not scanned note under
+ * it (S7-T9 split it and LineChangesCard out of PRDashboard).
+ */
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { PRDashboard } from '../PRDashboard'
+import { FilesBySeverity } from '../FilesBySeverity'
 import { buildAnalysis, FILES, mixedReport, UNSCANNED } from './fixtures'
 
 const severityRow = (label: string) => screen.getByText(label).closest('li')
-const statValue = (label: string) => screen.getByText(label).nextElementSibling
 
-describe('PRDashboard', () => {
-  describe('files by severity', () => {
+describe('FilesBySeverity', () => {
+  describe('counts', () => {
     it('counts files per severity, with unflagged files under None', () => {
-      render(<PRDashboard analysis={mixedReport().analysis} />)
+      render(<FilesBySeverity analysis={mixedReport().analysis} />)
 
       expect(severityRow('Critical')).toHaveTextContent(/1$/)
       expect(severityRow('High')).toHaveTextContent(/1$/)
@@ -19,7 +22,7 @@ describe('PRDashboard', () => {
     })
 
     it('lists levels from critical to none', () => {
-      render(<PRDashboard analysis={mixedReport().analysis} />)
+      render(<FilesBySeverity analysis={mixedReport().analysis} />)
       const labels = screen.getAllByRole('listitem').map((li) => li.firstChild?.textContent)
 
       expect(labels).toEqual(['Critical', 'High', 'Medium', 'Low', 'None'])
@@ -28,7 +31,7 @@ describe('PRDashboard', () => {
     it('counts a file once, at its highest severity, even with several findings', () => {
       // One file with a critical (R007) and a high (R012) finding.
       const multi = { ...FILES.critical, patch: `${FILES.critical.patch}\n+const d = md5(x);` }
-      render(<PRDashboard analysis={buildAnalysis([multi])} />)
+      render(<FilesBySeverity analysis={buildAnalysis([multi])} />)
 
       expect(severityRow('Critical')).toHaveTextContent(/1$/)
       expect(severityRow('High')).toHaveTextContent(/0$/)
@@ -36,11 +39,12 @@ describe('PRDashboard', () => {
     })
   })
 
-  // PRResults shows this card only for a PR with findings (D3), so every case has one.
+  // PRResults shows this card only for a PR with findings (D3), so every case has one. The note
+  // itself: NotScannedNote.test.tsx.
   describe('unscanned files', () => {
     it('lists unscanned files separately and leaves them out of None', () => {
       render(
-        <PRDashboard
+        <FilesBySeverity
           analysis={buildAnalysis([UNSCANNED.binary, UNSCANNED.noPatch, FILES.clean, FILES.low])}
         />,
       )
@@ -50,21 +54,21 @@ describe('PRDashboard', () => {
     })
 
     it('uses the singular for one unscanned file', () => {
-      render(<PRDashboard analysis={buildAnalysis([UNSCANNED.binary, FILES.low])} />)
+      render(<FilesBySeverity analysis={buildAnalysis([UNSCANNED.binary, FILES.low])} />)
 
       expect(screen.getByText(/Not scanned: 1 file \(/)).toBeInTheDocument()
       expect(severityRow('None')).toHaveTextContent(/0$/)
     })
 
     it("shows no 'Not scanned' note when every file was scanned", () => {
-      render(<PRDashboard analysis={mixedReport().analysis} />)
+      render(<FilesBySeverity analysis={mixedReport().analysis} />)
 
       expect(screen.queryByText(/Not scanned/)).not.toBeInTheDocument()
     })
 
     // Regression: the flagged unscanned file used to be subtracted twice (None = 2 - 1 - 1 = 0).
     it('counts a clean file under None when an unscanned file also has a path finding', () => {
-      render(<PRDashboard analysis={buildAnalysis([UNSCANNED.deletedSecurity, FILES.clean])} />)
+      render(<FilesBySeverity analysis={buildAnalysis([UNSCANNED.deletedSecurity, FILES.clean])} />)
 
       expect(severityRow('Low')).toHaveTextContent(/1$/)
       expect(severityRow('None')).toHaveTextContent(/1$/)
@@ -73,7 +77,7 @@ describe('PRDashboard', () => {
     // Regression: GitHub sends no patch for an unchanged file, so it was counted under "Not scanned".
     it("leaves unchanged files out of the 'Not scanned' note and out of None", () => {
       render(
-        <PRDashboard
+        <FilesBySeverity
           analysis={buildAnalysis([UNSCANNED.binary, UNSCANNED.unchanged, FILES.clean, FILES.low])}
         />,
       )
@@ -83,7 +87,7 @@ describe('PRDashboard', () => {
     })
 
     it("shows no 'Not scanned' note when the only patchless file is unchanged", () => {
-      render(<PRDashboard analysis={buildAnalysis([FILES.high, UNSCANNED.unchanged])} />)
+      render(<FilesBySeverity analysis={buildAnalysis([FILES.high, UNSCANNED.unchanged])} />)
 
       expect(screen.queryByText(/Not scanned/)).not.toBeInTheDocument()
       expect(severityRow('High')).toHaveTextContent(/1$/)
@@ -92,7 +96,7 @@ describe('PRDashboard', () => {
 
     it('adds up to the number of changed files with flagged, unflagged-unscanned and clean files', () => {
       render(
-        <PRDashboard
+        <FilesBySeverity
           analysis={buildAnalysis([
             UNSCANNED.deletedSecurity,
             UNSCANNED.binary,
@@ -106,55 +110,5 @@ describe('PRDashboard', () => {
       expect(severityRow('None')).toHaveTextContent(/1$/) // docs/example.ts only; the binary is under "Not scanned"
       expect(screen.getByText(/Not scanned: 2 files/)).toBeInTheDocument()
     })
-  })
-
-  describe('line changes', () => {
-    it('shows added, removed, net and average lines per file', () => {
-      render(<PRDashboard analysis={mixedReport().analysis} />)
-
-      expect(statValue('Added')).toHaveTextContent('+20')
-      expect(statValue('Removed')).toHaveTextContent('−7')
-      expect(statValue('Net')).toHaveTextContent('+13')
-      expect(statValue('Avg / file')).toHaveTextContent('5') // round(27 / 5)
-      expect(screen.getByText('27 total')).toBeInTheDocument()
-    })
-
-    // Regression: the average used to divide by every listed file, unchanged ones included.
-    it('averages lines over the files that changed, leaving out an unchanged file', () => {
-      render(<PRDashboard analysis={buildAnalysis([FILES.high, UNSCANNED.unchanged])} />)
-
-      expect(statValue('Avg / file')).toHaveTextContent(/^8$/) // 8 lines over 1 file, not 2
-    })
-
-    it('shows a negative net without a plus sign', () => {
-      const analysis = buildAnalysis([{ ...FILES.clean, additions: 1, deletions: 9 }])
-      render(<PRDashboard analysis={analysis} />)
-
-      expect(statValue('Net')).toHaveTextContent('-8')
-    })
-
-    it('breaks files down into added / modified / removed, with no unchanged part when there are none', () => {
-      render(<PRDashboard analysis={mixedReport().analysis} />)
-
-      expect(screen.getByText('1 added · 4 modified · 0 removed')).toBeInTheDocument()
-    })
-
-    // Regression: modified was filesChanged - added - removed, so unchanged files counted as modified.
-    it('lists an unchanged file as unchanged, not modified', () => {
-      render(<PRDashboard analysis={buildAnalysis([FILES.low, UNSCANNED.unchanged])} />)
-
-      expect(screen.getByText('0 added · 1 modified · 0 removed · 1 unchanged')).toBeInTheDocument()
-    })
-  })
-
-  it.each([
-    ['no files', []],
-    ['only unchanged files', [UNSCANNED.unchanged]],
-  ])('renders zeros, not NaN, for a PR with %s', (_, files) => {
-    const { container } = render(<PRDashboard analysis={buildAnalysis(files)} />)
-
-    expect(container.innerHTML).not.toContain('NaN')
-    expect(container.innerHTML).not.toContain('Infinity')
-    expect(statValue('Avg / file')).toHaveTextContent(/^0$/)
   })
 })

@@ -67,6 +67,8 @@ Since December 2026, secrets inside comments aren't flagged, by design: a commen
   - a keyword in the middle of a name (`useAuth.ts`)
   - an all-caps acronym followed by a word (`SSOConfig.ts`, `AUTHProvider.ts`)
   - `AccessControl.ts`, because the keyword is `access-control`
+  - a keyword in parentheses, such as a Next.js route group: `app/(auth)/page.tsx`
+  - sign-in and sign-up names: `sign-in/`, `signin/`, `signup/`, so `app/(auth)/sign-in/[id]/page.tsx` is in no area
 - **Flagged, though not always sensitive:** camelCase names that start with a keyword, such as `sessionStorage.ts` or `loginIcon.tsx`. This matches how `session-storage.ts` was already treated.
 
 ### Review size (R008) and the largest file
