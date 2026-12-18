@@ -588,3 +588,12 @@ From 1024 px, build D22's packed layout in the results page (today `PRResults.ts
 **Benchmark:** run `npm run rule-eval -- --out scripts/rule-eval/results/<date>-r001-r002.txt` on the branch and commit it. Report the before and after precision and recall per rule to mochi.
 **Tests (kimchi):** each new match and each case that must stay unflagged (`author.ts`, `authority/`, a keyword mid-word in lowercase).
 **Docs (mochi, on merge):** RULES.md for R002's wider scope; KNOWN-LIMITATIONS for what's fixed and any new false alarms.
+
+## S7-T40. "Summary" sub-heading in Blast radius (takoyaki, XS) — polish; added by the user, 2026-12-18
+**Why (user):** "for consistency we do need a sub header": Affected areas has one, the rows before it don't.
+**Depends on:** D23 merged; S7-T37 (#183) merged, since it changes `BlastRadius.tsx`.
+- An `h3` "Summary" above the Files, Modules and Largest file rows in `BlastRadiusDetails` (`app/components/BlastRadius.tsx`), styled like the "Affected areas" `h3`. "Summary" is the user's name; the top of the page has no visible "Summary" heading, so there's no clash.
+- The skeleton (`BlastRadiusSkeleton.tsx`) gets a placeholder of the same height.
+**Tests (kimchi):** the section has level-3 headings "Summary" then "Affected areas", in that order, under the "Blast radius" `h2`.
+**Acceptance:** matches D23; "Manual checks" note at 375 and 1280 px: "Summary" lines up with "Affected areas" from 1024 px, and nothing jumps when results replace the skeleton.
+
