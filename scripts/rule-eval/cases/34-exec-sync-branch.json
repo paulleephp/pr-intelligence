@@ -2,9 +2,7 @@
   "id": "exec-sync-branch",
   "description": "Release script checks out a branch named by an argument",
   "source": "realistic, written for E1",
-  "expected": [
-    "R016"
-  ],
+  "expected": ["R016"],
   "files": [
     {
       "filename": "scripts/checkout-release.ts",

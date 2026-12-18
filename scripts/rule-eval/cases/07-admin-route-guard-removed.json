@@ -2,10 +2,7 @@
   "id": "admin-route-guard-removed",
   "description": "AdminRoute renders children without the admin check",
   "source": "realistic, written for E1",
-  "expected": [
-    "R001",
-    "R002"
-  ],
+  "expected": ["R001", "R002"],
   "files": [
     {
       "filename": "src/auth/AdminRoute.tsx",

@@ -2,9 +2,7 @@
   "id": "aes-ecb-mode",
   "description": "Card tokens encrypted with AES in ECB mode",
   "source": "realistic, written for E1",
-  "expected": [
-    "R012"
-  ],
+  "expected": ["R012"],
   "files": [
     {
       "filename": "src/payments/tokenize.ts",

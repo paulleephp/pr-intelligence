@@ -2,9 +2,7 @@
   "id": "use-auth-hook-logout",
   "description": "useAuth hook clears cached queries on logout",
   "source": "realistic, written for E1",
-  "expected": [
-    "R001"
-  ],
+  "expected": ["R001"],
   "notes": "An auth hook: a reviewer treats it as an auth file even though the keyword is mid-name.",
   "files": [
     {

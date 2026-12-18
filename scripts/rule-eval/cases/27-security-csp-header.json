@@ -2,9 +2,7 @@
   "id": "security-csp-header",
   "description": "Adds a host to the Content-Security-Policy",
   "source": "realistic, written for E1",
-  "expected": [
-    "R014"
-  ],
+  "expected": ["R014"],
   "files": [
     {
       "filename": "src/security/csp.ts",

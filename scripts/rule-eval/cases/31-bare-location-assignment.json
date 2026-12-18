@@ -2,9 +2,7 @@
   "id": "bare-location-assignment",
   "description": "Deep link handler assigns location directly",
   "source": "realistic, written for E1",
-  "expected": [
-    "R015"
-  ],
+  "expected": ["R015"],
   "notes": "Bare `location =` with a decoded hash value is the same risk.",
   "files": [
     {

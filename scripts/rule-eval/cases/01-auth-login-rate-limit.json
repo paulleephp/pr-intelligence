@@ -2,9 +2,7 @@
   "id": "auth-login-rate-limit",
   "description": "Adds a failed-attempt limit to the login handler",
   "source": "realistic, written for E1",
-  "expected": [
-    "R001"
-  ],
+  "expected": ["R001"],
   "files": [
     {
       "filename": "src/auth/login.ts",

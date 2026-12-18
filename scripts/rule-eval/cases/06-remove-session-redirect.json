@@ -2,9 +2,7 @@
   "id": "remove-session-redirect",
   "description": "Middleware drops the signed-in check for /settings",
   "source": "realistic, written for E1",
-  "expected": [
-    "R002"
-  ],
+  "expected": ["R002"],
   "notes": "A removed sign-in guard is an auth check even without hasPermission/isAdmin.",
   "files": [
     {

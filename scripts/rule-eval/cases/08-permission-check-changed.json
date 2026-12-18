@@ -2,9 +2,7 @@
   "id": "permission-check-changed",
   "description": "Permission check moves from hasPermission to a policy call",
   "source": "realistic, written for E1",
-  "expected": [
-    "R002"
-  ],
+  "expected": ["R002"],
   "notes": "A changed (not removed) check: RULES.md says R002 reports it as changed, and a reviewer should look.",
   "files": [
     {

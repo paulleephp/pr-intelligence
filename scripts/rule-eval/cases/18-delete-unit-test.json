@@ -2,9 +2,7 @@
   "id": "delete-unit-test",
   "description": "Removes the unit tests for formatDate",
   "source": "realistic, written for E1",
-  "expected": [
-    "R010"
-  ],
+  "expected": ["R010"],
   "files": [
     {
       "filename": "src/utils/__tests__/format-date.test.ts",

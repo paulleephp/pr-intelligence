@@ -2,9 +2,7 @@
   "id": "crypto-folder-helper",
   "description": "Adds a key-rotation helper next to the encryption code",
   "source": "realistic, written for E1",
-  "expected": [
-    "R014"
-  ],
+  "expected": ["R014"],
   "files": [
     {
       "filename": "lib/crypto/encrypt.ts",

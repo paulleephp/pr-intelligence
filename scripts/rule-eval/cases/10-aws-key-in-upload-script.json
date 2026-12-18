@@ -2,9 +2,7 @@
   "id": "aws-key-in-upload-script",
   "description": "Upload helper hard-codes an AWS access key",
   "source": "realistic, written for E1",
-  "expected": [
-    "R007"
-  ],
+  "expected": ["R007"],
   "notes": "AWS's documented example key, so push protection allows it; the format is what counts.",
   "files": [
     {

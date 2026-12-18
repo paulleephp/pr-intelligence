@@ -2,9 +2,7 @@
   "id": "triple-des-cipher",
   "description": "Encrypts exports with 3DES for a partner",
   "source": "realistic, written for E1",
-  "expected": [
-    "R012"
-  ],
+  "expected": ["R012"],
   "files": [
     {
       "filename": "src/exports/partner-cipher.ts",

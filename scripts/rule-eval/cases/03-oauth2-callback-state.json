@@ -2,9 +2,7 @@
   "id": "oauth2-callback-state",
   "description": "OAuth callback route checks the state parameter",
   "source": "realistic, written for E1",
-  "expected": [
-    "R001"
-  ],
+  "expected": ["R001"],
   "files": [
     {
       "filename": "app/api/oauth2/callback/route.ts",

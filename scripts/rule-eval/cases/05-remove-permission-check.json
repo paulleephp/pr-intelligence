@@ -2,9 +2,7 @@
   "id": "remove-permission-check",
   "description": "Order export no longer checks the export permission",
   "source": "realistic, written for E1",
-  "expected": [
-    "R002"
-  ],
+  "expected": ["R002"],
   "files": [
     {
       "filename": "src/api/orders/export.ts",

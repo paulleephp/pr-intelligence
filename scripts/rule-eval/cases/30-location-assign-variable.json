@@ -2,9 +2,7 @@
   "id": "location-assign-variable",
   "description": "Checkout sends the user to the provider URL from the API",
   "source": "realistic, written for E1",
-  "expected": [
-    "R015"
-  ],
+  "expected": ["R015"],
   "files": [
     {
       "filename": "src/checkout/pay.ts",

@@ -2,9 +2,7 @@
   "id": "redirect-from-query",
   "description": "After sign-in, go to the ?next= URL",
   "source": "realistic, written for E1",
-  "expected": [
-    "R015"
-  ],
+  "expected": ["R015"],
   "files": [
     {
       "filename": "src/pages/sign-in/redirect.ts",

@@ -2,9 +2,7 @@
   "id": "size-medium-two-files",
   "description": "Adds 220 lines of report labels and formatters",
   "source": "realistic, written for E1",
-  "expected": [
-    "R008"
-  ],
+  "expected": ["R008"],
   "notes": "220 added JS/TS lines across two files (200-400 band).",
   "files": [
     {

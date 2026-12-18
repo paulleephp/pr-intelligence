@@ -2,9 +2,7 @@
   "id": "bcrypt-rounds-lowered",
   "description": "Lowers bcrypt cost from 12 to 8 to speed up sign-up",
   "source": "realistic, written for E1",
-  "expected": [
-    "R013"
-  ],
+  "expected": ["R013"],
   "files": [
     {
       "filename": "src/users/service.ts",

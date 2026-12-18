@@ -2,9 +2,7 @@
   "id": "calculator-eval",
   "description": "Formula field evaluates the user expression",
   "source": "realistic, written for E1",
-  "expected": [
-    "R016"
-  ],
+  "expected": ["R016"],
   "files": [
     {
       "filename": "src/sheet/formula.ts",

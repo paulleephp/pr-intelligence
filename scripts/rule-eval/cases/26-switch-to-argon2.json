@@ -2,9 +2,7 @@
   "id": "switch-to-argon2",
   "description": "Moves new password hashes to argon2id",
   "source": "realistic, written for E1",
-  "expected": [
-    "R013"
-  ],
+  "expected": ["R013"],
   "files": [
     {
       "filename": "src/users/password.ts",

@@ -2,9 +2,7 @@
   "id": "dangerously-set-html",
   "description": "Markdown preview injects rendered HTML",
   "source": "realistic, written for E1",
-  "expected": [
-    "R016"
-  ],
+  "expected": ["R016"],
   "notes": "React's innerHTML: the same DOM sink under another name.",
   "files": [
     {

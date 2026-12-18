@@ -2,9 +2,7 @@
   "id": "github-token-in-release",
   "description": "Release script hard-codes a GitHub token",
   "source": "realistic, written for E1",
-  "expected": [
-    "R007"
-  ],
+  "expected": ["R007"],
   "notes": "Made-up token body.",
   "files": [
     {
