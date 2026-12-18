@@ -1,8 +1,8 @@
 import type { ModuleListProps } from '@/types/ui/components'
 import { SHOW_LESS_LABEL, splitModules } from '../_lib/blast-radius'
+import { CHIP } from '../_lib/surfaces'
 
-const CHIP_STYLE =
-  'block max-w-full truncate rounded border border-border px-1.5 py-px font-mono text-secondary text-xs leading-[normal]'
+const CHIP_STYLE = `block max-w-full truncate ${CHIP}`
 
 const renderChips = (modules: readonly string[]) =>
   modules.map((name) => (

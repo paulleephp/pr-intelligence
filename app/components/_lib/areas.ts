@@ -19,6 +19,14 @@ export const AREA_LABELS: Readonly<Record<AffectedArea, string>> = {
   security: 'Security',
 }
 
+const listLabels = (labels: readonly string[]): string =>
+  labels.length > 1 ? `${labels.slice(0, -1).join(', ')} or ${labels.at(-1)}` : labels.join('')
+
+// D16: shown whenever no finding falls in an area, with or without findings.
+export const NO_AREAS_TEXT = `None: no finding falls in an area (${listLabels(
+  AREA_ORDER.map((area) => AREA_LABELS[area]),
+)}).`
+
 const byRiskThenName = (a: AffectedAreaFile, b: AffectedAreaFile): number =>
   severityRank(a.severity) - severityRank(b.severity) || a.filename.localeCompare(b.filename)
 

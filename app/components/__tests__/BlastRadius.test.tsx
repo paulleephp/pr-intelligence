@@ -1,13 +1,13 @@
 /**
- * app/components/BlastRadius.tsx: the blast radius card (S4-T2), rendering what the real engine
- * computes. The other card tests pass a hand-built BlastRadius so each value can be set on its
- * own, one file per part of the card: BlastRadius.levels, .files, .modules and .test-signal.
+ * app/components/BlastRadius.tsx: the Blast radius section (S4-T2, S7-T9), rendering what the real engine
+ * computes. The other tests pass a hand-built BlastRadius so each value can be set on its
+ * own, one file per part of the section: BlastRadius.levels, .files, .modules and .test-signal.
  * The module chips and "+N more" are in ModuleList.test.tsx.
  */
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
-import { BlastRadiusCard } from '../BlastRadius'
+import { BlastRadiusSection } from '../BlastRadius'
 import { chipNames, overallBadge, row, rowBadge } from './blast-radius-utils'
 import { buildAnalysis } from './fixtures'
 
@@ -19,11 +19,11 @@ const file = (filename: string): ChangedFile => ({
   patch: '@@ -1 +1 @@\n+x',
 })
 
-describe('BlastRadiusCard', () => {
+describe('BlastRadiusSection', () => {
   // The S4-T1 spot check, through the real engine.
   it('shows what the engine computes for a PR touching four modules', () => {
     const files = ['src/auth/a.ts', 'src/db/b.ts', 'packages/ui/c.tsx', '.github/workflows/ci.yml']
-    render(<BlastRadiusCard blastRadius={buildAnalysis(files.map(file)).analysis.blastRadius} />)
+    render(<BlastRadiusSection analysis={buildAnalysis(files.map(file))} />)
 
     expect(overallBadge()).toHaveTextContent(/^Wide$/)
     expect(row('Files').getByText('4 files')).toBeInTheDocument()
@@ -37,5 +37,17 @@ describe('BlastRadiusCard', () => {
       'src/db',
     ])
     expect(row('Tests').getByText('No tests changed for 3 source files')).toBeInTheDocument()
+  })
+
+  // D16: the details and Affected areas are one section, under one level-2 heading.
+  it('puts the details and Affected areas under the "Blast radius" heading', () => {
+    const { container } = render(<BlastRadiusSection analysis={buildAnalysis([])} />)
+    const section = container.querySelector('section') as HTMLElement
+
+    expect(within(section).getByRole('heading', { level: 2 })).toHaveTextContent(/^Blast radius$/)
+    expect(within(section).getByText('Files', { selector: 'dt' })).toBeInTheDocument()
+    expect(
+      within(section).getByRole('heading', { level: 3, name: 'Affected areas' }),
+    ).toBeInTheDocument()
   })
 })

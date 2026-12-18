@@ -4,9 +4,8 @@ import { Sk, SkSeverity } from './Sk'
 
 const HEADINGS = ['4ch', '5ch', '6ch', '5.1ch', '8ch']
 
-const PATHS = ['18ch', '14ch', '26ch', '22ch', '16ch']
-
-const PHONE_PATHS = PATHS.slice(0, 3)
+// Three rows at every width (D16).
+const PATHS = ['18ch', '14ch', '26ch']
 
 const CELL = 'whitespace-nowrap py-2.5 pr-4'
 
@@ -58,7 +57,7 @@ export function FilesSkeleton() {
         </tbody>
       </table>
       <div className="min-[641px]:hidden">
-        {PHONE_PATHS.map((width) => (
+        {PATHS.map((width) => (
           <div key={width} className="px-2 py-2.5 odd:bg-inset">
             <p className="mb-1.5 font-mono">
               <Sk w={width} />
