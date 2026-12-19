@@ -4,6 +4,8 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 
 ## Sprints
 
+**Numbering (user, 2026-12-19):** sprints after Sprint 7 are numbered 7.1, 7.2, 7.3 and so on. The Sprint 8 and 9 drafts get the next 7.x number when they're scheduled. Each one has its own branch, `sprint-7.<n>`, and task IDs like `S7.1-T1`.
+
 | Sprint | Focus | Status |
 |--------|-------|--------|
 | **1** | Foundation: Next.js app, repo structure, Octokit integration | Done |
@@ -13,6 +15,7 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 | **5** | Polish: R007 secret detection false alarms and slowdowns, app subtitle, screenshots, Pages site, phone layout; CI and deploy to our own server | Done and released 2026-12-03, the first deploy to `prrev.you` (`release-2026-12-03-1`). P15 (user's regex refactor) moved to the iteration after Sprint 6 (`POLISH-TASKS.md`) |
 | **6** | Design: the approved prototype applied to the app (palette, fonts, logo, favicon), with room for polish, and a limit on requests per visitor | Done and released 2026-12-06 (`release-2026-12-06-3`): the design, the landing page, files by type, the per-visitor and 300-file limits, and the Hono API server with static pages |
 | **7** | Results page in reading order, the gap-free grid, repository info, rule fixes, the Vite frontend and the CSP. The AI assessment it was planned for moved to Sprint 8 (user, 2026-12-18) | In progress (`SPRINT7-TASKS.md`), branch `sprint-7` from 2026-12-06 |
+| **7.1** | Deploy as code: Docker Compose on the server instead of systemd and the hand-run setup, an Ansible playbook for the host, and the CDN settings in Terraform (S7.1-T1). Top priority (user, 2026-12-19) | In progress (`SPRINT7.1.md`), branch `sprint-7.1` from `sprint-7`; ships after Sprint 7 |
 | **8** | Optional AI assessment of flagged JS/TS findings with the user's own Anthropic key (moved from Sprint 7; S7-T16 due diligence first), then saved AI results (draft) | Draft (`SPRINT8.md`; AI briefs in `SPRINT7.md`, `SPRINT7-TASKS.md`) |
 | **9** | Release readiness: LLM response validation, docs, demos of failure cases, v1.0.0 (draft, not scoped) | Draft (`SPRINT9.md`) |
 | Later | See "Later" below | Unscheduled |
@@ -72,7 +75,6 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 - Usage metrics with PR links and repository names, without IP addresses or tracking services; privacy and terms pages (`METRICS-AND-PRIVACY.md`)
 
 **Sprint 7** (`SPRINT7.md`)
-- **Top priority (user, 2026-12-19):** the deploy as code: Docker Compose on the server instead of systemd and the hand-run setup, and the CDN settings in Terraform (S7-T41). The staging site waits for it
 - **First (user, 2026-12-05, higher priority than the rest):** after submit, scroll to the results on phones, hide the input, and offer "Analyze another PR" when the analysis is complete (D13, then S7-T6)
 - **Then (user, 2026-12-05, prioritized):** a question-mark tooltip next to the "Blast radius" heading that explains it, on hover, focus or tap (D15, then S7-T7)
 - **Then (user, 2026-12-05, second prioritized task):** the results page in reading order: summary (now with the project and the created date; blast radius as a level only), then project info (stars, forks, description, website, topics, latest release), Risk indicators, Line changes, Files by severity, Files by type, Blast radius with Affected areas, Changed files (D16, S7-T8, S7-T9; the tooltip follows the new layout)
