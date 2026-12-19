@@ -72,6 +72,7 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 - Usage metrics with PR links and repository names, without IP addresses or tracking services; privacy and terms pages (`METRICS-AND-PRIVACY.md`)
 
 **Sprint 7** (`SPRINT7.md`)
+- **Top priority (user, 2026-12-19):** the deploy as code: Docker Compose on the server instead of systemd and the hand-run setup, and the CDN settings in Terraform (S7-T41). The staging site waits for it
 - **First (user, 2026-12-05, higher priority than the rest):** after submit, scroll to the results on phones, hide the input, and offer "Analyze another PR" when the analysis is complete (D13, then S7-T6)
 - **Then (user, 2026-12-05, prioritized):** a question-mark tooltip next to the "Blast radius" heading that explains it, on hover, focus or tap (D15, then S7-T7)
 - **Then (user, 2026-12-05, second prioritized task):** the results page in reading order: summary (now with the project and the created date; blast radius as a level only), then project info (stars, forks, description, website, topics, latest release), Risk indicators, Line changes, Files by severity, Files by type, Blast radius with Affected areas, Changed files (D16, S7-T8, S7-T9; the tooltip follows the new layout)

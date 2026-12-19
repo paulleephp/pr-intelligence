@@ -7,6 +7,7 @@ Spec: `SPRINT7.md`. Read the whole spec before starting any of these tasks, espe
 No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliverables").
 
 **Order**
+- **TOP PRIORITY (user, 2026-12-19): S7-T41 (boba, L)**, Terraform for the CDN settings and Docker Compose instead of systemd and the hand-run server setup. It goes ahead of every other boba task. S7-T11 and the staging site are paused until it's done, then rewritten on top of Compose.
 - **JS/TS-only findings (user, 2026-12-11):** D19 (galbi, the "look at these files" note) can start now; S7-T22 (boba) after #144 merges, then S7-T23 (boba, R007 name rules as data); S7-T24 (takoyaki) after D19 and S7-T22. S7-T22 and S7-T24 reach `main` in the same release. Details in the section before S7-T22.
 - **boba's queue (2026-12-12):** S7-T19 → S7-T20 → S7-T21 (security and hosting, briefs in `private/HOSTING-AND-SECURITY.md`; user, 2026-12-09) → S7-T23 → S7-T17 (user: go, 2026-12-12) → M1 → the P15 comment cleanup (later, user 2026-12-12).
 - **After S7-T21: usage metrics M1 (boba, SQLite) with M2 (galbi) and M3 (takoyaki)** from `METRICS-AND-PRIVACY.md` (user, 2026-12-09). The privacy page ships in the same release as the recording, or before it. Open for the user before M3: how long records are kept (proposed 12 months) and the wording.
@@ -17,7 +18,7 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 - **Then: S7-T15, the frontend without Next.js (Vite)** (user, 2026-12-06: "they need to be placed after high-priority tasks, so that the later tasks no longer rely on next.js"). Plan: `VITE-FRONTEND.md`.
 - All of these come before the AI work. **S7-T14 (CSP; no longer on the AI hold, user 2026-12-09) and S7-T4 (AI section) start only after S7-T15 merges**, so they're written for the Vite build. S7-T1, S7-T2 and S7-T3 don't touch Next.js (server code, `lib/`) and may run alongside S7-T15 if someone is free.
 - **Any time, alongside (boba, XS): S7-T10**, no CI run for a PR that only changes docs (user, 2026-12-06).
-- **Any time, alongside (boba, M): S7-T11**, check a release before visitors get it, and keep old page chunks (user, 2026-12-06). The chunk carry-over must work for both `_next/static/` and Vite's `assets/`, or wait for S7-T15.
+- **Paused for S7-T41 (user, 2026-12-19): S7-T11**, check a release before visitors get it, and keep old page chunks (user, 2026-12-06). The chunk carry-over must work for both `_next/static/` and Vite's `assets/`, or wait for S7-T15.
 - **takoyaki, XS, as soon as #129 (D17) merges: S7-T13**, one font weight each for Condensed and Mono (user, 2026-12-06). Fits before S7-T6, which waits for D13.
 - **Any time, alongside (boba, XS–S): S7-T12**, `zod/mini` instead of `zod` to cut about 35 KB from the page (user, 2026-12-06).
 - **boba, S, after #139 merges: S7-T18**, R016's HTML-injection check on `.vue` and `.svelte` files (user, 2026-12-08).
@@ -597,3 +598,5 @@ From 1024 px, build D22's packed layout in the results page (today `PRResults.ts
 **Tests (kimchi):** the section has level-3 headings "Summary" then "Affected areas", in that order, under the "Blast radius" `h2`.
 **Acceptance:** matches D23; "Manual checks" note at 375 and 1280 px: "Summary" lines up with "Affected areas" from 1024 px, and nothing jumps when results replace the skeleton.
 
+## S7-T41. Terraform and Docker Compose for the deploy (boba, L): top priority; added by the user, 2026-12-19
+The brief is in the private notes (`private/HOSTING-AND-SECURITY.md`, S7-T41). The PR stays general: the app and web server run as Docker Compose services built in CI, the CDN settings are kept as Terraform code, and no hand-run script is part of a deploy. Workflow file changes go to the user to commit. Rollout steps and manual checks go to the user through banh-mi and mochi, not into the PR.
