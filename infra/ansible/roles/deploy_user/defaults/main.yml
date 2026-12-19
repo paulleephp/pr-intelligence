@@ -1,0 +1,3 @@
+deploy_user_name: deploy
+# The only command the deploy key can run (files/pr-intelligence-deploy).
+deploy_user_command: /usr/local/bin/pr-intelligence-deploy

@@ -1,0 +1,18 @@
+# Only what the build needs (S7.1-T1). Everything else, including .env and private/, stays out.
+*
+!package.json
+!package-lock.json
+!next.config.ts
+!tsconfig.json
+!tailwind.config.ts
+!vite.server.config.mts
+!app/
+!lib/
+!public/
+!server/
+!types/
+!deploy/Caddyfile
+!deploy/cdn-ranges.caddy
+**/__tests__/
+**/*.test.ts
+**/*.test.tsx

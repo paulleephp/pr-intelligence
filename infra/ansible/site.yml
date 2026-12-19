@@ -1,0 +1,13 @@
+# The server's one-time setup (S7.1-T1), for a new server or a change to the host's settings. No
+# deploy runs it. Running it twice changes nothing. Preview first, then run:
+#   ansible-playbook site.yml --check --diff
+#   ansible-playbook site.yml --diff
+# Ubuntu 24.04. Each role is one part of the host; the app itself runs in containers (compose.yaml).
+- name: Set up the server
+  hosts: server
+  roles:
+    - role: sshd
+    - role: firewall
+    - role: docker
+    - role: deploy_user
+    - role: app_host
