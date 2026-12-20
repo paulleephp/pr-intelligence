@@ -22,6 +22,9 @@
 .badge .sk {
   --w: 5ch;
 }
+.legend .sk {
+  --w: 9ch;
+}
 /* Severity labels, as wide as the real ones. */
 td .badge,
 .overall .badge,

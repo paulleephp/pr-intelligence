@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Results grid: states · PR Intelligence prototype</title>
+<link rel="icon" href="brand/favicon.svg">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="paper.css">
+<link rel="stylesheet" href="analysis.css">
+<link rel="stylesheet" href="size.css">
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <div class="lockup"><img src="brand/mark.svg" alt=""><span class="wordmark">PR Intelligence</span><span class="tagline">GitHub PR Analysis Tool</span></div>
+  <nav class="nav"><a href="https://github.com/paulleephp/pr-intelligence">GitHub ↗</a></nav>
+</div></header>
+
+<main class="wrap">
+<div class="results">
+<p class="muted">Prototype note (D22): from 1024 px two independent columns, each stacking its cards with no gaps, in the D16 order. Left: Project info, Risk indicators. Right: Line changes, Files by severity, Files by type. Screen readers, Tab and the one column below 1024 px follow the same order. The sample: <a class="pr-open" href="analysis.html">analysis.html</a>; no findings: <a class="pr-open" href="analysis-empty.html">analysis-empty.html</a>.</p>
+<p class="label state-note">Sparse Project info, many findings</p>
+<div class="sections">
+<div class="col">
+<section class="card">
+<h2 class="card-title">Project info</h2>
+<p class="proj-name"><a href="https://github.com/acme/web">acme/web</a></p>
+<div class="grid-tiles mt-s">
+<div class="inset tile"><p class="label">Stars</p><p class="value">42</p></div>
+<div class="inset tile"><p class="label">Forks</p><p class="value">6</p></div>
+</div>
+</section>
+<section class="card">
+<h2 class="card-title">Risk indicators</h2>
+<div class="level-group"><div class="split m0"><span class="badge sev-critical">Critical</span><span class="t-critical">2 findings</span></div>
+<div class="inset rule"><span>Private key/api key pattern detected<span class="rule-id">R007</span></span><span class="count">2</span></div></div>
+<div class="level-group"><div class="split m0"><span class="badge sev-high">High</span><span class="t-high">7 findings</span></div>
+<div class="inset rule"><span>Authentication check potentially removed<span class="rule-id">R002</span></span><span class="count">2</span></div>
+<div class="inset rule"><span>Crypto algo changed<span class="rule-id">R012</span></span><span class="count">1</span></div>
+<div class="inset rule"><span>Dangerous code execution or DOM sink introduced<span class="rule-id">R016</span></span><span class="count">3</span></div>
+<div class="inset rule"><span>Unsafe navigation: window.location assigned from a dynamic value<span class="rule-id">R015</span></span><span class="count">1</span></div></div>
+<div class="level-group"><div class="split m0"><span class="badge sev-medium">Medium</span><span class="t-medium">3 findings</span></div>
+<div class="inset rule size"><span>Review size: 1,184 lines to review<span class="rule-id">R008</span><span class="size-why">Reviewers catch fewer bugs past 200 changed lines. Counts JS/TS lines, not tests, config, fixtures, mocks, locales, stories or formatting.</span></span><span class="count">Whole PR</span></div>
+<div class="inset rule"><span>Password hashing changed<span class="rule-id">R013</span></span><span class="count">1</span></div>
+<div class="inset rule"><span>Test files removed<span class="rule-id">R010</span></span><span class="count">1</span></div></div>
+<div class="level-group"><div class="split m0"><span class="badge sev-low">Low</span><span class="t-low">5 findings</span></div>
+<div class="inset rule"><span>Authentication files modified<span class="rule-id">R001</span></span><span class="count">3</span></div>
+<div class="inset rule"><span>Security-sensitive path modified<span class="rule-id">R014</span></span><span class="count">2</span></div></div>
+</section>
+</div>
+<div class="col">
+<section class="card">
+<h2 class="card-title">Line changes</h2>
+<div class="grid-tiles">
+<div class="inset tile"><p class="label">Added</p><p class="value add">+1,204</p></div>
+<div class="inset tile"><p class="label">Removed</p><p class="value del">−388</p></div>
+<div class="inset tile"><p class="label">Net</p><p class="value">+816</p></div>
+<div class="inset tile"><p class="label">Avg / file</p><p class="value">88</p><p class="hint">1,592 total</p></div>
+</div>
+<p class="muted mt-s">7 added · 10 modified · 1 removed</p>
+</section>
+<section class="card">
+<h2 class="card-title">Files by severity</h2>
+<div class="fbs"><span class="t-critical">Critical</span><div class="track"><i class="m-critical" style="width:29%"></i></div><b class="num r">2</b></div>
+<div class="fbs"><span class="t-high">High</span><div class="track"><i class="m-high" style="width:57%"></i></div><b class="num r">4</b></div>
+<div class="fbs"><span class="t-medium">Medium</span><div class="track"><i class="m-medium" style="width:29%"></i></div><b class="num r">2</b></div>
+<div class="fbs"><span class="t-low">Low</span><div class="track"><i class="m-low" style="width:43%"></i></div><b class="num r">3</b></div>
+<div class="fbs"><span class="t-none">None</span><div class="track"><i class="m-none" style="width:100%"></i></div><b class="num r">7</b></div>
+<p class="muted">Not scanned: 2 files (2 not JS or TS)</p>
+</section>
+<section class="card types">
+<h2 class="card-title">Files by type</h2>
+<div><span>Backend</span><b>9</b><p><span class="add">+812</span> <span class="del">−240</span></p></div>
+<div><span>Frontend</span><b>5</b><p><span class="add">+306</span> <span class="del">−98</span></p></div>
+<div><span>Tests</span><b>2</b><p><span class="add">+0</span> <span class="del">−42</span></p></div>
+<div><span>Config</span><b>2</b><p><span class="add">+86</span> <span class="del">−8</span></p></div>
+</section>
+</div>
+</div>
+<p class="label state-note mt">Full Project info, one finding</p>
+<div class="sections">
+<div class="col">
+<section class="card">
+<h2 class="card-title">Project info</h2>
+<p class="proj-name"><a href="https://github.com/international-business-organization/enterprise-session-management-service">international-business-organization/enterprise-session-management-service</a></p>
+<p class="proj-desc">Session, token and account lifecycle service for the platform: refresh tokens, device lists, sign-in history and admin tools, with adapters for Postgres, Redis and DynamoDB.</p>
+<div class="grid-tiles mt-s">
+<div class="inset tile"><p class="label">Stars</p><p class="value">128,904</p></div>
+<div class="inset tile"><p class="label">Forks</p><p class="value">21,377</p></div>
+</div>
+<dl class="proj-facts mt-s">
+<div><dt class="label">Website</dt><dd class="m0"><a href="https://docs.example-organization.dev/session-management/getting-started">docs.example-organization.dev/session-management/getting-started</a></dd></div>
+<div><dt class="label">Latest release</dt><dd class="m0"><a href="https://github.com/international-business-organization/enterprise-session-management-service/releases/tag/v12.0.0-rc.3">Winter 2026 release candidate 3</a> <span class="muted">· Dec 1, 2026</span></dd></div>
+<div><dt class="label">Topics</dt><dd class="m0 chips"><span class="chip">authentication</span><span class="chip">session-management</span><span class="chip">refresh-tokens</span><span class="chip">typescript</span><span class="chip">postgresql</span><span class="chip">redis</span><span class="chip">dynamodb</span><span class="chip">oauth2</span></dd></div>
+</dl>
+</section>
+<section class="card">
+<h2 class="card-title">Risk indicators</h2>
+<div class="level-group"><div class="split m0"><span class="badge sev-low">Low</span><span class="t-low">1 finding</span></div>
+<div class="inset rule"><span>Authentication files modified<span class="rule-id">R001</span></span><span class="count">1</span></div></div>
+</section>
+</div>
+<div class="col">
+<section class="card">
+<h2 class="card-title">Line changes</h2>
+<div class="grid-tiles">
+<div class="inset tile"><p class="label">Added</p><p class="value add">+38</p></div>
+<div class="inset tile"><p class="label">Removed</p><p class="value del">−12</p></div>
+<div class="inset tile"><p class="label">Net</p><p class="value">+26</p></div>
+<div class="inset tile"><p class="label">Avg / file</p><p class="value">13</p><p class="hint">50 total</p></div>
+</div>
+<p class="muted mt-s">1 added · 3 modified · 0 removed</p>
+</section>
+<section class="card">
+<h2 class="card-title">Files by severity</h2>
+<div class="fbs"><span class="t-critical">Critical</span><div class="track"><i class="m-critical" style="width:0%"></i></div><b class="num r">0</b></div>
+<div class="fbs"><span class="t-high">High</span><div class="track"><i class="m-high" style="width:0%"></i></div><b class="num r">0</b></div>
+<div class="fbs"><span class="t-medium">Medium</span><div class="track"><i class="m-medium" style="width:0%"></i></div><b class="num r">0</b></div>
+<div class="fbs"><span class="t-low">Low</span><div class="track"><i class="m-low" style="width:33%"></i></div><b class="num r">1</b></div>
+<div class="fbs"><span class="t-none">None</span><div class="track"><i class="m-none" style="width:100%"></i></div><b class="num r">3</b></div>
+</section>
+<section class="card types">
+<h2 class="card-title">Files by type</h2>
+<div><span>Backend</span><b>3</b><p><span class="add">+31</span> <span class="del">−12</span></p></div>
+<div><span>Tests</span><b>1</b><p><span class="add">+7</span> <span class="del">−0</span></p></div>
+</section>
+</div>
+</div>
+</div>
+</main>
+
+<footer class="site-footer">PR Intelligence • GitHub PR Analysis Tool</footer>
+</body>
+</html>
