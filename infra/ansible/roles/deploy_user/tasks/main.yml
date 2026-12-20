@@ -20,13 +20,20 @@
     group: root
     mode: "0755"
 
+# Docker's package makes the group. A preview on a server without Docker yet has no group to add.
+- name: Look for the docker group
+  ansible.builtin.getent:
+    database: group
+    key: docker
+    fail_key: false
+
 # No password is set, so the key is the only way in.
 - name: Create the deploy user
   ansible.builtin.user:
     name: "{{ deploy_user_name }}"
     shell: /bin/bash
     create_home: true
-    groups: [docker]
+    groups: "{{ ['docker'] if ansible_facts['getent_group']['docker'] or not ansible_check_mode else [] }}"
     append: true
 
 - name: Create its SSH folder
