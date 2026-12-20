@@ -1,35 +1,74 @@
-# Caddy gets and renews the HTTPS certificates, and redirects HTTP to HTTPS.
-# Don't add a `log` directive: requests can carry users' API keys, so there is no access log.
+# Runs in the `web` container (S7.1-T1), on the host's network, so the firewall's CDN-only rules
+# still apply. Caddy redirects HTTP to HTTPS with the CDN's origin certificate, mounted from the
+# server (compose.yaml). Don't add a `log` directive: there is no access log, so visitors' addresses
+# and the PRs they look at are never written down.
+
+# Behind the CDN, every request arrives from one of its addresses. Trusting its ranges lets
+# {client_ip} be the visitor named in CF-Connecting-IP, so each visitor keeps their own rate-limit
+# count (S7-T36). The admin API is off: config changes come with a new image, never at run time.
+{
+	admin off
+	# The redirect to HTTPS is the `http://` block at the end, which only the CDN gets.
+	auto_https disable_redirects
+	servers {
+		import cdn-ranges.caddy trusted_proxies static
+		client_ip_headers CF-Connecting-IP
+	}
+}
+
+# Only the CDN gets an answer. The firewall already lets nothing else in; this keeps the origin
+# closed if a firewall rule is ever lost (S7.1-T1). The connection is closed without a response.
+# Import it before any other `route` (routes run in the order they're written), and put the rest
+# of the site in a `route` too: Caddy's own order would run a redirect before it.
+(cdn_only) {
+	@outside_cdn {
+		not {
+			import cdn-ranges.caddy remote_ip
+		}
+	}
+	route @outside_cdn {
+		abort
+	}
+}
+
+(origin_tls) {
+	tls /etc/caddy/origin/cert.pem /etc/caddy/origin/key.pem
+}
 
 prrev.you {
+	import cdn_only
+	import origin_tls
 	request_body {
 		max_size 16KB
 	}
 	header Strict-Transport-Security "max-age=31536000"
+	# On every response: pages, API answers, 404s and the 405. `defer` sets them just before the
+	# response is sent, replacing any the app sets, so each appears once. S7-T14 replaces this
+	# Content-Security-Policy with the full policy, keeping frame-ancestors 'none'.
+	header {
+		defer
+		Content-Security-Policy "frame-ancestors 'none'"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
 	encode zstd gzip
 
 	# `route` runs these from top to bottom. Without it, Caddy uses its own order.
 	route {
-		# Other methods never reach Node. The AI route is the only one that takes a POST.
-		@not_allowed {
-			not method GET HEAD
-			not {
-				method POST
-				path /api/pr/assessment
-			}
-		}
+		# Other methods never reach Node.
+		@not_allowed not method GET HEAD
 		header @not_allowed Allow "GET, HEAD"
 		respond @not_allowed 405
 
 		# Only releases from before the static pages could process images.
 		respond /_next/image* 404
 
-		# The pages and their files. Those older releases have no site/ folder: nothing matches here,
-		# so the app answers everything, and a rollback to one still works.
+		# The pages and their files, built into this image.
 		@file {
 			not path_regexp /.+/$
 			file {
-				root /opt/pr-intelligence/current/site
+				root /srv/site
 				try_files {path}/index.html {path}.html {path}
 			}
 		}
@@ -39,14 +78,14 @@ prrev.you {
 			# These have a hash in their name, so they never change.
 			header /_next/static/* Cache-Control "public, max-age=31536000, immutable"
 			file_server {
-				root /opt/pr-intelligence/current/site
+				root /srv/site
 			}
 		}
 
 		@missing_page {
 			not path /api/* /health
 			file {
-				root /opt/pr-intelligence/current/site
+				root /srv/site
 				try_files /404.html
 			}
 		}
@@ -54,16 +93,34 @@ prrev.you {
 			rewrite /404.html
 			header Cache-Control no-cache
 			file_server {
-				root /opt/pr-intelligence/current/site
+				root /srv/site
 				status 404
 			}
 		}
 
-		# No time limit on answers by default, so a slow AI request isn't cut off.
-		reverse_proxy 127.0.0.1:3000
+		# The `app` container, on the host's network too. No time limit on answers by default, so a
+		# slow analysis isn't cut off. The app counts a visitor by the last X-Forwarded-For address
+		# (lib/visitor.ts), so it gets only theirs.
+		reverse_proxy 127.0.0.1:3000 {
+			header_up X-Forwarded-For {client_ip}
+		}
 	}
 }
 
 www.prrev.you {
-	redir https://prrev.you{uri} permanent
+	import cdn_only
+	import origin_tls
+	route {
+		redir https://prrev.you{uri} permanent
+	}
+}
+
+# Plain HTTP, for every host name. The CDN reaches the server over HTTPS only, so this only
+# redirects, and only the CDN gets even that. Caddy's own redirects are off (global options): they
+# would answer any address.
+http:// {
+	import cdn_only
+	route {
+		redir https://prrev.you{uri} permanent
+	}
 }

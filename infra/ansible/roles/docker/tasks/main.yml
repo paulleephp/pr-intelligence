@@ -1,0 +1,36 @@
+# Docker Engine and the Compose plugin from Docker's own repository.
+- name: Add Docker's repository
+  ansible.builtin.deb822_repository:
+    name: docker
+    types: deb
+    uris: https://download.docker.com/linux/ubuntu
+    suites: "{{ ansible_facts['distribution_release'] }}"
+    components: stable
+    signed_by: https://download.docker.com/linux/ubuntu/gpg
+
+- name: Read the installed packages
+  ansible.builtin.package_facts:
+    manager: apt
+
+# Until Docker is installed, the package lists are always read again: lists from before the
+# repository was added don't have Docker's packages, even when they're under an hour old. A preview
+# (--check) can't count on seeing them, so it skips this task and the next until Docker is installed.
+- name: Install Docker
+  ansible.builtin.apt:
+    name:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+      - docker-compose-plugin
+    state: present
+    update_cache: true
+    cache_valid_time: "{{ 3600 if 'docker-ce' in ansible_facts['packages'] else 0 }}"
+  when: not ansible_check_mode or 'docker-ce' in ansible_facts['packages']
+
+# Containers with `restart: unless-stopped` come back after a reboot once Docker starts.
+- name: Start Docker now and at boot
+  ansible.builtin.service:
+    name: docker
+    state: started
+    enabled: true
+  when: not ansible_check_mode or 'docker-ce' in ansible_facts['packages']

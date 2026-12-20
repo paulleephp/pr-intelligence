@@ -32,3 +32,53 @@ jobs:
       - run: npm run check
       - run: npx tsc --noEmit
       - run: npx vitest run
+
+  # The deploy workflow builds and pushes these same images, so here they're built for PRs only.
+  images:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check that the Dockerfile's Node matches .nvmrc
+        run: grep -q "node:$(tr -d '[:space:]' < .nvmrc)-slim@sha256:" Dockerfile
+      - name: Check compose.yaml
+        # The env file lives on the server only; the runner's Compose wants it to exist even unread.
+        run: |
+          sudo touch /etc/pr-intelligence.env
+          TAG=$GITHUB_SHA docker compose config --quiet --no-env-resolution
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build app
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          target: app
+          build-args: GITHUB_SHA=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Build web
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          target: web
+          build-args: GITHUB_SHA=${{ github.sha }}
+          cache-from: type=gha
+
+  # Checks only. The user runs plan and apply; CI never holds the CDN's credentials.
+  terraform:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false -lockfile=readonly
+      - run: terraform validate

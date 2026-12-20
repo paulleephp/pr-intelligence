@@ -1,0 +1,64 @@
+/* After submit (D13, S7-T6): the form gives way to a compact line naming the PR,
+   and "Analyze another PR" brings the form back once the analysis is complete. */
+
+/* As wide as the form and about as tall as its input, so the page below
+   barely moves when one replaces the other. */
+.pr-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  max-width: 48rem;
+  min-height: 56px;
+  margin: 48px auto 0;
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-control);
+  background: var(--surface-inset);
+  font-size: 1rem;
+  color: var(--text-secondary);
+  /* Scroll target on submit: right below the sticky header (64 px) with a gap. */
+  scroll-margin-top: 80px;
+}
+.pr-line p {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* owner/repo #number, from the submitted URL. The title arrives with the
+   results and is shown in the summary right below, so it isn't repeated. */
+.pr-line .mono {
+  color: var(--text-primary);
+}
+
+/* Secondary button: outlined, so it doesn't compete with the results or with
+   the filled Analyze PR button. Border 3.6:1 on --surface-inset. */
+.btn-secondary {
+  padding: 6px 16px;
+  border: 2px solid var(--input-border);
+  border-radius: var(--radius-control);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font: 500 1rem var(--font-body);
+  white-space: nowrap;
+}
+.btn-secondary:hover,
+.btn-secondary.is-hover {
+  border-color: var(--cta-bg);
+  color: var(--cta-bg);
+}
+.btn-secondary.is-focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .pr-line {
+    margin-top: 24px;
+    padding: 12px;
+  }
+  .pr-line .btn-secondary {
+    flex-basis: 100%;
+    padding: 10px;
+  }
+}

@@ -1,6 +1,6 @@
 # Usage metrics, privacy and terms pages
 
-**Status:** planned for after the Sprint 6 deploy. Not started.
+**Status:** scheduled in Sprint 7 after S7-T21 (user, 2026-12-09; `SPRINT7-TASKS.md` Order). Not started.
 
 **Decisions (user, 2026-12-04):** "we'll keep pr links and repo names and metrics for performance analysis. they can email me [...] (put this in a text format that can't be scraped). I won't store ip addresses nor have GA". The contact is an email address on the privacy page, with no separate contact page.
 
@@ -17,12 +17,10 @@ For a failed analysis: the time, the error type and the duration only, **with no
 **Public repositories only:** record a PR only if GitHub says its repository is public.
 
 ## Tasks
-**M1. Recording (boba, M).** Small and local: a file or SQLite on our own server, with no outside service.
-- It must survive deploys and restarts, so it lives outside the release folder. That probably needs a change to the systemd service, and so a `setup.sh` run by the user. Say so in the PR.
+**M1. Recording (boba, M).** Small and local: **SQLite** on our own server, with no outside service (storage and server details: `private/HOSTING-AND-SECURITY.md`) (user, 2026-12-09, after comparing SQLite, Supabase and MongoDB: "still 1. sqlite"). SQLite runs inside the Node process, so it adds no server and almost no memory on the 1 GB VPS. Not MongoDB (no use for its document model; another service to secure, pay for and name in the privacy policy). Not Supabase for now: it would be an outside processor; the metrics may move there later only if the Sprint 8 AI cache brings Supabase in anyway.
 - A failed or slow write never delays or breaks an analysis.
 - Records older than the retention time are deleted automatically.
 - The user can read the numbers and delete one repository's records with a command on the server. No public page or endpoint shows them.
-- **Check before the policy is published:** whether the server's own logs (Caddy errors, and the app's error log) can contain IP addresses or PR links, and for how long. The policy has to match what really happens.
 
 **Before the footer links ship:** the S6-T8 follow-up in S6-T10 must be merged. Without it, the Analyze button can stay disabled after a visitor follows a link and comes back.
 
@@ -35,7 +33,7 @@ For a failed analysis: the time, the error type and the duration only, **with no
 **Order:** M1 and M2 in parallel, then M3. The privacy page goes live in the same release as the recording, or before it.
 
 ## Open
-- How long records are kept. Proposed: 12 months.
+- ~~How long records are kept.~~ **12 months (user, 2026-12-12).**
 - The user's approval of the wording.
 
 ## Draft: privacy policy
@@ -48,6 +46,8 @@ For a failed analysis: the time, the error type and the duration only, **with no
 > **What we don't record.** We don't save your IP address, use cookies or use analytics services such as Google Analytics. We don't save the code in the pull request.
 >
 > **IP addresses.** To stop one visitor from using up the service, the server counts requests per IP address for a short time. The counts are kept in memory only.
+>
+> **Cloudflare.** The site is served through Cloudflare, which protects it from floods of requests. Cloudflare sees your IP address and the pages and links you request, under its own privacy policy. (Added 2026-12-17, S7-T36: the user approves this wording with the rest.)
 >
 > **GitHub.** We fetch the pull request from GitHub. The author's picture loads from GitHub directly, so GitHub can see your IP address. GitHub's own privacy policy covers that.
 >

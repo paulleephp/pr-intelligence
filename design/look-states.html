@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Files to look at: states · PR Intelligence prototype</title>
+<link rel="icon" href="brand/favicon.svg">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="paper.css">
+<link rel="stylesheet" href="analysis.css">
+<link rel="stylesheet" href="look.css">
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <div class="lockup"><img src="brand/mark.svg" alt=""><span class="wordmark">PR Intelligence</span><span class="tagline">GitHub PR Analysis Tool</span></div>
+  <nav class="nav"><a href="https://github.com/paulleephp/pr-intelligence">GitHub ↗</a></nav>
+</div></header>
+
+<main class="wrap">
+<div class="results">
+<p class="muted">Prototype note (D19): states of the Files to look at card. Change the window width for the phone layout (640px and below).</p>
+<section>
+<h2 class="label state-note">None of these files</h2>
+<p>No card at all, no heading and no "0". See <a class="pr-open" href="analysis-empty.html">analysis-empty.html</a>.</p>
+</section>
+<section>
+<h2 class="label state-note">A few (up to 10): one row per file</h2>
+<p>See <a class="pr-open" href="analysis-files.html">analysis-files.html</a>, between Blast radius and Changed files.</p>
+</section>
+<section>
+<h2 class="label state-note">Many (more than 10): closed groups by kind, CI opened</h2>
+<section class="card" aria-labelledby="many-title">
+<h2 class="card-title" id="many-title">Files to look at (40)</h2>
+<p class="look-intro">These changed files often deserve a look. PR Intelligence focuses on JS and TS code, so it doesn't scan the others; they're marked Not scanned in Changed files.</p>
+<details class="look-group"><summary>Migrations<span class="count">3</span></summary><ul class="look-list">
+<li><span class="path">db/<wbr>migrations/<wbr>0051_orgs.sql</span><span class="kinds"><span class="badge kind">Added</span></span></li>
+<li><span class="path">db/<wbr>migrations/<wbr>0052_org_members.sql</span><span class="kinds"><span class="badge kind">Added</span></span></li>
+<li><span class="path">db/<wbr>migrations/<wbr>0031_legacy_sessions.sql</span><span class="kinds"><span class="badge kind">Deleted</span></span></li>
+</ul></details>
+<details class="look-group"><summary>Env files<span class="count">2</span></summary><ul class="look-list">
+<li><span class="path">.env.example</span></li>
+<li><span class="path">.env.production</span></li>
+</ul></details>
+<details class="look-group"><summary>Config<span class="count">6</span></summary><ul class="look-list">
+<li><span class="path">next.config.ts</span></li>
+<li><span class="path">tsconfig.build.json</span></li>
+<li><span class="path">apps/<wbr>api/<wbr>Dockerfile</span></li>
+<li><span class="path">Dockerfile</span></li>
+<li><span class="path">webpack.config.js</span></li>
+<li><span class="path">Dockerfile.dev</span></li>
+</ul></details>
+<details class="look-group"><summary>Dependencies<span class="count">24</span></summary><ul class="look-list">
+<li><span class="path">package.json</span></li>
+<li><span class="path">package-lock.json</span></li>
+<li><span class="path">packages/<wbr>api/<wbr>package.json</span></li>
+<li><span class="path">packages/<wbr>auth/<wbr>package.json</span></li>
+<li><span class="path">packages/<wbr>billing/<wbr>package.json</span></li>
+<li><span class="path">packages/<wbr>cli/<wbr>package.json</span></li>
+<li><span class="path">packages/<wbr>core/<wbr>package.json</span></li>
+<li><span class="path">packages/<wbr>db/<wbr>package.json</span></li>
+<li><span class="path">packages/<wbr>emails/<wbr>package.json</span></li>
+<li><span class="path">packages/<wbr>eslint-config/<wbr>package.json</span></li>
+<li><span class="path">packages/<wbr>events/<wbr>package.json</span></li>
+<li><span class="path">packages/<wbr>i18n/<wbr>package.json</span></li>
+<li><span class="path">packages/<wbr>jobs/<wbr>package.json</span></li>
+<li><span class="path">packages/<wbr>logger/<wbr>package.json</span></li>
+<li><span class="path">packages/<wbr>mailer/<wbr>package.json</span></li>
+<li><span class="path">packages/<wbr>orgs/<wbr>package.json</span></li>
+<li><span class="path">packages/<wbr>queue/<wbr>package.json</span></li>
+<li><span class="path">packages/<wbr>search/<wbr>package.json</span></li>
+<li><span class="path">packages/<wbr>sessions/<wbr>package.json</span></li>
+<li><span class="path">packages/<wbr>storage/<wbr>package.json</span></li>
+<li><span class="path">packages/<wbr>tsconfig/<wbr>package.json</span></li>
+<li><span class="path">packages/<wbr>ui/<wbr>package.json</span></li>
+<li><span class="path">packages/<wbr>utils/<wbr>package.json</span></li>
+<li><span class="path">packages/<wbr>webhooks/<wbr>package.json</span></li>
+</ul></details>
+<details class="look-group" open><summary>CI<span class="count">3</span></summary><ul class="look-list">
+<li><span class="path">.github/<wbr>workflows/<wbr>ci.yml</span></li>
+<li><span class="path">.github/<wbr>workflows/<wbr>deploy.yml</span></li>
+<li><span class="path">.github/<wbr>workflows/<wbr>release.yml</span></li>
+</ul></details>
+<details class="look-group"><summary>Infrastructure<span class="count">2</span></summary><ul class="look-list">
+<li><span class="path">docker-compose.yml</span></li>
+<li><span class="path">infra/<wbr>terraform/<wbr>auth/<wbr>iam.tf</span><span class="kinds"><span class="badge kind">also Auth</span></span></li>
+</ul></details>
+</section>
+<p class="muted mt-s">Each file appears once, under its first kind in this order: Migrations, Env files, Config, Dependencies, CI, Infrastructure, Scripts, Auth, Security, Tests removed. The order isn't a ranking. Other kinds show as a tag ("also Auth").</p>
+</section>
+<section>
+<h2 class="label state-note">Not scanned, with the reasons</h2>
+<div class="card">
+<div class="inset no-findings">
+<p class="title">No risky changes detected</p>
+<p>None of the rules matched this PR. The rules only cover known patterns, so this doesn't prove the change is safe.</p>
+<p class="unscanned-note">5 files weren't scanned (4 not JS or TS, 1 binary).</p>
+</div>
+<p class="muted mt-s">Files by severity: Not scanned: 5 files (4 not JS or TS, 1 binary)</p>
+<p class="muted mt-s">Changed files, label on hover: <span class="badge unscanned" title="Not JS or TS">Not scanned</span> Not JS or TS · Binary file · No diff available</p>
+</div>
+</section>
+<section>
+<h2 class="label state-note">Copy for the user's approval</h2>
+<div class="card"><dl class="proj-facts m0">
+<div><dt class="label">Title</dt><dd class="m0">Files to look at (N)</dd></div>
+<div><dt class="label">Intro</dt><dd class="m0">These changed files often deserve a look. PR Intelligence focuses on JS and TS code, so it doesn't scan the others; they're marked Not scanned in Changed files.</dd></div>
+<div><dt class="label">Kinds</dt><dd class="m0">Migration added · Migration modified · Migration deleted · Env file · Config · Dependencies · CI · Infrastructure · Script · Script, likely a permission change · Auth · Security · Tests removed</dd></div>
+<div><dt class="label">Groups</dt><dd class="m0">Migrations · Env files · Config · Dependencies · CI · Infrastructure · Scripts · Auth · Security · Tests removed; row tags: Added, Modified, Deleted, Likely a permission change, also &lt;kind&gt;</dd></div>
+<div><dt class="label">not-js-ts</dt><dd class="m0">Not JS or TS (label on hover)</dd></div>
+<div><dt class="label">Not scanned</dt><dd class="m0">N files weren't scanned (4 not JS or TS, 1 binary). · Not scanned: N files (4 not JS or TS, 1 binary) · Reasons: not JS or TS, binary, no diff; only those present, largest count first.</dd></div>
+</dl></div>
+</section>
+</div>
+</main>
+
+<footer class="site-footer">PR Intelligence • GitHub PR Analysis Tool</footer>
+</body>
+</html>

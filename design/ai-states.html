@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="components.css">
 <link rel="stylesheet" href="paper.css">
+<link rel="stylesheet" href="after-submit.css">
 <link rel="stylesheet" href="ai.css">
 </head>
 <body>
@@ -26,13 +27,30 @@
     <div class="callout inset"><span class="ico muted">i</span><div><b>AI wouldn't add anything for this PR: all findings are deterministic</b></div></div>
   </section>
 
-  <p class="label state-label">Too large (no button)</p>
+  <p class="label state-label">Too large to send, over 10 KB (no Assess button; copy and download stay up to 30 KB)</p>
   <section class="card ai">
     <div class="ai-head"><h2>AI assessment</h2><p>Optional. The rules above already ran. For 18 findings in this PR, a rule can tell where something changed but not whether the change is harmful. AI assessment helps judge those.</p></div>
     <div class="key inset">
       <div class="callout" style="padding:0"><span class="ico t-medium">!</span><div><b>Too large for AI assessment (over 10 KB)</b></div></div>
       <div class="meter over" role="img" aria-label="12 KB of 10 KB"><i style="width:100%"></i></div>
       <div class="budget"><span>18 findings · 12 KB of 10 KB</span></div>
+      <div class="share"><p>You can still copy the findings and our instructions into your own Claude.</p><div class="share-btns"><button class="btn-secondary" type="button">Copy for Claude</button><button class="btn-secondary" type="button">Download JSON</button></div></div>
+    </div>
+  </section>
+
+  <p class="label state-label">Too large to send or copy, over 30 KB (no buttons)</p>
+  <section class="card ai">
+    <div class="key inset">
+      <div class="callout" style="padding:0"><span class="ico t-medium">!</span><div><b>Too large for AI assessment or copying (over 30 KB)</b><p>The findings for this PR come to 34 KB. The rule results above are complete.</p></div></div>
+      <div class="meter over" role="img" aria-label="34 KB of 30 KB"><i style="width:100%"></i></div>
+      <div class="budget"><span>48 findings · 34 KB of 30 KB</span></div>
+    </div>
+  </section>
+
+  <p class="label state-label">Copied (the button says so for 3 seconds; the line below is announced)</p>
+  <section class="card ai">
+    <div class="key inset">
+      <div class="share" style="border:0;padding:0"><p>No key? Copy the findings and our instructions into your own Claude.</p><div class="share-btns"><button class="btn-secondary is-done" type="button"><span class="ico">✓</span>Copied</button><button class="btn-secondary" type="button">Download JSON</button></div><p class="copied" role="status">Copied. Paste it into a new chat with Claude.</p></div>
     </div>
   </section>
 
@@ -41,10 +59,11 @@
     <form class="key inset" autocomplete="off">
       <label for="k1">Anthropic API key</label>
       <input id="k1" type="password" value="sk-ant-api03-xxxxxxxxxxxxxxxx" autocomplete="off">
-      <div class="hint-row"><span>Bring your own key. Your key is sent with this request only and is never stored.</span></div>
+      <div class="hint-row"><img src="icons/lock.svg" width="14" height="14" alt=""><span>It goes from your browser straight to Anthropic, never to our server, and is never stored. Tip: use a key from a workspace with a low spend limit.</span></div>
       <div class="meter"><i style="width:21.4%"></i></div>
       <div class="budget"><span>3 findings · 2.1 KB of 10 KB</span><span>≈ 900 tokens (estimate)</span></div>
       <button class="cta" type="button">Assess 3 findings</button>
+<div class="share"><p>No key? Copy the findings and our instructions into your own Claude.</p><div class="share-btns"><button class="btn-secondary" type="button">Copy for Claude</button><button class="btn-secondary" type="button">Download JSON</button></div></div>
     </form>
   </section>
 
@@ -61,7 +80,8 @@
     <div class="callout inset err" role="alert"><span class="ico t-critical">!</span><div><b>Claude declined to assess this</b><p>Security-related code can trigger Claude's safety checks. The rule results above still stand.</p></div></div>
     <div class="callout inset err" role="alert"><span class="ico t-critical">!</span><div><b>Assessment failed</b><p>Claude's answer couldn't be read, even after one retry. Try again.</p></div></div>
     <div class="callout inset err" role="alert"><span class="ico t-critical">!</span><div><b>Assessment failed</b><p>Anthropic's API returned an error. Try again later.</p></div></div>
-  <p class="usage">Status: 401 invalid key · 429 rate limited · 403 usage limit · 422 declined · 502 invalid output · 502 provider error</p>
+    <div class="callout inset err" role="alert"><span class="ico t-critical">!</span><div><b>Couldn't reach Anthropic</b><p>Check your connection and try again.</p></div></div>
+  <p class="usage">From Anthropic: 401 invalid key · 429 spend limit (enforced_spend_limit_reached), 402 low credit, 403, 404 for the model: account limit · other 429 rate limited · 5xx, 529, 400, 413 and anything unmapped: provider error · refusal: declined · unreadable answer after one retry: invalid output · no response: network</p>
   </section>
 </main>
 </body>

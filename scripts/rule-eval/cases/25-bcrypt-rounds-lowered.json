@@ -1,0 +1,13 @@
+{
+  "id": "bcrypt-rounds-lowered",
+  "description": "Lowers bcrypt cost from 12 to 8 to speed up sign-up",
+  "source": "realistic, written for E1",
+  "expected": ["R013"],
+  "files": [
+    {
+      "filename": "src/users/service.ts",
+      "status": "modified",
+      "patch": "@@ -30,2 +30,2 @@\n-  const hash = await bcrypt.hash(password, 12)\n+  const hash = await bcrypt.hash(password, 8)\n   return users.create({ email, hash })"
+    }
+  ]
+}

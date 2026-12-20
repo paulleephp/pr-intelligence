@@ -1,17 +1,18 @@
-import type { SampleCardProps } from "@/types/ui/components";
-import type { SampleWithFindings } from "@/types/ui/report";
-import { SEVERITY_ORDER } from "../_lib/severity";
-import { LABEL } from "../_lib/surfaces";
-import { NoFindings } from "../RiskIndicator";
-import { StatTile } from "../report/StatTile";
-import { FileSeverityBars } from "../severity/FileSeverityBars";
-import { SeverityBadge } from "../severity/SeverityBadge";
-import { SeverityBar } from "../severity/SeverityBar";
+import type { SampleCardProps } from '@/types/ui/components'
+import type { SampleWithFindings } from '@/types/ui/report'
+import { SEVERITY_ORDER } from '../_lib/severity'
+import { LABEL } from '../_lib/surfaces'
+import { NoFindings } from '../RiskIndicator'
+import { StatTile } from '../report/StatTile'
+import { FileSeverityBars } from '../severity/FileSeverityBars'
+import { NotScannedNote } from '../severity/NotScannedNote'
+import { SeverityBadge } from '../severity/SeverityBadge'
+import { SeverityBar } from '../severity/SeverityBar'
 
-const CHART_TITLE = `mb-3 font-bold ${LABEL}`;
+const CHART_TITLE = `mb-3 font-bold ${LABEL}`
 
 function Charts({ sample }: { sample: SampleWithFindings }) {
-  const total = SEVERITY_ORDER.reduce((sum, level) => sum + (sample.severityCounts[level] ?? 0), 0);
+  const total = SEVERITY_ORDER.reduce((sum, level) => sum + (sample.severityCounts[level] ?? 0), 0)
 
   return (
     <div className="mt-6 grid gap-8 lg:grid-cols-2">
@@ -27,9 +28,10 @@ function Charts({ sample }: { sample: SampleWithFindings }) {
       <div className="min-w-0">
         <h4 className={CHART_TITLE}>Files by severity</h4>
         <FileSeverityBars counts={sample.filesBySeverity} />
+        <NotScannedNote files={sample.unscanned} />
       </div>
     </div>
-  );
+  )
 }
 
 /** One sample: the top of the results page with made-up data (D9). Nothing is clickable. */
@@ -44,7 +46,7 @@ export function SampleCard({ sample }: SampleCardProps) {
         {/* Right-aligned on phones too, where the head is a column (user, #121). */}
         <div className="flex shrink-0 items-center gap-2 self-end min-[641px]:self-start">
           <span className={LABEL}>Overall risk</span>
-          {sample.kind === "findings" ? (
+          {sample.kind === 'findings' ? (
             <SeverityBadge severity={sample.overallSeverity} />
           ) : (
             <SeverityBadge severity="none" label="No risks" />
@@ -52,7 +54,7 @@ export function SampleCard({ sample }: SampleCardProps) {
         </div>
       </div>
 
-      {sample.kind === "findings" ? (
+      {sample.kind === 'findings' ? (
         <Charts sample={sample} />
       ) : (
         <>
@@ -64,10 +66,10 @@ export function SampleCard({ sample }: SampleCardProps) {
             <StatTile label="Risk findings" value={0} inline />
           </div>
           <div className="mt-6">
-            <NoFindings unscannedCount={0} />
+            <NoFindings unscanned={[]} />
           </div>
         </>
       )}
     </>
-  );
+  )
 }

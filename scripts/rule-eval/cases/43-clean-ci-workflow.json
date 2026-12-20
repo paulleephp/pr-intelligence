@@ -1,0 +1,13 @@
+{
+  "id": "clean-ci-workflow",
+  "description": "Bumps the Node version in CI",
+  "source": "realistic, written for E1",
+  "expected": [],
+  "files": [
+    {
+      "filename": ".github/workflows/ci.yml",
+      "status": "modified",
+      "patch": "@@ -14,1 +14,1 @@\n-          node-version: 24\n+          node-version: 26"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>After submit · PR Intelligence prototype</title>
+<link rel="icon" href="brand/favicon.svg">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="paper.css">
+<link rel="stylesheet" href="analysis.css">
+<link rel="stylesheet" href="loading.css">
+<link rel="stylesheet" href="after-submit.css">
+<style>
+.state { margin: 40px 0; }
+.state > h2 { font: 600 1.3rem var(--font-display); }
+.state > p { margin-top: 4px; max-width: 48rem; color: var(--text-secondary); }
+.frame { margin-top: 16px; padding: 0 0 24px; border-top: 2px dashed var(--surface-border); }
+.frame .pr-line, .frame .pr-form { margin-top: 24px; }
+.frame .card { max-width: 48rem; margin: 32px auto 0; }
+.frame .analyzing { position: static; margin-top: 32px; }
+</style>
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <div class="lockup"><img src="brand/mark.svg" alt=""><span class="wordmark">PR Intelligence</span><span class="tagline">GitHub PR Analysis Tool</span></div>
+  <nav class="nav"><a href="https://github.com/paulleephp/pr-intelligence">GitHub ↗</a></nav>
+</div></header>
+
+<main class="wrap">
+<section class="state">
+<h2>1. Analyzing</h2>
+<p>After a valid URL is submitted, the form gives way to a line with the repository and PR number from the URL. The PR title arrives with the results and is shown in the summary right below, so the line doesn't repeat it. On submit the page scrolls so this line sits 16 px below the sticky header, but only if it isn't in view already. The scroll is smooth, or instant with reduced motion. Full page: <a class="pr-open" href="loading.html#analysis">loading.html#analysis</a>, which opens already scrolled the way a submit scrolls it.</p>
+<div class="frame">
+<div class="pr-line"><p>Analyzing <span class="mono">acme/api #142</span></p></div>
+<p class="analyzing"><img src="illustrations/printer-printing.svg" alt="">Analyzing PR</p>
+</div>
+</section>
+
+<section class="state">
+<h2>2. Results</h2>
+<p>When the analysis is complete (with findings or with none), "Analyze another PR" appears at the end of the line. It's an outlined secondary button, right above the results, so it's within reach without scrolling back through the file list. Full page: <a class="pr-open" href="analysis.html#analysis">analysis.html#analysis</a>.</p>
+<div class="frame">
+<div class="pr-line"><p>Results for <span class="mono">acme/api #142</span></p><button class="btn-secondary" type="button">Analyze another PR</button></div>
+<section class="card"><div class="summary-head"><div><p class="pr-meta">PR #142 · <span class="pr-open">Open</span></p><h3 class="pr-title">feat: session refresh tokens</h3></div><div class="overall"><span class="label">Overall risk</span><span class="badge sev-critical">Critical</span></div></div></section>
+</div>
+</section>
+
+<section class="state">
+<h2>3. After "Analyze another PR"</h2>
+<p>The form comes back in the same place, empty and focused. The results stay below until the next analysis starts, and then step 1 repeats.</p>
+<div class="frame">
+<form class="pr-form"><div class="field is-focus"><input type="url" placeholder="Enter your PR URL" aria-label="GitHub pull request URL" aria-describedby="hint-3"><button class="btn" type="button" disabled>Analyze PR</button></div><p class="form-hint" id="hint-3">Paste the link to a public GitHub pull request, then press Analyze PR.</p></form>
+<section class="card"><div class="summary-head"><div><p class="pr-meta">PR #142 · <span class="pr-open">Open</span></p><h3 class="pr-title">feat: session refresh tokens</h3></div><div class="overall"><span class="label">Overall risk</span><span class="badge sev-critical">Critical</span></div></div></section>
+</div>
+</section>
+
+<section class="state">
+<h2>4. Error</h2>
+<p>If the request fails (400, 404, 429, the 300-file limit, timeout, network), the form comes back with the URL still in it and the error under the hint, as today, so it can be corrected. No result is shown, so the landing sections come back below.</p>
+<div class="frame">
+<form class="pr-form"><div class="field is-error"><input type="url" value="https://github.com/acme/api/issues/9" aria-label="GitHub pull request URL" aria-describedby="hint-4 error-4" aria-invalid="true"><button class="btn" type="button">Analyze PR</button></div><p class="form-hint" id="hint-4">Paste the link to a public GitHub pull request, then press Analyze PR.</p><p class="form-error" id="error-4" role="alert">Failed to analyze PR. Please check the GitHub URL.</p></form>
+</div>
+</section>
+</main>
+</body>
+</html>

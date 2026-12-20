@@ -1,0 +1,13 @@
+/* D20: review size (R008, the first finding for the whole PR) and the largest
+   file in Blast radius. Neutral text; the finding's color comes from its
+   severity group, as for every other rule. */
+.size-why,
+.size-hint {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.75rem;
+  color: var(--text-faint);
+}
+.rule.size .count {
+  white-space: nowrap;
+}

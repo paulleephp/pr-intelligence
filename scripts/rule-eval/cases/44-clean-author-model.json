@@ -1,0 +1,13 @@
+{
+  "id": "clean-author-model",
+  "description": "Adds a bio field to the Author model",
+  "source": "realistic, written for E1",
+  "expected": [],
+  "files": [
+    {
+      "filename": "src/models/author.ts",
+      "status": "modified",
+      "patch": "@@ -5,1 +5,2 @@\n   name: string\n+  bio?: string"
+    }
+  ]
+}

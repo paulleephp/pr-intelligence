@@ -1,0 +1,14 @@
+{
+  "id": "clean-env-file",
+  "description": "Adds a key to .env.example",
+  "source": "realistic, written for E1",
+  "expected": [],
+  "notes": "Not JS/TS: listed for review, never flagged (product scope).",
+  "files": [
+    {
+      "filename": ".env.example",
+      "status": "modified",
+      "patch": "@@ -1,1 +1,2 @@\n DATABASE_URL=\n+STRIPE_SECRET_KEY=replace-me"
+    }
+  ]
+}

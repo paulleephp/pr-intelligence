@@ -1,47 +1,70 @@
-import { CARD, CARD_TITLE, COUNT, FILE_TYPE_ROW, INSET } from "../_lib/surfaces";
-import { StatTile } from "../report/StatTile";
-import { Sk, SkSeverity } from "./Sk";
+import { CARD, CARD_TITLE, COUNT, FILE_TYPE_ROW, INSET } from '../_lib/surfaces'
+import { StatTile } from '../report/StatTile'
+import { Sk, SkSeverity } from './Sk'
 
-const SEVERITY_ROWS = ["critical", "high", "medium", "low", "none"];
+const SEVERITY_ROWS = ['critical', 'high', 'medium', 'low', 'none']
 
 // Widths of the rule names in each severity group.
-const RULE_GROUPS = [["30ch"], ["34ch", "26ch"], ["28ch"]];
+const RULE_GROUPS = [['30ch'], ['34ch', '26ch'], ['28ch']]
 
-export function DashboardSkeleton() {
+export function ProjectInfoSkeleton() {
   return (
-    <section className={`grid gap-8 lg:grid-cols-2 ${CARD}`}>
-      <div>
-        <p className={CARD_TITLE}>
-          <Sk w="13ch" />
-        </p>
-        <div className="space-y-3">
-          {SEVERITY_ROWS.map((row) => (
-            <div key={row} className="grid grid-cols-[5rem_1fr_2.5rem] items-center gap-3">
-              <Sk w="7ch" />
-              <span className="h-2.5 rounded-[1px] bg-page" />
-              <span className="text-right">
-                <Sk w="1ch" />
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-      <div>
-        <p className={CARD_TITLE}>
-          <Sk w="11ch" />
-        </p>
-        <div className="grid grid-cols-2 gap-3">
-          <StatTile label={<Sk w="6ch" />} value={<Sk w="4ch" />} />
-          <StatTile label={<Sk w="8ch" />} value={<Sk w="4ch" />} />
-          <StatTile label={<Sk w="4ch" />} value={<Sk w="4ch" />} />
-          <StatTile label={<Sk w="9ch" />} value={<Sk w="2ch" />} hint={<Sk w="8ch" />} />
-        </div>
-        <p className="mt-3">
-          <Sk w="28ch" />
-        </p>
+    <section className={CARD}>
+      <p className={CARD_TITLE}>
+        <Sk w="11ch" />
+      </p>
+      <p className="text-lg">
+        <Sk w="14ch" />
+      </p>
+      <p className="mt-1">
+        <Sk w="min(40ch, 100%)" />
+      </p>
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        <StatTile label="Stars" value={<Sk w="4ch" />} />
+        <StatTile label="Forks" value={<Sk w="3ch" />} />
       </div>
     </section>
-  );
+  )
+}
+
+export function LineChangesSkeleton() {
+  return (
+    <section className={CARD}>
+      <p className={CARD_TITLE}>
+        <Sk w="11ch" />
+      </p>
+      <div className="grid grid-cols-2 gap-3">
+        <StatTile label={<Sk w="6ch" />} value={<Sk w="4ch" />} />
+        <StatTile label={<Sk w="8ch" />} value={<Sk w="4ch" />} />
+        <StatTile label={<Sk w="4ch" />} value={<Sk w="4ch" />} />
+        <StatTile label={<Sk w="9ch" />} value={<Sk w="2ch" />} hint={<Sk w="8ch" />} />
+      </div>
+      <p className="mt-3">
+        <Sk w="28ch" />
+      </p>
+    </section>
+  )
+}
+
+export function FileSeveritySkeleton() {
+  return (
+    <section className={CARD}>
+      <p className={CARD_TITLE}>
+        <Sk w="13ch" />
+      </p>
+      <div className="space-y-3">
+        {SEVERITY_ROWS.map((row) => (
+          <div key={row} className="grid grid-cols-[5rem_1fr_2.5rem] items-center gap-3">
+            <Sk w="7ch" />
+            <span className="h-2.5 rounded-[1px] bg-page" />
+            <span className="text-right">
+              <Sk w="1ch" />
+            </span>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
 }
 
 export function RiskSkeleton() {
@@ -69,11 +92,11 @@ export function RiskSkeleton() {
         ))}
       </div>
     </section>
-  );
+  )
 }
 
 // Three rows, no bars (D11); the real card has one to five.
-const FILE_TYPE_ROWS = ["a", "b", "c"];
+const FILE_TYPE_ROWS = ['a', 'b', 'c']
 
 export function FileTypesSkeleton() {
   return (
@@ -95,5 +118,5 @@ export function FileTypesSkeleton() {
         ))}
       </div>
     </section>
-  );
+  )
 }

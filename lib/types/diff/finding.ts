@@ -1,1 +1,1 @@
-export type MessageFn = (filename: string, match: string) => string;
+export type MessageFn = (filename: string, match: string) => string

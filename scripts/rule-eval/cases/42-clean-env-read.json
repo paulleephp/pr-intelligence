@@ -1,0 +1,13 @@
+{
+  "id": "clean-env-read",
+  "description": "Reads the Stripe key from the environment",
+  "source": "realistic, written for E1",
+  "expected": [],
+  "files": [
+    {
+      "filename": "src/payments/stripe.ts",
+      "status": "modified",
+      "patch": "@@ -1,1 +1,2 @@\n-const stripe = new Stripe(config.stripe)\n+const apiKey = process.env.STRIPE_API_KEY\n+const stripe = new Stripe(apiKey)"
+    }
+  ]
+}

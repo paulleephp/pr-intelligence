@@ -1,0 +1,13 @@
+{
+  "id": "remove-permission-check",
+  "description": "Order export no longer checks the export permission",
+  "source": "realistic, written for E1",
+  "expected": ["R002"],
+  "files": [
+    {
+      "filename": "src/api/orders/export.ts",
+      "status": "modified",
+      "patch": "@@ -15,6 +15,3 @@\nexport async function exportOrders(req: Request, res: Response) {\n-  if (!req.user.hasPermission('orders:export')) {\n-    return res.status(403).json({ error: 'Forbidden' })\n-  }\n   const orders = await Order.findAll({ where: { shopId: req.params.shopId } })\n   res.json(toCsv(orders))"
+    }
+  ]
+}

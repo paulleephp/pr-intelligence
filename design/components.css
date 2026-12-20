@@ -62,7 +62,7 @@ p {
   height: 28px;
 }
 .wordmark {
-  font: 700 1.25rem / 28px var(--font-display); /* as tall as the mark */
+  font: 600 1.25rem / 28px var(--font-display); /* as tall as the mark */
   color: var(--wordmark);
 }
 .tagline {
@@ -93,7 +93,7 @@ p {
   text-align: center;
 }
 .hero h1 {
-  font: 700 3.5rem / 1.15 var(--font-display);
+  font: 600 3.5rem / 1.15 var(--font-display);
   letter-spacing: -0.01em;
 }
 .hero p {

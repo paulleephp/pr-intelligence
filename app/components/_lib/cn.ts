@@ -1,5 +1,5 @@
-import { type ClassValue, clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { type ClassValue, clsx } from 'clsx'
+import { twMerge } from 'tailwind-merge'
 
 /**
  * Joins class names (clsx: strings, `flag && "class"`, arrays, objects) and resolves
@@ -7,5 +7,5 @@ import { twMerge } from "tailwind-merge";
  * can be written in readable groups.
  */
 export function cn(...inputs: ClassValue[]): string {
-  return twMerge(clsx(inputs));
+  return twMerge(clsx(inputs))
 }

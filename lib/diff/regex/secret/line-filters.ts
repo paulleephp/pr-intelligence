@@ -1,0 +1,21 @@
+import { verboseRegex } from '../verbose'
+
+// JS/TS lines only.
+//   Matches: `{/* password = "hunter2xyz" */}`
+//   Doesn't match: `{ password: "hunter2xyz" }`
+export const BLOCK_COMMENT_LINE = verboseRegex`
+  ^ \s*         # at the start of the line, after any spaces
+  (?:
+    \{? /\*     # /* or, in JSX, {/*
+    | \*        # or the * of a JSDoc line
+  )
+`
+
+// The name rules skip the line; the value rules don't.
+//   Matches: `api_key = "example"`, `mock_api_key = "abc123"`
+//   Doesn't match: `attestation_api_key = "abc123def456"`
+export const LOW_RISK_LINE = verboseRegex('i')`
+  (?<! [a-z] )                                         # no letter before
+  (?: todo | fixme | example | demo | mock | test )    # a placeholder word
+  (?! [a-z] )                                          # no letter after
+`

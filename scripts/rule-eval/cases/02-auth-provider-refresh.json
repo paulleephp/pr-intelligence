@@ -1,0 +1,13 @@
+{
+  "id": "auth-provider-refresh",
+  "description": "AuthProvider refreshes the session before it expires",
+  "source": "realistic, written for E1",
+  "expected": ["R001"],
+  "files": [
+    {
+      "filename": "src/components/AuthProvider.tsx",
+      "status": "modified",
+      "patch": "@@ -30,4 +30,5 @@\n   useEffect(() => {\n-    const id = setInterval(refresh, 15 * 60 * 1000)\n+    const ms = Math.max(expiresAt - Date.now() - 60_000, 0)\n+    const id = setTimeout(refresh, ms)\n-    return () => clearInterval(id)\n-  }, [refresh])\n+    return () => clearTimeout(id)\n+  }, [refresh, expiresAt])"
+    }
+  ]
+}

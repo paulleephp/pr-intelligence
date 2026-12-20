@@ -1,25 +1,25 @@
-import type { FileSeverityCellProps } from "@/types/ui/components";
+import type { FileSeverityCellProps } from '@/types/ui/components'
 import {
   NOT_SCANNED_BADGE,
   NOT_SCANNED_HINT,
   NOT_SCANNED_LABEL,
   UNSCANNED_REASON_LABELS,
-} from "../_lib/file-display";
-import { SEVERITY_LABEL } from "../_lib/severity";
-import { SeverityBadge } from "./SeverityBadge";
+} from '../_lib/file-display'
+import { SEVERITY_LABEL } from '../_lib/severity'
+import { SeverityBadge } from './SeverityBadge'
 
 export function FileSeverityCell({ row }: FileSeverityCellProps) {
-  const { severity, unscannedReason } = row;
-  const reason = unscannedReason ? UNSCANNED_REASON_LABELS[unscannedReason] : null;
+  const { severity, unscannedReason } = row
+  const reason = unscannedReason ? UNSCANNED_REASON_LABELS[unscannedReason] : null
 
-  if (!reason) return <SeverityBadge severity={severity} />;
+  if (!reason) return <SeverityBadge severity={severity} />
 
-  if (severity === "none") {
+  if (severity === 'none') {
     return (
       <span title={reason} className={`${SEVERITY_LABEL} ${NOT_SCANNED_BADGE}`}>
         {NOT_SCANNED_LABEL}
       </span>
-    );
+    )
   }
 
   return (
@@ -29,5 +29,5 @@ export function FileSeverityCell({ row }: FileSeverityCellProps) {
         {NOT_SCANNED_HINT}
       </span>
     </span>
-  );
+  )
 }

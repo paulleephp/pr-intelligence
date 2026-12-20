@@ -1,0 +1,13 @@
+{
+  "id": "clean-relative-redirect",
+  "description": "Logout goes back to the home page",
+  "source": "realistic, written for E1",
+  "expected": [],
+  "files": [
+    {
+      "filename": "src/components/LogoutButton.tsx",
+      "status": "modified",
+      "patch": "@@ -9,1 +9,1 @@\n-    window.location.href = '/sign-in'\n+    window.location.href = '/'"
+    }
+  ]
+}

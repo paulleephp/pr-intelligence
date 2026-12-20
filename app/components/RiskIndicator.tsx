@@ -1,13 +1,15 @@
-import type { NoFindingsProps, RiskIndicatorProps } from "@/types/ui/components";
-import { NOT_SCANNED_REASONS } from "./_lib/file-display";
-import { pluralize } from "./_lib/format";
-import { SEVERITY_ORDER, SEVERITY_STYLES } from "./_lib/severity";
-import { CARD, CARD_TITLE, COUNT, INSET } from "./_lib/surfaces";
-import { SeverityBadge } from "./severity/SeverityBadge";
+import type { NoFindingsProps, RiskIndicatorProps } from '@/types/ui/components'
+import { describeUnscannedReasons } from './_lib/file-display'
+import { pluralize } from './_lib/format'
+import { SEVERITY_ORDER, SEVERITY_STYLES } from './_lib/severity'
+import { REVIEW_SIZE_RULE_ID } from './_lib/size'
+import { CARD, CARD_TITLE, COUNT, INSET } from './_lib/surfaces'
+import { ReviewSizeRow } from './report/ReviewSizeRow'
+import { SeverityBadge } from './severity/SeverityBadge'
 
 // Neutral colors only: no findings doesn't mean the change is safe (D3).
-export function NoFindings({ unscannedCount }: NoFindingsProps) {
-  const verb = unscannedCount === 1 ? "wasn't" : "weren't";
+export function NoFindings({ unscanned }: NoFindingsProps) {
+  const verb = unscanned.length === 1 ? "wasn't" : "weren't"
 
   return (
     <div className={`p-4 text-secondary ${INSET}`}>
@@ -16,39 +18,47 @@ export function NoFindings({ unscannedCount }: NoFindingsProps) {
         None of the rules matched this PR. The rules only cover known patterns, so this doesn't
         prove the change is safe.
       </p>
-      {unscannedCount > 0 && (
+      {unscanned.length > 0 && (
         <p className="mt-3 border-border border-t pt-3">
-          {pluralize(unscannedCount, "file")} {verb} scanned {NOT_SCANNED_REASONS}.
+          {`${pluralize(unscanned.length, 'file')} ${verb} scanned (${describeUnscannedReasons(unscanned)}).`}
         </p>
       )}
     </div>
-  );
+  )
 }
 
-export function RiskIndicator({ aggregate, unscannedCount = 0 }: RiskIndicatorProps) {
-  const { ruleCounts, findings, severityCounts } = aggregate;
-  const levels = SEVERITY_ORDER.filter((level) => severityCounts[level] > 0);
+export function RiskIndicator({ aggregate, reviewSize, unscanned = [] }: RiskIndicatorProps) {
+  const { ruleCounts, findings, severityCounts } = aggregate
+  const levels = SEVERITY_ORDER.filter((level) => severityCounts[level] > 0)
 
   return (
     <section className={CARD}>
       <h2 className={CARD_TITLE}>Risk indicators</h2>
 
-      {levels.length === 0 && <NoFindings unscannedCount={unscannedCount} />}
+      {levels.length === 0 && <NoFindings unscanned={unscanned} />}
 
       <div className="space-y-5">
         {levels.map((level) => {
-          const rules = ruleCounts.filter((rule) => rule.severity === level);
+          const rules = ruleCounts.filter((rule) => rule.severity === level)
           return (
             <div key={level} className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <SeverityBadge severity={level} />
                 <span className={`tabular-nums ${SEVERITY_STYLES[level].text}`}>
-                  {pluralize(severityCounts[level], "finding")}
+                  {pluralize(severityCounts[level], 'finding')}
                 </span>
               </div>
               <ul className="space-y-1.5">
                 {rules.map((rule) => {
-                  const ruleFindings = findings.filter((f) => f.ruleId === rule.ruleId);
+                  // R008 counts the whole PR: no file findings to list (D20).
+                  if (rule.ruleId === REVIEW_SIZE_RULE_ID && reviewSize) {
+                    return (
+                      <li key={rule.ruleId}>
+                        <ReviewSizeRow lines={reviewSize.lines} />
+                      </li>
+                    )
+                  }
+                  const ruleFindings = findings.filter((f) => f.ruleId === rule.ruleId)
                   return (
                     <li key={rule.ruleId}>
                       <details className={INSET}>
@@ -69,13 +79,13 @@ export function RiskIndicator({ aggregate, unscannedCount = 0 }: RiskIndicatorPr
                         </ul>
                       </details>
                     </li>
-                  );
+                  )
                 })}
               </ul>
             </div>
-          );
+          )
         })}
       </div>
     </section>
-  );
+  )
 }
