@@ -13,3 +13,28 @@ D24 moves `design/`'s CSS files into `design/css/`. Fix the comments that point 
 - **kimchi:** the comment in `badge-colors.test.tsx`, committed onto the same branch.
 
 Comments only, with no change in behaviour. `npm run check` passes.
+
+## S7.2-T3. Version tags for releases (boba, XS–S): before the rollback test (#191); added by the user, 2026-12-20
+**Why (user, 2026-12-20):** "switch to version tags". Releases get semver tags (`v0.7.1`, `v0.8.0`) instead of `release-YYYY-MM-DD-N`. It ships in the release used for the rollback test, so that test exercises the new tags.
+**Files:** `.github/workflows/deploy.yml` and `rollback.yml` (**the user commits these**), `package.json` (`version`), and `deploy/check-site.sh` if it mentions tags.
+- **The version comes from `package.json`** at the deployed commit. Each release bumps it: minor for a planned release, patch for a hotfix. `1.0.0` is the launch.
+- **Tag job in `deploy.yml`:** create the GitHub release `v<version>` on the deployed sha, with generated notes. Three cases:
+  - That tag already exists on the same sha (a re-run): skip, as today.
+  - It exists on a **different** sha (the version wasn't bumped): fail the tag job with "Bump the version in package.json". The release stays live, untagged.
+  - Check the version is plain `X.Y.Z` before using it.
+- **`rollback.yml`:** accept `^v[0-9]+\.[0-9]+\.[0-9]+$`, and update the input's description. Old `release-…` tags are no longer accepted.
+- **Set `package.json` to the version of the release that ships this** (proposed `0.7.2`; the user confirms).
+- **The live release gets a version tag** so it can be the rollback target: `v0.7.1` on `159bfda` (now `release-2026-12-20-4`). The PR gives the user the one command to create it. Older releases have no images, so they get no version tags.
+
+**Out of scope:** reporting the version in `/health`; deleting the old `release-…` tags (they stay as history); renaming sprint branches.
+**Acceptance:**
+- `npm run check` passes.
+- The workflow diff goes to the user.
+- The PR states the three tag cases and the command for `v0.7.1`.
+**Manual checks (user), as the rollback test:**
+1. Create `v0.7.1` on `159bfda`.
+2. Merge the release to `main` and deploy. The tag job creates `v0.7.2` on the merge commit.
+3. Rollback to `v0.7.1`: `/health` shows `159bfda`.
+4. Deploy forward (Actions → Deploy → Run workflow): `/health` shows the merge commit, and the tag job skips (`v0.7.2` is already there).
+**Docs (mochi, on merge):** the private `DEPLOY.md` (tags, bumping the version, rollback by version).
+**Tests (kimchi):** none.
