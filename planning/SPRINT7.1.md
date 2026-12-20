@@ -2,7 +2,7 @@
 
 Top priority (user, 2026-12-19): "we need to use terraform and docker compose. Seeing a script to do manual deployment is a red flag."
 
-**Branch:** `sprint-7.1`, made from `origin/sprint-7` (user, 2026-12-19). Task branches start from `origin/sprint-7.1`, and their PRs target it. The user merges `sprint-7.1` → `staging` → `main` after Sprint 7 ships.
+**Branch:** `sprint-7.1`, made from `origin/sprint-7` (user, 2026-12-19). Task branches start from `origin/sprint-7.1`, and their PRs target it. **Sprint 7 ships together with 7.1 (user, 2026-12-20):** there's no separate Sprint 7 release. The user merges `sprint-7.1` → `staging` → `main` once, and any Sprint 7 work merged after 2026-12-19 is merged into `sprint-7.1` before that.
 **Paused until this is done:** S7-T11 (check a release before it goes live) and the staging site. Both are rewritten on top of Compose afterwards.
 
 ## S7.1-T1. Terraform and Docker Compose for the deploy (boba, L) — was S7-T41; added by the user, 2026-12-19
