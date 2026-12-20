@@ -13,3 +13,12 @@ The brief is in the private notes (`private/HOSTING-AND-SECURITY.md`, S7.1-T1). 
 - No hand-run script is part of a deploy.
 
 Workflow file changes go to the user to commit. Rollout steps and manual checks go to the user through banh-mi and mochi, not into the PR.
+
+## S7.1-T2. Remove the old deploy scripts (boba, XS): blocked until the S7.1-T1 cutover, due a week after it; user OK, 2026-12-20
+Part D of the private S7.1-T1 brief. Delete these:
+- `deploy/setup.sh`, `deploy/server-setup.sh` and `deploy/release.sh`;
+- `deploy/tls.caddy` and `deploy/tls-origin.caddy`;
+- the three systemd units;
+- the old release folders on the server.
+
+Keep `deploy/check-site.sh` (the deploy and rollback workflows run it) and the deploy user's forced-command script in `infra/ansible`. mochi updates the deploy notes at the same time.
