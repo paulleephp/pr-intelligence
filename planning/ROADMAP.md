@@ -17,6 +17,7 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 | **7** | Results page in reading order, the gap-free grid, repository info, rule fixes, the Vite frontend and the CSP. The AI assessment it was planned for moved to Sprint 8 (user, 2026-12-18) | Released 2026-12-20 together with 7.1 (`release-2026-12-20-4`). Unfinished tasks keep their S7 IDs and continue on `sprint-7.2` (status on the Fizzy board) |
 | **7.1** | Deploy as code: Docker Compose on the server instead of systemd and the hand-run setup, an Ansible playbook for the host, and the CDN settings in Terraform (S7.1-T1). Top priority (user, 2026-12-19) | Released 2026-12-20 (`release-2026-12-20-4`). S7.1-T2 (removing the old deploy scripts) is due 2026-12-27 |
 | **7.2** | Faster page loads: the HTML pages cached at the CDN's edge, cleared on every deploy (S7.2-T1) | Next (`SPRINT7.2.md`), branch `sprint-7.2` from `main` after the 7.1 release |
+| **7.3** | `staging` kept in step with `main` after each release (S7.3-T1) | Planned (`SPRINT7.3.md`) |
 | **8** | Optional AI assessment of flagged JS/TS findings with the user's own Anthropic key (moved from Sprint 7; S7-T16 due diligence first), then saved AI results (draft) | Draft (`SPRINT8.md`; AI briefs in `SPRINT7.md`, `SPRINT7-TASKS.md`) |
 | **9** | Release readiness: LLM response validation, docs, demos of failure cases, v1.0.0 (draft, not scoped) | Draft (`SPRINT9.md`) |
 | Later | See "Later" below | Unscheduled |
