@@ -1,0 +1,108 @@
+# What the containers need from the host. The secret files themselves are put on the server by
+# hand and never go in the repo: this role only sets their owners and modes.
+- name: Create the app's folder
+  ansible.builtin.file:
+    path: "{{ app_host_base }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+# A deploy never changes this file; only this playbook does.
+- name: Install compose.yaml
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../compose.yaml"
+    dest: "{{ app_host_base }}/compose.yaml"
+    owner: root
+    group: root
+    mode: "0644"
+
+# Docker Compose reads it as the deploy user, so that group may read it.
+- name: Create the env file if it's missing
+  ansible.builtin.copy:
+    content: "GITHUB_TOKEN=\n"
+    dest: "{{ app_host_env_file }}"
+    force: false
+    owner: root
+    group: deploy
+    mode: "0640"
+
+- name: Set the env file's owner and mode
+  ansible.builtin.file:
+    path: "{{ app_host_env_file }}"
+    owner: root
+    group: deploy
+    mode: "0640"
+
+# Caddy reads the files as root in its container. The caddy group is the one the host's own Caddy
+# used before the containers; it stays until that Caddy is removed.
+- name: Look for the caddy group
+  ansible.builtin.getent:
+    database: group
+    key: caddy
+    fail_key: false
+
+- name: Pick the origin certificate's group
+  ansible.builtin.set_fact:
+    app_host_origin_group: "{{ 'caddy' if ansible_facts['getent_group']['caddy'] else 'root' }}"
+
+- name: Create the origin certificate's folder
+  ansible.builtin.file:
+    path: "{{ app_host_origin_dir }}"
+    state: directory
+    owner: root
+    group: "{{ app_host_origin_group }}"
+    mode: "0750"
+
+- name: Find the origin certificate
+  ansible.builtin.stat:
+    path: "{{ app_host_origin_dir }}/{{ item }}"
+  loop: [cert.pem, key.pem]
+  register: app_host_origin_files
+
+- name: Set the origin certificate's owner and mode
+  ansible.builtin.file:
+    path: "{{ item.stat.path }}"
+    owner: root
+    group: "{{ app_host_origin_group }}"
+    mode: "{{ '0640' if item.item == 'key.pem' else '0644' }}"
+  loop: "{{ app_host_origin_files.results | selectattr('stat.exists') }}"
+  loop_control:
+    label: "{{ item.item }}"
+
+- name: Warn if the origin certificate is missing
+  ansible.builtin.debug:
+    msg: >-
+      Put the CDN's origin certificate in {{ app_host_origin_dir }}/cert.pem and key.pem
+      before the containers start
+  when: app_host_origin_files.results | rejectattr('stat.exists') | list | length > 0
+
+# Swap on the 1 GB server, so a short peak doesn't stop a container.
+- name: Create the swap file
+  ansible.builtin.command: fallocate -l {{ app_host_swap_size }} /swapfile
+  args:
+    creates: /swapfile
+
+- name: Set the swap file's mode
+  ansible.builtin.file:
+    path: /swapfile
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Read the swap
+  ansible.builtin.command: swapon --show=NAME --noheadings
+  register: app_host_swap
+  changed_when: false
+  check_mode: false
+
+- name: Format and turn on the swap
+  ansible.builtin.shell: mkswap /swapfile && swapon /swapfile
+  when: "'/swapfile' not in app_host_swap.stdout_lines"
+  changed_when: true
+
+- name: Turn on the swap at boot
+  ansible.builtin.lineinfile:
+    path: /etc/fstab
+    regexp: '^/swapfile\s'
+    line: /swapfile none swap sw 0 0

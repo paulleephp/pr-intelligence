@@ -59,3 +59,11 @@ agents.yaml
 
 # private hosting and security notes (never commit)
 /private/
+
+# deploy as code (S7.1-T1): Terraform state, providers and settings, and the Ansible inventory
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+backend.hcl
+/infra/ansible/inventory

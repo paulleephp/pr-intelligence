@@ -1,0 +1,9 @@
+# Copy to `inventory` (gitignored) and put the server's address or ~/.ssh/config alias in. The
+# playbook logs in as root with your own key, never the deploy key.
+[server]
+prrev ansible_host=SERVER_ADDRESS ansible_user=root
+
+[server:vars]
+# The public half of the deploy key (DEPLOY.md, "Deploy key"). Its private half is the
+# DEPLOY_SSH_KEY secret in GitHub.
+deploy_public_key_file=~/.ssh/pr-intelligence-deploy.pub

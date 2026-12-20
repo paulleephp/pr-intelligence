@@ -1,0 +1,31 @@
+# Keys only, and SSH stays on port 22, the only port the firewall opens to everyone.
+- name: Install the SSH hardening
+  ansible.builtin.copy:
+    src: 00-hardening.conf
+    dest: /etc/ssh/sshd_config.d/00-hardening.conf
+    owner: root
+    group: root
+    mode: "0644"
+    validate: /usr/sbin/sshd -t -f %s
+  notify: Reload ssh
+
+# sshd -T needs /run/sshd, which is missing until the first SSH login after a boot.
+- name: Make sure sshd can check its config
+  ansible.builtin.file:
+    path: /run/sshd
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Read the SSH settings
+  ansible.builtin.command: /usr/sbin/sshd -T
+  register: sshd_settings
+  changed_when: false
+  check_mode: false
+
+- name: Check that SSH listens on port 22
+  ansible.builtin.assert:
+    that: "'port 22' in sshd_settings.stdout_lines"
+    fail_msg: SSH must listen on port 22, or the firewall locks you out
+    quiet: true

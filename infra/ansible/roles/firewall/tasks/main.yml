@@ -1,0 +1,86 @@
+# Only the CDN reaches ports 80 and 443 (S7-T36); SSH stays open to everyone. Both containers run
+# on the host's network and publish no ports, so these rules cover them (compose.yaml). The CDN
+# reaches the server over TCP only, so UDP 443 (HTTP/3) stays closed.
+- name: Read the CDN's ranges
+  ansible.builtin.set_fact:
+    firewall_cdn_ranges: >-
+      {{ lookup('ansible.builtin.file', playbook_dir ~ '/../../deploy/cdn-ranges.caddy')
+         | regex_findall('(?m)^\s+([0-9a-f.:]+/[0-9]+)') }}
+
+- name: Check that there are ranges
+  ansible.builtin.assert:
+    that: firewall_cdn_ranges | length > 0
+    fail_msg: No ranges in deploy/cdn-ranges.caddy
+    quiet: true
+
+- name: Install ufw
+  ansible.builtin.apt:
+    name: ufw
+    state: present
+
+- name: Deny incoming by default
+  community.general.ufw:
+    default: deny
+    direction: incoming
+
+- name: Allow outgoing by default
+  community.general.ufw:
+    default: allow
+    direction: outgoing
+
+- name: Allow SSH
+  community.general.ufw:
+    rule: allow
+    port: "22"
+    proto: tcp
+
+# Added before the open rules come out, so the site never closes.
+- name: Let the CDN reach 80 and 443
+  community.general.ufw:
+    rule: allow
+    proto: tcp
+    from_ip: "{{ item }}"
+    to_port: "80,443"
+    comment: cdn
+  loop: "{{ firewall_cdn_ranges }}"
+
+- name: Turn the firewall on
+  community.general.ufw:
+    state: enabled
+
+- name: Remove the rule that opens 80 to everyone
+  community.general.ufw:
+    rule: allow
+    port: "80"
+    proto: tcp
+    delete: true
+
+- name: Remove the rule that opens 443 to everyone
+  community.general.ufw:
+    rule: allow
+    port: "443"
+    delete: true
+
+- name: Read the firewall rules
+  ansible.builtin.command: ufw status
+  register: firewall_status
+  changed_when: false
+  check_mode: false
+
+# A range that's no longer in cdn-ranges.caddy loses its rule. The source is the last column
+# before the comment.
+- name: Remove the rules for old CDN ranges
+  community.general.ufw:
+    rule: allow
+    proto: tcp
+    from_ip: "{{ item }}"
+    to_port: "80,443"
+    delete: true
+  loop: >-
+    {{ firewall_status.stdout_lines
+       | select('search', '# cdn$')
+       | map('regex_replace', '\s*# cdn$', '')
+       | map('split')
+       | map('last')
+       | unique
+       | difference(firewall_cdn_ranges) }}
