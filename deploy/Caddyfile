@@ -8,6 +8,8 @@
 # count (S7-T36). The admin API is off: config changes come with a new image, never at run time.
 {
 	admin off
+	# The redirect to HTTPS is the `http://` block at the end, which only the CDN gets.
+	auto_https disable_redirects
 	servers {
 		import cdn-ranges.caddy trusted_proxies static
 		client_ip_headers CF-Connecting-IP
@@ -108,6 +110,16 @@ prrev.you {
 www.prrev.you {
 	import cdn_only
 	import origin_tls
+	route {
+		redir https://prrev.you{uri} permanent
+	}
+}
+
+# Plain HTTP, for every host name. The CDN reaches the server over HTTPS only, so this only
+# redirects, and only the CDN gets even that. Caddy's own redirects are off (global options): they
+# would answer any address.
+http:// {
+	import cdn_only
 	route {
 		redir https://prrev.you{uri} permanent
 	}
