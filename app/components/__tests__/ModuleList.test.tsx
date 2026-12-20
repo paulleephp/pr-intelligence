@@ -1,5 +1,5 @@
 /**
- * app/components/blast-radius/ModuleList.tsx: the module chips in the blast radius card. The
+ * app/components/blast-radius/ModuleList.tsx: the module chips in the blast radius details. The
  * first six show as chips; the rest sit in a <details> behind "+N more".
  */
 import { render, screen, within } from '@testing-library/react'
@@ -7,6 +7,10 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { ModuleList } from '../blast-radius/ModuleList'
 import { chipNames, modulesNamed } from './blast-radius-utils'
+
+/** A chip is the start-cut box titled with the module's full name (S7-T37). */
+const chip = (name: string, scope: Pick<typeof screen, 'getByTitle'> = screen) =>
+  scope.getByTitle(name)
 
 const renderList = (count: number) => {
   const modules = modulesNamed(count)
@@ -26,19 +30,21 @@ describe('ModuleList', () => {
 
     expect(chipNames(container)).toEqual(modules)
     for (const name of modules) {
-      expect(screen.getByText(name)).toHaveAttribute('title', name)
+      expect(chip(name)).toHaveTextContent(name)
     }
     expect(screen.queryByText(/more$/)).toBeNull()
     expect(details).toBeNull()
   })
 
   // happy-dom has no layout, so the class stands in for "a long module name can't widen the card"
-  // (S4-T2) until there's a browser test. The full name stays in the title.
-  it("truncates every chip, in the preview and behind '+N more'", () => {
+  // (S4-T2) until there's a browser test. Since S7-T37 the cut is at the start, so the end of the
+  // name shows. The full name stays in the title.
+  it("cuts every chip from the start, in the preview and behind '+N more'", () => {
     const { modules } = renderList(8)
 
     for (const name of modules) {
-      expect(screen.getByText(name)).toHaveClass('truncate')
+      expect(chip(name)).toHaveClass('truncate', '[direction:rtl]', 'block', 'max-w-full')
+      expect(chip(name).querySelector('bdi')).toHaveAttribute('dir', 'ltr')
     }
   })
 
@@ -55,7 +61,7 @@ describe('ModuleList', () => {
     expect(within(rest.querySelector('summary') as HTMLElement).getByText(label)).toBeTruthy()
     expect(chipNames(rest)).toEqual(modules.slice(6))
     for (const name of modules.slice(6)) {
-      expect(within(rest).getByText(name)).toHaveAttribute('title', name)
+      expect(chip(name, within(rest))).toHaveTextContent(name)
     }
   })
 

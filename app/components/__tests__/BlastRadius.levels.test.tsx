@@ -1,15 +1,22 @@
 /**
- * BlastRadiusCard: the overall level badge and the files and modules badges (S4-T2).
+ * BlastRadiusSection: the overall level badge beside the heading, and the files and modules
+ * badges in BlastRadiusDetails (S4-T2; split in two by S7-T9).
  */
 import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { BlastRadiusLevel } from '@/lib/types/diff/blast-radius'
 import { SEVERITY_STYLES } from '../_lib/severity'
-import { BASE_BLAST_RADIUS, overallBadge, renderCard, rowBadge } from './blast-radius-utils'
+import {
+  BASE_BLAST_RADIUS,
+  overallBadge,
+  renderDetails,
+  renderSection,
+  rowBadge,
+} from './blast-radius-utils'
 
 const { fileCount, spread } = BASE_BLAST_RADIUS
 
-describe('BlastRadiusCard', () => {
+describe('BlastRadiusSection', () => {
   describe('levels', () => {
     // The engine sets the overall level to the higher of the two rows. The rows differ in most
     // cases, so a badge that reads the wrong field fails.
@@ -22,7 +29,7 @@ describe('BlastRadiusCard', () => {
     ])(
       'shows overall %s, files %s and modules %s as text badges',
       (level, files, modules, expected) => {
-        renderCard({
+        renderSection({
           level,
           fileCount: { ...fileCount, level: files },
           spread: { ...spread, level: modules },
@@ -34,8 +41,16 @@ describe('BlastRadiusCard', () => {
       },
     )
 
+    // S7-T9: the heading and overall level are the section's; the details have only rows.
+    it('leaves the heading and overall level out of the details on their own', () => {
+      renderDetails({ level: 'wide' })
+
+      expect(screen.queryByRole('heading')).toBeNull()
+      expect(screen.queryByText('Wide')).toBeNull()
+    })
+
     it('gives the tests row no level badge', () => {
-      renderCard()
+      renderSection()
 
       expect(rowBadge('Tests')).toBeNull()
     })
@@ -43,7 +58,7 @@ describe('BlastRadiusCard', () => {
     // S4-T2: levels use the neutral `none` badge, never a severity color. Since S6-T1 the severity
     // colors are the sev-critical, sev-high, sev-medium and sev-low theme tokens.
     it('draws every level badge in the neutral style, with no severity color', () => {
-      renderCard({
+      renderSection({
         level: 'wide',
         fileCount: { ...fileCount, level: 'wide' },
         spread: { ...spread, level: 'wide' },

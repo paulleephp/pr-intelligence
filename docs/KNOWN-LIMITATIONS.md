@@ -15,6 +15,16 @@ R015 matches text on changed lines only, so:
 1. **It can't tell whether a value was validated.** Any dynamic value assigned to `window.location` is flagged, even if it was checked against an allowlist elsewhere.
 2. **A bare `location = url` isn't flagged.** Only `window.`/`document.`/`self.`/`top.`/`parent.`/`globalThis.` prefixed locations, `location.href =`, and `location.assign()`/`location.replace()` are matched.
 
+### Removed permission checks (R002)
+
+Found by the rule scoring set (E1, 2026-12-18). Neither of these is flagged when the PR removes it:
+- a check written with optional chaining, such as `if (!user?.isAdmin)`;
+- a login check such as `if (!session?.user)` that redirects to sign-in.
+
+### Weak hashing (R012)
+
+- **Every MD5 or SHA-1 call is flagged, whatever it's for.** A SHA-1 used for an ETag or a cache key isn't a security problem, but the rule can't tell what the hash protects.
+
 ### Passwords, API keys and SSH keys found by name (R007)
 
 A password, API key or SSH keyword is reported only when it's part of a key or variable name that is **assigned a literal value**, such as `const password = "hunter2xyz";`. The value must be quoted. Until November 2026 any line that merely *contained* a keyword was reported, so names like `passwordHashingPatterns` were flagged as critical. Since December 2026 the named rules (`GITHUB_TOKEN`, `AWS_SECRET`, `JWT_SECRET`, `SLACK_TOKEN` and the rest) and the `*_secret` rule work the same way.
@@ -57,6 +67,8 @@ Since December 2026, secrets inside comments aren't flagged, by design: a commen
   - a keyword in the middle of a name (`useAuth.ts`)
   - an all-caps acronym followed by a word (`SSOConfig.ts`, `AUTHProvider.ts`)
   - `AccessControl.ts`, because the keyword is `access-control`
+  - a keyword in parentheses, such as a Next.js route group: `app/(auth)/page.tsx`
+  - sign-in and sign-up names: `sign-in/`, `signin/`, `signup/`, so `app/(auth)/sign-in/[id]/page.tsx` is in no area
 - **Flagged, though not always sensitive:** camelCase names that start with a keyword, such as `sessionStorage.ts` or `loginIcon.tsx`. This matches how `session-storage.ts` was already treated.
 
 ### Review size (R008) and the largest file

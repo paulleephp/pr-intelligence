@@ -12,6 +12,10 @@ export const INSET = 'rounded-inset border border-border bg-inset'
 export const PILL =
   'inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-2.5 py-px font-medium text-xs'
 
+// A small mono tag: a module in Blast radius, a topic in Project info (design/components.css .chip).
+export const CHIP =
+  'rounded border border-border px-1.5 py-px font-mono text-secondary text-xs leading-[normal]'
+
 export const COUNT = 'shrink-0 rounded-full bg-page px-2 py-px font-semibold text-xs tabular-nums'
 
 // A row of the blast radius card: label, then value and level badge.

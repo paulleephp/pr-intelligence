@@ -1,17 +1,17 @@
 /**
- * BlastRadiusCard: the tests row, including the warning when source files change with no tests
+ * BlastRadiusDetails: the tests row, including the warning when source files change with no tests
  * (S4-T2).
  */
 import { describe, expect, it } from 'vitest'
 import type { TestSignalState } from '@/lib/types/diff/blast-radius'
 import { SEVERITY_STYLES } from '../_lib/severity'
-import { renderCard, row } from './blast-radius-utils'
+import { renderDetails, row } from './blast-radius-utils'
 
 /** The decorative icon in a line: since P16 (#59) a span masked with an SVG file, not an <svg>. */
 const iconIn = (line: HTMLElement | null | undefined) =>
   line?.querySelector<HTMLElement>('[aria-hidden="true"]')
 
-describe('BlastRadiusCard', () => {
+describe('BlastRadiusDetails', () => {
   describe('tests row', () => {
     it.each<[TestSignalState, number, number, string]>([
       ['no-source-changes', 0, 0, 'No source changes'],
@@ -20,7 +20,7 @@ describe('BlastRadiusCard', () => {
     ])(
       'shows %s (%i source, %i test files) as %j, with no warning',
       (state, sourceFiles, testFiles, text) => {
-        renderCard({ tests: { state, sourceFiles, testFiles } })
+        renderDetails({ tests: { state, sourceFiles, testFiles } })
         const line = row('Tests').getByText(text).parentElement
 
         expect(iconIn(line)).toBeNull()
@@ -35,7 +35,7 @@ describe('BlastRadiusCard', () => {
     ])(
       'warns with an icon and text when %i source files change with no tests',
       (sourceFiles, text) => {
-        renderCard({ tests: { state: 'no-tests', sourceFiles, testFiles: 0 } })
+        renderDetails({ tests: { state: 'no-tests', sourceFiles, testFiles: 0 } })
         const line = row('Tests').getByText(text).parentElement
 
         expect(iconIn(line)?.style.maskImage).toBe('url(/images/icons/warning.svg)')

@@ -3,6 +3,7 @@ import type { BlastRadius, BlastRadiusLevel } from '@/lib/types/diff/blast-radiu
 import type { FileToReview } from '@/lib/types/diff/files-to-review'
 import type { ReviewSize } from '@/lib/types/diff/review-size'
 import type { PrChangeSummary } from '@/lib/types/diff/summary'
+import type { RepositoryInfo } from '@/lib/types/github/repository'
 import type { PRAggregate, PRAnalysisResponse, UnscannedFile } from '@/lib/types/pr/metadata'
 import type {
   ChangedFileRow,
@@ -54,7 +55,19 @@ export interface ChangedFilesTableProps {
   analysis: PRAnalysisResponse
 }
 
-export interface PRDashboardProps {
+export interface FilesBySeverityProps {
+  analysis: PRAnalysisResponse
+}
+
+export interface LineChangesCardProps {
+  summary: PrChangeSummary
+}
+
+export interface ProjectInfoProps {
+  repository: RepositoryInfo
+}
+
+export interface BlastRadiusSectionProps {
   analysis: PRAnalysisResponse
 }
 
@@ -112,7 +125,7 @@ export interface PRLineProps {
   onAnalyzeAnother: () => void
 }
 
-export interface BlastRadiusCardProps {
+export interface BlastRadiusDetailsProps {
   blastRadius: BlastRadius
 }
 
@@ -123,6 +136,9 @@ export interface LevelBadgeProps {
 export interface MetricRowProps {
   label: string
   level?: BlastRadiusLevel
+  /** The value on its own full-width line at 640 px and below and from 1024 to 1279 px
+   *  (Largest file); only when there is a level badge. */
+  wide?: boolean
   children: ReactNode
 }
 
@@ -167,6 +183,13 @@ export interface LookRowsProps {
 
 export interface BreakablePathProps {
   filename: string
+}
+
+export interface StartCutPathProps {
+  path: string
+  /** On phones (640 px and below) the full path wraps instead; cut only above that. */
+  wrapOnPhone?: boolean
+  className?: string
 }
 
 export interface NotScannedNoteProps {

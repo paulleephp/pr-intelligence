@@ -12,14 +12,18 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 - **After S7-T21: usage metrics M1 (boba, SQLite) with M2 (galbi) and M3 (takoyaki)** from `METRICS-AND-PRIVACY.md` (user, 2026-12-09). The privacy page ships in the same release as the recording, or before it. Open for the user before M3: how long records are kept (proposed 12 months) and the wording.
 - **Before everything else: D13, then S7-T6** (after submit: scroll to the results, hide the input, analyze another PR; user, 2026-12-05, "higher priority than the rest"). Independent of the AI work.
 - **Next: the results page in reading order (user, 2026-12-05, "second prioritized task"):** D16 (galbi, layout, includes the D15 tooltip) and S7-T8 (boba, repository info) in parallel, then S7-T9 (takoyaki, the new layout), then S7-T7 (the Blast radius tooltip, on the heading where S7-T9 puts it).
+- **Follow-ups from the user's #178 checks (2026-12-18):** S7-T37 (takoyaki) before S7-T7 and S7-T15, since they change the same components. Then the gap-free grid: D22 (galbi, now), then S7-T38 (takoyaki) after S7-T37 merges (user, 2026-12-18: back in Sprint 7; Sprint 7.1 dropped).
+- **boba (user, 2026-12-18): S7-T39**, the R001 and R002 gaps found by the rule benchmark.
 - **Then: S7-T15, the frontend without Next.js (Vite)** (user, 2026-12-06: "they need to be placed after high-priority tasks, so that the later tasks no longer rely on next.js"). Plan: `VITE-FRONTEND.md`.
 - All of these come before the AI work. **S7-T14 (CSP; no longer on the AI hold, user 2026-12-09) and S7-T4 (AI section) start only after S7-T15 merges**, so they're written for the Vite build. S7-T1, S7-T2 and S7-T3 don't touch Next.js (server code, `lib/`) and may run alongside S7-T15 if someone is free.
 - **Any time, alongside (boba, XS): S7-T10**, no CI run for a PR that only changes docs (user, 2026-12-06).
-- **Any time, alongside (boba, M): S7-T11**, check a release before visitors get it, and keep old page chunks (user, 2026-12-06). The chunk carry-over must work for both `_next/static/` and Vite's `assets/`, or wait for S7-T15.
+- **Paused for S7.1-T1 (user, 2026-12-19; `SPRINT7.1.md`): S7-T11**, check a release before visitors get it, and keep old page chunks (user, 2026-12-06). The chunk carry-over must work for both `_next/static/` and Vite's `assets/`, or wait for S7-T15.
 - **takoyaki, XS, as soon as #129 (D17) merges: S7-T13**, one font weight each for Condensed and Mono (user, 2026-12-06). Fits before S7-T6, which waits for D13.
 - **Any time, alongside (boba, XS–S): S7-T12**, `zod/mini` instead of `zod` to cut about 35 KB from the page (user, 2026-12-06).
 - **boba, S, after #139 merges: S7-T18**, R016's HTML-injection check on `.vue` and `.svelte` files (user, 2026-12-08).
 - S7-T0 (CI) is done: it shipped in Sprint 5 as P17.
+
+**Moved to Sprint 8 (user, 2026-12-18):** S7-T16, S7-T1 to S7-T5, S7-T27, D21 and building D18, so Sprint 7 can finish and ship without them. They keep their S7 IDs, and their briefs stay below. S7-T14 (CSP) stays in Sprint 7.
 
 **AI work: ON HOLD (user, 2026-12-06).** First S7-T16, a due-diligence study of whether AI assessment gives meaningful insight. Every AI task below (S7-T1 to S7-T5, D18; S7-T14 no longer, user 2026-12-09) waits for its result and for the user's go. If the answer is no, the AI tasks are dropped or reshaped; if yes, they resume in the order below, adjusted by what S7-T16 found.
 | Step | Task | Who | Size | Starts when |
@@ -204,7 +208,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 - Not a conflict-prone file this time, but `lib/schemas/pr-metadata.ts` and the metadata type change: S7-T9 starts after this is merged.
 **Tests (kimchi, after merge):** all fields mapped; no release gives null; a failed `repos.get` still returns the PR; a website that isn't http(s) gives null; the schema rejects a malformed `repository`.
 
-## S7-T9. Results page in reading order (takoyaki, M) — in review (#178); added by the user, 2026-12-05
+## S7-T9. Results page in reading order (takoyaki, M) — merged (#178, 2026-12-18); added by the user, 2026-12-05
 **Decisions in #178 (takoyaki, accepted by mochi 2026-12-17):**
 - Links: the project link opens the meta line, and the PR link covers only the title, since links can't nest.
 - Dates are shown in UTC ("Dec 3, 2026", with the full time in the tooltip). An unparseable `createdAt` drops "· opened".
@@ -213,6 +217,9 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 - The help button is left to S7-T7.
 - `PRDashboard` is split into FilesBySeverity and LineChangesCard, and `BlastRadiusCard` becomes BlastRadiusSection.
 - Files to look at stays full width (D19).
+**Fixes after the user's manual check 1 (fixtures#14, 2026-12-18; takoyaki, e615b94):**
+- From 1024 to 1279 px, Blast radius "Largest file" puts its path and line text on a full-width line under the label and badge, through a new `wide` option on `MetricRow`. It applies only when the row has a level badge; without one (no JS/TS lines), the row keeps its two-column layout, since the text otherwise drew over the label (d04f5f4, after banh-mi's re-review).
+- At 640 px and below, Affected areas shows full paths with `BreakablePath`, like Changed files' phone list.
 **Why (user, 2026-12-05):** "I think we need to organize the way the information is presented on the analysis result page. Currently the result page looks visually appealing because there is right mix of text and visual elements however, when you actually use the anlaysis results, I find that I have to jump between each sections a lot of times to really comprehend the results."
 **Depends on:** D16 (layout) and S7-T8 (repository info) merged. Built from the merged prototype.
 **Order, top to bottom, left to right (user):**
@@ -550,5 +557,42 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 - Agents don't run `npm run e2e:record` or `npm run e2e`. After the merge, the user re-records and runs the specs.
 **Tests (kimchi):** replay returns the recorded repository and release, and a recorded 404 gives null.
 
-## S7-T36. CDN in front of the site against floods (the user + boba, S) — merged (#176), deployed (#177); rollout by the user; added by the user, 2026-12-17
+## S7-T36. CDN in front of the site against floods (the user + boba, S) — done 2026-12-17 (#176, fix #179; rolled out and checked by the user); added by the user, 2026-12-17
 The brief is in the private notes (`private/HOSTING-AND-SECURITY.md`, S7-T36). The PR stays general: a CDN in front of the site absorbs request floods, and the per-visitor limit keeps counting the real visitor. Rollout steps and manual checks are for the user.
+
+## S7-T37. Results page fixes from the #178 checks (takoyaki, XS–S) — in review (#183); added by the user, 2026-12-18
+**Decision in #183 (takoyaki, accepted by mochi 2026-12-18):** Changed files keeps `PathCell`, which cuts the end of the folder and keeps the file name. The start cut is a new `StartCutPath` (an rtl box with an ltr `<bdi>`), used in Affected areas above 640 px and in the Modules chips.
+**Fixes after the user's manual checks (2026-12-18):** at 375 px, Blast radius "Largest file" gets its own full-width line, like Changed files, so the file name isn't split. In Affected areas the path gets its own full line at every width, with status and badge below; this replaces S7-T9's one-line row above 640 px.
+**Depends on:** #178 (S7-T9) merged; it changes the same components. Found by the user in the #178 manual checks; causes from banh-mi.
+- **"Analyze another PR" always on the right.** At 768 px the button wraps onto its own line and sits on the left. In `PRLine.tsx` nothing pushes it right once the row wraps (e.g. `ml-auto`, or `justify-between` on the wrapping row).
+- **Paths cut from the start (decision, user 2026-12-18; `docs/DESIGN-DECISIONS.md`):** when a path doesn't fit, keep the file name and cut from the start: "…auth/session.ts", not "src/auth/session…". Covers the Affected areas rows above 640 px (`AffectedAreas.tsx`, today `min-[641px]:truncate`), Blast radius → Modules chips (`ModuleList.tsx`, today "src/a…" at 1024 px in the narrow third column) and any other path cut at the end. Changed files' `PathCell` already keeps the file name; reuse it if it fits.
+**Tests (kimchi):** the button keeps its right-alignment class; each changed path renders with the start-cut pattern (classes and structure only; the look is a manual check).
+**Acceptance:** "Manual checks" note: 768 px, the button on the right; 1024 px, Modules chips show the file or folder name; 1280 px, Affected areas → Auth reads "…auth/session.ts" and "…security/csrf.ts" (fixtures#14); 375 px unchanged (full paths, from #178).
+
+## S7-T38. Results grid without gaps (takoyaki, S) — back in Sprint 7 (user, 2026-12-18; was S8-L1, then S7.1-T1); added by the user, 2026-12-18
+**Depends on:** D22 merged (it changes D16's layout); S7-T37 merged (same components).
+From 1024 px, build D22's packed layout in the results page (today `PRResults.tsx` is a 2-column CSS grid, so each row is as tall as its taller card, and `lg:row-span-2` on Files by severity leaves a hole beside the shorter side). Below 1024 px, the one-column order from S7-T9 stays. The skeleton (`PRResultsSkeleton.tsx`) matches, so nothing jumps. If S7-T15 (Vite) has merged by then, the file names may differ; build on the current frontend.
+**Tests (kimchi):** below 1024 px the section order is unchanged; from 1024 px the DOM order is the one D22 states (screen readers follow the DOM, not the columns).
+**Acceptance:** matches D22; "Manual checks" note at 1024 and 1280 px with fixtures#14 and a PR with no findings: no hole under Project info or beside Files by severity.
+
+## S7-T39. R001 and R002 gaps found by the rule benchmark (boba, S) — added by the user, 2026-12-18
+**Why:** E1's benchmark (`scripts/rule-eval/`, #181) and kimchi's fixtures#16 found gaps listed in `docs/KNOWN-LIMITATIONS.md`. This is the first rule change since the baseline, so it also gives E1 its "after" run.
+**R001 (auth paths, `lib/diff/regex/paths.ts`):**
+- A keyword inside parentheses, such as a Next.js route group: `app/(auth)/page.tsx`.
+- New keywords: `sign-in`, `signin`, `sign-up`, `signup`.
+- A keyword after a camelCase capital mid-name (user, 2026-12-18): `useAuth.ts`, `getSession.ts`. Expect new false alarms such as `useSessionStorage.ts`; the benchmark shows the cost.
+**R002 (removed permission checks):**
+- Checks written with optional chaining: `if (!user?.isAdmin)`.
+- Removed login checks such as `if (!session?.user)` with a redirect.
+**Labels (user, 2026-12-18):** an auth file is code that handles sign-in, sessions or permissions (hooks, services, middleware, auth route groups); UI that only calls it (`LogoutButton.tsx`) isn't. The E1 labels already follow this; don't relabel to fit the new output.
+**Benchmark:** run `npm run rule-eval -- --out scripts/rule-eval/results/<date>-r001-r002.txt` on the branch and commit it. Report the before and after precision and recall per rule to mochi.
+**Tests (kimchi):** each new match and each case that must stay unflagged (`author.ts`, `authority/`, a keyword mid-word in lowercase).
+**Docs (mochi, on merge):** RULES.md for R002's wider scope; KNOWN-LIMITATIONS for what's fixed and any new false alarms.
+
+## S7-T40. "Summary" sub-heading in Blast radius (takoyaki, XS) — polish; added by the user, 2026-12-18
+**Why (user):** "for consistency we do need a sub header": Affected areas has one, the rows before it don't.
+**Depends on:** D23 merged; S7-T37 (#183) merged, since it changes `BlastRadius.tsx`.
+- An `h3` "Summary" above the Files, Modules and Largest file rows in `BlastRadiusDetails` (`app/components/BlastRadius.tsx`), styled like the "Affected areas" `h3`. "Summary" is the user's name; the top of the page has no visible "Summary" heading, so there's no clash.
+- The skeleton (`BlastRadiusSkeleton.tsx`) gets a placeholder of the same height.
+**Tests (kimchi):** the section has level-3 headings "Summary" then "Affected areas", in that order, under the "Blast radius" `h2`.
+**Acceptance:** matches D23; "Manual checks" note at 375 and 1280 px: "Summary" lines up with "Affected areas" from 1024 px, and nothing jumps when results replace the skeleton.

@@ -113,16 +113,17 @@ describe('severity labels use SEVERITY_LABEL everywhere', () => {
 
   it('in the skeleton', () => {
     const { container } = render(<PRResultsSkeleton />)
-    // Every round label except the three blast-radius levels (SkBadge, no font-medium), which
-    // aren't severities. A severity skeleton that went back to SkBadge would make that 4.
+    // Every round label except the five blast-radius levels (SkBadge, no font-medium), which
+    // aren't severities: the summary tile, the section's level, and Files, Modules and Largest
+    // file (D16). A severity skeleton that went back to SkBadge would make that 6.
     const all = severityLabels(container)
     const levels = all.filter((el) => !el.classList.contains('font-medium'))
     const labels = all.filter((el) => el.classList.contains('font-medium'))
 
-    expect(levels).toHaveLength(3)
+    expect(levels).toHaveLength(5)
 
-    // 12: summary 1, Risk indicators 3 (RULE_GROUPS), table 5 (PATHS), phone list 3 (PHONE_PATHS).
-    expect(labels).toHaveLength(12)
+    // 10: summary 1, Risk indicators 3 (RULE_GROUPS), table 3 and phone list 3 (PATHS).
+    expect(labels).toHaveLength(10)
     for (const label of labels) {
       expect(label).toHaveClass(...SEVERITY_SIZE)
     }

@@ -1,0 +1,60 @@
+# The production server (S7.1-T1). The Ansible playbook (infra/ansible) installs this file on the
+# server; a deploy never changes it, so a change here needs a playbook run. A deploy runs, through
+# the deploy user's forced command (infra/ansible/roles/deploy_user):
+#   TAG=<commit sha> docker compose pull && TAG=<commit sha> docker compose up -d --wait
+# A rollback is the same command with an older sha whose images are still in the registry.
+#
+# Both containers use the host's network instead of published ports. Docker writes its own
+# firewall rules for published ports, and those skip ufw, so the CDN-only rules would silently
+# stop working. On the host's network, ufw applies as it does to any other program, and Caddy sees
+# each visitor's real address over IPv4 and IPv6. `app` listens on 127.0.0.1 only.
+
+name: pr-intelligence
+
+x-hardening: &hardening
+  restart: unless-stopped
+  network_mode: host
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  # Docker's own log of each container's output, kept small. Neither container logs visitors.
+  logging:
+    driver: local
+    options:
+      max-size: 5m
+      max-file: "2"
+
+services:
+  app:
+    <<: *hardening
+    image: ghcr.io/paulleephp/pr-intelligence/app:${TAG:?set TAG to the commit sha to run}
+    # Only GITHUB_TOKEN. The file lives on the server only, readable by root and the deploy user.
+    env_file: /etc/pr-intelligence.env
+    tmpfs:
+      - /tmp:size=64m
+    # Leaves room for Caddy, SSH and Docker on the 1 GB server.
+    mem_limit: 600m
+    memswap_limit: 600m
+    # Lets running requests finish (server/index.ts); `up --wait` waits for the health check.
+    stop_grace_period: 10s
+
+  web:
+    <<: *hardening
+    image: ghcr.io/paulleephp/pr-intelligence/web:${TAG:?set TAG to the commit sha to run}
+    cap_add: [NET_BIND_SERVICE]
+    volumes:
+      # The CDN's origin certificate, put on the server by hand, never in the repo or an image.
+      - /etc/caddy/origin:/etc/caddy/origin:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    tmpfs:
+      - /tmp:size=16m
+    mem_limit: 128m
+    memswap_limit: 128m
+    depends_on:
+      app:
+        condition: service_healthy
+
+volumes:
+  caddy-data:
+  caddy-config:

@@ -48,7 +48,7 @@ describe('RiskIndicator', () => {
     })
   })
 
-  // PRDashboard shows the unscanned count when there are findings.
+  // FilesBySeverity shows the unscanned count when there are findings.
   it('shows neither the no-findings message nor the unscanned note when there are findings', () => {
     render(
       <RiskIndicator

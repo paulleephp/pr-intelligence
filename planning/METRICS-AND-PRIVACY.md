@@ -47,6 +47,8 @@ For a failed analysis: the time, the error type and the duration only, **with no
 >
 > **IP addresses.** To stop one visitor from using up the service, the server counts requests per IP address for a short time. The counts are kept in memory only.
 >
+> **Cloudflare.** The site is served through Cloudflare, which protects it from floods of requests. Cloudflare sees your IP address and the pages and links you request, under its own privacy policy. (Added 2026-12-17, S7-T36: the user approves this wording with the rest.)
+>
 > **GitHub.** We fetch the pull request from GitHub. The author's picture loads from GitHub directly, so GitHub can see your IP address. GitHub's own privacy policy covers that.
 >
 > **Your choices.** A link or repository name can contain a username. To ask what we have saved about your repository, or to have it deleted, email us at [address as text].

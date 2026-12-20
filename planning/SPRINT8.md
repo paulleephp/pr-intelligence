@@ -1,4 +1,6 @@
-# Sprint 8 (draft): saved AI results
+# Sprint 8 (draft): AI assessment, then saved AI results
+
+**First: the AI work moved from Sprint 7 (user, 2026-12-18).** S7-T16 (due diligence) first, then S7-T1 to S7-T5, S7-T27 and D21 as S7-T16 decides. Their IDs stay S7-T*; the specs and briefs stay in `SPRINT7.md` and `SPRINT7-TASKS.md`. Saved AI results (below) come after.
 
 User's draft, not scoped yet. Some lines predate the Claude-only decision (`docs/DESIGN-DECISIONS.md`): "different LLM" and "via which platform" no longer apply.
 
@@ -14,7 +16,7 @@ User's draft, not scoped yet. Some lines predate the Claude-only decision (`docs
 - user should have option to 'flush' ai data.
 - if LLM data retrieval fails, we should show the error
 
-## S8-R1. Research: hosting options — brief in `private/HOSTING-AND-SECURITY.md` (gitignored)
+## S8-R1. Research: hosting options — **dropped (user, 2026-12-20): the app stays on our own server**; brief and decision in `private/HOSTING-AND-SECURITY.md` (gitignored)
 
 ## S8-C1. Renumber the rules R01 to R10 (boba, then kimchi; S–M) — next sprint, after S7-T26 and S7-T23 merge; added by the user, 2026-12-12
 **Why (user, 2026-12-12):** with eight IDs retired (R003, R004, R005, R006, R009, R011, R017, R018), the numbering has many gaps. Two-digit IDs start a new series, so a new ID can never be confused with an old three-digit one; this replaces "retired IDs are never reused" (`docs/DESIGN-DECISIONS.md`).

@@ -4,6 +4,8 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 
 ## Sprints
 
+**Numbering (user, 2026-12-19):** sprints after Sprint 7 are numbered 7.1, 7.2, 7.3 and so on. The Sprint 8 and 9 drafts get the next 7.x number when they're scheduled. Each one has its own branch, `sprint-7.<n>`, and task IDs like `S7.1-T1`.
+
 | Sprint | Focus | Status |
 |--------|-------|--------|
 | **1** | Foundation: Next.js app, repo structure, Octokit integration | Done |
@@ -12,8 +14,10 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 | **4** | Blast-radius metrics (file count, directory spread, test-to-code ratio); R018 script permission change; line numbers and IDs on findings; R001/R014/R011 path matching | Done and released 2026-11-25 (`SPRINT4.md`) |
 | **5** | Polish: R007 secret detection false alarms and slowdowns, app subtitle, screenshots, Pages site, phone layout; CI and deploy to our own server | Done and released 2026-12-03, the first deploy to `prrev.you` (`release-2026-12-03-1`). P15 (user's regex refactor) moved to the iteration after Sprint 6 (`POLISH-TASKS.md`) |
 | **6** | Design: the approved prototype applied to the app (palette, fonts, logo, favicon), with room for polish, and a limit on requests per visitor | Done and released 2026-12-06 (`release-2026-12-06-3`): the design, the landing page, files by type, the per-visitor and 300-file limits, and the Hono API server with static pages |
-| **7** | Optional AI assessment of flagged JS/TS findings, with the user's own Anthropic key (Claude only), no database (CI moved to Sprint 5) | In progress (`SPRINT7.md`, `SPRINT7-TASKS.md`), branch `sprint-7` from 2026-12-06 |
-| **8** | Saved AI results (draft, not scoped) | Draft (`SPRINT8.md`) |
+| **7** | Results page in reading order, the gap-free grid, repository info, rule fixes, the Vite frontend and the CSP. The AI assessment it was planned for moved to Sprint 8 (user, 2026-12-18) | In progress (`SPRINT7-TASKS.md`), branch `sprint-7` from 2026-12-06 |
+| **7.1** | Deploy as code: Docker Compose on the server instead of systemd and the hand-run setup, an Ansible playbook for the host, and the CDN settings in Terraform (S7.1-T1). Top priority (user, 2026-12-19) | In progress (`SPRINT7.1.md`), branch `sprint-7.1` from `sprint-7`; ships together with Sprint 7 in one release (user, 2026-12-20) |
+| **7.2** | Faster page loads: the HTML pages cached at the CDN's edge, cleared on every deploy (S7.2-T1) | Planned (`SPRINT7.2.md`); its own release after 7.1 |
+| **8** | Optional AI assessment of flagged JS/TS findings with the user's own Anthropic key (moved from Sprint 7; S7-T16 due diligence first), then saved AI results (draft) | Draft (`SPRINT8.md`; AI briefs in `SPRINT7.md`, `SPRINT7-TASKS.md`) |
 | **9** | Release readiness: LLM response validation, docs, demos of failure cases, v1.0.0 (draft, not scoped) | Draft (`SPRINT9.md`) |
 | Later | See "Later" below | Unscheduled |
 

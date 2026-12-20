@@ -1,0 +1,6 @@
+app_host_base: /opt/pr-intelligence
+# Holds GITHUB_TOKEN, and nothing else. compose.yaml gives it to the app container.
+app_host_env_file: /etc/pr-intelligence.env
+# The CDN's origin certificate, cert.pem and key.pem, put here by hand.
+app_host_origin_dir: /etc/caddy/origin
+app_host_swap_size: 2G

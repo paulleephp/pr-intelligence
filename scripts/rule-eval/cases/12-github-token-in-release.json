@@ -1,0 +1,14 @@
+{
+  "id": "github-token-in-release",
+  "description": "Release script hard-codes a GitHub token",
+  "source": "realistic, written for E1",
+  "expected": ["R007"],
+  "notes": "Made-up token body.",
+  "files": [
+    {
+      "filename": "scripts/release.ts",
+      "status": "modified",
+      "patch": "@@ -4,1 +4,1 @@\n-const octokit = new Octokit({ auth: process.env.GITHUB_TOKEN })\n+const octokit = new Octokit({ auth: 'ghp_Q8kZ2rT5vX9mB3nL7pW1yC4hJ6dF0sA2eG8u' })"
+    }
+  ]
+}

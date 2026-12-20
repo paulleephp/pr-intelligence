@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# The deploy key's forced command (S7.1-T1): the key can run this and nothing else. The workflow
+# sends the commit sha to run as its whole command: ssh <server> <sha>. A rollback sends an older one.
+set -euo pipefail
+[[ ${SSH_ORIGINAL_COMMAND:-} =~ ^[0-9a-f]{40}$ ]] || { echo "Send a 40-character commit sha" >&2; exit 2; }
+cd /opt/pr-intelligence && export TAG=$SSH_ORIGINAL_COMMAND && docker compose pull --quiet && docker compose up --detach --wait --wait-timeout 90

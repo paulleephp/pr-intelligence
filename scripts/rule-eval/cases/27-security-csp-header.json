@@ -1,0 +1,13 @@
+{
+  "id": "security-csp-header",
+  "description": "Adds a host to the Content-Security-Policy",
+  "source": "realistic, written for E1",
+  "expected": ["R014"],
+  "files": [
+    {
+      "filename": "src/security/csp.ts",
+      "status": "modified",
+      "patch": "@@ -3,2 +3,2 @@\n   'script-src': [\"'self'\", 'https://js.stripe.com'],\n-  'connect-src': [\"'self'\"],\n+  'connect-src': [\"'self'\", 'https://api.example-analytics.com'],"
+    }
+  ]
+}
