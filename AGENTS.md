@@ -36,7 +36,7 @@ Rules and severity are fully deterministic; no AI is involved in detection or se
 | DB management | Supabase MCP server (agents manage schema and migrations through it; see `planning/SPRINT8.md`) |
 | Testing | Vitest; Playwright e2e specs in `e2e/`, run by the user only |
 | CI/CD | GitHub Actions: CI on every PR (`checks`, P17, #61); deploy on merge to `main` (P18) |
-| Hosting | Our own server, deployed on merge to `main`. Details are private: `private/HOSTING-AND-SECURITY.md` |
+| Hosting | Our own server behind a CDN. Docker Compose runs two images (`app`: the Hono API, `web`: Caddy and the static pages), built in CI and deployed on merge to `main` (S7.1-T1). The CDN settings are in Terraform (`infra/terraform/`) and the host setup is an Ansible playbook (`infra/ansible/`), both run by the user; agents run only `terraform fmt`/`validate` and `ansible-lint`/`--syntax-check`. Details are private: `private/HOSTING-AND-SECURITY.md` |
 
 ### Core Principles
 

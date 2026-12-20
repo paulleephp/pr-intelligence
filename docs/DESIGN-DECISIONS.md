@@ -38,6 +38,7 @@ Each rule, what it flags and its history: [RULES.md](RULES.md).
 - **Repository details never block the PR (S7-T8, 2026-12-17):** they cost two more GitHub requests (three per `/api/pr`). If either fails, the PR still loads with the name and link from the PR; stars and forks are then unknown, not 0. A website is shown only if it's an `http(s)` URL.
 - **A CDN in front of the site (S7-T36, 2026-12-17):** it absorbs request floods, caches the static files and blocks bursts on `/api/` before they reach the server, which only accepts traffic from the CDN. The per-visitor limit still counts each visitor's real address, which the CDN passes on and the server trusts only from the CDN's ranges.
 - **No PRs over 300 changed files (2026-12-04):** they're refused before any files are fetched, because every 100 files cost another GitHub request. There's no partial analysis, so a report always covers the whole PR.
+- **Deploy as code (2026-12-20, S7.1-T1):** the server runs two Docker images with Docker Compose, built in CI and tagged by commit, instead of a hand-run setup and release script. The CDN settings are Terraform code and the host setup is an Ansible playbook. A deploy only says which commit's images to run, and a rollback runs an older one.
 
 ## Planned features
 

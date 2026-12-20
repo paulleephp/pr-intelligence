@@ -1,5 +1,7 @@
 # Sprint 7.1: deploy as code
 
+**Released 2026-12-20** together with Sprint 7 (`release-2026-12-20-4`): S7.1-T1 (#186, plus playbook fixes #188 and #189). S7.1-T2 is due 2026-12-27.
+
 Top priority (user, 2026-12-19): "we need to use terraform and docker compose. Seeing a script to do manual deployment is a red flag."
 
 **Branch:** `sprint-7.1`, made from `origin/sprint-7` (user, 2026-12-19). Task branches start from `origin/sprint-7.1`, and their PRs target it. **Sprint 7 ships together with 7.1 (user, 2026-12-20):** there's no separate Sprint 7 release. The user merges `sprint-7.1` → `staging` → `main` once, and any Sprint 7 work merged after 2026-12-19 is merged into `sprint-7.1` before that.
