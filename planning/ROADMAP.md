@@ -4,7 +4,13 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 
 ## Sprints
 
-**Numbering (user, 2026-12-19):** sprints after Sprint 7 are numbered 7.1, 7.2, 7.3 and so on. The Sprint 8 and 9 drafts get the next 7.x number when they're scheduled. Each one has its own branch, `sprint-7.<n>`, and task IDs like `S7.1-T1`.
+**Numbering (user, 2026-12-20):** releases are semver tags, and each release has its own branch, `release-<version>`.
+- **v0.7.0:** Sprint 7 + 7.1, live 2026-12-20 (`159bfda`, also tagged `release-2026-12-20-4`).
+- **v0.7.1:** the current `sprint-7.2` content (#191), including the rollback test.
+- **v0.7.2:** the rest of Sprint 7.2, on branch `release-0.7.2`.
+- **Planned work:** Sprint 7.3 becomes `release-0.7.3`.
+
+The Sprint 8 and 9 drafts take the next version numbers when they're scheduled. (From 2026-12-19 to 2026-12-20, sprints after 7 were numbered 7.1, 7.2, 7.3.)
 
 | Sprint | Focus | Status |
 |--------|-------|--------|

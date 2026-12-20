@@ -1,8 +1,8 @@
-# Sprint 7.3
+# Sprint 7.3 (release 0.7.3)
 
-Its own release, after 7.2.
+Its own release, after v0.7.2.
 
-**Branch:** `sprint-7.3`, made from `main` after the 7.2 release. Task PRs target it.
+**Branch:** `release-0.7.3`, made from `main` after v0.7.2 ships. Task PRs target it.
 
 ## S7.3-T1. Keep `staging` in step with `main` after each release (boba, XS); added by the user, 2026-12-20
 **Why (user, 2026-12-20):** each `staging` → `main` merge creates a merge commit that exists only on `main`. The next sprint branch starts from `main`, so its PR into `staging` lists all those old merge commits as new (#191 showed #78, #97, #126 and #190).
