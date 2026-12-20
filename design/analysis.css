@@ -184,11 +184,10 @@
   white-space: nowrap;
 }
 /* D22: from 1024 px two independent columns (.col), each stacking its cards
-   with no gaps. Left: Project info, Line changes, Files by type. Right: Risk
-   indicators, Files by severity; with no findings, Files by type instead.
-   Screen readers and Tab follow the DOM: the left column, then the right.
-   .full cards take the whole width. Below 1024 px, one column in the D16 order:
-   the app renders the cards flat there; the prototype uses `order`. */
+   with no gaps, from the least to the most detailed. Left: Project info, Risk
+   indicators. Right: Line changes, Files by severity, Files by type. The DOM is
+   in the D16 order, so screen readers, Tab and the one column below 1024 px
+   follow it. .full cards take the whole width. */
 .sections {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -415,28 +414,6 @@ tbody td:nth-child(2) {
   }
   .col {
     display: contents;
-  }
-  .col > :first-child {
-    order: 1;
-  }
-  .col + .col > :first-child {
-    order: 2;
-  }
-  .col > :nth-child(2) {
-    order: 3;
-  }
-  .col + .col > :nth-child(2) {
-    order: 4;
-  }
-  .col > :nth-child(3) {
-    order: 5;
-  }
-  .sections > .full {
-    order: 6;
-  }
-  /* grid-alt.html: the DOM is already in the D16 order. */
-  .sections.alt .col > * {
-    order: 0;
   }
 }
 @media (max-width: 640px) {
