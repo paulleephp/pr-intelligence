@@ -1,6 +1,6 @@
 /**
- * app/components/PRResultsSkeleton.tsx: the loading skeleton follows the results' order (D16,
- * S7-T9), so nothing jumps when the results arrive. It has the layout of a PR with findings. Its
+ * app/components/PRResultsSkeleton.tsx: the loading skeleton follows the results' columns and
+ * order (D16, D22, S7-T9, S7-T38), so nothing jumps when the results arrive. It has the layout of a PR with findings. Its
  * cards have no headings, so each is found by what it shows.
  */
 import { render } from '@testing-library/react'
@@ -42,27 +42,28 @@ describe('PRResultsSkeleton', () => {
     expect(summary.lastElementChild?.querySelector('.h-2\\.5')).not.toBeNull()
   })
 
-  it('fills the grid like the results: Project info, Risk indicators, Line changes, Files by severity over two rows, Files by type', () => {
+  it('fills the two columns like the results: Project info and Risk indicators left, Line changes, Files by severity and Files by type right', () => {
     const { parts } = renderSkeleton()
-    const cells = [...parts[1].children]
+    const grid = parts[1]
+    const columns = [...grid.children] as HTMLElement[]
 
-    expect(cells).toHaveLength(5)
-    expect(labels(cells[0])).toEqual(['Stars', 'Forks'])
-    expect(cells.map((cell) => cell.classList.contains('lg:row-span-2'))).toEqual([
-      false,
-      false,
-      false,
-      true,
-      false,
-    ])
+    expect(columns).toHaveLength(2)
+    for (const column of columns) {
+      expect(column).toHaveClass('contents', 'lg:flex', 'lg:flex-col')
+    }
+    const [left, right] = columns.map((column) => [...column.children])
+    expect(left).toHaveLength(2)
+    expect(right).toHaveLength(3)
+    expect(grid.querySelector('[class*="row-span"]')).toBeNull()
+    expect(labels(left[0])).toEqual(['Stars', 'Forks'])
+    // Line changes: four tiles, as in LineChangesCard.
+    expect(right[0].querySelector('.grid')?.children).toHaveLength(4)
     // Files by severity: one row per level, Critical to None.
-    expect(cells[3].querySelectorAll('.grid')).toHaveLength(5)
-    const typeRows = [...cells[4].querySelectorAll('div')].filter(
+    expect(right[1].querySelectorAll('.grid')).toHaveLength(5)
+    const typeRows = [...right[2].querySelectorAll('div')].filter(
       (div) => div.className === FILE_TYPE_ROW,
     )
     expect(typeRows).toHaveLength(3)
-    // Line changes: four tiles, as in LineChangesCard.
-    expect(cells[2].querySelector('.grid')?.children).toHaveLength(4)
   })
 
   it('gives Blast radius its four rows and two area placeholders', () => {
