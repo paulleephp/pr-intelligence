@@ -7,7 +7,10 @@
     suites: "{{ ansible_facts['distribution_release'] }}"
     components: stable
     signed_by: https://download.docker.com/linux/ubuntu/gpg
+  register: docker_repo
 
+# A preview (--check) doesn't add the repository, so on a server without it there is nothing to
+# install from yet: the preview skips the next two tasks.
 - name: Install Docker
   ansible.builtin.apt:
     name:
@@ -18,6 +21,7 @@
     state: present
     update_cache: true
     cache_valid_time: 3600
+  when: not (ansible_check_mode and docker_repo is changed)
 
 # Containers with `restart: unless-stopped` come back after a reboot once Docker starts.
 - name: Start Docker now and at boot
@@ -25,3 +29,4 @@
     name: docker
     state: started
     enabled: true
+  when: not (ansible_check_mode and docker_repo is changed)
