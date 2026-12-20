@@ -45,7 +45,10 @@ jobs:
       - name: Check that the Dockerfile's Node matches .nvmrc
         run: grep -q "node:$(tr -d '[:space:]' < .nvmrc)-slim@sha256:" Dockerfile
       - name: Check compose.yaml
-        run: TAG=$GITHUB_SHA docker compose config --quiet --no-env-resolution
+        # The env file lives on the server only; the runner's Compose wants it to exist even unread.
+        run: |
+          sudo touch /etc/pr-intelligence.env
+          TAG=$GITHUB_SHA docker compose config --quiet --no-env-resolution
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Build app
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
