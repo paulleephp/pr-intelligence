@@ -1,4 +1,4 @@
-// Class lists several sections share (design/components.css: .card, .card-title, .label,
+// Class lists several sections share (design/css/components.css: .card, .card-title, .label,
 // .inset, .count). Phone styles come first; 641 px and up is the desktop layout.
 export const CARD = 'rounded-card border border-border bg-card p-4 min-[641px]:p-6'
 
@@ -12,7 +12,8 @@ export const INSET = 'rounded-inset border border-border bg-inset'
 export const PILL =
   'inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-2.5 py-px font-medium text-xs'
 
-// A small mono tag: a module in Blast radius, a topic in Project info (design/components.css .chip).
+// A small mono tag: a module in Blast radius, a topic in Project info
+// (design/css/components.css .chip).
 export const CHIP =
   'rounded border border-border px-1.5 py-px font-mono text-secondary text-xs leading-[normal]'
 
