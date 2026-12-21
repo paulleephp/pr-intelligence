@@ -113,11 +113,24 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The tag is v<version> from package.json. A re-run of the same commit finds its tag and skips;
+      # a new commit with the same version fails, and the release stays live without a tag.
       - name: Tag the release
         run: |
-          tagged=$(gh api "repos/$GH_REPO/git/matching-refs/tags/release-" --paginate --jq '.[].object.sha')
-          if grep -qx "$GITHUB_SHA" <<< "$tagged"; then
-            echo "This commit already has a release tag"
+          version=$(jq -r .version package.json)
+          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::package.json version $version isn't X.Y.Z"; exit 1; }
+          tag="v$version"
+          # Only a missing tag counts as untagged; any other API error stops the job.
+          if ! tagged=$(gh api "repos/$GH_REPO/commits/refs/tags/$tag" --jq .sha 2>&1); then
+            [[ $tagged == *"No commit found"* ]] || { echo "::error::Couldn't read $tag: $tagged"; exit 1; }
+            tagged=
+          fi
+          if [[ $tagged == "$GITHUB_SHA" ]]; then
+            echo "$tag is already on this commit"
             exit 0
           fi
-          gh release create "release-$(date -u +%Y-%m-%d)-$GITHUB_RUN_NUMBER" --target "$GITHUB_SHA" --generate-notes
+          [[ -z $tagged ]] || { echo "::error::$tag is already on $tagged. Bump the version in package.json"; exit 1; }
+          gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --generate-notes
