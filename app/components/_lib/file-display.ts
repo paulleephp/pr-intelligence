@@ -3,7 +3,7 @@ import type { UnscannedFile, UnscannedReason } from '@/lib/types/pr/metadata'
 import type { PRStatus } from '@/types/pr/metdata'
 import type { PRStateStyle } from '@/types/ui/report'
 
-// design/components.css: status text on a transparent badge, so severity stays the
+// design/css/components.css: status text on a transparent badge, so severity stays the
 // loudest color in a row. "modified" is neutral and doesn't look like medium severity.
 const STATUS_BADGE = 'border-status-border bg-transparent'
 
