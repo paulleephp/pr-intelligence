@@ -6,7 +6,7 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 
 **Numbering (user, 2026-12-20):** releases are semver tags, and each release has its own branch, `release-<version>`.
 - **v0.7.0:** Sprint 7 + 7.1, live 2026-12-20 (`159bfda`, also tagged `release-2026-12-20-4`).
-- **v0.7.1:** the current `sprint-7.2` content (#191), including the rollback test.
+- **v0.7.1:** the `sprint-7.2` content (#191) plus version tags (#195). Live 2026-12-21 (`ef13d82`); the rollback test passed (Rollback to v0.7.0, then deploy forward).
 - **v0.7.2:** the rest of Sprint 7.2, on branch `release-0.7.2`.
 - **Planned work:** Sprint 7.3 becomes `release-0.7.3`.
 
@@ -22,7 +22,7 @@ The Sprint 8 and 9 drafts take the next version numbers when they're scheduled. 
 | **6** | Design: the approved prototype applied to the app (palette, fonts, logo, favicon), with room for polish, and a limit on requests per visitor | Done and released 2026-12-06 (`release-2026-12-06-3`): the design, the landing page, files by type, the per-visitor and 300-file limits, and the Hono API server with static pages |
 | **7** | Results page in reading order, the gap-free grid, repository info, rule fixes, the Vite frontend and the CSP. The AI assessment it was planned for moved to Sprint 8 (user, 2026-12-18) | Released 2026-12-20 together with 7.1 (`release-2026-12-20-4`). Unfinished tasks keep their S7 IDs and continue on `sprint-7.2` (status on the Fizzy board) |
 | **7.1** | Deploy as code: Docker Compose on the server instead of systemd and the hand-run setup, an Ansible playbook for the host, and the CDN settings in Terraform (S7.1-T1). Top priority (user, 2026-12-19) | Released 2026-12-20 (`release-2026-12-20-4`). S7.1-T2 (removing the old deploy scripts) is due 2026-12-27 |
-| **7.2** | Faster page loads: the HTML pages cached at the CDN's edge, cleared on every deploy (S7.2-T1) | Next (`SPRINT7.2.md`), branch `sprint-7.2` from `main` after the 7.1 release |
+| **7.2** | Faster page loads: the HTML pages cached at the CDN's edge, cleared on every deploy (S7.2-T1) | v0.7.1 released 2026-12-21 (part of it, with version tags). The rest is v0.7.2 on branch `release-0.7.2` (`SPRINT7.2.md`) |
 | **7.3** | `staging` kept in step with `main` after each release (S7.3-T1) | Planned (`SPRINT7.3.md`) |
 | **8** | Optional AI assessment of flagged JS/TS findings with the user's own Anthropic key (moved from Sprint 7; S7-T16 due diligence first), then saved AI results (draft) | Draft (`SPRINT8.md`; AI briefs in `SPRINT7.md`, `SPRINT7-TASKS.md`) |
 | **9** | Release readiness: LLM response validation, docs, demos of failure cases, v1.0.0 (draft, not scoped) | Draft (`SPRINT9.md`) |

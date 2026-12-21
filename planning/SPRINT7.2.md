@@ -3,10 +3,9 @@
 Its own release, after Sprint 7 + 7.1 (user, 2026-12-20).
 
 **Releases (user, 2026-12-20):**
-- **v0.7.1:** what's on `sprint-7.2` when #191 merges, including the rollback test.
-- **v0.7.2:** the rest, on branch `release-0.7.2`, made from `main` after v0.7.1 ships. Open PRs are retargeted to it then.
-
-**Branch until v0.7.1:** `sprint-7.2`, made from `main` after the 7.1 release. Task PRs target it. Sprint 7 tasks that weren't finished keep their S7 IDs, and their PRs target `sprint-7.2` too.
+- **v0.7.1, released 2026-12-21 (`ef13d82`):** #191 (D22, D24, S7-T38, S7.2-T3's version bump) plus #195, which carried S7.2-T3's workflow changes. #194 had been merged without them. The rollback test passed.
+- **v0.7.2:** the rest, on branch `release-0.7.2`, made from `main` on 2026-12-21. Task PRs target it.
+ Sprint 7 tasks that weren't finished keep their S7 IDs, and their PRs target `sprint-7.2` too.
 
 ## S7.2-T1. Cache the HTML pages at the CDN's edge (boba, S); added by the user, 2026-12-20
 Hashed files are already served from the CDN's edge, but every page load still fetches its HTML from the server. A cache rule (Terraform) keeps the pages at the edge, and each deploy and rollback clears that cache, so visitors never get old pages. The brief is in the private notes (`private/HOSTING-AND-SECURITY.md`, S7.2-T1). The workflow changes go to the user to commit.
@@ -18,7 +17,7 @@ D24 moves `design/`'s CSS files into `design/css/`. Fix the comments that point 
 
 Comments only, with no change in behaviour. `npm run check` passes.
 
-## S7.2-T3. Version tags for releases (boba, XS–S): before the rollback test (#191); added by the user, 2026-12-20
+## S7.2-T3. Version tags for releases (boba, XS–S): done, live in v0.7.1 (#194, #195); added by the user, 2026-12-20
 **Why (user, 2026-12-20):** "switch to version tags". Releases get semver tags (`v0.7.0`, `v0.7.1`, …) instead of `release-YYYY-MM-DD-N`. It ships in the release used for the rollback test, so that test exercises the new tags.
 **Files:** `.github/workflows/deploy.yml` and `rollback.yml` (**the user commits these**), `package.json` (`version`), and `deploy/check-site.sh` if it mentions tags.
 - **The version comes from `package.json`** at the deployed commit. Each release bumps it: minor for a planned release, patch for a hotfix. `1.0.0` is the launch.
