@@ -13,8 +13,8 @@
 
 **Rules for galbi**
 - **Commit only inside `design/`.** No app code, tests, `.md` files or config. Same branch and identity rules as other agents (AGENTS.md "Branches" and "Identity"); never push to `staging` or `main`.
-- **Prototypes are static HTML and CSS,** plain files that open in a browser with no build step. One page per screen or section (e.g. `design/analysis.html`, `design/ai-assessment.html`), shared styles in `design/tokens.css` and `design/components.css`. Keep each file under 10 KB (Biome's limit; it checks HTML and CSS) and run `npm run check` before opening a PR.
-- **Tokens:** `design/tokens.css` holds every STYLEGUIDE.md color as a CSS custom property with the same value. A new color or token goes to mochi first, so it lands in STYLEGUIDE.md before it's used.
+- **Prototypes are static HTML and CSS,** plain files that open in a browser with no build step. One page per screen or section (e.g. `design/analysis.html`, `design/ai-assessment.html`), shared styles in `design/css/tokens.css` and `design/css/components.css`. Keep each file under 10 KB (Biome's limit; it checks HTML and CSS) and run `npm run check` before opening a PR.
+- **Tokens:** `design/css/tokens.css` holds every STYLEGUIDE.md color as a CSS custom property with the same value. A new color or token goes to mochi first, so it lands in STYLEGUIDE.md before it's used.
 - **The spec wins.** Exact user-facing wording in SPRINT docs (e.g. SPRINT7.md "Frontend") is used as written; a wording change is proposed to mochi, not designed in silently.
 - Never show severity or verdicts by color alone; check every page at mobile width (375 px).
 - Design every state the brief lists (empty, loading, error, disabled), not just the happy path. Show states side by side on the page, labelled.
@@ -24,7 +24,7 @@
 ## D1. Current app as a prototype, with the style guide palette (S) — merged (#46, 2026-12-02)
 **Why:** a baseline that later designs build on, and the visual target for U7 (palette) and U8 (logo), which aren't built yet.
 **Scope**
-- `design/tokens.css` with every STYLEGUIDE.md token (anchors, severity text, mark and badge, file status, PR state, neutral surfaces), mirrored as Figma variables.
+- `design/css/tokens.css` with every STYLEGUIDE.md token (anchors, severity text, mark and badge, file status, PR state, neutral surfaces), mirrored as Figma variables.
 - Components: severity badge (solid critical, outline others), status badge, PR state badge, brand mark (`docs/brand/mark.svg`).
 - Screens: landing page, and the analysis page (overview, severity, blast radius, changed files, affected areas, findings, "Not scanned" note), redrawn with the new palette. `docs/screenshots/` shows the current app; run it locally for real data.
 **Result:** `design/` holds `tokens.css`, `components.css`, `analysis.css`, `landing.html`, `analysis.html` (mobile below 640 px), `components.html` (form states) and `index.html`. The user approved five decisions beyond the spec, recorded in STYLEGUIDE.md (text tokens, typography, usage rules); the fifth is layout only: on mobile the Analyze button sits below the input at full width.
@@ -91,7 +91,7 @@
 ## D5. Light design instead of dark: Greenbar (Sprint 6) (M) — merged (#81, 2026-12-04)
 **Why (user, 2026-12-04):** "I'm tired of seeing sass sites in dark mode. Can we design light colored design instead?" Light replaces dark: one theme, no toggle.
 **Step 1, the user picks a direction:** two clearly different light directions, each shown on the landing page and the analysis page (desktop and phone). Not a plain inversion of the dark palette, and not a generic white SaaS page. Send mochi screenshots or pages the user can open. Don't restyle the rest before the user picks.
-**Step 2, apply it:** new values in `design/tokens.css`, keeping the token names so layouts and the app's code don't change. Every page in `design/` follows, including D3, D4 and the AI pages (D2).
+**Step 2, apply it:** new values in `design/css/tokens.css`, keeping the token names so layouts and the app's code don't change. Every page in `design/` follows, including D3, D4 and the AI pages (D2).
 **What changes from the dark palette**
 - **Severity:** every level needs new text, mark and badge values for a light background. Critical stays the loudest and stays its own level; levels stay distinct with red-green color blindness; never color alone. The "no tinted fills" rule existed because tints turn brown on a dark page, so light tints are allowed again if they work.
 - **Title gradient and brand mark:** emerald-400 to cyan-400 is too pale for text on a light page, and STYLEGUIDE.md says not to place the mark on a light background. Propose what replaces both rules. The mark's shape stays.
@@ -237,10 +237,10 @@ Differences from S6-T5 where the app's version is the right one:
 - Width axis: Google's Plex Sans has `wdth` 75–100 (Condensed is 75%). It makes Plex Sans 20.1 KB bigger and replaces both Condensed files: 80.4 KB, a saving of only 8.7 KB.
 - Recommendation: Condensed all 600 + Mono all 400, saving 24.1 KB. Card titles unchanged; the hero h1 and the wordmark (part of the logo lockup) go one step lighter; the 4 Mono 500 lines already stand out by colour.
 - For takoyaki's follow-up: the weights in `app/layout.tsx`; `font-bold` → `font-semibold` on the `page.tsx` h1 and the Header wordmark (otherwise browsers draw a fake bold); `font-medium` → `font-normal` in `HowItWorks.tsx` (corrected after merge: removing it lets preflight's `strong { font-weight: bolder }` ask for Mono 700).
-- **Follow-up after merge (banh-mi):** `design/how.css` `.how strong` sets no weight, so the browser default `bolder` asks for Mono 700 and `landing.html` draws a fake bold on the three step titles. Fix (galbi, one line): `.how strong { font-weight: 400; }`, in PR #133. **Merged (#133, 2026-12-08; banh-mi re-check passed).** The width-axis figures on `font-weights.html` stay: measured bytes give 80,436 (80.4 KB) and a saving of 8,656 (8.7 KB); 80.5/8.6 came from adding rounded per-file sizes (arithmetic in #133).
+- **Follow-up after merge (banh-mi):** `design/css/how.css` `.how strong` sets no weight, so the browser default `bolder` asks for Mono 700 and `landing.html` draws a fake bold on the three step titles. Fix (galbi, one line): `.how strong { font-weight: 400; }`, in PR #133. **Merged (#133, 2026-12-08; banh-mi re-check passed).** The width-axis figures on `font-weights.html` stay: measured bytes give 80,436 (80.4 KB) and a saving of 8,656 (8.7 KB); 80.5/8.6 came from adding rounded per-file sizes (arithmetic in #133).
 **Applied in #129 (galbi, 2026-12-06):** `tokens.css` loads only Condensed 600 and Mono 400; `.wordmark` and `.hero h1` are 600; `.how h2` is 400 and `.how strong` no longer sets a weight. Only `font-weights.html` (the record) still loads Condensed 700 and Mono 500, for its "Today" column.
 **After the pick:** galbi adds to #129 the change in `design/` itself (no Condensed 700 or Mono 500 left: hero h1 and wordmark at 600, "How it works" titles at 400, and `tokens.css`/`components.css` if they name those weights), so the merged prototype matches; the user's merge of #129 approves it. takoyaki then builds S7-T13.
-**Out of scope (first pass):** changing `design/tokens.css` or the app. Once the user picks, mochi writes a small task for takoyaki (`app/layout.tsx` weights, STYLEGUIDE.md via mochi).
+**Out of scope (first pass):** changing `design/css/tokens.css` or the app. Once the user picks, mochi writes a small task for takoyaki (`app/layout.tsx` weights, STYLEGUIDE.md via mochi).
 **Acceptance:** the page shows every option at both widths; the usage list is complete; no browser for agents, the visual comparison is a "Manual checks" note for the user.
 
 ## D14. Results layout from 1024 px (Sprint 6, S6-T16) (galbi, XS) — merged (#119, 2026-12-05); added by the user, 2026-12-05
@@ -283,7 +283,7 @@ Pages: `landing.html` states at 375 and 1280 px, plus the button in `components.
 - **Pages:** the states are on a new `after-submit.html`, plus `loading.html` and `analysis.html` (which now use the line, `id="analysis"`). `landing.html` stays the before-submit state (it's close to Biome's 10 KB limit). New styles are in `after-submit.css`, because `components.css` is near the same limit.
 
 ## D12. Placeholder in the PR input (Sprint 6, S6-T18) (galbi, XS) — merged (#117, 2026-12-05); added by the user, 2026-12-05
-The user's change, no design choice left: the PR input's placeholder becomes "Enter your PR URL" (was `https://github.com/owner/repo/pull/123`, which on a phone looks like an entered URL), in a new, lighter token `--text-placeholder: #577b6d` (4.65:1 on `--surface-card`; nothing lighter, because text needs 4.5:1). Change `design/tokens.css`, `.field input::placeholder` in `design/components.css`, and the placeholder in `landing.html` and `components.html`. The API key inputs (`sk-ant-…`) keep their text and use the new color too. takoyaki builds S6-T18 alongside, without waiting.
+The user's change, no design choice left: the PR input's placeholder becomes "Enter your PR URL" (was `https://github.com/owner/repo/pull/123`, which on a phone looks like an entered URL), in a new, lighter token `--text-placeholder: #577b6d` (4.65:1 on `--surface-card`; nothing lighter, because text needs 4.5:1). Change `design/css/tokens.css`, `.field input::placeholder` in `design/css/components.css`, and the placeholder in `landing.html` and `components.html`. The API key inputs (`sk-ant-…`) keep their text and use the new color too. takoyaki builds S6-T18 alongside, without waiting.
 
 ## D11. Files by type (Sprint 6, S6-T16) (galbi, XS) — merged (#106, 2026-12-04)
 **Why (user, 2026-12-04):** "Since left side of the view has a lot of empty space, perhaps we can add metrics such as how many of the code changes are tests, how many are backend, how many are config, and etc."

@@ -173,7 +173,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 
 ## S7-T6. After submit: scroll to the results, hide the input, analyze another PR (takoyaki, S) — merged (#159); added by the user, 2026-12-05
 **Why (user, 2026-12-05):** "Also, on mobile, after clicking analyzing PR, the page should scroll to below; it currently looks like nothing happened. We can also Hide the input after entering the PR URL and give user option to analyze another PR after the analysis is complete. This can be put on next sprint, but with higher priority than the rest"
-**Depends on:** D13, merged (#130): `design/after-submit.html` and `design/after-submit.css`. Built from that prototype.
+**Depends on:** D13, merged (#130): `design/after-submit.html` and `design/css/after-submit.css`. Built from that prototype.
 
 **Behavior** (the look is D13's):
 1. **Scroll on submit:** when an analysis starts, the page scrolls so the compact line that names the PR (D13, `id="analysis"`) sits just below the sticky header (`scroll-margin-top: 80px`), with the loading skeleton under it, if it isn't already in view. On a phone that is always the case today; on wide screens it usually isn't needed. Smooth scrolling, but instant with `prefers-reduced-motion`. Don't move focus; the existing status line already announces "Analyzing…". **"In view" (takoyaki, #159):** the scroll is skipped only when the line's top sits between the header (80 px) and 40% of the viewport height; a strict in-view test would never scroll on a phone, where the line shows but the skeleton is off screen.
@@ -271,7 +271,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 - `font-bold` → `font-semibold` on the hero h1 (`page.tsx`) and the Header wordmark, so the class says what's drawn. In `HowItWorks.tsx`, change the step titles' `font-medium` to **`font-normal`, don't just remove it**: Tailwind's preflight sets `b, strong { font-weight: bolder }`, which would ask for Mono 700 and get a fake bold (banh-mi, after #129 merged). Nothing else may ask for Condensed 700 or Mono 500 afterwards (grep the display and mono classes).
 - Use `cn()` in each component whose classes change (CODER.md §14).
 **Acceptance:** the build's `_next/static/media` has no Condensed 700 or Mono 500 files and preloads 3 font files instead of 5; matches the merged D17 prototype; "Manual checks" note for the user (375 and 1280 px: hero, wordmark, "How it works", a card title, mono file paths; no fake-bold look).
-**Built in #140 (takoyaki, 2026-12-09):** also the "How it works" `<h2>` (`font-medium` in mono → `font-normal`, matching `design/how.css`, `.how h2` 400); 3 fonts preloaded (was 5). Folded in: `RX-066:` dropped from the `ChangedFilesTable.tsx` comment.
+**Built in #140 (takoyaki, 2026-12-09):** also the "How it works" `<h2>` (`font-medium` in mono → `font-normal`, matching `design/css/how.css`, `.how h2` 400); 3 fonts preloaded (was 5). Folded in: `RX-066:` dropped from the `ChangedFilesTable.tsx` comment.
 **Tests (kimchi, after merge):** update any test that checks those classes; a test that `layout.tsx` asks for only Condensed 600 and Mono 400, if that can be checked without a build.
 
 ## S7-T14. Content-Security-Policy (boba, S) — brief in `private/HOSTING-AND-SECURITY.md` (gitignored)

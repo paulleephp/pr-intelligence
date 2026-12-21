@@ -24,7 +24,7 @@ Config in `.prettierrc.json`:
 
 "Greenbar" (user, 2026-12-04; D5, #81): the green-striped continuous paper that code used to be printed and reviewed on. One light theme, with no dark mode and no toggle. It replaces the dark palette adopted 2026-11-24.
 
-The design prototype in [design/](./design/) (open `design/index.html`) is the source of truth for screens and components, and `design/tokens.css` holds every value below as a CSS custom property. The app uses the same tokens under shorter names (the mapping is in `planning/SPRINT6-TASKS.md`, S6-T1).
+The design prototype in [design/](./design/) (open `design/index.html`) is the source of truth for screens and components, and `design/css/tokens.css` holds every value below as a CSS custom property. The app uses the same tokens under shorter names (the mapping is in `planning/SPRINT6-TASKS.md`, S6-T1).
 
 Don't introduce new colors in a component; add a token here first.
 
@@ -38,7 +38,7 @@ Don't introduce new colors in a component; add a token here first.
 | Inset (tiles, boxes inside a card) | `#eaf4ee` | `--surface-inset` |
 | Border | `#b3cebf` | `--surface-border` |
 
-- **The whole page is one sheet of paper:** 40 px stripes and a strip with feed holes down each edge, one hole per stripe, scrolling with the content (`design/paper.css`). Strips are 40 px wide, 28 px below 1024 px and 12 px at 640 px and below.
+- **The whole page is one sheet of paper:** 40 px stripes and a strip with feed holes down each edge, one hole per stripe, scrolling with the content (`design/css/paper.css`). Strips are 40 px wide, 28 px below 1024 px and 12 px at 640 px and below.
 - Content, header and footer never cover the holes.
 - **Corners are nearly square:** cards and controls 4 px, insets 3 px.
 
