@@ -1,9 +1,10 @@
 /**
- * The results page in reading order (D16, S7-T9): the summary, then a two-column grid from 1024 px
- * (Project info, Risk indicators, Line changes, Files by severity over two rows, Files by type),
- * then Blast radius, Files to look at and Changed files at full width. Below 1024 px it's one
- * column in the same order. happy-dom has no layout, so the order is the DOM order and the grid
- * is checked by its classes.
+ * The results page in reading order (D16, S7-T9): the summary, then the results grid, then Blast
+ * radius, Files to look at and Changed files at full width. From 1024 px the grid has two
+ * independent columns (D22, S7-T38): Project info and Risk indicators on the left; Line changes,
+ * Files by severity and Files by type on the right. Below 1024 px the columns are `display:
+ * contents`, so the cards form one column in DOM order, which is D16's. happy-dom has no layout,
+ * so the order is the DOM order and the columns are checked by their classes.
  */
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
@@ -16,12 +17,14 @@ const h2s = () => screen.getAllByRole('heading', { level: 2 }).map((h) => h.text
 const cardFor = (heading: string) =>
   screen.getByRole('heading', { level: 2, name: heading }).closest('section') as HTMLElement
 
-/** The grid's cells, each named by the heading of the card it holds. */
-const gridCells = () => {
-  const grid = cardFor('Project info').parentElement?.parentElement as HTMLElement
-  const cells = [...grid.children] as HTMLElement[]
-  const names = cells.map((cell) => cell.querySelector('h2')?.textContent)
-  return { grid, cells, names }
+const nameOf = (el: Element) => el.querySelector('h2')?.textContent
+
+/** The grid, its two columns and the cards in each, named by their headings. */
+const gridColumns = () => {
+  const grid = cardFor('Project info').closest('.grid') as HTMLElement
+  const columns = [...grid.children] as HTMLElement[]
+  const names = columns.map((column) => [...column.children].map(nameOf))
+  return { grid, columns, names }
 }
 
 describe('PRResults layout', () => {
@@ -40,22 +43,48 @@ describe('PRResults layout', () => {
     ])
   })
 
-  it('pairs the cards from 1024 px, Files by severity over two rows beside Line changes and Files by type', () => {
+  it('puts the cards in two columns from 1024 px: Project info and Risk indicators left, the rest right', () => {
     render(<PRResults report={mixedReport()} loading={false} />)
-    const { grid, cells, names } = gridCells()
+    const { grid, columns, names } = gridColumns()
 
     expect(grid).toHaveClass('grid', 'grid-cols-1', 'lg:grid-cols-2')
+    expect(columns).toHaveLength(2)
+    for (const column of columns) {
+      expect(column).toHaveClass('lg:flex', 'lg:flex-col', 'lg:min-w-0')
+    }
     expect(names).toEqual([
+      ['Project info', 'Risk indicators'],
+      ['Line changes', 'Files by severity', 'Files by type'],
+    ])
+    // Independent columns: no card spans rows any more (D16's Files by severity did).
+    expect(grid.querySelector('[class*="row-span"]')).toBeNull()
+    // Full width, after the grid.
+    expect(grid.nextElementSibling).toBe(cardFor('Blast radius'))
+    expect(grid).not.toContainElement(cardFor('Changed files (5)'))
+  })
+
+  // Below 1024 px the columns add no box, so the grid lays out the cards themselves, one per
+  // row, in DOM order: D16's order, with nothing reordered at any width.
+  it('keeps one column in D16 order below 1024 px', () => {
+    render(<PRResults report={mixedReport()} loading={false} />)
+    const { grid, columns, names } = gridColumns()
+
+    for (const column of columns) {
+      expect(column).toHaveClass('contents')
+      expect(column.className).not.toMatch(/(^|\s)(flex|grid|block)(\s|$)/)
+    }
+    // No CSS order on the grid, the columns or the cards' cells, at any width.
+    const cells = columns.flatMap((column) => [...column.children])
+    for (const el of [grid, ...columns, ...cells]) {
+      expect(el.className).not.toMatch(/(^|\s|:)order-/)
+    }
+    expect(names.flat()).toEqual([
       'Project info',
       'Risk indicators',
       'Line changes',
       'Files by severity',
       'Files by type',
     ])
-    expect(cells.filter((cell) => cell.classList.contains('lg:row-span-2'))).toEqual([cells[3]])
-    // Full width, after the grid.
-    expect(grid.nextElementSibling).toBe(cardFor('Blast radius'))
-    expect(grid).not.toContainElement(cardFor('Changed files (5)'))
   })
 
   // D3: with no findings there are no severity breakdowns; the rest keeps its order (D16).
@@ -71,20 +100,18 @@ describe('PRResults layout', () => {
       'Blast radius',
       'Changed files (1)',
     ])
-    expect(gridCells().names).toEqual([
-      'Project info',
-      'Risk indicators',
-      'Line changes',
-      'Files by type',
+    expect(gridColumns().names).toEqual([
+      ['Project info', 'Risk indicators'],
+      ['Line changes', 'Files by type'],
     ])
     expect(screen.queryByRole('heading', { name: 'Severity distribution' })).toBeNull()
     expect(within(cardFor('Blast radius')).getByText(NO_AREAS_TEXT)).toBeInTheDocument()
   })
 
-  it('leaves the Files by type cell out, not empty, for a PR with no changed files', () => {
+  it('leaves Files by type out, not empty, for a PR with no changed files', () => {
     render(<PRResults report={buildReport([UNSCANNED.unchanged])} loading={false} />)
 
-    expect(gridCells().names).toEqual(['Project info', 'Risk indicators', 'Line changes'])
+    expect(gridColumns().names).toEqual([['Project info', 'Risk indicators'], ['Line changes']])
   })
 
   // The summary's tile shows only the level; Files, Modules, Largest file and Tests are in the

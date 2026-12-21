@@ -572,7 +572,7 @@ The brief is in the private notes (`private/HOSTING-AND-SECURITY.md`, S7-T36). T
 ## S7-T38. Results grid without gaps (takoyaki, S) — back in Sprint 7 (user, 2026-12-18; was S8-L1, then S7.1-T1); added by the user, 2026-12-18
 **Depends on:** D22 merged (it changes D16's layout); S7-T37 merged (same components).
 From 1024 px, build D22's packed layout in the results page (today `PRResults.tsx` is a 2-column CSS grid, so each row is as tall as its taller card, and `lg:row-span-2` on Files by severity leaves a hole beside the shorter side). Below 1024 px, the one-column order from S7-T9 stays. The skeleton (`PRResultsSkeleton.tsx`) matches, so nothing jumps. If S7-T15 (Vite) has merged by then, the file names may differ; build on the current frontend.
-**Tests (kimchi):** below 1024 px the section order is unchanged; from 1024 px the DOM order is the one D22 states (screen readers follow the DOM, not the columns).
+**Tests (kimchi):** below 1024 px the section order is unchanged; at every width the DOM keeps D16's order (D22 decided 2026-12-20: the grid-alt order, so the columns don't reorder the DOM; screen readers follow the DOM).
 **Acceptance:** matches D22; "Manual checks" note at 1024 and 1280 px with fixtures#14 and a PR with no findings: no hole under Project info or beside Files by severity.
 
 ## S7-T39. R001 and R002 gaps found by the rule benchmark (boba, S) — added by the user, 2026-12-18
