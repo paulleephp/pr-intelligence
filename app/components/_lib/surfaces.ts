@@ -31,3 +31,10 @@ export const FILE_TYPE_ROW =
 // Page content: 1280 px at most, clear of the paper's feed holes (--strip, globals.css).
 export const PAGE_WRAP =
   'mx-auto w-full max-w-[calc(80rem+2*var(--strip))] px-4 min-[641px]:px-[calc(var(--strip)+1.5rem)]'
+
+// D22: the results grid. From 1024 px two independent columns, each stacking its cards with
+// no gaps (design/css/analysis.css .sections, .col). Below 1024 px the columns are
+// `display: contents`, so the cards form one column in DOM order (D16) with no reordering.
+export const RESULTS_GRID = 'grid grid-cols-1 items-start gap-8 lg:grid-cols-2'
+
+export const RESULTS_COLUMN = 'contents lg:flex lg:min-w-0 lg:flex-col lg:gap-8'

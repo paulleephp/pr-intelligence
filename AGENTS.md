@@ -36,7 +36,7 @@ Rules and severity are fully deterministic; no AI is involved in detection or se
 | DB management | Supabase MCP server (agents manage schema and migrations through it; see `planning/SPRINT8.md`) |
 | Testing | Vitest; Playwright e2e specs in `e2e/`, run by the user only |
 | CI/CD | GitHub Actions: CI on every PR (`checks`, P17, #61); deploy on merge to `main` (P18) |
-| Hosting | Our own server, deployed on merge to `main`. Details are private: `private/HOSTING-AND-SECURITY.md` |
+| Hosting | Our own server behind a CDN. Docker Compose runs two images (`app`: the Hono API, `web`: Caddy and the static pages), built in CI and deployed on merge to `main` (S7.1-T1). The CDN settings are in Terraform (`infra/terraform/`) and the host setup is an Ansible playbook (`infra/ansible/`), both run by the user; agents run only `terraform fmt`/`validate` and `ansible-lint`/`--syntax-check`. Details are private: `private/HOSTING-AND-SECURITY.md` |
 
 ### Core Principles
 
@@ -55,7 +55,7 @@ Several agents work on this repo at the same time. Agents message each other by 
 
 | Agent | Role | Worktree |
 |-------|------|----------|
-| `mochi` | Orchestrator: scopes sprints, writes briefs, owns all `.md` docs, routes PRs to review | `~/repos/pr-intelligence` (main checkout, detached at `origin/sprint-<n>`) |
+| `mochi` | Orchestrator: scopes sprints, writes briefs, owns all `.md` docs, routes PRs to review | `~/repos/pr-intelligence` (main checkout, detached at `origin/release-<version>`) |
 | `boba` | Backend coder | `~/repos/pr-intelligence-backend` |
 | `takoyaki` | Frontend coder | `~/repos/pr-intelligence-frontend` |
 | `kimchi` | Tester: owns all test files | `~/repos/pr-intelligence-test` |
@@ -86,15 +86,16 @@ Several agents share one Mac, so other resource-heavy commands are out too. This
 - If you're not sure whether a command is heavy, treat it as heavy. Stop any server or test watcher you started.
 
 ### Branches
+**Releases and branches are named by version (user, 2026-12-20):** semver tags (`v0.7.0`, `v0.7.1`, …) and one branch per release, `release-<version>` (e.g. `release-0.7.2`). The first one is `release-0.7.2`, made from `main` once v0.7.1 ships (`sprint-7.2` until then). Earlier branches were `sprint-<n>` and `sprint-7.<n>`.
 Git checks out a branch in only one worktree at a time, so:
-- **No worktree keeps the sprint branch `sprint-<n>` checked out.** Work that only reads it, or adds commits on top of it, uses a detached HEAD at `origin/sprint-<n>`. `mochi` works this way in the main checkout and pushes doc commits with `git push origin HEAD:sprint-<n>`.
+- **No worktree keeps the release branch `release-<version>` checked out.** Work that only reads it, or adds commits on top of it, uses a detached HEAD at `origin/release-<version>`. `mochi` works this way in the main checkout and pushes doc commits with `git push origin HEAD:sprint-<n>`.
 - **Each task branch is checked out in one worktree at a time.** The coder owns it until the code passes review, then hands it to `kimchi` for the tests (see "Hand-offs"). Only one agent pushes to it at a time: once the coder hands it over, the coder stops pushing and parks on a detached HEAD (user, 2026-12-15).
-- **Start a task from the remote sprint branch:** `git fetch`, then `git switch -c sprint-<n>-t<task> origin/sprint-<n>` (e.g. `sprint-4-t8`). Never base a task on a local `sprint-<n>`; it may be stale.
-- **Between tasks, park on a detached HEAD:** `git switch --detach origin/sprint-<n>`.
+- **Start a task from the remote release branch:** `git fetch`, then `git switch -c release-<version>-t<task> origin/release-<version>` (e.g. `release-0.7.2-t8`). Never base a task on a local `release-<version>`; it may be stale.
+- **Between tasks, park on a detached HEAD:** `git switch --detach origin/release-<version>`.
 - **Read-only agents (`mochi`, `banh-mi`) only ever use a detached HEAD.** They never create or check out a named branch. `banh-mi` checks out PRs detached (`gh pr checkout <n> --detach`) or reviews from the PR diff.
-- PRs target `sprint-<n>`. Before opening a PR, rebase onto the latest `sprint-<n>`.
-- `sprint-<n>` → `staging` → `main` is merged by the user only. Agents never push to `staging` or `main`, and never merge PRs.
-- `mochi` commits its own doc changes directly to `sprint-<n>`, without a PR.
+- PRs target `release-<version>`. Before opening a PR, rebase onto the latest `release-<version>`.
+- `release-<version>` → `staging` → `main` is merged by the user only. Agents never push to `staging` or `main`, and never merge PRs.
+- `mochi` commits its own doc changes directly to `release-<version>`, without a PR.
 
 ### Identity
 All agents push through one shared GitHub App, so GitHub shows the same bot for everyone. **Use the App token for every GitHub call and push, never the user's own login (user, 2026-12-16, S7-T29).** `scripts/gh-app-token.mjs` reads the App settings from the local `agents.yaml` and prints a token that lasts an hour; run it fresh for each call or push. Start every command with `t=$(…) &&`, so nothing runs if the helper fails: an empty `GH_TOKEN` falls back to the user's login.
@@ -114,7 +115,7 @@ Identify yourself:
 
 ### Parallel or sequential
 - **Parallel** only when tasks edit different files and neither needs the other's types.
-- **Sequential** when a task uses another task's types or schema: start it after the first task's PR is merged into `sprint-<n>`, not from the unmerged branch.
+- **Sequential** when a task uses another task's types or schema: start it after the first task's PR is merged into `release-<version>`, not from the unmerged branch.
 - **Conflict-prone files:** `lib/diff/core.ts`, `lib/diff/util/risk-scoring.ts`, `lib/types/pr/metadata.ts`, `lib/schemas/pr-analysis.ts`. Parallel edits are allowed, but whichever PR merges second rebases and re-runs checks before review.
 - Each brief states its dependencies; follow them.
 

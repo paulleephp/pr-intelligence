@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import type { PRReportProps, PRResultsProps } from '@/types/ui/components'
 import { getUnscannedChangedFiles } from './_lib/change-summary'
+import { RESULTS_COLUMN, RESULTS_GRID } from './_lib/surfaces'
 import { BlastRadiusSection } from './BlastRadius'
 import { ChangedFilesTable } from './ChangedFilesTable'
 import { FilesBySeverity } from './FilesBySeverity'
@@ -44,36 +45,39 @@ function PRReportSections({ report }: PRReportProps) {
   const unscanned = getUnscannedChangedFiles(analysis)
   const hasFindings = aggregate.totalFindings > 0
 
-  // D16, in reading order. From 1024 px two columns: Project info beside Risk indicators,
-  // then Line changes beside Files by severity, which spans two rows so Files by type sits
-  // under Line changes. With no findings (D3), Line changes and Files by type pair up.
-  // One column below 1024 px, in the same order. Blast radius, Files to look at and Changed
-  // files take the whole width.
+  // D22, in the D16 reading order. From 1024 px two columns with no gaps: Project info and
+  // Risk indicators on the left; Line changes, Files by severity and Files by type on the
+  // right (no Files by severity with no findings, D3). One column below 1024 px, in the same
+  // order. Blast radius, Files to look at and Changed files take the whole width.
   return (
     <div className="space-y-8">
       <PRSummary report={report} />
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2">
-        <div className="min-w-0">
-          <ProjectInfo repository={metadata.repository} />
-        </div>
-        <div className="min-w-0">
-          <RiskIndicator
-            aggregate={aggregate}
-            reviewSize={analysis.analysis.reviewSize}
-            unscanned={unscanned}
-          />
-        </div>
-        <div className="min-w-0">
-          <LineChangesCard summary={analysis.prChangeSummary} />
-        </div>
-        {hasFindings && (
-          <div className="min-w-0 lg:row-span-2">
-            <FilesBySeverity analysis={analysis} />
+      <div className={RESULTS_GRID}>
+        <div className={RESULTS_COLUMN}>
+          <div className="min-w-0">
+            <ProjectInfo repository={metadata.repository} />
           </div>
-        )}
-        {/* No wrapper: with no changed files the card is null, and an empty grid cell
-            would add a gap on phones. Its rows are short, so it never overflows. */}
-        <FilesByType analysis={analysis} />
+          <div className="min-w-0">
+            <RiskIndicator
+              aggregate={aggregate}
+              reviewSize={analysis.analysis.reviewSize}
+              unscanned={unscanned}
+            />
+          </div>
+        </div>
+        <div className={RESULTS_COLUMN}>
+          <div className="min-w-0">
+            <LineChangesCard summary={analysis.prChangeSummary} />
+          </div>
+          {hasFindings && (
+            <div className="min-w-0">
+              <FilesBySeverity analysis={analysis} />
+            </div>
+          )}
+          {/* No wrapper: with no changed files the card is null, and an empty grid cell
+              would add a gap on phones. Its rows are short, so it never overflows. */}
+          <FilesByType analysis={analysis} />
+        </div>
       </div>
       <BlastRadiusSection analysis={analysis} />
       {/* D19: between Blast radius and Changed files, where these files are marked
