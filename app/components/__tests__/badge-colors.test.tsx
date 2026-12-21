@@ -1,6 +1,6 @@
 /**
  * Badge colors (S6-T1, D5). Colors are theme tokens in app/globals.css (the values of
- * design/tokens.css), used as classes such as text-sev-high. Tailwind silently drops a class
+ * design/css/tokens.css), used as classes such as text-sev-high. Tailwind silently drops a class
  * that names no token, so the style maps are checked against globals.css. Level badges have no
  * severity color: BlastRadius.levels.test.tsx.
  */
@@ -49,7 +49,7 @@ describe('badge colors', () => {
     )
   })
 
-  // D5 (design/components.css): critical is the only solid badge; high, medium and low have a
+  // D5 (design/css/components.css): critical is the only solid badge; high, medium and low have a
   // tint and none is an outline. On the solid badge the dot takes the text color, or it wouldn't
   // show.
   it.each([
