@@ -1,3 +1,4 @@
+import type { AggregateArgs } from '@/types/diff/aggregator'
 import type { PrChangeSummary } from '@/types/diff/summary'
 import type { ChangedFile, PRAnalysis, UnscannedReason } from '@/types/pr/metadata'
 import { aggregateData } from './aggregator'
@@ -59,9 +60,9 @@ const getUnscannedReason = ({ patch, filename }: ChangedFile): UnscannedReason |
 
 export const analyzeDiff = (changedFiles: ChangedFile[]): PRAnalysis => {
   const unscannedFiles: PRAnalysis['unscannedFiles'] = []
-  const secretReports: PRAnalysis['secret'] = []
-  const categoryReports: PRAnalysis['category'] = []
-  const codeReports: PRAnalysis['code'] = []
+  const secretReports: AggregateArgs['secretReports'] = []
+  const categoryReports: AggregateArgs['categoryReports'] = []
+  const codeReports: AggregateArgs['codeReports'] = []
   const fileTypes: PRAnalysis['fileTypes'] = {}
 
   for (const file of changedFiles) {
@@ -88,9 +89,6 @@ export const analyzeDiff = (changedFiles: ChangedFile[]): PRAnalysis => {
   return {
     unscannedFiles,
     filesToReview: getFilesToReview(changedFiles),
-    secret: secretReports,
-    category: categoryReports,
-    code: codeReports,
     fileTypes,
     reviewSize,
     aggregate,
