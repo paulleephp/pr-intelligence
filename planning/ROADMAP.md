@@ -24,7 +24,7 @@ The Sprint 8 and 9 drafts take the next version numbers when they're scheduled. 
 | **7.1** | Deploy as code: Docker Compose on the server instead of systemd and the hand-run setup, an Ansible playbook for the host, and the CDN settings in Terraform (S7.1-T1). Top priority (user, 2026-12-19) | Released 2026-12-20 (`release-2026-12-20-4`). S7.1-T2 (removing the old deploy scripts) is due 2026-12-27 |
 | **7.2** | Faster page loads: the HTML pages cached at the CDN's edge, cleared on every deploy (S7.2-T1) | v0.7.1 released 2026-12-21 (part of it, with version tags). The rest is v0.7.2 on branch `release-0.7.2` (`SPRINT7.2.md`) |
 | **7.3** | `staging` kept in step with `main` after each release (S7.3-T1) | Planned (`SPRINT7.3.md`) |
-| **8** | Optional AI assessment of flagged JS/TS findings with the user's own Anthropic key (moved from Sprint 7; S7-T16 due diligence first), then saved AI results (draft) | Draft (`SPRINT8.md`; AI briefs in `SPRINT7.md`, `SPRINT7-TASKS.md`) |
+| **8** | Optional AI assessment of flagged JS/TS findings with the user's own Anthropic key (moved from Sprint 7; go from the user, 2026-12-22), then saved AI results (draft) | Draft (`SPRINT8.md`; AI briefs in `SPRINT7.md`, `SPRINT7-TASKS.md`) |
 | **9** | Release readiness: LLM response validation, docs, demos of failure cases, v1.0.0 (draft, not scoped) | Draft (`SPRINT9.md`) |
 | Later | See "Later" below | Unscheduled |
 
@@ -90,7 +90,7 @@ The Sprint 8 and 9 drafts take the next version numbers when they're scheduled. 
 - Any time: no CI run for PRs that only change docs (S7-T10; user, 2026-12-06)
 - P15, moved from Sprint 6 (user, 2026-12-04): the user's regex deep dive and readability refactor. Independent of the AI work
 - First: confirm HTTPS on `prrev.you` (required before users send their API key). CI moved to Sprint 5 (P17)
-- **On hold (user, 2026-12-06): due diligence first (S7-T16)**, to find out whether AI assessment gives meaningful insight before building it; the AI tasks below resume only on the user's go.
+- **Go (user, 2026-12-22): AI assessment gives meaningful insight.** The user decided from their own check; the planned `scripts/ai-eval/` study was not run. The AI tasks resume in the order in `SPRINT7-TASKS.md`. S7-T27 and D21 ("Get an AI review") stay on hold: they depended on the study's Part 3.
 - Optional AI assessment: Claude only, with the user's own Anthropic API key. Flagged JS/TS lines for findings that need judgment (auth checks, crypto, password hashing, unsafe sinks) are sent for a verdict, public repositories only, capped at 10 KB. Only JS/TS source code is ever sent; secrets, schema, production config, CI and infrastructure files never are, for security reasons. **The key never reaches our server** (user, 2026-12-06): the browser sends the filtered payload straight to Anthropic, behind a strict Content-Security-Policy; the same payload can also be copied or downloaded (up to 30 KB) without a key. No database: nothing is cached
 
 ## Later

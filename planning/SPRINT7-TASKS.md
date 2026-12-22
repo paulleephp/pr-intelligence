@@ -25,7 +25,7 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 
 **Moved to Sprint 8 (user, 2026-12-18):** S7-T16, S7-T1 to S7-T5, S7-T27, D21 and building D18, so Sprint 7 can finish and ship without them. They keep their S7 IDs, and their briefs stay below. S7-T14 (CSP) stays in Sprint 7.
 
-**AI work: ON HOLD (user, 2026-12-06).** First S7-T16, a due-diligence study of whether AI assessment gives meaningful insight. Every AI task below (S7-T1 to S7-T5, D18; S7-T14 no longer, user 2026-12-09) waits for its result and for the user's go. If the answer is no, the AI tasks are dropped or reshaped; if yes, they resume in the order below, adjusted by what S7-T16 found.
+**Go (user, 2026-12-22): AI assessment gives meaningful insight.** The user decided from their own check; the planned `scripts/ai-eval/` study was not run. S7-T1 to S7-T5 and building D18 go ahead in the order below. S7-T27 and D21 stay on hold (they waited on S7-T16 Part 3). (Was: **ON HOLD (user, 2026-12-06).** First S7-T16, a due-diligence study of whether AI assessment gives meaningful insight. Every AI task below (S7-T1 to S7-T5, D18; S7-T14 no longer, user 2026-12-09) waits for its result and for the user's go. If the answer is no, the AI tasks are dropped or reshaped; if yes, they resume in the order below, adjusted by what S7-T16 found.)
 | Step | Task | Who | Size | Starts when |
 |---|---|---|---|---|
 | 0 | **S7-T16 due diligence: does AI add meaningful insight?** | boba (harness, data), the user (runs it, rates, decides) | M | after boba's prioritized tasks (S7-T8, T10, T11, T12); alongside S7-T15 |
@@ -59,7 +59,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 
 **Acceptance:** the workflow runs on its own PR and passes. `npm run check` starts green (Sprint 4 PRs #26 and #27). Biome's remaining infos (`noUselessStringRaw`) and the `docs/style-guide.html` size warning don't fail it, which the user accepted.
 
-## S7-T1. Eligibility and payload builder (backend, M) — **ON HOLD until S7-T16 says go** (user, 2026-12-06)
+## S7-T1. Eligibility and payload builder (backend, M) — **go (user, 2026-12-22)**; was on hold for S7-T16
 **Role:** Coder (backend)
 **Depends on:** S4-T4 (Sprint 4)
 **First step:** make `id` required on findings in `aggregate.findings`, in both the type (e.g. `Finding = Pattern & { id: string }`) and the Zod schema, and update the tests that build findings without ids. Verdicts are matched back by id, so it must always be present (deferred from S4-T4).
@@ -91,7 +91,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 - Private repo → `available: false`, reason `private-repo`, payload empty.
 - The preview never includes snippet text.
 
-## S7-T2. Claude client, in the browser (backend, M) — **ON HOLD until S7-T16 says go** (user, 2026-12-06)
+## S7-T2. Claude client, in the browser (backend, M) — **go (user, 2026-12-22)**; was on hold for S7-T16
 **Changed 2026-12-06 (user): the call goes from the visitor's browser straight to Anthropic. The key never reaches our server.**
 **Role:** Coder (backend)
 **Files:** new `lib/llm/claude.ts`, `lib/llm/prompt.ts`, `lib/schemas/ai-assessment.ts`; add `@anthropic-ai/sdk`
@@ -116,7 +116,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 
 **Acceptance:** with the SDK mocked, each error kind maps correctly, the retry happens exactly once, the key never appears in any log call, a valid response yields typed verdicts with token usage, and the module imports nothing Node-only.
 
-## S7-T3. Payload route (backend, S) — **ON HOLD until S7-T16 says go** (user, 2026-12-06)
+## S7-T3. Payload route (backend, S) — **go (user, 2026-12-22)**; was on hold for S7-T16
 **Changed 2026-12-06 (user):** no key and no Claude call on our server. The route only hands out the filtered payload; the browser sends it to Claude (S7-T2) or offers it to copy or download (S7-T4).
 **Role:** Coder (backend)
 **Depends on:** S7-T1
@@ -133,7 +133,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 
 **Acceptance:** private repo → 400 before the payload is built; over 30 KB → 400; 10–30 KB → 200 with the payload; the response never contains anything S7-T1 dropped.
 
-## S7-T4. AI assessment section (frontend, M) — **ON HOLD until S7-T16 says go** (user, 2026-12-06)
+## S7-T4. AI assessment section (frontend, M) — **go (user, 2026-12-22)**; was on hold for S7-T16
 **Also:** the landing page's "How it works" step 2 says "No AI involved" (S6-T10). Propose new wording to the user and change it with this task.
 
 **Role:** Coder (frontend)
@@ -163,7 +163,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 
 **Acceptance:** renders every state above against fixture data; the key isn't present in storage, the URL or the DOM after submit; no request to our origin carries the key; copy and download contain exactly the S7-T3 payload plus the instructions; works at mobile width. "Manual checks" note for the user: a real assessment with their own key on a public PR, and copy and download pasted into Claude.
 
-## S7-T5. Tests (AI tasks) — **ON HOLD until S7-T16 says go** (user, 2026-12-06)
+## S7-T5. Tests (AI tasks) — **go (user, 2026-12-22)**; was on hold for S7-T16
 **Role:** Tester
 **Scope**
 - S7-T1: one test per filtering step and per outcome; the 10 KB and 30 KB boundaries (exactly at each limit and one over; include a multi-byte case, e.g. accented characters, where the character count is under the limit but the byte count is over); the preview never contains snippet text. **Security tests are the priority:** for each excluded rule (R003, R004, R007, R009), prove nothing from that file reaches the payload, even when an eligible rule fires on the same file.
@@ -284,7 +284,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 **Server side:** the hashed files move from `/_next/static/` to `/assets/`, so the server config changes in V1 (details in `private/HOSTING-AND-SECURITY.md`).
 **Acceptance:** as in `VITE-FRONTEND.md`; no `next` package left; "Manual checks" for the user at 375 and 1280 px (fonts, images, first paint with JavaScript slowed or off, the 404 page).
 
-## S7-T16. Due diligence: does AI assessment give meaningful insight? (boba + the user, M) — prerequisite for every AI task; added by the user, 2026-12-06
+## S7-T16. Due diligence: does AI assessment give meaningful insight? (boba + the user, M) — **closed: go (user, 2026-12-22)**, decided from the user's own check, without the study below; added by the user, 2026-12-06
 **Why (user, 2026-12-06):** "we need a due diligence task that will be done to determine if we can actually get meaningful insight from ai analysis". The AI tasks (S7-T1 to S7-T5, D18) are on hold until this answers yes.
 **The question:** for the five rules we'd send (R002, R012, R013, R015, R016), given only the flagged lines with ±5 lines of diff context, does Claude tell a reviewer something they didn't already get from the rule, and is it right?
 **Role:** boba builds the harness and the data set; the user runs the Claude calls with their own key and rates the answers; mochi writes up the result. No app code changes.
