@@ -1,0 +1,36 @@
+# AI due diligence (S7-T16)
+
+**Decision (user, 2026-12-22): go.** AI assessment gives meaningful insight, from the user's own check. Parts 2 and 3 of the study (accuracy and the AI reviewer benchmark) were not run. Part 1 ran after the go, to learn how often the AI section would appear.
+
+## Part 1: how often would the AI section appear? (boba, #203, 2026-12-22)
+No AI, no key. Our analysis over 30 merged PRs from 6 public JS/TS repositories, 5 each. Data and scripts: `scripts/ai-eval/` (rerun offline with `node scripts/ai-eval/count.mts`).
+
+**Sample:** the 5 most recently updated merged PRs per repository, skipping bot authors and PRs over 300 files. Repositories: vercel/next.js, calcom/cal.com, supabase/supabase, fastify/fastify, npm/cli, excalidraw/excalidraw.
+
+| Measure | Result |
+|---|---|
+| Findings | 52: R001 26, R016 22, R014 2, R007 1, R015 1 (R008 not counted) |
+| Candidates for AI (R002, R012, R013, R015, R016) | 23; no R002, R012 or R013 at all |
+| Candidates that pass S7-T1's exclusions | 23 of 23 |
+| PRs with at least one eligible finding | 3 of 30 (10%) |
+| The same, outside test files | 1 of 30 (3%) |
+| Payload size over those 3 PRs | median 609 bytes, max 13,696 bytes (one over the 10 KB cap; none over 30 KB) |
+
+| Repository | PRs with eligible | Findings | Eligible |
+|---|---|---|---|
+| next.js | 2 | 22 | 22 |
+| cal.com | 1 | 24 | 1 |
+| supabase | 0 | 6 | 0 |
+| fastify | 0 | 0 | 0 |
+| npm/cli | 0 | 0 | 0 |
+| excalidraw | 0 | 0 | 0 |
+
+**What it means:** in this sample the AI section would rarely appear with something worth assessing. 22 of the 23 eligible findings are R016 hits in next.js test files (`browser.eval(...)` in e2e tests, `execFileSync` in a unit test). The only one in product code is cal.com's OAuth authorize page, a `window.location.href` built from `client?.redirectUri` (R015): a real candidate for review.
+
+**Limits of the sample:** 30 PRs; "recently updated" pulled in some older PRs (cal.com #11465, from 2023); two npm/cli PRs had no JS/TS files.
+
+## Open questions for S7-T1 (the user decides)
+1. **Exclude test files from the AI payload?** S7-T1 doesn't today. On this sample it would drop 22 of 23 findings and the one payload over 10 KB. Related: should R016 flag `browser.eval` in tests at all?
+2. **Scan snippets for secrets with comments kept.** The secret detectors strip comments, so a key in a commented line inside the ±5 window would be sent.
+3. **"Schema" paths:** S7-T1 excludes them, but there's no schema path pattern yet.
+4. **R007 is the only file exclusion left,** since R003, R004 and R009 are retired; S7-T1's brief still lists all four.
