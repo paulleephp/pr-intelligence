@@ -10,7 +10,9 @@ import {
 import { cn } from './_lib/cn'
 import { describeLargestFileLines, NO_LARGEST_FILE_LABEL } from './_lib/size'
 import { CARD, CARD_TITLE, INSET, LABEL } from './_lib/surfaces'
+import { useHelpPopup } from './_lib/use-help-popup'
 import { AffectedAreas } from './AffectedAreas'
+import { BlastRadiusHelpButton, BlastRadiusHelpPopup } from './blast-radius/BlastRadiusHelp'
 import { LevelBadge } from './blast-radius/LevelBadge'
 import { MetricRow } from './blast-radius/MetricRow'
 import { ModuleList } from './blast-radius/ModuleList'
@@ -21,12 +23,17 @@ import { BreakablePath } from './report/BreakablePath'
 // 1024 px (a third and two thirds), one above the other below.
 export function BlastRadiusSection({ analysis }: BlastRadiusSectionProps) {
   const { blastRadius } = analysis.analysis
+  const help = useHelpPopup()
 
   return (
     <section className={CARD}>
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 className={cn(CARD_TITLE, 'mb-0')}>Blast radius</h2>
+      <div className="relative mb-3 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1">
+          <h2 className={cn(CARD_TITLE, 'mb-0')}>Blast radius</h2>
+          <BlastRadiusHelpButton help={help} />
+        </div>
         <LevelBadge level={blastRadius.level} />
+        <BlastRadiusHelpPopup help={help} />
       </div>
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <BlastRadiusDetails blastRadius={blastRadius} />

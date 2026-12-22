@@ -1,4 +1,5 @@
 import { CARD, LABEL } from '../_lib/surfaces'
+import { BlastRadiusHelpPlaceholder } from '../blast-radius/BlastRadiusHelp'
 import { StatTile } from '../report/StatTile'
 import { Sk, SkBadge, SkSeverity } from './Sk'
 
@@ -36,7 +37,15 @@ export function SummarySkeleton() {
         <StatTile label="Files changed" value={<Sk w="2ch" />} />
         <StatTile label="Lines changed" value={<Sk w="3ch" />} hint={<Sk w="11ch" />} />
         <StatTile label="Risk findings" value={<Sk w="2ch" />} />
-        <StatTile label="Blast radius" value={<SkBadge w="6ch" />} />
+        <StatTile
+          label={
+            <span className="flex items-center gap-1">
+              Blast radius
+              <BlastRadiusHelpPlaceholder />
+            </span>
+          }
+          value={<SkBadge w="6ch" />}
+        />
       </div>
 
       <div className="mt-6">
