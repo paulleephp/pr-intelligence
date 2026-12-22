@@ -9,7 +9,7 @@ import {
 } from './_lib/blast-radius'
 import { cn } from './_lib/cn'
 import { describeLargestFileLines, NO_LARGEST_FILE_LABEL } from './_lib/size'
-import { CARD, CARD_TITLE, INSET } from './_lib/surfaces'
+import { CARD, CARD_TITLE, INSET, LABEL } from './_lib/surfaces'
 import { AffectedAreas } from './AffectedAreas'
 import { LevelBadge } from './blast-radius/LevelBadge'
 import { MetricRow } from './blast-radius/MetricRow'
@@ -42,38 +42,42 @@ export function BlastRadiusDetails({ blastRadius }: BlastRadiusDetailsProps) {
   const testTone = testWarning ? WARNING_TEXT_STYLE : 'text-primary'
   const excludedHint = fileCount.excluded > 0 ? EXCLUDED_FILES_HINT : undefined
 
+  // D23: a "Summary" sub-heading, styled like "Affected areas" beside it.
   return (
-    <dl className={`divide-y divide-border ${INSET}`}>
-      <MetricRow label="Files" level={fileCount.level}>
-        <span title={excludedHint}>{describeFileCount(fileCount)}</span>
-      </MetricRow>
-      <MetricRow label="Modules" level={spread.level}>
-        <div className="space-y-2">
-          <p>{describeSpread(spread.modules)}</p>
-          <ModuleList modules={spread.modules} />
-        </div>
-      </MetricRow>
-      {/* D20: the JS/TS file with the most counted lines; no level with none to count. */}
-      <MetricRow label="Largest file" level={largestFile?.level} wide>
-        {largestFile ? (
-          <>
-            <p className="font-mono [overflow-wrap:anywhere]">
-              <BreakablePath filename={largestFile.filename} />
-            </p>
-            <p className="mt-0.5 text-faint text-xs">
-              {describeLargestFileLines(largestFile.lines)}
-            </p>
-          </>
-        ) : (
-          <p>{NO_LARGEST_FILE_LABEL}</p>
-        )}
-      </MetricRow>
-      <MetricRow label="Tests">
-        <p className={`flex items-start gap-1.5 ${testTone}`}>
-          {testWarning && <WarningIcon className="mt-0.5 h-4 w-4 shrink-0" />}
-          <span>{describeTests(tests)}</span>
-        </p>
-      </MetricRow>
-    </dl>
+    <div className="min-w-0">
+      <h3 className={`mb-3 ${LABEL}`}>Summary</h3>
+      <dl className={`divide-y divide-border ${INSET}`}>
+        <MetricRow label="Files" level={fileCount.level}>
+          <span title={excludedHint}>{describeFileCount(fileCount)}</span>
+        </MetricRow>
+        <MetricRow label="Modules" level={spread.level}>
+          <div className="space-y-2">
+            <p>{describeSpread(spread.modules)}</p>
+            <ModuleList modules={spread.modules} />
+          </div>
+        </MetricRow>
+        {/* D20: the JS/TS file with the most counted lines; no level with none to count. */}
+        <MetricRow label="Largest file" level={largestFile?.level} wide>
+          {largestFile ? (
+            <>
+              <p className="font-mono [overflow-wrap:anywhere]">
+                <BreakablePath filename={largestFile.filename} />
+              </p>
+              <p className="mt-0.5 text-faint text-xs">
+                {describeLargestFileLines(largestFile.lines)}
+              </p>
+            </>
+          ) : (
+            <p>{NO_LARGEST_FILE_LABEL}</p>
+          )}
+        </MetricRow>
+        <MetricRow label="Tests">
+          <p className={`flex items-start gap-1.5 ${testTone}`}>
+            {testWarning && <WarningIcon className="mt-0.5 h-4 w-4 shrink-0" />}
+            <span>{describeTests(tests)}</span>
+          </p>
+        </MetricRow>
+      </dl>
+    </div>
   )
 }

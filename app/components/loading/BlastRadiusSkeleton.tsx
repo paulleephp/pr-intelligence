@@ -22,21 +22,23 @@ export function BlastRadiusSkeleton() {
         <SkBadge w="6ch" />
       </div>
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-        <div className={`divide-y divide-border ${INSET}`}>
-          {METRICS.map(({ label, width, level }) => (
-            <div key={label} className={METRIC_ROW}>
-              <p className={LABEL}>{label}</p>
-              <div className="flex items-start justify-between gap-2">
-                <Sk w={width} />
-                {level && <SkBadge w="6ch" />}
+        <div className="min-w-0">
+          {/* D23: both sub-headings read the same in every result, so they show as text. */}
+          <p className={`mb-3 ${LABEL}`}>Summary</p>
+          <div className={`divide-y divide-border ${INSET}`}>
+            {METRICS.map(({ label, width, level }) => (
+              <div key={label} className={METRIC_ROW}>
+                <p className={LABEL}>{label}</p>
+                <div className="flex items-start justify-between gap-2">
+                  <Sk w={width} />
+                  {level && <SkBadge w="6ch" />}
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
         <div className="min-w-0">
-          <p className={`mb-3 ${LABEL}`}>
-            <Sk w="14ch" />
-          </p>
+          <p className={`mb-3 ${LABEL}`}>Affected areas</p>
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             {AREAS.map((area) => (
               <div key={area} className={INSET}>
