@@ -49,6 +49,19 @@ Comments only, with no change in behaviour. `npm run check` passes.
 
 **Acceptance:** `npm run check` passes. **Tests:** none. **Manual checks:** none.
 
+## S7.2-T5. No null slots: the per-file reports leave the analysis response (boba, S; tests kimchi); added by the user, 2026-12-22
+**Why (user, 2026-12-22):** "when nothing is found, the analysis must not list it as `\"something\": null`. The absence of a key means nothing was found." Every scanned JS/TS file sends a `code` entry with 5 null slots and a `secret` entry with 4, plus a `category` entry, often empty. boba measured on the 30 PRs in #203: next.js #103355 goes from 126 KB to 58 KB raw (8.2 KB to 4.7 KB gzipped) just by dropping the all-null entries.
+**Decision (user, 2026-12-22): remove the lists.** The page never reads `analysis.code`, `analysis.secret` or `analysis.category`, and the same findings are already in `aggregate.findings`.
+- Take `code`, `secret` and `category` out of the analysis response: the type (`lib/types/pr/metadata.ts`) and the Zod schema (`lib/schemas/pr-analysis.ts`). `analyzeDiff` may still build the per-file reports internally to make `aggregate`; they just aren't returned.
+- No other change to `aggregate`, `blastRadius`, `reviewSize`, `unscannedFiles` or `filesToReview`. Top-level values that mean "none" and that the page reads (e.g. `overallSeverity: null`) stay as they are.
+- New shapes from now on follow the same rule: optional keys or lists of findings, never fixed nullable slots (`docs/DESIGN-DECISIONS.md`, "A missing key means nothing was found").
+- Check `scripts/ai-eval/` (#203) still type-checks if it reads these fields.
+
+**Order:** before S7-T1 (user, 2026-12-22). Both edit conflict-prone files (`lib/types/pr/metadata.ts`, `lib/schemas/pr-analysis.ts`); S7-T1 starts from `release-0.7.2` after this merges. S7-T2 doesn't touch them and may start alongside.
+**Acceptance:** the analysis response for a PR has no `code`, `secret` or `category` keys; the page shows the same results as before; `npm run check`, `npx tsc --noEmit` and the tests pass. Report the size before and after for next.js #103355 in your message to mochi.
+**Tests (kimchi):** tests that assert the per-file reports in the response move to the internal functions or to `aggregate.findings`; the schema rejects nothing the page needs.
+**Manual checks:** none beyond e2e (`npm run e2e`, once).
+
 ## Also in v0.7.2 (user, 2026-12-22)
 - **S7-T39** (R001 and R002 gaps): merged (#185).
 - **D23, then S7-T40** ("Summary" sub-heading in Blast radius; briefs in `DESIGN-TASKS.md` and `SPRINT7-TASKS.md`): galbi designs D23 now; takoyaki builds S7-T40 after D23 merges.
