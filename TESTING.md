@@ -1,6 +1,6 @@
 # Testing Standards
 
-**Vitest** handles unit and integration tests, for both backend and frontend. **React Testing Library** is used for components. **Playwright** runs end-to-end specs in `e2e/` (pilot for #163; S7-T30 and S7-T31, 2026-12-16). Agents write the specs but never run them: only the user runs `npm run e2e`, and agents never run a browser on the Mac, headless or not (AGENTS.md "No browsers, no heavy commands"). The user also does all visual checks, which the specs leave out.
+**Vitest** handles unit and integration tests, for both backend and frontend. **React Testing Library** is used for components. **Playwright** runs end-to-end specs in `e2e/` (pilot for #163; S7-T30 and S7-T31, 2026-12-16). Agents write the specs and may run `npm run e2e` (user, 2026-12-22), watching it for hangs; otherwise agents never run a browser (AGENTS.md "No browsers, no heavy commands"). The user also does all visual checks, which the specs leave out.
 
 Don't hard-code test counts or coverage figures in this file, because they go stale. Run `npm test -- --run` or `npm run test:coverage` for current numbers.
 
@@ -222,7 +222,7 @@ Open PRs with known contents live in the public repo [`paulleephp/pr-intelligenc
 ## End-to-end specs (Playwright)
 
 A pilot covering #163 (S7-T30 and S7-T31, user, 2026-12-16). Specs run in Chromium, Firefox and WebKit (S7-T33, #169); install the browsers once with `npx playwright install`.
-- **Only the user runs them,** locally: `npm run e2e`. Agents (kimchi) write the specs and never run them. No CI job.
+- **Agents (kimchi) write the specs and may run them with `npm run e2e`** (user, 2026-12-22). After a minute, check the output; if it hasn't moved, stop the run and its dev server (port 3210) and report the hang. `--live`, `e2e:record` and `npx playwright install` stay with the user. No CI job.
 - **User journeys only (user, 2026-12-16):** "Playwright should test high-impact, user-visible journeys across real browsers, not every edge case or business rule that belongs in faster unit or API tests." A spec walks one journey, such as analysing a PR and finding the Files to look at card, or opening a group with the keyboard. Counts, exact sentences, per-kind rows and other edge cases go in unit or component tests. Colours, layout and phone widths stay manual checks, and no screenshots are saved.
 - **Recorded GitHub data by default:** GitHub's responses for each fixture PR are saved in the gitignored `.e2e-recordings/` in the main checkout, and the server replays them when `E2E_RECORDINGS=1` (set by `npm run e2e`). The user refreshes them with `npm run e2e:record` after a fixture changes. `npm run e2e -- --live` checks against real GitHub when an issue needs it. Replay never works in the production build.
 - Selectors: roles, accessible names and visible text first, `data-testid` only when nothing else works.
@@ -249,6 +249,6 @@ A pilot covering #163 (S7-T30 and S7-T31, user, 2026-12-16). Specs run in Chromi
 | Issue | Impact | Fix |
 |---|---|---|
 | Rule coverage incomplete | R001, R012 and R014 have only a few cases (in `aggregate.test.ts` / `rules.js-ts-scope.test.ts`) | Add a `rules.<RULE_ID>.test.ts` file for each |
-| Few browser E2E tests | Only #163's card has Playwright specs (pilot, S7-T30/T31), run by the user. Elsewhere component and integration tests run in happy-dom, so they can't catch real layout, CSS or `next/image` behavior | Widen e2e if the pilot works out |
+| Few browser E2E tests | A few Playwright specs (#163's card, D23), run by agents or the user. Elsewhere component and integration tests run in happy-dom, so they can't catch real layout, CSS or `next/image` behavior | Widen e2e if the pilot works out |
 | `.vue` / `.svelte` not scanned for HTML injection (KNOWN GAP; fix in S7-T18) | Decided 2026-11-23: the other code-pattern rules stay off for these files, but they should be scanned for the innerHTML part of R016. 4 `it.fails` in `rules.R016.test.ts`: 2 DOM sinks in `<script>` and 2 framework raw-HTML directives (`v-html`, `{@html}`). Vue's and Svelte's auto-escaping doesn't make the gap redundant: these opt-outs and direct DOM writes bypass it, as `dangerouslySetInnerHTML` does in React | Run R016's HTML-injection patterns on these files; add patterns for the two directives |
 | Dockerfile edge cases (untested, low priority) | `Dockerfile.md` and `Dockerfile.json` count as Dockerfiles. The old `ENV KEY value` form and `*.Dockerfile` names aren't detected | Not decided |

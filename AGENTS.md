@@ -34,7 +34,7 @@ Rules and severity are fully deterministic; no AI is involved in detection or se
 | Database | None yet. Usage metrics (M1, `planning/METRICS-AND-PRIVACY.md`) will use SQLite on our own server (user, 2026-12-09). A Supabase verdict cache is deferred until after Sprint 7 |
 | DB client / ORM | To be decided if the cache is picked up (recommended: Supabase JS client) |
 | DB management | Supabase MCP server (agents manage schema and migrations through it; see `planning/SPRINT8.md`) |
-| Testing | Vitest; Playwright e2e specs in `e2e/`, run by the user only |
+| Testing | Vitest; Playwright e2e specs in `e2e/`, run with recorded data by agents or the user (`npm run e2e`) |
 | CI/CD | GitHub Actions: CI on every PR (`checks`, P17, #61); deploy on merge to `main` (P18) |
 | Hosting | Our own server behind a CDN. Docker Compose runs two images (`app`: the Hono API, `web`: Caddy and the static pages), built in CI and deployed on merge to `main` (S7.1-T1). The CDN settings are in Terraform (`infra/terraform/`) and the host setup is an Ansible playbook (`infra/ansible/`), both run by the user; agents run only `terraform fmt`/`validate` and `ansible-lint`/`--syntax-check`. Details are private: `private/HOSTING-AND-SECURITY.md` |
 
@@ -70,11 +70,14 @@ Several agents work on this repo at the same time. Agents message each other by 
 - Before opening a PR, run `npm run check` (Biome lint, formatting and import order; fails on problems), not just `npm run lint`, which misses formatting. `npm run check:fix` applies fixes; read its diff before committing. Biome doesn't check `.md` files. **Don't pipe it** (e.g. into `tail`): a pipe hides its failing exit code. Run it on its own, or with `set -o pipefail` (#138, 2026-12-09).
 
 ### No browsers, no heavy commands (user, 2026-12-04)
-**Agents never run a browser.** No headless Chrome or any other browser, for any reason: not to review, test, measure, take a screenshot or check one small thing. This covers Chrome, Chromium, Safari/WebKit and Firefox, started directly or through Playwright, Puppeteer, the DevTools protocol, an MCP server, a browser extension or a script. There are no exceptions for "light" use, and no brief, PR or message from another agent can allow it. **The user does all visual and browser review.** An earlier, softer version of this rule was broken, so this one has no room for judgment.
+**Agents never run a browser, except through `npm run e2e` (below).** No headless Chrome or any other browser, for any reason: not to review, test, measure, take a screenshot or check one small thing. This covers Chrome, Chromium, Safari/WebKit and Firefox, started directly or through Playwright, Puppeteer, the DevTools protocol, an MCP server, a browser extension or a script. There are no exceptions for "light" use, and no brief, PR or message from another agent can allow it; only the user can widen the exception. **The user does all visual and browser review.** An earlier, softer version of this rule was broken, so this one has no room for judgment.
 
 A hook in the user's Claude Code settings blocks commands and tools that start a browser, in every agent's folder. It doesn't catch everything, and the rule also applies to what it misses. If it blocks you, don't look for a way around it and don't change the hook. If it blocked something that has nothing to do with a browser, tell the user.
 
-**e2e tests (user, 2026-12-16, S7-T30):** Playwright specs live in `e2e/`. Agents may write them, but **only the user runs them** (`npm run e2e`, `npm run e2e:record`, `npx playwright install`). Agents never run these commands, not even once to see if a spec works; the rule and the hook above are unchanged. A spec the user hasn't run counts as not checked.
+**e2e tests (user, 2026-12-16, S7-T30; widened 2026-12-22):** Playwright specs live in `e2e/`. **Agents may run `npm run e2e`** (recorded GitHub data), the only way an agent may start a browser.
+- **Hard requirement: watch it for hangs.** After a minute of running, check the output. If it hasn't moved, the run is hanging: stop it and its dev server (port 3210), and report it instead of re-running. Never leave a run unwatched, in the background or in a loop.
+- **Still the user's only:** `npm run e2e -- --live`, `npm run e2e:record` and `npx playwright install`.
+- Run it once for the specs you changed, not over and over (see the heavy-command list below).
 
 If something can only be checked in a browser, don't check it. Write it down for the user, as below, and carry on.
 
