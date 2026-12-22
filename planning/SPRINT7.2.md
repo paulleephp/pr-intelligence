@@ -41,3 +41,15 @@ Comments only, with no change in behaviour. `npm run check` passes.
 4. Deploy forward (Actions → Deploy → Run workflow): `/health` shows the merge commit, and the tag job skips (`v0.7.1` is already there).
 **Docs (mochi, on merge):** the private `DEPLOY.md` (tags, bumping the version, rollback by version).
 **Tests (kimchi):** none.
+
+## S7.2-T4. Finding IDs and lines without one-liner helpers (boba, XS; kimchi tests); added by the user, 2026-12-22
+**Why (user, 2026-12-22, from #185):** in pattern-matching code readability comes first. Every function stays flat (none defined inside or returned by another), and there are no one-liner helpers. `#185`'s `findMatch` in `lib/diff/code.ts` is the reference.
+**Files:** `lib/diff/util/finding-id.ts` and its callers: `code.ts`, `secret.ts`, `util/regex-finding.ts` (`withLine`) and `aggregator.ts` (`withFindingId`).
+- **`withLine` goes:** each finder sets `line` with a plain `if` where it builds the finding. A missing line and line `0` both leave `line` out, as today.
+- **`buildFindingId` and `withFindingId`:** replace them with a plain loop in `aggregator.ts`, or one named multi-line function. The ID stays `<ruleId>:<filename>[:<line>]`.
+- If `finding-id.ts` ends up empty, delete it.
+
+Refactor only: the findings and IDs for every diff stay the same. Show it with a before and after `analyzeDiff` run on the same diffs, reported to `banh-mi`. Conflict-prone: `aggregator.ts` is next to `core.ts`, so rebase before review if another rule PR merges first.
+**Acceptance:** `npm run check`, `npx tsc --noEmit` and the backend tests pass.
+**Tests (kimchi):** rewrite `lib/__tests__/finding-id.test.ts` for the new shape, keeping its cases: the ID with and without a line, and line `0` left out.
+**Manual checks:** none.
