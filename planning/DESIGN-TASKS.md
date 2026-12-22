@@ -364,3 +364,12 @@ The first part of Blast radius (Files, Modules, Largest file) has no sub-heading
 
 ## D24. Move the prototype's CSS files into `design/css/` (galbi, XS); after #184 (D22) merges; added by the user, 2026-12-20
 Move `design/`'s CSS files into `design/css/` and fix every path inside `design/`. Paths outside `design/` follow in S7.2-T2 (`SPRINT7.2.md`), and mochi fixes STYLEGUIDE.md and this file once D24 merges.
+
+## D25. "Ask Claude": open Claude with the prompt filled in (Sprint 8, S7-T4) (galbi, S); added by the user, 2026-12-22
+**Why (user, 2026-12-22):** "open claude with prompt filled in" ... "api key is gone". The visitor uses their own Claude plan; the answer stays in Claude, and our page shows no verdicts. Spec: `SPRINT7.md`, "Reshaped".
+Update the AI section prototypes from D2 and D18 (`design/ai-assessment.html`, `design/ai-states.html`, `design/ai-results.html`):
+- **Remove:** the API key field and its wording, the spend-limit tip, "Assess", the request size against 10 KB, estimated and used tokens, the loading and API error states, and the verdict results (`ai-results.html` goes, or stays only as a record).
+- **Keep:** why it's offered, "Will be sent" and both not-sent lists (add `excluded-test`: test and fixture code isn't sent), the private repo, no eligible findings and over 30 KB states, and "Copy for Claude" and "Download JSON".
+- **Add:** "Ask Claude", which copies the prompt and opens Claude with it filled in. Lay out how the visitor picks Claude Desktop or Claude on the web (e.g. one main button and a second link), a line saying Claude opens with the prompt ready and nothing is sent until they press send, and the long-prompt state (over about 14,000 characters: Claude opens empty and the visitor pastes).
+- Wording: never "API key" or "bring your own key"; name Claude, not "AI provider".
+**Review:** banh-mi against `SPRINT7.md` "Reshaped"; the user's merge approves it. Then takoyaki builds S7-T4.

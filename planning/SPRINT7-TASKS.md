@@ -25,6 +25,8 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 
 **Moved to Sprint 8 (user, 2026-12-18):** S7-T16, S7-T1 to S7-T5, S7-T27, D21 and building D18, so Sprint 7 can finish and ship without them. They keep their S7 IDs, and their briefs stay below. S7-T14 (CSP) stays in Sprint 7.
 
+**Reshaped (user, 2026-12-22): "open Claude with the prompt filled in", no API key** (`SPRINT7.md`, "Reshaped"). S7-T2 is dropped (#205 closed). S7-T3 returns the prompt; S7-T4 becomes the "Ask Claude" section, designed first as D25. S7-T14 no longer gates S7-T4. Order: S7-T1 → S7-T3 → D25 → S7-T4 (after S7-T15).
+
 **Go (user, 2026-12-22): AI assessment gives meaningful insight.** The user decided from their own check; the planned `scripts/ai-eval/` study was not run. S7-T1 to S7-T5 and building D18 go ahead in the order below. S7-T27 and D21 stay on hold (they waited on S7-T16 Part 3). (Was: **ON HOLD (user, 2026-12-06).** First S7-T16, a due-diligence study of whether AI assessment gives meaningful insight. Every AI task below (S7-T1 to S7-T5, D18; S7-T14 no longer, user 2026-12-09) waits for its result and for the user's go. If the answer is no, the AI tasks are dropped or reshaped; if yes, they resume in the order below, adjusted by what S7-T16 found.)
 | Step | Task | Who | Size | Starts when |
 |---|---|---|---|---|
@@ -38,7 +40,7 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 | A | D18 AI section design update | galbi | S | now (PR #132, in review) | `design/ai-*.html` |
 | B | S7-T3 payload route | boba | S | S7-T1 merged | `server/routes/`, `lib/api.ts` |
 | C | S7-T14 (private brief) | boba | S | S7-T15 merged | see private brief |
-| C | S7-T4 AI section | takoyaki | M | S7-T15, S7-T1, S7-T2, S7-T3, D18 merged; S7-T14 merged before it ships | AI components on the Vite frontend |
+| C | S7-T4 AI section ("Ask Claude", reshaped 2026-12-22) | takoyaki | M | S7-T15, S7-T1, S7-T3, D25 merged | AI components on the Vite frontend |
 | — | S7-T5 tests | kimchi | — | after each merge above | test files |
 Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: nothing in them may import from `next` or depend on how the pages are built.
 
@@ -77,7 +79,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
      - Fill `line` on each `AssessmentFinding` (`lib/types/llm/payload.ts`, from S7-T2) so the prompt can cite line numbers.
      - **R002 from a removed line has no `line`** (Sprint 4 decision: no position in the new file). The payload builder must still locate it, e.g. by recording the removed line's position in the old file or in the hunk (an `oldLine` field set by `parsePatch`). Add that here as part of S7-T1; don't send R002 without context.
   6. Run the secret detectors over each snippet. **Any match → drop the finding** with status `possible-secret`. Never redact-and-send. **Comments included (user, 2026-12-22):** scan the snippet as it will be sent, comment lines kept. The detectors strip comments today, so a key in a commented-out line inside the window would otherwise go to Claude (S7-T16 Part 1).
-  7. Serialize to JSON and measure it in UTF-8 bytes (e.g. `Buffer.byteLength(json, "utf8")`). Over **10 KB** (10,000 bytes): status `too-large`, it can't be sent to Claude from the app, but copy and download still work. Over **30 KB** (30,000 bytes): status `too-large-to-copy`, nothing is offered.
+  7. **Changed 2026-12-22 (user):** no 10 KB send cap and no `too-large` status (nothing is sent from the app). Keep the 30 KB copy cap (`too-large-to-copy`). In the preview, replace `available` with `askAvailable` (public repo and something eligible) and keep `copyAvailable`; drop `limitBytes`. Was: Serialize to JSON and measure it in UTF-8 bytes (e.g. `Buffer.byteLength(json, "utf8")`). Over **10 KB** (10,000 bytes): status `too-large`, it can't be sent to Claude from the app, but copy and download still work. Over **30 KB** (30,000 bytes): status `too-large-to-copy`, nothing is offered.
 - **Per-finding outcome** for the UI: `sent`, `excluded-security`, `deterministic`, `excluded-file`, `excluded-test`, `possible-secret`. The `excluded-test` reason text for the UI: mochi gets it from the user with D18's other reasons. (`not-js-ts` was dropped by the user on 2026-12-02: it can't occur, see step 3.)
 - **Preview in the analysis response:** add `aiAssessment: { available, copyAvailable, reason?, findings: [{ id, outcome, reason }], payloadBytes, limitBytes: 10000, copyLimitBytes: 30000 }`. It must not contain the snippets themselves. `available` (send to Claude) is false for private repos, no eligible findings, or over 10 KB. `copyAvailable` is false for private repos, no eligible findings, or over 30 KB. The limits go in `lib/llm/constants.ts`.
 - **Private flag:** read `base.repo.private` from the `pulls.get` response the analysis route already makes. No extra request.
@@ -94,7 +96,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 - Private repo → `available: false`, reason `private-repo`, payload empty.
 - The preview never includes snippet text.
 
-## S7-T2. Claude client, in the browser (backend, M) — **go (user, 2026-12-22)**; was on hold for S7-T16
+## S7-T2. Claude client, in the browser (backend, M) — **dropped (user, 2026-12-22: open Claude with the prompt filled in; no API key)**; built in #205, closed without merging. Its prompt rules (`lib/llm/prompt.ts` in #205) move to S7-T3
 **Changed 2026-12-06 (user): the call goes from the visitor's browser straight to Anthropic. The key never reaches our server.**
 **Role:** Coder (backend)
 **Files:** new `lib/llm/claude.ts`, `lib/llm/prompt.ts`, `lib/schemas/ai-assessment.ts`; add `@anthropic-ai/sdk`
@@ -131,6 +133,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 - Anthropic's docs advise against calling the API from a browser because a developer's key would be exposed in page code. Here it's the visitor's own key, but any script that runs on our page could read it, so the CSP (S7-T14) must merge before S7-T4 ships.
 
 ## S7-T3. Payload route (backend, S) — **go (user, 2026-12-22)**; was on hold for S7-T16
+**Changed 2026-12-22 (user): the route returns the prompt.** Besides the payload, it returns `prompt`: the full text to paste into Claude (our fixed instructions, `PROMPT_VERSION`, the PR URL, then each finding's rule, condition, file, lines and snippet), plus `promptChars`. Reuse the prompt rules from #205's `lib/llm/prompt.ts` (diff only; answer "unclear" when the snippet doesn't show enough; never change severity; about 80 words per finding with line numbers), asking for a plain-text answer a person reads, not JSON. No 10 KB cap: over 30 KB → 400 as before; `promptChars` lets the page decide whether the prompt fits in the link (about 14,000 characters).
 **Changed 2026-12-06 (user):** no key and no Claude call on our server. The route only hands out the filtered payload; the browser sends it to Claude (S7-T2) or offers it to copy or download (S7-T4).
 **Role:** Coder (backend)
 **Depends on:** S7-T1
@@ -148,6 +151,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 **Acceptance:** private repo → 400 before the payload is built; over 30 KB → 400; 10–30 KB → 200 with the payload; the response never contains anything S7-T1 dropped.
 
 ## S7-T4. AI assessment section (frontend, M) — **go (user, 2026-12-22)**; was on hold for S7-T16
+**Reshaped 2026-12-22 (user): "Ask Claude", no API key.** Build from D25 (not D18's key and results screens). The section keeps "why it's offered", the sent and not-sent lists and the states for private repos, no eligible findings and over 30 KB. On "Ask Claude": fetch the prompt from S7-T3, copy it to the clipboard, and open Claude with it filled in (`claude://claude.ai/new?q=` for Desktop, `https://claude.ai/new?q=` for the web, as D25 lays out); over about 14,000 characters, open Claude without `q` and say "Paste it into the new chat". Copy and download stay. **Out:** the key field, `assess()`, loading and error states for the API, tokens, verdicts and results. **Depends on:** S7-T15, S7-T1, S7-T3, D25; not S7-T2 or S7-T14. Where the scope below disagrees, this note wins. Manual checks for the user: the Desktop link opens Claude with the prompt filled in and not sent; the web link fills the prompt (if it doesn't, the paste fallback is the default).
 **Also:** the landing page's "How it works" step 2 says "No AI involved" (S6-T10). Propose new wording to the user and change it with this task.
 
 **Role:** Coder (frontend)

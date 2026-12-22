@@ -24,7 +24,7 @@ The Sprint 8 and 9 drafts take the next version numbers when they're scheduled. 
 | **7.1** | Deploy as code: Docker Compose on the server instead of systemd and the hand-run setup, an Ansible playbook for the host, and the CDN settings in Terraform (S7.1-T1). Top priority (user, 2026-12-19) | Released 2026-12-20 (`release-2026-12-20-4`). S7.1-T2 (removing the old deploy scripts) is due 2026-12-27 |
 | **7.2** | Faster page loads: the HTML pages cached at the CDN's edge, cleared on every deploy (S7.2-T1) | v0.7.1 released 2026-12-21 (part of it, with version tags). The rest is v0.7.2 on branch `release-0.7.2` (`SPRINT7.2.md`) |
 | **7.3** | `staging` kept in step with `main` after each release (S7.3-T1) | Planned (`SPRINT7.3.md`) |
-| **8** | Optional AI assessment of flagged JS/TS findings with the user's own Anthropic key (moved from Sprint 7; go from the user, 2026-12-22), then saved AI results (draft) | Draft (`SPRINT8.md`; AI briefs in `SPRINT7.md`, `SPRINT7-TASKS.md`) |
+| **8** | Optional "Ask Claude": open Claude with a prompt of the flagged JS/TS findings, no API key (reshaped 2026-12-22) (moved from Sprint 7; go from the user, 2026-12-22), then saved AI results (draft) | Draft (`SPRINT8.md`; AI briefs in `SPRINT7.md`, `SPRINT7-TASKS.md`) |
 | **9** | Release readiness: LLM response validation, docs, demos of failure cases, v1.0.0 (draft, not scoped) | Draft (`SPRINT9.md`) |
 | Later | See "Later" below | Unscheduled |
 
@@ -106,7 +106,7 @@ The Sprint 8 and 9 drafts take the next version numbers when they're scheduled. 
 
 These are also in `docs/DESIGN-DECISIONS.md` ("Planned features").
 
-- **LLM keys:** AI assessment uses Claude only, with the user's own Anthropic API key. No other AI platforms are planned. The app has no AI key of its own. The key goes from the browser straight to Anthropic and never reaches our server (user, 2026-12-06); it's never stored, in a database, in browser storage or in logs. Without a key, the payload can be copied or downloaded.
+- **No LLM keys (user, 2026-12-22):** "Ask Claude" opens Claude with the prompt filled in; the visitor uses their own Claude plan. Earlier: AI assessment uses Claude only, with the user's own Anthropic API key. No other AI platforms are planned. The app has no AI key of its own. The key goes from the browser straight to Anthropic and never reaches our server (user, 2026-12-06); it's never stored, in a database, in browser storage or in logs. Without a key, the payload can be copied or downloaded.
 - **AI assessment is optional and selective:** deterministic results stand on their own. Only findings where a rule can locate a change but not judge it (R002, R012, R013, R015, R016) are sent, as flagged JS/TS lines with context. Secrets, database schema, production configuration, CI workflows and infrastructure files (R007, R003, R004, R009; CI and infrastructure files aren't JS/TS) are never sent, for security reasons. The AI adds a verdict next to a finding; it never changes the rule's severity.
 
 ## Development process

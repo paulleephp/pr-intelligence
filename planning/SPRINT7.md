@@ -8,6 +8,18 @@ Renumbered from Sprint 6 on 2026-12-04, when the design work became Sprint 6; ta
 
 Status: scoped and briefed 2026-11-24 (moved here from Sprint 4). Renumbered from Sprint 5 on 2026-11-27, when the polish work became Sprint 5. Prerequisite from Sprint 4: line numbers and stable IDs on findings. Replaces the original Sprint 4 "Core analysis" plan (security invariant analysis and change-impact analysis), which is in git history at commit `44160c8`.
 
+## Reshaped: open Claude with the prompt filled in (user, 2026-12-22)
+
+**Decision (user, 2026-12-22):** "open claude with prompt filled in" ... "api key is gone". "Verdict stays in Claude. The evaluation is up to the user. We're not interested in the result." This replaces sending to Anthropic's API with the visitor's key (B, 2026-12-06) and everything that came with it: the key field, the browser call and SDK, verdicts and token counts in our page, and the 10 KB send cap. Copy and download (A) stay. Claude stays the only AI platform. Sections below that describe the key, the browser call, budget or results are superseded where they disagree with this one.
+
+1. The visitor clicks "Ask Claude" next to the findings.
+2. Our server builds the prompt: our fixed instructions plus the eligible findings (flagged JS/TS lines with ±5 lines of context, every exclusion and the secret check as before, no test or fixture files).
+3. The page copies the prompt to the clipboard and opens Claude with it filled in: Claude Desktop through `claude://claude.ai/new?q=<prompt>` (documented by Anthropic: fills the message box, never sends by itself, cuts `q` at about 14,000 characters), or Claude on the web through `https://claude.ai/new?q=<prompt>` (not documented; the user checks it works, otherwise the visitor pastes).
+4. The visitor reviews and sends it in Claude, on their own Claude plan, and reads the answer there.
+
+**Limits:** a prompt over about 14,000 characters opens Claude without `q` and the visitor pastes from the clipboard; over 30 KB, nothing is offered (as before). There's no other cap.
+**What stays:** which findings are sent and why (below), the security exclusions, the secret check, public repositories only, the not-sent lists, and the rule's severity never changing. **What's gone:** API keys, `@anthropic-ai/sdk`, `api.anthropic.com` in the CSP, verdicts, token counts and the Assess loading and error states.
+
 ## First: CI workflow (carried over from Sprint 4, decided 2026-11-25)
 
 Before the AI work, add a GitHub Actions workflow that runs `npm run check`, the type check and the tests on every PR, so every Sprint 7 PR is checked by CI. Brief: `SPRINT7-TASKS.md` S7-T0. **Moved into Sprint 5 as P17** (user, 2026-12-02), with the deploy to our own server (P18).
@@ -16,7 +28,7 @@ Before the AI work, add a GitHub Actions workflow that runs `npm run check`, the
 
 **Met:** `https://prrev.you` has been live since 2026-12-03. **Sprint 7 can't ship without HTTPS:** the page that takes the user's API key must not be served over HTTP, or a network attacker could change it to steal the key. The domain is `prrev.you` (user, 2026-12-02), with HTTPS from P18's first deploy.
 
-## The user's own Anthropic key (decided 2026-11-24)
+## The user's own Anthropic key (decided 2026-11-24) — superseded 2026-12-22: no API key (see "Reshaped" above)
 
 **Wording (user, 2026-12-06):** the UI never says "bring your own key"; that framing is dropped. The key line starts "It goes from your browser straight to Anthropic…".
 
@@ -91,7 +103,7 @@ Per finding, validated with Zod:
 - A "likely harmless" verdict is a natural input to the backlog's "mark as safe" idea later; not in this sprint.
 - Findings need a stable ID (e.g. rule + file + line) so verdicts can be matched back. The coder adds this if it doesn't exist.
 
-## Backend deliverables (carried from the original plan, adjusted)
+## Backend deliverables (carried from the original plan, adjusted) — 1 to 4 superseded 2026-12-22 (no Claude call, key, budget or verdicts); 0 stays, returning the prompt
 
 0. **Payload route:** `GET /api/pr/assessment-payload?url=` builds the filtered payload on our server and returns it (S7-T3). No key, no Claude call on our server.
 1. **Claude call (runs in the browser since 2026-12-06):** via the official `@anthropic-ai/sdk` with its browser opt-in, loaded only when the user clicks "Assess", in one module (`assess(payload, key) → verdicts + token usage`). No provider interface: there is only one platform.
@@ -104,7 +116,7 @@ Per finding, validated with Zod:
 4. **Validation and retry:** responses validated with Zod; an invalid response is retried once with the validation error, then reported as failed.
 5. **No cache or database this sprint** (decided 2026-11-24). Each assessment calls Claude again; on the user's own key that costs them cents. See "Future deliverables".
 
-## Frontend
+## Frontend — 2 to 4 superseded 2026-12-22 (no key field, no sending, no results); 1 and 5 stay, plus "Ask Claude"
 
 Built on the Vite frontend (S7-T15, `VITE-FRONTEND.md`), not Next.js: the AI section (S7-T4) and the CSP (S7-T14) start after S7-T15 merges. The payload builder, the Claude client and the payload route (S7-T1 to S7-T3) don't depend on how the pages are built.
 
