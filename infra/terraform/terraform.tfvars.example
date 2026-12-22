@@ -6,3 +6,5 @@ server_ipv4           = ""
 apex_record_id        = ""
 www_record_id         = ""
 rate_limit_ruleset_id = ""
+# Only if the zone already has a cache ruleset; otherwise leave it out.
+# cache_ruleset_id = ""
