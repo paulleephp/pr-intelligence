@@ -1,14 +1,14 @@
 import { PRFileStatus } from '@/lib/diff/constants/file'
 import type { PrChangeSummary } from '@/lib/types/diff/summary'
-import type { ChangedFile, PRAnalysisResponse, UnscannedFile } from '@/lib/types/pr/metadata'
+import type { ChangedFileSummary, PRAnalysisResponse, UnscannedFile } from '@/lib/types/pr/metadata'
 
 export const countChangedFiles = ({ filesChanged, filesUnchanged }: PrChangeSummary): number =>
   filesChanged - filesUnchanged
 
-export const isUnchangedFile = ({ status }: ChangedFile): boolean =>
+export const isUnchangedFile = ({ status }: ChangedFileSummary): boolean =>
   status === PRFileStatus.Unchanged
 
-export const getUnchangedFilenames = (changedFiles: ChangedFile[]): Set<string> => {
+export const getUnchangedFilenames = (changedFiles: ChangedFileSummary[]): Set<string> => {
   const unchangedFiles = changedFiles.filter(isUnchangedFile)
   return new Set(unchangedFiles.map((file) => file.filename))
 }
