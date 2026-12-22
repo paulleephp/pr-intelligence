@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
-// e2e specs (S7-T30). Only the user runs them (`npm run e2e`); agents never start a browser.
+// e2e specs (S7-T30). Agents or the user run them with `npm run e2e`; agents start a browser no
+// other way, and leave `--live`, `e2e:record` and installing browsers to the user (AGENTS.md).
 // The app (API and page) runs on its own port, so it doesn't clash with a dev server.
 const PORT = Number(process.env.E2E_PORT ?? 3210)
 const BASE_URL = `http://127.0.0.1:${PORT}`
