@@ -1,7 +1,9 @@
 /**
- * R001 - authentication files modified (path rule, AUTH_PATHS in lib/diff/constants/paths.ts).
- * An auth word must start a path segment and end at "/", ".", "_", "-" or the end of the path,
- * so "auth/" and "login.tsx" match but "author/" doesn't. Matching ignores case.
+ * R001 - authentication files modified (path rule, AUTH_PATHS in lib/diff/regex/paths.ts).
+ * An auth word must start a path segment, a route group or a camelCase word, and end at "/",
+ * ".", "_", "-", ")", a digit, a camelCase capital or the end of the path, so "auth/" and
+ * "login.tsx" match but "author/" doesn't. Matching ignores case. Route groups, camelCase
+ * mid-name and sign-in/sign-up (S7-T39): rules.R001.mid-name.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { getCategoryReport } from '@/lib/diff/categorize'
@@ -130,9 +132,10 @@ describe('R001 - keyword boundaries (S4-T9)', () => {
     },
   )
 
-  // Known limitations (README, PR #29): the keyword must start a path segment, an acronym
-  // followed by a word isn't split, and the keyword is "access-control", not "AccessControl".
-  it.each(['src/useAuth.ts', 'src/SSOConfig.ts', 'src/AccessControl.ts'])(
+  // Known limitations (KNOWN-LIMITATIONS, PR #29): an acronym followed by a word isn't split, and
+  // the keyword is "access-control", not "AccessControl". A keyword mid-name (useAuth.ts) is
+  // flagged since S7-T39: rules.R001.mid-name.test.ts.
+  it.each(['src/SSOConfig.ts', 'src/AccessControl.ts'])(
     "doesn't flag %s (known limitation)",
     (filename) => {
       expect(ruleIds(filename, 'modified')).not.toContain('R001')

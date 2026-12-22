@@ -3,6 +3,7 @@ import type { DiffHunks } from '@/types/diff/hunk'
 import type { Pattern } from '@/types/diff/pattern'
 import type { CodeAnalysis, CodePatternFindings, CodeReportArg } from '@/types/pr/metadata'
 import { AUTH_PATTERNS, CRYPTO_ALGO_PATTERNS, PASSWORD_HASHING_PATTERNS } from './change-detection'
+import { AUTH_CHECK_PATTERNS } from './regex/auth-check'
 import { DANGEROUS_CODE_PATTERNS } from './regex/dangerous-code'
 import { UNSAFE_NAVIGATION_PATTERNS } from './regex/navigation'
 import { verboseRegex } from './regex/verbose'
@@ -25,16 +26,38 @@ const lineMatches = (lowerLine: string, pattern: string): boolean => {
   return lowerLine.includes(lowerPattern)
 }
 
+// The first plain pattern found in the line, else the text the first matching regex found.
+const findMatch = (
+  line: string,
+  patterns: readonly string[],
+  regexes: readonly RegExp[],
+): string | null => {
+  const lowerLine = line.toLowerCase()
+  for (const pattern of patterns) {
+    if (lineMatches(lowerLine, pattern)) {
+      return pattern
+    }
+  }
+
+  for (const regex of regexes) {
+    const regexMatch = regex.exec(line)
+    if (regexMatch) {
+      return regexMatch[0].trim()
+    }
+  }
+  return null
+}
+
 const findCodeFinding = (
   { added, addedLineNumbers }: DiffHunks,
   filename: string,
   patterns: readonly string[],
   ruleId: RiskRuleId,
   buildMessage: MessageFn,
+  regexes: readonly RegExp[] = [],
 ): Pattern | null => {
   for (const [index, line] of added.entries()) {
-    const lowerLine = line.toLowerCase()
-    const match = patterns.find((pattern) => lineMatches(lowerLine, pattern))
+    const match = findMatch(line, patterns, regexes)
 
     if (match) {
       const finding: Pattern = {
@@ -63,6 +86,7 @@ const findAuthCheckChange = (hunks: DiffHunks, filename: string): Pattern | null
     AUTH_PATTERNS,
     'R002',
     (f, m) => `Authentication/authorization check removed in ${f}: "${m}"`,
+    AUTH_CHECK_PATTERNS,
   )
   return (
     removedAuthCheck ??
@@ -72,6 +96,7 @@ const findAuthCheckChange = (hunks: DiffHunks, filename: string): Pattern | null
       AUTH_PATTERNS,
       'R002',
       (f, m) => `Authentication/authorization logic changed in ${f}: "${m}"`,
+      AUTH_CHECK_PATTERNS,
     )
   )
 }
