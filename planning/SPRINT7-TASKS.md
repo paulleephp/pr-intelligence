@@ -72,11 +72,12 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
   2. Keep findings whose rule is `sent`.
   3. Drop any finding whose file isn't JS/TS (`JS_TS_FILE_PATTERN`), with outcome `excluded-file`. A defensive guard only: the five sent rules already run on JS/TS files only, so this shouldn't happen.
   4. Drop any finding whose file has an R003, R004, R007 or R009 finding, or whose path matches migration, schema, `.env*` or production-config patterns (reuse the existing path constants). CI and infrastructure files never reach this step: they aren't JS/TS (step 3).
+  4a. Drop any finding in a test or fixture file (`isTestPath(filename) || isTestFile(filename)`, reuse them; don't add a pattern), with outcome `excluded-test` (user, 2026-12-22, after S7-T16 Part 1: 22 of 23 eligible findings were in test files).
   5. Cut the flagged line with 5 lines of context either side from its patch hunk. Keep the patch's `+`/`-`/space markers and include removed lines inside the window (R002 is about removals). Never reach outside the hunk.
      - **R002 from a removed line has no `line`** (Sprint 4 decision: no position in the new file). The payload builder must still locate it, e.g. by recording the removed line's position in the old file or in the hunk (an `oldLine` field set by `parsePatch`). Add that here as part of S7-T1; don't send R002 without context.
   6. Run the secret detectors over each snippet. **Any match → drop the finding** with status `possible-secret`. Never redact-and-send. **Comments included (user, 2026-12-22):** scan the snippet as it will be sent, comment lines kept. The detectors strip comments today, so a key in a commented-out line inside the window would otherwise go to Claude (S7-T16 Part 1).
   7. Serialize to JSON and measure it in UTF-8 bytes (e.g. `Buffer.byteLength(json, "utf8")`). Over **10 KB** (10,000 bytes): status `too-large`, it can't be sent to Claude from the app, but copy and download still work. Over **30 KB** (30,000 bytes): status `too-large-to-copy`, nothing is offered.
-- **Per-finding outcome** for the UI: `sent`, `excluded-security`, `deterministic`, `excluded-file`, `possible-secret`. (`not-js-ts` was dropped by the user on 2026-12-02: it can't occur, see step 3.)
+- **Per-finding outcome** for the UI: `sent`, `excluded-security`, `deterministic`, `excluded-file`, `excluded-test`, `possible-secret`. The `excluded-test` reason text for the UI: mochi gets it from the user with D18's other reasons. (`not-js-ts` was dropped by the user on 2026-12-02: it can't occur, see step 3.)
 - **Preview in the analysis response:** add `aiAssessment: { available, copyAvailable, reason?, findings: [{ id, outcome, reason }], payloadBytes, limitBytes: 10000, copyLimitBytes: 30000 }`. It must not contain the snippets themselves. `available` (send to Claude) is false for private repos, no eligible findings, or over 10 KB. `copyAvailable` is false for private repos, no eligible findings, or over 30 KB. The limits go in `lib/llm/constants.ts`.
 - **Private flag:** read `base.repo.private` from the `pulls.get` response the analysis route already makes. No extra request.
 
@@ -86,6 +87,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 - An R015 finding in `src/nav.ts` → sent, snippet is lines n−5 to n+5.
 - An R016 finding in a file that also has an R007 finding → `excluded-file`, nothing from that file in the payload.
 - An R002 finding whose snippet contains an `AKIA…` key → `possible-secret`, not in the payload.
+- An R016 finding in `test/e2e/app.test.ts`, in `src/__tests__/a.ts` and in `src/fixtures/b.ts` → `excluded-test` each, nothing from those files in the payload; an R015 finding in `src/contest/entry.ts` is still sent.
 - A hand-built R016 finding on a non-JS/TS file (the rules never produce one) → `excluded-file`, nothing from that file in the payload.
 - Eligible findings whose JSON is over 10,000 bytes → `too-large`, `available: false`, `copyAvailable: true`; over 30,000 bytes → `too-large-to-copy`, both false.
 - Private repo → `available: false`, reason `private-repo`, payload empty.
