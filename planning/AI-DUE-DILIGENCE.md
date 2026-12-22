@@ -31,6 +31,6 @@ No AI, no key. Our analysis over 30 merged PRs from 6 public JS/TS repositories,
 
 ## Open questions for S7-T1 (the user decides)
 1. **Exclude test files from the AI payload?** S7-T1 doesn't today. On this sample it would drop 22 of 23 findings and the one payload over 10 KB. Related: should R016 flag `browser.eval` in tests at all?
-2. **Scan snippets for secrets with comments kept.** The secret detectors strip comments, so a key in a commented line inside the ±5 window would be sent.
+2. ~~Scan snippets for secrets with comments kept.~~ **Yes (user, 2026-12-22):** added to S7-T1 step 6. The secret detectors strip comments, so a key in a commented line inside the ±5 window would otherwise be sent.
 3. **"Schema" paths:** S7-T1 excludes them, but there's no schema path pattern yet.
 4. **R007 is the only file exclusion left,** since R003, R004 and R009 are retired; S7-T1's brief still lists all four.
