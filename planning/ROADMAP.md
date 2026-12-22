@@ -96,7 +96,7 @@ The Sprint 8 and 9 drafts take the next version numbers when they're scheduled. 
 ## Later
 
 - **Done in Sprint 6 (S6-T17): static frontend with a small Hono API server, no Next.js server** (user, 2026-12-03; details in `private/STATIC-FRONTEND.md`).
-- Verdict cache (Supabase): see the Sprint 8 draft
+- Cache of merged PRs' analyses, in the same SQLite database as M1 (user, 2026-12-22; `docs/DESIGN-DECISIONS.md`). Supabase is dropped for now, including the Sprint 8 draft's verdict cache
 - Review workflow that runs stages in order and retries from the failed stage (`LATER-REVIEW-WORKFLOW.md`, outdated draft)
 - R001/R014: match keywords inside names (`useAuth.ts`), all-caps acronyms (`SSOConfig.ts`) and `AccessControl` (see `docs/KNOWN-LIMITATIONS.md`)
 - Complexity increase detection and change metrics

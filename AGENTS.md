@@ -31,9 +31,8 @@ Rules and severity are fully deterministic; no AI is involved in detection or se
 | GitHub Integration | Octokit |
 | Severity Rules | Deterministic rule table (`lib/diff/util/risk-scoring.ts`) |
 | Validation | Zod v4 schemas (`lib/schemas/`) for API responses and the `url` query param |
-| Database | None yet. Usage metrics (M1, `planning/METRICS-AND-PRIVACY.md`) will use SQLite on our own server (user, 2026-12-09). A Supabase verdict cache is deferred until after Sprint 7 |
-| DB client / ORM | To be decided if the cache is picked up (recommended: Supabase JS client) |
-| DB management | Supabase MCP server (agents manage schema and migrations through it; see `planning/SPRINT8.md`) |
+| Database | None yet. SQLite on our own server for usage metrics (M1, `planning/METRICS-AND-PRIVACY.md`; user, 2026-12-09) and for a cache of merged PRs' analyses (user, 2026-12-22). No Supabase for now |
+| DB client | To be decided with M1 (a SQLite client for Node) |
 | Testing | Vitest; Playwright e2e specs in `e2e/`, run with recorded data by agents or the user (`npm run e2e`) |
 | CI/CD | GitHub Actions: CI on every PR (`checks`, P17, #61); deploy on merge to `main` (P18) |
 | Hosting | Our own server behind a CDN. Docker Compose runs two images (`app`: the Hono API, `web`: Caddy and the static pages), built in CI and deployed on merge to `main` (S7.1-T1). The CDN settings are in Terraform (`infra/terraform/`) and the host setup is an Ansible playbook (`infra/ansible/`), both run by the user; agents run only `terraform fmt`/`validate` and `ansible-lint`/`--syntax-check`. Details are private: `private/HOSTING-AND-SECURITY.md` |
