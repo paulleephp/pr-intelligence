@@ -1,11 +1,15 @@
 /**
- * lib/diff/util/finding-id.ts (S4-T4): withLine puts a line on a finding, buildFindingId and
- * withFindingId give it an id: <ruleId>:<filename>:<line>, or <ruleId>:<filename> without a line.
- * How the engine uses them is in findings.lines.test.ts and findings.ids.test.ts.
+ * Finding IDs and lines (S4-T4; without helpers since S7.2-T4). aggregateData gives each finding
+ * an id: <ruleId>:<filename>:<line>, or <ruleId>:<filename> without a line. The finders set the
+ * line where they build the finding; findRegexFinding stands in for them here. How the engine uses
+ * both is in findings.lines.test.ts and findings.ids.test.ts.
  */
 import { describe, expect, it } from 'vitest'
-import { buildFindingId, withFindingId, withLine } from '@/lib/diff/util/finding-id'
+import { aggregateData } from '@/lib/diff/aggregator'
+import { findRegexFinding } from '@/lib/diff/util/regex-finding'
+import type { DiffHunks } from '@/lib/types/diff/hunk'
 import type { Pattern } from '@/lib/types/diff/pattern'
+import type { CodeAnalysis } from '@/lib/types/pr/metadata'
 
 const PATTERN: Pattern = {
   ruleId: 'R016',
@@ -15,17 +19,39 @@ const PATTERN: Pattern = {
   evidence: 'eval(x);',
 }
 
-describe('buildFindingId', () => {
+const codeReport = (finding: Pattern): CodeAnalysis => ({
+  filename: finding.filename,
+  authPatterns: null,
+  passwordHashingPatterns: null,
+  cryptoAlgoPatterns: null,
+  unsafeNavigation: null,
+  dangerousCodeCalls: finding,
+})
+
+const aggregateFindings = (findings: Pattern[]): Pattern[] =>
+  aggregateData({
+    secretReports: [],
+    categoryReports: [],
+    codeReports: findings.map(codeReport),
+  }).findings
+
+const findingId = (finding: Pattern): string | undefined => aggregateFindings([finding])[0]?.id
+
+describe('finding id (aggregateData)', () => {
   it('is <ruleId>:<filename>:<line> for a finding with a line', () => {
-    expect(buildFindingId({ ...PATTERN, line: 52 })).toBe('R016:src/a.ts:52')
+    expect(findingId({ ...PATTERN, line: 52 })).toBe('R016:src/a.ts:52')
   })
 
   it('is <ruleId>:<filename> for a finding without a line', () => {
-    expect(buildFindingId(PATTERN)).toBe('R016:src/a.ts')
+    expect(findingId(PATTERN)).toBe('R016:src/a.ts')
+  })
+
+  it('leaves :0 out of the id', () => {
+    expect(findingId({ ...PATTERN, line: 0 })).toBe('R016:src/a.ts')
   })
 
   it('is the same for the same finding every time', () => {
-    expect(buildFindingId({ ...PATTERN, line: 3 })).toBe(buildFindingId({ ...PATTERN, line: 3 }))
+    expect(findingId({ ...PATTERN, line: 3 })).toBe(findingId({ ...PATTERN, line: 3 }))
   })
 
   it.each<[string, Partial<Pattern>]>([
@@ -33,40 +59,57 @@ describe('buildFindingId', () => {
     ['file', { filename: 'src/b.ts' }],
     ['line', { line: 4 }],
   ])('differs when the %s differs', (_, change) => {
-    expect(buildFindingId({ ...PATTERN, line: 3, ...change })).not.toBe(
-      buildFindingId({ ...PATTERN, line: 3 }),
+    expect(findingId({ ...PATTERN, line: 3, ...change })).not.toBe(
+      findingId({ ...PATTERN, line: 3 }),
     )
   })
-})
 
-describe('withFindingId', () => {
   it('adds the id and keeps every other field', () => {
-    expect(withFindingId({ ...PATTERN, line: 3 })).toEqual({
-      ...PATTERN,
-      line: 3,
-      id: 'R016:src/a.ts:3',
-    })
+    expect(aggregateFindings([{ ...PATTERN, line: 3 }])).toEqual([
+      { ...PATTERN, line: 3, id: 'R016:src/a.ts:3' },
+    ])
   })
 
-  it('returns a new finding and leaves the one it was given unchanged', () => {
+  it('leaves the finding it was given unchanged', () => {
     const original = { ...PATTERN }
 
-    expect(withFindingId(original)).not.toBe(original)
+    findingId(original)
+
     expect(original).toEqual(PATTERN)
   })
 })
 
-describe('withLine', () => {
-  it('adds the line', () => {
-    expect(withLine(PATTERN, 7)).toEqual({ ...PATTERN, line: 7 })
+const EVAL = [/\beval\(/]
+
+const buildMessage = (filename: string, match: string): string => `${match} in ${filename}`
+
+const evalHunks = (addedLineNumbers?: number[]): DiffHunks => ({
+  added: ['eval(x);'],
+  removed: [],
+  context: [],
+  addedLineNumbers,
+})
+
+const findEval = (addedLineNumbers?: number[]): Pattern | null =>
+  findRegexFinding(evalHunks(addedLineNumbers), 'src/a.ts', EVAL, 'R016', buildMessage)
+
+describe('finding line (findRegexFinding)', () => {
+  it('records the line of the matching added line', () => {
+    expect(findEval([7])).toMatchObject({ line: 7 })
   })
 
-  it('adds no line key when there is no line', () => {
-    expect(withLine(PATTERN, undefined)).not.toHaveProperty('line')
+  it('adds no line key when there are no line numbers', () => {
+    const finding = findEval()
+
+    expect(finding).toMatchObject({ ruleId: 'R016', evidence: 'eval(x);' })
+    expect(finding).not.toHaveProperty('line')
   })
 
   // The schema only accepts positive lines (lib/schemas/common.ts).
   it('never records line 0', () => {
-    expect(withLine(PATTERN, 0)).not.toHaveProperty('line')
+    const finding = findEval([0])
+
+    expect(finding).toMatchObject({ ruleId: 'R016', evidence: 'eval(x);' })
+    expect(finding).not.toHaveProperty('line')
   })
 })
