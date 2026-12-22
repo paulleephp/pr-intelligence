@@ -67,3 +67,6 @@ agents.yaml
 *.tfvars
 backend.hcl
 /infra/ansible/inventory
+
+# S7-T16 data: kept in a private Hugging Face dataset (scripts/ai-eval/README.md)
+/scripts/ai-eval/data/

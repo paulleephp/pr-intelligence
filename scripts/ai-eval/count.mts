@@ -1,15 +1,10 @@
-// S7-T16 Part 1, step 2: reruns the counts from the saved GitHub data (data/raw/), with no
-// network, and writes our analysis, each candidate finding, each payload and the summary to data/.
-// `node scripts/ai-eval/count.mts` (after fetch.mts).
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+// S7-T16 Part 1, step 2: reruns the counts from the saved GitHub data in data/ (fetch.mts, or
+// `hf download`), with no network. Writes our analysis, each candidate finding and each payload
+// to data/*.jsonl, and the numbers to summary.json. `node scripts/ai-eval/count.mts`
+import { writeFileSync } from 'node:fs'
 import { createServer } from 'vite'
 
-const DATA_DIR = fileURLToPath(new URL('data', import.meta.url))
-const ANALYSIS_DIR = join(DATA_DIR, 'analysis')
-
-type PickedPr = { repo: string; number: number; url: string; raw: string }
+type PrRecord = { repo: string; number: number; url: string; fetchedAt: string; skipped?: string }
 type RawFile = {
   filename: string
   status: string
@@ -17,10 +12,7 @@ type RawFile = {
   deletions: number
   patch?: string
 }
-
-const readJson = (file: string) => JSON.parse(readFileSync(join(DATA_DIR, file), 'utf8'))
-const writeJson = (file: string, value: unknown): void =>
-  writeFileSync(join(DATA_DIR, file), `${JSON.stringify(value, null, 2)}\n`)
+type PullRecord = { repo: string; number: number; files: RawFile[] }
 
 // The fields analyzeDiff reads, as lib/github/client.ts maps them (no patch → empty string).
 const toChangedFile = ({ filename, status, additions, deletions, patch }: RawFile) => ({
@@ -30,6 +22,8 @@ const toChangedFile = ({ filename, status, additions, deletions, patch }: RawFil
   deletions,
   patch: patch ?? '',
 })
+
+const keyOf = ({ repo, number }: { repo: string; number: number }): string => `${repo}#${number}`
 
 // Vite loads the TypeScript analysis code with the repo's `@` alias, as rule-eval does.
 const vite = await createServer({
@@ -42,23 +36,42 @@ const vite = await createServer({
 try {
   const { evaluatePr } = await vite.ssrLoadModule('/scripts/ai-eval/eligibility.ts')
   const { summarize } = await vite.ssrLoadModule('/scripts/ai-eval/summary.ts')
-  mkdirSync(ANALYSIS_DIR, { recursive: true })
-  const { prs } = readJson('prs.json') as { prs: PickedPr[] }
-  const results = prs.map(({ repo, number, url, raw }) => {
-    const files = (readJson(raw).files as RawFile[]).map(toChangedFile)
-    const { analysis, ...result } = evaluatePr({ repo, number, url, files })
-    writeJson(join('analysis', raw.replace('raw/', '')), analysis)
-    return result
-  })
-  const pick = (key: string) =>
-    results.map((r: Record<string, unknown>) => ({ url: r.url, [key]: r[key] }))
-  writeJson('findings.json', pick('candidates'))
-  writeJson(
-    'payloads.json',
-    results.map(({ url, payload, payloadBytes }) => ({ url, payloadBytes, payload })),
+  const { DATA_FILES, readJsonl, SELECTION, SUMMARY_FILE, writeJsonl } = await vite.ssrLoadModule(
+    '/scripts/ai-eval/data-files.ts',
   )
-  const summary = summarize(results)
-  writeJson('summary.json', summary)
+  const prs = readJsonl(DATA_FILES.prs) as PrRecord[]
+  const pulls = new Map(
+    (readJsonl(DATA_FILES.pulls) as PullRecord[]).map((pull) => [keyOf(pull), pull]),
+  )
+  const picked = prs.filter((pr) => !pr.skipped)
+  const results = picked.map(({ repo, number, url }) => {
+    const files = (pulls.get(keyOf({ repo, number }))?.files ?? []).map(toChangedFile)
+    return evaluatePr({ repo, number, url, files })
+  })
+  const ids = (r: { repo: string; number: number; url: string }) => ({
+    repo: r.repo,
+    number: r.number,
+    url: r.url,
+  })
+  writeJsonl(
+    DATA_FILES.analysis,
+    results.map((r) => ({ ...ids(r), analysis: r.analysis })),
+  )
+  writeJsonl(
+    DATA_FILES.findings,
+    results.flatMap((r) => r.candidates.map((finding: object) => ({ ...ids(r), ...finding }))),
+  )
+  writeJsonl(
+    DATA_FILES.payloads,
+    results.map((r) => ({ ...ids(r), payloadBytes: r.payloadBytes, payload: r.payload })),
+  )
+  const summary = {
+    fetchedAt: picked[0]?.fetchedAt,
+    selection: SELECTION,
+    skipped: prs.filter((pr) => pr.skipped).map(({ url, skipped }) => ({ url, skipped })),
+    ...summarize(results),
+  }
+  writeFileSync(SUMMARY_FILE, `${JSON.stringify(summary, null, 2)}\n`)
   process.stdout.write(`${JSON.stringify(summary, null, 2)}\n`)
 } catch (error) {
   console.error('Part 1 counts failed:', error)

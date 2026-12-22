@@ -7,7 +7,7 @@
   },
   "files": {
     "maxSize": 10000,
-    "includes": ["**", "!public", "!**/*.md", "!scripts/ai-eval/data"]
+    "includes": ["**", "!public", "!**/*.md"]
   },
   "formatter": {
     "enabled": true,

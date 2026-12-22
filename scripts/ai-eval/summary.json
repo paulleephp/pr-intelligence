@@ -1,4 +1,7 @@
 {
+  "fetchedAt": "2026-12-22T13:34:01.948Z",
+  "selection": "The 5 most recently updated merged PRs per repo, from the latest 50 closed PRs (sort=updated), skipping bot authors and PRs over 300 files (the app refuses those).",
+  "skipped": [],
   "prs": 30,
   "findings": 52,
   "candidates": 23,
