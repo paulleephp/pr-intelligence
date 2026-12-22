@@ -26,7 +26,7 @@ For a failed analysis: the time, the error type and the duration only, **with no
 
 **M2. Design (galbi, S).** `/privacy` and `/terms`, with footer links on every page and D6's small machines standing on the footer (B3).
 
-**M3. Pages (takoyaki, S).** Static pages with the wording below once the user approves it. The email address is shown as text, with no `mailto:` link and not in its plain form anywhere in the HTML, the JavaScript or this repository.
+**M3. Pages (takoyaki, S).** Static pages with the wording below (approved by the user, 2026-12-22). The email address is shown as text, with no `mailto:` link and not in its plain form anywhere in the HTML, the JavaScript or this repository.
 
 **M4. Tests (kimchi, S).** Above all, what is never recorded.
 
@@ -34,7 +34,7 @@ For a failed analysis: the time, the error type and the duration only, **with no
 
 ## Open
 - ~~How long records are kept.~~ **12 months (user, 2026-12-12).**
-- The user's approval of the wording.
+- ~~The user's approval of the wording.~~ **Approved: the privacy and terms drafts below, including the Cloudflare paragraph (user, 2026-12-22).**
 
 ## Draft: privacy policy
 > **Privacy**
