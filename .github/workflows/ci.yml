@@ -2,7 +2,7 @@ name: CI
 
 on:
   pull_request:
-    branches: ["sprint-*", staging, main]
+    branches: ["release-*", staging, main]
   # The deploy workflow runs these same checks before it builds.
   workflow_call:
 
