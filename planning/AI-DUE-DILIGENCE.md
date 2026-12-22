@@ -3,7 +3,7 @@
 **Decision (user, 2026-12-22): go.** AI assessment gives meaningful insight, from the user's own check. Parts 2 and 3 of the study (accuracy and the AI reviewer benchmark) were not run. Part 1 ran after the go, to learn how often the AI section would appear.
 
 ## Part 1: how often would the AI section appear? (boba, #203, 2026-12-22)
-No AI, no key. Our analysis over 30 merged PRs from 6 public JS/TS repositories, 5 each. Data and scripts: `scripts/ai-eval/` (rerun offline with `node scripts/ai-eval/count.mts`).
+No AI, no key. Our analysis over 30 merged PRs from 6 public JS/TS repositories, 5 each. Scripts: `scripts/ai-eval/`. Data: JSON Lines in a private Hugging Face dataset on the user's account (user, 2026-12-22); download it with `hf download` into `scripts/ai-eval/data/`, then rerun offline with `node scripts/ai-eval/count.mts`.
 
 **Sample:** the 5 most recently updated merged PRs per repository, skipping bot authors and PRs over 300 files. Repositories: vercel/next.js, calcom/cal.com, supabase/supabase, fastify/fastify, npm/cli, excalidraw/excalidraw.
 
