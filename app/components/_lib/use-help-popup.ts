@@ -59,8 +59,9 @@ export function useHelpPopup(): HelpPopupState {
     popupId,
     buttonProps: {
       ref: buttonRef,
-      // A tap fires hover and focus first, so the click pins what they opened.
-      onClick: () => (pinned ? close() : setPinned(true)),
+      // A tap fires hover and focus first, so a pointer click pins what they opened. Enter
+      // or Space (detail 0) toggles what's shown, so focus alone never leaves it pinned.
+      onClick: (event) => (pinned || (event.detail === 0 && open) ? close() : setPinned(true)),
       onFocus: () => setFocused(true),
       onBlur: () => setFocused(false),
       onMouseEnter: enter,
