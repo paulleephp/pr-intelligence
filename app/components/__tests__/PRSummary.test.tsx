@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { PRSummary } from '../PRSummary'
 import { buildReport, cleanReport, FILES, mixedReport, UNSCANNED } from './fixtures'
 
-const statValue = (label: string) => screen.getByText(label).nextElementSibling
+const statValue = (label: string) => screen.getByText(label).closest('p')?.nextElementSibling
 /** The "owner/repo · PR #123 · Open" line; the state is wrapped in its own coloured span. */
 const prLine = () =>
   screen.getByText((_, el) => el?.tagName === 'P' && / · PR #\d+ · /.test(el.textContent ?? ''))
@@ -103,11 +103,21 @@ describe('PRSummary', () => {
   it('shows four tiles, the last with only the blast radius level', () => {
     render(<PRSummary report={mixedReport()} />)
 
-    const tiles = screen.getByText('Files changed').parentElement?.parentElement
+    const tiles = [
+      ...(screen.getByText('Files changed').parentElement?.parentElement?.children ?? []),
+    ]
+    // S7-T7: the Blast radius help popup hangs from the tile row, after the four tiles.
+    const popupId = screen
+      .getByRole('button', { name: 'What is blast radius?' })
+      .getAttribute('aria-controls')
 
-    expect([...(tiles?.children ?? [])].map((tile) => tile.firstElementChild?.textContent)).toEqual(
-      ['Files changed', 'Lines changed', 'Risk findings', 'Blast radius'],
-    )
+    expect(tiles.map((tile) => tile.id || tile.firstElementChild?.textContent)).toEqual([
+      'Files changed',
+      'Lines changed',
+      'Risk findings',
+      'Blast radius',
+      popupId,
+    ])
     expect(statValue('Blast radius')?.textContent).toBe('Moderate')
     expect(screen.queryByRole('heading', { name: 'Blast radius' })).toBeNull()
     expect(screen.queryByText('3 modules')).toBeNull()

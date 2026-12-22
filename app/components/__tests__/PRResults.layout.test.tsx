@@ -121,9 +121,9 @@ describe('PRResults layout', () => {
     const summary = cardFor('Test PR')
     const section = cardFor('Blast radius')
 
-    expect(within(summary).getByText('Blast radius').nextElementSibling?.textContent).toBe(
-      'Moderate',
-    )
+    // The tile's label holds "Blast radius" and its "?" button (S7-T7); the value follows it.
+    const label = within(summary).getByText('Blast radius').closest('p')
+    expect(label?.nextElementSibling?.textContent).toBe('Moderate')
     for (const label of ['Files', 'Modules', 'Largest file', 'Tests']) {
       expect(within(summary).queryByText(label, { selector: 'dt' })).toBeNull()
       expect(screen.getAllByText(label, { selector: 'dt' })).toHaveLength(1)
