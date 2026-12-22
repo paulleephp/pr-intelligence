@@ -62,6 +62,15 @@ Comments only, with no change in behaviour. `npm run check` passes.
 **Tests (kimchi):** tests that assert the per-file reports in the response move to the internal functions or to `aggregate.findings`; the schema rejects nothing the page needs.
 **Manual checks:** none beyond e2e (`npm run e2e`, once).
 
+## S7.2-T6. The diffs leave the analysis response (boba, S; tests kimchi); added by the user, 2026-12-22
+**Why (user, 2026-12-22):** "if PR diffs are not used in frontend, ... not needed". `changedFiles[].patch` is 89% of the analysis response (next.js #103355: about 1.06 MB of 1.08 MB, boba's S7.2-T5 measurement), and nothing under `app/` reads it.
+- The server keeps using the patches for the analysis; only the response changes. Each `changedFiles` entry in the response has `filename`, `status`, `additions` and `deletions`, nothing else. Use a separate response type and Zod schema for it, so the server-side `ChangedFile` (with `patch`) stays as it is.
+- Nothing else in the response changes. The AI payload (S7-T1, S7-T3) is built on the server and doesn't need patches in the response.
+**Order:** after S7.2-T5 (#204) merges, before S7-T1 (same conflict-prone files: `lib/types/pr/metadata.ts`, `lib/schemas/pr-analysis.ts`).
+**Acceptance:** no `patch` anywhere in the analysis response; the page shows the same results; `npm run check`, `npx tsc --noEmit` and the tests pass; `npm run e2e` once. Report next.js #103355's response size before and after to mochi.
+**Tests (kimchi):** the exact-key test from S7.2-T5 also covers the `changedFiles` entries; tests that read `patch` from the response move to the server-side functions.
+**Manual checks:** none beyond e2e.
+
 ## Also in v0.7.2 (user, 2026-12-22)
 - **S7-T39** (R001 and R002 gaps): merged (#185).
 - **D23, then S7-T40** ("Summary" sub-heading in Blast radius; briefs in `DESIGN-TASKS.md` and `SPRINT7-TASKS.md`): galbi designs D23 now; takoyaki builds S7-T40 after D23 merges.
