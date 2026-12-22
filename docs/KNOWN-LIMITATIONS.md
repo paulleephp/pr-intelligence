@@ -17,9 +17,7 @@ R015 matches text on changed lines only, so:
 
 ### Removed permission checks (R002)
 
-Found by the rule scoring set (E1, 2026-12-18). Neither of these is flagged when the PR removes it:
-- a check written with optional chaining, such as `if (!user?.isAdmin)`;
-- a login check such as `if (!session?.user)` that redirects to sign-in.
+- **Any removed `if (!session…)` is flagged**, as a removed login check, even when the session isn't a login session (a database or editor session, say). `if (!sessionId)` isn't flagged.
 
 ### Weak hashing (R012)
 
@@ -63,13 +61,11 @@ Since December 2026, secrets inside comments aren't flagged, by design: a commen
 
 - **R001 and R014 look at JS/TS files only** (since December 2026); a non-JS/TS file in an `auth/` or `security/` folder is listed for review instead.
 - **R001 and R014 match keywords at the start of a path segment.** A keyword counts when it's followed by a separator (`/`, `.`, `-`, `_`), a digit (`oauth2/`), or a camelCase capital (`AuthProvider.tsx`). A lowercase letter doesn't count, so `author.ts` and `authority/` aren't flagged.
+- **R001 also matches a keyword in a route group (`app/(auth)/`) and a camelCase word mid-name (`useAuth.ts`)** since December 2026. R014 doesn't: `useSecurity.ts` and `app/(security)/` are missed.
 - **Missed:**
-  - a keyword in the middle of a name (`useAuth.ts`)
   - an all-caps acronym followed by a word (`SSOConfig.ts`, `AUTHProvider.ts`)
   - `AccessControl.ts`, because the keyword is `access-control`
-  - a keyword in parentheses, such as a Next.js route group: `app/(auth)/page.tsx`
-  - sign-in and sign-up names: `sign-in/`, `signin/`, `signup/`, so `app/(auth)/sign-in/[id]/page.tsx` is in no area
-- **Flagged, though not always sensitive:** camelCase names that start with a keyword, such as `sessionStorage.ts` or `loginIcon.tsx`. This matches how `session-storage.ts` was already treated.
+- **Flagged, though not always sensitive:** camelCase names with a keyword at the start or mid-name, such as `sessionStorage.ts`, `useSessionStorage.ts` or `loginIcon.tsx`. The user accepted these false alarms for the mid-name matches (2026-12-18); in the rule scoring set R001's precision is 60% (4 false alarms of 10) at 100% recall.
 
 ### Review size (R008) and the largest file
 

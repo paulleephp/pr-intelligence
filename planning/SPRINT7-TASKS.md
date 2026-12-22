@@ -575,7 +575,7 @@ From 1024 px, build D22's packed layout in the results page (today `PRResults.ts
 **Tests (kimchi):** below 1024 px the section order is unchanged; at every width the DOM keeps D16's order (D22 decided 2026-12-20: the grid-alt order, so the columns don't reorder the DOM; screen readers follow the DOM).
 **Acceptance:** matches D22; "Manual checks" note at 1024 and 1280 px with fixtures#14 and a PR with no findings: no hole under Project info or beside Files by severity.
 
-## S7-T39. R001 and R002 gaps found by the rule benchmark (boba, S) — added by the user, 2026-12-18
+## S7-T39. R001 and R002 gaps found by the rule benchmark (boba, S) — merged (#185, 2026-12-22); added by the user, 2026-12-18
 **Why:** E1's benchmark (`scripts/rule-eval/`, #181) and kimchi's fixtures#16 found gaps listed in `docs/KNOWN-LIMITATIONS.md`. This is the first rule change since the baseline, so it also gives E1 its "after" run.
 **R001 (auth paths, `lib/diff/regex/paths.ts`):**
 - A keyword inside parentheses, such as a Next.js route group: `app/(auth)/page.tsx`.

@@ -32,10 +32,10 @@ Other changed files, such as config, `.env`, migrations, dependency manifests, C
 The rule table lives in `lib/diff/util/risk-scoring.ts`.
 
 ### R001: authentication files modified
-A changed file whose path has an auth keyword at the start of a folder or file name, such as `auth/`, `login.ts`, `session/`, `permissions/` or `AuthProvider.tsx`. `author.ts` isn't flagged.
+A changed file whose path has an auth keyword at the start of a folder or file name, such as `auth/`, `login.ts`, `session/`, `permissions/`, `sign-in/` or `AuthProvider.tsx`. Since December 2026 (S7-T39) it also matches a keyword in a Next.js route group (`app/(auth)/page.tsx`) and a camelCase word mid-name (`useAuth.ts`, `getSession.ts`). `author.ts` isn't flagged.
 
 ### R002: authentication check potentially removed
-A permission check such as `if (!user.hasPermission(…))` or `if (user.isAdmin…)` that the PR removes. If the check is only changed, the finding says so instead.
+A permission check such as `if (!user.hasPermission(…))` or `if (user.isAdmin…)` that the PR removes. Since December 2026 (S7-T39) this includes checks with optional chaining (`if (!user?.isAdmin)`) and login checks (`if (!session?.user)`, `if (!this.isLoggedIn())`). If the check is only changed, the finding says so instead.
 
 ### R007: secrets
 - **Known token formats:** private key headers (`-----BEGIN … PRIVATE KEY-----`), AWS access keys (`AKIA…`), GitHub tokens (`ghp_…`, `github_pat_…`), Slack tokens (`xox…`), live Stripe keys (`sk_live_…`) and JWTs (`eyJ….eyJ…`).

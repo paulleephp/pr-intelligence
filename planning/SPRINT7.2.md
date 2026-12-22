@@ -10,7 +10,7 @@ Its own release, after Sprint 7 + 7.1 (user, 2026-12-20).
 ## S7.2-T1. Cache the HTML pages at the CDN's edge (boba, S); added by the user, 2026-12-20
 Hashed files are already served from the CDN's edge, but every page load still fetches its HTML from the server. A cache rule (Terraform) keeps the pages at the edge, and each deploy and rollback clears that cache, so visitors never get old pages. The brief is in the private notes (`private/HOSTING-AND-SECURITY.md`, S7.2-T1). The workflow changes go to the user to commit.
 
-## S7.2-T2. Paths after the design CSS move (takoyaki, XS; kimchi for the test comment), after D24 merges; added by the user, 2026-12-20
+## S7.2-T2. Paths after the design CSS move (takoyaki, XS; kimchi for the test comment): merged (#198, 2026-12-22); added by the user, 2026-12-20
 D24 moves `design/`'s CSS files into `design/css/`. Fix the comments that point at them:
 - **takoyaki:** `app/globals.css`, `layout.tsx`, `FilesToLookAt.tsx`, `loading/Sk.tsx`, `_lib/file-display.ts`, `_lib/surfaces.ts` and `_lib/severity.ts`.
 - **kimchi:** the comment in `badge-colors.test.tsx`, committed onto the same branch.
@@ -53,3 +53,7 @@ Refactor only: the findings and IDs for every diff stay the same. Show it with a
 **Acceptance:** `npm run check`, `npx tsc --noEmit` and the backend tests pass.
 **Tests (kimchi):** rewrite `lib/__tests__/finding-id.test.ts` for the new shape, keeping its cases: the ID with and without a line, and line `0` left out.
 **Manual checks:** none.
+
+## Also in v0.7.2 (user, 2026-12-22)
+- **S7-T39** (R001 and R002 gaps): merged (#185).
+- **D23, then S7-T40** ("Summary" sub-heading in Blast radius; briefs in `DESIGN-TASKS.md` and `SPRINT7-TASKS.md`): galbi designs D23 now; takoyaki builds S7-T40 after D23 merges.
