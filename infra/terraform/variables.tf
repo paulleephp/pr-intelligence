@@ -29,3 +29,9 @@ variable "rate_limit_ruleset_id" {
   description = "ID of the zone's existing http_ratelimit ruleset, for the first import."
   type        = string
 }
+
+variable "cache_ruleset_id" {
+  description = "ID of the zone's http_request_cache_settings ruleset, if one exists, for its import."
+  type        = string
+  default     = null
+}
