@@ -2,7 +2,8 @@
 // `npm run e2e` (S7-T30): the e2e specs against recorded GitHub data (E2E_RECORDINGS=1).
 // `npm run e2e -- --live` runs the same specs against real GitHub, with the token in .env.
 // Other arguments go to the test runner, e.g. `npm run e2e -- e2e/smoke.spec.ts`.
-// Only the user runs this: agents never start a browser (AGENTS.md).
+// Agents may run this with recorded data, stopping it if it hangs; `--live` is the user's only
+// (AGENTS.md).
 
 import { spawn } from 'node:child_process'
 

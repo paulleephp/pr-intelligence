@@ -1,5 +1,5 @@
-// Shared steps for the e2e specs (S7-T31). Only the user runs them (`npm run e2e`); agents never
-// start a browser. Fixture PRs: https://github.com/paulleephp/pr-intelligence-fixtures#readme
+// Shared steps for the e2e specs (S7-T31), run by agents or the user with `npm run e2e`.
+// Fixture PRs: https://github.com/paulleephp/pr-intelligence-fixtures#readme
 import { expect, type Page } from '@playwright/test'
 
 const FIXTURES = 'https://github.com/paulleephp/pr-intelligence-fixtures/pull/'
