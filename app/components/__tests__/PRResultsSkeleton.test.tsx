@@ -66,11 +66,19 @@ describe('PRResultsSkeleton', () => {
     expect(typeRows).toHaveLength(3)
   })
 
-  it('gives Blast radius its four rows and two area placeholders', () => {
+  // D23, S7-T40: both sub-headings read the same in every result, so they show as text.
+  it('gives Blast radius both sub-headings, its four rows and two area placeholders', () => {
     const { parts } = renderSkeleton()
     const section = parts[2]
 
-    expect(labels(section)).toEqual(['Files', 'Modules', 'Largest file', 'Tests'])
+    expect(labels(section)).toEqual([
+      'Summary',
+      'Files',
+      'Modules',
+      'Largest file',
+      'Tests',
+      'Affected areas',
+    ])
     const areas = section.querySelector('.xl\\:grid-cols-2')
     expect(areas?.children).toHaveLength(2)
   })
