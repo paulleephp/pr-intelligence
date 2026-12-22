@@ -1,4 +1,6 @@
 # Only what the build needs (S7.1-T1). Everything else, including .env and private/, stays out.
+# scripts/ stays out on purpose: dev tools only (rule-eval, ai-eval, e2e). biome.jsonc stops
+# app, lib, server and types code from importing them.
 *
 !package.json
 !package-lock.json
