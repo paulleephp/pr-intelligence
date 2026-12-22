@@ -24,14 +24,17 @@
 <div class="sections">
 <section class="card full">
 <div class="split help-anchor"><div class="has-help"><h2 class="card-title m0">Blast radius</h2><button class="help" type="button" aria-label="What is blast radius?" aria-expanded="true" aria-controls="help-br"><img src="icons/help.svg" width="16" height="16" alt=""></button></div><span class="badge level">Wide</span>
-<div class="help-pop" id="help-br">How far this PR's changes reach. It counts the changed files (lockfiles, snapshots, images and files with no real change are left out) and the top-level modules they touch. Contained is up to 10 files in 1 module, Moderate 11–30 files or 2–3 modules, Wide 31 or more files or 4 or more modules. The largest file is the JS/TS file with the most changed lines: Contained up to 100, Moderate 101–400, Wide over 400. Tests, config, fixtures, mocks, locale and story files and formatting-only changes aren't counted. The level is the highest of the three. It's worked out from the list of changed files only, so it doesn't follow imports into code the PR didn't change. The test line is shown separately and doesn't change the level.</div></div>
+<div class="help-pop" id="help-br">How far this PR's changes reach, based on the changed files, the top-level modules they touch and the largest JS/TS file; the level is the highest of the three. It reads only the list of changed files, so it doesn't follow imports, and the test line doesn't change the level.</div></div>
 <div class="blast">
+<div>
+<h3 class="label mb">Summary</h3>
 <dl class="inset m0">
 <div class="metric"><dt class="label">Files</dt><dd class="m0">8 files · 2 excluded</dd><span class="badge level">Contained</span></div>
 <div class="metric"><dt class="label">Modules</dt><dd class="m0">5 modules<div class="chips"><span class="chip">(root)</span><span class="chip">db</span><span class="chip">scripts</span><span class="chip">src/auth</span><span class="chip">src/config</span></div></dd><span class="badge level">Wide</span></div>
 <div class="metric"><dt class="label">Largest file</dt><dd class="m0"><span class="mono">src/auth/refresh.ts</span><span class="size-hint">142 lines, not counting tests, config or formatting</span></dd><span class="badge level">Moderate</span></div>
 <div class="metric"><dt class="label">Tests</dt><dd class="warn m0">⚠ No tests changed for 4 source files</dd></div>
 </dl>
+</div>
 <div>
 <h3 class="label mb">Affected areas</h3>
 <div class="areas">
