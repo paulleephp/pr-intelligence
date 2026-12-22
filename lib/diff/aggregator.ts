@@ -8,12 +8,25 @@ import type {
   SecretAnalysis,
   SeverityCounts,
 } from '../types/pr/metadata'
-import { withFindingId } from './util/finding-id'
 import { RISK_RULES, SEVERITY_RANK } from './util/risk-scoring'
 
 const emptySeverityCounts = (): SeverityCounts => ({ low: 0, medium: 0, high: 0, critical: 0 })
 
 const isPattern = (p: Pattern | null): p is Pattern => p !== null
+
+// Each finding with its id: <ruleId>:<filename>, then :<line> when the finding has a line.
+//   e.g. `R002:src/auth.ts:42`, or `R001:src/auth/login.ts` for a path rule.
+const addFindingIds = (patterns: readonly Pattern[]): Pattern[] => {
+  const findings: Pattern[] = []
+  for (const pattern of patterns) {
+    let id = `${pattern.ruleId}:${pattern.filename}`
+    if (pattern.line) {
+      id = `${id}:${pattern.line}`
+    }
+    findings.push({ ...pattern, id })
+  }
+  return findings
+}
 
 const higherSeverity = (a: PatternSeverity | null, b: PatternSeverity): PatternSeverity =>
   a && SEVERITY_RANK[a] >= SEVERITY_RANK[b] ? a : b
@@ -69,7 +82,7 @@ export const aggregateData = ({
   const secretPatterns = flattenSecretPatterns(secretReports)
   const categoryPatterns = flattenCategoryPatterns(categoryReports)
   const codePatterns = flattenCodePatterns(codeReports)
-  const findings = [...secretPatterns, ...categoryPatterns, ...codePatterns].map(withFindingId)
+  const findings = addFindingIds([...secretPatterns, ...categoryPatterns, ...codePatterns])
 
   const severityCounts = emptySeverityCounts()
   const fileSeverity: Record<string, PatternSeverity> = {}

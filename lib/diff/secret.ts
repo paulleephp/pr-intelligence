@@ -13,7 +13,6 @@ import { GENERIC_SECRET_RULE } from './constants/secret/rule-builders'
 import { KEYWORD_RULES, SECRET_NAME_RULES, SECRET_VALUE_RULES } from './constants/secret/rules'
 import { BLOCK_COMMENT_LINE, LOW_RISK_LINE } from './regex/secret/line-filters'
 import { findAssignedNames } from './util/assigned-names'
-import { withLine } from './util/finding-id'
 import {
   getApiKeyFoundData,
   getPasswordFoundData,
@@ -98,7 +97,12 @@ const detectRiskyPatterns = ({
     const match = code ? findMatch({ code, type }) : null
     if (match) {
       claimedLines.add(index)
-      return withLine(formatFn({ filename, pattern: match }), hunks.addedLineNumbers?.[index])
+      const finding = formatFn({ filename, pattern: match })
+      const lineNumber = hunks.addedLineNumbers?.[index]
+      if (lineNumber) {
+        finding.line = lineNumber
+      }
+      return finding
     }
   }
 

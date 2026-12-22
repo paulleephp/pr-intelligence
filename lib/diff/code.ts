@@ -7,7 +7,6 @@ import { AUTH_CHECK_PATTERNS } from './regex/auth-check'
 import { DANGEROUS_CODE_PATTERNS } from './regex/dangerous-code'
 import { UNSAFE_NAVIGATION_PATTERNS } from './regex/navigation'
 import { verboseRegex } from './regex/verbose'
-import { withLine } from './util/finding-id'
 import { findRegexFinding } from './util/regex-finding'
 import { RISK_RULES, type RiskRuleId } from './util/risk-scoring'
 
@@ -67,7 +66,11 @@ const findCodeFinding = (
         message: buildMessage(filename, match),
         evidence: line.trim(),
       }
-      return withLine(finding, addedLineNumbers?.[index])
+      const lineNumber = addedLineNumbers?.[index]
+      if (lineNumber) {
+        finding.line = lineNumber
+      }
+      return finding
     }
   }
   return null

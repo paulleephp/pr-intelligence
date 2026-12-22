@@ -1,7 +1,6 @@
 import type { MessageFn } from '@/types/diff/finding'
 import type { DiffHunks } from '@/types/diff/hunk'
 import type { Pattern } from '@/types/diff/pattern'
-import { withLine } from './finding-id'
 import { RISK_RULES, type RiskRuleId } from './risk-scoring'
 
 export const findRegexFinding = (
@@ -21,7 +20,11 @@ export const findRegexFinding = (
         message: buildMessage(filename, match.trim()),
         evidence: line.trim(),
       }
-      return withLine(finding, addedLineNumbers?.[index])
+      const lineNumber = addedLineNumbers?.[index]
+      if (lineNumber) {
+        finding.line = lineNumber
+      }
+      return finding
     }
   }
   return null
