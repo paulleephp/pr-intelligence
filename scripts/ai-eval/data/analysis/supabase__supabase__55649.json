@@ -1,0 +1,219 @@
+{
+  "unscannedFiles": [],
+  "filesToReview": [],
+  "secret": [
+    {
+      "filename": "apps/studio/components/interfaces/ProjectCreation/ProjectCreationForm.tsx",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "apps/studio/components/ui/ErrorBoundary/globalErrorBoundaryHandler.test.tsx",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "apps/studio/components/ui/ErrorBoundary/globalErrorBoundaryHandler.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "apps/studio/hooks/misc/usePageviewMetric.test.tsx",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "apps/studio/hooks/misc/usePageviewMetric.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "apps/studio/lib/frontend-metrics.test.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "apps/studio/lib/frontend-metrics.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "apps/studio/tests/routes/new/$slug.test.tsx",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    }
+  ],
+  "category": [
+    {
+      "filename": "apps/studio/components/interfaces/ProjectCreation/ProjectCreationForm.tsx",
+      "category": []
+    },
+    {
+      "filename": "apps/studio/components/ui/ErrorBoundary/globalErrorBoundaryHandler.test.tsx",
+      "category": []
+    },
+    {
+      "filename": "apps/studio/components/ui/ErrorBoundary/globalErrorBoundaryHandler.ts",
+      "category": []
+    },
+    {
+      "filename": "apps/studio/hooks/misc/usePageviewMetric.test.tsx",
+      "category": []
+    },
+    {
+      "filename": "apps/studio/hooks/misc/usePageviewMetric.ts",
+      "category": []
+    },
+    {
+      "filename": "apps/studio/lib/frontend-metrics.test.ts",
+      "category": []
+    },
+    {
+      "filename": "apps/studio/lib/frontend-metrics.ts",
+      "category": []
+    },
+    {
+      "filename": "apps/studio/tests/routes/new/$slug.test.tsx",
+      "category": []
+    }
+  ],
+  "code": [
+    {
+      "filename": "apps/studio/components/interfaces/ProjectCreation/ProjectCreationForm.tsx",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "apps/studio/components/ui/ErrorBoundary/globalErrorBoundaryHandler.test.tsx",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "apps/studio/components/ui/ErrorBoundary/globalErrorBoundaryHandler.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "apps/studio/hooks/misc/usePageviewMetric.test.tsx",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "apps/studio/hooks/misc/usePageviewMetric.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "apps/studio/lib/frontend-metrics.test.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "apps/studio/lib/frontend-metrics.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "apps/studio/tests/routes/new/$slug.test.tsx",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    }
+  ],
+  "fileTypes": {
+    "apps/studio/components/interfaces/ProjectCreation/ProjectCreationForm.tsx": "frontend",
+    "apps/studio/components/ui/ErrorBoundary/globalErrorBoundaryHandler.test.tsx": "tests",
+    "apps/studio/components/ui/ErrorBoundary/globalErrorBoundaryHandler.ts": "frontend",
+    "apps/studio/hooks/misc/usePageviewMetric.test.tsx": "tests",
+    "apps/studio/hooks/misc/usePageviewMetric.ts": "backend",
+    "apps/studio/lib/frontend-metrics.test.ts": "tests",
+    "apps/studio/lib/frontend-metrics.ts": "backend",
+    "apps/studio/tests/routes/new/$slug.test.tsx": "tests"
+  },
+  "reviewSize": {
+    "lines": 71,
+    "severity": null
+  },
+  "aggregate": {
+    "findings": [],
+    "totalFindings": 0,
+    "severityCounts": {
+      "low": 0,
+      "medium": 0,
+      "high": 0,
+      "critical": 0
+    },
+    "ruleCounts": [],
+    "fileSeverity": {},
+    "fileSeverityCounts": {
+      "low": 0,
+      "medium": 0,
+      "high": 0,
+      "critical": 0
+    },
+    "overallSeverity": null
+  },
+  "blastRadius": {
+    "level": "contained",
+    "fileCount": {
+      "counted": 8,
+      "excluded": 0,
+      "level": "contained"
+    },
+    "spread": {
+      "modules": [
+        "apps/studio"
+      ],
+      "level": "contained"
+    },
+    "largestFile": {
+      "filename": "apps/studio/components/interfaces/ProjectCreation/ProjectCreationForm.tsx",
+      "lines": 31,
+      "level": "contained"
+    },
+    "tests": {
+      "state": "tests-changed",
+      "sourceFiles": 4,
+      "testFiles": 4
+    }
+  }
+}

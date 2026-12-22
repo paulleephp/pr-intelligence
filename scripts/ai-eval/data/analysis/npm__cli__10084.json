@@ -1,0 +1,314 @@
+{
+  "unscannedFiles": [
+    {
+      "filename": "bin/npm",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "bin/npm.cmd",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "bin/npm.ps1",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "bin/npx",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "bin/npx.cmd",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "bin/npx.ps1",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "workspaces/config/README.md",
+      "reason": "not-js-ts"
+    }
+  ],
+  "filesToReview": [
+    {
+      "filename": "bin/npm",
+      "kind": "script"
+    },
+    {
+      "filename": "bin/npx",
+      "kind": "script"
+    }
+  ],
+  "secret": [
+    {
+      "filename": "bin/npm-prefix.js",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "bin/npm-shim.js",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "lib/cli/global-prefix.js",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "test/bin/npm-prefix.js",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "test/bin/npm-shim.js",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "test/bin/windows-shims.js",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "test/lib/cli/global-prefix.js",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "workspaces/config/lib/index.js",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "workspaces/config/test/index.js",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    }
+  ],
+  "category": [
+    {
+      "filename": "bin/npm",
+      "category": []
+    },
+    {
+      "filename": "bin/npm-prefix.js",
+      "category": []
+    },
+    {
+      "filename": "bin/npm-shim.js",
+      "category": []
+    },
+    {
+      "filename": "bin/npm.cmd",
+      "category": []
+    },
+    {
+      "filename": "bin/npm.ps1",
+      "category": []
+    },
+    {
+      "filename": "bin/npx",
+      "category": []
+    },
+    {
+      "filename": "bin/npx.cmd",
+      "category": []
+    },
+    {
+      "filename": "bin/npx.ps1",
+      "category": []
+    },
+    {
+      "filename": "lib/cli/global-prefix.js",
+      "category": []
+    },
+    {
+      "filename": "test/bin/npm-prefix.js",
+      "category": []
+    },
+    {
+      "filename": "test/bin/npm-shim.js",
+      "category": []
+    },
+    {
+      "filename": "test/bin/windows-shims.js",
+      "category": []
+    },
+    {
+      "filename": "test/lib/cli/global-prefix.js",
+      "category": []
+    },
+    {
+      "filename": "workspaces/config/README.md",
+      "category": []
+    },
+    {
+      "filename": "workspaces/config/lib/index.js",
+      "category": []
+    },
+    {
+      "filename": "workspaces/config/test/index.js",
+      "category": []
+    }
+  ],
+  "code": [
+    {
+      "filename": "bin/npm-prefix.js",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "bin/npm-shim.js",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "lib/cli/global-prefix.js",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "test/bin/npm-prefix.js",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "test/bin/npm-shim.js",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "test/bin/windows-shims.js",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "test/lib/cli/global-prefix.js",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "workspaces/config/lib/index.js",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "workspaces/config/test/index.js",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    }
+  ],
+  "fileTypes": {
+    "bin/npm": "backend",
+    "bin/npm-prefix.js": "backend",
+    "bin/npm-shim.js": "backend",
+    "bin/npm.cmd": "backend",
+    "bin/npm.ps1": "backend",
+    "bin/npx": "backend",
+    "bin/npx.cmd": "backend",
+    "bin/npx.ps1": "backend",
+    "lib/cli/global-prefix.js": "backend",
+    "test/bin/npm-prefix.js": "tests",
+    "test/bin/npm-shim.js": "tests",
+    "test/bin/windows-shims.js": "tests",
+    "test/lib/cli/global-prefix.js": "tests",
+    "workspaces/config/README.md": "docs",
+    "workspaces/config/lib/index.js": "backend",
+    "workspaces/config/test/index.js": "tests"
+  },
+  "reviewSize": {
+    "lines": 82,
+    "severity": null
+  },
+  "aggregate": {
+    "findings": [],
+    "totalFindings": 0,
+    "severityCounts": {
+      "low": 0,
+      "medium": 0,
+      "high": 0,
+      "critical": 0
+    },
+    "ruleCounts": [],
+    "fileSeverity": {},
+    "fileSeverityCounts": {
+      "low": 0,
+      "medium": 0,
+      "high": 0,
+      "critical": 0
+    },
+    "overallSeverity": null
+  },
+  "blastRadius": {
+    "level": "moderate",
+    "fileCount": {
+      "counted": 16,
+      "excluded": 0,
+      "level": "moderate"
+    },
+    "spread": {
+      "modules": [
+        "bin",
+        "lib/cli",
+        "workspaces"
+      ],
+      "level": "moderate"
+    },
+    "largestFile": {
+      "filename": "bin/npm-shim.js",
+      "lines": 34,
+      "level": "contained"
+    },
+    "tests": {
+      "state": "tests-changed",
+      "sourceFiles": 4,
+      "testFiles": 5
+    }
+  }
+}

@@ -1,0 +1,224 @@
+{
+  "unscannedFiles": [],
+  "filesToReview": [],
+  "secret": [
+    {
+      "filename": "apps/studio/components/interfaces/Organization/OrganizationContactsForm.platform.test.tsx",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "apps/studio/components/interfaces/Organization/OrganizationContactsForm.tsx",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "apps/studio/components/interfaces/Organization/OrganizationMfaSettings.tsx",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "apps/studio/components/interfaces/Organization/SecuritySettings.tsx",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "apps/studio/data/organizations/organization-update-mutation.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "apps/studio/routes/_app/org/$slug/security.tsx",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    }
+  ],
+  "category": [
+    {
+      "filename": "apps/studio/components/interfaces/Organization/OrganizationContactsForm.platform.test.tsx",
+      "category": []
+    },
+    {
+      "filename": "apps/studio/components/interfaces/Organization/OrganizationContactsForm.tsx",
+      "category": []
+    },
+    {
+      "filename": "apps/studio/components/interfaces/Organization/OrganizationMfaSettings.tsx",
+      "category": []
+    },
+    {
+      "filename": "apps/studio/components/interfaces/Organization/SecuritySettings.tsx",
+      "category": [
+        {
+          "ruleId": "R014",
+          "severity": "low",
+          "filename": "apps/studio/components/interfaces/Organization/SecuritySettings.tsx",
+          "message": "Security change detected"
+        }
+      ]
+    },
+    {
+      "filename": "apps/studio/data/organizations/organization-update-mutation.ts",
+      "category": []
+    },
+    {
+      "filename": "apps/studio/routes/_app/org/$slug/security.tsx",
+      "category": [
+        {
+          "ruleId": "R014",
+          "severity": "low",
+          "filename": "apps/studio/routes/_app/org/$slug/security.tsx",
+          "message": "Security change detected"
+        }
+      ]
+    }
+  ],
+  "code": [
+    {
+      "filename": "apps/studio/components/interfaces/Organization/OrganizationContactsForm.platform.test.tsx",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "apps/studio/components/interfaces/Organization/OrganizationContactsForm.tsx",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "apps/studio/components/interfaces/Organization/OrganizationMfaSettings.tsx",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "apps/studio/components/interfaces/Organization/SecuritySettings.tsx",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "apps/studio/data/organizations/organization-update-mutation.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "apps/studio/routes/_app/org/$slug/security.tsx",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    }
+  ],
+  "fileTypes": {
+    "apps/studio/components/interfaces/Organization/OrganizationContactsForm.platform.test.tsx": "tests",
+    "apps/studio/components/interfaces/Organization/OrganizationContactsForm.tsx": "frontend",
+    "apps/studio/components/interfaces/Organization/OrganizationMfaSettings.tsx": "frontend",
+    "apps/studio/components/interfaces/Organization/SecuritySettings.tsx": "frontend",
+    "apps/studio/data/organizations/organization-update-mutation.ts": "backend",
+    "apps/studio/routes/_app/org/$slug/security.tsx": "frontend"
+  },
+  "reviewSize": {
+    "lines": 610,
+    "severity": "high"
+  },
+  "aggregate": {
+    "findings": [
+      {
+        "ruleId": "R014",
+        "severity": "low",
+        "filename": "apps/studio/components/interfaces/Organization/SecuritySettings.tsx",
+        "message": "Security change detected",
+        "id": "R014:apps/studio/components/interfaces/Organization/SecuritySettings.tsx"
+      },
+      {
+        "ruleId": "R014",
+        "severity": "low",
+        "filename": "apps/studio/routes/_app/org/$slug/security.tsx",
+        "message": "Security change detected",
+        "id": "R014:apps/studio/routes/_app/org/$slug/security.tsx"
+      }
+    ],
+    "totalFindings": 3,
+    "severityCounts": {
+      "low": 2,
+      "medium": 0,
+      "high": 1,
+      "critical": 0
+    },
+    "ruleCounts": [
+      {
+        "ruleId": "R008",
+        "condition": "Review size",
+        "severity": "high",
+        "count": 1
+      },
+      {
+        "ruleId": "R014",
+        "condition": "Security-sensitive path modified",
+        "severity": "low",
+        "count": 2
+      }
+    ],
+    "fileSeverity": {
+      "apps/studio/components/interfaces/Organization/SecuritySettings.tsx": "low",
+      "apps/studio/routes/_app/org/$slug/security.tsx": "low"
+    },
+    "fileSeverityCounts": {
+      "low": 2,
+      "medium": 0,
+      "high": 0,
+      "critical": 0
+    },
+    "overallSeverity": "high"
+  },
+  "blastRadius": {
+    "level": "moderate",
+    "fileCount": {
+      "counted": 6,
+      "excluded": 0,
+      "level": "contained"
+    },
+    "spread": {
+      "modules": [
+        "apps/studio"
+      ],
+      "level": "contained"
+    },
+    "largestFile": {
+      "filename": "apps/studio/components/interfaces/Organization/OrganizationMfaSettings.tsx",
+      "lines": 213,
+      "level": "moderate"
+    },
+    "tests": {
+      "state": "tests-changed",
+      "sourceFiles": 5,
+      "testFiles": 1
+    }
+  }
+}

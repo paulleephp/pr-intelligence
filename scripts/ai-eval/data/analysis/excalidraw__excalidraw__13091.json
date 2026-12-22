@@ -1,0 +1,359 @@
+{
+  "unscannedFiles": [
+    {
+      "filename": "packages/excalidraw/CHANGELOG.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "packages/excalidraw/components/ImageExportDialog.scss",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "packages/excalidraw/components/PngExportButton.scss",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "packages/excalidraw/components/Switch.scss",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "packages/excalidraw/locales/en.json",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "packages/excalidraw/tests/__snapshots__/contextmenu.test.tsx.snap",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "packages/excalidraw/tests/__snapshots__/history.test.tsx.snap",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "packages/excalidraw/tests/__snapshots__/regressionTests.test.tsx.snap",
+      "reason": "not-js-ts"
+    }
+  ],
+  "filesToReview": [],
+  "secret": [
+    {
+      "filename": "packages/excalidraw/actions/actionExport.tsx",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "packages/excalidraw/actions/types.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "packages/excalidraw/appState.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "packages/excalidraw/components/App.tsx",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "packages/excalidraw/components/Dialog.tsx",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "packages/excalidraw/components/ImageExportDialog.tsx",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "packages/excalidraw/components/PngExportButton.tsx",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "packages/excalidraw/components/icons.tsx",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "packages/excalidraw/tests/excalidraw.test.tsx",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "packages/excalidraw/tests/export.test.tsx",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "packages/excalidraw/types.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    }
+  ],
+  "category": [
+    {
+      "filename": "packages/excalidraw/CHANGELOG.md",
+      "category": []
+    },
+    {
+      "filename": "packages/excalidraw/actions/actionExport.tsx",
+      "category": []
+    },
+    {
+      "filename": "packages/excalidraw/actions/types.ts",
+      "category": []
+    },
+    {
+      "filename": "packages/excalidraw/appState.ts",
+      "category": []
+    },
+    {
+      "filename": "packages/excalidraw/components/App.tsx",
+      "category": []
+    },
+    {
+      "filename": "packages/excalidraw/components/Dialog.tsx",
+      "category": []
+    },
+    {
+      "filename": "packages/excalidraw/components/ImageExportDialog.scss",
+      "category": []
+    },
+    {
+      "filename": "packages/excalidraw/components/ImageExportDialog.tsx",
+      "category": []
+    },
+    {
+      "filename": "packages/excalidraw/components/PngExportButton.scss",
+      "category": []
+    },
+    {
+      "filename": "packages/excalidraw/components/PngExportButton.tsx",
+      "category": []
+    },
+    {
+      "filename": "packages/excalidraw/components/Switch.scss",
+      "category": []
+    },
+    {
+      "filename": "packages/excalidraw/components/icons.tsx",
+      "category": []
+    },
+    {
+      "filename": "packages/excalidraw/locales/en.json",
+      "category": []
+    },
+    {
+      "filename": "packages/excalidraw/tests/__snapshots__/contextmenu.test.tsx.snap",
+      "category": []
+    },
+    {
+      "filename": "packages/excalidraw/tests/__snapshots__/history.test.tsx.snap",
+      "category": []
+    },
+    {
+      "filename": "packages/excalidraw/tests/__snapshots__/regressionTests.test.tsx.snap",
+      "category": []
+    },
+    {
+      "filename": "packages/excalidraw/tests/excalidraw.test.tsx",
+      "category": []
+    },
+    {
+      "filename": "packages/excalidraw/tests/export.test.tsx",
+      "category": []
+    },
+    {
+      "filename": "packages/excalidraw/types.ts",
+      "category": []
+    }
+  ],
+  "code": [
+    {
+      "filename": "packages/excalidraw/actions/actionExport.tsx",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "packages/excalidraw/actions/types.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "packages/excalidraw/appState.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "packages/excalidraw/components/App.tsx",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "packages/excalidraw/components/Dialog.tsx",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "packages/excalidraw/components/ImageExportDialog.tsx",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "packages/excalidraw/components/PngExportButton.tsx",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "packages/excalidraw/components/icons.tsx",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "packages/excalidraw/tests/excalidraw.test.tsx",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "packages/excalidraw/tests/export.test.tsx",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "packages/excalidraw/types.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    }
+  ],
+  "fileTypes": {
+    "packages/excalidraw/CHANGELOG.md": "docs",
+    "packages/excalidraw/actions/actionExport.tsx": "frontend",
+    "packages/excalidraw/actions/types.ts": "backend",
+    "packages/excalidraw/appState.ts": "backend",
+    "packages/excalidraw/components/App.tsx": "frontend",
+    "packages/excalidraw/components/Dialog.tsx": "frontend",
+    "packages/excalidraw/components/ImageExportDialog.scss": "frontend",
+    "packages/excalidraw/components/ImageExportDialog.tsx": "frontend",
+    "packages/excalidraw/components/PngExportButton.scss": "frontend",
+    "packages/excalidraw/components/PngExportButton.tsx": "frontend",
+    "packages/excalidraw/components/Switch.scss": "frontend",
+    "packages/excalidraw/components/icons.tsx": "frontend",
+    "packages/excalidraw/locales/en.json": "config",
+    "packages/excalidraw/tests/__snapshots__/contextmenu.test.tsx.snap": "tests",
+    "packages/excalidraw/tests/__snapshots__/history.test.tsx.snap": "tests",
+    "packages/excalidraw/tests/__snapshots__/regressionTests.test.tsx.snap": "tests",
+    "packages/excalidraw/tests/excalidraw.test.tsx": "tests",
+    "packages/excalidraw/tests/export.test.tsx": "tests",
+    "packages/excalidraw/types.ts": "backend"
+  },
+  "reviewSize": {
+    "lines": 355,
+    "severity": "medium"
+  },
+  "aggregate": {
+    "findings": [],
+    "totalFindings": 1,
+    "severityCounts": {
+      "low": 0,
+      "medium": 1,
+      "high": 0,
+      "critical": 0
+    },
+    "ruleCounts": [
+      {
+        "ruleId": "R008",
+        "condition": "Review size",
+        "severity": "medium",
+        "count": 1
+      }
+    ],
+    "fileSeverity": {},
+    "fileSeverityCounts": {
+      "low": 0,
+      "medium": 0,
+      "high": 0,
+      "critical": 0
+    },
+    "overallSeverity": "medium"
+  },
+  "blastRadius": {
+    "level": "moderate",
+    "fileCount": {
+      "counted": 16,
+      "excluded": 3,
+      "level": "moderate"
+    },
+    "spread": {
+      "modules": [
+        "packages/excalidraw"
+      ],
+      "level": "contained"
+    },
+    "largestFile": {
+      "filename": "packages/excalidraw/components/ImageExportDialog.tsx",
+      "lines": 272,
+      "level": "moderate"
+    },
+    "tests": {
+      "state": "tests-changed",
+      "sourceFiles": 9,
+      "testFiles": 2
+    }
+  }
+}

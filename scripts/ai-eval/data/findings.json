@@ -1,0 +1,332 @@
+[
+  {
+    "url": "https://github.com/vercel/next.js/pull/103674",
+    "candidates": []
+  },
+  {
+    "url": "https://github.com/vercel/next.js/pull/103571",
+    "candidates": []
+  },
+  {
+    "url": "https://github.com/vercel/next.js/pull/103355",
+    "candidates": [
+      {
+        "id": "R016:test/development/app-dir/request-insights/request-insights.panel.test.ts:20",
+        "ruleId": "R016",
+        "filename": "test/development/app-dir/request-insights/request-insights.panel.test.ts",
+        "line": 20,
+        "inTestFile": true,
+        "eligible": true,
+        "exclusion": null
+      },
+      {
+        "id": "R016:test/e2e/500-page/500-page-build-fallback.test.ts:42",
+        "ruleId": "R016",
+        "filename": "test/e2e/500-page/500-page-build-fallback.test.ts",
+        "line": 42,
+        "inTestFile": true,
+        "eligible": true,
+        "exclusion": null
+      },
+      {
+        "id": "R016:test/e2e/app-dir/app-basic-test-suite.ts:763",
+        "ruleId": "R016",
+        "filename": "test/e2e/app-dir/app-basic-test-suite.ts",
+        "line": 763,
+        "inTestFile": true,
+        "eligible": true,
+        "exclusion": null
+      },
+      {
+        "id": "R016:test/e2e/app-dir/app-client-cache/client-cache-experimental-static.ts:48",
+        "ruleId": "R016",
+        "filename": "test/e2e/app-dir/app-client-cache/client-cache-experimental-static.ts",
+        "line": 48,
+        "inTestFile": true,
+        "eligible": true,
+        "exclusion": null
+      },
+      {
+        "id": "R016:test/e2e/app-dir/app-css-test-suite.ts:36",
+        "ruleId": "R016",
+        "filename": "test/e2e/app-dir/app-css-test-suite.ts",
+        "line": 36,
+        "inTestFile": true,
+        "eligible": true,
+        "exclusion": null
+      },
+      {
+        "id": "R016:test/e2e/app-dir/custom-webpack/custom-webpack.resolution.test.ts:1",
+        "ruleId": "R016",
+        "filename": "test/e2e/app-dir/custom-webpack/custom-webpack.resolution.test.ts",
+        "line": 1,
+        "inTestFile": true,
+        "eligible": true,
+        "exclusion": null
+      },
+      {
+        "id": "R016:test/e2e/app-dir/metadata-test-suite.ts:41",
+        "ruleId": "R016",
+        "filename": "test/e2e/app-dir/metadata-test-suite.ts",
+        "line": 41,
+        "inTestFile": true,
+        "eligible": true,
+        "exclusion": null
+      },
+      {
+        "id": "R016:test/e2e/app-dir/navigation-history-utils.ts:22",
+        "ruleId": "R016",
+        "filename": "test/e2e/app-dir/navigation-history-utils.ts",
+        "line": 22,
+        "inTestFile": true,
+        "eligible": true,
+        "exclusion": null
+      },
+      {
+        "id": "R016:test/e2e/app-dir/navigation-nested-utils.ts:58",
+        "ruleId": "R016",
+        "filename": "test/e2e/app-dir/navigation-nested-utils.ts",
+        "line": 58,
+        "inTestFile": true,
+        "eligible": true,
+        "exclusion": null
+      },
+      {
+        "id": "R016:test/e2e/app-dir/router-autoscroll-utils.ts:5",
+        "ruleId": "R016",
+        "filename": "test/e2e/app-dir/router-autoscroll-utils.ts",
+        "line": 5,
+        "inTestFile": true,
+        "eligible": true,
+        "exclusion": null
+      },
+      {
+        "id": "R016:test/e2e/app-dir/rsc-basic-modules.ts:25",
+        "ruleId": "R016",
+        "filename": "test/e2e/app-dir/rsc-basic-modules.ts",
+        "line": 25,
+        "inTestFile": true,
+        "eligible": true,
+        "exclusion": null
+      },
+      {
+        "id": "R016:test/e2e/app-dir/segment-cache/deployment-skew-helpers.ts:100",
+        "ruleId": "R016",
+        "filename": "test/e2e/app-dir/segment-cache/deployment-skew-helpers.ts",
+        "line": 100,
+        "inTestFile": true,
+        "eligible": true,
+        "exclusion": null
+      },
+      {
+        "id": "R016:test/e2e/app-dir/segment-cache/deployment-skew/deployment-skew-mixed.test.ts:46",
+        "ruleId": "R016",
+        "filename": "test/e2e/app-dir/segment-cache/deployment-skew/deployment-skew-mixed.test.ts",
+        "line": 46,
+        "inTestFile": true,
+        "eligible": true,
+        "exclusion": null
+      },
+      {
+        "id": "R016:test/e2e/css-features/css-modules-ordering.composes.test.ts:24",
+        "ruleId": "R016",
+        "filename": "test/e2e/css-features/css-modules-ordering.composes.test.ts",
+        "line": 24,
+        "inTestFile": true,
+        "eligible": true,
+        "exclusion": null
+      },
+      {
+        "id": "R016:test/e2e/css-features/css-modules-ordering.global.test.ts:42",
+        "ruleId": "R016",
+        "filename": "test/e2e/css-features/css-modules-ordering.global.test.ts",
+        "line": 42,
+        "inTestFile": true,
+        "eligible": true,
+        "exclusion": null
+      },
+      {
+        "id": "R016:test/e2e/edge-runtime-configurable-guards/allowed.test.ts:16",
+        "ruleId": "R016",
+        "filename": "test/e2e/edge-runtime-configurable-guards/allowed.test.ts",
+        "line": 16,
+        "inTestFile": true,
+        "eligible": true,
+        "exclusion": null
+      },
+      {
+        "id": "R016:test/e2e/edge-runtime-configurable-guards/multiple.test.ts:17",
+        "ruleId": "R016",
+        "filename": "test/e2e/edge-runtime-configurable-guards/multiple.test.ts",
+        "line": 17,
+        "inTestFile": true,
+        "eligible": true,
+        "exclusion": null
+      },
+      {
+        "id": "R016:test/e2e/edge-runtime-configurable-guards/unallowed.test.ts:26",
+        "ruleId": "R016",
+        "filename": "test/e2e/edge-runtime-configurable-guards/unallowed.test.ts",
+        "line": 26,
+        "inTestFile": true,
+        "eligible": true,
+        "exclusion": null
+      },
+      {
+        "id": "R016:test/e2e/next-image-legacy/default/default-warnings.test.ts:21",
+        "ruleId": "R016",
+        "filename": "test/e2e/next-image-legacy/default/default-warnings.test.ts",
+        "line": 21,
+        "inTestFile": true,
+        "eligible": true,
+        "exclusion": null
+      },
+      {
+        "id": "R016:test/e2e/next-image-new/image-style-tests.ts:19",
+        "ruleId": "R016",
+        "filename": "test/e2e/next-image-new/image-style-tests.ts",
+        "line": 19,
+        "inTestFile": true,
+        "eligible": true,
+        "exclusion": null
+      },
+      {
+        "id": "R016:test/e2e/next-script/workers.test.ts:35",
+        "ruleId": "R016",
+        "filename": "test/e2e/next-script/workers.test.ts",
+        "line": 35,
+        "inTestFile": true,
+        "eligible": true,
+        "exclusion": null
+      }
+    ]
+  },
+  {
+    "url": "https://github.com/vercel/next.js/pull/102882",
+    "candidates": [
+      {
+        "id": "R016:packages/next/src/lib/turbopack-cache-seed.test.ts:1",
+        "ruleId": "R016",
+        "filename": "packages/next/src/lib/turbopack-cache-seed.test.ts",
+        "line": 1,
+        "inTestFile": true,
+        "eligible": true,
+        "exclusion": null
+      }
+    ]
+  },
+  {
+    "url": "https://github.com/vercel/next.js/pull/103031",
+    "candidates": []
+  },
+  {
+    "url": "https://github.com/fastify/fastify/pull/7446",
+    "candidates": []
+  },
+  {
+    "url": "https://github.com/fastify/fastify/pull/7427",
+    "candidates": []
+  },
+  {
+    "url": "https://github.com/fastify/fastify/pull/7388",
+    "candidates": []
+  },
+  {
+    "url": "https://github.com/fastify/fastify/pull/7394",
+    "candidates": []
+  },
+  {
+    "url": "https://github.com/fastify/fastify/pull/7381",
+    "candidates": []
+  },
+  {
+    "url": "https://github.com/npm/cli/pull/8636",
+    "candidates": []
+  },
+  {
+    "url": "https://github.com/npm/cli/pull/10084",
+    "candidates": []
+  },
+  {
+    "url": "https://github.com/npm/cli/pull/10478",
+    "candidates": []
+  },
+  {
+    "url": "https://github.com/npm/cli/pull/10457",
+    "candidates": []
+  },
+  {
+    "url": "https://github.com/npm/cli/pull/10440",
+    "candidates": []
+  },
+  {
+    "url": "https://github.com/calcom/cal.diy/pull/15077",
+    "candidates": []
+  },
+  {
+    "url": "https://github.com/calcom/cal.diy/pull/16653",
+    "candidates": []
+  },
+  {
+    "url": "https://github.com/calcom/cal.diy/pull/19051",
+    "candidates": []
+  },
+  {
+    "url": "https://github.com/calcom/cal.diy/pull/11465",
+    "candidates": [
+      {
+        "id": "R015:apps/web/pages/auth/oauth2/authorize.tsx:43",
+        "ruleId": "R015",
+        "filename": "apps/web/pages/auth/oauth2/authorize.tsx",
+        "line": 43,
+        "inTestFile": false,
+        "eligible": true,
+        "exclusion": null
+      }
+    ]
+  },
+  {
+    "url": "https://github.com/calcom/cal.diy/pull/13198",
+    "candidates": []
+  },
+  {
+    "url": "https://github.com/supabase/supabase/pull/55649",
+    "candidates": []
+  },
+  {
+    "url": "https://github.com/supabase/supabase/pull/54776",
+    "candidates": []
+  },
+  {
+    "url": "https://github.com/supabase/supabase/pull/55450",
+    "candidates": []
+  },
+  {
+    "url": "https://github.com/supabase/supabase/pull/54335",
+    "candidates": []
+  },
+  {
+    "url": "https://github.com/supabase/supabase/pull/54863",
+    "candidates": []
+  },
+  {
+    "url": "https://github.com/excalidraw/excalidraw/pull/12593",
+    "candidates": []
+  },
+  {
+    "url": "https://github.com/excalidraw/excalidraw/pull/13091",
+    "candidates": []
+  },
+  {
+    "url": "https://github.com/excalidraw/excalidraw/pull/13106",
+    "candidates": []
+  },
+  {
+    "url": "https://github.com/excalidraw/excalidraw/pull/13092",
+    "candidates": []
+  },
+  {
+    "url": "https://github.com/excalidraw/excalidraw/pull/13089",
+    "candidates": []
+  }
+]

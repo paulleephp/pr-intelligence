@@ -1,0 +1,139 @@
+{
+  "unscannedFiles": [],
+  "filesToReview": [],
+  "secret": [
+    {
+      "filename": "lib/content-type.js",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "lib/handle-request.js",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "test/content-parser.test.js",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "test/content-type.test.js",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    }
+  ],
+  "category": [
+    {
+      "filename": "lib/content-type.js",
+      "category": []
+    },
+    {
+      "filename": "lib/handle-request.js",
+      "category": []
+    },
+    {
+      "filename": "test/content-parser.test.js",
+      "category": []
+    },
+    {
+      "filename": "test/content-type.test.js",
+      "category": []
+    }
+  ],
+  "code": [
+    {
+      "filename": "lib/content-type.js",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "lib/handle-request.js",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "test/content-parser.test.js",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "test/content-type.test.js",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    }
+  ],
+  "fileTypes": {
+    "lib/content-type.js": "backend",
+    "lib/handle-request.js": "backend",
+    "test/content-parser.test.js": "tests",
+    "test/content-type.test.js": "tests"
+  },
+  "reviewSize": {
+    "lines": 19,
+    "severity": null
+  },
+  "aggregate": {
+    "findings": [],
+    "totalFindings": 0,
+    "severityCounts": {
+      "low": 0,
+      "medium": 0,
+      "high": 0,
+      "critical": 0
+    },
+    "ruleCounts": [],
+    "fileSeverity": {},
+    "fileSeverityCounts": {
+      "low": 0,
+      "medium": 0,
+      "high": 0,
+      "critical": 0
+    },
+    "overallSeverity": null
+  },
+  "blastRadius": {
+    "level": "contained",
+    "fileCount": {
+      "counted": 4,
+      "excluded": 0,
+      "level": "contained"
+    },
+    "spread": {
+      "modules": [
+        "lib"
+      ],
+      "level": "contained"
+    },
+    "largestFile": {
+      "filename": "lib/content-type.js",
+      "lines": 15,
+      "level": "contained"
+    },
+    "tests": {
+      "state": "tests-changed",
+      "sourceFiles": 2,
+      "testFiles": 2
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "prs": 30,
+  "findings": 52,
+  "candidates": 23,
+  "eligible": 23,
+  "eligibleOutsideTests": 1,
+  "prsWithCandidate": 3,
+  "prsWithEligible": 3,
+  "shareWithEligible": 0.1,
+  "prsWithEligibleOutsideTests": 1,
+  "payloadBytes": {
+    "note": "Over the PRs with at least one eligible finding.",
+    "median": 609,
+    "max": 13696,
+    "overSendLimit": 1,
+    "overCopyLimit": 0
+  },
+  "exclusions": {},
+  "byRepo": {
+    "vercel/next.js": {
+      "prs": 5,
+      "prsWithEligible": 2,
+      "findings": 22,
+      "candidates": 22,
+      "eligible": 22
+    },
+    "fastify/fastify": {
+      "prs": 5,
+      "prsWithEligible": 0,
+      "findings": 0,
+      "candidates": 0,
+      "eligible": 0
+    },
+    "npm/cli": {
+      "prs": 5,
+      "prsWithEligible": 0,
+      "findings": 0,
+      "candidates": 0,
+      "eligible": 0
+    },
+    "calcom/cal.com": {
+      "prs": 5,
+      "prsWithEligible": 1,
+      "findings": 24,
+      "candidates": 1,
+      "eligible": 1
+    },
+    "supabase/supabase": {
+      "prs": 5,
+      "prsWithEligible": 0,
+      "findings": 6,
+      "candidates": 0,
+      "eligible": 0
+    },
+    "excalidraw/excalidraw": {
+      "prs": 5,
+      "prsWithEligible": 0,
+      "findings": 0,
+      "candidates": 0,
+      "eligible": 0
+    }
+  },
+  "byRule": {
+    "R016": {
+      "findings": 22,
+      "candidates": 22,
+      "eligible": 22
+    },
+    "R007": {
+      "findings": 1,
+      "candidates": 0,
+      "eligible": 0
+    },
+    "R001": {
+      "findings": 26,
+      "candidates": 0,
+      "eligible": 0
+    },
+    "R015": {
+      "findings": 1,
+      "candidates": 1,
+      "eligible": 1
+    },
+    "R014": {
+      "findings": 2,
+      "candidates": 0,
+      "eligible": 0
+    }
+  }
+}

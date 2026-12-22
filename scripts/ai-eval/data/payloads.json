@@ -1,0 +1,316 @@
+[
+  {
+    "url": "https://github.com/vercel/next.js/pull/103674",
+    "payloadBytes": 0,
+    "payload": []
+  },
+  {
+    "url": "https://github.com/vercel/next.js/pull/103571",
+    "payloadBytes": 0,
+    "payload": []
+  },
+  {
+    "url": "https://github.com/vercel/next.js/pull/103355",
+    "payloadBytes": 13696,
+    "payload": [
+      {
+        "id": "R016:test/development/app-dir/request-insights/request-insights.panel.test.ts:20",
+        "ruleId": "R016",
+        "condition": "Dangerous code execution or DOM sink introduced",
+        "filename": "test/development/app-dir/request-insights/request-insights.panel.test.ts",
+        "snippet": "+    await browser.waitForElementByCss('.request-insights-list-toolbar')\n+    // The panel selector menu stays mounted for its exit animation and its\n+    // click-outside handler would close the freshly opened panel. Wait for\n+    // it to fully unmount before interacting with the panel.\n+    await retry(async () => {\n+      const selectorMenuGone = await browser.eval(() => {\n+        const root = document.querySelector('nextjs-portal')?.shadowRoot\n+        return !root?.querySelector('#nextjs-dev-tools-menu')\n+      })\n+      expect(selectorMenuGone).toBe(true)\n+    })"
+      },
+      {
+        "id": "R016:test/e2e/500-page/500-page-build-fallback.test.ts:42",
+        "ruleId": "R016",
+        "condition": "Dangerous code execution or DOM sink introduced",
+        "filename": "test/e2e/500-page/500-page-build-fallback.test.ts",
+        "snippet": "+    expect(await next.hasFile('.next/server/pages/500.html')).toBe(true)\n+\n+    await next.start({ skipBuild: true })\n+    try {\n+      const browser = await next.browser('/err?hello=world')\n+      const initialTitle = await browser.eval('document.title')\n+      const currentTitle = await browser.eval('document.title')\n+      expect(initialTitle).toBe(currentTitle)\n+      expect(initialTitle).toBe('500: Internal Server Error')\n+    } finally {\n+      await next.stop()"
+      },
+      {
+        "id": "R016:test/e2e/app-dir/app-basic-test-suite.ts:763",
+        "ruleId": "R016",
+        "condition": "Dangerous code execution or DOM sink introduced",
+        "filename": "test/e2e/app-dir/app-basic-test-suite.ts",
+        "snippet": "-      }\n-    })\n+    try {\n+      // Click the link on the page, and verify that the history entry was\n+      // added.\n+      expect(await browser.eval('window.history.length')).toBe(2)\n+      await browser.elementById('link').click()\n+      await browser.waitForElementByCss('#render-id-456')\n+      expect(await browser.eval('window.history.length')).toBe(3)\n \n-    it('should hard replace', async () => {"
+      },
+      {
+        "id": "R016:test/e2e/app-dir/app-client-cache/client-cache-experimental-static.ts:48",
+        "ruleId": "R016",
+        "condition": "Dangerous code execution or DOM sink introduced",
+        "filename": "test/e2e/app-dir/app-client-cache/client-cache-experimental-static.ts",
+        "snippet": "+          .waitForElementByCss('#random-number')\n+          .text()\n+\n+        expect(initialRandomNumber).toBe(newRandomNumber)\n+\n+        await browser.eval(fastForwardTo, 30 * 1000) // fast forward 30 seconds\n+\n+        await browser.elementByCss('[href=\"/\"]').click()\n+\n+        newRandomNumber = await browser\n+          .elementByCss('[href=\"/0?timeout=0\"]')"
+      },
+      {
+        "id": "R016:test/e2e/app-dir/app-css-test-suite.ts:36",
+        "ruleId": "R016",
+        "condition": "Dangerous code execution or DOM sink introduced",
+        "filename": "test/e2e/app-dir/app-css-test-suite.ts",
+        "snippet": "+      const browser = await next.browser('/dashboard')\n+\n+      // Should body text in red\n+      await check(\n+        async () =>\n+          await browser.eval(\n+            `window.getComputedStyle(document.querySelector('.p')).color`\n+          ),\n+        'rgb(255, 0, 0)'\n+      )\n+"
+      },
+      {
+        "id": "R016:test/e2e/app-dir/custom-webpack/custom-webpack.resolution.test.ts:1",
+        "ruleId": "R016",
+        "condition": "Dangerous code execution or DOM sink introduced",
+        "filename": "test/e2e/app-dir/custom-webpack/custom-webpack.resolution.test.ts",
+        "snippet": "+import type { ChildProcess } from 'child_process'\n+import { promises as fs } from 'fs'\n+import { createRequire } from 'module'\n+import path from 'path'\n+import { isNextDeploy, isNextDev, nextTestSetup } from 'e2e-utils'\n+import { findPort, killApp, retry } from 'next-test-utils'"
+      },
+      {
+        "id": "R016:test/e2e/app-dir/metadata-test-suite.ts:41",
+        "ruleId": "R016",
+        "condition": "Dangerous code execution or DOM sink introduced",
+        "filename": "test/e2e/app-dir/metadata-test-suite.ts",
+        "snippet": "+\n+function runBasicTests({ next, isNextDeploy }: MetadataFixture) {\n+  describe('basic', () => {\n+    it('should support title and description', async () => {\n+      const browser = await next.browser('/title')\n+      expect(await browser.eval(`document.title`)).toBe(\n+        'this is the page title'\n+      )\n+      await checkMetaNameContentPair(\n+        browser,\n+        'description',"
+      },
+      {
+        "id": "R016:test/e2e/app-dir/navigation-history-utils.ts:22",
+        "ruleId": "R016",
+        "condition": "Dangerous code execution or DOM sink introduced",
+        "filename": "test/e2e/app-dir/navigation-history-utils.ts",
+        "snippet": "+      await browser.elementById('load-more').click()\n+      await browser.elementById('load-more').click()\n+      expect(await body.text()).toContain('Item 200')\n+\n+      // scroll to the bottom of the page\n+      await browser.eval('window.scrollTo(0, document.body.scrollHeight)')\n+\n+      // grab the current position\n+      const scrollPosition = await browser.eval('window.pageYOffset')\n+\n+      await browser.elementByCss(\"[href='/scroll-restoration/other']\").click()"
+      },
+      {
+        "id": "R016:test/e2e/app-dir/navigation-nested-utils.ts:58",
+        "ruleId": "R016",
+        "condition": "Dangerous code execution or DOM sink introduced",
+        "filename": "test/e2e/app-dir/navigation-nested-utils.ts",
+        "snippet": "+  })\n+\n+  describe('navigations when attaching a Proxy to `window.Promise`', () => {\n+    it('should navigate without issue', async () => {\n+      const browser = await next.browser('/nested-navigation')\n+      await browser.eval(`window.Promise = new Proxy(window.Promise, {})`)\n+\n+      expect(await browser.elementByCss('h1').text()).toBe('Home')\n+\n+      const pages = [\n+        ['Electronics', ['Phones', 'Tablets', 'Laptops']],"
+      },
+      {
+        "id": "R016:test/e2e/app-dir/router-autoscroll-utils.ts:5",
+        "ruleId": "R016",
+        "condition": "Dangerous code execution or DOM sink introduced",
+        "filename": "test/e2e/app-dir/router-autoscroll-utils.ts",
+        "snippet": "+import type { nextTestSetup, Playwright } from 'e2e-utils'\n+import { check, assertNoConsoleErrors, retry } from 'next-test-utils'\n+\n+export const getTopScroll = async (browser: Playwright) =>\n+  await browser.eval('document.documentElement.scrollTop')\n+\n+const getLeftScroll = async (browser: Playwright) =>\n+  await browser.eval('document.documentElement.scrollLeft')\n+\n+export const waitForScrollToComplete = async ("
+      },
+      {
+        "id": "R016:test/e2e/app-dir/rsc-basic-modules.ts:25",
+        "ruleId": "R016",
+        "condition": "Dangerous code execution or DOM sink introduced",
+        "filename": "test/e2e/app-dir/rsc-basic-modules.ts",
+        "snippet": "+  it('should link correctly with next/link without mpa navigation to the page', async () => {\n+    // Select the button which is not hidden but rendered\n+    const selector = '#goto-next-link'\n+    const browser = await next.browser('/root', {})\n+\n+    await browser.eval('window.didNotReloadPage = true')\n+    await browser.elementByCss(selector).click().waitForElementByCss('#query')\n+\n+    expect(await browser.eval('window.didNotReloadPage')).toBe(true)\n+\n+    const text = await browser.elementByCss('#query').text()"
+      },
+      {
+        "id": "R016:test/e2e/app-dir/segment-cache/deployment-skew-helpers.ts:100",
+        "ruleId": "R016",
+        "condition": "Dangerous code execution or DOM sink introduced",
+        "filename": "test/e2e/app-dir/segment-cache/deployment-skew-helpers.ts",
+        "snippet": "+      // Verify that when a server action calls redirect() and the redirect\n+      // target is served by a different deployment (different build ID), the\n+      // client falls back to an MPA navigation instead of attempting to apply\n+      // the foreign RSC payload.\n+      const browser = await next.browser('/', { baseUrl: getPort() })\n+      await browser.eval('window.next.router.push(\"/action-redirect\")')\n+      await browser.waitForElementByCss('#action-page')\n+      let sawActionRequest = false\n+      let sawRedirectActionResponse = false\n+      let actionResponseDeploymentId: string | undefined\n+      browser.on('request', (request: Playwright.Request) => {"
+      },
+      {
+        "id": "R016:test/e2e/app-dir/segment-cache/deployment-skew/deployment-skew-mixed.test.ts:46",
+        "ruleId": "R016",
+        "condition": "Dangerous code execution or DOM sink introduced",
+        "filename": "test/e2e/app-dir/segment-cache/deployment-skew/deployment-skew-mixed.test.ts",
+        "snippet": "+        // foreign build ID in the payload and reloads the page.\n+        const browser = await next.browser('/action-redirect', {\n+          baseUrl: port,\n+        })\n+        await browser.waitForElementByCss('#action-page')\n+        await browser.eval('window.__beforeActionRedirect = true')\n+\n+        let sawRedirectActionResponse = false\n+        let actionResponseDeploymentId: string | undefined\n+        browser.on('response', (response: Playwright.Response) => {\n+          const request = response.request()"
+      },
+      {
+        "id": "R016:test/e2e/css-features/css-modules-ordering.composes.test.ts:24",
+        "ruleId": "R016",
+        "condition": "Dangerous code execution or DOM sink introduced",
+        "filename": "test/e2e/css-features/css-modules-ordering.composes.test.ts",
+        "snippet": "+        },\n+      })\n+\n+      async function checkBlackTitle(browser: Playwright) {\n+        await browser.elementByCss('#black-title')\n+        const titleColor = await browser.eval(() => {\n+          const el = document.querySelector('#black-title')\n+          return el ? window.getComputedStyle(el).color : ''\n+        })\n+        expect(titleColor).toBe('rgb(17, 17, 17)')\n+      }"
+      },
+      {
+        "id": "R016:test/e2e/css-features/css-modules-ordering.global.test.ts:42",
+        "ruleId": "R016",
+        "condition": "Dangerous code execution or DOM sink introduced",
+        "filename": "test/e2e/css-features/css-modules-ordering.global.test.ts",
+        "snippet": "+    )\n+\n+    it('should have the correct color (css ordering)', async () => {\n+      const browser = await next.browser('/')\n+\n+      const currentColor = await browser.eval(() => {\n+        const el = document.querySelector('#blueText')\n+        return el ? window.getComputedStyle(el).color : ''\n+      })\n+      expect(currentColor).toMatchInlineSnapshot(`\"rgb(0, 0, 255)\"`)\n+      await browser.close()"
+      },
+      {
+        "id": "R016:test/e2e/edge-runtime-configurable-guards/allowed.test.ts:16",
+        "ruleId": "R016",
+        "condition": "Dangerous code execution or DOM sink introduced",
+        "filename": "test/e2e/edge-runtime-configurable-guards/allowed.test.ts",
+        "snippet": "+        title: 'Edge API',\n+        url: '/api/route',\n+        apiContent: `\n+          export default async function handler(request) {\n+            if ((() => false)()) {\n+              eval('100')\n+            }\n+            return Response.json({ result: true })\n+          }\n+          export const config = {\n+            runtime: 'edge',"
+      },
+      {
+        "id": "R016:test/e2e/edge-runtime-configurable-guards/multiple.test.ts:17",
+        "ruleId": "R016",
+        "condition": "Dangerous code execution or DOM sink introduced",
+        "filename": "test/e2e/edge-runtime-configurable-guards/multiple.test.ts",
+        "snippet": "+          'middleware.js',\n+          `\n+          import { NextResponse } from 'next/server'\n+\n+          export default () => {\n+            eval('100')\n+            return NextResponse.next()\n+          }\n+          export const config = {\n+            unstable_allowDynamic: '/middleware.js'\n+          }"
+      },
+      {
+        "id": "R016:test/e2e/edge-runtime-configurable-guards/unallowed.test.ts:26",
+        "ruleId": "R016",
+        "condition": "Dangerous code execution or DOM sink introduced",
+        "filename": "test/e2e/edge-runtime-configurable-guards/unallowed.test.ts",
+        "snippet": "+          }\n+        `,\n+        middlewareContent: null as string | null,\n+        libContent: `\n+          export async function hasDynamic() {\n+            eval('100')\n+          }\n+        `,\n+        // TODO: Re-enable when Turbopack applies the edge runtime transforms also\n+        // to code in node_modules.\n+        skip: isTurbopack,"
+      },
+      {
+        "id": "R016:test/e2e/next-image-legacy/default/default-warnings.test.ts:21",
+        "ruleId": "R016",
+        "condition": "Dangerous code execution or DOM sink introduced",
+        "filename": "test/e2e/next-image-legacy/default/default-warnings.test.ts",
+        "snippet": "+  })\n+\n+  it('should warn when priority prop is missing on LCP image', async () => {\n+    const browser = await next.browser('/priority-missing-warning')\n+    await retry(async () => {\n+      const result = await browser.eval(\n+        `document.getElementById('responsive').naturalWidth`\n+      )\n+      expect(result).toBeGreaterThan(0)\n+    })\n+    await new Promise((resolve) => setTimeout(resolve, 1000))"
+      },
+      {
+        "id": "R016:test/e2e/next-image-new/image-style-tests.ts:19",
+        "ruleId": "R016",
+        "condition": "Dangerous code execution or DOM sink introduced",
+        "filename": "test/e2e/next-image-new/image-style-tests.ts",
+        "snippet": "+\n+export function registerImageStyleTests(next: NextInstance) {\n+  const getSrc = createGetSrc(next)\n+\n+  async function getComputed(browser, id, prop) {\n+    const val = await browser.eval(`document.getElementById('${id}').${prop}`)\n+    if (typeof val === 'number') {\n+      return val\n+    }\n+    if (typeof val === 'string') {\n+      const v = parseInt(val, 10)"
+      },
+      {
+        "id": "R016:test/e2e/next-script/workers.test.ts:35",
+        "ruleId": "R016",
+        "condition": "Dangerous code execution or DOM sink introduced",
+        "filename": "test/e2e/next-script/workers.test.ts",
+        "snippet": "+        let browser: Playwright\n+\n+        try {\n+          browser = await next.browser('/')\n+\n+          const snippetScript = await browser.eval(\n+            `document.querySelector('script[data-partytown]')`\n+          )\n+\n+          expect(snippetScript).toEqual(null)\n+        } finally {"
+      }
+    ]
+  },
+  {
+    "url": "https://github.com/vercel/next.js/pull/102882",
+    "payloadBytes": 437,
+    "payload": [
+      {
+        "id": "R016:packages/next/src/lib/turbopack-cache-seed.test.ts:1",
+        "ruleId": "R016",
+        "condition": "Dangerous code execution or DOM sink introduced",
+        "filename": "packages/next/src/lib/turbopack-cache-seed.test.ts",
+        "snippet": "+import { execFileSync } from 'child_process'\n+import fs from 'fs'\n+import os from 'os'\n+import path from 'path'\n+import * as Log from '../build/output/log'\n+import { getGitWorktreeInfo } from './git-worktree'"
+      }
+    ]
+  },
+  {
+    "url": "https://github.com/vercel/next.js/pull/103031",
+    "payloadBytes": 0,
+    "payload": []
+  },
+  {
+    "url": "https://github.com/fastify/fastify/pull/7446",
+    "payloadBytes": 0,
+    "payload": []
+  },
+  {
+    "url": "https://github.com/fastify/fastify/pull/7427",
+    "payloadBytes": 0,
+    "payload": []
+  },
+  {
+    "url": "https://github.com/fastify/fastify/pull/7388",
+    "payloadBytes": 0,
+    "payload": []
+  },
+  {
+    "url": "https://github.com/fastify/fastify/pull/7394",
+    "payloadBytes": 0,
+    "payload": []
+  },
+  {
+    "url": "https://github.com/fastify/fastify/pull/7381",
+    "payloadBytes": 0,
+    "payload": []
+  },
+  {
+    "url": "https://github.com/npm/cli/pull/8636",
+    "payloadBytes": 0,
+    "payload": []
+  },
+  {
+    "url": "https://github.com/npm/cli/pull/10084",
+    "payloadBytes": 0,
+    "payload": []
+  },
+  {
+    "url": "https://github.com/npm/cli/pull/10478",
+    "payloadBytes": 0,
+    "payload": []
+  },
+  {
+    "url": "https://github.com/npm/cli/pull/10457",
+    "payloadBytes": 0,
+    "payload": []
+  },
+  {
+    "url": "https://github.com/npm/cli/pull/10440",
+    "payloadBytes": 0,
+    "payload": []
+  },
+  {
+    "url": "https://github.com/calcom/cal.diy/pull/15077",
+    "payloadBytes": 0,
+    "payload": []
+  },
+  {
+    "url": "https://github.com/calcom/cal.diy/pull/16653",
+    "payloadBytes": 0,
+    "payload": []
+  },
+  {
+    "url": "https://github.com/calcom/cal.diy/pull/19051",
+    "payloadBytes": 0,
+    "payload": []
+  },
+  {
+    "url": "https://github.com/calcom/cal.diy/pull/11465",
+    "payloadBytes": 609,
+    "payload": [
+      {
+        "id": "R015:apps/web/pages/auth/oauth2/authorize.tsx:43",
+        "ruleId": "R015",
+        "condition": "Unsafe navigation: window.location assigned from a dynamic value",
+        "filename": "apps/web/pages/auth/oauth2/authorize.tsx",
+        "snippet": "+\n+  const { data, isLoading: isLoadingProfiles } = trpc.viewer.teamsAndUserProfilesQuery.useQuery();\n+\n+  const generateAuthCodeMutation = trpc.viewer.oAuth.generateAuthCode.useMutation({\n+    onSuccess: (data) => {\n+      window.location.href = `${client?.redirectUri}?code=${data.authorizationCode}&state=${state}`;\n+    },\n+  });\n+\n+  const mappedProfiles = data\n+    ? data"
+      }
+    ]
+  },
+  {
+    "url": "https://github.com/calcom/cal.diy/pull/13198",
+    "payloadBytes": 0,
+    "payload": []
+  },
+  {
+    "url": "https://github.com/supabase/supabase/pull/55649",
+    "payloadBytes": 0,
+    "payload": []
+  },
+  {
+    "url": "https://github.com/supabase/supabase/pull/54776",
+    "payloadBytes": 0,
+    "payload": []
+  },
+  {
+    "url": "https://github.com/supabase/supabase/pull/55450",
+    "payloadBytes": 0,
+    "payload": []
+  },
+  {
+    "url": "https://github.com/supabase/supabase/pull/54335",
+    "payloadBytes": 0,
+    "payload": []
+  },
+  {
+    "url": "https://github.com/supabase/supabase/pull/54863",
+    "payloadBytes": 0,
+    "payload": []
+  },
+  {
+    "url": "https://github.com/excalidraw/excalidraw/pull/12593",
+    "payloadBytes": 0,
+    "payload": []
+  },
+  {
+    "url": "https://github.com/excalidraw/excalidraw/pull/13091",
+    "payloadBytes": 0,
+    "payload": []
+  },
+  {
+    "url": "https://github.com/excalidraw/excalidraw/pull/13106",
+    "payloadBytes": 0,
+    "payload": []
+  },
+  {
+    "url": "https://github.com/excalidraw/excalidraw/pull/13092",
+    "payloadBytes": 0,
+    "payload": []
+  },
+  {
+    "url": "https://github.com/excalidraw/excalidraw/pull/13089",
+    "payloadBytes": 0,
+    "payload": []
+  }
+]

@@ -1,0 +1,763 @@
+{
+  "unscannedFiles": [
+    {
+      "filename": "docs/lib/content/commands/npm-access.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-adduser.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-audit.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-bugs.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-cache.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-ci.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-completion.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-config.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-dedupe.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-deprecate.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-diff.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-dist-tag.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-docs.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-doctor.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-edit.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-exec.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-explain.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-explore.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-find-dupes.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-fund.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-help-search.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-help.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-init.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-install-test.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-install.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-link.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-login.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-logout.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-ls.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-org.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-outdated.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-owner.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-pack.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-pkg.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-prefix.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-profile.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-prune.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-publish.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-query.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-rebuild.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-repo.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-restart.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-root.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-run.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-sbom.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-search.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-shrinkwrap.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-star.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-stars.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-start.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-stop.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-team.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-token.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-undeprecate.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-uninstall.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-unpublish.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-update.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-version.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-view.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-whoami.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npm.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/commands/npx.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/configuring-npm/folders.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/configuring-npm/install.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/configuring-npm/npm-shrinkwrap-json.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/configuring-npm/npmrc.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/configuring-npm/package-json.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/configuring-npm/package-lock-json.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/using-npm/config.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/using-npm/dependency-selectors.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/using-npm/developers.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/using-npm/logging.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/using-npm/orgs.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/using-npm/package-spec.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/using-npm/registry.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/using-npm/removal.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/using-npm/scope.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/using-npm/scripts.md",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "docs/lib/content/using-npm/workspaces.md",
+      "reason": "not-js-ts"
+    }
+  ],
+  "filesToReview": [],
+  "secret": [],
+  "category": [
+    {
+      "filename": "docs/lib/content/commands/npm-access.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-adduser.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-audit.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-bugs.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-cache.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-ci.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-completion.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-config.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-dedupe.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-deprecate.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-diff.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-dist-tag.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-docs.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-doctor.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-edit.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-exec.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-explain.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-explore.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-find-dupes.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-fund.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-help-search.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-help.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-init.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-install-test.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-install.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-link.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-login.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-logout.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-ls.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-org.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-outdated.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-owner.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-pack.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-pkg.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-prefix.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-profile.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-prune.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-publish.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-query.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-rebuild.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-repo.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-restart.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-root.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-run.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-sbom.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-search.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-shrinkwrap.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-star.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-stars.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-start.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-stop.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-team.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-token.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-undeprecate.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-uninstall.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-unpublish.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-update.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-version.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-view.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm-whoami.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npm.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/commands/npx.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/configuring-npm/folders.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/configuring-npm/install.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/configuring-npm/npm-shrinkwrap-json.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/configuring-npm/npmrc.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/configuring-npm/package-json.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/configuring-npm/package-lock-json.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/using-npm/config.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/using-npm/dependency-selectors.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/using-npm/developers.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/using-npm/logging.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/using-npm/orgs.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/using-npm/package-spec.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/using-npm/registry.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/using-npm/removal.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/using-npm/scope.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/using-npm/scripts.md",
+      "category": []
+    },
+    {
+      "filename": "docs/lib/content/using-npm/workspaces.md",
+      "category": []
+    }
+  ],
+  "code": [],
+  "fileTypes": {
+    "docs/lib/content/commands/npm-access.md": "docs",
+    "docs/lib/content/commands/npm-adduser.md": "docs",
+    "docs/lib/content/commands/npm-audit.md": "docs",
+    "docs/lib/content/commands/npm-bugs.md": "docs",
+    "docs/lib/content/commands/npm-cache.md": "docs",
+    "docs/lib/content/commands/npm-ci.md": "docs",
+    "docs/lib/content/commands/npm-completion.md": "docs",
+    "docs/lib/content/commands/npm-config.md": "docs",
+    "docs/lib/content/commands/npm-dedupe.md": "docs",
+    "docs/lib/content/commands/npm-deprecate.md": "docs",
+    "docs/lib/content/commands/npm-diff.md": "docs",
+    "docs/lib/content/commands/npm-dist-tag.md": "docs",
+    "docs/lib/content/commands/npm-docs.md": "docs",
+    "docs/lib/content/commands/npm-doctor.md": "docs",
+    "docs/lib/content/commands/npm-edit.md": "docs",
+    "docs/lib/content/commands/npm-exec.md": "docs",
+    "docs/lib/content/commands/npm-explain.md": "docs",
+    "docs/lib/content/commands/npm-explore.md": "docs",
+    "docs/lib/content/commands/npm-find-dupes.md": "docs",
+    "docs/lib/content/commands/npm-fund.md": "docs",
+    "docs/lib/content/commands/npm-help-search.md": "docs",
+    "docs/lib/content/commands/npm-help.md": "docs",
+    "docs/lib/content/commands/npm-init.md": "docs",
+    "docs/lib/content/commands/npm-install-test.md": "docs",
+    "docs/lib/content/commands/npm-install.md": "docs",
+    "docs/lib/content/commands/npm-link.md": "docs",
+    "docs/lib/content/commands/npm-login.md": "docs",
+    "docs/lib/content/commands/npm-logout.md": "docs",
+    "docs/lib/content/commands/npm-ls.md": "docs",
+    "docs/lib/content/commands/npm-org.md": "docs",
+    "docs/lib/content/commands/npm-outdated.md": "docs",
+    "docs/lib/content/commands/npm-owner.md": "docs",
+    "docs/lib/content/commands/npm-pack.md": "docs",
+    "docs/lib/content/commands/npm-pkg.md": "docs",
+    "docs/lib/content/commands/npm-prefix.md": "docs",
+    "docs/lib/content/commands/npm-profile.md": "docs",
+    "docs/lib/content/commands/npm-prune.md": "docs",
+    "docs/lib/content/commands/npm-publish.md": "docs",
+    "docs/lib/content/commands/npm-query.md": "docs",
+    "docs/lib/content/commands/npm-rebuild.md": "docs",
+    "docs/lib/content/commands/npm-repo.md": "docs",
+    "docs/lib/content/commands/npm-restart.md": "docs",
+    "docs/lib/content/commands/npm-root.md": "docs",
+    "docs/lib/content/commands/npm-run.md": "docs",
+    "docs/lib/content/commands/npm-sbom.md": "docs",
+    "docs/lib/content/commands/npm-search.md": "docs",
+    "docs/lib/content/commands/npm-shrinkwrap.md": "docs",
+    "docs/lib/content/commands/npm-star.md": "docs",
+    "docs/lib/content/commands/npm-stars.md": "docs",
+    "docs/lib/content/commands/npm-start.md": "docs",
+    "docs/lib/content/commands/npm-stop.md": "docs",
+    "docs/lib/content/commands/npm-team.md": "docs",
+    "docs/lib/content/commands/npm-token.md": "docs",
+    "docs/lib/content/commands/npm-undeprecate.md": "docs",
+    "docs/lib/content/commands/npm-uninstall.md": "docs",
+    "docs/lib/content/commands/npm-unpublish.md": "docs",
+    "docs/lib/content/commands/npm-update.md": "docs",
+    "docs/lib/content/commands/npm-version.md": "docs",
+    "docs/lib/content/commands/npm-view.md": "docs",
+    "docs/lib/content/commands/npm-whoami.md": "docs",
+    "docs/lib/content/commands/npm.md": "docs",
+    "docs/lib/content/commands/npx.md": "docs",
+    "docs/lib/content/configuring-npm/folders.md": "docs",
+    "docs/lib/content/configuring-npm/install.md": "docs",
+    "docs/lib/content/configuring-npm/npm-shrinkwrap-json.md": "docs",
+    "docs/lib/content/configuring-npm/npmrc.md": "docs",
+    "docs/lib/content/configuring-npm/package-json.md": "docs",
+    "docs/lib/content/configuring-npm/package-lock-json.md": "docs",
+    "docs/lib/content/using-npm/config.md": "docs",
+    "docs/lib/content/using-npm/dependency-selectors.md": "docs",
+    "docs/lib/content/using-npm/developers.md": "docs",
+    "docs/lib/content/using-npm/logging.md": "docs",
+    "docs/lib/content/using-npm/orgs.md": "docs",
+    "docs/lib/content/using-npm/package-spec.md": "docs",
+    "docs/lib/content/using-npm/registry.md": "docs",
+    "docs/lib/content/using-npm/removal.md": "docs",
+    "docs/lib/content/using-npm/scope.md": "docs",
+    "docs/lib/content/using-npm/scripts.md": "docs",
+    "docs/lib/content/using-npm/workspaces.md": "docs"
+  },
+  "reviewSize": {
+    "lines": 0,
+    "severity": null
+  },
+  "aggregate": {
+    "findings": [],
+    "totalFindings": 0,
+    "severityCounts": {
+      "low": 0,
+      "medium": 0,
+      "high": 0,
+      "critical": 0
+    },
+    "ruleCounts": [],
+    "fileSeverity": {},
+    "fileSeverityCounts": {
+      "low": 0,
+      "medium": 0,
+      "high": 0,
+      "critical": 0
+    },
+    "overallSeverity": null
+  },
+  "blastRadius": {
+    "level": "wide",
+    "fileCount": {
+      "counted": 79,
+      "excluded": 0,
+      "level": "wide"
+    },
+    "spread": {
+      "modules": [],
+      "level": "contained"
+    },
+    "largestFile": null,
+    "tests": {
+      "state": "no-source-changes",
+      "sourceFiles": 0,
+      "testFiles": 0
+    }
+  }
+}

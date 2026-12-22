@@ -1,0 +1,276 @@
+{
+  "unscannedFiles": [
+    {
+      "filename": "apps/api/v2/package.json",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "apps/api/v2/swagger/documentation.json",
+      "reason": "not-js-ts"
+    }
+  ],
+  "filesToReview": [
+    {
+      "filename": "apps/api/v2/package.json",
+      "kind": "dependencies"
+    }
+  ],
+  "secret": [
+    {
+      "filename": "apps/api/v2/src/ee/calendars/calendars.controller.e2e-spec.ts",
+      "secret": {
+        "ruleId": "R007",
+        "severity": "critical",
+        "filename": "apps/api/v2/src/ee/calendars/calendars.controller.e2e-spec.ts",
+        "message": "Potential secret detected: GENERIC_SECRET",
+        "evidence": "Pattern found in file: apps/api/v2/src/ee/calendars/calendars.controller.e2e-spec.ts",
+        "line": 97
+      },
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "apps/api/v2/src/ee/calendars/calendars.interface.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "apps/api/v2/src/ee/calendars/calendars.module.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "apps/api/v2/src/ee/calendars/controllers/calendars.controller.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "apps/api/v2/src/ee/calendars/services/calendars.service.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "apps/api/v2/src/ee/calendars/services/gcal.service.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "apps/api/v2/src/ee/calendars/services/outlook.service.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "packages/platform/constants/apps.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    }
+  ],
+  "category": [
+    {
+      "filename": "apps/api/v2/package.json",
+      "category": []
+    },
+    {
+      "filename": "apps/api/v2/src/ee/calendars/calendars.controller.e2e-spec.ts",
+      "category": []
+    },
+    {
+      "filename": "apps/api/v2/src/ee/calendars/calendars.interface.ts",
+      "category": []
+    },
+    {
+      "filename": "apps/api/v2/src/ee/calendars/calendars.module.ts",
+      "category": []
+    },
+    {
+      "filename": "apps/api/v2/src/ee/calendars/controllers/calendars.controller.ts",
+      "category": []
+    },
+    {
+      "filename": "apps/api/v2/src/ee/calendars/services/calendars.service.ts",
+      "category": []
+    },
+    {
+      "filename": "apps/api/v2/src/ee/calendars/services/gcal.service.ts",
+      "category": []
+    },
+    {
+      "filename": "apps/api/v2/src/ee/calendars/services/outlook.service.ts",
+      "category": []
+    },
+    {
+      "filename": "apps/api/v2/swagger/documentation.json",
+      "category": []
+    },
+    {
+      "filename": "packages/platform/constants/apps.ts",
+      "category": []
+    }
+  ],
+  "code": [
+    {
+      "filename": "apps/api/v2/src/ee/calendars/calendars.controller.e2e-spec.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "apps/api/v2/src/ee/calendars/calendars.interface.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "apps/api/v2/src/ee/calendars/calendars.module.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "apps/api/v2/src/ee/calendars/controllers/calendars.controller.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "apps/api/v2/src/ee/calendars/services/calendars.service.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "apps/api/v2/src/ee/calendars/services/gcal.service.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "apps/api/v2/src/ee/calendars/services/outlook.service.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "packages/platform/constants/apps.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    }
+  ],
+  "fileTypes": {
+    "apps/api/v2/package.json": "config",
+    "apps/api/v2/src/ee/calendars/calendars.controller.e2e-spec.ts": "backend",
+    "apps/api/v2/src/ee/calendars/calendars.interface.ts": "backend",
+    "apps/api/v2/src/ee/calendars/calendars.module.ts": "backend",
+    "apps/api/v2/src/ee/calendars/controllers/calendars.controller.ts": "backend",
+    "apps/api/v2/src/ee/calendars/services/calendars.service.ts": "backend",
+    "apps/api/v2/src/ee/calendars/services/gcal.service.ts": "backend",
+    "apps/api/v2/src/ee/calendars/services/outlook.service.ts": "backend",
+    "apps/api/v2/swagger/documentation.json": "config",
+    "packages/platform/constants/apps.ts": "backend"
+  },
+  "reviewSize": {
+    "lines": 707,
+    "severity": "high"
+  },
+  "aggregate": {
+    "findings": [
+      {
+        "ruleId": "R007",
+        "severity": "critical",
+        "filename": "apps/api/v2/src/ee/calendars/calendars.controller.e2e-spec.ts",
+        "message": "Potential secret detected: GENERIC_SECRET",
+        "evidence": "Pattern found in file: apps/api/v2/src/ee/calendars/calendars.controller.e2e-spec.ts",
+        "line": 97,
+        "id": "R007:apps/api/v2/src/ee/calendars/calendars.controller.e2e-spec.ts:97"
+      }
+    ],
+    "totalFindings": 2,
+    "severityCounts": {
+      "low": 0,
+      "medium": 0,
+      "high": 1,
+      "critical": 1
+    },
+    "ruleCounts": [
+      {
+        "ruleId": "R007",
+        "condition": "Private key/api key pattern detected",
+        "severity": "critical",
+        "count": 1
+      },
+      {
+        "ruleId": "R008",
+        "condition": "Review size",
+        "severity": "high",
+        "count": 1
+      }
+    ],
+    "fileSeverity": {
+      "apps/api/v2/src/ee/calendars/calendars.controller.e2e-spec.ts": "critical"
+    },
+    "fileSeverityCounts": {
+      "low": 0,
+      "medium": 0,
+      "high": 0,
+      "critical": 1
+    },
+    "overallSeverity": "critical"
+  },
+  "blastRadius": {
+    "level": "moderate",
+    "fileCount": {
+      "counted": 10,
+      "excluded": 0,
+      "level": "contained"
+    },
+    "spread": {
+      "modules": [
+        "apps/api",
+        "packages/platform"
+      ],
+      "level": "moderate"
+    },
+    "largestFile": {
+      "filename": "apps/api/v2/src/ee/calendars/calendars.controller.e2e-spec.ts",
+      "lines": 211,
+      "level": "moderate"
+    },
+    "tests": {
+      "state": "no-tests",
+      "sourceFiles": 8,
+      "testFiles": 0
+    }
+  }
+}

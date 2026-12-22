@@ -1,0 +1,99 @@
+{
+  "unscannedFiles": [],
+  "filesToReview": [],
+  "secret": [
+    {
+      "filename": "lib/four-oh-four.js",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "test/http2/unknown-http-method.test.js",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    }
+  ],
+  "category": [
+    {
+      "filename": "lib/four-oh-four.js",
+      "category": []
+    },
+    {
+      "filename": "test/http2/unknown-http-method.test.js",
+      "category": []
+    }
+  ],
+  "code": [
+    {
+      "filename": "lib/four-oh-four.js",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "test/http2/unknown-http-method.test.js",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    }
+  ],
+  "fileTypes": {
+    "lib/four-oh-four.js": "backend",
+    "test/http2/unknown-http-method.test.js": "tests"
+  },
+  "reviewSize": {
+    "lines": 12,
+    "severity": null
+  },
+  "aggregate": {
+    "findings": [],
+    "totalFindings": 0,
+    "severityCounts": {
+      "low": 0,
+      "medium": 0,
+      "high": 0,
+      "critical": 0
+    },
+    "ruleCounts": [],
+    "fileSeverity": {},
+    "fileSeverityCounts": {
+      "low": 0,
+      "medium": 0,
+      "high": 0,
+      "critical": 0
+    },
+    "overallSeverity": null
+  },
+  "blastRadius": {
+    "level": "contained",
+    "fileCount": {
+      "counted": 2,
+      "excluded": 0,
+      "level": "contained"
+    },
+    "spread": {
+      "modules": [
+        "lib"
+      ],
+      "level": "contained"
+    },
+    "largestFile": {
+      "filename": "lib/four-oh-four.js",
+      "lines": 12,
+      "level": "contained"
+    },
+    "tests": {
+      "state": "tests-changed",
+      "sourceFiles": 1,
+      "testFiles": 1
+    }
+  }
+}

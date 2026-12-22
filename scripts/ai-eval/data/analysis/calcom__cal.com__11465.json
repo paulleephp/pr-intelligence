@@ -1,0 +1,921 @@
+{
+  "unscannedFiles": [
+    {
+      "filename": "apps/web/public/static/locales/en/common.json",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "package.json",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "packages/prisma/migrations/20230920175742_add_oauth_model/migration.sql",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "packages/prisma/schema.prisma",
+      "reason": "not-js-ts"
+    },
+    {
+      "filename": "yarn.lock",
+      "reason": "not-js-ts"
+    }
+  ],
+  "filesToReview": [
+    {
+      "filename": "package.json",
+      "kind": "dependencies"
+    },
+    {
+      "filename": "packages/prisma/migrations/20230920175742_add_oauth_model/migration.sql",
+      "kind": "migration",
+      "change": "added"
+    },
+    {
+      "filename": "yarn.lock",
+      "kind": "dependencies"
+    }
+  ],
+  "secret": [
+    {
+      "filename": "apps/web/pages/api/auth/oauth/me.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "apps/web/pages/api/auth/oauth/refreshToken.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "apps/web/pages/api/auth/oauth/token.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "apps/web/pages/api/trpc/oAuth/[trpc].ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "apps/web/pages/auth/oauth2/authorize.tsx",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "apps/web/pages/settings/admin/oAuth/index.tsx",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "apps/web/pages/settings/admin/oAuth/oAuthView.tsx",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "apps/web/playwright/oauth-provider.e2e.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "packages/app-store/zapier/api/subscriptions/addSubscription.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "packages/app-store/zapier/api/subscriptions/deleteSubscription.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "packages/app-store/zapier/api/subscriptions/listBookings.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "packages/app-store/zapier/lib/validateAccountOrApiKey.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "packages/embeds/embed-core/playwright/tests/embed-pages.e2e.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "packages/embeds/embed-react/test/packaged/api.test.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "packages/features/auth/lib/oAuthAuthorization.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "packages/features/settings/layouts/SettingsLayout.tsx",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "packages/features/webhooks/lib/scheduleTrigger.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "packages/trpc/react/trpc.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "packages/trpc/server/routers/viewer/_router.tsx",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "packages/trpc/server/routers/viewer/oAuth/_router.tsx",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "packages/trpc/server/routers/viewer/oAuth/addClient.handler.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "packages/trpc/server/routers/viewer/oAuth/addClient.schema.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "packages/trpc/server/routers/viewer/oAuth/generateAuthCode.handler.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "packages/trpc/server/routers/viewer/oAuth/generateAuthCode.schema.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "packages/trpc/server/routers/viewer/oAuth/getClient.handler.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    },
+    {
+      "filename": "packages/trpc/server/routers/viewer/oAuth/getClient.schema.ts",
+      "secret": null,
+      "apiKey": null,
+      "password": null,
+      "ssh": null
+    }
+  ],
+  "category": [
+    {
+      "filename": "apps/web/pages/api/auth/oauth/me.ts",
+      "category": [
+        {
+          "ruleId": "R001",
+          "severity": "low",
+          "filename": "apps/web/pages/api/auth/oauth/me.ts",
+          "message": "Potential auth change detected"
+        }
+      ]
+    },
+    {
+      "filename": "apps/web/pages/api/auth/oauth/refreshToken.ts",
+      "category": [
+        {
+          "ruleId": "R001",
+          "severity": "low",
+          "filename": "apps/web/pages/api/auth/oauth/refreshToken.ts",
+          "message": "Potential auth change detected"
+        }
+      ]
+    },
+    {
+      "filename": "apps/web/pages/api/auth/oauth/token.ts",
+      "category": [
+        {
+          "ruleId": "R001",
+          "severity": "low",
+          "filename": "apps/web/pages/api/auth/oauth/token.ts",
+          "message": "Potential auth change detected"
+        }
+      ]
+    },
+    {
+      "filename": "apps/web/pages/api/trpc/oAuth/[trpc].ts",
+      "category": [
+        {
+          "ruleId": "R001",
+          "severity": "low",
+          "filename": "apps/web/pages/api/trpc/oAuth/[trpc].ts",
+          "message": "Potential auth change detected"
+        }
+      ]
+    },
+    {
+      "filename": "apps/web/pages/auth/oauth2/authorize.tsx",
+      "category": [
+        {
+          "ruleId": "R001",
+          "severity": "low",
+          "filename": "apps/web/pages/auth/oauth2/authorize.tsx",
+          "message": "Potential auth change detected"
+        }
+      ]
+    },
+    {
+      "filename": "apps/web/pages/settings/admin/oAuth/index.tsx",
+      "category": [
+        {
+          "ruleId": "R001",
+          "severity": "low",
+          "filename": "apps/web/pages/settings/admin/oAuth/index.tsx",
+          "message": "Potential auth change detected"
+        }
+      ]
+    },
+    {
+      "filename": "apps/web/pages/settings/admin/oAuth/oAuthView.tsx",
+      "category": [
+        {
+          "ruleId": "R001",
+          "severity": "low",
+          "filename": "apps/web/pages/settings/admin/oAuth/oAuthView.tsx",
+          "message": "Potential auth change detected"
+        }
+      ]
+    },
+    {
+      "filename": "apps/web/playwright/oauth-provider.e2e.ts",
+      "category": [
+        {
+          "ruleId": "R001",
+          "severity": "low",
+          "filename": "apps/web/playwright/oauth-provider.e2e.ts",
+          "message": "Potential auth change detected"
+        }
+      ]
+    },
+    {
+      "filename": "apps/web/public/static/locales/en/common.json",
+      "category": []
+    },
+    {
+      "filename": "package.json",
+      "category": []
+    },
+    {
+      "filename": "packages/app-store/zapier/api/subscriptions/addSubscription.ts",
+      "category": []
+    },
+    {
+      "filename": "packages/app-store/zapier/api/subscriptions/deleteSubscription.ts",
+      "category": []
+    },
+    {
+      "filename": "packages/app-store/zapier/api/subscriptions/listBookings.ts",
+      "category": []
+    },
+    {
+      "filename": "packages/app-store/zapier/lib/validateAccountOrApiKey.ts",
+      "category": []
+    },
+    {
+      "filename": "packages/embeds/embed-core/playwright/tests/embed-pages.e2e.ts",
+      "category": []
+    },
+    {
+      "filename": "packages/embeds/embed-react/test/packaged/api.test.ts",
+      "category": []
+    },
+    {
+      "filename": "packages/features/auth/lib/oAuthAuthorization.ts",
+      "category": [
+        {
+          "ruleId": "R001",
+          "severity": "low",
+          "filename": "packages/features/auth/lib/oAuthAuthorization.ts",
+          "message": "Potential auth change detected"
+        }
+      ]
+    },
+    {
+      "filename": "packages/features/settings/layouts/SettingsLayout.tsx",
+      "category": []
+    },
+    {
+      "filename": "packages/features/webhooks/lib/scheduleTrigger.ts",
+      "category": []
+    },
+    {
+      "filename": "packages/prisma/migrations/20230920175742_add_oauth_model/migration.sql",
+      "category": []
+    },
+    {
+      "filename": "packages/prisma/schema.prisma",
+      "category": []
+    },
+    {
+      "filename": "packages/trpc/react/trpc.ts",
+      "category": []
+    },
+    {
+      "filename": "packages/trpc/server/routers/viewer/_router.tsx",
+      "category": []
+    },
+    {
+      "filename": "packages/trpc/server/routers/viewer/oAuth/_router.tsx",
+      "category": [
+        {
+          "ruleId": "R001",
+          "severity": "low",
+          "filename": "packages/trpc/server/routers/viewer/oAuth/_router.tsx",
+          "message": "Potential auth change detected"
+        }
+      ]
+    },
+    {
+      "filename": "packages/trpc/server/routers/viewer/oAuth/addClient.handler.ts",
+      "category": [
+        {
+          "ruleId": "R001",
+          "severity": "low",
+          "filename": "packages/trpc/server/routers/viewer/oAuth/addClient.handler.ts",
+          "message": "Potential auth change detected"
+        }
+      ]
+    },
+    {
+      "filename": "packages/trpc/server/routers/viewer/oAuth/addClient.schema.ts",
+      "category": [
+        {
+          "ruleId": "R001",
+          "severity": "low",
+          "filename": "packages/trpc/server/routers/viewer/oAuth/addClient.schema.ts",
+          "message": "Potential auth change detected"
+        }
+      ]
+    },
+    {
+      "filename": "packages/trpc/server/routers/viewer/oAuth/generateAuthCode.handler.ts",
+      "category": [
+        {
+          "ruleId": "R001",
+          "severity": "low",
+          "filename": "packages/trpc/server/routers/viewer/oAuth/generateAuthCode.handler.ts",
+          "message": "Potential auth change detected"
+        }
+      ]
+    },
+    {
+      "filename": "packages/trpc/server/routers/viewer/oAuth/generateAuthCode.schema.ts",
+      "category": [
+        {
+          "ruleId": "R001",
+          "severity": "low",
+          "filename": "packages/trpc/server/routers/viewer/oAuth/generateAuthCode.schema.ts",
+          "message": "Potential auth change detected"
+        }
+      ]
+    },
+    {
+      "filename": "packages/trpc/server/routers/viewer/oAuth/getClient.handler.ts",
+      "category": [
+        {
+          "ruleId": "R001",
+          "severity": "low",
+          "filename": "packages/trpc/server/routers/viewer/oAuth/getClient.handler.ts",
+          "message": "Potential auth change detected"
+        }
+      ]
+    },
+    {
+      "filename": "packages/trpc/server/routers/viewer/oAuth/getClient.schema.ts",
+      "category": [
+        {
+          "ruleId": "R001",
+          "severity": "low",
+          "filename": "packages/trpc/server/routers/viewer/oAuth/getClient.schema.ts",
+          "message": "Potential auth change detected"
+        }
+      ]
+    },
+    {
+      "filename": "yarn.lock",
+      "category": []
+    }
+  ],
+  "code": [
+    {
+      "filename": "apps/web/pages/api/auth/oauth/me.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "apps/web/pages/api/auth/oauth/refreshToken.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "apps/web/pages/api/auth/oauth/token.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "apps/web/pages/api/trpc/oAuth/[trpc].ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "apps/web/pages/auth/oauth2/authorize.tsx",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": {
+        "ruleId": "R015",
+        "severity": "high",
+        "filename": "apps/web/pages/auth/oauth2/authorize.tsx",
+        "message": "Unsafe navigation: window.location assigned from a dynamic value in apps/web/pages/auth/oauth2/authorize.tsx: \"window.location.href =\"",
+        "evidence": "window.location.href = `${client?.redirectUri}?code=${data.authorizationCode}&state=${state}`;",
+        "line": 43
+      },
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "apps/web/pages/settings/admin/oAuth/index.tsx",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "apps/web/pages/settings/admin/oAuth/oAuthView.tsx",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "apps/web/playwright/oauth-provider.e2e.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "packages/app-store/zapier/api/subscriptions/addSubscription.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "packages/app-store/zapier/api/subscriptions/deleteSubscription.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "packages/app-store/zapier/api/subscriptions/listBookings.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "packages/app-store/zapier/lib/validateAccountOrApiKey.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "packages/embeds/embed-core/playwright/tests/embed-pages.e2e.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "packages/embeds/embed-react/test/packaged/api.test.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "packages/features/auth/lib/oAuthAuthorization.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "packages/features/settings/layouts/SettingsLayout.tsx",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "packages/features/webhooks/lib/scheduleTrigger.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "packages/trpc/react/trpc.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "packages/trpc/server/routers/viewer/_router.tsx",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "packages/trpc/server/routers/viewer/oAuth/_router.tsx",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "packages/trpc/server/routers/viewer/oAuth/addClient.handler.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "packages/trpc/server/routers/viewer/oAuth/addClient.schema.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "packages/trpc/server/routers/viewer/oAuth/generateAuthCode.handler.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "packages/trpc/server/routers/viewer/oAuth/generateAuthCode.schema.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "packages/trpc/server/routers/viewer/oAuth/getClient.handler.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    },
+    {
+      "filename": "packages/trpc/server/routers/viewer/oAuth/getClient.schema.ts",
+      "authPatterns": null,
+      "passwordHashingPatterns": null,
+      "cryptoAlgoPatterns": null,
+      "unsafeNavigation": null,
+      "dangerousCodeCalls": null
+    }
+  ],
+  "fileTypes": {
+    "apps/web/pages/api/auth/oauth/me.ts": "frontend",
+    "apps/web/pages/api/auth/oauth/refreshToken.ts": "frontend",
+    "apps/web/pages/api/auth/oauth/token.ts": "frontend",
+    "apps/web/pages/api/trpc/oAuth/[trpc].ts": "frontend",
+    "apps/web/pages/auth/oauth2/authorize.tsx": "frontend",
+    "apps/web/pages/settings/admin/oAuth/index.tsx": "frontend",
+    "apps/web/pages/settings/admin/oAuth/oAuthView.tsx": "frontend",
+    "apps/web/playwright/oauth-provider.e2e.ts": "backend",
+    "apps/web/public/static/locales/en/common.json": "config",
+    "package.json": "config",
+    "packages/app-store/zapier/api/subscriptions/addSubscription.ts": "backend",
+    "packages/app-store/zapier/api/subscriptions/deleteSubscription.ts": "backend",
+    "packages/app-store/zapier/api/subscriptions/listBookings.ts": "backend",
+    "packages/app-store/zapier/lib/validateAccountOrApiKey.ts": "backend",
+    "packages/embeds/embed-core/playwright/tests/embed-pages.e2e.ts": "tests",
+    "packages/embeds/embed-react/test/packaged/api.test.ts": "tests",
+    "packages/features/auth/lib/oAuthAuthorization.ts": "backend",
+    "packages/features/settings/layouts/SettingsLayout.tsx": "frontend",
+    "packages/features/webhooks/lib/scheduleTrigger.ts": "backend",
+    "packages/prisma/migrations/20230920175742_add_oauth_model/migration.sql": "backend",
+    "packages/prisma/schema.prisma": "backend",
+    "packages/trpc/react/trpc.ts": "backend",
+    "packages/trpc/server/routers/viewer/_router.tsx": "frontend",
+    "packages/trpc/server/routers/viewer/oAuth/_router.tsx": "frontend",
+    "packages/trpc/server/routers/viewer/oAuth/addClient.handler.ts": "backend",
+    "packages/trpc/server/routers/viewer/oAuth/addClient.schema.ts": "backend",
+    "packages/trpc/server/routers/viewer/oAuth/generateAuthCode.handler.ts": "backend",
+    "packages/trpc/server/routers/viewer/oAuth/generateAuthCode.schema.ts": "backend",
+    "packages/trpc/server/routers/viewer/oAuth/getClient.handler.ts": "backend",
+    "packages/trpc/server/routers/viewer/oAuth/getClient.schema.ts": "backend",
+    "yarn.lock": "config"
+  },
+  "reviewSize": {
+    "lines": 1219,
+    "severity": "high"
+  },
+  "aggregate": {
+    "findings": [
+      {
+        "ruleId": "R001",
+        "severity": "low",
+        "filename": "apps/web/pages/api/auth/oauth/me.ts",
+        "message": "Potential auth change detected",
+        "id": "R001:apps/web/pages/api/auth/oauth/me.ts"
+      },
+      {
+        "ruleId": "R001",
+        "severity": "low",
+        "filename": "apps/web/pages/api/auth/oauth/refreshToken.ts",
+        "message": "Potential auth change detected",
+        "id": "R001:apps/web/pages/api/auth/oauth/refreshToken.ts"
+      },
+      {
+        "ruleId": "R001",
+        "severity": "low",
+        "filename": "apps/web/pages/api/auth/oauth/token.ts",
+        "message": "Potential auth change detected",
+        "id": "R001:apps/web/pages/api/auth/oauth/token.ts"
+      },
+      {
+        "ruleId": "R001",
+        "severity": "low",
+        "filename": "apps/web/pages/api/trpc/oAuth/[trpc].ts",
+        "message": "Potential auth change detected",
+        "id": "R001:apps/web/pages/api/trpc/oAuth/[trpc].ts"
+      },
+      {
+        "ruleId": "R001",
+        "severity": "low",
+        "filename": "apps/web/pages/auth/oauth2/authorize.tsx",
+        "message": "Potential auth change detected",
+        "id": "R001:apps/web/pages/auth/oauth2/authorize.tsx"
+      },
+      {
+        "ruleId": "R001",
+        "severity": "low",
+        "filename": "apps/web/pages/settings/admin/oAuth/index.tsx",
+        "message": "Potential auth change detected",
+        "id": "R001:apps/web/pages/settings/admin/oAuth/index.tsx"
+      },
+      {
+        "ruleId": "R001",
+        "severity": "low",
+        "filename": "apps/web/pages/settings/admin/oAuth/oAuthView.tsx",
+        "message": "Potential auth change detected",
+        "id": "R001:apps/web/pages/settings/admin/oAuth/oAuthView.tsx"
+      },
+      {
+        "ruleId": "R001",
+        "severity": "low",
+        "filename": "apps/web/playwright/oauth-provider.e2e.ts",
+        "message": "Potential auth change detected",
+        "id": "R001:apps/web/playwright/oauth-provider.e2e.ts"
+      },
+      {
+        "ruleId": "R001",
+        "severity": "low",
+        "filename": "packages/features/auth/lib/oAuthAuthorization.ts",
+        "message": "Potential auth change detected",
+        "id": "R001:packages/features/auth/lib/oAuthAuthorization.ts"
+      },
+      {
+        "ruleId": "R001",
+        "severity": "low",
+        "filename": "packages/trpc/server/routers/viewer/oAuth/_router.tsx",
+        "message": "Potential auth change detected",
+        "id": "R001:packages/trpc/server/routers/viewer/oAuth/_router.tsx"
+      },
+      {
+        "ruleId": "R001",
+        "severity": "low",
+        "filename": "packages/trpc/server/routers/viewer/oAuth/addClient.handler.ts",
+        "message": "Potential auth change detected",
+        "id": "R001:packages/trpc/server/routers/viewer/oAuth/addClient.handler.ts"
+      },
+      {
+        "ruleId": "R001",
+        "severity": "low",
+        "filename": "packages/trpc/server/routers/viewer/oAuth/addClient.schema.ts",
+        "message": "Potential auth change detected",
+        "id": "R001:packages/trpc/server/routers/viewer/oAuth/addClient.schema.ts"
+      },
+      {
+        "ruleId": "R001",
+        "severity": "low",
+        "filename": "packages/trpc/server/routers/viewer/oAuth/generateAuthCode.handler.ts",
+        "message": "Potential auth change detected",
+        "id": "R001:packages/trpc/server/routers/viewer/oAuth/generateAuthCode.handler.ts"
+      },
+      {
+        "ruleId": "R001",
+        "severity": "low",
+        "filename": "packages/trpc/server/routers/viewer/oAuth/generateAuthCode.schema.ts",
+        "message": "Potential auth change detected",
+        "id": "R001:packages/trpc/server/routers/viewer/oAuth/generateAuthCode.schema.ts"
+      },
+      {
+        "ruleId": "R001",
+        "severity": "low",
+        "filename": "packages/trpc/server/routers/viewer/oAuth/getClient.handler.ts",
+        "message": "Potential auth change detected",
+        "id": "R001:packages/trpc/server/routers/viewer/oAuth/getClient.handler.ts"
+      },
+      {
+        "ruleId": "R001",
+        "severity": "low",
+        "filename": "packages/trpc/server/routers/viewer/oAuth/getClient.schema.ts",
+        "message": "Potential auth change detected",
+        "id": "R001:packages/trpc/server/routers/viewer/oAuth/getClient.schema.ts"
+      },
+      {
+        "ruleId": "R015",
+        "severity": "high",
+        "filename": "apps/web/pages/auth/oauth2/authorize.tsx",
+        "message": "Unsafe navigation: window.location assigned from a dynamic value in apps/web/pages/auth/oauth2/authorize.tsx: \"window.location.href =\"",
+        "evidence": "window.location.href = `${client?.redirectUri}?code=${data.authorizationCode}&state=${state}`;",
+        "line": 43,
+        "id": "R015:apps/web/pages/auth/oauth2/authorize.tsx:43"
+      }
+    ],
+    "totalFindings": 18,
+    "severityCounts": {
+      "low": 16,
+      "medium": 0,
+      "high": 2,
+      "critical": 0
+    },
+    "ruleCounts": [
+      {
+        "ruleId": "R015",
+        "condition": "Unsafe navigation: window.location assigned from a dynamic value",
+        "severity": "high",
+        "count": 1
+      },
+      {
+        "ruleId": "R008",
+        "condition": "Review size",
+        "severity": "high",
+        "count": 1
+      },
+      {
+        "ruleId": "R001",
+        "condition": "Authentication files modified",
+        "severity": "low",
+        "count": 16
+      }
+    ],
+    "fileSeverity": {
+      "apps/web/pages/api/auth/oauth/me.ts": "low",
+      "apps/web/pages/api/auth/oauth/refreshToken.ts": "low",
+      "apps/web/pages/api/auth/oauth/token.ts": "low",
+      "apps/web/pages/api/trpc/oAuth/[trpc].ts": "low",
+      "apps/web/pages/auth/oauth2/authorize.tsx": "high",
+      "apps/web/pages/settings/admin/oAuth/index.tsx": "low",
+      "apps/web/pages/settings/admin/oAuth/oAuthView.tsx": "low",
+      "apps/web/playwright/oauth-provider.e2e.ts": "low",
+      "packages/features/auth/lib/oAuthAuthorization.ts": "low",
+      "packages/trpc/server/routers/viewer/oAuth/_router.tsx": "low",
+      "packages/trpc/server/routers/viewer/oAuth/addClient.handler.ts": "low",
+      "packages/trpc/server/routers/viewer/oAuth/addClient.schema.ts": "low",
+      "packages/trpc/server/routers/viewer/oAuth/generateAuthCode.handler.ts": "low",
+      "packages/trpc/server/routers/viewer/oAuth/generateAuthCode.schema.ts": "low",
+      "packages/trpc/server/routers/viewer/oAuth/getClient.handler.ts": "low",
+      "packages/trpc/server/routers/viewer/oAuth/getClient.schema.ts": "low"
+    },
+    "fileSeverityCounts": {
+      "low": 15,
+      "medium": 0,
+      "high": 1,
+      "critical": 0
+    },
+    "overallSeverity": "high"
+  },
+  "blastRadius": {
+    "level": "wide",
+    "fileCount": {
+      "counted": 30,
+      "excluded": 1,
+      "level": "moderate"
+    },
+    "spread": {
+      "modules": [
+        "(root)",
+        "apps/web",
+        "packages/app-store",
+        "packages/features",
+        "packages/prisma",
+        "packages/trpc"
+      ],
+      "level": "wide"
+    },
+    "largestFile": {
+      "filename": "apps/web/playwright/oauth-provider.e2e.ts",
+      "lines": 227,
+      "level": "moderate"
+    },
+    "tests": {
+      "state": "tests-changed",
+      "sourceFiles": 24,
+      "testFiles": 2
+    }
+  }
+}
