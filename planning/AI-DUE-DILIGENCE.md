@@ -29,6 +29,8 @@ No AI, no key. Our analysis over 30 merged PRs from 6 public JS/TS repositories,
 
 **Limits of the sample:** 30 PRs; "recently updated" pulled in some older PRs (cal.com #11465, from 2023); two npm/cli PRs had no JS/TS files.
 
+**Still go after Part 1 (user, 2026-12-22): yes.** "If they wanted ai review, they would have went to ai instead. This is deterministic tool that has option to supplement finding with AI." The AI section showing up rarely is expected: it supplements the rules' findings when there's something to assess, and is not the product.
+
 ## Open questions for S7-T1 (the user decides)
 1. ~~Exclude test files from the AI payload?~~ **Yes, test and fixture files (user, 2026-12-22):** added to S7-T1 as step 4a, outcome `excluded-test`. S7-T1 didn't exclude them before. On this sample it would drop 22 of 23 findings and the one payload over 10 KB. Related: should R016 flag `browser.eval` in tests at all?
 2. ~~Scan snippets for secrets with comments kept.~~ **Yes (user, 2026-12-22):** added to S7-T1 step 6. The secret detectors strip comments, so a key in a commented line inside the ±5 window would otherwise be sent.
