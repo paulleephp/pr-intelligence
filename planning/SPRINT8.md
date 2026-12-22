@@ -1,5 +1,7 @@
 # Sprint 8 (draft): AI assessment, then saved AI results
 
+**On hold (user, 2026-12-22): the Sprint 8 AI work (S7-T1, S7-T3, D25, S7-T4, S7-T5) and its branch (e.g. `release-0.8.0`) wait until the user decides what to do with the rest of the AI eval (S7-T16 Parts 2 and 3).** Nothing AI goes into `release-0.7.2` meanwhile, except the ai-eval scripts (#203).
+
 **First: the AI work moved from Sprint 7 (user, 2026-12-18).** S7-T16 said go (user, 2026-12-22): S7-T1 to S7-T5 go ahead; S7-T27 and D21 stay on hold. Their IDs stay S7-T*; the specs and briefs stay in `SPRINT7.md` and `SPRINT7-TASKS.md`. Saved AI results (below) come after.
 
 User's draft, not scoped yet. Some lines predate the Claude-only decision (`docs/DESIGN-DECISIONS.md`): "different LLM" and "via which platform" no longer apply.
