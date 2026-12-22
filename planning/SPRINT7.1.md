@@ -1,6 +1,6 @@
 # Sprint 7.1: deploy as code
 
-**Released 2026-12-20** together with Sprint 7 (`release-2026-12-20-4`): S7.1-T1 (#186, plus playbook fixes #188 and #189). S7.1-T2 is due 2026-12-27.
+**Released 2026-12-20** together with Sprint 7 (`release-2026-12-20-4`): S7.1-T1 (#186, plus playbook fixes #188 and #189). S7.1-T2 starts now (user, 2026-12-22: "site is stable and deployment is stable"), no longer waiting for 2026-12-27.
 
 Top priority (user, 2026-12-19): "we need to use terraform and docker compose. Seeing a script to do manual deployment is a red flag."
 
@@ -16,11 +16,11 @@ The brief is in the private notes (`private/HOSTING-AND-SECURITY.md`, S7.1-T1). 
 
 Workflow file changes go to the user to commit. Rollout steps and manual checks go to the user through banh-mi and mochi, not into the PR.
 
-## S7.1-T2. Remove the old deploy scripts (boba, XS): blocked until the S7.1-T1 cutover, due a week after it; user OK, 2026-12-20
+## S7.1-T2. Remove the old deploy scripts (boba, XS): **go now (user, 2026-12-22)**; was due a week after the S7.1-T1 cutover; user OK, 2026-12-20
 Part D of the private S7.1-T1 brief. Delete these:
 - `deploy/setup.sh`, `deploy/server-setup.sh` and `deploy/release.sh`;
 - `deploy/tls.caddy` and `deploy/tls-origin.caddy`;
 - the three systemd units;
-- the old release folders on the server.
+- the old release folders on the server (**the user** does this on the server; boba writes the commands in the PR's Manual checks).
 
 Keep `deploy/check-site.sh` (the deploy and rollback workflows run it) and the deploy user's forced-command script in `infra/ansible`. mochi updates the deploy notes at the same time.
