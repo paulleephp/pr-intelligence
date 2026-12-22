@@ -207,6 +207,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 **Tests (kimchi, after merge):** input hidden after submit and while loading; "Analyze another PR" shown only when complete, brings back an empty, focused input; results kept until the next submit; input and URL kept on each error; scroll called on submit (mocked `scrollIntoView`) with `behavior` depending on reduced motion.
 
 ## S7-T7. "What is blast radius?" tooltip (takoyaki, S) — prioritized, after S7-T6; added by the user, 2026-12-05
+**In review (#209, stacked on #208, 2026-12-22); decisions (takoyaki):** the pointer can move from the button onto the popup without it closing (150 ms grace), so its text can be read and selected; a click pins it open (with a mouse, a click while hovering keeps it open, a second click closes it); the button has `aria-expanded`, `aria-controls` and `aria-describedby` pointing at the popup; the section skeleton has no placeholder next to its heading bar (as in D15), the summary tile does.
 **Why (user, 2026-12-05):** "Another prioritized task for next sprint. Add tooltip with question mark icon next to Blast radius header. It should explain what blast radius is when clicked or hovered over it"
 **Depends on:** D15 merged (galbi designs it first).
 - A question-mark icon button right after the "Blast radius" heading, **outside the `<h2>`** in the same flex row, so the heading's accessible name stays "Blast radius" (banh-mi, #131 review). After S7-T9 that heading is in the Blast radius section (blast radius details and Affected areas); if the summary keeps a "Blast radius" label next to the level, it gets the same button (and a placeholder of the same size in the skeleton, so nothing moves). Icon in its own SVG file, like the other icons.
@@ -613,6 +614,7 @@ From 1024 px, build D22's packed layout in the results page (today `PRResults.ts
 **Docs (mochi, on merge):** RULES.md for R002's wider scope; KNOWN-LIMITATIONS for what's fixed and any new false alarms.
 
 ## S7-T40. "Summary" sub-heading in Blast radius (takoyaki, XS) — polish; added by the user, 2026-12-18
+**In review (#208, 2026-12-22); decision (takoyaki):** the skeleton shows "Summary" and "Affected areas" as real text, as in D23's `loading.html` ("Affected areas" was a placeholder bar before).
 **Why (user):** "for consistency we do need a sub header": Affected areas has one, the rows before it don't.
 **Depends on:** D23 merged; S7-T37 (#183) merged, since it changes `BlastRadius.tsx`.
 - An `h3` "Summary" above the Files, Modules and Largest file rows in `BlastRadiusDetails` (`app/components/BlastRadius.tsx`), styled like the "Affected areas" `h3`. "Summary" is the user's name; the top of the page has no visible "Summary" heading, so there's no clash.
