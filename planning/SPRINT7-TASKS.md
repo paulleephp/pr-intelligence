@@ -594,5 +594,6 @@ From 1024 px, build D22's packed layout in the results page (today `PRResults.ts
 **Depends on:** D23 merged; S7-T37 (#183) merged, since it changes `BlastRadius.tsx`.
 - An `h3` "Summary" above the Files, Modules and Largest file rows in `BlastRadiusDetails` (`app/components/BlastRadius.tsx`), styled like the "Affected areas" `h3`. "Summary" is the user's name; the top of the page has no visible "Summary" heading, so there's no clash.
 - The skeleton (`BlastRadiusSkeleton.tsx`) gets a placeholder of the same height.
+- **Shorter Blast radius help (user, 2026-12-22, in D23 #200):** replace the help text (both copies, as in D20) with: "How far this PR's changes reach, based on the changed files, the top-level modules they touch and the largest JS/TS file; the level is the highest of the three. It reads only the list of changed files, so it doesn't follow imports, and the test line doesn't change the level." The bands and the exclusion list go. kimchi updates tests that assert the old text.
 **Tests (kimchi):** the section has level-3 headings "Summary" then "Affected areas", in that order, under the "Blast radius" `h2`.
 **Acceptance:** matches D23; "Manual checks" note at 375 and 1280 px: "Summary" lines up with "Affected areas" from 1024 px, and nothing jumps when results replace the skeleton.
