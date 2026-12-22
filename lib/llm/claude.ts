@@ -5,7 +5,7 @@
 // the payload.
 import { aiAssessmentOutputSchema } from '@/lib/schemas/ai-assessment'
 import type { AssessArgs, AssessResult, SendFn, TokenUsage } from '@/lib/types/llm/claude'
-import type { LoadedSdk } from '@/lib/types/llm/errors'
+import type { AssessErrorLog, LoadedSdk } from '@/lib/types/llm/errors'
 import type { AssessmentPayload } from '@/lib/types/llm/payload'
 import {
   CLAUDE_EFFORT,
@@ -34,12 +34,15 @@ const loadSdk = async (): Promise<LoadedSdk> => {
   return { Anthropic: sdk.default, betaZodOutputFormat: zodHelpers.betaZodOutputFormat }
 }
 
-// The SDK chunk didn't load (offline, or a deploy replaced it). The error holds no key.
+const SDK_LOAD_FAILURE: AssessErrorLog = { kind: 'network' }
+
+// The SDK chunk didn't load (offline, or a deploy replaced it). Logged like every failure here:
+// the kind only, never the error itself.
 const loadSdkSafe = async (): Promise<LoadedSdk | null> => {
   try {
     return await loadSdk()
-  } catch (error) {
-    console.error('Claude client failed to load:', error)
+  } catch {
+    console.error('Claude client failed to load:', SDK_LOAD_FAILURE)
     return null
   }
 }
@@ -84,7 +87,7 @@ const runAttempts = async (send: SendFn, payload: AssessmentPayload): Promise<As
 export const assess = async ({ payload, apiKey }: AssessArgs): Promise<AssessResult> => {
   if (!apiKey.trim()) return { ok: false, error: 'invalid-key' }
   const sdk = await loadSdkSafe()
-  if (!sdk) return { ok: false, error: 'network' }
+  if (!sdk) return { ok: false, error: SDK_LOAD_FAILURE.kind }
   try {
     return await runAttempts(createSender(sdk, apiKey), payload)
   } catch (error) {
