@@ -1,4 +1,4 @@
-import type { LineMatcher, MessageFn } from '@/types/diff/finding'
+import type { MessageFn } from '@/types/diff/finding'
 import type { DiffHunks } from '@/types/diff/hunk'
 import type { Pattern } from '@/types/diff/pattern'
 import type { CodeAnalysis, CodePatternFindings, CodeReportArg } from '@/types/pr/metadata'
@@ -26,28 +26,37 @@ const lineMatches = (lowerLine: string, pattern: string): boolean => {
   return lowerLine.includes(lowerPattern)
 }
 
-// The first of the plain patterns in the line, if any.
-const listMatcher =
-  (patterns: readonly string[]): LineMatcher =>
-  (line) => {
-    const lowerLine = line.toLowerCase()
-    return patterns.find((pattern) => lineMatches(lowerLine, pattern))
+// The first plain pattern found in the line, else the text the first matching regex found.
+const findMatch = (
+  line: string,
+  patterns: readonly string[],
+  regexes: readonly RegExp[],
+): string | undefined => {
+  const lowerLine = line.toLowerCase()
+  const patternMatch = patterns.find((pattern) => lineMatches(lowerLine, pattern))
+  if (patternMatch) {
+    return patternMatch
   }
 
-// R002: the plain AUTH_PATTERNS, then the AUTH_CHECK_PATTERNS regexes (S7-T39).
-const authCheckMatcher: LineMatcher = (line) =>
-  listMatcher(AUTH_PATTERNS)(line) ??
-  AUTH_CHECK_PATTERNS.map((pattern) => pattern.exec(line)?.[0].trim()).find(Boolean)
+  for (const regex of regexes) {
+    const regexMatch = regex.exec(line)
+    if (regexMatch) {
+      return regexMatch[0].trim()
+    }
+  }
+  return undefined
+}
 
 const findCodeFinding = (
   { added, addedLineNumbers }: DiffHunks,
   filename: string,
-  matchLine: LineMatcher,
+  patterns: readonly string[],
   ruleId: RiskRuleId,
   buildMessage: MessageFn,
+  regexes: readonly RegExp[] = [],
 ): Pattern | null => {
   for (const [index, line] of added.entries()) {
-    const match = matchLine(line)
+    const match = findMatch(line, patterns, regexes)
 
     if (match) {
       const finding: Pattern = {
@@ -73,18 +82,20 @@ const findAuthCheckChange = (hunks: DiffHunks, filename: string): Pattern | null
   const removedAuthCheck = findCodeFinding(
     asNetRemovedLines(hunks),
     filename,
-    authCheckMatcher,
+    AUTH_PATTERNS,
     'R002',
     (f, m) => `Authentication/authorization check removed in ${f}: "${m}"`,
+    AUTH_CHECK_PATTERNS,
   )
   return (
     removedAuthCheck ??
     findCodeFinding(
       hunks,
       filename,
-      authCheckMatcher,
+      AUTH_PATTERNS,
       'R002',
       (f, m) => `Authentication/authorization logic changed in ${f}: "${m}"`,
+      AUTH_CHECK_PATTERNS,
     )
   )
 }
@@ -94,14 +105,14 @@ const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePattern
   const passwordHashingPatterns = findCodeFinding(
     hunks,
     filename,
-    listMatcher(PASSWORD_HASHING_PATTERNS),
+    PASSWORD_HASHING_PATTERNS,
     'R013',
     (f, m) => `Password hashing change detected in ${f}: "${m}"`,
   )
   const cryptoAlgoPatterns = findCodeFinding(
     hunks,
     filename,
-    listMatcher(CRYPTO_ALGO_PATTERNS),
+    CRYPTO_ALGO_PATTERNS,
     'R012',
     (f, m) => `Insecure crypto algorithm detected in ${f}: "${m}"`,
   )
