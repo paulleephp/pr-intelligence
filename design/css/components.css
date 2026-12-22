@@ -182,6 +182,11 @@ p {
   letter-spacing: 0.06em;
   color: var(--text-faint);
 }
+/* A heading in label style keeps the label's weight, as in the app, whose
+   base styles reset headings: no jump from the skeleton's <p> labels. */
+:is(h2, h3, h4).label {
+  font-weight: 400;
+}
 .inset {
   background: var(--surface-inset);
   border: 1px solid var(--surface-border);
