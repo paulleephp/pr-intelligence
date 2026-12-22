@@ -50,4 +50,25 @@ describe('BlastRadiusSection', () => {
       within(section).getByRole('heading', { level: 3, name: 'Affected areas' }),
     ).toBeInTheDocument()
   })
+
+  // S7-T40 (D23): "Summary" heads the rows, as "Affected areas" heads the areas.
+  it('has the level-3 headings "Summary" then "Affected areas", after the h2', () => {
+    const { container } = render(<BlastRadiusSection analysis={buildAnalysis([])} />)
+    const section = container.querySelector('section') as HTMLElement
+    const headings = within(section).getAllByRole('heading')
+
+    expect(headings.map((h) => [h.tagName, h.textContent])).toEqual([
+      ['H2', 'Blast radius'],
+      ['H3', 'Summary'],
+      ['H3', 'Affected areas'],
+    ])
+  })
+
+  it('puts "Summary" before the Files row', () => {
+    const { container } = render(<BlastRadiusSection analysis={buildAnalysis([])} />)
+    const summary = screen.getByRole('heading', { level: 3, name: 'Summary' })
+    const files = within(container).getByText('Files', { selector: 'dt' })
+
+    expect(summary.compareDocumentPosition(files) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
 })
