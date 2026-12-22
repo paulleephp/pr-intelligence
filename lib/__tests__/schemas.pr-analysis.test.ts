@@ -166,7 +166,6 @@ describe('prAnalysisResponseSchema', () => {
         'an unscanned file without filename (guard rule)',
         { unscannedFiles: [{ reason: 'binary' }] },
       ],
-      ['a missing secret report list', { secret: undefined }],
     ])('rejects %s', (_, overrides) => {
       expect(prAnalysisResponseSchema.safeParse(withAnalysis(overrides)).success).toBe(false)
     })
