@@ -31,11 +31,12 @@ const findMatch = (
   line: string,
   patterns: readonly string[],
   regexes: readonly RegExp[],
-): string | undefined => {
+): string | null => {
   const lowerLine = line.toLowerCase()
-  const patternMatch = patterns.find((pattern) => lineMatches(lowerLine, pattern))
-  if (patternMatch) {
-    return patternMatch
+  for (const pattern of patterns) {
+    if (lineMatches(lowerLine, pattern)) {
+      return pattern
+    }
   }
 
   for (const regex of regexes) {
@@ -44,7 +45,7 @@ const findMatch = (
       return regexMatch[0].trim()
     }
   }
-  return undefined
+  return null
 }
 
 const findCodeFinding = (
