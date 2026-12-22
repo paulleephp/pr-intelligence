@@ -15,12 +15,13 @@ readonly IMAGE=ghcr.io/${GITHUB_REPOSITORY:?}/web
 readonly BATCH_SIZE=30
 : "${CLOUDFLARE_PURGE_TOKEN:?}" "${CLOUDFLARE_ZONE_ID:?}"
 
-# The files in a release's site folder, relative to it.
+# The files in a release's site folder, relative to it. Runs in a command substitution, where
+# set -e doesn't apply, so every step returns its own failure.
 site_files() {
   local container
-  docker pull --quiet "$IMAGE:$1" >/dev/null
-  container=$(docker create "$IMAGE:$1")
-  docker export "$container" | tar -t | sed -n 's|^srv/site/||p'
+  docker pull --quiet "$IMAGE:$1" >/dev/null || return
+  container=$(docker create "$IMAGE:$1") || return
+  docker export "$container" | tar -t | sed -n 's|^srv/site/||p' || return
   docker rm "$container" >/dev/null
 }
 
@@ -51,12 +52,16 @@ purge() {
 }
 
 main() {
-  local sha url urls=()
+  local sha url files='' urls=()
   (($# > 0)) || { echo "usage: $0 <commit sha>..." >&2 && exit 2; }
   for sha in "$@"; do
     [[ $sha =~ ^[0-9a-f]{40}$ ]] || { echo "Not a commit sha: $sha" >&2 && exit 2; }
   done
-  while read -r url; do urls+=("$url"); done < <(for sha in "$@"; do site_files "$sha"; done | page_urls | sort -u)
+  # One release at a time, so a failed pull stops the script instead of purging only the other.
+  for sha in "$@"; do
+    files+=$(site_files "$sha")$'\n'
+  done
+  while read -r url; do urls+=("$url"); done < <(printf '%s' "$files" | page_urls | sort -u)
   ((${#urls[@]} > 0)) || { echo "No pages found in the web images" >&2 && exit 1; }
   for ((i = 0; i < ${#urls[@]}; i += BATCH_SIZE)); do
     printf '%s\n' "${urls[@]:i:BATCH_SIZE}" | purge
