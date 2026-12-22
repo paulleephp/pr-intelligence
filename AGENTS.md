@@ -92,7 +92,7 @@ Several agents share one Mac, so other resource-heavy commands are out too. This
 Git checks out a branch in only one worktree at a time, so:
 - **No worktree keeps the release branch `release-<version>` checked out.** Work that only reads it, or adds commits on top of it, uses a detached HEAD at `origin/release-<version>`. `mochi` works this way in the main checkout and pushes doc commits with `git push origin HEAD:sprint-<n>`.
 - **Each task branch is checked out in one worktree at a time.** The coder owns it until the code passes review, then hands it to `kimchi` for the tests (see "Hand-offs"). Only one agent pushes to it at a time: once the coder hands it over, the coder stops pushing and parks on a detached HEAD (user, 2026-12-15).
-- **Start a task from the remote release branch:** `git fetch`, then `git switch -c release-<version>-t<task> origin/release-<version>` (e.g. `release-0.7.2-t8`). Never base a task on a local `release-<version>`; it may be stale.
+- **Start a task from the remote release branch:** `git fetch`, then `git switch -c release-<version>-<task ID> origin/release-<version>`, with the full task ID in lower case (e.g. `release-0.7.2-s7.2-t5`, `release-0.7.2-s7-t2`), since S7-T and S7.2-T numbers overlap (2026-12-22). Older branches used `-t<n>` only. Never base a task on a local `release-<version>`; it may be stale.
 - **Between tasks, park on a detached HEAD:** `git switch --detach origin/release-<version>`.
 - **Read-only agents (`mochi`, `banh-mi`) only ever use a detached HEAD.** They never create or check out a named branch. `banh-mi` checks out PRs detached (`gh pr checkout <n> --detach`) or reviews from the PR diff.
 - PRs target `release-<version>`. Before opening a PR, rebase onto the latest `release-<version>`.

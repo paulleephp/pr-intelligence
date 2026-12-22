@@ -74,6 +74,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
   4. Drop any finding whose file has an R003, R004, R007 or R009 finding, or whose path matches migration, schema, `.env*` or production-config patterns (reuse the existing path constants). CI and infrastructure files never reach this step: they aren't JS/TS (step 3).
   4a. Drop any finding in a test or fixture file (`isTestPath(filename) || isTestFile(filename)`, reuse them; don't add a pattern), with outcome `excluded-test` (user, 2026-12-22, after S7-T16 Part 1: 22 of 23 eligible findings were in test files).
   5. Cut the flagged line with 5 lines of context either side from its patch hunk. Keep the patch's `+`/`-`/space markers and include removed lines inside the window (R002 is about removals). Never reach outside the hunk.
+     - Fill `line` on each `AssessmentFinding` (`lib/types/llm/payload.ts`, from S7-T2) so the prompt can cite line numbers.
      - **R002 from a removed line has no `line`** (Sprint 4 decision: no position in the new file). The payload builder must still locate it, e.g. by recording the removed line's position in the old file or in the hunk (an `oldLine` field set by `parsePatch`). Add that here as part of S7-T1; don't send R002 without context.
   6. Run the secret detectors over each snippet. **Any match → drop the finding** with status `possible-secret`. Never redact-and-send. **Comments included (user, 2026-12-22):** scan the snippet as it will be sent, comment lines kept. The detectors strip comments today, so a key in a commented-out line inside the window would otherwise go to Claude (S7-T16 Part 1).
   7. Serialize to JSON and measure it in UTF-8 bytes (e.g. `Buffer.byteLength(json, "utf8")`). Over **10 KB** (10,000 bytes): status `too-large`, it can't be sent to Claude from the app, but copy and download still work. Over **30 KB** (30,000 bytes): status `too-large-to-copy`, nothing is offered.
@@ -117,6 +118,17 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 - **Never log** the API key or the payload, not even to the browser console. Errors record only the error kind and status code.
 
 **Acceptance:** with the SDK mocked, each error kind maps correctly, the retry happens exactly once, the key never appears in any log call, a valid response yields typed verdicts with token usage, and the module imports nothing Node-only.
+
+**Decisions (boba, #205, 2026-12-22):**
+- `usage-limit` covers 402 (billing or credit), 403 (permission), the 429 spend-limit codes (`enforced_spend_limit_reached`, `contract_spend_limit_reached`, checked before `rate-limited`) and 404 (a model the organization can't use). 529 and other 5xx → `provider-error`. Connection errors, timeouts and a failed SDK chunk load → `network`. An empty key → `invalid-key` without a request.
+- An organization with legacy zero data retention or HIPAA readiness gets a 401 for any browser request, even with a valid key; it shows as `invalid-key`. S7-T4's invalid-key message should mention it ("…or your organization doesn't allow requests from a browser").
+- With structured output, the default refusal fallback skips models later than 5.5, so some refusals stand; they end as `refused`.
+- The verdict is lowercased before validation. The answer must name every finding ID exactly once, or it counts as invalid output (one retry).
+- Token usage sums `usage.iterations` when present (a declined attempt before a fallback counts), plus the retry. `model` is the model that answered; `promptVersion` is returned.
+- Logging is `{ kind, status }` only, per the brief (stricter than CODER.md's "log every caught error"); the SDK's own logger is off.
+- The payload type `AssessmentFinding` (`lib/types/llm/payload.ts`) has an optional `line` so the prompt can cite line numbers; S7-T1 fills it.
+- The SDK chunk is about 460 KB raw, 97 KB gzipped, loaded only when the visitor clicks "Assess".
+- Anthropic's docs advise against calling the API from a browser because a developer's key would be exposed in page code. Here it's the visitor's own key, but any script that runs on our page could read it, so the CSP (S7-T14) must merge before S7-T4 ships.
 
 ## S7-T3. Payload route (backend, S) — **go (user, 2026-12-22)**; was on hold for S7-T16
 **Changed 2026-12-06 (user):** no key and no Claude call on our server. The route only hands out the filtered payload; the browser sends it to Claude (S7-T2) or offers it to copy or download (S7-T4).
