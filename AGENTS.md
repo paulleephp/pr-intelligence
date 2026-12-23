@@ -113,6 +113,7 @@ Identify yourself:
 - **Reviews and PR comments:** start with `[<id>]`.
 
 ### PR descriptions (user, 2026-12-12)
+**Never reference other public repositories' PRs or issues in a PR description (user, 2026-12-23):** no links and no `owner/repo#N` mentions, e.g. the PRs used as fixtures or in `scripts/ai-eval/`. GitHub would add a back-reference on their PR. Name them in the private notes, planning docs or messages instead. The same goes for reviews and PR comments.
 **A PR description is under 3 sentences:** what changed and why, nothing the brief or the diff already says. No section lists of changes, decisions, tests or checks you ran. Things mochi needs (new RX numbers, decisions beyond the brief) go to `mochi` in your message, not into the PR. **The one exception is manual checks for the user:** they go to `banh-mi` and are also copied into the PR under a `Manual checks` heading, which doesn't count toward the 3 sentences (user, 2026-12-15). For a task briefed in the private notes, write the PR copy in general terms and leave server details out. If you think a PR needs more than 3 sentences, ask the user first (through `mochi`) instead of writing it. Reviews and PR comments are kept short the same way.
 
 ### Parallel or sequential
