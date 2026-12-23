@@ -58,6 +58,13 @@ export const FILES = {
   }),
 } satisfies Record<string, ChangedFile>
 
+/** 120 clean JS/TS lines: R008 (review size, low from 100 lines) is the PR's only finding. */
+export const REVIEW_SIZE_ONLY = changed(
+  'src/big.ts',
+  Array.from({ length: 120 }, (_, i) => `+export const a${i} = ${i}`).join('\n'),
+  { additions: 120, deletions: 0, status: 'added' },
+)
+
 /** Files the engine can't scan for content (analysis.unscannedFiles). */
 export const UNSCANNED = {
   binary: {

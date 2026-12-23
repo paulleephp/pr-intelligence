@@ -1,11 +1,12 @@
 /**
  * app/components/PRResultsSkeleton.tsx: the loading skeleton follows the results' columns and
- * order (D16, D22, S7-T9, S7-T38), so nothing jumps when the results arrive. It has the layout of a PR with findings. Its
+ * order (D16, D22, S7-T9, S7-T38, S7.2-T8), so nothing jumps when the results arrive. It has the
+ * layout of a PR with file findings. Its
  * cards have no headings, so each is found by what it shows.
  */
 import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { FILE_TYPE_ROW } from '../_lib/surfaces'
+import { FILE_TYPE_ROW, RESULTS_CELL_BELOW_LG, RESULTS_CELL_FROM_LG } from '../_lib/surfaces'
 import { PRResultsSkeleton } from '../PRResultsSkeleton'
 
 const renderSkeleton = () => {
@@ -42,7 +43,7 @@ describe('PRResultsSkeleton', () => {
     expect(summary.lastElementChild?.querySelector('.h-2\\.5')).not.toBeNull()
   })
 
-  it('fills the two columns like the results: Project info and Risk indicators left, Line changes, Files by severity and Files by type right', () => {
+  it('fills the two columns like the results: Files by type under Risk indicators from 1024 px, last below', () => {
     const { parts } = renderSkeleton()
     const grid = parts[1]
     const columns = [...grid.children] as HTMLElement[]
@@ -52,7 +53,7 @@ describe('PRResultsSkeleton', () => {
       expect(column).toHaveClass('contents', 'lg:flex', 'lg:flex-col')
     }
     const [left, right] = columns.map((column) => [...column.children])
-    expect(left).toHaveLength(2)
+    expect(left).toHaveLength(3)
     expect(right).toHaveLength(3)
     expect(grid.querySelector('[class*="row-span"]')).toBeNull()
     expect(labels(left[0])).toEqual(['Stars', 'Forks'])
@@ -60,10 +61,15 @@ describe('PRResultsSkeleton', () => {
     expect(right[0].querySelector('.grid')?.children).toHaveLength(4)
     // Files by severity: one row per level, Critical to None.
     expect(right[1].querySelectorAll('.grid')).toHaveLength(5)
-    const typeRows = [...right[2].querySelectorAll('div')].filter(
-      (div) => div.className === FILE_TYPE_ROW,
-    )
-    expect(typeRows).toHaveLength(3)
+    // Files by type, one copy per width, each with three rows.
+    expect(left[2]).toHaveClass(...RESULTS_CELL_FROM_LG.split(' '))
+    expect(right[2]).toHaveClass(...RESULTS_CELL_BELOW_LG.split(' '))
+    for (const cell of [left[2], right[2]]) {
+      const typeRows = [...cell.querySelectorAll('div')].filter(
+        (div) => div.className === FILE_TYPE_ROW,
+      )
+      expect(typeRows).toHaveLength(3)
+    }
   })
 
   // D23, S7-T40: both sub-headings read the same in every result, so they show as text.

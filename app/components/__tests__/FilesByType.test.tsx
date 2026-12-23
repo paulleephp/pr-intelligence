@@ -57,11 +57,17 @@ describe('FilesByType in the results', () => {
   it("adds up to the 'Changed files (n)' heading, with unchanged and unscanned files", () => {
     const files = [...Object.values(FILES), UNSCANNED.binary, UNSCANNED.unchanged]
     render(<PRResults report={buildReport(files)} loading={false} />)
-    const counts = within(card() as HTMLElement)
-      .getAllByRole('listitem')
-      .map((row) => Number.parseInt(row.children[1].textContent ?? '', 10))
-
-    expect(counts.reduce((a, b) => a + b, 0)).toBe(6)
+    // With file findings there's one copy per width (S7.2-T8); both add up the same.
+    const cards = screen
+      .getAllByRole('heading', { name: 'Files by type' })
+      .map((heading) => heading.closest('section') as HTMLElement)
+    expect(cards).toHaveLength(2)
+    for (const copy of cards) {
+      const counts = within(copy)
+        .getAllByRole('listitem')
+        .map((row) => Number.parseInt(row.children[1].textContent ?? '', 10))
+      expect(counts.reduce((a, b) => a + b, 0)).toBe(6)
+    }
     expect(screen.getByRole('heading', { name: 'Changed files (6)' })).toBeInTheDocument()
   })
 
