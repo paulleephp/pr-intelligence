@@ -1,4 +1,4 @@
-/* AI assessment section (D2, S7-T4). Uses tokens.css and components.css. */
+/* AI assessment section (D2, D25, S7-T4). Uses tokens.css and components.css. */
 .ai {
   display: grid;
   gap: 24px;
@@ -73,29 +73,39 @@
   align-items: start;
 }
 
-/* Key form */
-.key {
+/* Ask Claude panel (D25): one main button opens Claude on the web; a text
+   link opens the Desktop app instead. No key, no sending from our page. */
+.ask {
   display: grid;
   gap: 12px;
   padding: 16px;
 }
-.key label {
-  font-weight: 500;
+.ask-count {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
 }
-.key input {
-  width: 100%;
-  padding: 10px 12px;
-  border: 2px solid var(--input-border);
+.cta {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  border: 0;
   border-radius: var(--radius-control);
-  background: var(--surface-card);
+  padding: 10px 16px;
+  background: var(--cta-bg);
+  color: var(--cta-text);
+  font: 500 1rem var(--font-body);
+  text-decoration: none;
+}
+.cta:hover {
+  background: var(--cta-bg-hover);
+}
+.alt-link {
+  justify-self: start;
+  font-size: 0.875rem;
   color: var(--text-primary);
-  font: 1rem var(--font-mono);
-}
-.key input::placeholder {
-  color: var(--text-placeholder);
-}
-.key input:disabled {
-  color: var(--text-faint);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .hint-row {
   display: flex;
@@ -107,43 +117,13 @@
   flex: none;
   margin-top: 2px;
 }
-.meter {
-  height: 6px;
-  border-radius: 999px;
-  background: var(--surface-border);
-  overflow: hidden;
-}
-.meter i {
-  display: block;
-  height: 100%;
-  background: var(--cta-bg);
-}
-.meter.over i {
-  background: var(--sev-critical-mark);
-}
-.budget {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 4px 12px;
-  font-size: 0.8125rem;
-  color: var(--text-secondary);
-}
-.cta {
-  border: 0;
-  border-radius: var(--radius-control);
-  padding: 10px 16px;
-  background: var(--cta-bg);
-  color: var(--cta-text);
-  font: 500 1rem var(--font-body);
-}
-.cta:disabled {
-  background: var(--surface-border);
-  color: var(--text-secondary);
+.hint-row b {
+  color: var(--text-primary);
+  font-weight: 600;
 }
 
-/* Copy and download (D18): no key needed. Outlined buttons (.btn-secondary,
-   after-submit.css) below "Assess", so they don't compete with it. */
+/* Copy and download (D18): outlined buttons (.btn-secondary, after-submit.css)
+   below "Ask Claude", so they don't compete with it. */
 .share {
   display: grid;
   gap: 8px;
@@ -164,8 +144,8 @@
   align-items: center;
   gap: 6px;
 }
-/* "Copied": the label changes and the line below is announced (role=status),
-   so it never relies on colour. */
+/* "Copied" and "Claude opened": the label or line changes and is announced
+   (role=status), so it never relies on colour. */
 .btn-secondary.is-done {
   border-color: var(--cta-bg);
   color: var(--cta-bg);
@@ -174,7 +154,7 @@
   color: var(--text-primary);
 }
 
-/* Callouts: state messages, loading, errors */
+/* Callouts: state messages */
 .callout {
   display: flex;
   gap: 12px;
@@ -187,12 +167,6 @@
 }
 .callout p {
   color: var(--text-secondary);
-}
-.callout.err {
-  border-color: var(--sev-critical-mark);
-}
-.callout.err b {
-  color: var(--sev-critical-text);
 }
 .ico {
   display: inline-grid;
@@ -207,61 +181,10 @@
   line-height: 1;
 }
 
-/* Verdicts: icon + text, never color alone */
-.verdict {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 1px 8px 1px 4px;
-  border: 1px solid var(--status-border);
-  border-radius: 4px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.btn-secondary .ico,
-.verdict .ico {
+.btn-secondary .ico {
   width: 16px;
   height: 16px;
   font-size: 0.625rem;
-}
-.v-confirmed {
-  color: var(--sev-high-text);
-}
-.v-worse {
-  color: var(--sev-critical-text);
-}
-.v-harmless {
-  color: var(--status-added);
-}
-.v-unclear {
-  color: var(--text-secondary);
-}
-.explain {
-  font-size: 0.8125rem;
-  color: var(--text-secondary);
-}
-.usage {
-  font-size: 0.8125rem;
-  color: var(--text-faint);
-}
-.again {
-  display: grid;
-  gap: 12px;
-  max-width: 456px;
-}
-.again summary {
-  width: fit-content;
-  list-style: none;
-  cursor: pointer;
-  background: var(--surface-border);
-  color: var(--text-primary);
-}
-.again summary::-webkit-details-marker {
-  display: none;
-}
-.again[open] summary {
-  display: none;
 }
 .state-label {
   margin: 8px 0 -12px;
