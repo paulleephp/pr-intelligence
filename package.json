@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "node server/dev.mts",
-    "build": "vite build --config vite.server.config.mts && next build && cp -r out build/site",
+    "build": "vite build --config vite.server.config.mts && vite build && vite build --ssr src/entry-server.tsx --outDir build/prerender && node scripts/prerender.mts",
     "start": "node --env-file-if-exists=.env build/server.js",
     "lint": "biome lint",
     "lint:fix": "biome lint --write",
@@ -36,6 +36,7 @@
     "@biomejs/biome": "2.6.7",
     "@playwright/test": "^1.66.0",
     "@tailwindcss/turbopack": "4.3.3",
+    "@tailwindcss/vite": "4.3.3",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
