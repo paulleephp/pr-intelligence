@@ -42,12 +42,16 @@ const findIndex = (lines: PatchLine[], { line, evidence }: Pattern): number => {
   return removed === -1 ? lines.findIndex(matches(ADDED)) : removed
 }
 
-/** The flagged line with up to 5 patch lines either side, never outside its hunk; null if not found. */
-export const cutSnippet = (lines: PatchLine[], finding: Pattern): PatchLine[] | null => {
+/** The flagged line with up to `context` patch lines either side, never outside its hunk; null if not found. */
+export const cutSnippet = (
+  lines: PatchLine[],
+  finding: Pattern,
+  context: number = CONTEXT_LINES,
+): PatchLine[] | null => {
   const index = findIndex(lines, finding)
   if (index === -1) return null
   const { hunk } = lines[index]
   return lines
-    .slice(Math.max(0, index - CONTEXT_LINES), index + CONTEXT_LINES + 1)
+    .slice(Math.max(0, index - context), index + context + 1)
     .filter((line) => line.hunk === hunk)
 }
