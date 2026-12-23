@@ -22,7 +22,7 @@ if [[ $health != *"\"$sha\""* ]]; then
   exit 1
 fi
 home=$(load /)
-if [[ ! $home =~ /_next/static/[^\"]+\.js ]]; then
+if [[ ! $home =~ /assets/[^\"]+\.js ]]; then
   echo "The home page has no scripts" >&2
   exit 1
 fi
