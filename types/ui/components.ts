@@ -8,6 +8,7 @@ import type {
 } from 'react'
 import type { BlastRadius, BlastRadiusLevel } from '@/lib/types/diff/blast-radius'
 import type { FileToReview } from '@/lib/types/diff/files-to-review'
+import type { MarkdownSummary } from '@/lib/types/diff/markdown'
 import type { ReviewSize } from '@/lib/types/diff/review-size'
 import type { PrChangeSummary } from '@/lib/types/diff/summary'
 import type { RepositoryInfo } from '@/lib/types/github/repository'
@@ -68,6 +69,8 @@ export interface FilesBySeverityProps {
 
 export interface LineChangesCardProps {
   summary: PrChangeSummary
+  /** The PR's Markdown, left out of the counts; absent when it has none (S7.2-T9). */
+  markdown?: MarkdownSummary
 }
 
 export interface ProjectInfoProps {

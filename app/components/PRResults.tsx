@@ -81,7 +81,7 @@ function PRReportSections({ report }: PRReportProps) {
         </div>
         <div className={RESULTS_COLUMN}>
           <div className="min-w-0">
-            <LineChangesCard summary={analysis.prChangeSummary} />
+            <LineChangesCard summary={analysis.prChangeSummary} markdown={analysis.markdown} />
           </div>
           {hasFileFindings ? (
             <>
