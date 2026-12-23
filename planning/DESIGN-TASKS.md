@@ -365,7 +365,7 @@ The first part of Blast radius (Files, Modules, Largest file) has no sub-heading
 ## D24. Move the prototype's CSS files into `design/css/` (galbi, XS); after #184 (D22) merges; added by the user, 2026-12-20
 Move `design/`'s CSS files into `design/css/` and fix every path inside `design/`. Paths outside `design/` follow in S7.2-T2 (`SPRINT7.2.md`), and mochi fixes STYLEGUIDE.md and this file once D24 merges.
 
-## D25. "Ask Claude": open Claude with the prompt filled in (Sprint 8, S7-T4) (galbi, S); added by the user, 2026-12-22
+## D25. "Ask Claude": open Claude with the prompt filled in (Sprint 8, S7-T4) (galbi, S) — **started (user, 2026-12-23), PR into `release-0.8.0`**; added by the user, 2026-12-22
 **Why (user, 2026-12-22):** "open claude with prompt filled in" ... "api key is gone". The visitor uses their own Claude plan; the answer stays in Claude, and our page shows no verdicts. Spec: `SPRINT7.md`, "Reshaped".
 Update the AI section prototypes from D2 and D18 (`design/ai-assessment.html`, `design/ai-states.html`, `design/ai-results.html`):
 - **Remove:** the API key field and its wording, the spend-limit tip, "Assess", the request size against 10 KB, estimated and used tokens, the loading and API error states, and the verdict results (`ai-results.html` goes, or stays only as a record).

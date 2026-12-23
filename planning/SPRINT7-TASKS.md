@@ -25,7 +25,7 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 
 **Moved to Sprint 8 (user, 2026-12-18):** S7-T16, S7-T1 to S7-T5, S7-T27, D21 and building D18, so Sprint 7 can finish and ship without them. They keep their S7 IDs, and their briefs stay below. S7-T14 (CSP) stays in Sprint 7.
 
-**On hold (user, 2026-12-22): the Sprint 8 AI work (S7-T1, S7-T3, D25, S7-T4, S7-T5) and its branch (e.g. `release-0.8.0`) wait until the user decides what to do with the rest of the AI eval (S7-T16 Parts 2 and 3).** Nothing AI goes into `release-0.7.2` meanwhile, except the ai-eval scripts (#203).
+**On hold (user, 2026-12-22): the Sprint 8 AI work (S7-T1, S7-T3, D25, S7-T4, S7-T5) and its branch (e.g. `release-0.8.0`) wait until the user decides what to do with the rest of the AI eval (S7-T16 Parts 2 and 3).** Nothing AI goes into `release-0.7.2` meanwhile, except the ai-eval scripts (#203). **D25 lifted (user, 2026-12-23): galbi starts the "Ask Claude" design now, on `release-0.8.0` (made from `release-0.7.2` on 2026-12-23).** The rest stays on hold.
 
 **Reshaped (user, 2026-12-22): "open Claude with the prompt filled in", no API key** (`SPRINT7.md`, "Reshaped"). S7-T2 is dropped (#205 closed). S7-T3 returns the prompt; S7-T4 becomes the "Ask Claude" section, designed first as D25. S7-T14 no longer gates S7-T4. Order: S7-T1 → S7-T3 → D25 → S7-T4 (after S7-T15).
 
