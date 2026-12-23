@@ -137,75 +137,12 @@ Landing page only, except the printer, which also shows while "Analyzing PR" run
 - Labels a screen reader needs but the design doesn't show go in visually hidden text (a CSS class), not in ARIA attributes, where a native element can carry them.
 - Never show severity or verdicts by color alone (see "Severity").
 
-## Next.js Image Component
+## Images (S7-T15, 2026-12-23)
 
-**Always use `<Image />` from `next/image`, never native `<img>`.**
-
-### Basic Usage
-
-```tsx
-import Image from "next/image";
-
-// Fixed dimensions (avatars, logos)
-<Image src={url} alt="description" width={40} height={40} />
-
-// Responsive (full-width)
-<div className="relative h-96 w-full">
-  <Image src={url} alt="description" fill className="object-cover" sizes="..." />
-</div>
-
-// Local import
-import logo from "@/public/logo.svg";
-<Image src={logo} alt="logo" />  // width/height auto-detected
-```
-
-### Required Props
-
-- `src`: URL or imported file
-- `alt`: Accessibility text (required)
-- `width` + `height`: For fixed sizes (or use `fill` for responsive)
-- `className`: Tailwind classes
-
-### Key Props
-
-- `fill`: Makes image responsive (requires parent `relative` + explicit dimensions)
-- `priority`: Disables lazy loading (use only for above-the-fold images)
-- `sizes`: Responsive breakpoints with `fill`
-- `placeholder`: "blur" with `blurDataURL` for loading state
-
-### External Domains
-
-Add to `next.config.ts`:
-
-```typescript
-images: {
-  remotePatterns: [
-    {
-      protocol: "https",
-      hostname: "avatars.githubusercontent.com",
-    },
-  ],
-}
-```
-
-### Common Patterns
-
-```tsx
-// Avatar
-<Image src={avatarUrl} alt={name} width={40} height={40} className="rounded-full" />
-
-// Hero
-<div className="relative h-screen w-full">
-  <Image src={heroUrl} alt="hero" fill priority className="object-cover" />
-</div>
-
-// Card image
-<div className="relative h-48 w-full">
-  <Image src={cardUrl} alt="card" fill className="object-cover rounded-lg" />
-</div>
-```
-
-❌ **Never**: Use native `<img>`, skip `alt`, omit width/height for fixed sizes, use `<Image>` with only className for sizing.
+The app has no Next.js image component since the move to Vite (#214). Images are plain `<img>` elements:
+- Always give `alt` (`alt=""` for decorative images) and `width` and `height`, so nothing shifts while they load.
+- GitHub avatars go through `Avatar` (`app/components/Avatar.tsx`): it asks GitHub for the right size with `s=<pixels>` and adds a `2x` source for retina screens.
+- Images below the first screen get `loading="lazy"`; the first screen's images load eagerly (the default).
 
 ## Public Assets
 
@@ -221,11 +158,11 @@ public/
 └── data/
 ```
 
-Use `<Image />` for images, except single-color icons that follow the text color: those are CSS masks (below).
+Use `<img>` for images, except single-color icons that follow the text color: those are CSS masks (below).
 
 **Graphic assets are separate files** (user, 2026-12-02), in the app and in `design/`: no inline `<svg>` markup in components or HTML. Icons live in `public/images/icons/` (app) or `design/icons/` (prototype).
 - An icon that must follow the text color (`currentColor`) is drawn as a CSS mask: the `.svg` file as `mask-image` on an element with `background-color: currentColor` (`bg-current`). An `<img>` can't inherit `currentColor`.
-- An icon with a fixed color may use `<img>` / `<Image />`.
+- An icon with a fixed color may use `<img>`.
 - Decorative icons stay hidden from screen readers (`aria-hidden="true"` on the masked element, `alt=""` on an `<img>`).
 
 **Don't store**: Secrets, dynamic uploads, files >5MB, sensitive data.

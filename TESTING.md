@@ -239,8 +239,10 @@ A pilot covering #163 (S7-T30 and S7-T31, user, 2026-12-16). Specs run in Chromi
 
 | Project | Environment | Includes |
 |---|---|---|
-| `frontend` | `happy-dom` + `test/setup.ts` | `app/components/**/*.test.{ts,tsx}`, `lib/__tests__/api.test.ts` |
+| `frontend` | `happy-dom` + `test/setup.ts` | `app/components/**/*.test.{ts,tsx}`, `src/**/*.test.tsx` (the Vite entry and prerender, S7-T15), `lib/__tests__/api.test.ts` |
 | `backend` | `node` (no DOM) | `lib/**/*.test.ts`, `app/**/*.test.ts`, minus the frontend files |
+
+The tab-icon test checks `public/icon.svg` (moved from `app/icon.svg` in S7-T15).
 
 **When adding a test file**, put it somewhere a project already includes. If it belongs to the frontend but lives outside `app/components/` (like `lib/api.ts`), add it to `FRONTEND_TESTS` in `vitest.config.ts`. Otherwise it silently runs in the wrong environment.
 
