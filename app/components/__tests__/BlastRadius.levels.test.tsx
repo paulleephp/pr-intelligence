@@ -42,10 +42,13 @@ describe('BlastRadiusSection', () => {
     )
 
     // S7-T9: the heading and overall level are the section's; the details have only rows.
+    // S7-T40: their only heading is the "Summary" sub-heading above the rows.
     it('leaves the heading and overall level out of the details on their own', () => {
       renderDetails({ level: 'wide' })
 
-      expect(screen.queryByRole('heading')).toBeNull()
+      expect(screen.getAllByRole('heading').map((h) => [h.tagName, h.textContent])).toEqual([
+        ['H3', 'Summary'],
+      ])
       expect(screen.queryByText('Wide')).toBeNull()
     })
 
