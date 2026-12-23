@@ -71,6 +71,9 @@ Comments only, with no change in behaviour. `npm run check` passes.
 **Tests (kimchi):** the exact-key test from S7.2-T5 also covers the `changedFiles` entries; tests that read `patch` from the response move to the server-side functions.
 **Manual checks:** none beyond e2e.
 
+## S7.2-T7. A CDN setting, changed on its own (the user decides; boba prepares, S); added 2026-12-23
+Found while preparing #212. The brief is in the private notes (`private/HOSTING-AND-SECURITY.md`, S7.2-T7).
+
 ## Also in v0.7.2 (user, 2026-12-22)
 - **S7-T39** (R001 and R002 gaps): merged (#185).
 - **D23, then S7-T40** ("Summary" sub-heading in Blast radius; briefs in `DESIGN-TASKS.md` and `SPRINT7-TASKS.md`): galbi designs D23 now; takoyaki builds S7-T40 after D23 merges.
