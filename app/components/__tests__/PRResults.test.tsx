@@ -31,6 +31,16 @@ describe('PRResults', () => {
     expect(screen.getByRole('heading', { name: 'Changed files (5)' })).toBeInTheDocument()
   })
 
+  // S7.2-T9: the response's Markdown summary reaches the Line changes card.
+  it('puts the Markdown line in the Line changes card', () => {
+    const report = mixedReport()
+    report.analysis.markdown = { files: 1, specTools: [{ tool: 'kiro', folders: 1 }] }
+    render(<PRResults report={report} loading={false} />)
+    const card = screen.getByRole('heading', { name: 'Line changes' }).closest('section')
+
+    expect(card).toHaveTextContent('Not counted: 1 Markdown file, not scanned (Kiro: 1 spec)')
+  })
+
   // banh-mi, #131: R013 is a finding with no area, so having findings isn't having areas (D16).
   it('shows the no-areas text, and the other sections, with findings but no file in an area', () => {
     render(<PRResults report={buildReport([FILES.clean, FILES.medium])} loading={false} />)

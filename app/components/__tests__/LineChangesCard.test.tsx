@@ -55,6 +55,41 @@ describe('LineChangesCard', () => {
     expect(screen.getByText('0 added · 1 modified · 0 removed · 1 unchanged')).toBeInTheDocument()
   })
 
+  // S7.2-T9: Markdown is left out of these counts, so the line saying so sits in this card.
+  describe('the Markdown line', () => {
+    const summary = mixedReport().analysis.prChangeSummary
+
+    it('shows the Markdown line under the counts', () => {
+      const { container } = render(
+        <LineChangesCard
+          summary={summary}
+          markdown={{ files: 22, specTools: [{ tool: 'openspec', folders: 4 }] }}
+        />,
+      )
+      const line = screen.getByText(
+        'Not counted: 22 Markdown files, not scanned (OpenSpec: 4 changes)',
+      )
+
+      expect(line.tagName).toBe('P')
+      expect(container.querySelector('section')?.lastElementChild).toBe(line)
+    })
+
+    it('has no Markdown line when the PR has no Markdown', () => {
+      const { container } = render(<LineChangesCard summary={summary} />)
+
+      expect(container).not.toHaveTextContent('Not counted')
+      expect(container).not.toHaveTextContent('Markdown')
+    })
+
+    // An all-Markdown PR: the counts are zeros and the line explains why.
+    it('shows the line with zero counts for an all-Markdown PR', () => {
+      render(<LineChangesCard summary={summarizePr([])} markdown={{ files: 2 }} />)
+
+      expect(screen.getByText('Not counted: 2 Markdown files, not scanned')).toBeInTheDocument()
+      expect(statValue('Added')).toHaveTextContent('+0')
+    })
+  })
+
   it.each([
     ['no files', []],
     ['only unchanged files', [UNSCANNED.unchanged]],
