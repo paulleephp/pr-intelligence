@@ -61,6 +61,27 @@ p {
   width: 28px;
   height: 28px;
 }
+/* D26: the mark and wordmark are one link home. The tint and the focus ring
+   cover both, so they read as one target; the negative margin keeps the
+   lockup where it was. Hover never relies on colour alone: the cursor and
+   the tinted area change together. */
+.home {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: -4px -8px;
+  padding: 4px 8px;
+  border-radius: var(--radius-control);
+  text-decoration: none;
+}
+.home:hover,
+.home.is-hover {
+  background: var(--surface-page);
+}
+.home.is-focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
 .wordmark {
   font: 600 1.25rem / 28px var(--font-display); /* as tall as the mark */
   color: var(--wordmark);
