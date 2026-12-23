@@ -100,6 +100,13 @@ Found while preparing #212. The brief is in the private notes (`private/HOSTING-
 **Depends on:** D26 merged (galbi's hover and focus look); #214 merged (done; it touches `app/components/Header.tsx` and `Header.test.tsx`).
 The mark and "PR Intelligence" wordmark become one link to `/` on every page, the 404 page included. Accessible name "PR Intelligence, home" or as D26 shows; the GitHub link stays. **Release (user, 2026-12-23): v0.7.2.**
 
+## S7.2-T11. Phones don't download the drawings they hide (takoyaki, XS; tests kimchi); added by the user, 2026-12-23
+**Why (#214 review, 2026-12-23):** React 19's prerender adds `<link rel="preload" as="image">` for every image that isn't lazy, so phones fetch 4 small machine SVGs that their layout hides. The user chose to stop the download, not just lower its priority (`fetchPriority="low"` was the other option).
+- The machine drawings hidden below their breakpoint aren't preloaded or fetched on phones, e.g. `loading="lazy"` on those `<img>` (a lazy image that's `display: none` isn't fetched, and the prerender adds no preload for it). Drawings that phones show stay eager.
+- Nothing changes in how the page looks at any width.
+**Tests (kimchi):** the prerendered `index.html` has no image preload for the hidden drawings; the shown ones keep theirs.
+**Manual check (user):** at 375 px in DevTools Network (Disable cache), the hidden machine SVGs aren't requested; at 1280 px they all load and nothing shifts.
+
 ## Also in v0.7.2 (user, 2026-12-22)
 - **S7-T39** (R001 and R002 gaps): merged (#185).
 - **D23, then S7-T40** ("Summary" sub-heading in Blast radius; briefs in `DESIGN-TASKS.md` and `SPRINT7-TASKS.md`): galbi designs D23 now; takoyaki builds S7-T40 after D23 merges.
