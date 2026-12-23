@@ -96,7 +96,7 @@ Found while preparing #212. The brief is in the private notes (`private/HOSTING-
 **Branch:** `release-0.7.2-s7.2-t9`, owned by boba (backend first: the response carries the Markdown summary); takoyaki sends the frontend commits by SHA. One PR.
 **Docs (mochi, on merge):** DESIGN-DECISIONS (scope), FEATURES, and KNOWN-LIMITATIONS: a JS/TS file renamed to `.md` leaves the review along with its removed code (banh-mi, #216 review).
 
-## S7.2-T10. Header mark and wordmark link home (takoyaki, XS; tests kimchi) — **unblocked: D26 merged (#218, 2026-12-23)**; added by the user, 2026-12-23
+## S7.2-T10. Header mark and wordmark link home (takoyaki, XS; tests kimchi) — **merged (#220, 2026-12-23)**; added by the user, 2026-12-23
 **Depends on:** D26 merged (galbi's hover and focus look); #214 merged (done; it touches `app/components/Header.tsx` and `Header.test.tsx`).
 The mark and "PR Intelligence" wordmark become one link to `/` on every page, the 404 page included. Accessible name "PR Intelligence, home" or as D26 shows; the GitHub link stays. **Release (user, 2026-12-23): v0.7.2.**
 
