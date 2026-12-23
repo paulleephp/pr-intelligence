@@ -39,3 +39,14 @@ No AI, no key. Our analysis over 30 merged PRs from 6 public JS/TS repositories,
 
 ## Part 2 (planned, user 2026-12-23)
 Runs by script with the user's own key (eval only), in Braintrust, on 25–30 labelled findings; tests the "Ask Claude" prompt and the context size. Plan: `SPRINT7-TASKS.md`, S7-T16 "Part 2 runs". Part 3 later.
+
+### Part 2, step 1 (boba, 2026-12-23): 30 findings with proposed labels, waiting for the user
+12 likely-harmless, 10 unclear-from-diff, 6 confirmed, 2 worse-than-rule. 25 from merged public PRs (a search of 457 PRs by title keyword gave 302 eligible hits), 5 hand-written (H1–H5) to fill the real-risk gaps, since merged PRs mostly fix risks. All JS/TS, outside test files, passing every S7-T1 exclusion. Data in boba's worktree until the labels are frozen, then on Hugging Face.
+
+**Rule observations from the search** (no change yet):
+- S7-T1 step 4a's test check misses `*.int-spec.ts` files and `__fixtures__/` folders.
+- R012 fires on words in comments ("sha1", "MD5", "ECB"); many hits were comment-only.
+- R016 fires on any `child_process` import and on `execFileSync`, so moving from `execSync` to the safer `execFileSync` is flagged.
+- R002 also fires on added checks, not only removed ones.
+- R013 misses a cost-constant change (`SALT_ROUNDS = 8`) on a line that doesn't name the library.
+
