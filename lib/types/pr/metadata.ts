@@ -2,6 +2,7 @@ import type { BlastRadius } from '../diff/blast-radius'
 import type { FileType, PRFileStatus } from '../diff/file'
 import type { FileToReview } from '../diff/files-to-review'
 import type { DiffHunks } from '../diff/hunk'
+import type { MarkdownSummary } from '../diff/markdown'
 import type { Pattern, PatternSeverity } from '../diff/pattern'
 import type { ReviewSize } from '../diff/review-size'
 import type { PrChangeSummary } from '../diff/summary'
@@ -85,9 +86,12 @@ export interface PRAggregate {
 }
 
 export interface PRAnalysisResponse {
+  /** Without Markdown, as are the summary and the analysis (S7.2-T9). */
   changedFiles: ChangedFileSummary[]
   prChangeSummary: PrChangeSummary
   analysis: PRAnalysis
+  /** The PR's Markdown files, left out of everything above; absent when there are none. */
+  markdown?: MarkdownSummary
 }
 
 export interface ErrorResponse {

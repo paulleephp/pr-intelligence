@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { PRFileStatus } from '@/lib/diff/constants/file'
 import type { FileToReview } from '@/lib/types/diff/files-to-review'
+import type { MarkdownSummary } from '@/lib/types/diff/markdown'
 import type { ReviewSize } from '@/lib/types/diff/review-size'
 import type { PrChangeSummary } from '@/lib/types/diff/summary'
 import type {
@@ -11,7 +12,13 @@ import type {
 } from '@/lib/types/pr/metadata'
 import { blastRadiusSchema } from './blast-radius'
 import { countSchema, patternSchema, severitySchema } from './common'
-import { FILE_TO_REVIEW_KINDS, FILE_TYPES, MIGRATION_CHANGES, UNSCANNED_REASONS } from './constants'
+import {
+  FILE_TO_REVIEW_KINDS,
+  FILE_TYPES,
+  MIGRATION_CHANGES,
+  SPEC_TOOLS,
+  UNSCANNED_REASONS,
+} from './constants'
 
 const changedFileSchema = z.object({
   filename: z.string(),
@@ -66,6 +73,18 @@ const aggregateSchema = z.object({
   overallSeverity: severitySchema.nullable(),
 }) satisfies z.ZodType<PRAggregate>
 
+const markdownSchema = z.object({
+  files: countSchema,
+  specTools: z
+    .array(
+      z.object({
+        tool: z.enum(SPEC_TOOLS),
+        folders: countSchema.optional(),
+      }),
+    )
+    .optional(),
+}) satisfies z.ZodType<MarkdownSummary>
+
 export const prAnalysisResponseSchema = z.object({
   changedFiles: z.array(changedFileSchema),
   prChangeSummary: changeSummarySchema,
@@ -77,4 +96,5 @@ export const prAnalysisResponseSchema = z.object({
     aggregate: aggregateSchema,
     blastRadius: blastRadiusSchema,
   }),
+  markdown: markdownSchema.optional(),
 }) satisfies z.ZodType<PRAnalysisResponse>

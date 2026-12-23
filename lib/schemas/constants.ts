@@ -1,6 +1,7 @@
 import type { BlastRadiusLevel, TestSignalState } from '@/lib/types/diff/blast-radius'
 import type { FileType } from '@/lib/types/diff/file'
 import type { FileToReviewKind, MigrationChange } from '@/lib/types/diff/files-to-review'
+import type { SpecTool } from '@/lib/types/diff/markdown'
 import type { PatternSeverity } from '@/lib/types/diff/pattern'
 import type { UnscannedReason } from '@/lib/types/pr/metadata'
 
@@ -55,3 +56,5 @@ export const BLAST_RADIUS_LEVELS = [
   'moderate',
   'wide',
 ] as const satisfies readonly BlastRadiusLevel[]
+
+export const SPEC_TOOLS = ['openspec', 'kiro', 'spec-kit'] as const satisfies readonly SpecTool[]

@@ -1,5 +1,6 @@
 import { HTTP_STATUS } from '@/lib/constants'
 import { analyzeDiff, summarizePr } from '@/lib/diff/core'
+import { splitMarkdown } from '@/lib/diff/markdown'
 import type {
   ChangedFile,
   ChangedFileSummary,
@@ -47,10 +48,18 @@ export async function getFullPRAnalysis(
       return { error: GITHUB_ERROR_MESSAGES.TOO_MANY_FILES, status: HTTP_STATUS.BAD_REQUEST }
     }
 
-    const changedFiles = await fetchChangedFiles(owner, repo, prNumber)
+    // Markdown leaves the review and every count; one summary line stands in for it (S7.2-T9).
+    const { files: changedFiles, markdown } = splitMarkdown(
+      await fetchChangedFiles(owner, repo, prNumber),
+    )
     const prChangeSummary = summarizePr(changedFiles)
     const analysis = analyzeDiff(changedFiles)
-    return { changedFiles: changedFiles.map(toSummary), prChangeSummary, analysis }
+    return {
+      changedFiles: changedFiles.map(toSummary),
+      prChangeSummary,
+      analysis,
+      ...(markdown && { markdown }),
+    }
   } catch (error) {
     return toGitHubErrorResponse(error)
   }

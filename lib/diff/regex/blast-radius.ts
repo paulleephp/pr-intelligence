@@ -1,3 +1,4 @@
+import { MARKDOWN_FILE_PATTERN } from './markdown'
 import { verboseRegex } from './verbose'
 
 // Blast radius: files left out of the file count and the module spread.
@@ -15,7 +16,7 @@ export const SNAPSHOT_PATTERNS: readonly RegExp[] = [
 ]
 
 // Docs: a `.md` or `.mdx` file, or anything under a top-level `docs/` (any case).
-export const DOCS_PATTERNS: readonly RegExp[] = [/\.mdx?$/i, /^docs\//i]
+export const DOCS_PATTERNS: readonly RegExp[] = [MARKDOWN_FILE_PATTERN, /^docs\//i]
 
 // A `fixture` or `fixtures` folder at the start of the path or after a `/` (any case).
 //   Matches: `lib/__tests__/fixtures/rules.ts`, `src/fixture/keys.ts` (no test)
