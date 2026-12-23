@@ -30,6 +30,10 @@ export const DATA_FILES_PART2 = {
   cases: 'part2-cases.jsonl',
   /** One file per run: Claude's verdict and the scores for each case. */
   run: (run: number): string => `part2-run${run}.jsonl`,
+  /** The Braintrust experiment each run wrote to, so ratings.mts can read it back. */
+  experiment: (run: number): string => `part2-run${run}-experiment.json`,
+  /** The user's useful/obvious/wrong rating per case, exported from Braintrust. */
+  ratings: (run: number): string => `part2-ratings-run${run}.jsonl`,
   /** The numbers report.mts works out from the runs. */
   report: 'part2-report.json',
 } as const
@@ -49,6 +53,14 @@ export const writeJsonl = (file: string, records: unknown[]): void => {
   const lines = records.map((record) => JSON.stringify(record))
   writeFileSync(join(DATA_DIR, file), lines.length ? `${lines.join('\n')}\n` : '')
 }
+
+export const writeJson = (file: string, value: unknown): void => {
+  mkdirSync(DATA_DIR, { recursive: true })
+  writeFileSync(join(DATA_DIR, file), `${JSON.stringify(value, null, 2)}\n`)
+}
+
+export const readJson = <T>(file: string): T =>
+  JSON.parse(readFileSync(join(DATA_DIR, file), 'utf8')) as T
 
 export const readJsonl = <T>(file: string): T[] =>
   readFileSync(join(DATA_DIR, file), 'utf8')

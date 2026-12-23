@@ -56,26 +56,50 @@ export interface CaseMetadata {
   source: string
   context: number
   reason: string
+  /** Present when the description was left out because it may hold a secret. */
+  descriptionDropped?: true
 }
 
-/** Claude's answer for one case. */
+/** Claude's answer for one case. Keys with nothing to say are left out. */
 export interface CaseOutput {
   verdict: Verdict | NoVerdict
-  explanation: string
-  stopReason: string | null
-  /** The model that answered: differs from the one asked when a fallback ran. */
+  explanation?: string
+  stopReason?: string
+  /** The model that answered. */
   servedBy: string
+  /** Present when a fallback model answered after a decline. */
+  fallback?: true
   inputTokens: number
   outputTokens: number
+  /** The request's wall-clock time, retries included. */
+  durationMs: number
+}
+
+/** The record for a case whose request failed: no answer, so no tokens or timing. */
+export interface FailedCase {
+  verdict: 'error'
+  explanation: string
 }
 
 /** One line of a run's export (data/part2-run<k>.jsonl). */
-export interface RunRecord extends CaseOutput {
+export type RunRecord = RecordBase & (CaseOutput | FailedCase)
+
+interface RecordBase {
   n: number
   source: string
   ruleId: string
   context: number
   label: Verdict
   labelSnippetOnly: Verdict
-  scores: Record<string, number | null>
+  /** Only the scores that apply: confident_wrong is absent unless the label is a real risk. */
+  scores: Record<string, number>
 }
+
+/** One line of data/part2-ratings-run<k>.jsonl; a case the user didn't rate has no line. */
+export interface RatingRecord {
+  n: number
+  rating: Rating
+}
+
+export const RATINGS = ['useful', 'obvious', 'wrong'] as const
+export type Rating = (typeof RATINGS)[number]

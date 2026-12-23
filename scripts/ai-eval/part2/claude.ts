@@ -43,6 +43,7 @@ export const assess = async (
   input: CaseInput,
   context: number,
 ): Promise<CaseOutput> => {
+  const started = performance.now()
   const response = await client.beta.messages.create({
     ...requestFor(input, context),
     max_tokens: MAX_TOKENS,
@@ -50,17 +51,22 @@ export const assess = async (
     betas: [FALLBACK_BETA],
     fallbacks: 'default',
   })
+  // The usage lists one fallback_message entry per fallback model that ran.
+  const fellBack = (response.usage.iterations ?? []).some(
+    (entry) => entry.type === 'fallback_message',
+  )
   const usage = {
-    stopReason: response.stop_reason,
+    ...(response.stop_reason && { stopReason: response.stop_reason }),
     servedBy: response.model,
+    ...(fellBack && { fallback: true as const }),
     inputTokens: response.usage.input_tokens,
     outputTokens: response.usage.output_tokens,
+    durationMs: Math.round(performance.now() - started),
   }
-  if (response.stop_reason === 'refusal') {
-    return { verdict: 'refusal', explanation: '', ...usage }
-  }
+  if (response.stop_reason === 'refusal') return { verdict: 'refusal', ...usage }
   const text = response.content
     .flatMap((block) => (block.type === 'text' ? [block.text] : []))
     .join('\n')
-  return { ...parseVerdict(text), ...usage }
+  const { verdict, explanation } = parseVerdict(text)
+  return { verdict, ...(explanation && { explanation }), ...usage }
 }

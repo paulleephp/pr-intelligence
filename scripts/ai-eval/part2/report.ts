@@ -1,50 +1,117 @@
-// Part 2's numbers from the run exports: accuracy against both labels, every confidently wrong
-// answer, the unclear rate at ±5 and ±15, refusals and invalid output, and how often the two ±5
-// runs agree. No network: it reads data/part2-run<k>.jsonl only.
+// Part 2's numbers from the run exports, as the brief's write-up lists them: accuracy on answered
+// findings (not counting unclear) per rule and overall, every confidently wrong answer, the unclear
+// rate, refusals and invalid output, consistency of the two ±5 runs, the user's ratings, and
+// tokens, cost and time. No network: it reads data/part2-*.jsonl only.
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { DATA_DIR, DATA_FILES_PART2, readJsonl } from '../data-files'
-import { MODEL } from './constants'
+import { PRICE_PER_MILLION } from './constants'
 import { REAL_RISK } from './scorers'
-import type { RunRecord } from './types'
+import { type CaseOutput, RATINGS, type RatingRecord, type RunRecord, type Verdict } from './types'
 
 const RUNS = [1, 2, 3]
 /** The two ±5 runs compared for consistency. */
 const CONSISTENCY_PAIR = [1, 3] as const
+/** A verdict that takes a side; unclear, refusals, invalid output and errors don't count. */
+const ANSWERS: readonly string[] = ['confirmed', 'likely-harmless', 'worse-than-rule']
 
-type CaseRef = { n: number; source: string; ruleId: string }
+type Answered = RunRecord & CaseOutput
 
-const ref = ({ n, source, ruleId }: RunRecord): CaseRef => ({ n, source, ruleId })
-
-const share = (part: number, whole: number): number =>
-  whole === 0 ? 0 : Math.round((part / whole) * 1000) / 1000
-
+const round = (value: number, places: number): number => Number(value.toFixed(places))
+const share = (part: number, whole: number): number => (whole === 0 ? 0 : round(part / whole, 3))
+const sum = (values: number[]): number => values.reduce((total, value) => total + value, 0)
+const mean = (values: number[]): number => (values.length === 0 ? 0 : sum(values) / values.length)
 const countWhere = (records: RunRecord[], test: (r: RunRecord) => boolean): number =>
   records.filter(test).length
+const ref = ({ n, source, ruleId }: RunRecord) => ({ n, source, ruleId })
 
-const summarizeRun = (records: RunRecord[]) => ({
-  cases: records.length,
-  context: records[0]?.context,
-  accuracy: share(
-    countWhere(records, (r) => r.verdict === r.label),
-    records.length,
-  ),
-  accuracySnippetOnly: share(
-    countWhere(records, (r) => r.verdict === r.labelSnippetOnly),
-    records.length,
-  ),
-  unclearRate: share(
-    countWhere(records, (r) => r.verdict === 'unclear-from-diff'),
-    records.length,
-  ),
-  refusals: countWhere(records, (r) => r.verdict === 'refusal'),
-  invalid: countWhere(records, (r) => r.verdict === 'invalid'),
-  errors: countWhere(records, (r) => r.verdict === 'error'),
-  fallbacks: countWhere(records, (r) => r.servedBy !== MODEL),
-  confidentlyWrong: records
-    .filter((r) => REAL_RISK.includes(r.label) && r.verdict === 'likely-harmless')
-    .map(ref),
-})
+// Claude Opus 5.5's prices; a case a fallback model answered may cost a little differently.
+const costOf = ({ inputTokens, outputTokens }: CaseOutput): number =>
+  (inputTokens * PRICE_PER_MILLION.input + outputTokens * PRICE_PER_MILLION.output) / 1_000_000
+
+const isAnswered = (r: RunRecord): r is Answered => 'servedBy' in r
+
+const accuracy = (records: RunRecord[], label: (r: RunRecord) => Verdict) => {
+  const answered = records.filter((r) => ANSWERS.includes(r.verdict))
+  const right = countWhere(answered, (r) => r.verdict === label(r))
+  return { answered: answered.length, accuracy: share(right, answered.length) }
+}
+
+const byRule = (records: RunRecord[]) =>
+  Object.fromEntries(
+    [...new Set(records.map((r) => r.ruleId))].sort().map((rule) => [
+      rule,
+      accuracy(
+        records.filter((r) => r.ruleId === rule),
+        (r) => r.label,
+      ),
+    ]),
+  )
+
+// Hand-written cases share a source, so each counts as its own PR.
+const groupByPr = (records: Answered[]): Answered[][] => {
+  const prs = new Map<string, Answered[]>()
+  for (const r of records) {
+    const key = r.source === 'hand-written' ? `hand-written:${r.n}` : r.source
+    prs.set(key, [...(prs.get(key) ?? []), r])
+  }
+  return [...prs.values()]
+}
+
+const tokensOf = (r: Answered): number => r.inputTokens + r.outputTokens
+
+const usage = (records: RunRecord[]) => {
+  const answered = records.filter(isAnswered)
+  const prs = groupByPr(answered)
+  return {
+    perFinding: {
+      averageInputTokens: Math.round(mean(answered.map((r) => r.inputTokens))),
+      averageOutputTokens: Math.round(mean(answered.map((r) => r.outputTokens))),
+      averageCost: round(mean(answered.map(costOf)), 4),
+    },
+    perPr: {
+      prs: prs.length,
+      averageTokens: Math.round(mean(prs.map((pr) => sum(pr.map(tokensOf))))),
+      averageCost: round(mean(prs.map((pr) => sum(pr.map(costOf)))), 4),
+    },
+    totalCost: round(sum(answered.map(costOf)), 2),
+    averageMsPerCall: Math.round(mean(answered.map((r) => r.durationMs))),
+    maxMsPerCall: Math.max(0, ...answered.map((r) => r.durationMs)),
+  }
+}
+
+const ratingsOf = (run: number) => {
+  const file = DATA_FILES_PART2.ratings(run)
+  if (!existsSync(join(DATA_DIR, file))) return undefined
+  const ratings = readJsonl<RatingRecord>(file)
+  return Object.fromEntries(
+    RATINGS.map((rating) => [rating, ratings.filter((r) => r.rating === rating).length]),
+  )
+}
+
+const summarizeRun = (run: number, records: RunRecord[]) => {
+  const ratings = ratingsOf(run)
+  return {
+    cases: records.length,
+    context: records[0]?.context,
+    ...accuracy(records, (r) => r.label),
+    accuracySnippetOnly: accuracy(records, (r) => r.labelSnippetOnly).accuracy,
+    accuracyByRule: byRule(records),
+    unclearRate: share(
+      countWhere(records, (r) => r.verdict === 'unclear-from-diff'),
+      records.length,
+    ),
+    refusals: countWhere(records, (r) => r.verdict === 'refusal'),
+    invalid: countWhere(records, (r) => r.verdict === 'invalid'),
+    errors: countWhere(records, (r) => r.verdict === 'error'),
+    fallbacks: countWhere(records, (r) => isAnswered(r) && r.fallback === true),
+    confidentlyWrong: records
+      .filter((r) => REAL_RISK.includes(r.label) && r.verdict === 'likely-harmless')
+      .map(ref),
+    ...(ratings && { ratings }),
+    usage: usage(records),
+  }
+}
 
 const compare = (first: RunRecord[], second: RunRecord[]) => {
   const verdicts = new Map(second.map((r) => [r.n, r.verdict]))
@@ -66,7 +133,7 @@ export const buildReport = () => {
   )
   const [a, b] = CONSISTENCY_PAIR.map((run) => runs.get(run))
   return {
-    runs: Object.fromEntries([...runs].map(([run, records]) => [run, summarizeRun(records)])),
+    runs: Object.fromEntries([...runs].map(([run, records]) => [run, summarizeRun(run, records)])),
     ...(a && b && { consistency: compare(a, b) }),
   }
 }
