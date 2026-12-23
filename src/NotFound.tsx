@@ -9,6 +9,7 @@ export function NotFound() {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className={cn('flex-1 pt-6 pb-12 text-center min-[641px]:pt-12', PAGE_WRAP)}>
+        <p className="font-mono text-lg text-secondary">404</p>
         <h1 className="font-display font-semibold text-[2.6rem] leading-[1.15]">Page not found</h1>
       </main>
       <Footer />
