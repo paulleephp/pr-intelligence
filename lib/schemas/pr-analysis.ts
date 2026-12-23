@@ -4,7 +4,7 @@ import type { FileToReview } from '@/lib/types/diff/files-to-review'
 import type { ReviewSize } from '@/lib/types/diff/review-size'
 import type { PrChangeSummary } from '@/lib/types/diff/summary'
 import type {
-  ChangedFile,
+  ChangedFileSummary,
   PRAggregate,
   PRAnalysisResponse,
   UnscannedFile,
@@ -18,8 +18,7 @@ const changedFileSchema = z.object({
   status: z.enum(PRFileStatus),
   additions: countSchema,
   deletions: countSchema,
-  patch: z.string(),
-}) satisfies z.ZodType<ChangedFile>
+}) satisfies z.ZodType<ChangedFileSummary>
 
 const changeSummarySchema = z.object({
   filesChanged: countSchema,

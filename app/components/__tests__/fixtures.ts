@@ -9,7 +9,8 @@ import type { PRReport } from '@/types/ui/report'
  * always receive the exact shape the backend produces.
  */
 export const buildAnalysis = (changedFiles: ChangedFile[]): PRAnalysisResponse => ({
-  changedFiles,
+  // The response leaves the diffs out (S7.2-T6).
+  changedFiles: changedFiles.map(({ patch: _, ...file }) => file),
   prChangeSummary: summarizePr(changedFiles),
   analysis: analyzeDiff(changedFiles),
 })

@@ -6,11 +6,16 @@ import type { Pattern, PatternSeverity } from '../diff/pattern'
 import type { ReviewSize } from '../diff/review-size'
 import type { PrChangeSummary } from '../diff/summary'
 
-export interface ChangedFile {
+/** A changed file as the analysis response lists it: no diff (S7.2-T6). */
+export interface ChangedFileSummary {
   filename: string
   status: PRFileStatus
   additions: number
   deletions: number
+}
+
+/** A changed file on the server, with its diff for the analysis. */
+export interface ChangedFile extends ChangedFileSummary {
   patch: string
 }
 
@@ -80,7 +85,7 @@ export interface PRAggregate {
 }
 
 export interface PRAnalysisResponse {
-  changedFiles: ChangedFile[]
+  changedFiles: ChangedFileSummary[]
   prChangeSummary: PrChangeSummary
   analysis: PRAnalysis
 }
