@@ -26,11 +26,12 @@ describe('prerendered pages', () => {
     expect(html).toMatch(/<input[^>]*type="url"/)
   })
 
-  it('renders the 404 page with a link home', () => {
+  // User, 2026-12-23: no link back on the 404 page; the header's logo leads home.
+  it('renders the 404 page with its heading and no link back', () => {
     const html = render('404')
 
     expect(html).toMatch(/<h1[^>]*>Page not found<\/h1>/)
-    expect(html).toContain('href="/"')
+    expect(html).not.toContain('Analyze a pull request')
   })
 
   it.each(Object.keys(PAGES) as (keyof typeof PAGES)[])(
