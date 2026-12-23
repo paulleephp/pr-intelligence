@@ -10,7 +10,7 @@ Rules and severity are fully deterministic; no AI is involved in detection or se
 
 | Component | Technology |
 |-----------|------------|
-| Frontend Framework | Next.js App Router, built to static pages |
+| Frontend Framework | Vite + React, home and 404 pages prerendered at build time |
 | UI Library | React + TypeScript |
 | Styling | Tailwind CSS |
 | Backend Runtime | Node.js |

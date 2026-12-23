@@ -1,0 +1,41 @@
+/* Prototype only: the D26 states page. A 375px frame can't trigger the
+   640px media queries on a wide screen, so it repeats their header parts. */
+.frames {
+  display: grid;
+  gap: 32px;
+  padding-block: 40px 64px;
+}
+.frame {
+  display: grid;
+  gap: 8px;
+}
+.frame .site-header {
+  position: static;
+  margin: 0;
+  border: 1px solid var(--surface-border);
+}
+/* The phone header as the app draws it: 12px strips either side (shown in
+   the strip colour) and the header's 4px side padding. */
+.frame-375 {
+  --strip: 12px;
+  width: 375px;
+  padding: 0 var(--strip);
+  background: var(--strip-bg);
+}
+.frame-375 > .label {
+  margin-inline: calc(-1 * var(--strip));
+  background: var(--surface-page);
+}
+.frame-375 .site-header .wrap {
+  padding: 0 calc(16px - var(--strip));
+}
+.frame-375 .home {
+  margin-inline: 0;
+  padding-inline: 4px;
+}
+.frame-375 .home.is-focus {
+  outline-offset: 0;
+}
+.frame-375 .tagline {
+  display: none;
+}
