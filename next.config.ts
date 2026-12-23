@@ -19,11 +19,6 @@ const nextConfig: NextConfig = {
   experimental: { agentUpgrade: false },
   // Keeps `next dev` from writing its "nextjs-agent-rules" block into AGENTS.md.
   agentRules: false,
-  // There is no server to process images, so each one needs its final URL.
-  images: {
-    loader: 'custom',
-    loaderFile: './lib/image-loader.ts',
-  },
   turbopack: {
     rules: {
       '*.css': {
