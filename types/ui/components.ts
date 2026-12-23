@@ -1,4 +1,11 @@
-import type { Dispatch, ReactNode, Ref, SetStateAction } from 'react'
+import type {
+  ButtonHTMLAttributes,
+  Dispatch,
+  HTMLAttributes,
+  ReactNode,
+  Ref,
+  SetStateAction,
+} from 'react'
 import type { BlastRadius, BlastRadiusLevel } from '@/lib/types/diff/blast-radius'
 import type { FileToReview } from '@/lib/types/diff/files-to-review'
 import type { ReviewSize } from '@/lib/types/diff/review-size'
@@ -127,6 +134,23 @@ export interface PRLineProps {
 
 export interface BlastRadiusDetailsProps {
   blastRadius: BlastRadius
+}
+
+/** What `useHelpPopup` hands to the help button and its popup (S7-T7). */
+export interface HelpPopupState {
+  open: boolean
+  popupId: string
+  buttonProps: Pick<
+    ButtonHTMLAttributes<HTMLButtonElement>,
+    'onClick' | 'onFocus' | 'onBlur' | 'onMouseEnter' | 'onMouseLeave'
+  > & { ref: Ref<HTMLButtonElement> }
+  popupProps: Pick<HTMLAttributes<HTMLDivElement>, 'onMouseEnter' | 'onMouseLeave'> & {
+    ref: Ref<HTMLDivElement>
+  }
+}
+
+export interface HelpProps {
+  help: HelpPopupState
 }
 
 export interface LevelBadgeProps {

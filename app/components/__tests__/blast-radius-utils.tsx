@@ -40,9 +40,12 @@ export const row = (label: string) =>
 
 const LEVEL_TEXT = /^(?:Contained|Moderate|Wide)$/
 
-/** The level badge beside the section's "Blast radius" heading. */
+/**
+ * The level badge in the section's heading row. Since S7-T7 the heading shares a wrapper with
+ * its "?" button, and the badge follows that wrapper.
+ */
 export const overallBadge = () =>
-  screen.getByRole('heading', { name: 'Blast radius' }).nextElementSibling
+  screen.getByRole('heading', { name: 'Blast radius' }).parentElement?.nextElementSibling
 
 export const rowBadge = (label: string) => row(label).queryByText(LEVEL_TEXT)
 
