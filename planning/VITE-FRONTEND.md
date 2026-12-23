@@ -1,6 +1,6 @@
 # Frontend without Next.js: Vite (plan, not scheduled)
 
-**Status:** scheduled as **S7-T15** (user, 2026-12-06): after Sprint 7's prioritized tasks (S7-T6, S7-T9, S7-T7) and before S7-T14 (CSP) and S7-T4 (AI section), so later tasks no longer rely on Next.js. Sprint 6 already removed the Next.js *server* (S6-T17); this removes Next.js as the *build tool* and client runtime.
+**Status:** unblocked 2026-12-23 (S7-T7 merged, #209). Scheduled as **S7-T15** (user, 2026-12-06): after Sprint 7's prioritized tasks (S7-T6, S7-T9, S7-T7) and before S7-T14 (CSP) and S7-T4 (AI section), so later tasks no longer rely on Next.js. Sprint 6 already removed the Next.js *server* (S6-T17); this removes Next.js as the *build tool* and client runtime.
 
 ## Why
 - **Smaller page:** the Next.js client runtime (router, hydration, RSC payload) is about 49 KB gzip of the page's ~180 KB of JavaScript (build of 2026-12-04). React stays.
