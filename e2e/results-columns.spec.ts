@@ -57,8 +57,9 @@ for (const pr of [WITH_FILE_FINDINGS, NO_FILE_FINDINGS]) {
   }
 
   for (const width of [1024, 1280]) {
-    // A fixed rule can't make the columns end together (user, 2026-12-23). What it promises: the
-    // taller column fills the grid, and moving Files by type across wouldn't balance them better.
+    // A fixed rule can't make the columns end together, so this checks what it promises instead
+    // (banh-mi's review; the user chose it, 2026-12-23): the taller column fills the grid, and
+    // moving Files by type across wouldn't balance them better.
     // That only helps from the taller column, and only when the space is the card plus the gap.
     // From the shorter one it would make the difference bigger, so any space is fine there.
     test(`#${pr} at ${width} px balances the columns as well as moving Files by type can`, async ({
