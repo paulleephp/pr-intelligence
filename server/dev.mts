@@ -1,33 +1,63 @@
-// `npm run dev`: the API and `next dev` together. Arguments go to `next dev`, e.g. `-- -p 3100`.
-import { spawn } from 'node:child_process'
+// `npm run dev`: one Vite server for the pages and the API. `-- -p 3100 -H 127.0.0.1` sets the
+// port and host (Playwright's webServer uses both).
 import { existsSync } from 'node:fs'
-import { serve } from '@hono/node-server'
+import type { IncomingMessage } from 'node:http'
+import { parseArgs } from 'node:util'
+import { getRequestListener } from '@hono/node-server'
 import { createServer } from 'vite'
 
 const ENV_FILE = '.env'
+const DEFAULT_PORT = 3000
+const DEFAULT_HOST = 'localhost'
 
 if (existsSync(ENV_FILE)) {
   process.loadEnvFile(ENV_FILE)
 }
 
-const vite = await createServer({
+const { values } = parseArgs({
+  options: {
+    port: { type: 'string', short: 'p' },
+    hostname: { type: 'string', short: 'H' },
+  },
+})
+
+// The API keeps its own config (the `@` alias as the server build sees it) and is loaded on every
+// request, so changes apply without a restart.
+const api = await createServer({
   configFile: 'vite.server.config.mts',
   server: { middlewareMode: true, ws: false },
   appType: 'custom',
 })
-
-// Loads the app on every request, so changes apply without a restart.
-const handle = async (request: Request): Promise<Response> => {
-  const { app } = await vite.ssrLoadModule('/server/app.ts')
+const handleApi = getRequestListener(async (request) => {
+  const { app } = await api.ssrLoadModule('/server/app.ts')
   return app.fetch(request)
+})
+
+// The paths Caddy sends to the API in production (deploy/Caddyfile): /api/* and /health.
+const isApiRequest = ({ url = '' }: IncomingMessage): boolean => {
+  const path = url.split('?')[0]
+  return path.startsWith('/api/') || path === '/health'
 }
 
-// Port 0 picks a free one, so several dev servers can run at once. next.config.ts forwards to it.
-serve({ fetch: handle, hostname: '127.0.0.1', port: 0 }, ({ port }) => {
-  const next = spawn('next', ['dev', ...process.argv.slice(2)], {
-    stdio: 'inherit',
-    env: { ...process.env, API_ORIGIN: `http://127.0.0.1:${port}` },
-  })
-  process.once('SIGTERM', () => next.kill())
-  next.on('exit', (code) => process.exit(code ?? 0))
+const pages = await createServer({
+  configFile: 'vite.config.mts',
+  server: {
+    port: Number(values.port ?? DEFAULT_PORT),
+    host: values.hostname ?? DEFAULT_HOST,
+    strictPort: true,
+  },
+  plugins: [
+    {
+      name: 'api',
+      configureServer: (server) => {
+        server.middlewares.use((request, response, next) => {
+          if (isApiRequest(request)) handleApi(request, response)
+          else next()
+        })
+      },
+    },
+  ],
 })
+
+await pages.listen()
+pages.printUrls()
