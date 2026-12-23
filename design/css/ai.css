@@ -97,6 +97,9 @@
   font: 500 1rem var(--font-body);
   text-decoration: none;
 }
+.cta:hover {
+  background: var(--cta-bg-hover);
+}
 .alt-link {
   justify-self: start;
   font-size: 0.875rem;
