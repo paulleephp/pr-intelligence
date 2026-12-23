@@ -1,0 +1,160 @@
+/**
+ * scripts/ai-eval/part2/cases.ts (S7-T16 Part 2): the frozen cases as Claude sees them. Nothing
+ * that may hold a secret is sent: a description is dropped, a title or snippet stops the run. The
+ * cases are built inline; no data file is read.
+ */
+import { describe, expect, it } from 'vitest'
+import { textHasSecret, toEvalCases } from '../cases'
+import type { FrozenCase } from '../types'
+
+// A secret every detector run agrees on; not a real one.
+const SECRET = 'password = "hunter2hunter2X"'
+const FLAGGED_LINE = 15
+
+/** One hunk of 30 added lines, `line <i>`; `overrides` replace lines by number. */
+const patch = (overrides: Record<number, string> = {}) =>
+  [
+    '@@ -0,0 +1,30 @@',
+    ...Array.from({ length: 30 }, (_, i) => `+${overrides[i + 1] ?? `line ${i + 1}`}`),
+  ].join('\n')
+
+const frozen = (overrides: Partial<FrozenCase> = {}): FrozenCase => ({
+  n: 3,
+  source: 'https://github.com/o/r/pull/1',
+  ruleId: 'R007',
+  condition: 'eval() is called',
+  filename: 'src/a.ts',
+  line: FLAGGED_LINE,
+  finding: {
+    ruleId: 'R007',
+    severity: 'high',
+    filename: 'src/a.ts',
+    message: 'eval',
+    line: FLAGGED_LINE,
+  },
+  patch: patch(),
+  title: 'Add the parser',
+  description: 'Parses the config.',
+  label: 'confirmed',
+  labelSnippetOnly: 'unclear-from-diff',
+  reason: 'eval on user input',
+  ...overrides,
+})
+
+const lineNumbers = (snippet: string) =>
+  snippet.split('\n').map((line) => Number(line.split(' ')[1]))
+const one = (overrides: Partial<FrozenCase> = {}, context = 5) =>
+  toEvalCases([frozen(overrides)], context)[0]
+
+describe('textHasSecret', () => {
+  it.each([
+    ['a secret', SECRET, true],
+    ['a secret on a later line', `Fixes the login.\n\n${SECRET}`, true],
+    ['plain text', 'Fix the login button\nand its tests', false],
+    ['an empty text', '', false],
+  ])('finds %s: %s', (_, text, expected) => {
+    expect(textHasSecret(text, 'src/a.ts')).toBe(expected)
+  })
+})
+
+describe('toEvalCases', () => {
+  it('builds the input, expected labels and metadata of a case', () => {
+    expect(one()).toEqual({
+      id: '3',
+      input: {
+        title: 'Add the parser',
+        description: 'Parses the config.',
+        ruleId: 'R007',
+        condition: 'eval() is called',
+        filename: 'src/a.ts',
+        snippet: expect.any(String),
+      },
+      expected: { label: 'confirmed', labelSnippetOnly: 'unclear-from-diff' },
+      metadata: {
+        n: 3,
+        source: 'https://github.com/o/r/pull/1',
+        context: 5,
+        reason: 'eval on user input',
+      },
+    })
+  })
+
+  it.each([
+    [5, 10, 20],
+    [15, 1, 30],
+    [0, 15, 15],
+  ])('cuts the snippet ±%i lines around the flagged line', (context, first, last) => {
+    const { snippet } = one({}, context).input
+    const numbers = lineNumbers(snippet)
+
+    expect(numbers[0]).toBe(first)
+    expect(numbers.at(-1)).toBe(last)
+    expect(snippet.split('\n')[0]).toBe(`+line ${first}`)
+  })
+
+  describe('secrets', () => {
+    // banh-mi's case: the description may hold a secret, so it's left out and the case still runs.
+    it('drops a description with a secret, and says so in the metadata', () => {
+      const result = one({ description: `Rotates the key.\n${SECRET}` })
+
+      expect(result.input).not.toHaveProperty('description')
+      expect(result.metadata.descriptionDropped).toBe(true)
+      expect(JSON.stringify(result)).not.toContain('hunter2')
+    })
+
+    it('has no descriptionDropped without a secret, or without a description', () => {
+      expect(one().metadata).not.toHaveProperty('descriptionDropped')
+      const none = one({ description: undefined })
+
+      expect(none.input).not.toHaveProperty('description')
+      expect(none.metadata).not.toHaveProperty('descriptionDropped')
+    })
+
+    it('leaves out an empty description', () => {
+      expect(one({ description: '' }).input).not.toHaveProperty('description')
+    })
+
+    // Only the first 1,000 characters are sent, so only they are checked.
+    it('cuts a description at 1,000 characters, past which a secret is never sent', () => {
+      const result = one({ description: `${'a'.repeat(1_000)}\n${SECRET}` })
+
+      expect(result.input.description).toBe('a'.repeat(1_000))
+      expect(result.metadata).not.toHaveProperty('descriptionDropped')
+    })
+
+    it('stops the run for a title with a secret', () => {
+      expect(() => one({ title: `Add ${SECRET}` })).toThrow('Case 3: the title may hold a secret')
+    })
+
+    it('stops the run for a secret in the snippet', () => {
+      expect(() => one({ patch: patch({ 12: SECRET }) })).toThrow(
+        'Case 3: the ±5 snippet may hold a secret; not sent',
+      )
+    })
+
+    // A wider snippet can reach a line the ±5 check never saw.
+    it('checks each width again: a secret 10 lines away passes at ±5 and stops ±15', () => {
+      const withSecret = { patch: patch({ 25: SECRET }) }
+
+      expect(one(withSecret, 5).input.snippet).not.toContain('hunter2')
+      expect(() => one(withSecret, 15)).toThrow('Case 3: the ±15 snippet may hold a secret')
+    })
+
+    it('stops the whole run at the first such case, not only that case', () => {
+      expect(() => toEvalCases([frozen(), frozen({ n: 4, title: SECRET })], 5)).toThrow('Case 4')
+    })
+  })
+
+  it("stops the run when the flagged line isn't in the patch", () => {
+    const finding = { ...frozen().finding, line: 99 }
+
+    expect(() => one({ finding })).toThrow("Case 3: the flagged line isn't in the patch")
+  })
+
+  it('keeps the order and ids of several cases', () => {
+    expect(toEvalCases([frozen({ n: 9 }), frozen({ n: 2 })], 5).map((c) => c.id)).toEqual([
+      '9',
+      '2',
+    ])
+  })
+})
