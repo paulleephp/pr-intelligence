@@ -39,3 +39,9 @@ export const PAGE_WRAP =
 export const RESULTS_GRID = 'grid grid-cols-1 items-start gap-8 lg:grid-cols-2'
 
 export const RESULTS_COLUMN = 'contents lg:flex lg:min-w-0 lg:flex-col lg:gap-8'
+
+// S7.2-T8: a card shown in one place below 1024 px and in another from 1024 px. Each copy
+// is `display: none` at the other width, so screen readers and Tab follow the screen.
+export const RESULTS_CELL_BELOW_LG = 'min-w-0 lg:hidden'
+
+export const RESULTS_CELL_FROM_LG = 'hidden min-w-0 lg:block'
