@@ -74,6 +74,16 @@ Comments only, with no change in behaviour. `npm run check` passes.
 ## S7.2-T7. A CDN setting, changed on its own — **declined (user, 2026-12-23): the setting stays as it is**; added 2026-12-23
 Found while preparing #212. The brief is in the private notes (`private/HOSTING-AND-SECURITY.md`, S7.2-T7).
 
+## S7.2-T8. Results layout: balanced columns, and Files by severity only with file findings (takoyaki + galbi, S; tests kimchi); added by the user, 2026-12-23
+**Why (user, 2026-12-23, found while checking #209):** from 1024 px, D22's columns are fixed (left: Project info, Risk indicators; right: Line changes, Files by severity, Files by type), and Blast radius spans both below them. When the right column is taller, a large empty space opens under Risk indicators, about the height of Files by type in the user's screenshot. A bug makes it worse: `hasFindings = aggregate.totalFindings > 0` in `app/components/PRResults.tsx` counts R008 (the whole-PR review size), so Files by severity appears with Critical to Low all 0.
+**Decision (user, 2026-12-23):** simple, so no design-first PR: galbi updates the prototype in `design/` and takoyaki fixes `app/` in parallel, on **one branch, one PR**.
+- **Files by severity:** show it only when at least one file has a finding (D3's intent): test the file-level severity counts (`aggregate.fileSeverityCounts`), not `totalFindings`.
+- **Balance the columns** from 1024 px with a fixed rule, no masonry and no height measuring: put Files by type in whichever column the rule makes shorter, e.g. under Risk indicators when Files by severity is shown, and under Line changes when it isn't. galbi and takoyaki agree the rule; the prototype (`grid-states.html`) and the app match. Below 1024 px the one-column order stays. The skeleton follows the same rule if it shows these cards.
+- Reading order: say in the PR whether the DOM order changes, since screen readers follow it.
+**Branch:** `release-0.7.2-s7.2-t8`, owned by **takoyaki**, the only one who pushes. galbi commits `design/` changes in their own worktree and sends takoyaki the SHA; takoyaki cherry-picks it. One PR into `release-0.7.2`, titled for both.
+**Tests (kimchi, after review):** Files by severity is hidden when only R008 fired and shown with any file finding; e2e at 1024 and 1280 px: no gap taller than the grid gap under either column, with fixtures#14 and a PR with no file findings.
+**Manual checks (user):** how it looks at 1024 and 1280 px, with the PR from the screenshot.
+
 ## Also in v0.7.2 (user, 2026-12-22)
 - **S7-T39** (R001 and R002 gaps): merged (#185).
 - **D23, then S7-T40** ("Summary" sub-heading in Blast radius; briefs in `DESIGN-TASKS.md` and `SPRINT7-TASKS.md`): galbi designs D23 now; takoyaki builds S7-T40 after D23 merges.
