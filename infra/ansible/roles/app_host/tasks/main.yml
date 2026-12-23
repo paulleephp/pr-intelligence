@@ -35,7 +35,7 @@
     mode: "0640"
 
 # Caddy reads the files as root in its container. The caddy group is the one the host's own Caddy
-# used before the containers; it stays until that Caddy is removed.
+# used before the containers; the files go back to root once that group is gone.
 - name: Look for the caddy group
   ansible.builtin.getent:
     database: group
