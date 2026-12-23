@@ -394,6 +394,17 @@ p {
   .site-header .wrap {
     padding: 0 calc(16px - var(--strip));
   }
+  /* The header's side padding is only 4px here: keep the tint and the
+     focus ring inside the header (D26), so no negative side margin and the
+     ring sits on the link's edge. The lockup moves 4px right. */
+  .home {
+    margin-inline: 0;
+    padding-inline: 4px;
+  }
+  .home:focus-visible,
+  .home.is-focus {
+    outline-offset: 0;
+  }
   .tagline {
     display: none;
   }
