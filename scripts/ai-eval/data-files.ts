@@ -30,11 +30,11 @@ export const DATA_FILES_PART2 = {
   cases: 'part2-cases.jsonl',
   /** One file per run: Claude's verdict and the scores for each case. */
   run: (run: number): string => `part2-run${run}.jsonl`,
-  /** The Braintrust experiment each run wrote to, so ratings.mts can read it back. */
+  /** The Braintrust experiment each run wrote to, so ratings-cli.mts can read it back. */
   experiment: (run: number): string => `part2-run${run}-experiment.json`,
   /** The user's useful/obvious/wrong rating per case, exported from Braintrust. */
   ratings: (run: number): string => `part2-ratings-run${run}.jsonl`,
-  /** The numbers report.mts works out from the runs. */
+  /** The numbers report-cli.mts works out from the runs. */
   report: 'part2-report.json',
 } as const
 

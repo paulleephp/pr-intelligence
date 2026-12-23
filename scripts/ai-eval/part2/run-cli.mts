@@ -1,4 +1,4 @@
-// S7-T16 Part 2: `node scripts/ai-eval/part2/run.mts --run <1|2|3> [--yes]`. Without --yes it
+// S7-T16 Part 2: `node scripts/ai-eval/part2/run-cli.mts --run <1|2|3> [--yes]`. Without --yes it
 // only prints the expected cost. Keys come from the user's shell (ANTHROPIC_API_KEY or
 // `ant auth login`, and BRAINTRUST_API_KEY); see README.md.
 import { parseArgs } from 'node:util'

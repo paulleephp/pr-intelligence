@@ -1,4 +1,4 @@
-// The automatic scores for each case. Braintrust shows them per experiment; report.mts works
+// The automatic scores for each case. Braintrust shows them per experiment; report-cli.mts works
 // out the rest (unclear rate, consistency, refusals and invalid output) from the exports.
 import type { CaseExpected, CaseOutput, Verdict } from './types'
 
