@@ -90,6 +90,7 @@ jobs:
         run: ssh server "$GITHUB_SHA"
       # The job still fails, so the release gets no tag.
       - name: Go back to the live release if it isn't healthy
+        id: back
         if: failure() && steps.start.outcome == 'failure' && steps.live.outputs.sha != ''
         env:
           LIVE: ${{ steps.live.outputs.sha }}
@@ -99,6 +100,21 @@ jobs:
       - name: Remove the SSH key
         if: always()
         run: rm -rf ~/.ssh
+      # The pages are cached at the CDN's edge (infra/terraform/cache.tf). Both releases' pages go,
+      # so no visitor gets the old HTML. If this fails, the job fails and the release gets no tag.
+      - name: Purge the pages from the CDN
+        env:
+          CLOUDFLARE_PURGE_TOKEN: ${{ secrets.CLOUDFLARE_PURGE_TOKEN }}
+          CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+          LIVE: ${{ steps.live.outputs.sha }}
+        run: deploy/purge-html.sh "$GITHUB_SHA" ${LIVE:+"$LIVE"}
+      - name: Purge the pages after going back
+        if: failure() && steps.back.outcome == 'success'
+        env:
+          CLOUDFLARE_PURGE_TOKEN: ${{ secrets.CLOUDFLARE_PURGE_TOKEN }}
+          CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+          LIVE: ${{ steps.live.outputs.sha }}
+        run: deploy/purge-html.sh "$LIVE" "$GITHUB_SHA"
       - name: Check the live site
         run: deploy/check-site.sh "$GITHUB_SHA"
 

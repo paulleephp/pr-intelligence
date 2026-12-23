@@ -7,7 +7,7 @@ Its own release, after Sprint 7 + 7.1 (user, 2026-12-20).
 - **v0.7.2:** the rest, on branch `release-0.7.2`, made from `main` on 2026-12-21. Task PRs target it.
  Sprint 7 tasks that weren't finished keep their S7 IDs, and their PRs target `sprint-7.2` too.
 
-## S7.2-T1. Cache the HTML pages at the CDN's edge (boba, S); added by the user, 2026-12-20
+## S7.2-T1. Cache the HTML pages at the CDN's edge (boba, S): **merged (#212, 2026-12-23)**; pages without a query string are cached at the edge, and each deploy and rollback clears both releases' pages by URL; the user's checks after the apply and the first deploy are on the board; added by the user, 2026-12-20
 Hashed files are already served from the CDN's edge, but every page load still fetches its HTML from the server. A cache rule (Terraform) keeps the pages at the edge, and each deploy and rollback clears that cache, so visitors never get old pages. The brief is in the private notes (`private/HOSTING-AND-SECURITY.md`, S7.2-T1). The workflow changes go to the user to commit.
 
 ## S7.2-T2. Paths after the design CSS move (takoyaki, XS; kimchi for the test comment): merged (#198, 2026-12-22); added by the user, 2026-12-20
@@ -70,6 +70,19 @@ Comments only, with no change in behaviour. `npm run check` passes.
 **Acceptance:** no `patch` anywhere in the analysis response; the page shows the same results; `npm run check`, `npx tsc --noEmit` and the tests pass; `npm run e2e` once. Report next.js #103355's response size before and after to mochi.
 **Tests (kimchi):** the exact-key test from S7.2-T5 also covers the `changedFiles` entries; tests that read `patch` from the response move to the server-side functions.
 **Manual checks:** none beyond e2e.
+
+## S7.2-T7. A CDN setting, changed on its own — **declined (user, 2026-12-23): the setting stays as it is**; added 2026-12-23
+Found while preparing #212. The brief is in the private notes (`private/HOSTING-AND-SECURITY.md`, S7.2-T7).
+
+## S7.2-T8. Results layout: balanced columns, and Files by severity only with file findings (takoyaki + galbi, S; tests kimchi); added by the user, 2026-12-23
+**Why (user, 2026-12-23, found while checking #209):** from 1024 px, D22's columns are fixed (left: Project info, Risk indicators; right: Line changes, Files by severity, Files by type), and Blast radius spans both below them. When the right column is taller, a large empty space opens under Risk indicators, about the height of Files by type in the user's screenshot. A bug makes it worse: `hasFindings = aggregate.totalFindings > 0` in `app/components/PRResults.tsx` counts R008 (the whole-PR review size), so Files by severity appears with Critical to Low all 0.
+**Decision (user, 2026-12-23):** simple, so no design-first PR: galbi updates the prototype in `design/` and takoyaki fixes `app/` in parallel, on **one branch, one PR**.
+- **Files by severity:** show it only when at least one file has a finding (D3's intent): test the file-level severity counts (`aggregate.fileSeverityCounts`), not `totalFindings`.
+- **Balance the columns** from 1024 px with a fixed rule, no masonry and no height measuring: put Files by type in whichever column the rule makes shorter, e.g. under Risk indicators when Files by severity is shown, and under Line changes when it isn't. galbi and takoyaki agree the rule; the prototype (`grid-states.html`) and the app match. Below 1024 px the one-column order stays. The skeleton follows the same rule if it shows these cards.
+- Reading order: say in the PR whether the DOM order changes, since screen readers follow it.
+**Branch:** `release-0.7.2-s7.2-t8`, owned by **takoyaki**, the only one who pushes. galbi commits `design/` changes in their own worktree and sends takoyaki the SHA; takoyaki cherry-picks it. One PR into `release-0.7.2`, titled for both.
+**Tests (kimchi, after review):** Files by severity is hidden when only R008 fired and shown with any file finding; e2e at 1024 and 1280 px: no gap taller than the grid gap under either column, with fixtures#14 and a PR with no file findings.
+**Manual checks (user):** how it looks at 1024 and 1280 px, with the PR from the screenshot.
 
 ## Also in v0.7.2 (user, 2026-12-22)
 - **S7-T39** (R001 and R002 gaps): merged (#185).

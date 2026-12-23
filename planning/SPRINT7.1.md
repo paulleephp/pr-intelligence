@@ -16,7 +16,7 @@ The brief is in the private notes (`private/HOSTING-AND-SECURITY.md`, S7.1-T1). 
 
 Workflow file changes go to the user to commit. Rollout steps and manual checks go to the user through banh-mi and mochi, not into the PR.
 
-## S7.1-T2. Remove the old deploy scripts (boba, XS): **go now (user, 2026-12-22)**; was due a week after the S7.1-T1 cutover; user OK, 2026-12-20
+## S7.1-T2. Remove the old deploy scripts (boba, XS): **merged (#210, 2026-12-23)**, with the Ansible `cutover` role too (it only restarted the old units); the user cleans up the server; go given 2026-12-22; was due a week after the S7.1-T1 cutover; user OK, 2026-12-20
 Part D of the private S7.1-T1 brief. Delete these:
 - `deploy/setup.sh`, `deploy/server-setup.sh` and `deploy/release.sh`;
 - `deploy/tls.caddy` and `deploy/tls-origin.caddy`;

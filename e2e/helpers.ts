@@ -15,6 +15,8 @@ export const changedFiles = (page: Page) => card(page, /^Changed files \(\d+\)$/
 
 export const filesToLookAt = (page: Page) => card(page, /^Files to look at \(\d+\)$/)
 
+export const blastRadius = (page: Page) => card(page, /^Blast radius$/)
+
 /** Analyzes a PR from the landing page and waits for its report. */
 export const analyze = async (page: Page, url: string): Promise<void> => {
   await page.goto('/')

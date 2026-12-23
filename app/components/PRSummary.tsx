@@ -5,6 +5,8 @@ import { PR_STATE_STYLES } from './_lib/file-display'
 import { formatShortDate, formatTimestamp } from './_lib/format'
 import { SEVERITY_ORDER } from './_lib/severity'
 import { CARD, LABEL } from './_lib/surfaces'
+import { useHelpPopup } from './_lib/use-help-popup'
+import { BlastRadiusHelpButton, BlastRadiusHelpPopup } from './blast-radius/BlastRadiusHelp'
 import { LevelBadge } from './blast-radius/LevelBadge'
 import { StatTile } from './report/StatTile'
 import { SeverityBadge } from './severity/SeverityBadge'
@@ -20,6 +22,7 @@ export function PRSummary({ report }: PRSummaryProps) {
   const linesChanged = totalLinesAdded + totalLinesRemoved
   const { repository } = metadata
   const opened = formatShortDate(metadata.createdAt)
+  const help = useHelpPopup()
 
   return (
     <section className={CARD}>
@@ -84,7 +87,8 @@ export function PRSummary({ report }: PRSummaryProps) {
       </div>
 
       {/* D16: four tiles, 2 × 2 on phones; Blast radius shows only its level here. */}
-      <div className="mt-6 grid grid-cols-2 gap-4 min-[641px]:grid-cols-4">
+      {/* The Blast radius help hangs from the whole tile row (D15). */}
+      <div className="relative mt-6 grid grid-cols-2 gap-4 min-[641px]:grid-cols-4">
         <StatTile label="Files changed" value={changedCount} />
         <StatTile
           label="Lines changed"
@@ -92,7 +96,16 @@ export function PRSummary({ report }: PRSummaryProps) {
           hint={`+${totalLinesAdded} / −${totalLinesRemoved}`}
         />
         <StatTile label="Risk findings" value={totalFindings} />
-        <StatTile label="Blast radius" value={<LevelBadge level={blastRadius.level} />} />
+        <StatTile
+          label={
+            <span className="flex items-center gap-1">
+              Blast radius
+              <BlastRadiusHelpButton help={help} />
+            </span>
+          }
+          value={<LevelBadge level={blastRadius.level} />}
+        />
+        <BlastRadiusHelpPopup help={help} />
       </div>
 
       {totalFindings > 0 && (
