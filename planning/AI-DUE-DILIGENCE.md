@@ -56,3 +56,6 @@ Judged on snippet + title + description, 7 of the 30 labels change, all from unc
 ### Part 2, more unclear cases (user said yes, 2026-12-23; boba)
 Six likely-harmless cases swapped for real hits that the title and description don't settle, one rule each kept at 6 cases: #4 → hitalent.in#60 (R002), #11 → scripts_documentation#75 (R012), #17 → event-booking-platform#4 (R013), #18 → 39A_web_prateek#4 (R013), #22 → jtappi/main#70 (R015), #28 → node-psp#1 (R016), all unclear-from-diff. Mix: 12 likely-harmless, 9 unclear-from-diff, 7 confirmed, 2 worse-than-rule. The secret scan found nothing in the 26 descriptions. **Confirmed by the user (2026-12-23);** boba freezes the set (Braintrust and the private Hugging Face dataset) and writes the run script.
 
+### Part 2 run script merged (#217, 2026-12-23)
+The user runs it with their own keys: steps in `scripts/ai-eval/README.md`, "Part 2", and on card 280.
+
