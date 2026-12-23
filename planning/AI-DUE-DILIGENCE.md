@@ -36,3 +36,6 @@ No AI, no key. Our analysis over 30 merged PRs from 6 public JS/TS repositories,
 2. ~~Scan snippets for secrets with comments kept.~~ **Yes (user, 2026-12-22):** added to S7-T1 step 6. The secret detectors strip comments, so a key in a commented line inside the ±5 window would otherwise be sent.
 3. **"Schema" paths:** S7-T1 excludes them, but there's no schema path pattern yet.
 4. **R007 is the only file exclusion left,** since R003, R004 and R009 are retired; S7-T1's brief still lists all four.
+
+## Part 2 (planned, user 2026-12-23)
+Runs by script with the user's own key (eval only), in Braintrust, on 25–30 labelled findings; tests the "Ask Claude" prompt and the context size. Plan: `SPRINT7-TASKS.md`, S7-T16 "Part 2 runs". Part 3 later.
