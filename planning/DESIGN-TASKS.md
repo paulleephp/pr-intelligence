@@ -373,3 +373,10 @@ Update the AI section prototypes from D2 and D18 (`design/ai-assessment.html`, `
 - **Add:** "Ask Claude", which copies the prompt and opens Claude with it filled in. Lay out how the visitor picks Claude Desktop or Claude on the web (e.g. one main button and a second link), a line saying Claude opens with the prompt ready and nothing is sent until they press send, and the long-prompt state (over about 14,000 characters: Claude opens empty and the visitor pastes).
 - Wording: never "API key" or "bring your own key"; name Claude, not "AI provider".
 **Review:** banh-mi against `SPRINT7.md` "Reshaped"; the user's merge approves it. Then takoyaki builds S7-T4.
+**In review (#215, into `release-0.8.0`, 2026-12-23); decisions beyond the brief (galbi):**
+- **Web first:** the main "Ask Claude" button opens Claude on the web (`claude.ai/new?q=`, new tab); the link under it reads "Use the Claude Desktop app instead" (`claude://`). If Desktop isn't installed, `claude://` does nothing, while the web's worst case is an empty box and a paste. If the user's check shows `q` doesn't work on the web, swap them.
+- **`excluded-test`** sits in "Not sent, on purpose" as "Not sent: test code", reason "Test and fixture code isn't sent to AI." (draft, for the user to confirm); the list's note reads "…the rule's answer is complete, or the code is a test."
+- New copy names Claude; the heading "AI assessment" and the spec's fixed not-sent reasons ("…never sent to AI") stay.
+- **Added states:** "Nothing in this PR can be sent to AI" (in the spec, missing from the prototype); the line shown after pressing Ask Claude, with "Nothing opened? Paste it…"; the same for a long prompt; "Couldn't copy the prompt" when the browser blocks the clipboard.
+- `ai-results.html` is deleted (kept in git history); the 30 KB state has text only, no meter.
+- Figma isn't synced for D25.
