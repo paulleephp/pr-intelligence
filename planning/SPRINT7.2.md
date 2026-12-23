@@ -49,7 +49,7 @@ Comments only, with no change in behaviour. `npm run check` passes.
 
 **Acceptance:** `npm run check` passes. **Tests:** none. **Manual checks:** none.
 
-## S7.2-T5. No null slots: the per-file reports leave the analysis response (boba, S; tests kimchi); added by the user, 2026-12-22
+## S7.2-T5. No null slots: the per-file reports leave the analysis response (boba, S; tests kimchi): **merged (#204, 2026-12-22)**; added by the user, 2026-12-22
 **Why (user, 2026-12-22):** "when nothing is found, the analysis must not list it as `\"something\": null`. The absence of a key means nothing was found." Every scanned JS/TS file sends a `code` entry with 5 null slots and a `secret` entry with 4, plus a `category` entry, often empty. boba measured on the 30 PRs in #203: next.js #103355 goes from 126 KB to 58 KB raw (8.2 KB to 4.7 KB gzipped) just by dropping the all-null entries.
 **Decision (user, 2026-12-22): remove the lists.** The page never reads `analysis.code`, `analysis.secret` or `analysis.category`, and the same findings are already in `aggregate.findings`.
 - Take `code`, `secret` and `category` out of the analysis response: the type (`lib/types/pr/metadata.ts`) and the Zod schema (`lib/schemas/pr-analysis.ts`). `analyzeDiff` may still build the per-file reports internally to make `aggregate`; they just aren't returned.
@@ -62,7 +62,7 @@ Comments only, with no change in behaviour. `npm run check` passes.
 **Tests (kimchi):** tests that assert the per-file reports in the response move to the internal functions or to `aggregate.findings`; the schema rejects nothing the page needs.
 **Manual checks:** none beyond e2e (`npm run e2e`, once).
 
-## S7.2-T6. The diffs leave the analysis response (boba, S; tests kimchi); added by the user, 2026-12-22
+## S7.2-T6. The diffs leave the analysis response (boba, S; tests kimchi): **merged (#211, 2026-12-23)**, next.js #103355's response 1.08 MB → 55 KB; added by the user, 2026-12-22
 **Why (user, 2026-12-22):** "if PR diffs are not used in frontend, ... not needed". `changedFiles[].patch` is 89% of the analysis response (next.js #103355: about 1.06 MB of 1.08 MB, boba's S7.2-T5 measurement), and nothing under `app/` reads it.
 - The server keeps using the patches for the analysis; only the response changes. Each `changedFiles` entry in the response has `filename`, `status`, `additions` and `deletions`, nothing else. Use a separate response type and Zod schema for it, so the server-side `ChangedFile` (with `patch`) stays as it is.
 - Nothing else in the response changes. The AI payload (S7-T1, S7-T3) is built on the server and doesn't need patches in the response.
@@ -74,7 +74,7 @@ Comments only, with no change in behaviour. `npm run check` passes.
 ## S7.2-T7. A CDN setting, changed on its own — **declined (user, 2026-12-23): the setting stays as it is**; added 2026-12-23
 Found while preparing #212. The brief is in the private notes (`private/HOSTING-AND-SECURITY.md`, S7.2-T7).
 
-## S7.2-T8. Results layout: balanced columns, and Files by severity only with file findings (takoyaki + galbi, S; tests kimchi); added by the user, 2026-12-23
+## S7.2-T8. Results layout: balanced columns, and Files by severity only with file findings (takoyaki + galbi, S; tests kimchi): **merged (#213, 2026-12-23)**; added by the user, 2026-12-23
 **Why (user, 2026-12-23, found while checking #209):** from 1024 px, D22's columns are fixed (left: Project info, Risk indicators; right: Line changes, Files by severity, Files by type), and Blast radius spans both below them. When the right column is taller, a large empty space opens under Risk indicators, about the height of Files by type in the user's screenshot. A bug makes it worse: `hasFindings = aggregate.totalFindings > 0` in `app/components/PRResults.tsx` counts R008 (the whole-PR review size), so Files by severity appears with Critical to Low all 0.
 **Decision (user, 2026-12-23):** simple, so no design-first PR: galbi updates the prototype in `design/` and takoyaki fixes `app/` in parallel, on **one branch, one PR**.
 - **Files by severity:** show it only when at least one file has a finding (D3's intent): test the file-level severity counts (`aggregate.fileSeverityCounts`), not `totalFindings`.

@@ -133,6 +133,7 @@ Landing page only, except the printer, which also shows while "Analyzing PR" run
 
 - **No redundant ARIA roles** (user, 2026-12-02; W3C's first rule of ARIA). Use native elements for their meaning (`<table>`, `<ul>`, `<button>`, `<dl>`) and don't add `role` attributes that repeat or restore it. Don't switch off Biome's `noRedundantRoles` or other a11y lint rules to make room for them.
 - **Don't change `display` on table elements.** A different layout at another width is a separate element (e.g. a list on phones), hidden with `display: none` outside its range, so only one is in the accessibility tree.
+- **A card that sits in a different place at another width is rendered once per place,** each copy hidden with `display: none` outside its range, never moved with CSS `order` or grid placement, so screen readers and Tab follow the screen (S7.2-T8: Files by type in the results grid; rule in `docs/DESIGN-DECISIONS.md`, "Results grid").
 - Labels a screen reader needs but the design doesn't show go in visually hidden text (a CSS class), not in ARIA attributes, where a native element can carry them.
 - Never show severity or verdicts by color alone (see "Severity").
 
