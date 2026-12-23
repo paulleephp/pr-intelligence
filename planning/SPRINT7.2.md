@@ -85,7 +85,7 @@ Found while preparing #212. The brief is in the private notes (`private/HOSTING-
 **Tests (kimchi, after review):** Files by severity is hidden when only R008 fired and shown with any file finding; e2e at 1024 and 1280 px, with fixtures#14 and a PR with no file findings: the taller column fills the grid, and moving Files by type to the other column wouldn't balance them better (user, 2026-12-23, replacing "no gap taller than the grid gap": a fixed rule can't make the columns end together).
 **Manual checks (user):** how it looks at 1024 and 1280 px, with the PR from the screenshot.
 
-## S7.2-T9. Markdown leaves the review: one "not scanned" line, naming AI spec folders (boba + takoyaki, S; tests kimchi); added by the user, 2026-12-23
+## S7.2-T9. Markdown leaves the review: one "not scanned" line, naming AI spec folders (boba + takoyaki, S; tests kimchi) — **dropped (user, 2026-12-23): #216 closed without merging and all its work thrown out**; kept below as a record; added by the user, 2026-12-23
 **Why (user, 2026-12-23):** on PRs like impulzo/sigi_agrisas#129, AI-written Markdown swamps the review: 22 `.md` files (720 lines) against 21 JS/TS files (508 lines), all from OpenSpec's per-change `proposal.md`, `design.md`, `tasks.md` and `specs/` folders. "md files do not need to be accounted for the overall state of the PR analysis… I don't think these md or mdx requires review." Flagging them helps, since they aren't scanned.
 - **`.md` and `.mdx` files leave "Files to review"** and every count and total of the analysis (files by type, line changes, file counts, review size is already JS/TS only). No content is read.
 - **One whole-PR line instead, with no severity:** e.g. "22 Markdown files, not scanned (OpenSpec: 4 changes)". It names AI spec folders found by path only: `openspec/`, `.kiro/specs/`, `.specify/` (path list in `lib/diff/regex/paths.ts`; a plain list, not a regex, if that's simpler). Changes counted by their folder under `openspec/changes/` (archived ones included). No line when the PR has no Markdown.
@@ -96,7 +96,7 @@ Found while preparing #212. The brief is in the private notes (`private/HOSTING-
 **Branch:** `release-0.7.2-s7.2-t9`, owned by boba (backend first: the response carries the Markdown summary); takoyaki sends the frontend commits by SHA. One PR.
 **Docs (mochi, on merge):** DESIGN-DECISIONS (scope), FEATURES, and KNOWN-LIMITATIONS: a JS/TS file renamed to `.md` leaves the review along with its removed code (banh-mi, #216 review).
 
-## S7.2-T10. Header mark and wordmark link home (takoyaki, XS; tests kimchi); added by the user, 2026-12-23
+## S7.2-T10. Header mark and wordmark link home (takoyaki, XS; tests kimchi) — **unblocked: D26 merged (#218, 2026-12-23)**; added by the user, 2026-12-23
 **Depends on:** D26 merged (galbi's hover and focus look); #214 merged (done; it touches `app/components/Header.tsx` and `Header.test.tsx`).
 The mark and "PR Intelligence" wordmark become one link to `/` on every page, the 404 page included. Accessible name "PR Intelligence, home" or as D26 shows; the GitHub link stays. **Release (user, 2026-12-23): v0.7.2.**
 
