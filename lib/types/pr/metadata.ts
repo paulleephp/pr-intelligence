@@ -54,9 +54,6 @@ export interface CodeReportArg {
 export interface PRAnalysis {
   unscannedFiles: UnscannedFile[]
   filesToReview: FileToReview[]
-  secret: SecretAnalysis[]
-  category: CategoryAnalysis[]
-  code: CodeAnalysis[]
   fileTypes: Record<string, FileType>
   reviewSize: ReviewSize
   aggregate: PRAggregate

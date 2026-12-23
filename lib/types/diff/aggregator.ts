@@ -1,8 +1,9 @@
-import type { PRAnalysis } from '../pr/metadata'
+import type { CategoryAnalysis, CodeAnalysis, PRAnalysis, SecretAnalysis } from '../pr/metadata'
 
+// The per-file reports are built only to make `aggregate`; they aren't in the response (S7.2-T5).
 export interface AggregateArgs {
-  secretReports: PRAnalysis['secret']
-  categoryReports: PRAnalysis['category']
-  codeReports: PRAnalysis['code']
+  secretReports: SecretAnalysis[]
+  categoryReports: CategoryAnalysis[]
+  codeReports: CodeAnalysis[]
   reviewSize?: PRAnalysis['reviewSize']
 }

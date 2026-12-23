@@ -23,6 +23,21 @@ Rule: components render the same on the server and in the browser; `window`, `ma
 - **Fonts:** Fontsource packages (`@fontsource-variable/ibm-plex-sans`, `@fontsource/ibm-plex-sans-condensed` 600, `@fontsource/ibm-plex-mono` 400, Latin only), preloaded in `index.html`, plus the `fontaine` Vite plugin for fallback metrics (no layout jump). Same files as `next/font` serves today, so no size change; the size saving came from D17/S7-T13.
 - **Metadata and icon:** `<title>`, description and `icon.svg` move into `index.html` / `public/`.
 
+## Re-review after Docker, Terraform and the CDN (mochi, 2026-12-22)
+The plan above predates S7.1-T1 (Docker Compose, Terraform, the CDN). Still valid: the reasons, the prerender, and the build contract (`npm run build` makes `build/server.js` and `build/site/`, which the Dockerfile copies unchanged). Changes to the tasks below:
+- **V1, Caddy (in the repo now, `deploy/Caddyfile`, built into the `web` image):** the one-year `immutable` header moves from `/_next/static/*` to `/assets/*`; keep `respond /_next/image* 404` and answer other `/_next/*` with 404 too.
+- **V1, the live-site check (`deploy/check-site.sh`, run by the deploy and rollback workflows):** look for `/assets/…js` instead of `/_next/static/…js`, or the first deploy fails its own check.
+- **V2, CI:** remove `npx next typegen` from `.github/workflows/ci.yml`. A workflow file: the user commits it, landing with the PR.
+- **V2, dev server:** `server/dev.mts` already runs Vite for the API beside `next dev`, so V2 is smaller: serve the page from the same Vite server and drop `next dev`, `next.config.ts` and its rewrites. Keep `npm run dev -- -p <port> -H <host>` working: Playwright's `webServer` uses it (port 3210).
+- **V3:** about 6 app files plus `lib/image-loader.ts` import from `next/`, not 8.
+- **V4:** run `npm run e2e` once (recorded data).
+- **V1, CDN purge and cache rule (S7.2-T1, #212):** the purge script and the cache rule leave out `/_next/static/`; switch both to `/assets/` (and keep `/_next/` excluded until no old tab can ask for it).
+- **CDN order:** once S7.2-T1 keeps HTML at the edge, an old cached page would point at `/_next/static/` files the new image lacks. S7.2-T1 (with its purge on every deploy and rollback) goes **before** S7-T15.
+- **Open tabs during the switch:** a tab opened before the deploy may ask for old `/_next/static/` chunks and fail until reloaded. Accepted once (proposal; the user decides); S7-T11 (keeping old chunks) stays paused.
+- **Not touched:** the old deploy scripts (`deploy/release.sh`, `setup.sh` and the rest), which S7.1-T2 removes now.
+- **The AI section no longer needs Vite first:** "Ask Claude" (2026-12-22) loads no SDK and needs no `api.anthropic.com` in the CSP. S7-T14 (CSP) still comes after S7-T15, for the inline scripts.
+- **Measure again:** the 49 KB figure is from 2026-12-04; V1 measures the current build once.
+
 ## Tasks (estimate 3–4 agent days)
 | # | Work | Who | Size |
 |---|------|-----|------|
