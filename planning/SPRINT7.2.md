@@ -85,6 +85,15 @@ Found while preparing #212. The brief is in the private notes (`private/HOSTING-
 **Tests (kimchi, after review):** Files by severity is hidden when only R008 fired and shown with any file finding; e2e at 1024 and 1280 px, with fixtures#14 and a PR with no file findings: the taller column fills the grid, and moving Files by type to the other column wouldn't balance them better (user, 2026-12-23, replacing "no gap taller than the grid gap": a fixed rule can't make the columns end together).
 **Manual checks (user):** how it looks at 1024 and 1280 px, with the PR from the screenshot.
 
+## S7.2-T9. Markdown leaves the review: one "not scanned" line, naming AI spec folders (boba + takoyaki, S; tests kimchi); added by the user, 2026-12-23
+**Why (user, 2026-12-23):** on PRs like impulzo/sigi_agrisas#129, AI-written Markdown swamps the review: 22 `.md` files (720 lines) against 21 JS/TS files (508 lines), all from OpenSpec's per-change `proposal.md`, `design.md`, `tasks.md` and `specs/` folders. "md files do not need to be accounted for the overall state of the PR analysis… I don't think these md or mdx requires review." Flagging them helps, since they aren't scanned.
+- **`.md` and `.mdx` files leave "Files to review"** and every count and total of the analysis (files by type, line changes, file counts, review size is already JS/TS only). No content is read.
+- **One whole-PR line instead, with no severity:** e.g. "22 Markdown files, not scanned (OpenSpec: 4 changes)". It names AI spec folders found by path only: `openspec/`, `.kiro/specs/`, `.specify/` (path list in `lib/diff/regex/paths.ts`; a plain list, not a regex, if that's simpler). Changes counted by their folder under `openspec/changes/` (archived ones included). No line when the PR has no Markdown.
+- Where the line sits and its wording: takoyaki proposes, next to the other "not scanned" information; galbi updates `design/` on the same branch by SHA if the user wants it designed (as S7.2-T8).
+- Absence means not found: no `markdown: null` or zero-count fields; leave the key out.
+**Branch:** `release-0.7.2-s7.2-t9`, owned by boba (backend first: the response carries the Markdown summary); takoyaki sends the frontend commits by SHA. One PR.
+**Docs (mochi, on merge):** DESIGN-DECISIONS (scope), FEATURES, KNOWN-LIMITATIONS if a gap appears.
+
 ## Also in v0.7.2 (user, 2026-12-22)
 - **S7-T39** (R001 and R002 gaps): merged (#185).
 - **D23, then S7-T40** ("Summary" sub-heading in Blast radius; briefs in `DESIGN-TASKS.md` and `SPRINT7-TASKS.md`): galbi designs D23 now; takoyaki builds S7-T40 after D23 merges.
