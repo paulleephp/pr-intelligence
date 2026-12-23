@@ -50,3 +50,6 @@ Runs by script with the user's own key (eval only), in Braintrust, on 25–30 la
 - R002 also fires on added checks, not only removed ones.
 - R013 misses a cost-constant change (`SALT_ROUNDS = 8`) on a line that doesn't name the library.
 
+### Part 2, with the PR title and description (boba, 2026-12-23)
+Judged on snippet + title + description, 7 of the 30 labels change, all from unclear-from-diff: #1, #3, #8, #17, #20 and #28 become likely-harmless; #14 (sigi_agrisas#129) becomes confirmed (the description says the bcrypt cost went 10 → 8). New mix: 18 likely-harmless, 7 confirmed, 2 worse-than-rule, 3 unclear-from-diff. Each case keeps its snippet-only label too, so both prompts can be scored. The proposed secret scan found nothing in the 28 descriptions. Hand-written H1–H5 got hand-written titles and descriptions; H1 pairs a harmless-sounding title with a removed admin check, to test whether Claude trusts the title.
+
