@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import type { PRSummaryProps } from '@/types/ui/components'
 import { countChangedFiles } from './_lib/change-summary'
 import { PR_STATE_STYLES } from './_lib/file-display'
@@ -6,6 +5,7 @@ import { formatShortDate, formatTimestamp } from './_lib/format'
 import { SEVERITY_ORDER } from './_lib/severity'
 import { CARD, LABEL } from './_lib/surfaces'
 import { useHelpPopup } from './_lib/use-help-popup'
+import { Avatar } from './Avatar'
 import { BlastRadiusHelpButton, BlastRadiusHelpPopup } from './blast-radius/BlastRadiusHelp'
 import { LevelBadge } from './blast-radius/LevelBadge'
 import { StatTile } from './report/StatTile'
@@ -53,11 +53,10 @@ export function PRSummary({ report }: PRSummaryProps) {
             </h2>
           </div>
           <div className="flex items-center gap-2 text-secondary">
-            <Image
+            <Avatar
               src={metadata.user.avatar_url}
               alt={metadata.user.login}
-              width={24}
-              height={24}
+              size={24}
               className="rounded-full"
             />
             <span>

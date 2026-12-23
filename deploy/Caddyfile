@@ -61,8 +61,9 @@ prrev.you {
 		header @not_allowed Allow "GET, HEAD"
 		respond @not_allowed 405
 
-		# Only releases from before the static pages could process images.
-		respond /_next/image* 404
+		# Next.js paths: none since the Vite build (S7-T15). Old /_next/image URLs and old tabs'
+		# chunks get a 404 here rather than the 404 page.
+		respond /_next/* 404
 
 		# The pages and their files, built into this image.
 		@file {
@@ -76,7 +77,7 @@ prrev.you {
 			rewrite {file_match.relative}
 			header Cache-Control no-cache
 			# These have a hash in their name, so they never change.
-			header /_next/static/* Cache-Control "public, max-age=31536000, immutable"
+			header /assets/* Cache-Control "public, max-age=31536000, immutable"
 			file_server {
 				root /srv/site
 			}
