@@ -27,3 +27,9 @@ export const confidentWrong = ({ output, expected }: ScorerArgs): Score => ({
 })
 
 export const SCORERS = [accuracy, accuracySnippetOnly, confidentWrong]
+
+/** Scores that don't apply (null) are left out of the export. */
+export const appliedScores = (scores: Record<string, number | null>): Record<string, number> =>
+  Object.fromEntries(
+    Object.entries(scores).filter((entry): entry is [string, number] => entry[1] !== null),
+  )

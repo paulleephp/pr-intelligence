@@ -17,8 +17,8 @@ export interface EvalCase {
 
 export const readCases = (): FrozenCase[] => readJsonl<FrozenCase>(DATA_FILES_PART2.cases)
 
-// The title and description go through the same detectors as the snippet, line by line.
-const textHasSecret = (text: string, filename: string): boolean =>
+/** The title and description go through the same detectors as the snippet, line by line. */
+export const textHasSecret = (text: string, filename: string): boolean =>
   hasSecret(
     text
       .split('\n')

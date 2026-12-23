@@ -89,31 +89,30 @@ const ratingsOf = (run: number) => {
   )
 }
 
-const summarizeRun = (run: number, records: RunRecord[]) => {
-  const ratings = ratingsOf(run)
-  return {
-    cases: records.length,
-    context: records[0]?.context,
-    ...accuracy(records, (r) => r.label),
-    accuracySnippetOnly: accuracy(records, (r) => r.labelSnippetOnly).accuracy,
-    accuracyByRule: byRule(records),
-    unclearRate: share(
-      countWhere(records, (r) => r.verdict === 'unclear-from-diff'),
-      records.length,
-    ),
-    refusals: countWhere(records, (r) => r.verdict === 'refusal'),
-    invalid: countWhere(records, (r) => r.verdict === 'invalid'),
-    errors: countWhere(records, (r) => r.verdict === 'error'),
-    fallbacks: countWhere(records, (r) => isAnswered(r) && r.fallback === true),
-    confidentlyWrong: records
-      .filter((r) => REAL_RISK.includes(r.label) && r.verdict === 'likely-harmless')
-      .map(ref),
-    ...(ratings && { ratings }),
-    usage: usage(records),
-  }
-}
+/** One run's numbers; ratings are the user's counts, when exported. */
+export const summarizeRun = (records: RunRecord[], ratings?: Record<string, number>) => ({
+  cases: records.length,
+  context: records[0]?.context,
+  ...accuracy(records, (r) => r.label),
+  accuracySnippetOnly: accuracy(records, (r) => r.labelSnippetOnly).accuracy,
+  accuracyByRule: byRule(records),
+  unclearRate: share(
+    countWhere(records, (r) => r.verdict === 'unclear-from-diff'),
+    records.length,
+  ),
+  refusals: countWhere(records, (r) => r.verdict === 'refusal'),
+  invalid: countWhere(records, (r) => r.verdict === 'invalid'),
+  errors: countWhere(records, (r) => r.verdict === 'error'),
+  fallbacks: countWhere(records, (r) => isAnswered(r) && r.fallback === true),
+  confidentlyWrong: records
+    .filter((r) => REAL_RISK.includes(r.label) && r.verdict === 'likely-harmless')
+    .map(ref),
+  ...(ratings && { ratings }),
+  usage: usage(records),
+})
 
-const compare = (first: RunRecord[], second: RunRecord[]) => {
+/** How often two runs give the same verdict, and the cases where they don't. */
+export const compare = (first: RunRecord[], second: RunRecord[]) => {
   const verdicts = new Map(second.map((r) => [r.n, r.verdict]))
   const differ = first.filter((r) => verdicts.get(r.n) !== r.verdict)
   return {
@@ -133,7 +132,9 @@ export const buildReport = () => {
   )
   const [a, b] = CONSISTENCY_PAIR.map((run) => runs.get(run))
   return {
-    runs: Object.fromEntries([...runs].map(([run, records]) => [run, summarizeRun(run, records)])),
+    runs: Object.fromEntries(
+      [...runs].map(([run, records]) => [run, summarizeRun(records, ratingsOf(run))]),
+    ),
     ...(a && b && { consistency: compare(a, b) }),
   }
 }

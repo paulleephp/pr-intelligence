@@ -1,7 +1,7 @@
 // The one human-review score the user rates each answer with in Braintrust: useful, obvious or
 // wrong (S7-T16 Part 2). The SDK has no call for project scores, so this uses Braintrust's
 // REST API, which returns the existing score unchanged if the project already has one by that name.
-import type { Rating } from './types'
+import type { Rating, RatingRecord } from './types'
 
 const PROJECT_SCORE_URL = 'https://api.braintrust.dev/v1/project_score'
 
@@ -33,4 +33,20 @@ export const ensureHumanReviewScore = async (projectId: string): Promise<void> =
   if (!response.ok) {
     throw new Error(`Braintrust didn't add the "${HUMAN_REVIEW_SCORE}" score: ${response.status}`)
   }
+}
+
+/** A row of the experiment as ratings.ts reads it back; only the fields used here. */
+export interface ExperimentRow {
+  span_parents?: string[]
+  metadata?: unknown
+  scores?: Record<string, number | null>
+}
+
+/** The rating on a case's top-level row; undefined for the task and scorer rows below it. */
+export const ratingOf = (row: ExperimentRow): RatingRecord | undefined => {
+  if (row.span_parents?.length) return undefined
+  const n = (row.metadata as { n?: number } | undefined)?.n
+  const value = row.scores?.[HUMAN_REVIEW_SCORE]
+  const rating = HUMAN_REVIEW_CATEGORIES.find((category) => category.value === value)?.name
+  return n === undefined || !rating ? undefined : { n, rating }
 }

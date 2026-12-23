@@ -14,7 +14,7 @@ import {
 } from './constants'
 import { ensureHumanReviewScore } from './human-review'
 import { EVAL_PROMPT_VERSION } from './prompt'
-import { SCORERS } from './scorers'
+import { appliedScores, SCORERS } from './scorers'
 import type { CaseExpected, CaseInput, CaseMetadata, CaseOutput, RunRecord } from './types'
 
 const dollars = (tokens: number, price: number): number => (tokens / 1_000_000) * price
@@ -42,12 +42,6 @@ type Result = {
   error: unknown
   scores: Record<string, number | null>
 }
-
-// Scores that don't apply (null) are left out, as are keys with nothing in them.
-const appliedScores = (scores: Record<string, number | null>): Record<string, number> =>
-  Object.fromEntries(
-    Object.entries(scores).filter((entry): entry is [string, number] => entry[1] !== null),
-  )
 
 const toRecord = ({ input, expected, metadata, output, error, scores }: Result): RunRecord => ({
   n: metadata.n,
