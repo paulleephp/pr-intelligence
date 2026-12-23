@@ -12,6 +12,7 @@ export function Header() {
             alt=""
             width={28}
             height={28}
+            loading="eager"
             decoding="async"
             className="self-center"
           />

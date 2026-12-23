@@ -29,6 +29,7 @@ export function LoadingLayer({ done, onGone }: LoadingLayerProps) {
               alt=""
               width={72}
               height={61}
+              loading="eager"
               decoding="async"
             />
           </picture>

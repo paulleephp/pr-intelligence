@@ -20,7 +20,8 @@ export function Machines() {
           width={width}
           height={height}
           // Right under the form, above the fold: the printer is the page's largest image
-          // (LCP), so none of them is lazy. Small SVGs, so no cost (S6-T19).
+          // (LCP), so none of them waits for lazy loading. Small SVGs, so no cost (S6-T19).
+          loading="eager"
           decoding="async"
           className={`h-auto min-w-0 ${className}`}
         />
