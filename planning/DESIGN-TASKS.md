@@ -379,7 +379,7 @@ Update the AI section prototypes from D2 and D18 (`design/ai-assessment.html`, `
 - New copy names Claude; the heading "AI assessment" and the spec's fixed not-sent reasons ("…never sent to AI") stay.
 - **Added states:** "Nothing in this PR can be sent to AI" (in the spec, missing from the prototype); the line shown after pressing Ask Claude, with "Nothing opened? Paste it…"; the same for a long prompt; "Couldn't copy the prompt" when the browser blocks the clipboard.
 - `ai-results.html` is deleted (kept in git history); the 30 KB state has text only, no meter.
-- **Web first stays (user, 2026-12-23).** Figma: galbi syncs D25 (user, 2026-12-23).
+- **Web first stays (user, 2026-12-23).** Figma: synced by galbi (2026-12-23) on the page "AI assessment (D2, D25)": Ready frames (1280, 390) with a new "Ask Claude panel" component, the new states, and a "Secondary button" component; the old Results frames and the Verdict tag are archived on "Archive (superseded)". The file link stays in the local `agents.yaml` (the repo is public).
 
 ## D26. Header mark and wordmark link home (Sprint 7.2, S7.2-T10) (galbi, XS); added by the user, 2026-12-23
 **Why (user, 2026-12-23):** the header's mark and "PR Intelligence" wordmark (top left) become one link to `/` on every page. From a results page (`/?url=…`) it returns to the empty form; on the 404 page it's the way home, since #214 removed the link back. Today the header's only link goes to the GitHub repo.
