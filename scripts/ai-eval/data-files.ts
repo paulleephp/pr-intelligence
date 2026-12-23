@@ -24,6 +24,16 @@ export const DATA_FILES = {
   payloads: 'payloads.jsonl',
 } as const
 
+/** S7-T16 Part 2's files, in the same folder and the same Hugging Face dataset. */
+export const DATA_FILES_PART2 = {
+  /** The 30 confirmed cases: each finding, its file's patch and both labels. */
+  cases: 'part2-cases.jsonl',
+  /** One file per run: Claude's verdict and the scores for each case. */
+  run: (run: number): string => `part2-run${run}.jsonl`,
+  /** The numbers report.mts works out from the runs. */
+  report: 'part2-report.json',
+} as const
+
 export const PRS_PER_REPO = 5
 export const CANDIDATES_PER_REPO = 50
 /** The app refuses PRs with more files (lib/github/constants.ts MAX_CHANGED_FILES). */

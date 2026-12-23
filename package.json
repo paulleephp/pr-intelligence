@@ -33,6 +33,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
     "@biomejs/biome": "2.6.7",
     "@playwright/test": "^1.66.0",
     "@tailwindcss/turbopack": "4.3.3",
@@ -45,6 +46,7 @@
     "@types/react-dom": "^19",
     "@vitest/coverage-v8": "^5.1.1",
     "@vitest/ui": "^5.1.1",
+    "braintrust": "4.4.0",
     "happy-dom": "^21.0.4",
     "msw": "^2.4.10",
     "tailwindcss": "4.3.3",

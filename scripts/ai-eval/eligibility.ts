@@ -44,8 +44,8 @@ const isExcludedPath = (filename: string): boolean => {
   )
 }
 
-// Every snippet line is scanned as if added, so removed and context lines are checked too.
-const hasSecret = (snippet: PatchLine[], filename: string): boolean => {
+/** Every snippet line is scanned as if added, so removed and context lines are checked too. */
+export const hasSecret = (snippet: PatchLine[], filename: string): boolean => {
   const hunks: DiffHunks = {
     added: snippet.map(({ text }) => text.slice(1)),
     removed: [],
