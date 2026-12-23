@@ -4,17 +4,8 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { render, screen } from '@testing-library/react'
-import type { ImageProps } from 'next/image'
-import { describe, expect, it, vi } from 'vitest'
-import githubAvatarLoader from '@/lib/image-loader'
+import { describe, expect, it } from 'vitest'
 import { Header } from '../Header'
-
-// Vitest doesn't read next.config.ts, so set the app's image loader here. It only takes full avatar
-// URLs: without `unoptimized`, it throws on the mark's path.
-vi.mock('next/image', async (importOriginal) => {
-  const { default: Image } = await importOriginal<typeof import('next/image')>()
-  return { default: (props: ImageProps) => <Image loader={githubAvatarLoader} {...props} /> }
-})
 
 const MARK = '/images/logos/mark.svg'
 
@@ -40,10 +31,10 @@ describe('Header', () => {
     expect(link).toHaveAttribute('rel', expect.stringContaining('noopener'))
   })
 
-  // Next.js makes app/icon.svg the tab icon by its name, so nothing else refers to it.
+  // index.html links the tab icon, /icon.svg, from public/.
   it.each([
     ['the mark', `public${MARK}`],
-    ['the tab icon', 'app/icon.svg'],
+    ['the tab icon', 'public/icon.svg'],
   ])('has the file for %s: %s', (_, file) => {
     expect(existsSync(join(process.cwd(), file))).toBe(true)
   })
