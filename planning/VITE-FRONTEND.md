@@ -34,7 +34,7 @@ The plan above predates S7.1-T1 (Docker Compose, Terraform, the CDN). Still vali
 - **V1, CDN purge and cache rule (S7.2-T1, #212):** the purge script and the cache rule leave out `/_next/static/`; switch both to `/assets/` (and keep `/_next/` excluded until no old tab can ask for it).
 - **CDN order:** once S7.2-T1 keeps HTML at the edge, an old cached page would point at `/_next/static/` files the new image lacks. S7.2-T1 (with its purge on every deploy and rollback) goes **before** S7-T15.
 - **Open tabs during the switch:** a tab opened before the deploy may ask for old `/_next/static/` chunks and fail until reloaded. Accepted once (proposal; the user decides); S7-T11 (keeping old chunks) stays paused.
-- **Not touched:** the old deploy scripts (`deploy/release.sh`, `setup.sh` and the rest), which S7.1-T2 removes now.
+- **Not touched:** the old deploy scripts (`deploy/release.sh`, `setup.sh` and the rest), removed in S7.1-T2 (#210, 2026-12-23).
 - **The AI section no longer needs Vite first:** "Ask Claude" (2026-12-22) loads no SDK and needs no `api.anthropic.com` in the CSP. S7-T14 (CSP) still comes after S7-T15, for the inline scripts.
 - **Measure again:** the 49 KB figure is from 2026-12-04; V1 measures the current build once.
 

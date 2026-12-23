@@ -7,7 +7,7 @@ Its own release, after Sprint 7 + 7.1 (user, 2026-12-20).
 - **v0.7.2:** the rest, on branch `release-0.7.2`, made from `main` on 2026-12-21. Task PRs target it.
  Sprint 7 tasks that weren't finished keep their S7 IDs, and their PRs target `sprint-7.2` too.
 
-## S7.2-T1. Cache the HTML pages at the CDN's edge (boba, S); added by the user, 2026-12-20
+## S7.2-T1. Cache the HTML pages at the CDN's edge (boba, S): **merged (#212, 2026-12-23)**; pages without a query string are cached at the edge, and each deploy and rollback clears both releases' pages by URL; the user's checks after the apply and the first deploy are on the board; added by the user, 2026-12-20
 Hashed files are already served from the CDN's edge, but every page load still fetches its HTML from the server. A cache rule (Terraform) keeps the pages at the edge, and each deploy and rollback clears that cache, so visitors never get old pages. The brief is in the private notes (`private/HOSTING-AND-SECURITY.md`, S7.2-T1). The workflow changes go to the user to commit.
 
 ## S7.2-T2. Paths after the design CSS move (takoyaki, XS; kimchi for the test comment): merged (#198, 2026-12-22); added by the user, 2026-12-20

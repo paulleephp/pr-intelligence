@@ -614,7 +614,7 @@ From 1024 px, build D22's packed layout in the results page (today `PRResults.ts
 **Docs (mochi, on merge):** RULES.md for R002's wider scope; KNOWN-LIMITATIONS for what's fixed and any new false alarms.
 
 ## S7-T40. "Summary" sub-heading in Blast radius (takoyaki, XS) — polish; added by the user, 2026-12-18
-**In review (#208, 2026-12-22); decision (takoyaki):** the skeleton shows "Summary" and "Affected areas" as real text, as in D23's `loading.html` ("Affected areas" was a placeholder bar before).
+**Merged (#208, 2026-12-23); decision (takoyaki):** the skeleton shows "Summary" and "Affected areas" as real text, as in D23's `loading.html` ("Affected areas" was a placeholder bar before).
 **Why (user):** "for consistency we do need a sub header": Affected areas has one, the rows before it don't.
 **Depends on:** D23 merged; S7-T37 (#183) merged, since it changes `BlastRadius.tsx`.
 - An `h3` "Summary" above the Files, Modules and Largest file rows in `BlastRadiusDetails` (`app/components/BlastRadius.tsx`), styled like the "Affected areas" `h3`. "Summary" is the user's name; the top of the page has no visible "Summary" heading, so there's no clash.
