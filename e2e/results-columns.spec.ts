@@ -1,8 +1,8 @@
 // S7.2-T8: the results grid's columns. Fixture #14 has file findings, so Files by type moves under
 // Risk indicators from 1024 px; #1 has none, so it stays under Line changes. Files by type is
 // rendered twice with file findings, one copy hidden at each width: exactly one shows. From
-// 1024 px neither column ends more than the grid gap above the other. How it looks is still the
-// user's call.
+// 1024 px the columns are as even as moving Files by type can make them. How it looks is still
+// the user's call.
 import { expect, type Page, test } from '@playwright/test'
 import { analyze, fixturePr } from './helpers'
 
@@ -18,18 +18,33 @@ const show = async (page: Page, pr: number, width: number) => {
   await page.evaluate(() => document.fonts.ready.then(() => undefined))
 }
 
-/** The grid's gap, and how far each column's last shown card ends above the grid's bottom. */
-const spaceUnderColumns = (page: Page) =>
+/**
+ * The grid's gap; for each column, how far its last shown card ends above the grid's bottom and
+ * whether it holds the shown Files by type; and that card's height.
+ */
+const measureColumns = (page: Page) =>
   page
     .locator('.grid')
     .filter({ has: page.getByRole('heading', { level: 2, name: 'Project info' }) })
     .evaluate((grid) => {
+      const shown = (cell: Element) => cell.getBoundingClientRect().height > 0
       const bottom = grid.getBoundingClientRect().bottom
-      const columns = [...grid.children].map((column) => {
-        const shown = [...column.children].filter((cell) => cell.getBoundingClientRect().height > 0)
-        return bottom - Math.max(...shown.map((cell) => cell.getBoundingClientRect().bottom))
-      })
-      return { gap: Number.parseFloat(getComputedStyle(grid).columnGap), columns }
+      const typeCard = [...grid.querySelectorAll('section')].find(
+        (section) => section.querySelector('h2')?.textContent === 'Files by type' && shown(section),
+      )
+      const columns = [...grid.children].map((column) => ({
+        space:
+          bottom -
+          Math.max(
+            ...[...column.children].filter(shown).map((c) => c.getBoundingClientRect().bottom),
+          ),
+        hasType: Boolean(typeCard && column.contains(typeCard)),
+      }))
+      return {
+        gap: Number.parseFloat(getComputedStyle(grid).columnGap),
+        typeHeight: typeCard?.getBoundingClientRect().height ?? 0,
+        columns,
+      }
     })
 
 for (const pr of [WITH_FILE_FINDINGS, NO_FILE_FINDINGS]) {
@@ -42,16 +57,23 @@ for (const pr of [WITH_FILE_FINDINGS, NO_FILE_FINDINGS]) {
   }
 
   for (const width of [1024, 1280]) {
-    test(`#${pr} at ${width} px leaves no gap taller than the grid gap under either column`, async ({
+    // A fixed rule can't make the columns end together (user, 2026-12-23). What it promises: the
+    // taller column fills the grid, and moving Files by type across wouldn't balance them better.
+    // That only helps from the taller column, and only when the space is the card plus the gap.
+    // From the shorter one it would make the difference bigger, so any space is fine there.
+    test(`#${pr} at ${width} px balances the columns as well as moving Files by type can`, async ({
       page,
     }) => {
       await show(page, pr, width)
-      const { gap, columns } = await spaceUnderColumns(page)
+      const { gap, typeHeight, columns } = await measureColumns(page)
 
       expect(gap).toBeGreaterThan(0)
+      expect(typeHeight).toBeGreaterThan(0)
       expect(columns).toHaveLength(2)
-      for (const space of columns) {
-        expect(space).toBeLessThanOrEqual(gap)
+      const [taller, shorter] = [...columns].sort((a, b) => a.space - b.space)
+      expect(taller.space).toBeLessThanOrEqual(1)
+      if (taller.hasType) {
+        expect(shorter.space).toBeLessThanOrEqual(typeHeight + gap)
       }
     })
   }
