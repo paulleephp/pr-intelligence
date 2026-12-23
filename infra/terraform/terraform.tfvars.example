@@ -1,5 +1,5 @@
 # Copy to terraform.tfvars (gitignored) and fill in. The IDs are in the dashboard or from the API:
-#   records:  GET /zones/<zone_id>/dns_records?name=prrev.you  (and www.prrev.you)
+#   records:  GET /zones/<zone_id>/dns_records?name=prrev.you  (and www.prrev.you, a CNAME)
 #   ruleset:  GET /zones/<zone_id>/rulesets  (the one with phase http_ratelimit)
 zone_id               = ""
 server_ipv4           = ""
