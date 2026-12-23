@@ -1,5 +1,3 @@
-import Image from 'next/image'
-
 // In the order they stand on the floor line. Phones show only the printer. The width and
 // height are the drawings' own, so their space is reserved before they load.
 const MACHINES = [
@@ -15,16 +13,15 @@ export function Machines() {
   return (
     <div className="mx-auto mt-12 mb-10 flex max-w-[1080px] items-end justify-center gap-[2.5%] border-print-ink border-b-4 min-[641px]:mt-[72px] min-[641px]:mb-16">
       {MACHINES.map(({ name, width, height, className }) => (
-        <Image
+        <img
           key={name}
           src={`/images/illustrations/${name}.svg`}
           alt=""
           width={width}
           height={height}
-          unoptimized
           // Right under the form, above the fold: the printer is the page's largest image
-          // (LCP), so none of them waits for lazy loading. Small SVGs, so no cost (S6-T19).
-          loading="eager"
+          // (LCP), so none of them is lazy. Small SVGs, so no cost (S6-T19).
+          decoding="async"
           className={`h-auto min-w-0 ${className}`}
         />
       ))}

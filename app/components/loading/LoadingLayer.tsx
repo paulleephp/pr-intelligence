@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import { useEffect } from 'react'
 import type { LoadingLayerProps } from '@/types/ui/components'
 import { ANALYZING_LABEL, LOADING_FADE_MS, REDUCED_MOTION_QUERY } from '../_lib/loading'
@@ -25,13 +24,12 @@ export function LoadingLayer({ done, onGone }: LoadingLayerProps) {
               reliably see the setting, so the page picks the still drawing. */}
           <picture>
             <source media={REDUCED_MOTION_QUERY} srcSet="/images/illustrations/printer-still.svg" />
-            <Image
+            <img
               src="/images/illustrations/printer-printing.svg"
               alt=""
               width={72}
               height={61}
-              loading="eager"
-              unoptimized
+              decoding="async"
             />
           </picture>
           {ANALYZING_LABEL}

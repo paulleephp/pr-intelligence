@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import { cn } from './_lib/cn'
 
 const REPO_URL = 'https://github.com/paulleephp/pr-intelligence'
@@ -8,13 +7,12 @@ export function Header() {
     <header className="sticky top-0 z-50 mx-[var(--strip)] border-border border-b bg-card">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-[calc(1rem-var(--strip))] min-[641px]:px-6">
         <div className="flex items-baseline gap-2.5">
-          <Image
+          <img
             src="/images/logos/mark.svg"
             alt=""
             width={28}
             height={28}
-            loading="eager"
-            unoptimized
+            decoding="async"
             className="self-center"
           />
           <span
