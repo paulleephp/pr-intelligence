@@ -75,7 +75,7 @@ describe('pr-metadata/get', () => {
 
       if (!('analysis' in result))
         throw new Error(`expected analysis, got ${JSON.stringify(result)}`)
-      expect(result.changedFiles.map((f) => f.patch)).toEqual(['', ''])
+      expect(result.changedFiles.some((f) => 'patch' in f)).toBe(false)
       expect(result.prChangeSummary).toMatchObject({
         filesRemoved: 2,
         totalLinesRemoved: 120,
