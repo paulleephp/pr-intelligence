@@ -27,8 +27,6 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # Generates the route types tsc needs (e.g. LayoutProps) in a fresh checkout.
-      - run: npx next typegen
       - run: npm run check
       - run: npx tsc --noEmit
       - run: npx vitest run
