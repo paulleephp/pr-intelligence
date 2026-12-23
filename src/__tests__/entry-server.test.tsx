@@ -26,12 +26,21 @@ describe('prerendered pages', () => {
     expect(html).toMatch(/<input[^>]*type="url"/)
   })
 
-  // User, 2026-12-23: no link back on the 404 page; the header's logo leads home.
+  // User, 2026-12-23: no link back on the 404 page.
   it('renders the 404 page with its heading and no link back', () => {
     const html = render('404')
 
     expect(html).toMatch(/<h1[^>]*>Page not found<\/h1>/)
     expect(html).not.toContain('Analyze a pull request')
+  })
+
+  // User, 2026-12-23: "404" sits above the heading.
+  it('shows "404" above the 404 page heading', () => {
+    const html = render('404')
+    const code = html.search(/<p[^>]*>404<\/p>/)
+
+    expect(code).toBeGreaterThan(-1)
+    expect(code).toBeLessThan(html.indexOf('<h1'))
   })
 
   it.each(Object.keys(PAGES) as (keyof typeof PAGES)[])(
