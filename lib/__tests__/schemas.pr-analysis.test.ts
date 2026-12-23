@@ -115,9 +115,15 @@ describe('prAnalysisResponseSchema', () => {
       ['a missing filename (guard rule)', { filename: undefined }],
       ['a missing status (guard rule)', { status: undefined }],
       ['an unknown status', { status: 'moved' }],
-      ['a missing patch', { patch: undefined }],
     ])('rejects a file with %s', (_, overrides) => {
       expect(prAnalysisResponseSchema.safeParse(withChangedFile(overrides)).success).toBe(false)
+    })
+
+    // S7.2-T6: the response carries no diffs, so a stray patch is dropped, not passed on.
+    it('drops a patch from a changed file', () => {
+      const [file] = prAnalysisResponseSchema.parse(withChangedFile({ patch: '+a' })).changedFiles
+
+      expect(file).not.toHaveProperty('patch')
     })
 
     it("accepts GitHub's 'unchanged' status", () => {
