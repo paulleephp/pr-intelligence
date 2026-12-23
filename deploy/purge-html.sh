@@ -3,9 +3,11 @@
 # once a release has started:
 #   deploy/purge-html.sh <commit sha> [<commit sha>…]
 # Give the release now live and the one it replaced, so pages only the old one had go too. Each
-# release's web image lists its files. Everything outside /_next/static/ is purged, by every URL
+# release's web image lists its files. Everything outside the hashed folders is purged, by every URL
 # Caddy serves it at (deploy/Caddyfile), never the hashed files: open tabs of the old release still
-# load theirs from the edge, and the new web image no longer has them.
+# load theirs from the edge, and the new web image no longer has them. The hashed folder is
+# /assets/ since the Vite build (S7-T15), /_next/static/ before it; both are skipped while a
+# release from before the switch can still be the outgoing one.
 # Needs CLOUDFLARE_PURGE_TOKEN (Cache Purge on this zone only) and CLOUDFLARE_ZONE_ID.
 set -euo pipefail
 
@@ -30,7 +32,7 @@ page_urls() {
   local file
   while read -r file; do
     case $file in
-      '' | */ | _next/static/* | .* | */.*) continue ;;
+      '' | */ | assets/* | _next/static/* | .* | */.*) continue ;;
     esac
     echo "$SITE/$file"
     case $file in
