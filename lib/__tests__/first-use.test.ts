@@ -56,13 +56,31 @@ describe('firstUse', () => {
   })
 
   it('skips every line of a type-only import over several lines, up to its `}`', () => {
-    expect(firstUse(['import type {', '  md5,', '} from "md5";'], md5)).toBeNull()
+    expect(firstUse(['import type {', '  md5,', '} from "md5";'], md5, [1, 2, 3])).toBeNull()
   })
 
   it('matches again after the type block closes', () => {
     const added = ['import type {', '  Md5,', '} from "md5";', 'import md5 from "md5";']
 
-    expect(firstUse(added, md5)).toEqual({ index: 3, match: 'md5' })
+    expect(firstUse(added, md5, [1, 2, 3, 4])).toEqual({ index: 3, match: 'md5' })
+  })
+
+  it('stops the skip at a gap in the line numbers, as when the `}` is unchanged', () => {
+    const added = ['import type {', 'const d = md5(pw);']
+
+    expect(firstUse(added, md5, [1, 41])).toEqual({ index: 1, match: 'md5(' })
+  })
+
+  it('stops the skip at a gap inside the block', () => {
+    const added = ['import type {', '  Md5,', 'md5(pw);']
+
+    expect(firstUse(added, md5, [1, 2, 40])?.index).toBe(2)
+  })
+
+  it('skips only the first line of a type block without line numbers', () => {
+    const added = ['import type {', '  md5,', '} from "md5";']
+
+    expect(firstUse(added, md5)?.index).toBe(1)
   })
 
   it('skips only one line for a type-only import closed on its line', () => {
