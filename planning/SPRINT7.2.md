@@ -100,14 +100,14 @@ Found while preparing #212. The brief is in the private notes (`private/HOSTING-
 **Depends on:** D26 merged (galbi's hover and focus look); #214 merged (done; it touches `app/components/Header.tsx` and `Header.test.tsx`).
 The mark and "PR Intelligence" wordmark become one link to `/` on every page, the 404 page included. Accessible name "PR Intelligence, home" or as D26 shows; the GitHub link stays. **Release (user, 2026-12-23): v0.7.2.**
 
-## S7.2-T11. Phones don't download the drawings they hide (takoyaki, XS; tests kimchi); added by the user, 2026-12-23
+## S7.2-T11. Phones don't download the drawings they hide (takoyaki, XS; tests kimchi); added by the user, 2026-12-23 — **merged (#221, 2026-12-24)**
 **Why (#214 review, 2026-12-23):** React 19's prerender adds `<link rel="preload" as="image">` for every image that isn't lazy, so phones fetch 4 small machine SVGs that their layout hides. The user chose to stop the download, not just lower its priority (`fetchPriority="low"` was the other option).
 - The machine drawings hidden below their breakpoint aren't preloaded or fetched on phones, e.g. `loading="lazy"` on those `<img>` (a lazy image that's `display: none` isn't fetched, and the prerender adds no preload for it). Drawings that phones show stay eager.
 - Nothing changes in how the page looks at any width.
 **Tests (kimchi):** the prerendered `index.html` has no image preload for the hidden drawings; the shown ones keep theirs.
 **Manual check (user):** at 375 px in DevTools Network (Disable cache), the hidden machine SVGs aren't requested; at 1280 px they all load and nothing shifts.
 
-## S7.2-T13. Part 2 runs on the user's Claude plan (boba; user, 2026-12-24)
+## S7.2-T13. Part 2 runs on the user's Claude plan (boba; user, 2026-12-24) — **merged (#223, 2026-12-24)**
 The user wants Part 2 to send what a visitor sends with "Ask Claude". In `scripts/ai-eval/part2/`:
 1. `claude.ts` runs `claude -p` (Claude Code, the user's plan) per case instead of the Anthropic SDK: the system text and the case go together as one user message, exactly as S7-T3 will hand them over; tools off, output as JSON, model `claude-opus-5-5`; Claude Code's own coding prompt replaced with a short neutral one. No key is read or set; the user is signed in to Claude Code already.
 2. Record tokens and cost from Claude Code's JSON (`usage`, `total_cost_usd`; input, cache and output tokens) per case, and print the totals at the end of a run. Drop the count-tokens estimate (it needs an API key): without `--yes`, print what would run.
@@ -117,7 +117,7 @@ Braintrust logging, scorers, ratings and the report stay as they are. Tests by k
 5. **Split (user, 2026-12-24):** `run.ts` becomes an ask step: it sends the cases with `claude -p`, scores them locally with the same scorers, and writes only `data/part2-run<k>.jsonl`, with no Braintrust. A new `upload-cli.mts`, run by the user with their Braintrust key, reads that file and logs it as the run's experiment, then the human-review score and `data/part2-run<k>-experiment.json` as before. Whether boba runs the ask step on the user's plan is the user's call.
 Blocked by: nothing.
 
-## S7.2-T12. Remove the unused `tailwind.config.ts` (boba, XS); added by the user, 2026-12-24
+## S7.2-T12. Remove the unused `tailwind.config.ts` (boba, XS); added by the user, 2026-12-24 — **merged (#222, 2026-12-24)**
 Tailwind 4 is configured in `app/globals.css` (`@import "tailwindcss"`, `@theme`) and reads no JS config without `@config`; the file is an empty Tailwind 3 leftover. Remove it and its `.dockerignore` line. No change to the site; `npm run build` and `npm run check` pass.
 
 ## Also in v0.7.2 (user, 2026-12-22)

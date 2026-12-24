@@ -61,4 +61,5 @@ The user runs it with their own keys: steps in `scripts/ai-eval/README.md`, "Par
 
 ### Part 2 runs on the user's Claude plan, not the API (user, 2026-12-24)
 The user chose to send the prompts the way a visitor will with "Ask Claude": through their Claude plan, not an API call. `part2/claude.ts` therefore calls `claude -p` (Claude Code, signed in with the plan) instead of the SDK, with the whole handed-over prompt as one user message, tools off and JSON output; no API key. The SDK's effort setting, server-side fallback and free token count don't apply. First, **one pass** (run 1, ±5, 30 cases) to see how many tokens the prompts use, from Claude Code's reported usage; runs 2 and 3 follow if the user decides to go on. Task: S7.2-T13.
+Merged (#223, 2026-12-24), split into an ask step (`run-cli.mts`, `claude -p`, scores locally, writes `data/part2-run<k>.jsonl`) and an upload step (`upload-cli.mts`, the user's Braintrust key). Steps: `scripts/ai-eval/README.md`, "Part 2".
 
