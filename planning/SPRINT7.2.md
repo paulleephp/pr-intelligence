@@ -117,7 +117,7 @@ Braintrust logging, scorers, ratings and the report stay as they are. Tests by k
 5. **Split (user, 2026-12-24):** `run.ts` becomes an ask step: it sends the cases with `claude -p`, scores them locally with the same scorers, and writes only `data/part2-run<k>.jsonl`, with no Braintrust. A new `upload-cli.mts`, run by the user with their Braintrust key, reads that file and logs it as the run's experiment, then the human-review score and `data/part2-run<k>-experiment.json` as before. Whether boba runs the ask step on the user's plan is the user's call.
 Blocked by: nothing.
 
-## S7.2-T14. R002 catches removed `hasAnyPermission` checks and removed "unauthorized" throws (boba; tests kimchi); added by the user, 2026-12-24
+## S7.2-T14. R002 catches removed `hasAnyPermission` checks and removed "unauthorized" throws (boba; tests kimchi); added by the user, 2026-12-24 — **merged (#224, 2026-12-24)**
 Found in Part 2's one-case trial: a PR (case #1's) removes four checks of the form `if (!(await user.hasAnyPermission([...]))) throw new UnauthorizedException(...)` from one file, and none are flagged. R002 matches `hasPermission` only as a whole word, and doesn't look for a removed throw at all.
 1. Add `has(Any|All)Permission(s)` to R002's patterns.
 2. A removed `throw new (Unauthorized|Forbidden)(Exception|Error)` counts as a removed check, on removed lines only, so newly added checks aren't flagged as "logic changed".
@@ -135,9 +135,9 @@ Why (user): "removing 1 is very differently nuanced than removing 20." Today `au
 2. **Design first (galbi, D27):** how a file with many R002 findings reads, so 20 removed checks in one file say "20" at a glance without 20 near-identical rows.
 3. **Frontend (takoyaki):** builds D27 once it merges.
 4. `npm run rule-eval` before and after; the KNOWN-LIMITATIONS "one finding per file" line goes.
-Blocked by: #224 (S7.2-T14) merged.
+Blocked by: nothing (#224 and D27 #226 merged, 2026-12-24).
 
-## S7.2-T16. Part 2 rating gets a fourth level, "partly useful" (boba, XS; tests kimchi); added by the user, 2026-12-24
+## S7.2-T16. Part 2 rating gets a fourth level, "partly useful" (boba, XS; tests kimchi); added by the user, 2026-12-24 — **merged (#227, 2026-12-24)**
 The human "rating" score in Braintrust goes from three levels to four: **useful 1, partly useful 0.67, obvious 0.33, wrong 0**. "Partly useful" is for an explanation that helps but is vague, or useful with one wrong detail. Change `part2/human-review.ts`, the `Rating` type, `ratings.ts` (values back to names) and the report's rating counts.
 The project already has a three-level "rating" score from the one-case trial, and `ensureHumanReviewScore` leaves an existing score unchanged. Make the upload replace its categories (Braintrust's REST API, if it allows it), or say what the user must do by hand in Braintrust. No run has been rated yet, so no ratings are lost.
 Blocked by: nothing (`part2/` doesn't overlap #224).

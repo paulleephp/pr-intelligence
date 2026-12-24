@@ -25,12 +25,12 @@ node scripts/ai-eval/part2/run-cli.mts --run 1 --limit 1 --yes    # one case, to
 node scripts/ai-eval/part2/run-cli.mts --run 1 --yes              # ±5
 node scripts/ai-eval/part2/upload-cli.mts --run 1                 # to Braintrust
 # runs 2 (±15) and 3 (±5 again) the same way, each followed by its upload
-# rate each row in Braintrust ("rating": useful / obvious / wrong) within 14 days
+# rate each row in Braintrust ("rating": useful / partly useful / obvious / wrong) within 14 days
 node scripts/ai-eval/part2/ratings-cli.mts --run 1                # and 2, 3 if rated
 node scripts/ai-eval/part2/report-cli.mts                         # writes data/part2-report.json
 hf upload "$AI_EVAL_DATASET" scripts/ai-eval/data . --repo-type dataset --include "part2-*"
 ```
 
-How to rate each answer: [RATING-GUIDE.md](RATING-GUIDE.md).
+How to rate each answer: [RATING-GUIDE.md](RATING-GUIDE.md). The rating has four levels: useful (1), partly useful (0.67), obvious (0.33) and wrong (0). Each upload sets them; change them in `part2/human-review.ts`, not in Braintrust.
 
 Braintrust's free plan deletes experiments after 14 days, so `ratings-cli.mts` exports the ratings to `data/part2-ratings-run<k>.jsonl`, and `report-cli.mts` adds them to the numbers. The numbers are accuracy on answered findings (per rule and overall, not counting "unclear"), confidently wrong cases, the unclear rate, refusals, invalid answers, errors, ratings, tokens, cost (Claude Code's `total_cost_usd`) and time, and run 1 vs run 3 consistency. All of it goes to the Hugging Face dataset with `hf upload`.

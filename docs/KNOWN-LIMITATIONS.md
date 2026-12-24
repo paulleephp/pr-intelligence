@@ -18,6 +18,13 @@ R015 matches text on changed lines only, so:
 ### Removed permission checks (R002)
 
 - **Any removed `if (!session…)` is flagged**, as a removed login check, even when the session isn't a login session (a database or editor session, say). `if (!sessionId)` isn't flagged.
+- **One finding per file.** Only the first removed check in a file is reported, so a refactor that removes several checks from one file shows one of them (being changed in S7.2-T15).
+- **Names outside the list aren't seen**, such as a project's own `mayEdit(…)` or `holds(…)`, or a name that only starts with `hasPermission` (`hasPermissionTo('edit')`). Matching is case-sensitive, so snake_case and other casings (`has_permission`, `HASPERMISSION`) aren't seen either.
+- **Names left out on purpose**, because they also name non-auth code: `canRead`/`canWrite`/`canExecute`, `validate…`, and `x.authorize(` other than `oso.authorize(`. A bare `authorize(` still also matches token fetching. Casbin is seen only on an object named `…enforcer` (`enforcer.enforce(`), not the short `e.enforce(` from its docs; Oso only on an object named `oso`.
+- **New or changed auth code is flagged as "logic changed"**, even when it adds protection.
+- **Only these throws count as a check:** `Unauthorized`/`Forbidden` + `Exception`/`Error`. `UnauthorizedHttpException`, `AccessDeniedException`, `PermissionDeniedError`, `NotAuthorizedError`, the British `Unauthorised…`, `createError(401)`, `res.status(403)` and `new HttpException(…, 401)` aren't seen. A bare `@Public` with no parentheses isn't seen.
+- **A check moved to another file** is flagged in the file it left, for a reviewer to confirm the move. Throws edited in place don't flag. When a file both edits some throws and drops one, the line shown can be an edited throw rather than the dropped one; the finding itself is still right.
+- **Policy files aren't scanned** (`.polar`, Casbin's `.conf` and CSV), so loosening a rule there isn't seen.
 
 ### Weak hashing (R012)
 
