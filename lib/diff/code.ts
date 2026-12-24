@@ -135,13 +135,17 @@ const findRemovedAuthChecks = (hunks: DiffHunks, filename: string): Pattern[] =>
   return findings
 }
 
-// Every added line with a check: a new or changed check, with its line in the new file.
-const findChangedAuthChecks = (hunks: DiffHunks, filename: string): Pattern[] =>
-  hunks.added.flatMap((line, index) => {
+// Every added line with a check, except the added copy of a moved line: a new or changed check,
+// with its line in the new file. Moving or reordering checks isn't a change to them.
+const findChangedAuthChecks = (hunks: DiffHunks, filename: string): Pattern[] => {
+  const removedTrimmed = new Set(hunks.removed.map((line) => line.trim()))
+  return hunks.added.flatMap((line, index) => {
+    if (removedTrimmed.has(line.trim())) return []
     const match = findMatch(line, AUTH_PATTERNS, AUTH_CHECK_PATTERNS)
     if (!match) return []
     return [withLine(authCheck(filename, line, match, 'changed'), hunks.addedLineNumbers?.[index])]
   })
+}
 
 // R002 reports every check, not just the first in the file (S7.2-T15): removing one check
 // reads very differently from removing twenty. Removed checks come first.
