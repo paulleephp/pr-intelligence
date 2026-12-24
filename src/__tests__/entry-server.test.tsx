@@ -26,6 +26,19 @@ describe('prerendered pages', () => {
     expect(html).toMatch(/<input[^>]*type="url"/)
   })
 
+  // S7.2-T11: React preloads each eager image in the prerendered HTML. Phones hide four of the
+  // drawings, so only the header's mark and the printer are preloaded.
+  it('preloads only the mark and the printer on the home page', () => {
+    const imagePreloads = (render('home').match(/<link[^>]*>/g) ?? [])
+      .filter((tag) => tag.includes('rel="preload"') && tag.includes('as="image"'))
+      .map((tag) => tag.match(/href="([^"]+)"/)?.[1])
+
+    expect(imagePreloads.sort()).toEqual([
+      '/images/illustrations/line-printer.svg',
+      '/images/logos/mark.svg',
+    ])
+  })
+
   // User, 2026-12-23: no link back on the 404 page.
   it('renders the 404 page with its heading and no link back', () => {
     const html = render('404')
