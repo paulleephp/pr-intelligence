@@ -108,7 +108,7 @@ The mark and "PR Intelligence" wordmark become one link to `/` on every page, th
 **Manual check (user):** at 375 px in DevTools Network (Disable cache), the hidden machine SVGs aren't requested; at 1280 px they all load and nothing shifts.
 
 ## S7.2-T13. Part 2 runs on the user's Claude plan (boba; user, 2026-12-24)
-The user has no API credits and wants Part 2 to send what a visitor sends with "Ask Claude". In `scripts/ai-eval/part2/`:
+The user wants Part 2 to send what a visitor sends with "Ask Claude". In `scripts/ai-eval/part2/`:
 1. `claude.ts` runs `claude -p` (Claude Code, the user's plan) per case instead of the Anthropic SDK: the system text and the case go together as one user message, exactly as S7-T3 will hand them over; tools off, output as JSON, model `claude-opus-5-5`; Claude Code's own coding prompt replaced with a short neutral one. No key is read or set; the user is signed in to Claude Code already.
 2. Record tokens and cost from Claude Code's JSON (`usage`, `total_cost_usd`; input, cache and output tokens) per case, and print the totals at the end of a run. Drop the count-tokens estimate (it needs an API key): without `--yes`, print what would run.
 3. Add `--limit <n>` so the user can try one case before the 30.
