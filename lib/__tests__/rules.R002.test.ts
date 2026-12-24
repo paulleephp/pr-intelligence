@@ -1,6 +1,6 @@
 /** R002 - authentication check removed or changed (lib/diff/code.ts, AUTH_PATTERNS). */
 import { describe, expect, it } from 'vitest'
-import { code, codeRuleIds } from './fixtures/rules'
+import { authCheck, authChecks, codeRuleIds } from './fixtures/rules'
 
 describe('R002 - authentication check changes', () => {
   it.each([
@@ -9,7 +9,7 @@ describe('R002 - authentication check changes', () => {
     "+  const ok = await acl.hasPermission(user, 'write');",
     '+  // permission validation moved to middleware',
   ])('flags added line: %s', (patch) => {
-    const finding = code(patch).authPatterns
+    const finding = authCheck(patch)
 
     expect(finding).toMatchObject({ ruleId: 'R002', severity: 'high', filename: 'src/a.ts' })
     expect(finding?.evidence).toBe(patch.slice(1).trim())
@@ -23,34 +23,35 @@ describe('R002 - authentication check changes', () => {
     expect(codeRuleIds('+const hasPermissionsCache = new Map();')).not.toContain('R002')
   })
 
-  it('reports one finding per file, using the first matching line as evidence', () => {
-    const finding = code("+if (user.isAdmin) {\n+if (user.hasPermission('x')) {").authPatterns
+  it('reports every changed check in the file, in line order (S7.2-T15)', () => {
+    const findings = authChecks("+if (user.isAdmin) {\n+if (user.hasPermission('x')) {")
 
-    expect(finding?.evidence).toBe('if (user.isAdmin) {')
+    expect(findings.map((f) => f.evidence)).toEqual([
+      'if (user.isAdmin) {',
+      "if (user.hasPermission('x')) {",
+    ])
   })
 
   it('flags a removed permission check', () => {
-    const finding = code(
-      "-  if (!user.hasPermission('admin')) return res.status(403);",
-    ).authPatterns
+    const finding = authCheck("-  if (!user.hasPermission('admin')) return res.status(403);")
 
     expect(finding).toMatchObject({ ruleId: 'R002', severity: 'high' })
     expect(finding?.message).toContain('check removed')
   })
 
-  it("prefers the 'removed' finding when a check is both removed and added elsewhere", () => {
-    const finding = code("-if (!user.hasPermission('admin')) {\n+if (user.isAdmin) {").authPatterns
+  it('reports a check removed and another added, the removed one first (S7.2-T15)', () => {
+    const findings = authChecks("+if (user.isAdmin) {\n-if (!user.hasPermission('admin')) {")
 
-    expect(finding?.message).toContain('check removed')
-    expect(finding?.evidence).toBe("if (!user.hasPermission('admin')) {")
+    expect(findings.map((f) => [f.change, f.evidence])).toEqual([
+      ['removed', "if (!user.hasPermission('admin')) {"],
+      ['changed', 'if (user.isAdmin) {'],
+    ])
   })
 
-  it('does not treat a re-indented (moved) check as removed', () => {
-    const finding = code(
-      "-if (!user.hasPermission('admin')) {\n+    if (!user.hasPermission('admin')) {",
-    ).authPatterns
-
-    expect(finding?.message).toContain('logic changed')
+  it('reports nothing for a re-indented (moved) check (S7.2-T15)', () => {
+    expect(
+      authChecks("-if (!user.hasPermission('admin')) {\n+    if (!user.hasPermission('admin')) {"),
+    ).toEqual([])
   })
 
   describe('does not fire on non-auth-logic lines', () => {

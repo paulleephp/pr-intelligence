@@ -4,7 +4,7 @@
  * matching line wins, across the AUTH_PATTERNS list and these regexes.
  */
 import { describe, expect, it } from 'vitest'
-import { code, codeRuleIds } from './fixtures/rules'
+import { authCheck, authChecks, codeRuleIds } from './fixtures/rules'
 
 describe('R002 - isAdmin and login checks (S7-T39)', () => {
   it.each([
@@ -17,7 +17,7 @@ describe('R002 - isAdmin and login checks (S7-T39)', () => {
     ['-if (!isAuthenticated) redirect("/login")', 'if (!isAuthenticated'],
     ['-if ( ! ctx.isSignedIn ) {', 'if ( ! ctx.isSignedIn'],
   ])('flags removed line %s as "check removed", quoting %j', (patch, quoted) => {
-    const finding = code(patch).authPatterns
+    const finding = authCheck(patch)
 
     expect(finding).toMatchObject({ ruleId: 'R002', severity: 'high' })
     expect(finding?.message).toBe(
@@ -31,7 +31,7 @@ describe('R002 - isAdmin and login checks (S7-T39)', () => {
     ['+if (!SESSION?.USER) {', 'if (!SESSION'],
     ['+if (USER.ISADMIN) {', 'if (USER.ISADMIN'],
   ])('flags added line %s as "logic changed", quoting %j', (patch, quoted) => {
-    expect(code(patch).authPatterns?.message).toBe(
+    expect(authCheck(patch)?.message).toBe(
       `Authentication/authorization logic changed in src/a.ts: "${quoted}"`,
     )
   })
@@ -49,18 +49,24 @@ describe('R002 - isAdmin and login checks (S7-T39)', () => {
     expect(codeRuleIds(patch)).not.toContain('R002')
   })
 
-  it('uses the first matching line, whichever list or regex matches it', () => {
-    const finding = code(
+  it('reports a line from each list or regex, in line order', () => {
+    const findings = authChecks(
       "+if (!session?.user) {\n+if (user.hasPermission('x')) {\n+if (user.isAdmin) {",
-    ).authPatterns
+    )
 
-    expect(finding?.evidence).toBe('if (!session?.user) {')
+    expect(findings.map((f) => f.evidence)).toEqual([
+      'if (!session?.user) {',
+      "if (user.hasPermission('x')) {",
+      'if (user.isAdmin) {',
+    ])
   })
 
-  it('still prefers a removed check over an added one', () => {
-    const finding = code('-if (!this.isLoggedIn()) {\n+if (user.isAdmin) {').authPatterns
+  it('lists a removed check before an added one', () => {
+    const findings = authChecks('-if (!this.isLoggedIn()) {\n+if (user.isAdmin) {')
 
-    expect(finding?.message).toContain('check removed')
-    expect(finding?.evidence).toBe('if (!this.isLoggedIn()) {')
+    expect(findings.map((f) => [f.change, f.evidence])).toEqual([
+      ['removed', 'if (!this.isLoggedIn()) {'],
+      ['changed', 'if (user.isAdmin) {'],
+    ])
   })
 })

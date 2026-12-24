@@ -5,7 +5,7 @@
  * permission and access calls are in rules.R002.access-calls.test.ts.
  */
 import { describe, expect, it } from 'vitest'
-import { code, codeRuleIds } from './fixtures/rules'
+import { authCheck, codeRuleIds } from './fixtures/rules'
 
 const removedMessage = (quoted: string) =>
   `Authentication/authorization check removed in src/a.ts: "${quoted}"`
@@ -18,7 +18,7 @@ describe('R002 - removed unauthorized/forbidden throws (S7.2-T14)', () => {
       'throw new UnauthorizedError("Sign in first")',
       'throw   new   ForbiddenError(msg)',
     ])('flags removed %s as "check removed"', (line) => {
-      const finding = code(`-  if (!user) ${line};`).authPatterns
+      const finding = authCheck(`-  if (!user) ${line};`)
 
       expect(finding).toMatchObject({ ruleId: 'R002', severity: 'high' })
       expect(finding?.message).toContain('check removed')
@@ -26,13 +26,13 @@ describe('R002 - removed unauthorized/forbidden throws (S7.2-T14)', () => {
     })
 
     it('flags when the file loses more throws than it gains', () => {
-      const finding = code(
+      const finding = authCheck(
         [
           "-  throw new ForbiddenException('a')",
           "-  throw new UnauthorizedException('b')",
           "+  throw new ForbiddenException('c')",
         ].join('\n'),
-      ).authPatterns
+      )
 
       expect(finding?.message).toContain('check removed')
       expect(finding?.evidence).toBe("throw new ForbiddenException('a')")
@@ -62,13 +62,13 @@ describe('R002 - removed unauthorized/forbidden throws (S7.2-T14)', () => {
     })
 
     it('still flags another check removed beside it', () => {
-      const finding = code(
+      const finding = authCheck(
         [
           '-if (!user.isAdmin) {',
           "-  throw new ForbiddenException('a')",
           "+  throw new ForbiddenException('b')",
         ].join('\n'),
-      ).authPatterns
+      )
 
       expect(finding?.message).toBe(removedMessage('if (!user.isAdmin'))
     })

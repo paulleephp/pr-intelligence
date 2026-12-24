@@ -5,7 +5,7 @@
  * added lines "logic changed".
  */
 import { describe, expect, it } from 'vitest'
-import { code, codeRuleIds } from './fixtures/rules'
+import { authCheck, authChecks, codeRuleIds } from './fixtures/rules'
 
 const message = (kind: 'check removed' | 'logic changed', quoted: string) =>
   `Authentication/authorization ${kind} in src/a.ts: "${quoted}"`
@@ -43,11 +43,11 @@ describe('R002 - permission, role and access calls (S7.2-T14)', () => {
     ['if (!(await casbinEnforcer.enforce(sub, obj, act))) {', 'casbinEnforcer.enforce('],
     ['if (!isGranted(user, "edit")) {', 'isGranted('],
   ])('flags %s, quoting %j', (line, quoted) => {
-    const removed = code(`-  ${line}`).authPatterns
+    const removed = authCheck(`-  ${line}`)
 
     expect(removed).toMatchObject({ ruleId: 'R002', severity: 'high', evidence: line })
     expect(removed?.message).toBe(message('check removed', quoted))
-    expect(code(`+  ${line}`).authPatterns?.message).toBe(message('logic changed', quoted))
+    expect(authCheck(`+  ${line}`)?.message).toBe(message('logic changed', quoted))
   })
 
   it.each([
@@ -91,7 +91,7 @@ describe('R002 - guard decorators (S7.2-T14)', () => {
     ['@CheckPolicies(new ReadPostPolicy())', '@CheckPolicies('],
     ['@CheckAbilities({ action: "read", subject: "Post" })', '@CheckAbilities('],
   ])('flags removed %s as "check removed", quoting %j', (line, quoted) => {
-    expect(code(`-  ${line}`).authPatterns?.message).toBe(message('check removed', quoted))
+    expect(authCheck(`-  ${line}`)?.message).toBe(message('check removed', quoted))
   })
 
   it.each([
@@ -99,7 +99,7 @@ describe('R002 - guard decorators (S7.2-T14)', () => {
     ['@AllowAnonymous()', '@AllowAnonymous('],
     ['@SkipAuth()', '@SkipAuth('],
   ])('flags added %s, which opens a route, as "logic changed"', (line, quoted) => {
-    expect(code(`+  ${line}`).authPatterns?.message).toBe(message('logic changed', quoted))
+    expect(authCheck(`+  ${line}`)?.message).toBe(message('logic changed', quoted))
   })
 
   it.each([
@@ -113,9 +113,7 @@ describe('R002 - guard decorators (S7.2-T14)', () => {
     expect(codeRuleIds(patch)).not.toContain('R002')
   })
 
-  it('treats a removed guard moved to another line as moved, not removed', () => {
-    const finding = code('-@UseGuards(AuthGuard)\n+  @UseGuards(AuthGuard)').authPatterns
-
-    expect(finding?.message).toContain('logic changed')
+  it('reports nothing for a guard moved to another line (S7.2-T15)', () => {
+    expect(authChecks('-@UseGuards(AuthGuard)\n+  @UseGuards(AuthGuard)')).toEqual([])
   })
 })

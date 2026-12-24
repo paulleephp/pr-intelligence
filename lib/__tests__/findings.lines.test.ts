@@ -41,8 +41,9 @@ describe('finding lines', () => {
   })
 
   describe('R002', () => {
-    // Decided 2026-11-24 (PR #21): a removed line has no position in the new file.
-    it('has no line, and id R002:<file>, when the check was removed', () => {
+    // A removed line has no position in the new file (PR #21), so since S7.2-T15 it gives the
+    // old file's line instead, and its id says so.
+    it('has oldLine, no line, and id R002:<file>:old<n>, when the check was removed', () => {
       const patch = patchLines(
         '@@ -10,3 +10,2 @@',
         ' const a = 1;',
@@ -51,12 +52,12 @@ describe('finding lines', () => {
       )
       const [finding] = ruleFindings('R002', file({ filename: 'src/a.ts', patch }))
 
+      expect(finding).toMatchObject({ change: 'removed', oldLine: 11, id: 'R002:src/a.ts:old11' })
       expect(finding.message).toContain('check removed')
       expect(finding).not.toHaveProperty('line')
-      expect(finding.id).toBe('R002:src/a.ts')
     })
 
-    it('has the line, and id R002:<file>:<line>, when the check was added', () => {
+    it('has line, no oldLine, and id R002:<file>:<line>, when the check was added', () => {
       const patch = patchLines(
         '@@ -10,2 +10,3 @@',
         ' const a = 1;',
@@ -65,15 +66,20 @@ describe('finding lines', () => {
       )
       const [finding] = ruleFindings('R002', file({ filename: 'src/a.ts', patch }))
 
-      expect(finding).toMatchObject({ line: 11, id: 'R002:src/a.ts:11' })
+      expect(finding).toMatchObject({ change: 'changed', line: 11, id: 'R002:src/a.ts:11' })
+      expect(finding).not.toHaveProperty('oldLine')
     })
 
-    it('has no line when one check is removed and another added (the removed one is reported)', () => {
+    it('reports a removed and an added check apart, each with its own line and id', () => {
       const patch = patchLines('@@ -1,2 +1,2 @@', `-${AUTH_CHECK}`, '+  if (user.isAdmin) {', ' }')
-      const [finding] = ruleFindings('R002', file({ filename: 'src/a.ts', patch }))
+      const findings = ruleFindings('R002', file({ filename: 'src/a.ts', patch }))
 
-      expect(finding.message).toContain('check removed')
-      expect(finding).not.toHaveProperty('line')
+      expect(
+        findings.map(({ change, line, oldLine, id }) => ({ change, line, oldLine, id })),
+      ).toEqual([
+        { change: 'removed', line: undefined, oldLine: 1, id: 'R002:src/a.ts:old1' },
+        { change: 'changed', line: 1, oldLine: undefined, id: 'R002:src/a.ts:1' },
+      ])
     })
   })
 
