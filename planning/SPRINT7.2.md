@@ -145,7 +145,7 @@ The project already has a three-level "rating" score from the one-case trial, an
 Blocked by: nothing (`part2/` doesn't overlap #224).
 
 ## S7.2-T17. Summary counts once per rule per file (boba; tests kimchi; for D28); added 2026-12-24
-D28 (#230) counts every total once per rule per file. In the response: `aggregate.totalFindings`, `severityCounts` and `ruleCounts[].count` count a rule once per file (as before S7.2-T15; R008 stays 1 per PR), and each rule count also says how many checks it covers and in how many files where that differs, for hints like "80 auth checks in 20 files" (field names boba's; leave keys out when equal or absent). `aggregate.findings` keeps every check. Overall risk and files by severity are unchanged.
+D28 (#230) counts every total once per rule per file. In the response: `aggregate.totalFindings`, `severityCounts` and `ruleCounts[].count` count a rule once per file (as before S7.2-T15; R008 stays 1 per PR), and each rule count also says how many checks it covers (e.g. `checks: 80`, left out when equal to `count`; `count` is already the number of files), for hints like "80 auth checks in 20 files". Per-file numbers (D27's "20 checks removed", the Changed files hint "20 auth checks") are counted on the page from `aggregate.findings`, as D27 already groups lines there (banh-mi). `aggregate.findings` keeps every check. Overall risk and files by severity are unchanged.
 Blocked by: #228 merged.
 
 ## S7.2-T12. Remove the unused `tailwind.config.ts` (boba, XS); added by the user, 2026-12-24 — **merged (#222, 2026-12-24)**
