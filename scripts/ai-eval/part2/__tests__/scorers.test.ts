@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { type ExperimentRow, ratingOf } from '../human-review'
-import { accuracy, accuracySnippetOnly, appliedScores, confidentWrong, SCORERS } from '../scorers'
+import { accuracy, appliedScores, confidentWrong, SCORERS } from '../scorers'
 import type { CaseOutput, Verdict } from '../types'
 
 const output = (verdict: CaseOutput['verdict']): CaseOutput => ({
@@ -17,21 +17,14 @@ const output = (verdict: CaseOutput['verdict']): CaseOutput => ({
   costUsd: 0,
   durationMs: 1,
 })
-const args = (
-  verdict: CaseOutput['verdict'],
-  label: Verdict,
-  labelSnippetOnly: Verdict = label,
-) => ({
+const args = (verdict: CaseOutput['verdict'], label: Verdict) => ({
   output: output(verdict),
-  expected: { label, labelSnippetOnly },
+  expected: { label },
 })
 
 describe('scorers', () => {
-  it('scores accuracy against the label, and the snippet-only accuracy against its own label', () => {
-    const answer = args('confirmed', 'confirmed', 'unclear-from-diff')
-
-    expect(accuracy(answer)).toEqual({ name: 'accuracy', score: 1 })
-    expect(accuracySnippetOnly(answer)).toEqual({ name: 'accuracy_snippet_only', score: 0 })
+  it('scores accuracy against the label', () => {
+    expect(accuracy(args('confirmed', 'confirmed'))).toEqual({ name: 'accuracy', score: 1 })
     expect(accuracy(args('likely-harmless', 'confirmed'))).toEqual({ name: 'accuracy', score: 0 })
   })
 
@@ -68,21 +61,16 @@ describe('scorers', () => {
     )
   })
 
-  it('runs the three scorers, by their export names', () => {
+  // S7.2-T19 dropped snippet-only accuracy; its replacement is open.
+  it('runs the two scorers, by their export names', () => {
     expect(SCORERS.map((score) => score(args('confirmed', 'confirmed')).name)).toEqual([
       'accuracy',
-      'accuracy_snippet_only',
       'confident_wrong',
     ])
   })
 
   it('leaves out the scores that do not apply, keeping zeros', () => {
-    expect(appliedScores({ accuracy: 0, accuracy_snippet_only: 1, confident_wrong: null })).toEqual(
-      {
-        accuracy: 0,
-        accuracy_snippet_only: 1,
-      },
-    )
+    expect(appliedScores({ accuracy: 0, confident_wrong: null })).toEqual({ accuracy: 0 })
     expect(appliedScores({ confident_wrong: 0 })).toEqual({ confident_wrong: 0 })
     expect(appliedScores({})).toEqual({})
   })

@@ -14,10 +14,10 @@ vi.mock('node:child_process', () => ({ spawn }))
 
 const INPUT: CaseInput = {
   title: 'Add login',
-  ruleId: 'R007',
-  condition: 'eval() call',
+  area: 'code execution and HTML rendering',
   filename: 'src/a.ts',
-  snippet: '+ eval(code)',
+  flagged: 'added, line 1 of the new file',
+  snippet: '>+eval(code)',
 }
 
 /** Claude Code's result for an answered call; `extra` replaces top-level keys. */
