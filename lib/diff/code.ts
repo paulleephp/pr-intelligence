@@ -20,7 +20,7 @@ const findCodeFinding = (
   buildMessage: MessageFn,
   regexes: readonly RegExp[] = [],
 ): Pattern | null => {
-  const hit = firstUse(added, (line) => findMatch(line, patterns, regexes))
+  const hit = firstUse(added, (line) => findMatch(line, patterns, regexes), addedLineNumbers)
   if (!hit) return null
   const finding: Pattern = {
     ruleId,
