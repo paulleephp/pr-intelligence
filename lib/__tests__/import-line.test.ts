@@ -1,0 +1,46 @@
+/**
+ * IMPORT_LINE (lib/diff/regex/import.ts): a line that only brings a module in. R012, R013, R015
+ * and R016 skip such lines when the file has a matching line that uses the module
+ * (first-use.test.ts, rules.first-use.test.ts).
+ */
+import { describe, expect, it } from 'vitest'
+import { IMPORT_LINE } from '@/lib/diff/regex/import'
+
+describe('IMPORT_LINE', () => {
+  it.each([
+    'import x from "y";',
+    "import { a } from 'y'",
+    'import type { T } from "y";',
+    'import "y";',
+    "import * as cp from 'child_process';",
+    'import bcrypt, { hash } from "bcrypt";',
+    "import cp = require('child_process');",
+    '  import md5 from "md5";',
+    'export { a } from "y";',
+    "export * from 'y'",
+    'export * as cp from "child_process";',
+    'export { default as md5 } from "md5";',
+    'const { exec } = require("child_process");',
+    "let x = require('y')",
+    'var cp = require ( "child_process" ) ;',
+    'const cp = require("child_process")   ',
+  ])('matches: %s', (line) => {
+    expect(IMPORT_LINE.test(line)).toBe(true)
+  })
+
+  it.each([
+    ['a dynamic import', 'const cp = await import("child_process");'],
+    ['a bare dynamic import', 'import("child_process").then(run);'],
+    ['a call on require(…)', 'require("child_process").exec(cmd);'],
+    ['a declaration that calls on require(…)', 'const run = require("child_process").exec;'],
+    ['a require and a use on one line', 'const { exec } = require("cp"); exec(cmd);'],
+    ['a name starting with import', 'const important = 1;'],
+    ['a name starting with export', 'exportData(from);'],
+    ['an export that is no re-export', 'export const hash = md5(password);'],
+    ['a declaration without require', 'const hash = await bcrypt.hash(password, 4);'],
+    ['a use of the module', 'exec("rm -rf " + userInput);'],
+    ['the word import later in the line', 'log("import md5 from md5");'],
+  ])('does not match %s: %s', (_, line) => {
+    expect(IMPORT_LINE.test(line)).toBe(false)
+  })
+})
