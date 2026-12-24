@@ -18,6 +18,7 @@ const outputOf = ({
   source: _source,
   ruleId: _ruleId,
   context: _context,
+  wholePatch: _wholePatch,
   label: _label,
   scores: _scores,
   ...output
@@ -55,7 +56,7 @@ export const uploadPart2 = async (run: number): Promise<void> => {
       output: failed ? null : outputOf(record),
       expected: evalCase.expected,
       scores: record.scores,
-      metadata: { ...evalCase.metadata },
+      metadata: { ...evalCase.metadata, ...(record.wholePatch && { wholePatch: true }) },
       ...(failed && { error: record.explanation }),
     })
   }

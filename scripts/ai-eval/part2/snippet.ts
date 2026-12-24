@@ -1,12 +1,13 @@
 // Part 2's snippets (S7.2-T19; the user, 2026-12-24). Each flagged line gets a window: up to
-// IN_HUNK_REACH diff lines either side inside its own hunk, and at least `context` either side
-// across hunks. A 300-line hunk is never sent whole. Windows of one file that overlap or touch are
+// IN_HUNK_REACH diff lines either side inside its own hunk and the hunks just before and after it,
+// since a removed check's replacement is often a decorator one hunk up, and at least `context`
+// either side across hunks. A 300-line hunk is never sent whole. Windows of one file that overlap or touch are
 // merged into one snippet, each hunk keeping its @@ header, with the flagged lines' ids in a gutter.
 import { type FlaggedLine, findIndex, toPatchLines } from '../snippet'
 import type { PatchLine } from '../types'
 import type { Snippet } from './types'
 
-/** How far a window reaches inside the flagged line's own hunk (the user, 2026-12-24). */
+/** How far a window reaches inside the flagged line's hunk and its neighbours (the user, 2026-12-24). */
 export const IN_HUNK_REACH = 40
 
 const HUNK_HEADER = '@@'
@@ -34,7 +35,12 @@ export const windowOf = (
   const lines = toPatchLines(patch)
   const index = findIndex(lines, finding)
   if (index === -1) return null
-  const [first, last] = hunkBounds(lines, lines[index].hunk)
+  const { hunk } = lines[index]
+  const [ownFirst, ownLast] = hunkBounds(lines, hunk)
+  const [previousFirst] = hunkBounds(lines, hunk - 1)
+  const [, nextLast] = hunkBounds(lines, hunk + 1)
+  const first = previousFirst === -1 ? ownFirst : previousFirst
+  const last = nextLast === -1 ? ownLast : nextLast
   const start = Math.max(0, Math.min(Math.max(first, index - IN_HUNK_REACH), index - context))
   const end = Math.min(
     lines.length - 1,

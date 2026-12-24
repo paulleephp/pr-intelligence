@@ -92,6 +92,8 @@ export interface AreaGroup {
 export interface PrRequest {
   pr: PrText
   areas: AreaGroup[]
+  /** Present when `snippets` holds every listed file's whole patch (whole-patch.ts). */
+  wholePatch?: true
   /** The findings' files, their windows merged, flagged lines tagged "[id]" in the gutter. */
   snippets: Snippet[]
   /** The PR's JS/TS files with their counts; absent for a hand-written case. */
@@ -172,6 +174,8 @@ interface RecordBase {
   source: string
   ruleId: string
   context: number
+  /** Present when the PR's whole patch was sent instead of snippets. */
+  wholePatch?: true
   label: Verdict
   /** Only the scores that apply: confident_wrong is absent unless the label is a real risk. */
   scores: Record<string, number>

@@ -32,6 +32,7 @@ const BATCH = {
     ],
     snippets: [{ file: 'src/a.ts', text: '[1] +eval(code)\n[2] +eval(more)' }],
   },
+  wholePatch: false,
   sent: [{ id: '1' }, { id: '2' }] as EvalCase[],
   omitted: [],
 } satisfies PrBatch
