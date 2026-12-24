@@ -115,6 +115,11 @@
 .sign.changed {
   color: var(--status-added);
 }
+/* An added decorator that opens a route (@Public()): a new-file line, so "+",
+   in red because it takes protection away. */
+.sign.opened {
+  color: var(--status-removed);
+}
 .checks code {
   font: 0.75rem / 1.5 var(--font-mono);
   overflow-wrap: anywhere;
@@ -131,6 +136,18 @@
   color: var(--text-secondary);
   white-space: nowrap;
   cursor: pointer;
+  position: relative;
+}
+/* Hit area: 44 px wide and 24 px tall (WCAG 2.5.8 AA), inside its own row
+   (rows are about 26 px), so stacked buttons never overlap. */
+.times::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: 24px;
+  transform: translate(-50%, -50%);
 }
 .times[aria-expanded="true"] {
   background: var(--surface-page);
