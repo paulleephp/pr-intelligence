@@ -3,7 +3,7 @@ import type { DiffHunks } from '@/types/diff/hunk'
 import type { Pattern } from '@/types/diff/pattern'
 import type { CodeAnalysis, CodePatternFindings, CodeReportArg } from '@/types/pr/metadata'
 import { AUTH_PATTERNS, CRYPTO_ALGO_PATTERNS, PASSWORD_HASHING_PATTERNS } from './change-detection'
-import { AUTH_CHECK_PATTERNS } from './regex/auth-check'
+import { AUTH_CHECK_PATTERNS, REMOVED_AUTH_CHECK_PATTERNS } from './regex/auth-check'
 import { DANGEROUS_CODE_PATTERNS } from './regex/dangerous-code'
 import { UNSAFE_NAVIGATION_PATTERNS } from './regex/navigation'
 import { verboseRegex } from './regex/verbose'
@@ -79,6 +79,17 @@ const asNetRemovedLines = (hunks: DiffHunks): DiffHunks => {
   return { added, removed: [], context: [] }
 }
 
+const countMatching = (lines: string[], regexes: readonly RegExp[]): number =>
+  lines.filter((line) => regexes.some((regex) => regex.test(line))).length
+
+// A throw edited in place (a new message, other quotes, split over lines) is removed and added
+// again, so removed throws count only when the file loses more of them than it gains.
+const removedThrowPatterns = ({ added, removed }: DiffHunks): readonly RegExp[] =>
+  countMatching(removed, REMOVED_AUTH_CHECK_PATTERNS) >
+  countMatching(added, REMOVED_AUTH_CHECK_PATTERNS)
+    ? REMOVED_AUTH_CHECK_PATTERNS
+    : []
+
 const findAuthCheckChange = (hunks: DiffHunks, filename: string): Pattern | null => {
   const removedAuthCheck = findCodeFinding(
     asNetRemovedLines(hunks),
@@ -86,7 +97,7 @@ const findAuthCheckChange = (hunks: DiffHunks, filename: string): Pattern | null
     AUTH_PATTERNS,
     'R002',
     (f, m) => `Authentication/authorization check removed in ${f}: "${m}"`,
-    AUTH_CHECK_PATTERNS,
+    [...AUTH_CHECK_PATTERNS, ...removedThrowPatterns(hunks)],
   )
   return (
     removedAuthCheck ??

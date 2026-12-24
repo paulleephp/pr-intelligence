@@ -9,6 +9,13 @@ const OBJECT_PATH = verboseRegex`
   (?: [\w$]+ \?? \. )*   # names, each followed by . or ?.
 `
 
+// The verbs after `can` and `isAbleTo` that ask about access; general ones such as Read, Write,
+//   Execute or Perform are left out, as `canRead(stream)` or `canExecute(command)` aren't auth.
+const ACCESS_VERB = verboseRegex`
+  (?: Access | View | Edit | Update | Create | Delete | Remove | Manage | Modify
+    | Administer | Activate | Publish | Approve )
+`
+
 export const AUTH_CHECK_PATTERNS: readonly RegExp[] = [
   // An `if` reading `isAdmin`, with or without `!` and optional chaining.
   //   Matches: `if (!user?.isAdmin)`, `if (req.user.isAdmin &&`
@@ -25,5 +32,59 @@ export const AUTH_CHECK_PATTERNS: readonly RegExp[] = [
     \b if \s* \( \s* ! \s*    # if ( !
     ${OBJECT_PATH}            # an optional object, such as req. or this.
     (?: session | isAuthenticated | isLoggedIn | isSignedIn ) \b
+  `,
+  // A call to a permission, role or access check, by the names JS/TS code and its auth
+  // libraries use: CASL (`ability.can`, `throwUnlessCan`), Casbin (`enforcer.enforce`), Oso
+  // (`oso.authorize`), AccessControl (`ac.can(role)`), node-acl (`isAllowed`), and hand-written
+  // helpers.
+  // Case-sensitive, so the camelCase word breaks tell `canEdit(` from `canvas(`.
+  //   Matches: `user.hasAnyPermission([`, `isAllowedAccess(`, `isAbleToAccess(`, `canAccess(`,
+  //     `checkPermissions(`, `requireAdmin(`, `authorize(`, `oso.authorize(`, `ability.can(`,
+  //     `enforcer.enforce(`
+  //   Doesn't match: `canvas(`, `canExecute(`, `isAbleToScroll(`, `isPermittedFileType(`,
+  //     `validateScope(`, `ensureOwner(`, `schema.enforce(`, `jwtClient.authorize(`
+  verboseRegex`
+    (?:
+      \b (?:
+        has (?: Any | All | Some )?                       # has, hasAny, hasAll, hasSome
+          (?: Permission | Role | Access | Scope | Authority | Privilege | Claim ) s?
+      | isAllowed (?: To \w* | Access )?                # isAllowed, isAllowedToEdit
+      | is (?: Authorized | Authorised ) \w*            # isAuthorized, isAuthorizedUser
+      | is (?: Permitted | Granted )                     # the whole word only
+      | (?: can | isAbleTo ) ${ACCESS_VERB} \w*         # canAccess, canEditPost, isAbleToView
+      | (?: check | require | ensure | assert | verify ) (?: User )?
+          (?: Permission | Role | Access | Scope | Authorization | Authorisation
+            | Privilege | Claim ) s?                      # checkPermission, requireRoles
+      | (?: require | ensure | assert )
+          (?: Auth | Authenticated | Authorized | LoggedIn | SignedIn | Login
+            | Admin )                                     # requireAuth, ensureLoggedIn
+      | userCan | throwUnlessCan
+      )
+    | (?<! [\w$.] ) authori[sz]e                         # authorize( but not x.authorize(
+    | \. (?: can | cannot )                              # ability.can, ability.cannot
+    | \b [\w$]* [Ee]nforcer \. enforce                  # enforcer.enforce, this.enforcer…
+    | (?<! [\w$] ) oso \?? \. authorize               # oso.authorize, this.oso?.authorize
+    )
+    \s* \(
+  `,
+  // A route decorator that guards a handler, or marks it as open to everyone. Removing a guard
+  // or adding `@Public()` changes who can call the route.
+  //   Matches: `@UseGuards(AuthGuard)`, `@Roles('admin')`, `@Authorize(`, `@Public()`
+  //   Doesn't match: `@Injectable()`, `@Get(':id')`
+  verboseRegex`
+    @ (?: UseGuards | Roles | Authorize | Authorized | RequirePermissions? | RequireRoles?
+        | Permissions | HasPermissions? | CheckPolicies | CheckAbilities
+        | Public | AllowAnonymous | SkipAuth ) \s* \(
+  `,
+]
+
+// R002 on removed lines only: throwing an unauthorized or forbidden error is a check, and so is
+// taking it out; adding one isn't flagged, since a new check doesn't weaken anything.
+//   Matches: `throw new UnauthorizedException(`, `throw new ForbiddenError(`
+//   Doesn't match: `throw new NotFoundException(`, `new ForbiddenException(` without throw
+export const REMOVED_AUTH_CHECK_PATTERNS: readonly RegExp[] = [
+  verboseRegex`
+    \b throw \s+ new \s+
+    (?: Unauthorized | Forbidden ) (?: Exception | Error ) \b
   `,
 ]
