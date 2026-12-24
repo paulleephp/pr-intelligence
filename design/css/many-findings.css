@@ -84,7 +84,15 @@
   padding: 6px 8px 6px 0;
 }
 .checks li + li {
-  border-top: 1px solid var(--surface-inset);
+  border-top: 1px solid var(--surface-card);
+}
+/* Highlighted like a diff: red for a removed check, green for a changed one
+   (its new line). */
+.checks li.removed {
+  background: var(--diff-removed-bg);
+}
+.checks li.changed {
+  background: var(--diff-added-bg);
 }
 .sign {
   text-align: center;
@@ -93,9 +101,8 @@
 .sign.removed {
   color: var(--status-removed);
 }
-/* Neutral, not green: a changed check isn't a good sign. */
 .sign.changed {
-  color: var(--status-modified);
+  color: var(--status-added);
 }
 .checks code {
   font: 0.75rem / 1.5 var(--font-mono);

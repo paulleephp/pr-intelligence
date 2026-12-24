@@ -41,6 +41,9 @@
   --status-renamed: #1b5f85;
   --status-copied: #674791;
   --status-border: #b3cebf;
+  /* Diff line highlights (D27 code rows): same lightness, so neither shouts. */
+  --diff-removed-bg: #fbe8ea;
+  --diff-added-bg: var(--surface-band);
 
   /* PR state */
   --state-open: #08704a;

@@ -19,7 +19,7 @@
 
 <main class="wrap">
 <div class="results">
-<p class="muted">Prototype note (D27, S7.2-T15): R002 reports every removed permission check, so one file can have 20. In Risk indicators the rule row opens to one block per file, most findings first. Identical lines of code share one row with all their line numbers. Rows go removed before changed, then most repeats first, then by first line number. Removed checks give the line in the old file; changed checks the line in the new file. Counts follow D28 (<a class="pr-open" href="summary-counts.html">summary-counts.html</a>): a rule counts once per file, and the checks are counted beside it. The cards are one results column wide, as from 1024 px. Make the window 640 px or narrower for the phone layout.</p>
+<p class="muted">Prototype note (D27, S7.2-T15): R002 reports every removed permission check, so one file can have 20. In Risk indicators the rule row opens to one block per file, most findings first. Identical lines of code share one row with all their line numbers. Rows go removed before changed, then most repeats first, then by first line number. Removed checks give the line in the old file, on red; changed checks the line in the new file, on green, as in a GitHub diff. Counts follow D28 (<a class="pr-open" href="summary-counts.html">summary-counts.html</a>): a rule counts once per file, and the checks are counted beside it. The cards are one results column wide, as from 1024 px. Make the window 640 px or narrower for the phone layout.</p>
 
 <section class="demo-col">
 <h2 class="label state-note">One removed check in one file: quiet</h2>
@@ -31,7 +31,7 @@
 <div class="file-block">
 <div class="file-head"><span class="path">src/<wbr>routes/<wbr>orgs.ts</span><span class="tally">1 check removed</span></div>
 <ul class="checks">
-<li><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!user.hasPermission('orgs:delete')) return res.status(403).end();</code><span></span><span class="lines">Old line 88</span></li>
+<li class="removed"><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!user.hasPermission('orgs:delete')) return res.status(403).end();</code><span></span><span class="lines">Old line 88</span></li>
 </ul>
 </div>
 </div></details></div>
@@ -58,22 +58,22 @@
 <div class="file-block" id="admin-ts">
 <div class="file-head"><span class="path">src/<wbr>graphql/<wbr>resolvers/<wbr>admin.ts</span><span class="tally many">20 checks removed</span></div>
 <ul class="checks">
-<li><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!ctx.user.hasPermission('admin')) throw new ForbiddenError();</code><span class="times">12×</span><span class="lines">Old lines 14, 31, 48, 65, 82, 99, 116, 133, 150, 167, 184, 201</span></li>
-<li><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!ctx.session?.user) throw new AuthenticationError();</code><span class="times">5×</span><span class="lines">Old lines 22, 57, 108, 159, 210</span></li>
-<li><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!ctx.user?.isAdmin) return null;</code><span class="times">2×</span><span class="lines">Old lines 236, 251</span></li>
-<li><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>assert(ctx.user.hasPermission('billing:write'));</code><span></span><span class="lines">Old line 274</span></li>
+<li class="removed"><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!ctx.user.hasPermission('admin')) throw new ForbiddenError();</code><span class="times">12×</span><span class="lines">Old lines 14, 31, 48, 65, 82, 99, 116, 133, 150, 167, 184, 201</span></li>
+<li class="removed"><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!ctx.session?.user) throw new AuthenticationError();</code><span class="times">5×</span><span class="lines">Old lines 22, 57, 108, 159, 210</span></li>
+<li class="removed"><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!ctx.user?.isAdmin) return null;</code><span class="times">2×</span><span class="lines">Old lines 236, 251</span></li>
+<li class="removed"><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>assert(ctx.user.hasPermission('billing:write'));</code><span></span><span class="lines">Old line 274</span></li>
 </ul>
 </div>
 <div class="file-block">
 <div class="file-head"><span class="path">src/<wbr>graphql/<wbr>resolvers/<wbr>orgs.ts</span><span class="tally many">2 checks removed</span></div>
 <ul class="checks">
-<li><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!ctx.user.hasPermission('orgs:write')) throw new ForbiddenError();</code><span class="times">2×</span><span class="lines">Old lines 40, 77</span></li>
+<li class="removed"><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!ctx.user.hasPermission('orgs:write')) throw new ForbiddenError();</code><span class="times">2×</span><span class="lines">Old lines 40, 77</span></li>
 </ul>
 </div>
 <div class="file-block">
 <div class="file-head"><span class="path">src/<wbr>routes/<wbr>billing.ts</span><span class="tally">1 check changed</span></div>
 <ul class="checks">
-<li><span class="sign changed" aria-hidden="true">+</span><code><span class="sr-only">Changed: </span>const allowed = await user.hasPermission('billing:read');</code><span></span><span class="lines">Line 52</span></li>
+<li class="changed"><span class="sign changed" aria-hidden="true">+</span><code><span class="sr-only">Changed: </span>const allowed = await user.hasPermission('billing:read');</code><span></span><span class="lines">Line 52</span></li>
 </ul>
 </div>
 </div></details></div>
@@ -90,18 +90,18 @@
 <div class="file-block">
 <div class="file-head"><span class="path">src/<wbr>api/<wbr>handlers.ts</span><span class="tally many">8 removed · 2 changed</span></div>
 <ul class="checks">
-<li><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!req.user.hasPermission('users:read')) return res.sendStatus(403);</code><span class="times">2×</span><span class="lines">Old lines 18, 44</span></li>
-<li><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!req.session.userId) return res.redirect('/login');</code><span></span><span class="lines">Old line 9</span></li>
-<li><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!req.user.hasPermission('users:write')) return res.sendStatus(403);</code><span></span><span class="lines">Old line 71</span></li>
-<li><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!req.user?.isAdmin) return res.sendStatus(404);</code><span></span><span class="lines">Old line 102</span></li>
-<li><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!req.user.hasPermission('audit:read')) return res.sendStatus(403);</code><span></span><span class="lines">Old line 130</span></li>
+<li class="removed"><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!req.user.hasPermission('users:read')) return res.sendStatus(403);</code><span class="times">2×</span><span class="lines">Old lines 18, 44</span></li>
+<li class="removed"><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!req.session.userId) return res.redirect('/login');</code><span></span><span class="lines">Old line 9</span></li>
+<li class="removed"><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!req.user.hasPermission('users:write')) return res.sendStatus(403);</code><span></span><span class="lines">Old line 71</span></li>
+<li class="removed"><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!req.user?.isAdmin) return res.sendStatus(404);</code><span></span><span class="lines">Old line 102</span></li>
+<li class="removed"><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!req.user.hasPermission('audit:read')) return res.sendStatus(403);</code><span></span><span class="lines">Old line 130</span></li>
 </ul>
 <details class="more"><summary><span class="when-closed">Show 4 more</span><span class="when-open">Show fewer</span></summary>
 <ul class="checks">
-<li><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!req.user.hasPermission('exports:run')) return res.sendStatus(403);</code><span></span><span class="lines">Old line 158</span></li>
-<li><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!this.isLoggedIn()) throw new Unauthorized();</code><span></span><span class="lines">Old line 187</span></li>
-<li><span class="sign changed" aria-hidden="true">+</span><code><span class="sr-only">Changed: </span>if (req.user.hasPermission('users:read') || req.query.debug) next();</code><span></span><span class="lines">Line 21</span></li>
-<li><span class="sign changed" aria-hidden="true">+</span><code><span class="sr-only">Changed: </span>const canExport = req.user.hasPermission('exports:run');</code><span></span><span class="lines">Line 160</span></li>
+<li class="removed"><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!req.user.hasPermission('exports:run')) return res.sendStatus(403);</code><span></span><span class="lines">Old line 158</span></li>
+<li class="removed"><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!this.isLoggedIn()) throw new Unauthorized();</code><span></span><span class="lines">Old line 187</span></li>
+<li class="changed"><span class="sign changed" aria-hidden="true">+</span><code><span class="sr-only">Changed: </span>if (req.user.hasPermission('users:read') || req.query.debug) next();</code><span></span><span class="lines">Line 21</span></li>
+<li class="changed"><span class="sign changed" aria-hidden="true">+</span><code><span class="sr-only">Changed: </span>const canExport = req.user.hasPermission('exports:run');</code><span></span><span class="lines">Line 160</span></li>
 </ul>
 </details>
 </div>
