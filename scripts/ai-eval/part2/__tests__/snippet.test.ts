@@ -1,6 +1,6 @@
 /**
  * scripts/ai-eval/part2/snippet.ts (S7.2-T19): a flagged line's window reaches up to 40 lines
- * inside its own hunk and ±N across hunks; windows of one file merge into one snippet, with each
+ * inside its own hunk and the hunks just before and after it, and ±N across hunks; windows of one file merge into one snippet, with each
  * hunk's @@ header and the flagged lines' ids in a gutter.
  */
 import { describe, expect, it } from 'vitest'
@@ -45,10 +45,11 @@ const bigHunk = (size: number, flagged: number) =>
   ].join('\n')
 
 describe('windowOf and mergeWindows', () => {
-  it('reaches into the hunk before, with both @@ headers and the id in the gutter', () => {
+  it('takes in the whole hunk before, with both @@ headers and the id in the gutter', () => {
     expect(text(PATCH, 5)).toEqual([
       [
         '    @@ -10,4 +10,5 @@ export class Resolver {',
+        '       }',
         '     ',
         '    +  @Authorize(globalClaim(Permission.RemoveClub))',
         '       @Mutation(() => Club)',
@@ -63,8 +64,15 @@ describe('windowOf and mergeWindows', () => {
     ])
   })
 
-  it('stays in its hunk when the context and the hunk end there', () => {
+  // Case #31: at ±5 the decorator one hunk up was 2 lines out of reach.
+  it('takes in the hunk before even at ±1', () => {
     expect(text(PATCH, 1)?.[0]).toEqual([
+      '    @@ -10,4 +10,5 @@ export class Resolver {',
+      '       }',
+      '     ',
+      '    +  @Authorize(globalClaim(Permission.RemoveClub))',
+      '       @Mutation(() => Club)',
+      '       async removeClub(user) {',
       '    @@ -20,5 +21,3 @@ export class Resolver {',
       '         const id = user.id',
       '[7] -    if (!(await user.hasAnyPermission(["remove:club"]))) {',
@@ -108,6 +116,17 @@ describe('windowOf and mergeWindows', () => {
     expect(mergeWindows('a.ts', windows).map((s) => s.file)).toEqual(['a.ts', 'a.ts'])
   })
 
+  it('stops at the hunks just before and after, at ±0', () => {
+    const hunks = [1, 9, 17, 25].flatMap((at) => [`@@ -${at},1 +${at},0 @@`, `-line ${at}`])
+
+    expect(text(hunks.join('\n'), 0, { evidence: 'line 25', oldLine: 25 })?.[0]).toEqual([
+      '    @@ -17,1 +17,0 @@',
+      '    -line 17',
+      '    @@ -25,1 +25,0 @@',
+      '[7] -line 25',
+    ])
+  })
+
   it('finds a removed line by its old line, not the first line with the same text', () => {
     const twice = [
       '@@ -1,2 +1,0 @@',
@@ -119,6 +138,9 @@ describe('windowOf and mergeWindows', () => {
     ].join('\n')
 
     expect(text(twice, 0, { evidence: 'check()', oldLine: 9 })?.[0]).toEqual([
+      '    @@ -1,2 +1,0 @@',
+      '    -check()',
+      '    -a()',
       '    @@ -9,2 +7,0 @@',
       '[7] -check()',
       '    -b()',

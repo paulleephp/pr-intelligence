@@ -54,8 +54,8 @@ export interface PrFiles {
 export const readPrFiles = (): Map<string, PrFile[]> =>
   new Map(readJsonl<PrFiles>(DATA_FILES_PART2.prFiles).map(({ source, files }) => [source, files]))
 
-// Non-test JS/TS code, without config, `.env` or migration paths, as S7-T1 sends.
-const isListed = ({ filename }: PrFile): boolean =>
+/** Non-test JS/TS code, without config, `.env` or migration paths, as S7-T1 sends. */
+export const isListed = ({ filename }: PrFile): boolean =>
   JS_TS_FILE_PATTERN.test(filename) &&
   !isTestPath(filename) &&
   !isTestFile(filename) &&

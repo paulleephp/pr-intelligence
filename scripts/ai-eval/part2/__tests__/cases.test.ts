@@ -15,7 +15,7 @@ const FLAGGED_LINE = 15
 
 /**
  * 30 added lines, `line <i>`, each in its own hunk, so ±N is what reaches them (a window covers
- * its own hunk whole); `overrides` replace lines by number.
+ * its own hunk and the hunks either side whole); `overrides` replace lines by number.
  */
 const patch = (overrides: Record<number, string> = {}) =>
   Array.from(
@@ -89,8 +89,8 @@ describe('toEvalCases', () => {
   it.each([
     [5, 10, 20],
     [15, 1, 30],
-    [0, 15, 15],
-  ])('cuts the snippet ±%i lines around the flagged line', (context, first, last) => {
+    [0, 14, 16],
+  ])('cuts the snippet at ±%i: lines %i to %i', (context, first, last) => {
     const { snippet } = one({}, context).input
     const numbers = lineNumbers(snippet)
 

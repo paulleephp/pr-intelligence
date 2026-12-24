@@ -30,7 +30,8 @@ const printPlan = (batches: PrBatch[], context: number): void => {
   console.log(`  ${commandLine()} < (system text + PR as JSON)`)
   for (const batch of batches) {
     const chars = messageFor(batch.request, context).length
-    console.log(`  ${batch.source}: ${ids(batch.sent)} (${chars} characters)`)
+    const kind = batch.wholePatch ? 'whole patch' : 'snippets'
+    console.log(`  ${batch.source}: ${ids(batch.sent)} (${kind}, ${chars} characters)`)
     if (batch.omitted.length > 0) console.log(`    left out by the cap: ${ids(batch.omitted)}`)
   }
 }
@@ -66,11 +67,12 @@ const scoreOf = (output: CaseOutput, { expected }: EvalCase): Record<string, num
     ),
   )
 
-const baseOf = ({ expected, metadata }: EvalCase) => ({
+const baseOf = ({ expected, metadata }: EvalCase, batch: PrBatch) => ({
   n: metadata.n,
   source: metadata.source,
   ruleId: metadata.ruleId,
   context: metadata.context,
+  ...(batch.wholePatch && { wholePatch: true as const }),
   label: expected.label,
 })
 
@@ -81,12 +83,12 @@ const askBatch = async (batch: PrBatch, context: number): Promise<RunRecord[]> =
     return batch.sent.map((evalCase) => {
       const output: CaseOutput = { ...answers[evalCase.id], ...usage }
       console.log(`  #${evalCase.id} ${output.verdict}`)
-      return { ...baseOf(evalCase), ...output, scores: scoreOf(output, evalCase) }
+      return { ...baseOf(evalCase, batch), ...output, scores: scoreOf(output, evalCase) }
     })
   } catch (error) {
     console.log(`  ${ids(batch.sent)} error`)
     return batch.sent.map((evalCase) => ({
-      ...baseOf(evalCase),
+      ...baseOf(evalCase, batch),
       verdict: 'error',
       explanation: String(error),
       scores: {},

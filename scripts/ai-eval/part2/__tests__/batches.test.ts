@@ -2,7 +2,8 @@
  * scripts/ai-eval/part2/batches.ts (S7.2-T19): one message per PR, its findings grouped by area,
  * at most 5 per area. The cap spreads across files (the user, 2026-12-24: every finding needs the
  * same care), and the area says how many it left out. The sent findings' windows merge per file;
- * the PR's file list and other files' auth lines come from the fetched PR files.
+ * the PR's file list and other files' auth lines come from the fetched PR files. A PR whose
+ * patches fit the limit goes whole instead (whole-patch.test.ts); these tests set it to 0.
  */
 import { describe, expect, it } from 'vitest'
 import { toPrBatches } from '../batches'
@@ -41,6 +42,11 @@ const evalCase = (n: number, file: string, area = AUTH, pr = 'https://github.com
 
 const ids = (cases: EvalCase[]) => cases.map((c) => c.id)
 
+// Snippets, never the whole patch.
+const SNIPPETS_ONLY = 0
+const snippetBatches = (cases: EvalCase[], prFiles = new Map<string, PrFile[]>()) =>
+  toPrBatches(cases, prFiles, SNIPPETS_ONLY)
+
 describe('toPrBatches', () => {
   it("makes one batch per PR, in order of each PR's first case", () => {
     const other = 'https://github.com/o/r/pull/2'
@@ -57,7 +63,7 @@ describe('toPrBatches', () => {
   })
 
   it('builds the request: the PR text once, then the findings grouped by area', () => {
-    const [batch] = toPrBatches([evalCase(1, 'a.ts'), evalCase(2, 'b.ts', CODE)])
+    const [batch] = snippetBatches([evalCase(1, 'a.ts'), evalCase(2, 'b.ts', CODE)])
 
     expect(batch.request).toEqual({
       pr: { title: 'PR https://github.com/o/r/pull/1' },
@@ -66,8 +72,21 @@ describe('toPrBatches', () => {
         { area: CODE, findings: [evalCase(2, 'b.ts', CODE).input.finding] },
       ],
       snippets: [
-        { file: 'a.ts', text: '    @@ -1,1 +1,0 @@\n[1] -check 1' },
-        { file: 'b.ts', text: '    @@ -2,1 +2,0 @@\n[2] -check 2' },
+        {
+          file: 'a.ts',
+          text: '    @@ -1,1 +1,0 @@\n[1] -check 1\n    @@ -2,1 +2,0 @@\n    -check 2',
+        },
+        {
+          file: 'b.ts',
+          text: [
+            '    @@ -1,1 +1,0 @@',
+            '    -check 1',
+            '    @@ -2,1 +2,0 @@',
+            '[2] -check 2',
+            '    @@ -3,1 +3,0 @@',
+            '    -check 3',
+          ].join('\n'),
+        },
       ],
     })
     expect(batch.omitted).toEqual([])
@@ -134,21 +153,37 @@ describe('toPrBatches', () => {
 
   describe('snippets', () => {
     it("merges a file's touching windows into one snippet, tagging each id", () => {
-      const [batch] = toPrBatches([evalCase(3, 'a.ts'), evalCase(4, 'a.ts'), evalCase(9, 'a.ts')])
+      const [batch] = snippetBatches([
+        evalCase(3, 'a.ts'),
+        evalCase(4, 'a.ts'),
+        evalCase(9, 'a.ts'),
+      ])
 
       expect(batch.request.snippets).toEqual([
         {
           file: 'a.ts',
-          text: '    @@ -3,1 +3,0 @@\n[3] -check 3\n    @@ -4,1 +4,0 @@\n[4] -check 4',
+          text: [
+            '    @@ -2,1 +2,0 @@',
+            '    -check 2',
+            '    @@ -3,1 +3,0 @@',
+            '[3] -check 3',
+            '    @@ -4,1 +4,0 @@',
+            '[4] -check 4',
+            '    @@ -5,1 +5,0 @@',
+            '    -check 5',
+          ].join('\n'),
         },
-        { file: 'a.ts', text: '    @@ -9,1 +9,0 @@\n[9] -check 9' },
+        {
+          file: 'a.ts',
+          text: '    @@ -8,1 +8,0 @@\n    -check 8\n    @@ -9,1 +9,0 @@\n[9] -check 9\n    @@ -10,1 +10,0 @@\n    -check 10',
+        },
       ])
     })
 
     it('leaves the windows of findings past the cap out', () => {
-      const [batch] = toPrBatches([1, 2, 3, 4, 5, 6].map((n) => evalCase(n, 'a.ts')))
+      const [batch] = snippetBatches([1, 2, 3, 4, 5, 6].map((n) => evalCase(n, 'a.ts')))
 
-      expect(batch.request.snippets.map((s) => s.text).join('\n')).not.toContain('check 6')
+      expect(batch.request.snippets.map((s) => s.text).join('\n')).not.toContain('[6]')
     })
   })
 
@@ -171,7 +206,7 @@ describe('toPrBatches', () => {
         file('a.test.ts', POLICY),
         file('README.md'),
       ]
-      const [batch] = toPrBatches([evalCase(1, 'a.ts')], new Map([[PR, files]]))
+      const [batch] = snippetBatches([evalCase(1, 'a.ts')], new Map([[PR, files]]))
 
       expect(batch.request.changedFiles).toEqual([
         { file: 'a.ts', additions: 3, deletions: 1 },
@@ -191,7 +226,7 @@ describe('toPrBatches', () => {
 
     it('has no otherFiles when no other file adds an auth line', () => {
       const files = [file('a.ts', PATCH), file('b.ts', '@@ -0,0 +1 @@\n+const x = 1')]
-      const [batch] = toPrBatches([evalCase(1, 'a.ts')], new Map([[PR, files]]))
+      const [batch] = snippetBatches([evalCase(1, 'a.ts')], new Map([[PR, files]]))
 
       expect(batch.request).not.toHaveProperty('otherFiles')
     })
