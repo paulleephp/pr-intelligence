@@ -34,11 +34,13 @@ export const AUTH_CHECK_PATTERNS: readonly RegExp[] = [
     (?: session | isAuthenticated | isLoggedIn | isSignedIn ) \b
   `,
   // A call to a permission, role or access check, by the names JS/TS code and its auth
-  // libraries use: CASL (`ability.can`, `throwUnlessCan`), Casbin (`enforcer.enforce`),
-  // AccessControl (`ac.can(role)`), node-acl (`isAllowed`), and hand-written helpers.
+  // libraries use: CASL (`ability.can`, `throwUnlessCan`), Casbin (`enforcer.enforce`), Oso
+  // (`oso.authorize`), AccessControl (`ac.can(role)`), node-acl (`isAllowed`), and hand-written
+  // helpers.
   // Case-sensitive, so the camelCase word breaks tell `canEdit(` from `canvas(`.
   //   Matches: `user.hasAnyPermission([`, `isAllowedAccess(`, `isAbleToAccess(`, `canAccess(`,
-  //     `checkPermissions(`, `requireAdmin(`, `authorize(`, `ability.can(`, `enforcer.enforce(`
+  //     `checkPermissions(`, `requireAdmin(`, `authorize(`, `oso.authorize(`, `ability.can(`,
+  //     `enforcer.enforce(`
   //   Doesn't match: `canvas(`, `canExecute(`, `isAbleToScroll(`, `isPermittedFileType(`,
   //     `validateScope(`, `ensureOwner(`, `schema.enforce(`, `jwtClient.authorize(`
   verboseRegex`
@@ -61,6 +63,7 @@ export const AUTH_CHECK_PATTERNS: readonly RegExp[] = [
     | (?<! [\w$.] ) authori[sz]e                         # authorize( but not x.authorize(
     | \. (?: can | cannot )                              # ability.can, ability.cannot
     | \b [\w$]* [Ee]nforcer \. enforce                  # enforcer.enforce, this.enforcer…
+    | (?<! [\w$] ) oso \?? \. authorize               # oso.authorize, this.oso?.authorize
     )
     \s* \(
   `,
