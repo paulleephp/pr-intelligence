@@ -136,6 +136,11 @@ Why (user): "removing 1 is very differently nuanced than removing 20." Today `au
 4. `npm run rule-eval` before and after; the KNOWN-LIMITATIONS "one finding per file" line goes.
 Blocked by: #224 (S7.2-T14) merged.
 
+## S7.2-T16. Part 2 rating gets a fourth level, "partly useful" (boba, XS; tests kimchi); added by the user, 2026-12-24
+The human "rating" score in Braintrust goes from three levels to four: **useful 1, partly useful 0.67, obvious 0.33, wrong 0**. "Partly useful" is for an explanation that helps but is vague, or useful with one wrong detail. Change `part2/human-review.ts`, the `Rating` type, `ratings.ts` (values back to names) and the report's rating counts.
+The project already has a three-level "rating" score from the one-case trial, and `ensureHumanReviewScore` leaves an existing score unchanged. Make the upload replace its categories (Braintrust's REST API, if it allows it), or say what the user must do by hand in Braintrust. No run has been rated yet, so no ratings are lost.
+Blocked by: nothing (`part2/` doesn't overlap #224).
+
 ## S7.2-T12. Remove the unused `tailwind.config.ts` (boba, XS); added by the user, 2026-12-24 — **merged (#222, 2026-12-24)**
 Tailwind 4 is configured in `app/globals.css` (`@import "tailwindcss"`, `@theme`) and reads no JS config without `@config`; the file is an empty Tailwind 3 leftover. Remove it and its `.dockerignore` line. No change to the site; `npm run build` and `npm run check` pass.
 
