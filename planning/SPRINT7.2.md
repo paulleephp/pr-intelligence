@@ -148,6 +148,10 @@ Blocked by: nothing (`part2/` doesn't overlap #224).
 D28 (#230) counts every total once per rule per file. In the response: `aggregate.totalFindings`, `severityCounts` and `ruleCounts[].count` count a rule once per file (as before S7.2-T15; R008 stays 1 per PR), and each rule count also says how many checks it covers (e.g. `checks: 80`, left out when equal to `count`; `count` is already the number of files), for hints like "80 auth checks in 20 files". Per-file numbers (D27's "20 checks removed", the Changed files hint "20 auth checks") are counted on the page from `aggregate.findings`, as D27 already groups lines there (banh-mi). `aggregate.findings` keeps every check. Overall risk and files by severity are unchanged.
 Blocked by: nothing (#228 merged). **In review: #231.**
 
+## S7.2-T18. Each changed file carries its GitHub diff anchor (boba, XS; tests kimchi; for D28); added 2026-12-24
+D28 (#230) links each R002 file to `https://github.com/<owner>/<repo>/pull/<n>/files#diff-<SHA-256 hex of the path>`. SHA-256 in the browser is async only, so the server adds the anchor (e.g. `diffAnchor: "diff-<hex>"`, name boba's) to each `changedFiles` entry, computed from the file's current path (GitHub hashes the new path of a renamed file). The page builds the URL from the PR URL it already has. Touches the conflict-prone `lib/schemas/pr-analysis.ts`.
+Blocked by: #231 (S7.2-T17) merged.
+
 ## S7.2-T12. Remove the unused `tailwind.config.ts` (boba, XS); added by the user, 2026-12-24 — **merged (#222, 2026-12-24)**
 Tailwind 4 is configured in `app/globals.css` (`@import "tailwindcss"`, `@theme`) and reads no JS config without `@config`; the file is an empty Tailwind 3 leftover. Remove it and its `.dockerignore` line. No change to the site; `npm run build` and `npm run check` pass.
 
