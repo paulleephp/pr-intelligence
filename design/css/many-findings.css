@@ -48,8 +48,9 @@
   font: 0.75rem / 1.5 var(--font-mono);
   overflow-wrap: anywhere;
 }
-/* The tally. One finding: plain faint text. Two or more: a filled pill in the
-   rule's severity, so 20 reads louder than 1 before any line is read. */
+/* The tally. One finding: plain faint text. Two or more: a filled pill in
+   High, R002's severity (hard-coded: only R002 reports every match), so 20
+   reads louder than 1 before any line is read. */
 .tally {
   flex: none;
   font-size: 0.75rem;
@@ -89,8 +90,9 @@
 .sign.removed {
   color: var(--status-removed);
 }
+/* Neutral, not green: a changed check isn't a good sign. */
 .sign.changed {
-  color: var(--status-added);
+  color: var(--status-modified);
 }
 .checks code {
   font: 0.75rem / 1.5 var(--font-mono);
@@ -110,12 +112,14 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* More than 5 distinct lines: the first 5, the rest behind "Show N more". */
+/* More than 5 distinct lines: the first 5, the rest behind "Show N more".
+   The summary stays when open and reads "Show fewer", so focus stays on it
+   and the rows close again. */
 .more > summary {
   display: inline-flex;
   min-height: 32px;
   align-items: center;
-  margin-top: 4px;
+  margin: 4px 0;
   cursor: pointer;
   font-size: 0.75rem;
   font-weight: 600;
@@ -126,21 +130,9 @@
 .more > summary::-webkit-details-marker {
   display: none;
 }
-.more[open] > summary {
+.more[open] .when-closed,
+.more:not([open]) .when-open {
   display: none;
-}
-.more .checks {
-  margin-top: -1px;
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
-}
-
-/* Changed files: the file's findings count under its severity badge, from 2. */
-.findings-hint {
-  display: block;
-  margin-top: 2px;
-  font-size: 11px;
-  color: var(--text-faint);
 }
 
 /* Prototype only: the card at the width of one results column from 1024 px. */
