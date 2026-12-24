@@ -128,6 +128,14 @@ Not in scope: R002 still reports only the first match per file (`authPatterns: P
 After it merges, new findings from that PR need new Part 2 cases with labels the user confirms (boba asks the user how).
 Blocked by: nothing.
 
+## S7.2-T15. R002 reports every removed check, not just the first per file (boba; design galbi D27; frontend takoyaki; tests kimchi); added by the user, 2026-12-24
+Why (user): "removing 1 is very differently nuanced than removing 20." Today `authPatterns: Pattern | null` keeps only the first R002 match in a file.
+1. **Backend (boba):** `CodeAnalysis.authPatterns` becomes a list of every removed or changed check in the file, each with its own line and evidence; the aggregate findings and the rule counts include each one. Touches the conflict-prone `lib/types/pr/metadata.ts` and `lib/schemas/pr-analysis.ts`. No empty-list or null slots in the response (absence means not found).
+2. **Design first (galbi, D27):** how a file with many R002 findings reads, so 20 removed checks in one file say "20" at a glance without 20 near-identical rows.
+3. **Frontend (takoyaki):** builds D27 once it merges.
+4. `npm run rule-eval` before and after; the KNOWN-LIMITATIONS "one finding per file" line goes.
+Blocked by: #224 (S7.2-T14) merged.
+
 ## S7.2-T12. Remove the unused `tailwind.config.ts` (boba, XS); added by the user, 2026-12-24 — **merged (#222, 2026-12-24)**
 Tailwind 4 is configured in `app/globals.css` (`@import "tailwindcss"`, `@theme`) and reads no JS config without `@config`; the file is an empty Tailwind 3 leftover. Remove it and its `.dockerignore` line. No change to the site; `npm run build` and `npm run check` pass.
 
