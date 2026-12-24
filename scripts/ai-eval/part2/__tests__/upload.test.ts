@@ -6,6 +6,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EvalCase } from '../cases'
 import { EVAL_PROMPT_VERSION } from '../prompt'
+import { windowOf } from '../snippet'
 import type { RunRecord } from '../types'
 import { uploadPart2 } from '../upload'
 
@@ -31,19 +32,26 @@ vi.mock('../../data-files', () => ({
   writeJson,
 }))
 vi.mock('../cases', () => ({ readCases: () => [], toEvalCases }))
+vi.mock('../other-files', async (original) => ({
+  ...(await original<typeof import('../other-files')>()),
+  readPrFiles: () => new Map(),
+}))
 vi.mock('../human-review', () => ({ ensureHumanReviewScore }))
+
+// A one-line window for a fixture case; the batching merges it like a real one.
+const windowFor = (n: number) => {
+  const window = windowOf(`@@ -0,0 +${n},1 @@\n+eval(code)`, { evidence: 'eval(code)', line: n }, 0)
+  if (!window) throw new Error('no window')
+  return window
+}
 
 const evalCase = (n: number): EvalCase => ({
   id: String(n),
   input: {
     pr: { title: 'Add login' },
     area: 'code execution and HTML rendering',
-    finding: {
-      id: String(n),
-      file: `src/${n}.ts`,
-      line: { side: 'added', number: 1 },
-      snippet: '>+eval(code)',
-    },
+    finding: { id: String(n), file: `src/${n}.ts`, line: { side: 'added', number: n } },
+    snippet: '[1] +eval(code)',
   },
   expected: { label: 'confirmed' },
   metadata: {
@@ -54,6 +62,7 @@ const evalCase = (n: number): EvalCase => ({
     context: 15,
     reason: 'why',
   },
+  window: windowFor(n),
 })
 
 const CASE_FIELDS = {

@@ -13,12 +13,15 @@ import type { FrozenCase } from '../types'
 const SECRET = 'password = "hunter2hunter2X"'
 const FLAGGED_LINE = 15
 
-/** One hunk of 30 added lines, `line <i>`; `overrides` replace lines by number. */
+/**
+ * 30 added lines, `line <i>`, each in its own hunk, so ±N is what reaches them (a window covers
+ * its own hunk whole); `overrides` replace lines by number.
+ */
 const patch = (overrides: Record<number, string> = {}) =>
-  [
-    '@@ -0,0 +1,30 @@',
-    ...Array.from({ length: 30 }, (_, i) => `+${overrides[i + 1] ?? `line ${i + 1}`}`),
-  ].join('\n')
+  Array.from(
+    { length: 30 },
+    (_, i) => `@@ -0,0 +${i + 1},1 @@\n+${overrides[i + 1] ?? `line ${i + 1}`}`,
+  ).join('\n')
 
 const frozen = (overrides: Partial<FrozenCase> = {}): FrozenCase => ({
   n: 3,
@@ -38,12 +41,12 @@ const frozen = (overrides: Partial<FrozenCase> = {}): FrozenCase => ({
   ...overrides,
 })
 
-// The snippet's diff lines, without the gutter column and the @@ header.
+// The snippet's diff lines, without the gutter and the @@ headers.
 const diffLines = (snippet: string) =>
   snippet
     .split('\n')
-    .map((line) => line.slice(1))
-    .filter((line) => !line.startsWith('@@'))
+    .filter((line) => !line.includes('@@'))
+    .map((line) => line.replace(/^(\[[\d,]+\])?\s+/, ''))
 const lineNumbers = (snippet: string) =>
   diffLines(snippet).map((line) => Number(line.split(' ')[1]))
 const one = (overrides: Partial<FrozenCase> = {}, context = 5) =>
@@ -67,13 +70,10 @@ describe('toEvalCases', () => {
       input: {
         pr: { title: 'Add the parser', description: 'Parses the config.' },
         area: 'code execution and HTML rendering',
-        finding: {
-          id: '3',
-          file: 'src/a.ts',
-          line: { side: 'added', number: 15 },
-          snippet: expect.any(String),
-        },
+        finding: { id: '3', file: 'src/a.ts', line: { side: 'added', number: 15 } },
+        snippet: expect.any(String),
       },
+      window: expect.objectContaining({ index: 14 }),
       expected: { label: 'confirmed' },
       metadata: {
         n: 3,
@@ -91,7 +91,7 @@ describe('toEvalCases', () => {
     [15, 1, 30],
     [0, 15, 15],
   ])('cuts the snippet ±%i lines around the flagged line', (context, first, last) => {
-    const { snippet } = one({}, context).input.finding
+    const { snippet } = one({}, context).input
     const numbers = lineNumbers(snippet)
 
     expect(numbers[0]).toBe(first)
@@ -143,7 +143,7 @@ describe('toEvalCases', () => {
     it('checks each width again: a secret 10 lines away passes at ±5 and stops ±15', () => {
       const withSecret = { patch: patch({ 25: SECRET }) }
 
-      expect(one(withSecret, 5).input.finding.snippet).not.toContain('hunter2')
+      expect(one(withSecret, 5).input.snippet).not.toContain('hunter2')
       expect(() => one(withSecret, 15)).toThrow('Case 3: the ±15 snippet may hold a secret')
     })
 
@@ -162,9 +162,13 @@ describe('toEvalCases', () => {
   it('sends no rule, condition, severity or message of ours', () => {
     const { input } = one()
 
-    expect(Object.keys(input).sort()).toEqual(['area', 'finding', 'pr'])
-    expect(Object.keys(input.finding).sort()).toEqual(['file', 'id', 'line', 'snippet'])
+    expect(Object.keys(input).sort()).toEqual(['area', 'finding', 'pr', 'snippet'])
+    expect(Object.keys(input.finding).sort()).toEqual(['file', 'id', 'line'])
     expect(JSON.stringify(input)).not.toMatch(/R016|condition|severity/)
+  })
+
+  it("tags the flagged line with the case's id in the snippet", () => {
+    expect(one().input.snippet).toContain('[3] +line 15')
   })
 
   it('names a removed line by its line in the old file', () => {

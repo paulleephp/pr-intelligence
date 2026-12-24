@@ -8,6 +8,7 @@ import { toPrBatches } from './batches'
 import { readCases, toEvalCases } from './cases'
 import { BRAINTRUST_PROJECT, MODEL } from './constants'
 import { ensureHumanReviewScore } from './human-review'
+import { readPrFiles } from './other-files'
 import { EVAL_PROMPT_VERSION } from './prompt'
 import type { RunRecord } from './types'
 
@@ -29,7 +30,7 @@ export const uploadPart2 = async (run: number): Promise<void> => {
   if (!process.env.BRAINTRUST_API_KEY)
     throw new Error('Set BRAINTRUST_API_KEY in your shell first.')
   // The same cases run.ts sent, rebuilt from the frozen set, so each row shows what Claude saw.
-  const batches = toPrBatches(toEvalCases(readCases(), context))
+  const batches = toPrBatches(toEvalCases(readCases(), context), readPrFiles())
   const cases = new Map(batches.flatMap((b) => b.sent).map((c) => [c.metadata.n, c]))
   // A --limit run has fewer PRs than the set; its name says so, as the run's file doesn't.
   const prs = new Set(records.map((r) => cases.get(r.n)?.metadata.pr)).size

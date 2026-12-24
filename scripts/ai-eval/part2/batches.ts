@@ -1,10 +1,13 @@
 // One message per PR (S7.2-T19; the user, 2026-12-24): the PR's findings as JSON, grouped by
 // area, at most MAX_FINDINGS_PER_AREA each. Every finding needs the same care, so the cap spreads
 // across files: the first finding of each file in turn, then the second, and so on. Findings past
-// the cap aren't sent or scored; the area says how many were left out.
+// the cap aren't sent or scored; the area says how many were left out. The sent findings' windows
+// are merged per file, and the PR's file list and other files' auth lines come along as context.
 import type { EvalCase } from './cases'
 import { MAX_FINDINGS_PER_AREA } from './constants'
-import type { AreaGroup, PrRequest } from './types'
+import { changedFileList, otherFileContext, type PrFile } from './other-files'
+import { mergeWindows } from './snippet'
+import type { AreaGroup, PrRequest, Snippet } from './types'
 
 /** One call: the PR's request, the cases it sends and the ones the cap left out. */
 export interface PrBatch {
@@ -43,18 +46,39 @@ const toAreaGroup = (cases: EvalCase[]): { group: AreaGroup; sent: EvalCase[] } 
   return { group, sent }
 }
 
-const toBatch = (cases: EvalCase[]): PrBatch => {
+// One snippet set per file with a sent finding, in order of the files' first finding.
+const snippetsOf = (sent: EvalCase[]): Snippet[] =>
+  groupBy(sent, (c) => c.input.finding.file).flatMap((cases) =>
+    mergeWindows(
+      cases[0].input.finding.file,
+      cases.map((c) => ({ id: c.id, window: c.window })),
+    ),
+  )
+
+const toBatch = (cases: EvalCase[], prFiles: Map<string, PrFile[]>): PrBatch => {
   const areas = groupBy(cases, (c) => c.input.area).map(toAreaGroup)
   const sent = areas.flatMap((area) => area.sent)
+  const files = prFiles.get(cases[0].metadata.source)
+  const otherFiles =
+    files && otherFileContext(files, new Set(sent.map((c) => c.input.finding.file)))
+  const request: PrRequest = {
+    pr: cases[0].input.pr,
+    areas: areas.map((area) => area.group),
+    snippets: snippetsOf(sent),
+    ...(files && { changedFiles: changedFileList(files) }),
+    ...(otherFiles?.length && { otherFiles }),
+  }
   return {
     pr: cases[0].metadata.pr,
     source: cases[0].metadata.source,
-    request: { pr: cases[0].input.pr, areas: areas.map((area) => area.group) },
+    request,
     sent,
     omitted: cases.filter((c) => !sent.includes(c)),
   }
 }
 
-/** The cases as one batch per PR, in order of each PR's first case. */
-export const toPrBatches = (cases: EvalCase[]): PrBatch[] =>
-  groupBy(cases, (c) => c.metadata.pr).map(toBatch)
+/** The cases as one batch per PR, in order of each PR's first case; `prFiles` by PR URL. */
+export const toPrBatches = (
+  cases: EvalCase[],
+  prFiles: Map<string, PrFile[]> = new Map(),
+): PrBatch[] => groupBy(cases, (c) => c.metadata.pr).map((pr) => toBatch(pr, prFiles))

@@ -1,9 +1,11 @@
 /**
- * scripts/ai-eval/part2/snippet.ts (S7.2-T19): Part 2's snippet reaches into neighbouring hunks,
- * keeps each hunk's @@ header, and marks the flagged line with ">" in a gutter column.
+ * scripts/ai-eval/part2/snippet.ts (S7.2-T19): a flagged line's window reaches up to 40 lines
+ * inside its own hunk and ±N across hunks; windows of one file merge into one snippet, with each
+ * hunk's @@ header and the flagged lines' ids in a gutter.
  */
 import { describe, expect, it } from 'vitest'
-import { cutSnippetAcrossHunks, FLAGGED_MARK } from '../snippet'
+import type { FlaggedLine } from '../../snippet'
+import { IN_HUNK_REACH, mergeWindows, windowLines, windowOf } from '../snippet'
 
 // The motivating PR's shape: a decorator added in one hunk, the check removed in the next.
 const PATCH = [
@@ -23,53 +25,89 @@ const PATCH = [
 
 const REMOVED = { evidence: 'if (!(await user.hasAnyPermission(["remove:club"]))) {', oldLine: 21 }
 
-const textLines = (patch: string, context: number) =>
-  cutSnippetAcrossHunks(patch, REMOVED, context)?.text.split('\n') ?? []
+const text = (patch: string, context: number, finding: FlaggedLine = REMOVED, id = '7') => {
+  const window = windowOf(patch, finding, context)
+  return window ? mergeWindows('a.ts', [{ id, window }]).map((s) => s.text.split('\n')) : null
+}
 
-describe('cutSnippetAcrossHunks', () => {
-  it('reaches into the hunk before, with both @@ headers', () => {
-    expect(textLines(PATCH, 5)).toEqual([
-      ' @@ -10,4 +10,5 @@ export class Resolver {',
-      '  ',
-      ' +  @Authorize(globalClaim(Permission.RemoveClub))',
-      '    @Mutation(() => Club)',
-      '    async removeClub(user) {',
-      ' @@ -20,5 +21,3 @@ export class Resolver {',
-      '      const id = user.id',
-      '>-    if (!(await user.hasAnyPermission(["remove:club"]))) {',
-      ' -      throw new UnauthorizedException()',
-      '      // Do transaction',
-      '      return remove(id)',
+// A window that must exist, for the tests that build several.
+const windowAt = (patch: string, n: number, context: number) => {
+  const window = windowOf(patch, { evidence: `line ${n}`, oldLine: n }, context)
+  if (!window) throw new Error(`line ${n} isn't in the patch`)
+  return { id: String(n), window }
+}
+
+/** One hunk of `size` context lines, `line <i>`, with line `flagged` removed. */
+const bigHunk = (size: number, flagged: number) =>
+  [
+    `@@ -1,${size} +1,${size - 1} @@`,
+    ...Array.from({ length: size }, (_, i) => `${i + 1 === flagged ? '-' : ' '}line ${i + 1}`),
+  ].join('\n')
+
+describe('windowOf and mergeWindows', () => {
+  it('reaches into the hunk before, with both @@ headers and the id in the gutter', () => {
+    expect(text(PATCH, 5)).toEqual([
+      [
+        '    @@ -10,4 +10,5 @@ export class Resolver {',
+        '     ',
+        '    +  @Authorize(globalClaim(Permission.RemoveClub))',
+        '       @Mutation(() => Club)',
+        '       async removeClub(user) {',
+        '    @@ -20,5 +21,3 @@ export class Resolver {',
+        '         const id = user.id',
+        '[7] -    if (!(await user.hasAnyPermission(["remove:club"]))) {',
+        '    -      throw new UnauthorizedException()',
+        '         // Do transaction',
+        '         return remove(id)',
+      ],
     ])
   })
 
-  it('marks only the flagged line', () => {
-    const marked = textLines(PATCH, 5).filter((line) => line.startsWith(FLAGGED_MARK))
-
-    expect(marked).toEqual(['>-    if (!(await user.hasAnyPermission(["remove:club"]))) {'])
-  })
-
-  it('stays in one hunk, with its header, when the context fits in it', () => {
-    expect(textLines(PATCH, 1)).toEqual([
-      ' @@ -20,5 +21,3 @@ export class Resolver {',
-      '      const id = user.id',
-      '>-    if (!(await user.hasAnyPermission(["remove:club"]))) {',
-      ' -      throw new UnauthorizedException()',
+  it('stays in its hunk when the context and the hunk end there', () => {
+    expect(text(PATCH, 1)?.[0]).toEqual([
+      '    @@ -20,5 +21,3 @@ export class Resolver {',
+      '         const id = user.id',
+      '[7] -    if (!(await user.hasAnyPermission(["remove:club"]))) {',
+      '    -      throw new UnauthorizedException()',
+      '         // Do transaction',
+      '         return remove(id)',
     ])
   })
 
-  it('returns the diff lines without headers, for the secret check, and the flagged one', () => {
-    const snippet = cutSnippetAcrossHunks(PATCH, REMOVED, 1)
+  // Case #1: the new decorator is 23 lines above the check, in the same hunk.
+  it(`shows its whole hunk up to ${IN_HUNK_REACH} lines either side, past ±N`, () => {
+    const window = windowOf(bigHunk(30, 25), { evidence: 'line 25', oldLine: 25 }, 5)
 
-    expect(snippet?.lines.map((line) => line.text)).toEqual([
-      '     const id = user.id',
-      '-    if (!(await user.hasAnyPermission(["remove:club"]))) {',
-      '-      throw new UnauthorizedException()',
-    ])
-    expect(snippet?.flagged).toMatchObject({ marker: '-', oldLine: 21, hunk: 1 })
+    expect(window && windowLines(window).map((l) => l.text)[0]).toBe(' line 1')
+    expect(window?.end).toBe(29)
   })
 
-  // Two identical removed lines: the old line picks the right one, where the text alone can't.
+  it(`stops ${IN_HUNK_REACH} lines either side in a bigger hunk`, () => {
+    const window = windowOf(bigHunk(300, 150), { evidence: 'line 150', oldLine: 150 }, 15)
+    const lines = window ? windowLines(window) : []
+
+    expect(lines).toHaveLength(2 * IN_HUNK_REACH + 1)
+    expect(lines[0].text).toBe(` line ${150 - IN_HUNK_REACH}`)
+  })
+
+  it('merges overlapping windows into one snippet, tagging each flagged line', () => {
+    const patch = bigHunk(30, 10).replace(' line 14', '-line 14')
+    const snippets = mergeWindows('a.ts', [windowAt(patch, 10, 2), windowAt(patch, 14, 2)])
+
+    expect(snippets).toHaveLength(1)
+    expect(snippets[0].text.split('\n').filter((line) => line.startsWith('['))).toEqual([
+      '[10] -line 10',
+      '[14] -line 14',
+    ])
+  })
+
+  it("keeps windows that don't touch as separate snippets of the file", () => {
+    const patch = bigHunk(200, 10).replace(' line 150', '-line 150')
+    const windows = [windowAt(patch, 10, 2), windowAt(patch, 150, 2)]
+
+    expect(mergeWindows('a.ts', windows).map((s) => s.file)).toEqual(['a.ts', 'a.ts'])
+  })
+
   it('finds a removed line by its old line, not the first line with the same text', () => {
     const twice = [
       '@@ -1,2 +1,0 @@',
@@ -79,21 +117,23 @@ describe('cutSnippetAcrossHunks', () => {
       '-check()',
       '-b()',
     ].join('\n')
-    const snippet = cutSnippetAcrossHunks(twice, { evidence: 'check()', oldLine: 9 }, 0)
 
-    expect(snippet?.text.split('\n')).toEqual([' @@ -9,2 +7,0 @@', '>-check()'])
+    expect(text(twice, 0, { evidence: 'check()', oldLine: 9 })?.[0]).toEqual([
+      '    @@ -9,2 +7,0 @@',
+      '[7] -check()',
+      '    -b()',
+    ])
   })
 
   it('finds an added line by its line in the new file', () => {
     const added = { evidence: '@Authorize(globalClaim(Permission.RemoveClub))', line: 12 }
 
-    expect(cutSnippetAcrossHunks(PATCH, added, 0)?.text.split('\n')).toEqual([
-      ' @@ -10,4 +10,5 @@ export class Resolver {',
-      '>+  @Authorize(globalClaim(Permission.RemoveClub))',
-    ])
+    expect(text(PATCH, 0, added)?.[0]).toContain(
+      '[7] +  @Authorize(globalClaim(Permission.RemoveClub))',
+    )
   })
 
   it("returns null when the flagged line isn't in the patch", () => {
-    expect(cutSnippetAcrossHunks(PATCH, { evidence: 'nope', oldLine: 99 }, 5)).toBeNull()
+    expect(windowOf(PATCH, { evidence: 'nope', oldLine: 99 }, 5)).toBeNull()
   })
 })

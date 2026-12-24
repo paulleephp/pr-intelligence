@@ -3,7 +3,7 @@ import { DATA_FILES_PART2, readJsonl } from '../data-files'
 import { hasSecret } from '../eligibility'
 import type { PatchLine } from '../types'
 import { areaOf } from './areas'
-import { cutSnippetAcrossHunks } from './snippet'
+import { type CaseWindow, mergeWindows, windowLines, windowOf } from './snippet'
 import type { CaseExpected, CaseInput, CaseMetadata, FrozenCase, MarkedLine } from './types'
 
 /** S7-T16 Part 2: descriptions are cut at this length (already so in the frozen set). */
@@ -14,6 +14,8 @@ export interface EvalCase {
   input: CaseInput
   expected: CaseExpected
   metadata: CaseMetadata
+  /** The case's share of its file's patch, merged with the PR's other windows of that file. */
+  window: CaseWindow
 }
 
 export const readCases = (): FrozenCase[] => readJsonl<FrozenCase>(DATA_FILES_PART2.cases)
@@ -39,9 +41,9 @@ const prKey = ({ n, source }: FrozenCase): string =>
 // A description that may hold a secret is left out; a title or snippet stops the run.
 const toEvalCase = (frozen: FrozenCase, context: number): EvalCase => {
   const { n, source, title, ruleId, filename, reason } = frozen
-  const snippet = cutSnippetAcrossHunks(frozen.patch, frozen.finding, context)
-  if (!snippet) throw new Error(`Case ${n}: the flagged line isn't in the patch`)
-  if (hasSecret(snippet.lines, filename)) {
+  const window = windowOf(frozen.patch, frozen.finding, context)
+  if (!window) throw new Error(`Case ${n}: the flagged line isn't in the patch`)
+  if (hasSecret(windowLines(window), filename)) {
     throw new Error(`Case ${n}: the ±${context} snippet may hold a secret; not sent`)
   }
   if (textHasSecret(title, filename)) throw new Error(`Case ${n}: the title may hold a secret`)
@@ -52,13 +54,10 @@ const toEvalCase = (frozen: FrozenCase, context: number): EvalCase => {
     input: {
       pr: { title, ...(description && !dropped && { description }) },
       area: areaOf(ruleId),
-      finding: {
-        id: String(n),
-        file: filename,
-        line: markedLine(snippet.flagged),
-        snippet: snippet.text,
-      },
+      finding: { id: String(n), file: filename, line: markedLine(window.lines[window.index]) },
+      snippet: mergeWindows(filename, [{ id: String(n), window }])[0].text,
     },
+    window,
     expected: { label: frozen.label },
     metadata: {
       n,
