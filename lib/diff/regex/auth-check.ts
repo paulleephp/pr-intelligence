@@ -26,12 +26,44 @@ export const AUTH_CHECK_PATTERNS: readonly RegExp[] = [
     ${OBJECT_PATH}            # an optional object, such as req. or this.
     (?: session | isAuthenticated | isLoggedIn | isSignedIn ) \b
   `,
-  // A permission check that takes any or all of a list, which the whole-word `hasPermission`
-  // in AUTH_PATTERNS misses.
-  //   Matches: `user.hasAnyPermission([`, `hasAllPermissions(`
-  //   Doesn't match: `hasPermission(`, `hasAnyRole(`
-  verboseRegex('i')`
-    \b has (?: Any | All ) Permissions? \s* \(
+  // A call to a permission, role or access check, by the names JS/TS code and its auth
+  // libraries use: CASL (`ability.can`, `throwUnlessCan`), Casbin (`enforcer.enforce`),
+  // AccessControl (`ac.can(role)`), node-acl (`isAllowed`), Oso (`authorize`), and hand-written
+  // helpers. Case-sensitive, so the camelCase word breaks tell `canEdit(` from `canvas(`.
+  //   Matches: `user.hasAnyPermission([`, `isAllowedAccess(`, `isAbleToAccess(`, `canAccess(`,
+  //     `checkPermissions(`, `requireAdmin(`, `ability.can(`, `enforcer.enforce(`
+  //   Doesn't match: `canvas(`, `canScroll(`, `isAllowedFileType(`, `scan(`
+  verboseRegex`
+    (?:
+      \b (?:
+        has (?: Any | All | Some )?                       # has, hasAny, hasAll, hasSome
+          (?: Permission | Role | Access | Scope | Authority | Privilege | Claim ) s?
+      | isAllowed (?: To \w* | Access )?                # isAllowed, isAllowedToEdit
+      | is (?: Authorized | Authorised | Permitted | Granted ) \w*
+      | isAbleTo \w*                                     # isAbleToAccess, isAbleToEdit
+      | can (?: Access | View | Read | Edit | Write | Update | Create | Delete | Remove
+            | Manage | Modify | Administer | Activate | Execute | Perform | Publish
+            | Approve ) \w*                               # canAccess, canEditPost, canActivate
+      | (?: check | require | ensure | assert | verify | validate ) (?: User )?
+          (?: Permission | Role | Access | Scope | Authorization | Authorisation
+            | Privilege | Claim ) s?                      # checkPermission, requireRoles
+      | (?: require | ensure | assert )
+          (?: Auth | Authenticated | Authorized | LoggedIn | SignedIn | Login | Admin
+            | Owner )                                     # requireAuth, ensureLoggedIn
+      | userCan | throwUnlessCan | authori[sz]e
+      )
+    | \. (?: can | cannot | enforce )                     # ability.can, enforcer.enforce
+    )
+    \s* \(
+  `,
+  // A route decorator that guards a handler, or marks it as open to everyone. Removing a guard
+  // or adding `@Public()` changes who can call the route.
+  //   Matches: `@UseGuards(AuthGuard)`, `@Roles('admin')`, `@Authorize(`, `@Public()`
+  //   Doesn't match: `@Injectable()`, `@Get(':id')`
+  verboseRegex`
+    @ (?: UseGuards | Roles | Authorize | Authorized | RequirePermissions? | RequireRoles?
+        | Permissions | HasPermissions? | CheckPolicies | CheckAbilities
+        | Public | AllowAnonymous | SkipAuth ) \s* \(
   `,
 ]
 
