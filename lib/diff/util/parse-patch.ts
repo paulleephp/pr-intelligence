@@ -10,6 +10,9 @@ export const parsePatch = (patch: string): DiffHunks => {
   const context: string[] = []
   const addedLineNumbers: number[] = []
   const removedLineNumbers: number[] = []
+  const addedHunks: number[] = []
+  const removedHunks: number[] = []
+  let hunk = -1
   let newLine = 0
   let oldLine = 0
 
@@ -17,6 +20,7 @@ export const parsePatch = (patch: string): DiffHunks => {
     if (line.startsWith(HUNK_HEADER)) {
       newLine = Number(NEW_FILE_START.exec(line)?.[1] ?? 0)
       oldLine = Number(OLD_FILE_START.exec(line)?.[1] ?? 0)
+      hunk++
       continue
     }
     if (FILE_HEADER.test(line)) {
@@ -32,10 +36,12 @@ export const parsePatch = (patch: string): DiffHunks => {
     if (marker === '+') {
       added.push(content)
       addedLineNumbers.push(newLine)
+      addedHunks.push(hunk)
       newLine++
     } else if (marker === '-') {
       removed.push(content)
       removedLineNumbers.push(oldLine)
+      removedHunks.push(hunk)
       oldLine++
     } else if (marker === ' ') {
       context.push(content)
@@ -44,5 +50,13 @@ export const parsePatch = (patch: string): DiffHunks => {
     }
   }
 
-  return { added, removed, context, addedLineNumbers, removedLineNumbers }
+  return {
+    added,
+    removed,
+    context,
+    addedLineNumbers,
+    removedLineNumbers,
+    addedHunks,
+    removedHunks,
+  }
 }
