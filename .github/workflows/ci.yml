@@ -30,9 +30,10 @@ jobs:
           persist-credentials: false
           fetch-depth: 2
       - id: diff
-        # No files, or any file outside design/, means everything runs.
+        # No files, or any file outside design/, means everything runs. --no-renames lists both
+        # paths of a move, so moving a file into design/ still counts its old place.
         run: |
-          files=$(git diff --name-only HEAD^1 HEAD)
+          files=$(git diff --name-only --no-renames HEAD^1 HEAD)
           if [ -n "$files" ] && ! grep -qv '^design/' <<< "$files"; then
             echo "design-only=true" >> "$GITHUB_OUTPUT"
           else
@@ -56,10 +57,11 @@ jobs:
       - run: npx vitest run
 
   # The deploy workflow builds and pushes these same images, so here they're built for PRs only,
-  # and not for a PR that changes only design/.
+  # and not for a PR that changes only design/. !cancelled() runs this even if changes failed, as
+  # a skipped job would pass the required check.
   images:
     needs: changes
-    if: github.event_name == 'pull_request' && needs.changes.outputs.design-only != 'true'
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.design-only != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
