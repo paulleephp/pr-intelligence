@@ -9,7 +9,7 @@ import type { RunRecord, Verdict } from '../types'
 
 const PR = 'https://github.com/o/r/pull/'
 
-/** An answered case: 1,000 input and 500 output tokens, 2 s. */
+/** An answered case: 1,000 input, 200 cache-write, 300 cache-read and 500 output tokens, $0.014, 2 s. */
 const answer = (
   n: number,
   verdict: RunRecord['verdict'],
@@ -27,7 +27,10 @@ const answer = (
     verdict,
     servedBy: 'claude-opus-5-5',
     inputTokens: 1_000,
+    cacheCreationInputTokens: 200,
+    cacheReadInputTokens: 300,
     outputTokens: 500,
+    costUsd: 0.014,
     durationMs: 2_000,
     ...extra,
   }) as RunRecord
@@ -119,15 +122,6 @@ describe('summarizeRun', () => {
     ])
   })
 
-  it('counts the answers a fallback model gave', () => {
-    const run = [
-      answer(1, 'confirmed', 'confirmed', { fallback: true }),
-      answer(2, 'confirmed', 'confirmed'),
-    ]
-
-    expect(summarizeRun(run).fallbacks).toBe(1)
-  })
-
   it('adds the ratings only when given', () => {
     const ratings = { useful: 2, obvious: 1, wrong: 0 }
 
@@ -136,21 +130,30 @@ describe('summarizeRun', () => {
   })
 
   describe('usage', () => {
-    // At $4 and $20 per million: 1,000 in and 500 out cost $0.014.
+    // Cost is Claude Code's costUsd as given; per-PR tokens include the cache tokens.
     it('averages tokens, cost and time per answered call, leaving errors out', () => {
       const run = [
         answer(1, 'confirmed', 'confirmed', { durationMs: 1_000 }),
         answer(2, 'refusal', 'confirmed', {
           durationMs: 3_000,
           inputTokens: 3_000,
+          cacheCreationInputTokens: 600,
+          cacheReadInputTokens: 900,
           outputTokens: 1_500,
+          costUsd: 0.042,
         }),
         failed(3),
       ]
 
       expect(summarizeRun(run).usage).toEqual({
-        perFinding: { averageInputTokens: 2_000, averageOutputTokens: 1_000, averageCost: 0.028 },
-        perPr: { prs: 1, averageTokens: 6_000, averageCost: 0.056 },
+        perFinding: {
+          averageInputTokens: 2_000,
+          averageCacheCreationInputTokens: 400,
+          averageCacheReadInputTokens: 600,
+          averageOutputTokens: 1_000,
+          averageCost: 0.028,
+        },
+        perPr: { prs: 1, averageTokens: 8_000, averageCost: 0.056 },
         totalCost: 0.06,
         averageMsPerCall: 2_000,
         maxMsPerCall: 3_000,
@@ -166,10 +169,10 @@ describe('summarizeRun', () => {
         answer(5, 'confirmed', 'confirmed', { source: 'hand-written' }),
       ]
 
-      // 4 PRs, 5 calls of 1,500 tokens.
+      // 4 PRs, 5 calls of 2,000 tokens.
       expect(summarizeRun(run).usage.perPr).toEqual({
         prs: 4,
-        averageTokens: 1_875,
+        averageTokens: 2_500,
         averageCost: 0.0175,
       })
     })

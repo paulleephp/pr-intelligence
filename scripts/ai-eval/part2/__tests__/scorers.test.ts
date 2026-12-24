@@ -11,7 +11,10 @@ const output = (verdict: CaseOutput['verdict']): CaseOutput => ({
   verdict,
   servedBy: 'claude-opus-5-5',
   inputTokens: 1,
+  cacheCreationInputTokens: 0,
+  cacheReadInputTokens: 0,
   outputTokens: 1,
+  costUsd: 0,
   durationMs: 1,
 })
 const args = (
