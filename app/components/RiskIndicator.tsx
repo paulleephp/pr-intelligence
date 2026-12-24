@@ -1,10 +1,12 @@
 import { buildFindingId } from '@/lib/diff/util/finding-id'
 import type { NoFindingsProps, RiskIndicatorProps } from '@/types/ui/components'
+import { hasCheckChanges } from './_lib/auth-checks'
 import { describeUnscannedReasons } from './_lib/file-display'
 import { pluralize } from './_lib/format'
 import { SEVERITY_ORDER, SEVERITY_STYLES } from './_lib/severity'
 import { REVIEW_SIZE_RULE_ID } from './_lib/size'
 import { CARD, CARD_TITLE, COUNT, INSET } from './_lib/surfaces'
+import { CheckFiles } from './report/CheckFiles'
 import { ReviewSizeRow } from './report/ReviewSizeRow'
 import { SeverityBadge } from './severity/SeverityBadge'
 
@@ -70,15 +72,19 @@ export function RiskIndicator({ aggregate, reviewSize, unscanned = [] }: RiskInd
                           </span>
                           <span className={`self-start ${COUNT}`}>{rule.count}</span>
                         </summary>
-                        <ul className="space-y-2 border-border border-t px-3 py-2">
-                          {ruleFindings.map((finding) => (
-                            // Unique per finding and line; many findings in one file can share a message.
-                            <li key={finding.id ?? buildFindingId(finding)} className="text-xs">
-                              <p className="break-all font-mono">{finding.filename}</p>
-                              <p className="text-faint">{finding.message}</p>
-                            </li>
-                          ))}
-                        </ul>
+                        {hasCheckChanges(ruleFindings) ? (
+                          <CheckFiles findings={ruleFindings} />
+                        ) : (
+                          <ul className="space-y-2 border-border border-t px-3 py-2">
+                            {ruleFindings.map((finding) => (
+                              // Unique per finding and line; many findings in one file can share a message.
+                              <li key={finding.id ?? buildFindingId(finding)} className="text-xs">
+                                <p className="break-all font-mono">{finding.filename}</p>
+                                <p className="text-faint">{finding.message}</p>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                       </details>
                     </li>
                   )
