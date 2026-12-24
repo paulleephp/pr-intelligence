@@ -136,6 +136,7 @@ Why (user): "removing 1 is very differently nuanced than removing 20." Today `au
 3. **Frontend (takoyaki):** builds D27 once it merges.
 4. `npm run rule-eval` before and after; the KNOWN-LIMITATIONS "one finding per file" line goes.
 Blocked by: nothing (#224 and D27 #226 merged, 2026-12-24).
+**Step 1 in review (boba, #228, 2026-12-24):** each R002 finding has `change: "removed" | "changed"`; a removed one has `oldLine` (no `line`), a changed one `line` (no `oldLine`); IDs `R002:<file>:old<n>` / `R002:<file>:<n>`; rule and severity counts count each finding; the patch parser records `removedLineNumbers`. Decisions: a removed throw within 3 old lines below a removed check counts as part of it (else 20 checks showed as 40); both passes always run, so a file can show "8 removed · 2 changed", and a check edited in place shows one removed (old line) plus one changed (new line). On the PR that prompted this: 109 R002 findings in 22 files.
 
 ## S7.2-T16. Part 2 rating gets a fourth level, "partly useful" (boba, XS; tests kimchi); added by the user, 2026-12-24 — **merged (#227, 2026-12-24)**
 The human "rating" score in Braintrust goes from three levels to four: **useful 1, partly useful 0.67, obvious 0.33, wrong 0**. "Partly useful" is for an explanation that helps but is vague, or useful with one wrong detail. Change `part2/human-review.ts`, the `Rating` type, `ratings.ts` (values back to names) and the report's rating counts.
