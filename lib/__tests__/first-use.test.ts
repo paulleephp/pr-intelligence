@@ -50,4 +50,24 @@ describe('firstUse', () => {
   it('is null for no added lines', () => {
     expect(firstUse([], md5)).toBeNull()
   })
+
+  it('skips a type-only import, even as the only match', () => {
+    expect(firstUse(['import type { Md5 } from "md5";'], md5)).toBeNull()
+  })
+
+  it('skips every line of a type-only import over several lines, up to its `}`', () => {
+    expect(firstUse(['import type {', '  md5,', '} from "md5";'], md5)).toBeNull()
+  })
+
+  it('matches again after the type block closes', () => {
+    const added = ['import type {', '  Md5,', '} from "md5";', 'import md5 from "md5";']
+
+    expect(firstUse(added, md5)).toEqual({ index: 3, match: 'md5' })
+  })
+
+  it('skips only one line for a type-only import closed on its line', () => {
+    const added = ['import type { Md5 } from "md5";', '  md5,']
+
+    expect(firstUse(added, md5)?.index).toBe(1)
+  })
 })
