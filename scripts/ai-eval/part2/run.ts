@@ -12,6 +12,7 @@ import { assess, CLAUDE_ARGS, messageFor } from './claude'
 import { MAX_CONCURRENCY, MODEL, RUN_CONTEXT } from './constants'
 import { readPrFiles } from './other-files'
 import { appliedScores, SCORERS } from './scorers'
+import { checkSelection, mergeRecords, readRunRecords, select } from './selection'
 import type { CaseOutput, RunRecord } from './types'
 
 // The empty --tools value shows as "" so the printed command reads as typed.
@@ -108,14 +109,19 @@ const askAll = async (batches: PrBatch[], context: number): Promise<RunRecord[]>
   return records.sort((a, b) => a.n - b.n)
 }
 
-/** `limit` runs the first PRs only. */
-export const runPart2 = async (run: number, confirmed: boolean, limit?: number): Promise<void> => {
+/** `skip` leaves out the first PRs and `limit` runs at most that many after them. */
+export const runPart2 = async (
+  run: number,
+  confirmed: boolean,
+  limit?: number,
+  skip?: number,
+): Promise<void> => {
   const context = RUN_CONTEXT[run]
   if (!context) throw new Error('Pass --run 1, 2 or 3 (±5, ±15, ±5 again).')
-  if (limit !== undefined && !(Number.isInteger(limit) && limit > 0))
-    throw new Error('Pass --limit as a whole number above 0.')
+  checkSelection(limit, skip)
   // Cut and secret-check every snippet, title and description before anything is sent.
-  const batches = toPrBatches(toEvalCases(readCases(), context), readPrFiles()).slice(0, limit)
+  const all = toPrBatches(toEvalCases(readCases(), context), readPrFiles())
+  const batches = select(all, limit, skip)
   printPlan(batches, context)
   if (!confirmed) {
     console.log('Nothing was sent. Run again with --yes to start the run.')
@@ -123,7 +129,9 @@ export const runPart2 = async (run: number, confirmed: boolean, limit?: number):
   }
   console.log('\nAnswers:')
   const records = await askAll(batches, context)
-  writeJsonl(DATA_FILES_PART2.run(run), records)
+  // With --skip, the file keeps the earlier PRs' lines.
+  const kept = skip === undefined ? records : mergeRecords(readRunRecords(run), records)
+  writeJsonl(DATA_FILES_PART2.run(run), kept)
   // The previous upload's experiment holds the old answers; ratings-cli.mts must not read it.
   rmSync(join(DATA_DIR, DATA_FILES_PART2.experiment(run)), { force: true })
   console.log(`\nWritten: scripts/ai-eval/data/${DATA_FILES_PART2.run(run)}`)
