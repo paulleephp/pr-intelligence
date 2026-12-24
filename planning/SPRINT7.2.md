@@ -173,6 +173,8 @@ Sizes on the motivating PR: 44 files, 118 KB of patches; the non-test JS/TS part
 
 ## S7.2-T20. R012, R013 and R016 point at the use, not the import (boba; tests kimchi); decided by the user, 2026-12-24 — **merged (#238, 2026-12-24)**
 These rules give one finding per file at the first matching added line, which was usually the import (`import bcrypt from "bcrypt"`), so a reader (and Claude, in Part 2 case #17) never saw `bcrypt.hash(password, 10)`. They now point at the first matching line that isn't an import, re-export or `require` line (single-line or spread over several lines; `IMPORT_LINE` in `lib/diff/regex/import.ts`, `lib/diff/util/first-use.ts`). If every match is an import, the finding stays on the first one, so no file loses its finding (R016's `child_process` import still catches `cp.exec(cmd)`). Finding IDs carry the line, so these IDs change where the import comes first. Side effects, accepted: a lone `name,` line (e.g. an array item) is passed over like an import line; `require(name)` with an unquoted name counts as a use. R015 shares the code; its patterns never match an import.
+- **Follow-up: type-only imports are ignored (user, 2026-12-24; in review: #239):** `import type { ChildProcess } from 'child_process'` and type-only re-exports aren't findings for R012, R013 or R016 at all, not even as a file's fallback; a multi-line `import type {` is skipped up to its `}`.
+- **S7.2-T21:** committed locally by boba (9f00510 on `release-0.7.2-s7.2-t21`), for the user to push.
 
 ## S7.2-T21. CI skips the image build and the Terraform checks on design-only PRs (boba prepares, the user pushes); asked by the user, 2026-12-24
 A PR that changes only files under `design/` doesn't need the `images` or `terraform` jobs in `ci.yml`.
