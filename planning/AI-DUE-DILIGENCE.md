@@ -59,6 +59,9 @@ Six likely-harmless cases swapped for real hits that the title and description d
 ### Part 2 run script merged (#217, 2026-12-23)
 The user runs it with their own keys: steps in `scripts/ai-eval/README.md`, "Part 2", and on card 280.
 
+### Part 2 redesign: one message per PR, pointing at lines only (user with boba, 2026-12-24)
+The message marks the flagged lines and names the area, without our rule's claim, severity or message, and holds every non-test JS/TS file's patch, since a check's replacement often sits in another hunk. Seven new cases (31–37). Brief: `SPRINT7.2.md` S7.2-T19. Open: what replaces "snippet-only"; whether "Ask Claude" follows (a whole PR can be over 30 KB).
+
 ### Part 2 runs on the user's Claude plan, not the API (user, 2026-12-24)
 The user chose to send the prompts the way a visitor will with "Ask Claude": through their Claude plan, not an API call. `part2/claude.ts` therefore calls `claude -p` (Claude Code, signed in with the plan) instead of the SDK, with the whole handed-over prompt as one user message, tools off and JSON output; no API key. The SDK's effort setting, server-side fallback and free token count don't apply. First, **one pass** (run 1, ±5, 30 cases) to see how many tokens the prompts use, from Claude Code's reported usage; runs 2 and 3 follow if the user decides to go on. Task: S7.2-T13.
 Merged (#223, 2026-12-24), split into an ask step (`run-cli.mts`, `claude -p`, scores locally, writes `data/part2-run<k>.jsonl`) and an upload step (`upload-cli.mts`, the user's Braintrust key). Steps: `scripts/ai-eval/README.md`, "Part 2".

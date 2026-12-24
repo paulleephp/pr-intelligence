@@ -152,6 +152,16 @@ Blocked by: nothing (#228 merged). **In review: #231.**
 D28 (#230) links each R002 file to `https://github.com/<owner>/<repo>/pull/<n>/files#diff-<SHA-256 hex of the path>`. SHA-256 in the browser is async only, so the server adds the anchor (e.g. `diffAnchor: "diff-<hex>"`, name boba's) to each `changedFiles` entry, computed from the file's current path (GitHub hashes the new path of a renamed file). The page builds the URL from the PR URL it already has. Touches the conflict-prone `lib/schemas/pr-analysis.ts`.
 Blocked by: #231 (S7.2-T17) merged.
 
+## S7.2-T19. Part 2 redesign: one message per PR, pointing at lines only (boba; tests kimchi); decided by the user with boba, 2026-12-24
+**Why:** a snippet is cut to its own hunk. On the motivating PR, GitHub puts each method's new `@Authorize` decorator in an earlier hunk than the removed check in its body, so no single-finding snippet shows the replacement, even at ±100 lines.
+1. **Point at lines only.** The message carries the diff, marks the lines our rules flagged and names the area (e.g. authorization). It doesn't carry our claim: no rule condition ("check potentially removed"), no severity, no message. Reword the prompt and the scoring to match: drop the "is the rule's concern real" framing.
+2. **One message per PR**, holding the patch of every non-test JS/TS file, flagged or not. Left out: test and fixture files (S7-T1's list), config files (`*.config.*`, rc files), package manifests and lock files, Terraform and anything else outside JS/TS. Claude answers per flagged line; each answer is scored against its label as before.
+3. **Cases 31–37** (club.resolver.ts in the motivating PR), labels approved by the user: all likely-harmless with the description. Without it: unclear-from-diff for 31–33 and 37, likely-harmless for 34–36. Add them to `part2-cases.jsonl` from boba's drafts.
+4. **Stored cases keep only what's used:** evidence, change, and `line` or `oldLine`. Drop severity, message, and the repeated filename, rule and id.
+5. **"Snippet-only" goes:** it doesn't fit a whole-PR message. Its replacement (e.g. with vs without the PR description) is open for the user.
+Sizes on the motivating PR: 44 files, 118 KB of patches; the non-test JS/TS part is 30 files, 72 KB (about 20k tokens), fine for the eval.
+**Not in this task:** the product's prompt (S7-T1, S7-T3). Whether "Ask Claude" also points at lines only and sends whole PRs is the user's decision; 72 KB is over its planned 30 KB limit.
+
 ## S7.2-T12. Remove the unused `tailwind.config.ts` (boba, XS); added by the user, 2026-12-24 — **merged (#222, 2026-12-24)**
 Tailwind 4 is configured in `app/globals.css` (`@import "tailwindcss"`, `@theme`) and reads no JS config without `@config`; the file is an empty Tailwind 3 leftover. Remove it and its `.dockerignore` line. No change to the site; `npm run build` and `npm run check` pass.
 
