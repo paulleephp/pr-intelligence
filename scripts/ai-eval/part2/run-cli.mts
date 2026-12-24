@@ -1,5 +1,6 @@
-// S7-T16 Part 2: `node scripts/ai-eval/part2/run-cli.mts --run <1|2|3> [--limit <n>] [--yes]`.
-// Without --yes it only prints what would run. Each case goes to `claude -p` on the user's Claude
+// S7-T16 Part 2: `node scripts/ai-eval/part2/run-cli.mts --run <1|2|3> [--skip <n>] [--limit <n>]
+// [--yes]`. Without --yes it only prints what would run. --skip leaves out the first n PRs and adds
+// to the run's file (selection.ts). Each case goes to `claude -p` on the user's Claude
 // plan, and the answers go to data/part2-run<k>.jsonl; upload-cli.mts sends them to Braintrust.
 // See README.md.
 import { parseArgs } from 'node:util'
@@ -9,6 +10,7 @@ const { values } = parseArgs({
   options: {
     run: { type: 'string' },
     limit: { type: 'string' },
+    skip: { type: 'string' },
     yes: { type: 'boolean', default: false },
   },
 })
@@ -27,6 +29,7 @@ try {
     Number(values.run),
     values.yes,
     values.limit === undefined ? undefined : Number(values.limit),
+    values.skip === undefined ? undefined : Number(values.skip),
   )
 } finally {
   await vite.close()
