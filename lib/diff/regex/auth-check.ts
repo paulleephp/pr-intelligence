@@ -26,4 +26,22 @@ export const AUTH_CHECK_PATTERNS: readonly RegExp[] = [
     ${OBJECT_PATH}            # an optional object, such as req. or this.
     (?: session | isAuthenticated | isLoggedIn | isSignedIn ) \b
   `,
+  // A permission check that takes any or all of a list, which the whole-word `hasPermission`
+  // in AUTH_PATTERNS misses.
+  //   Matches: `user.hasAnyPermission([`, `hasAllPermissions(`
+  //   Doesn't match: `hasPermission(`, `hasAnyRole(`
+  verboseRegex('i')`
+    \b has (?: Any | All ) Permissions? \s* \(
+  `,
+]
+
+// R002 on removed lines only: throwing an unauthorized or forbidden error is a check, and so is
+// taking it out; adding one isn't flagged, since a new check doesn't weaken anything.
+//   Matches: `throw new UnauthorizedException(`, `throw new ForbiddenError(`
+//   Doesn't match: `throw new NotFoundException(`, `new ForbiddenException(` without throw
+export const REMOVED_AUTH_CHECK_PATTERNS: readonly RegExp[] = [
+  verboseRegex`
+    \b throw \s+ new \s+
+    (?: Unauthorized | Forbidden ) (?: Exception | Error ) \b
+  `,
 ]

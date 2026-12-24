@@ -3,7 +3,7 @@ import type { DiffHunks } from '@/types/diff/hunk'
 import type { Pattern } from '@/types/diff/pattern'
 import type { CodeAnalysis, CodePatternFindings, CodeReportArg } from '@/types/pr/metadata'
 import { AUTH_PATTERNS, CRYPTO_ALGO_PATTERNS, PASSWORD_HASHING_PATTERNS } from './change-detection'
-import { AUTH_CHECK_PATTERNS } from './regex/auth-check'
+import { AUTH_CHECK_PATTERNS, REMOVED_AUTH_CHECK_PATTERNS } from './regex/auth-check'
 import { DANGEROUS_CODE_PATTERNS } from './regex/dangerous-code'
 import { UNSAFE_NAVIGATION_PATTERNS } from './regex/navigation'
 import { verboseRegex } from './regex/verbose'
@@ -86,7 +86,7 @@ const findAuthCheckChange = (hunks: DiffHunks, filename: string): Pattern | null
     AUTH_PATTERNS,
     'R002',
     (f, m) => `Authentication/authorization check removed in ${f}: "${m}"`,
-    AUTH_CHECK_PATTERNS,
+    [...AUTH_CHECK_PATTERNS, ...REMOVED_AUTH_CHECK_PATTERNS],
   )
   return (
     removedAuthCheck ??
