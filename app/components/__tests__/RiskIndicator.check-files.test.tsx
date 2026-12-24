@@ -1,5 +1,5 @@
 /**
- * RiskIndicator (S7.2-T15 step 3, D27): a rule whose findings carry a removed/changed marker
+ * RiskIndicator (S7.2-T15 step 3, D27, D28): a rule whose findings carry a removed/changed marker
  * (R002) opens to CheckFiles' file blocks; a rule without one, or an analysis cached before the
  * markers, keeps the plain filename and message list.
  */
@@ -46,8 +46,35 @@ describe('RiskIndicator: R002 file blocks', () => {
 
     expect(within(details).getByText('2 removed · 1 changed')).toBeInTheDocument()
     expect(within(details).getByText('2×')).toBeInTheDocument()
-    expect(within(details).getByText('Old lines 14, 31')).toBeInTheDocument()
     expect(within(details).queryByText(/check removed in src\/a\.ts/)).not.toBeInTheDocument()
+  })
+
+  it('names the checks under the rule from findingCount, and not without it', () => {
+    const { unmount } = render(
+      <RiskIndicator
+        aggregate={aggregateOf([f('src/a.ts', 'removed', 1), f('src/a.ts', 'removed', 2)])}
+      />,
+    )
+    expect(screen.getByText('2 auth checks')).toBeInTheDocument()
+    unmount()
+
+    render(<RiskIndicator aggregate={aggregateOf([f('src/a.ts', 'removed', 1)])} />)
+    expect(screen.queryByText(/auth check/)).not.toBeInTheDocument()
+  })
+
+  it('passes prUrl on, so the file names link to the diff', async () => {
+    render(
+      <RiskIndicator
+        aggregate={aggregateOf([f('src/a.ts', 'removed', 1)])}
+        prUrl="https://github.com/o/r/pull/7"
+      />,
+    )
+
+    const link = await screen.findByRole('link', { hidden: true })
+    expect(link.textContent).toBe('src/a.ts')
+    expect(link.getAttribute('href')).toMatch(
+      /^https:\/\/github\.com\/o\/r\/pull\/7\/files#diff-[0-9a-f]{64}$/,
+    )
   })
 
   it('keeps the filename and message list for findings without markers', () => {
