@@ -1,7 +1,8 @@
 /**
  * scripts/ai-eval/part2/cases.ts (S7-T16 Part 2): the frozen cases as Claude sees them. Nothing
  * that may hold a secret is sent: a description is dropped, a title or snippet stops the run. The
- * cases are built inline; no data file is read.
+ * cases are built inline; no data file is read. Since S7.2-T19 the input names the area and where
+ * the marked line is, never the rule or its condition; the snippet itself is snippet.test.ts's.
  */
 import { describe, expect, it } from 'vitest'
 import { textHasSecret, toEvalCases } from '../cases'
@@ -21,15 +22,10 @@ const patch = (overrides: Record<number, string> = {}) =>
 const frozen = (overrides: Partial<FrozenCase> = {}): FrozenCase => ({
   n: 3,
   source: 'https://github.com/o/r/pull/1',
-  ruleId: 'R007',
-  condition: 'eval() is called',
+  ruleId: 'R016',
   filename: 'src/a.ts',
-  line: FLAGGED_LINE,
   finding: {
-    ruleId: 'R007',
-    severity: 'high',
-    filename: 'src/a.ts',
-    message: 'eval',
+    evidence: `line ${FLAGGED_LINE}`,
     line: FLAGGED_LINE,
   },
   patch: patch(),
@@ -41,8 +37,14 @@ const frozen = (overrides: Partial<FrozenCase> = {}): FrozenCase => ({
   ...overrides,
 })
 
+// The snippet's diff lines, without the gutter column and the @@ header.
+const diffLines = (snippet: string) =>
+  snippet
+    .split('\n')
+    .map((line) => line.slice(1))
+    .filter((line) => !line.startsWith('@@'))
 const lineNumbers = (snippet: string) =>
-  snippet.split('\n').map((line) => Number(line.split(' ')[1]))
+  diffLines(snippet).map((line) => Number(line.split(' ')[1]))
 const one = (overrides: Partial<FrozenCase> = {}, context = 5) =>
   toEvalCases([frozen(overrides)], context)[0]
 
@@ -64,15 +66,16 @@ describe('toEvalCases', () => {
       input: {
         title: 'Add the parser',
         description: 'Parses the config.',
-        ruleId: 'R007',
-        condition: 'eval() is called',
+        area: 'code execution and HTML rendering',
         filename: 'src/a.ts',
+        flagged: 'added, line 15 of the new file',
         snippet: expect.any(String),
       },
-      expected: { label: 'confirmed', labelSnippetOnly: 'unclear-from-diff' },
+      expected: { label: 'confirmed' },
       metadata: {
         n: 3,
         source: 'https://github.com/o/r/pull/1',
+        ruleId: 'R016',
         context: 5,
         reason: 'eval on user input',
       },
@@ -89,7 +92,7 @@ describe('toEvalCases', () => {
 
     expect(numbers[0]).toBe(first)
     expect(numbers.at(-1)).toBe(last)
-    expect(snippet.split('\n')[0]).toBe(`+line ${first}`)
+    expect(diffLines(snippet)[0]).toBe(`+line ${first}`)
   })
 
   describe('secrets', () => {
@@ -149,6 +152,30 @@ describe('toEvalCases', () => {
     const finding = { ...frozen().finding, line: 99 }
 
     expect(() => one({ finding })).toThrow("Case 3: the flagged line isn't in the patch")
+  })
+
+  // S7.2-T19: the message points at the line and its area, never at our claim.
+  it('sends no rule, condition, severity or message of ours', () => {
+    const { input } = one()
+
+    expect(Object.keys(input).sort()).toEqual(
+      ['area', 'description', 'filename', 'flagged', 'snippet', 'title'].sort(),
+    )
+    expect(JSON.stringify(input)).not.toMatch(/R016|condition|severity/)
+  })
+
+  it('names a removed line by its line in the old file', () => {
+    const removed = '@@ -40,3 +40,2 @@\n keep\n-if (!user.hasPermission(x)) return\n keep'
+    const finding = { evidence: 'if (!user.hasPermission(x)) return', oldLine: 41 }
+
+    expect(one({ ruleId: 'R002', patch: removed, finding }).input).toMatchObject({
+      area: 'authentication and authorization',
+      flagged: 'removed, line 41 of the old file',
+    })
+  })
+
+  it('stops the run for a rule with no area, naming the rule', () => {
+    expect(() => one({ ruleId: 'R007' })).toThrow('No area for R007')
   })
 
   it('keeps the order and ids of several cases', () => {

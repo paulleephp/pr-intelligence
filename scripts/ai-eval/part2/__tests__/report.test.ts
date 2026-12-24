@@ -22,7 +22,6 @@ const answer = (
     ruleId: 'R007',
     context: 5,
     label,
-    labelSnippetOnly: label,
     scores: {},
     verdict,
     servedBy: 'claude-opus-5-5',
@@ -41,7 +40,6 @@ const failed = (n: number, label: Verdict = 'confirmed'): RunRecord => ({
   ruleId: 'R007',
   context: 5,
   label,
-  labelSnippetOnly: label,
   scores: {},
   verdict: 'error',
   explanation: 'timeout',
@@ -81,13 +79,11 @@ describe('summarizeRun', () => {
     expect(summarizeRun(run)).toMatchObject({ answered: 1, accuracy: 1, unclearRate: 0.5 })
   })
 
-  it('scores the snippet-only accuracy against its own label', () => {
-    const run = [
-      answer(1, 'confirmed', 'confirmed', { labelSnippetOnly: 'likely-harmless' }),
-      answer(2, 'confirmed', 'confirmed'),
-    ]
-
-    expect(summarizeRun(run)).toMatchObject({ accuracy: 1, accuracySnippetOnly: 0.5 })
+  // S7.2-T19 dropped snippet-only accuracy; its replacement is open.
+  it('has no snippet-only accuracy', () => {
+    expect(summarizeRun([answer(1, 'confirmed', 'confirmed')])).not.toHaveProperty(
+      'accuracySnippetOnly',
+    )
   })
 
   it('gives accuracy per rule, sorted by rule', () => {

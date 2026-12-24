@@ -36,21 +36,20 @@ const evalCase = (n: number): EvalCase => ({
   id: String(n),
   input: {
     title: 'Add login',
-    ruleId: 'R007',
-    condition: 'eval() call',
+    area: 'code execution and HTML rendering',
     filename: `src/${n}.ts`,
-    snippet: '+ eval(code)',
+    flagged: 'added, line 1 of the new file',
+    snippet: '>+eval(code)',
   },
-  expected: { label: 'confirmed', labelSnippetOnly: 'confirmed' },
-  metadata: { n, source: 'hand-written', context: 15, reason: 'why' },
+  expected: { label: 'confirmed' },
+  metadata: { n, source: 'hand-written', ruleId: 'R016', context: 15, reason: 'why' },
 })
 
 const CASE_FIELDS = {
   source: 'hand-written',
-  ruleId: 'R007',
+  ruleId: 'R016',
   context: 15,
   label: 'confirmed',
-  labelSnippetOnly: 'confirmed',
 } as const
 
 const OUTPUT = {
@@ -69,7 +68,7 @@ const answered = (n: number): RunRecord => ({
   n,
   ...CASE_FIELDS,
   ...OUTPUT,
-  scores: { accuracy: 1, accuracy_snippet_only: 1, confident_wrong: 0 },
+  scores: { accuracy: 1, confident_wrong: 0 },
 })
 
 const failed = (n: number): RunRecord => ({

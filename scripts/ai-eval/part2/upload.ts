@@ -17,7 +17,6 @@ const outputOf = ({
   ruleId: _ruleId,
   context: _context,
   label: _label,
-  labelSnippetOnly: _labelSnippetOnly,
   scores: _scores,
   ...output
 }: RunRecord) => output

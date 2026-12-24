@@ -32,13 +32,13 @@ const evalCase = (n: number, label: Verdict = 'confirmed'): EvalCase => ({
   id: String(n),
   input: {
     title: 'Add login',
-    ruleId: 'R007',
-    condition: 'eval() call',
+    area: 'code execution and HTML rendering',
     filename: `src/${n}.ts`,
-    snippet: '+ eval(code)',
+    flagged: 'added, line 1 of the new file',
+    snippet: '>+eval(code)',
   },
-  expected: { label, labelSnippetOnly: label },
-  metadata: { n, source: 'hand-written', context: 5, reason: 'why' },
+  expected: { label },
+  metadata: { n, source: 'hand-written', ruleId: 'R016', context: 5, reason: 'why' },
 })
 
 /** An answer: 1,000 input, 100 cache-write, 200 cache-read, 50 output tokens, $0.01. */
@@ -98,7 +98,7 @@ describe('runPart2', () => {
       expect(printed()).toContain('3 cases at ±5 on claude-opus-5-5')
       expect(printed()).toContain('claude -p --output-format json')
       expect(printed()).toContain('--tools ""')
-      expect(printed()).toContain('#2 R007 src/2.ts (')
+      expect(printed()).toContain('#2 R016 src/2.ts (')
       expect(printed()).toContain('Nothing was sent')
       expect(assess).not.toHaveBeenCalled()
       expect(writeJsonl).not.toHaveBeenCalled()
@@ -109,7 +109,7 @@ describe('runPart2', () => {
       await runPart2(1, false, 2)
 
       expect(printed()).toContain('2 cases at ±5')
-      expect(printed()).not.toContain('#3 R007')
+      expect(printed()).not.toContain('#3 R016')
     })
   })
 
@@ -148,14 +148,13 @@ describe('runPart2', () => {
         {
           n: 1,
           source: 'hand-written',
-          ruleId: 'R007',
+          ruleId: 'R016',
           context: 5,
           label: 'confirmed',
-          labelSnippetOnly: 'confirmed',
           ...answer('likely-harmless'),
-          scores: { accuracy: 0, accuracy_snippet_only: 0, confident_wrong: 1 },
+          scores: { accuracy: 0, confident_wrong: 1 },
         },
-        expect.objectContaining({ n: 2, scores: { accuracy: 1, accuracy_snippet_only: 1 } }),
+        expect.objectContaining({ n: 2, scores: { accuracy: 1 } }),
       ])
     })
 
@@ -167,10 +166,9 @@ describe('runPart2', () => {
       expect(written()[0]).toEqual({
         n: 1,
         source: 'hand-written',
-        ruleId: 'R007',
+        ruleId: 'R016',
         context: 5,
         label: 'confirmed',
-        labelSnippetOnly: 'confirmed',
         verdict: 'error',
         explanation: 'Error: claude -p failed (exit 1)',
         scores: {},
