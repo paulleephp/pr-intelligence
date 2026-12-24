@@ -114,7 +114,7 @@ The user wants Part 2 to send what a visitor sends with "Ask Claude". In `script
 3. Add `--limit <n>` so the user can try one case before the 30.
 4. Remove the SDK devDependency if nothing else uses it; update the run notes for mochi (README text goes to mochi).
 Braintrust logging, scorers, ratings and the report stay as they are. Tests by kimchi.
-5. **Split (user, 2026-12-24):** `run.ts` becomes an ask step: it sends the cases with `claude -p`, scores them locally with the same scorers, and writes only `data/part2-run<k>.jsonl`, with no Braintrust. A new `upload-cli.mts`, run by the user with their Braintrust key, reads that file and logs it as the run's experiment, then the human-review score and `data/part2-experiment<k>.json` as before. Whether boba runs the ask step on the user's plan is the user's call.
+5. **Split (user, 2026-12-24):** `run.ts` becomes an ask step: it sends the cases with `claude -p`, scores them locally with the same scorers, and writes only `data/part2-run<k>.jsonl`, with no Braintrust. A new `upload-cli.mts`, run by the user with their Braintrust key, reads that file and logs it as the run's experiment, then the human-review score and `data/part2-run<k>-experiment.json` as before. Whether boba runs the ask step on the user's plan is the user's call.
 Blocked by: nothing.
 
 ## S7.2-T12. Remove the unused `tailwind.config.ts` (boba, XS); added by the user, 2026-12-24
