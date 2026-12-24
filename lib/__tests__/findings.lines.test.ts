@@ -26,7 +26,7 @@ const AUTH_CHECK = "  if (!user.hasPermission('admin')) return res.status(403);"
 
 describe('finding lines', () => {
   it.each([
-    ['R002', 'src/a.ts', AUTH_CHECK],
+    ['R002', 'src/a.ts', '@Public()'],
     ['R007', 'src/a.ts', `const github_token = "${FAKE.ghp}";`],
     ['R012', 'src/a.ts', 'const d = md5(input);'],
     ['R013', 'src/a.ts', 'const hash = await bcrypt.hash(password, 10);'],
@@ -41,8 +41,9 @@ describe('finding lines', () => {
   })
 
   describe('R002', () => {
-    // Decided 2026-11-24 (PR #21): a removed line has no position in the new file.
-    it('has no line, and id R002:<file>, when the check was removed', () => {
+    // A removed line has no position in the new file (PR #21), so since S7.2-T15 it gives the
+    // old file's line instead, and its id says so.
+    it('has oldLine, no line, and id R002:<file>:old<n>, when the check was removed', () => {
       const patch = patchLines(
         '@@ -10,3 +10,2 @@',
         ' const a = 1;',
@@ -51,29 +52,44 @@ describe('finding lines', () => {
       )
       const [finding] = ruleFindings('R002', file({ filename: 'src/a.ts', patch }))
 
+      expect(finding).toMatchObject({ change: 'removed', oldLine: 11, id: 'R002:src/a.ts:old11' })
       expect(finding.message).toContain('check removed')
       expect(finding).not.toHaveProperty('line')
-      expect(finding.id).toBe('R002:src/a.ts')
     })
 
-    it('has the line, and id R002:<file>:<line>, when the check was added', () => {
+    it('has line, no oldLine, and id R002:<file>:<line>, when the check was edited', () => {
       const patch = patchLines(
-        '@@ -10,2 +10,3 @@',
+        '@@ -10,3 +10,3 @@',
         ' const a = 1;',
-        `+${AUTH_CHECK}`,
+        `-${AUTH_CHECK}`,
+        "+  if (!user.hasPermission('owner')) return res.status(403);",
         ' const b = 2;',
       )
-      const [finding] = ruleFindings('R002', file({ filename: 'src/a.ts', patch }))
+      const findings = ruleFindings('R002', file({ filename: 'src/a.ts', patch }))
 
-      expect(finding).toMatchObject({ line: 11, id: 'R002:src/a.ts:11' })
+      expect(findings).toHaveLength(1)
+      expect(findings[0]).toMatchObject({ change: 'changed', line: 11, id: 'R002:src/a.ts:11' })
+      expect(findings[0]).not.toHaveProperty('oldLine')
     })
 
-    it('has no line when one check is removed and another added (the removed one is reported)', () => {
-      const patch = patchLines('@@ -1,2 +1,2 @@', `-${AUTH_CHECK}`, '+  if (user.isAdmin) {', ' }')
+    it('has line, no oldLine, and id R002:<file>:<line>, for an added open-route decorator', () => {
+      const patch = patchLines('@@ -10,2 +10,3 @@', ' a', '+@Public()', ' b')
       const [finding] = ruleFindings('R002', file({ filename: 'src/a.ts', patch }))
 
-      expect(finding.message).toContain('check removed')
-      expect(finding).not.toHaveProperty('line')
+      expect(finding).toMatchObject({ change: 'removed', line: 11, id: 'R002:src/a.ts:11' })
+      expect(finding).not.toHaveProperty('oldLine')
+    })
+
+    it('gives a removed check and an opened route each their own line and id', () => {
+      const patch = patchLines('@@ -1,2 +1,2 @@', `-${AUTH_CHECK}`, '+@Public()', ' }')
+      const findings = ruleFindings('R002', file({ filename: 'src/a.ts', patch }))
+
+      expect(
+        findings.map(({ change, line, oldLine, id }) => ({ change, line, oldLine, id })),
+      ).toEqual([
+        { change: 'removed', line: undefined, oldLine: 1, id: 'R002:src/a.ts:old1' },
+        { change: 'removed', line: 1, oldLine: undefined, id: 'R002:src/a.ts:1' },
+      ])
     })
   })
 

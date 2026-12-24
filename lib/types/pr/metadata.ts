@@ -29,7 +29,8 @@ export interface SecretAnalysis {
 
 export interface CodeAnalysis {
   filename: string
-  authPatterns: Pattern | null
+  /** R002: every removed or changed check in the file (S7.2-T15). */
+  authPatterns: Pattern[]
   passwordHashingPatterns: Pattern | null
   cryptoAlgoPatterns: Pattern | null
   unsafeNavigation: Pattern | null

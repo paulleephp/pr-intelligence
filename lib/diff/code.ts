@@ -2,51 +2,14 @@ import type { MessageFn } from '@/types/diff/finding'
 import type { DiffHunks } from '@/types/diff/hunk'
 import type { Pattern } from '@/types/diff/pattern'
 import type { CodeAnalysis, CodePatternFindings, CodeReportArg } from '@/types/pr/metadata'
-import { AUTH_PATTERNS, CRYPTO_ALGO_PATTERNS, PASSWORD_HASHING_PATTERNS } from './change-detection'
-import { AUTH_CHECK_PATTERNS, REMOVED_AUTH_CHECK_PATTERNS } from './regex/auth-check'
+import { findAuthCheckChanges } from './auth-checks'
+import { CRYPTO_ALGO_PATTERNS, PASSWORD_HASHING_PATTERNS } from './change-detection'
 import { DANGEROUS_CODE_PATTERNS } from './regex/dangerous-code'
 import { UNSAFE_NAVIGATION_PATTERNS } from './regex/navigation'
-import { verboseRegex } from './regex/verbose'
 import { withLine } from './util/finding-id'
+import { findMatch } from './util/line-match'
 import { findRegexFinding } from './util/regex-finding'
 import { RISK_RULES, type RiskRuleId } from './util/risk-scoring'
-
-// A pattern that is a single word (letters, digits, `_`), so it's matched as a whole word.
-//   Matches: `md5`  Doesn't match: `pbkdf2Sync(`  (rules.R012.test.ts, rules.R013.test.ts)
-const WORD_PATTERN = /^\w+$/
-
-const lineMatches = (lowerLine: string, pattern: string): boolean => {
-  const lowerPattern = pattern.toLowerCase()
-  if (WORD_PATTERN.test(lowerPattern)) {
-    // The word as a whole word, so `des` isn't found in `description`.
-    //   Matches: `des` in `createCipheriv("des-ede3-cbc", …)`
-    //   Doesn't match: `des` in `item.description`  (rules.R012.test.ts)
-    return verboseRegex`\b ${lowerPattern} \b`.test(lowerLine)
-  }
-  return lowerLine.includes(lowerPattern)
-}
-
-// The first plain pattern found in the line, else the text the first matching regex found.
-const findMatch = (
-  line: string,
-  patterns: readonly string[],
-  regexes: readonly RegExp[],
-): string | null => {
-  const lowerLine = line.toLowerCase()
-  for (const pattern of patterns) {
-    if (lineMatches(lowerLine, pattern)) {
-      return pattern
-    }
-  }
-
-  for (const regex of regexes) {
-    const regexMatch = regex.exec(line)
-    if (regexMatch) {
-      return regexMatch[0].trim()
-    }
-  }
-  return null
-}
 
 const findCodeFinding = (
   { added, addedLineNumbers }: DiffHunks,
@@ -73,47 +36,8 @@ const findCodeFinding = (
   return null
 }
 
-const asNetRemovedLines = (hunks: DiffHunks): DiffHunks => {
-  const addedTrimmed = new Set(hunks.added.map((line) => line.trim()))
-  const added = hunks.removed.filter((line) => !addedTrimmed.has(line.trim()))
-  return { added, removed: [], context: [] }
-}
-
-const countMatching = (lines: string[], regexes: readonly RegExp[]): number =>
-  lines.filter((line) => regexes.some((regex) => regex.test(line))).length
-
-// A throw edited in place (a new message, other quotes, split over lines) is removed and added
-// again, so removed throws count only when the file loses more of them than it gains.
-const removedThrowPatterns = ({ added, removed }: DiffHunks): readonly RegExp[] =>
-  countMatching(removed, REMOVED_AUTH_CHECK_PATTERNS) >
-  countMatching(added, REMOVED_AUTH_CHECK_PATTERNS)
-    ? REMOVED_AUTH_CHECK_PATTERNS
-    : []
-
-const findAuthCheckChange = (hunks: DiffHunks, filename: string): Pattern | null => {
-  const removedAuthCheck = findCodeFinding(
-    asNetRemovedLines(hunks),
-    filename,
-    AUTH_PATTERNS,
-    'R002',
-    (f, m) => `Authentication/authorization check removed in ${f}: "${m}"`,
-    [...AUTH_CHECK_PATTERNS, ...removedThrowPatterns(hunks)],
-  )
-  return (
-    removedAuthCheck ??
-    findCodeFinding(
-      hunks,
-      filename,
-      AUTH_PATTERNS,
-      'R002',
-      (f, m) => `Authentication/authorization logic changed in ${f}: "${m}"`,
-      AUTH_CHECK_PATTERNS,
-    )
-  )
-}
-
 const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePatternFindings => {
-  const authPatterns = findAuthCheckChange(hunks, filename)
+  const authPatterns = findAuthCheckChanges(hunks, filename)
   const passwordHashingPatterns = findCodeFinding(
     hunks,
     filename,
