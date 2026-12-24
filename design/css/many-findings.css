@@ -96,12 +96,15 @@
   border-top: 1px solid var(--surface-card);
 }
 /* Highlighted like a GitHub diff: red for a removed line, green for a changed
-   check's new line. A route made public (@Public()) keeps the plain row. */
+   check's new line, amber for a route made public (@Public()). */
 .checks li.removed {
   background: var(--diff-removed-bg);
 }
 .checks li.changed {
   background: var(--diff-added-bg);
+}
+.checks li.opened {
+  background: var(--diff-warning-bg);
 }
 .sign {
   text-align: center;
@@ -113,10 +116,10 @@
 .sign.changed {
   color: var(--status-added);
 }
-/* "!" for an added decorator that opens a route: not a diff sign or colour.
-   High's text colour, 7.5:1 on the card. */
+/* "!" for an added decorator that opens a route: not a diff sign. 6.8:1 on
+   the amber; the code text is 11.8:1. */
 .sign.warn {
-  color: var(--sev-high-text);
+  color: var(--diff-warning-text);
 }
 .checks code {
   font: 0.75rem / 1.5 var(--font-mono);
