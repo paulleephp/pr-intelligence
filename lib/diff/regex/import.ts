@@ -46,12 +46,15 @@ export const IMPORT_LINE = verboseRegex`
 `
 
 // An import or re-export of types only, which never runs: R012, R013 and R016 ignore it, even as
-// a file's only match (lib/diff/util/first-use.ts).
+// a file's only match (lib/diff/util/first-use.ts). A type alias (`export type Algo = …`) isn't one.
 export const TYPE_ONLY_IMPORT = verboseRegex`
   ^ \s*
-  (?: import | export )
-  \s+ type \b                       # import type or export type
-  (?!                               # but not a value named type: import type from "y"
-    \s* (?: , | from \b | = )
+  (?:
+    import \s+ type \b              # import type
+    (?!                             # but not a value named type: import type from "y"
+      \s* (?: , | from \b | = )
+    )
+    | export \s+ type \s*           # or export type, then braces or a star:
+    (?: \{ | \* )                   #   export type { T } or export type * from
   )
 `
