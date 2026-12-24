@@ -9,6 +9,13 @@ const OBJECT_PATH = verboseRegex`
   (?: [\w$]+ \?? \. )*   # names, each followed by . or ?.
 `
 
+// The verbs after `can` and `isAbleTo` that ask about access; general ones such as Read, Write,
+//   Execute or Perform are left out, as `canRead(stream)` or `canExecute(command)` aren't auth.
+const ACCESS_VERB = verboseRegex`
+  (?: Access | View | Edit | Update | Create | Delete | Remove | Manage | Modify
+    | Administer | Activate | Publish | Approve )
+`
+
 export const AUTH_CHECK_PATTERNS: readonly RegExp[] = [
   // An `if` reading `isAdmin`, with or without `!` and optional chaining.
   //   Matches: `if (!user?.isAdmin)`, `if (req.user.isAdmin &&`
@@ -28,31 +35,32 @@ export const AUTH_CHECK_PATTERNS: readonly RegExp[] = [
   `,
   // A call to a permission, role or access check, by the names JS/TS code and its auth
   // libraries use: CASL (`ability.can`, `throwUnlessCan`), Casbin (`enforcer.enforce`),
-  // AccessControl (`ac.can(role)`), node-acl (`isAllowed`), Oso (`authorize`), and hand-written
-  // helpers. Case-sensitive, so the camelCase word breaks tell `canEdit(` from `canvas(`.
+  // AccessControl (`ac.can(role)`), node-acl (`isAllowed`), and hand-written helpers.
+  // Case-sensitive, so the camelCase word breaks tell `canEdit(` from `canvas(`.
   //   Matches: `user.hasAnyPermission([`, `isAllowedAccess(`, `isAbleToAccess(`, `canAccess(`,
-  //     `checkPermissions(`, `requireAdmin(`, `ability.can(`, `enforcer.enforce(`
-  //   Doesn't match: `canvas(`, `canScroll(`, `isAllowedFileType(`, `scan(`
+  //     `checkPermissions(`, `requireAdmin(`, `authorize(`, `ability.can(`, `enforcer.enforce(`
+  //   Doesn't match: `canvas(`, `canExecute(`, `isAbleToScroll(`, `isPermittedFileType(`,
+  //     `validateScope(`, `ensureOwner(`, `schema.enforce(`, `jwtClient.authorize(`
   verboseRegex`
     (?:
       \b (?:
         has (?: Any | All | Some )?                       # has, hasAny, hasAll, hasSome
           (?: Permission | Role | Access | Scope | Authority | Privilege | Claim ) s?
       | isAllowed (?: To \w* | Access )?                # isAllowed, isAllowedToEdit
-      | is (?: Authorized | Authorised | Permitted | Granted ) \w*
-      | isAbleTo \w*                                     # isAbleToAccess, isAbleToEdit
-      | can (?: Access | View | Read | Edit | Write | Update | Create | Delete | Remove
-            | Manage | Modify | Administer | Activate | Execute | Perform | Publish
-            | Approve ) \w*                               # canAccess, canEditPost, canActivate
-      | (?: check | require | ensure | assert | verify | validate ) (?: User )?
+      | is (?: Authorized | Authorised ) \w*            # isAuthorized, isAuthorizedUser
+      | is (?: Permitted | Granted )                     # the whole word only
+      | (?: can | isAbleTo ) ${ACCESS_VERB} \w*         # canAccess, canEditPost, isAbleToView
+      | (?: check | require | ensure | assert | verify ) (?: User )?
           (?: Permission | Role | Access | Scope | Authorization | Authorisation
             | Privilege | Claim ) s?                      # checkPermission, requireRoles
       | (?: require | ensure | assert )
-          (?: Auth | Authenticated | Authorized | LoggedIn | SignedIn | Login | Admin
-            | Owner )                                     # requireAuth, ensureLoggedIn
-      | userCan | throwUnlessCan | authori[sz]e
+          (?: Auth | Authenticated | Authorized | LoggedIn | SignedIn | Login
+            | Admin )                                     # requireAuth, ensureLoggedIn
+      | userCan | throwUnlessCan
       )
-    | \. (?: can | cannot | enforce )                     # ability.can, enforcer.enforce
+    | (?<! [\w$.] ) authori[sz]e                         # authorize( but not x.authorize(
+    | \. (?: can | cannot )                              # ability.can, ability.cannot
+    | \b [\w$]* [Ee]nforcer \. enforce                  # enforcer.enforce, this.enforcer…
     )
     \s* \(
   `,
