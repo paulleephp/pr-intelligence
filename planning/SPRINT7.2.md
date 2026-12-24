@@ -185,7 +185,7 @@ A PR that changes only files under `design/` doesn't need the `images` or `terra
 - **In review: #241 (2026-12-25).** banh-mi asked for two fixes, which the user pushes again: `--no-renames` on the diff, so a file moved into `design/` doesn't count as design-only; and `!cancelled()` on `images` too, so a failed `changes` job can't silently skip the image build.
 - **Passes review (banh-mi, 6eebce9, 2026-12-25):** a local commit for the user to push; merge only after 6eebce9 is on the branch.
 - **Merged (#241, 1db57f9, 2026-12-25) without 6eebce9.** Follow-up: boba puts 6eebce9 on a new branch from `release-0.7.2`, and the user pushes it and opens the PR. Until then a PR that only moves a file into `design/` skips `images` and `terraform`, and a failed `changes` job skips `images` silently.
-- **Follow-up in review: #242 (2026-12-25),** pushed by the user; the old `release-0.7.2-s7.2-t21` branch can be deleted by the user.
+- **Follow-up #242 (2026-12-25), pushed by the user, passes review (banh-mi, 411624a; the same lines as 6eebce9);** merge on green CI; the old `release-0.7.2-s7.2-t21` branch can be deleted by the user.
 **Acceptance:** on a design-only PR, `images` and `terraform` show as skipped and the PR can merge; a PR touching `design/` and anything else runs both; `deploy.yml` is unchanged in behaviour.
 
 ## S7.2-T12. Remove the unused `tailwind.config.ts` (boba, XS); added by the user, 2026-12-24 — **merged (#222, 2026-12-24)**
