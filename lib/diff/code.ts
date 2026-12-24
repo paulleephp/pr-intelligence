@@ -1,13 +1,13 @@
 import type { MessageFn } from '@/types/diff/finding'
 import type { DiffHunks } from '@/types/diff/hunk'
-import type { Pattern } from '@/types/diff/pattern'
+import type { AuthCheckChange, Pattern } from '@/types/diff/pattern'
 import type { CodeAnalysis, CodePatternFindings, CodeReportArg } from '@/types/pr/metadata'
 import { AUTH_PATTERNS, CRYPTO_ALGO_PATTERNS, PASSWORD_HASHING_PATTERNS } from './change-detection'
 import { AUTH_CHECK_PATTERNS, REMOVED_AUTH_CHECK_PATTERNS } from './regex/auth-check'
 import { DANGEROUS_CODE_PATTERNS } from './regex/dangerous-code'
 import { UNSAFE_NAVIGATION_PATTERNS } from './regex/navigation'
 import { verboseRegex } from './regex/verbose'
-import { withLine } from './util/finding-id'
+import { withLine, withOldLine } from './util/finding-id'
 import { findRegexFinding } from './util/regex-finding'
 import { RISK_RULES, type RiskRuleId } from './util/risk-scoring'
 
@@ -73,12 +73,6 @@ const findCodeFinding = (
   return null
 }
 
-const asNetRemovedLines = (hunks: DiffHunks): DiffHunks => {
-  const addedTrimmed = new Set(hunks.added.map((line) => line.trim()))
-  const added = hunks.removed.filter((line) => !addedTrimmed.has(line.trim()))
-  return { added, removed: [], context: [] }
-}
-
 const countMatching = (lines: string[], regexes: readonly RegExp[]): number =>
   lines.filter((line) => regexes.some((regex) => regex.test(line))).length
 
@@ -90,30 +84,74 @@ const removedThrowPatterns = ({ added, removed }: DiffHunks): readonly RegExp[] 
     ? REMOVED_AUTH_CHECK_PATTERNS
     : []
 
-const findAuthCheckChange = (hunks: DiffHunks, filename: string): Pattern | null => {
-  const removedAuthCheck = findCodeFinding(
-    asNetRemovedLines(hunks),
-    filename,
-    AUTH_PATTERNS,
-    'R002',
-    (f, m) => `Authentication/authorization check removed in ${f}: "${m}"`,
-    [...AUTH_CHECK_PATTERNS, ...removedThrowPatterns(hunks)],
-  )
-  return (
-    removedAuthCheck ??
-    findCodeFinding(
-      hunks,
-      filename,
-      AUTH_PATTERNS,
-      'R002',
-      (f, m) => `Authentication/authorization logic changed in ${f}: "${m}"`,
-      AUTH_CHECK_PATTERNS,
-    )
-  )
+/** How far below a removed check line its throw may be and still count as the same check. */
+const MAX_LINES_FROM_CHECK_TO_THROW = 3
+
+const AUTH_CHECK_MESSAGE: Record<AuthCheckChange, MessageFn> = {
+  removed: (f, m) => `Authentication/authorization check removed in ${f}: "${m}"`,
+  changed: (f, m) => `Authentication/authorization logic changed in ${f}: "${m}"`,
 }
 
+const authCheck = (
+  filename: string,
+  line: string,
+  match: string,
+  change: AuthCheckChange,
+): Pattern => ({
+  ruleId: 'R002',
+  severity: RISK_RULES.R002.severity,
+  filename,
+  message: AUTH_CHECK_MESSAGE[change](filename, match),
+  evidence: line.trim(),
+  change,
+})
+
+// Where a removed line was: its old line number, or its index among removed lines when the
+// patch gave no numbers.
+const positionOf = (hunks: DiffHunks, index: number): number =>
+  hunks.removedLineNumbers?.[index] ?? index
+
+// Every removed line with a check, except one the PR adds back unchanged (a moved line), each
+// with its line in the old file. A removed throw counts only when no removed check line comes
+// shortly before it: `if (!user.hasPermission(…)) {` and its `throw new ForbiddenException(…)`
+// are one check, not two.
+const findRemovedAuthChecks = (hunks: DiffHunks, filename: string): Pattern[] => {
+  const addedTrimmed = new Set(hunks.added.map((line) => line.trim()))
+  const throwPatterns = removedThrowPatterns(hunks)
+  const findings: Pattern[] = []
+  let lastCheck = Number.NEGATIVE_INFINITY
+  hunks.removed.forEach((line, index) => {
+    const position = positionOf(hunks, index)
+    if (addedTrimmed.has(line.trim())) return
+    const check = findMatch(line, AUTH_PATTERNS, AUTH_CHECK_PATTERNS)
+    const throwMatch = check ? null : findMatch(line, [], throwPatterns)
+    const sameBlockAsCheck = position - lastCheck <= MAX_LINES_FROM_CHECK_TO_THROW
+    const match = check ?? (throwMatch && !sameBlockAsCheck ? throwMatch : null)
+    if (check) lastCheck = position
+    if (!match) return
+    const finding = authCheck(filename, line, match, 'removed')
+    findings.push(withOldLine(finding, hunks.removedLineNumbers?.[index]))
+  })
+  return findings
+}
+
+// Every added line with a check: a new or changed check, with its line in the new file.
+const findChangedAuthChecks = (hunks: DiffHunks, filename: string): Pattern[] =>
+  hunks.added.flatMap((line, index) => {
+    const match = findMatch(line, AUTH_PATTERNS, AUTH_CHECK_PATTERNS)
+    if (!match) return []
+    return [withLine(authCheck(filename, line, match, 'changed'), hunks.addedLineNumbers?.[index])]
+  })
+
+// R002 reports every check, not just the first in the file (S7.2-T15): removing one check
+// reads very differently from removing twenty. Removed checks come first.
+const findAuthCheckChanges = (hunks: DiffHunks, filename: string): Pattern[] => [
+  ...findRemovedAuthChecks(hunks, filename),
+  ...findChangedAuthChecks(hunks, filename),
+]
+
 const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePatternFindings => {
-  const authPatterns = findAuthCheckChange(hunks, filename)
+  const authPatterns = findAuthCheckChanges(hunks, filename)
   const passwordHashingPatterns = findCodeFinding(
     hunks,
     filename,

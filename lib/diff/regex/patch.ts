@@ -13,6 +13,14 @@ export const NEW_FILE_START = verboseRegex`
   \+ ( \d+ )            # new file: +start, captured
 `
 
+// The old file's start in a hunk header, for the line numbers of removed lines.
+//   Matches: `@@ -10,7 +10,8 @@` (captures `10`)
+//   Doesn't match: `@@@ x`
+export const OLD_FILE_START = verboseRegex`
+  ^ @@ \x20                # @@ and a space at the start of the line
+  - ( \d+ )                # old file: -start, captured
+`
+
 // Matches: `+++ b/src/index.ts`  Doesn't match: `+++ counter`
 export const FILE_HEADER = verboseRegex`
   ^ ( --- | \+\+\+ )         # old or new file marker

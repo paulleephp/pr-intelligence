@@ -25,15 +25,15 @@ const flattenCategoryPatterns = (reports: CategoryAnalysis[]): Pattern[] =>
   reports.flatMap((r) => r.category)
 
 const flattenCodePatterns = (reports: CodeAnalysis[]): Pattern[] =>
-  reports.flatMap((r) =>
-    [
-      r.authPatterns,
+  reports.flatMap((r) => [
+    ...r.authPatterns,
+    ...[
       r.passwordHashingPatterns,
       r.cryptoAlgoPatterns,
       r.unsafeNavigation,
       r.dangerousCodeCalls,
     ].filter(isPattern),
-  )
+  ])
 
 const countRules = (findings: Pattern[], prRules: RuleCount[]): RuleCount[] => {
   const counts = new Map<string, RuleCount>()
