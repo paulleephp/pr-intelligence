@@ -2,7 +2,9 @@
 // `claude -p`, scores the answers here with the same scorers Braintrust shows, prints the token
 // and cost totals, and writes data/part2-run<k>.jsonl. No Braintrust: upload-cli.mts logs the
 // file as the run's experiment afterwards.
-import { DATA_FILES_PART2, writeJsonl } from '../data-files'
+import { rmSync } from 'node:fs'
+import { join } from 'node:path'
+import { DATA_DIR, DATA_FILES_PART2, writeJsonl } from '../data-files'
 import { type EvalCase, readCases, toEvalCases } from './cases'
 import { assess, CLAUDE_ARGS, messageFor } from './claude'
 import { MAX_CONCURRENCY, MODEL, RUN_CONTEXT } from './constants'
@@ -107,6 +109,8 @@ export const runPart2 = async (run: number, confirmed: boolean, limit?: number):
   console.log('\nAnswers:')
   const records = await askAll(cases, context)
   writeJsonl(DATA_FILES_PART2.run(run), records)
+  // The previous upload's experiment holds the old answers; ratings-cli.mts must not read it.
+  rmSync(join(DATA_DIR, DATA_FILES_PART2.experiment(run)), { force: true })
   console.log(`\nWritten: scripts/ai-eval/data/${DATA_FILES_PART2.run(run)}`)
   printTotals(records)
   console.log(`Next: node scripts/ai-eval/part2/upload-cli.mts --run ${run}`)

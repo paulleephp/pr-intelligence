@@ -56,6 +56,7 @@ export const uploadPart2 = async (run: number): Promise<void> => {
       ...(failed && { error: record.explanation }),
     })
   }
+  await experiment.flush()
   const summary = await experiment.summarize()
   if (summary.projectId) await ensureHumanReviewScore(summary.projectId)
   writeJson(DATA_FILES_PART2.experiment(run), {
