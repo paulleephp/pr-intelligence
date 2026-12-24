@@ -1,40 +1,52 @@
-import type { AuthCheckChange, Pattern } from '@/lib/types/diff/pattern'
-import type { CheckFile, CheckRow } from '@/types/ui/report'
+import type { Pattern } from '@/lib/types/diff/pattern'
+import type { RuleCount } from '@/lib/types/pr/metadata'
+import type { CheckFile, CheckKind, CheckRow } from '@/types/ui/report'
 import { pluralize } from './format'
+import { SEVERITY_STYLES } from './severity'
+
+// The rule that reports every removed or changed check (S7.2-T15); the only one with D27's
+// file blocks and D28's "auth checks" hints.
+export const AUTH_CHECK_RULE_ID = 'R002'
 
 // D27: more distinct lines than this in one file, and the rest go behind "Show N more".
 export const SHOWN_CHECK_ROWS = 5
 
-const CHANGE_ORDER: readonly AuthCheckChange[] = ['removed', 'changed']
+// Rows and tallies go removed, then routes made public, then changed (D28).
+const KIND_ORDER: readonly CheckKind[] = ['removed', 'opened', 'changed']
 
-const changeOf = (finding: Pattern): AuthCheckChange => finding.change ?? 'removed'
+// An added route-opening decorator comes as change "removed" with only a new-file line.
+const kindOf = ({ change, line, oldLine }: Pattern): CheckKind => {
+  if (change === 'changed') return 'changed'
+  return oldLine === undefined && line !== undefined ? 'opened' : 'removed'
+}
 
 // Whether a rule's findings carry a removed/changed marker (R002 since S7.2-T15), so its row
 // opens to file blocks (D27) rather than one row per finding.
 export const hasCheckChanges = (findings: readonly Pattern[]): boolean =>
   findings.some((finding) => finding.change)
 
-// Rows go removed before changed, then most repeats first, then by first line number (D27).
+// By kind, then most repeats first, then by first line number (D27).
 const compareRows = (a: CheckRow, b: CheckRow): number =>
-  CHANGE_ORDER.indexOf(a.change) - CHANGE_ORDER.indexOf(b.change) ||
-  b.lines.length - a.lines.length ||
-  (a.lines[0] ?? 0) - (b.lines[0] ?? 0)
+  KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) ||
+  b.count - a.count ||
+  a.firstLine - b.firstLine
 
-// Findings with the same change, the same file side (old or new) and the same trimmed evidence
-// share one row, with all their line numbers.
+// Findings of the same kind with the same trimmed evidence share one row.
 function groupRows(findings: readonly Pattern[]): CheckRow[] {
   const rows = new Map<string, CheckRow>()
   for (const finding of findings) {
-    const change = changeOf(finding)
-    const old = finding.oldLine !== undefined
+    const kind = kindOf(finding)
     const code = (finding.evidence ?? finding.message).trim()
-    const key = `${change}:${old}:${code}`
-    const row = rows.get(key) ?? { change, code, old, lines: [] }
-    const line = finding.oldLine ?? finding.line
-    if (line !== undefined) row.lines.push(line)
-    rows.set(key, row)
+    const key = `${kind}:${code}`
+    const line = finding.oldLine ?? finding.line ?? Number.POSITIVE_INFINITY
+    const row = rows.get(key)
+    if (row) {
+      row.count += 1
+      row.firstLine = Math.min(row.firstLine, line)
+    } else {
+      rows.set(key, { kind, code, count: 1, firstLine: line })
+    }
   }
-  for (const row of rows.values()) row.lines.sort((a, b) => a - b)
   return [...rows.values()].sort(compareRows)
 }
 
@@ -45,25 +57,60 @@ export function groupCheckFiles(findings: readonly Pattern[]): CheckFile[] {
     byFile.set(finding.filename, [...(byFile.get(finding.filename) ?? []), finding])
   }
   return [...byFile]
-    .map(([filename, list]) => ({
-      filename,
-      removed: list.filter((finding) => changeOf(finding) === 'removed').length,
-      changed: list.filter((finding) => changeOf(finding) === 'changed').length,
-      rows: groupRows(list),
-    }))
-    .sort((a, b) => b.removed + b.changed - (a.removed + a.changed))
+    .map(([filename, list]) => {
+      const counts: Record<CheckKind, number> = { removed: 0, opened: 0, changed: 0 }
+      for (const finding of list) counts[kindOf(finding)] += 1
+      return { filename, counts, total: list.length, rows: groupRows(list) }
+    })
+    .sort((a, b) => b.total - a.total)
 }
 
-/** "1 check removed", "20 checks removed", "2 checks changed" or "8 removed · 2 changed". */
-export function describeCheckTally({ removed, changed }: CheckFile): string {
-  if (removed > 0 && changed > 0) return `${removed} removed · ${changed} changed`
-  return removed > 0
-    ? `${pluralize(removed, 'check')} removed`
-    : `${pluralize(changed, 'check')} changed`
+const SINGLE_KIND: Record<CheckKind, (count: number) => string> = {
+  removed: (count) => `${pluralize(count, 'check')} removed`,
+  opened: (count) => `${pluralize(count, 'route')} made public`,
+  changed: (count) => `${pluralize(count, 'check')} changed`,
 }
 
-/** "Old line 88", "Old lines 14, 31" or "Line 52": old only for lines in the old file. */
-export function describeCheckLines({ old, lines }: CheckRow): string {
-  const label = old ? 'Old line' : 'Line'
-  return `${label}${lines.length === 1 ? '' : 's'} ${lines.join(', ')}`
+const MIXED_KIND: Record<CheckKind, (count: number) => string> = {
+  removed: (count) => `${count} removed`,
+  opened: (count) => `${pluralize(count, 'route')} made public`,
+  changed: (count) => `${count} changed`,
 }
+
+/** "20 checks removed", "1 route made public", or "3 removed · 1 route made public · 2 changed". */
+export function describeCheckTally({ counts }: CheckFile): string {
+  const kinds = KIND_ORDER.filter((kind) => counts[kind] > 0)
+  if (kinds.length === 1) return SINGLE_KIND[kinds[0]](counts[kinds[0]])
+  return kinds.map((kind) => MIXED_KIND[kind](counts[kind])).join(' · ')
+}
+
+// D28: totals count a rule once per file; R002's checks are named beside them when a file has
+// 2 or more (the server sends findingCount only then).
+const authCheckRule = (ruleCounts: readonly RuleCount[]): RuleCount | undefined =>
+  ruleCounts.find((rule) => rule.ruleId === AUTH_CHECK_RULE_ID && rule.findingCount)
+
+/** "80 auth checks", under the R002 rule name; null without findingCount. */
+export const describeRuleChecks = (rule: RuleCount): string | null =>
+  rule.ruleId === AUTH_CHECK_RULE_ID && rule.findingCount
+    ? pluralize(rule.findingCount, 'auth check')
+    : null
+
+/** The Risk findings tile hint: "80 auth checks in 20 files". */
+export function describeChecksHint(ruleCounts: readonly RuleCount[]): string | null {
+  const rule = authCheckRule(ruleCounts)
+  return rule?.findingCount
+    ? `${pluralize(rule.findingCount, 'auth check')} in ${pluralize(rule.count, 'file')}`
+    : null
+}
+
+/** The note under the severity legend: "…The 80 auth checks removed or changed in 20 files are 20 High findings." */
+export function describeChecksNote(ruleCounts: readonly RuleCount[]): string | null {
+  const rule = authCheckRule(ruleCounts)
+  if (!rule?.findingCount) return null
+  const level = SEVERITY_STYLES[rule.severity].label
+  return `Each rule counts once per file. The ${pluralize(rule.findingCount, 'auth check')} removed or changed in ${pluralize(rule.count, 'file')} ${rule.count === 1 ? 'is' : 'are'} ${pluralize(rule.count, `${level} finding`)}.`
+}
+
+/** A file's R002 findings, for the Changed files hint "20 auth checks". */
+export const countAuthChecks = (findings: readonly Pattern[], filename: string): number =>
+  findings.filter((f) => f.ruleId === AUTH_CHECK_RULE_ID && f.filename === filename).length

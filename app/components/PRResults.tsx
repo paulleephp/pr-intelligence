@@ -69,6 +69,7 @@ function PRReportSections({ report }: PRReportProps) {
           <div className="min-w-0">
             <RiskIndicator
               aggregate={aggregate}
+              prUrl={metadata.html_url}
               reviewSize={analysis.analysis.reviewSize}
               unscanned={unscanned}
             />

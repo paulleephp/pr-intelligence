@@ -1,6 +1,6 @@
 import type { FileType } from '@/lib/types/diff/file'
 import type { FileToReview, FileToReviewKind } from '@/lib/types/diff/files-to-review'
-import type { AuthCheckChange, PatternSeverity } from '@/lib/types/diff/pattern'
+import type { PatternSeverity } from '@/lib/types/diff/pattern'
 import type { PRAnalysisResponse, UnscannedFile, UnscannedReason } from '@/lib/types/pr/metadata'
 import type { PRMetadata } from '@/types/pr/metdata'
 
@@ -39,6 +39,8 @@ export interface ChangedFileRow {
   type: FileType
   severity: FileSeverity
   unscannedReason: UnscannedReason | null
+  /** The file's R002 findings (D28's "20 auth checks" hint, from 2). */
+  authChecks?: number
 }
 
 export interface PRStateStyle {
@@ -119,21 +121,24 @@ export interface ProjectFacts {
   topics: readonly string[]
 }
 
-/** D27: one distinct line of code among a file's R002 checks, with every line it's on. */
+/** D28: a removed line, a route made public (an added `@Public()`), or a changed check's new line. */
+export type CheckKind = 'removed' | 'opened' | 'changed'
+
+/** D27: one distinct line of code among a file's R002 checks. */
 export interface CheckRow {
-  change: AuthCheckChange
-  /** The trimmed evidence, shown once for all its lines. */
+  kind: CheckKind
+  /** The trimmed evidence, shown once however often it appears. */
   code: string
-  /** True when the line numbers are in the old file (a removed line). */
-  old: boolean
-  /** Ascending. */
-  lines: number[]
+  /** How many findings share this line of code. */
+  count: number
+  /** The lowest line number among them, old or new file, for the row order (not shown). */
+  firstLine: number
 }
 
-/** D27: a file's R002 checks, most repeated rows first. */
+/** D27: a file's R002 checks, rows in display order. */
 export interface CheckFile {
   filename: string
-  removed: number
-  changed: number
+  counts: Record<CheckKind, number>
+  total: number
   rows: CheckRow[]
 }
