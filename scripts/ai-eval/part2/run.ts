@@ -10,6 +10,7 @@ import { oncePerCall } from './calls'
 import { type EvalCase, readCases, toEvalCases } from './cases'
 import { assess, CLAUDE_ARGS, messageFor } from './claude'
 import { MAX_CONCURRENCY, MODEL, RUN_CONTEXT } from './constants'
+import { readPrFiles } from './other-files'
 import { appliedScores, SCORERS } from './scorers'
 import type { CaseOutput, RunRecord } from './types'
 
@@ -112,7 +113,7 @@ export const runPart2 = async (run: number, confirmed: boolean, limit?: number):
   if (limit !== undefined && !(Number.isInteger(limit) && limit > 0))
     throw new Error('Pass --limit as a whole number above 0.')
   // Cut and secret-check every snippet, title and description before anything is sent.
-  const batches = toPrBatches(toEvalCases(readCases(), context)).slice(0, limit)
+  const batches = toPrBatches(toEvalCases(readCases(), context), readPrFiles()).slice(0, limit)
   printPlan(batches, context)
   if (!confirmed) {
     console.log('Nothing was sent. Run again with --yes to start the run.')

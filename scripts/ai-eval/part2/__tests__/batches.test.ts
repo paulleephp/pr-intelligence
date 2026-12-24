@@ -1,14 +1,29 @@
 /**
  * scripts/ai-eval/part2/batches.ts (S7.2-T19): one message per PR, its findings grouped by area,
  * at most 5 per area. The cap spreads across files (the user, 2026-12-24: every finding needs the
- * same care), and the area says how many it left out.
+ * same care), and the area says how many it left out. The sent findings' windows merge per file;
+ * the PR's file list and other files' auth lines come from the fetched PR files.
  */
 import { describe, expect, it } from 'vitest'
 import { toPrBatches } from '../batches'
 import type { EvalCase } from '../cases'
+import type { PrFile } from '../other-files'
+import { windowOf } from '../snippet'
 
 const AUTH = 'authentication and authorization'
 const CODE = 'code execution and HTML rendering'
+
+// Every file's patch: 40 hunks of one removed line, `check <i>` at old line i.
+const PATCH = Array.from(
+  { length: 40 },
+  (_, i) => `@@ -${i + 1},1 +${i + 1},0 @@\n-check ${i + 1}`,
+).join('\n')
+
+const windowFor = (n: number) => {
+  const window = windowOf(PATCH, { evidence: `check ${n}`, oldLine: n }, 0)
+  if (!window) throw new Error(`check ${n} isn't in the patch`)
+  return window
+}
 
 const evalCase = (n: number, file: string, area = AUTH, pr = 'https://github.com/o/r/pull/1') =>
   ({
@@ -16,10 +31,12 @@ const evalCase = (n: number, file: string, area = AUTH, pr = 'https://github.com
     input: {
       pr: { title: `PR ${pr}` },
       area,
-      finding: { id: String(n), file, line: { side: 'removed', number: n }, snippet: `-${n}` },
+      finding: { id: String(n), file, line: { side: 'removed', number: n } },
+      snippet: `-check ${n}`,
     },
     expected: { label: 'likely-harmless' },
     metadata: { n, source: pr, pr, ruleId: 'R002', context: 15, reason: 'why' },
+    window: windowFor(n),
   }) satisfies EvalCase
 
 const ids = (cases: EvalCase[]) => cases.map((c) => c.id)
@@ -47,6 +64,10 @@ describe('toPrBatches', () => {
       areas: [
         { area: AUTH, findings: [evalCase(1, 'a.ts').input.finding] },
         { area: CODE, findings: [evalCase(2, 'b.ts', CODE).input.finding] },
+      ],
+      snippets: [
+        { file: 'a.ts', text: '    @@ -1,1 +1,0 @@\n[1] -check 1' },
+        { file: 'b.ts', text: '    @@ -2,1 +2,0 @@\n[2] -check 2' },
       ],
     })
     expect(batch.omitted).toEqual([])
@@ -108,6 +129,71 @@ describe('toPrBatches', () => {
       const [batch] = toPrBatches([1, 2, 3, 4, 5].map((n) => evalCase(n, 'a.ts')))
 
       expect(batch.request.areas[0]).not.toHaveProperty('omittedFindings')
+    })
+  })
+
+  describe('snippets', () => {
+    it("merges a file's touching windows into one snippet, tagging each id", () => {
+      const [batch] = toPrBatches([evalCase(3, 'a.ts'), evalCase(4, 'a.ts'), evalCase(9, 'a.ts')])
+
+      expect(batch.request.snippets).toEqual([
+        {
+          file: 'a.ts',
+          text: '    @@ -3,1 +3,0 @@\n[3] -check 3\n    @@ -4,1 +4,0 @@\n[4] -check 4',
+        },
+        { file: 'a.ts', text: '    @@ -9,1 +9,0 @@\n[9] -check 9' },
+      ])
+    })
+
+    it('leaves the windows of findings past the cap out', () => {
+      const [batch] = toPrBatches([1, 2, 3, 4, 5, 6].map((n) => evalCase(n, 'a.ts')))
+
+      expect(batch.request.snippets.map((s) => s.text).join('\n')).not.toContain('check 6')
+    })
+  })
+
+  describe('the rest of the PR', () => {
+    const PR = 'https://github.com/o/r/pull/1'
+    const file = (filename: string, patch?: string): PrFile => ({
+      filename,
+      status: 'modified',
+      additions: 3,
+      deletions: 1,
+      ...(patch && { patch }),
+    })
+    const POLICY =
+      '@@ -0,0 +1,3 @@\n+export class Policies {\n+  @Authorize(globalClaim(Edit))\n+  edit() {}'
+
+    it('lists the non-test JS/TS files and shows auth lines added in files without a finding', () => {
+      const files = [
+        file('a.ts', PATCH),
+        file('policies.ts', POLICY),
+        file('a.test.ts', POLICY),
+        file('README.md'),
+      ]
+      const [batch] = toPrBatches([evalCase(1, 'a.ts')], new Map([[PR, files]]))
+
+      expect(batch.request.changedFiles).toEqual([
+        { file: 'a.ts', additions: 3, deletions: 1 },
+        { file: 'policies.ts', additions: 3, deletions: 1 },
+      ])
+      expect(batch.request.otherFiles).toEqual([
+        { file: 'policies.ts', text: `@@ -0,0 +1,3 @@\n${POLICY.split('\n').slice(1).join('\n')}` },
+      ])
+    })
+
+    it('has neither for a PR without fetched files, such as a hand-written case', () => {
+      const [batch] = toPrBatches([evalCase(1, 'a.ts')], new Map())
+
+      expect(batch.request).not.toHaveProperty('changedFiles')
+      expect(batch.request).not.toHaveProperty('otherFiles')
+    })
+
+    it('has no otherFiles when no other file adds an auth line', () => {
+      const files = [file('a.ts', PATCH), file('b.ts', '@@ -0,0 +1 @@\n+const x = 1')]
+      const [batch] = toPrBatches([evalCase(1, 'a.ts')], new Map([[PR, files]]))
+
+      expect(batch.request).not.toHaveProperty('otherFiles')
     })
   })
 })

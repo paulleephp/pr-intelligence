@@ -7,6 +7,7 @@ import type { PrBatch } from '../batches'
 import type { EvalCase } from '../cases'
 import type { Assessment } from '../claude'
 import { runPart2 } from '../run'
+import { windowOf } from '../snippet'
 import type { RunRecord, Verdict } from '../types'
 
 const { assess, toEvalCases, writeJsonl, rmSync } = vi.hoisted(() => ({
@@ -21,6 +22,10 @@ vi.mock('../claude', async (original) => ({
   assess,
 }))
 vi.mock('../cases', () => ({ readCases: () => [], toEvalCases }))
+vi.mock('../other-files', async (original) => ({
+  ...(await original<typeof import('../other-files')>()),
+  readPrFiles: () => new Map(),
+}))
 vi.mock('../../data-files', () => ({
   DATA_DIR: '/data',
   DATA_FILES_PART2: {
@@ -30,21 +35,25 @@ vi.mock('../../data-files', () => ({
   writeJsonl,
 }))
 
+// A one-line window for a fixture case; the batching merges it like a real one.
+const windowFor = (n: number) => {
+  const window = windowOf(`@@ -0,0 +${n},1 @@\n+eval(code)`, { evidence: 'eval(code)', line: n }, 0)
+  if (!window) throw new Error('no window')
+  return window
+}
+
 /** A case; each is its own PR unless `pr` says otherwise. */
 const evalCase = (n: number, label: Verdict = 'confirmed', pr = `hand-written:${n}`): EvalCase => ({
   id: String(n),
   input: {
     pr: { title: 'Add login' },
     area: 'code execution and HTML rendering',
-    finding: {
-      id: String(n),
-      file: `src/${n}.ts`,
-      line: { side: 'added', number: 1 },
-      snippet: '>+eval(code)',
-    },
+    finding: { id: String(n), file: `src/${n}.ts`, line: { side: 'added', number: n } },
+    snippet: '[1] +eval(code)',
   },
   expected: { label },
   metadata: { n, source: 'hand-written', pr, ruleId: 'R016', context: 5, reason: 'why' },
+  window: windowFor(n),
 })
 
 /** One call's usage: 1,000 input, 100 cache-write, 200 cache-read, 50 output tokens, $0.01. */

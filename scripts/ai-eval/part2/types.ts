@@ -59,14 +59,25 @@ export interface MarkedLine {
   number: number
 }
 
-/** One finding in the request: where it is and its snippet, with no claim of ours (S7.2-T19). */
+/** One finding in the request: where it is, with no claim of ours (S7.2-T19). */
 export interface FindingItem {
-  /** The case number, which the answer echoes. */
+  /** The case number, which the answer echoes and the snippet's gutter shows. */
   id: string
   file: string
   line: MarkedLine
-  /** The marked line with up to ±N diff lines across hunks, @@ headers kept. */
-  snippet: string
+}
+
+/** Diff lines of one file as Claude reads them, @@ headers kept. */
+export interface Snippet {
+  file: string
+  text: string
+}
+
+/** One of the PR's JS/TS files in the request's file list. */
+export interface ChangedFileEntry {
+  file: string
+  additions: number
+  deletions: number
 }
 
 /** The findings of one area, at most MAX_FINDINGS_PER_AREA, spread across files. */
@@ -81,13 +92,21 @@ export interface AreaGroup {
 export interface PrRequest {
   pr: PrText
   areas: AreaGroup[]
+  /** The findings' files, their windows merged, flagged lines tagged "[id]" in the gutter. */
+  snippets: Snippet[]
+  /** The PR's JS/TS files with their counts; absent for a hand-written case. */
+  changedFiles?: ChangedFileEntry[]
+  /** Context only: added lines in other files that match our auth patterns; absent when none. */
+  otherFiles?: Snippet[]
 }
 
-/** One case as its Braintrust row shows it: the PR's text, its area and its finding. */
+/** One case as its Braintrust row shows it: the PR's text, its area, its finding and window. */
 export interface CaseInput {
   pr: PrText
   area: string
   finding: FindingItem
+  /** The case's own window, as the merged snippet would show it alone. */
+  snippet: string
 }
 
 export interface CaseExpected {
