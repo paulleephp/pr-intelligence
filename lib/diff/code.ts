@@ -111,18 +111,34 @@ const authCheck = (
 const positionOf = (hunks: DiffHunks, index: number): number =>
   hunks.removedLineNumbers?.[index] ?? index
 
+// How many times each trimmed line appears, so a moved line cancels only one copy: a PR that
+// removes 12 identical checks and adds one back still removes 11.
+const countCopies = (lines: string[]): Map<string, number> => {
+  const copies = new Map<string, number>()
+  for (const line of lines) copies.set(line.trim(), (copies.get(line.trim()) ?? 0) + 1)
+  return copies
+}
+
+// Uses up one copy of the line, if one is left: true when the line was moved, not removed or added.
+const takeCopy = (copies: Map<string, number>, line: string): boolean => {
+  const left = copies.get(line.trim()) ?? 0
+  if (left === 0) return false
+  copies.set(line.trim(), left - 1)
+  return true
+}
+
 // Every removed line with a check, except one the PR adds back unchanged (a moved line), each
 // with its line in the old file. A removed throw counts only when no removed check line comes
 // shortly before it: `if (!user.hasPermission(…)) {` and its `throw new ForbiddenException(…)`
 // are one check, not two.
 const findRemovedAuthChecks = (hunks: DiffHunks, filename: string): Pattern[] => {
-  const addedTrimmed = new Set(hunks.added.map((line) => line.trim()))
+  const addedCopies = countCopies(hunks.added)
   const throwPatterns = removedThrowPatterns(hunks)
   const findings: Pattern[] = []
   let lastCheck = Number.NEGATIVE_INFINITY
   hunks.removed.forEach((line, index) => {
     const position = positionOf(hunks, index)
-    if (addedTrimmed.has(line.trim())) return
+    if (takeCopy(addedCopies, line)) return
     const check = findMatch(line, AUTH_PATTERNS, AUTH_CHECK_PATTERNS)
     const throwMatch = check ? null : findMatch(line, [], throwPatterns)
     const sameBlockAsCheck = position - lastCheck <= MAX_LINES_FROM_CHECK_TO_THROW
@@ -138,9 +154,9 @@ const findRemovedAuthChecks = (hunks: DiffHunks, filename: string): Pattern[] =>
 // Every added line with a check, except the added copy of a moved line: a new or changed check,
 // with its line in the new file. Moving or reordering checks isn't a change to them.
 const findChangedAuthChecks = (hunks: DiffHunks, filename: string): Pattern[] => {
-  const removedTrimmed = new Set(hunks.removed.map((line) => line.trim()))
+  const removedCopies = countCopies(hunks.removed)
   return hunks.added.flatMap((line, index) => {
-    if (removedTrimmed.has(line.trim())) return []
+    if (takeCopy(removedCopies, line)) return []
     const match = findMatch(line, AUTH_PATTERNS, AUTH_CHECK_PATTERNS)
     if (!match) return []
     return [withLine(authCheck(filename, line, match, 'changed'), hunks.addedLineNumbers?.[index])]
