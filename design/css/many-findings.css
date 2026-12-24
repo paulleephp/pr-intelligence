@@ -4,6 +4,9 @@
    numbers, so 20 removed checks aren't 20 near-identical rows. */
 
 /* The rule row as a disclosure, like the app's <details class="inset">. */
+.rule-open {
+  margin-top: 6px; /* like .rule; the app's space-y-1.5 */
+}
 .rule-open > summary {
   display: flex;
   justify-content: space-between;
@@ -43,7 +46,11 @@
   gap: 4px 12px;
   margin-bottom: 8px;
 }
+/* The file name links to the file in the PR's diff on GitHub. */
 .file-head .path {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
   min-width: 0;
   font: 0.75rem / 1.5 var(--font-mono);
   overflow-wrap: anywhere;
@@ -75,13 +82,29 @@
   background: var(--surface-card);
 }
 .checks li {
+  min-width: 0;
+}
+/* Sign, code, and "12×" for a repeated line. No line numbers: the file name
+   links to GitHub's diff, which shows them better. */
+.row {
   display: grid;
   grid-template-columns: 1.25rem minmax(0, 1fr) auto;
   gap: 0 6px;
-  padding: 6px 8px 6px 0;
+  padding: 4px 8px 4px 0;
 }
 .checks li + li {
-  border-top: 1px solid var(--surface-inset);
+  border-top: 1px solid var(--surface-card);
+}
+/* Highlighted like a GitHub diff: red for a removed line, green for a changed
+   check's new line, amber for a route made public (@Public()). */
+.checks li.removed {
+  background: var(--diff-removed-bg);
+}
+.checks li.changed {
+  background: var(--diff-added-bg);
+}
+.checks li.opened {
+  background: var(--diff-warning-bg);
 }
 .sign {
   text-align: center;
@@ -90,13 +113,28 @@
 .sign.removed {
   color: var(--status-removed);
 }
-/* Neutral, not green: a changed check isn't a good sign. */
 .sign.changed {
-  color: var(--status-modified);
+  color: var(--status-added);
+}
+/* "!" for an added decorator that opens a route: not a diff sign. 6.8:1 on
+   the amber; the code text is 11.8:1. */
+.sign.warn {
+  color: var(--diff-warning-text);
 }
 .checks code {
   font: 0.75rem / 1.5 var(--font-mono);
   overflow-wrap: anywhere;
+}
+/* Says what the "!" row does: "makes route public" on @Public(). */
+.risk-tag {
+  align-self: start;
+  padding: 0 6px;
+  border: 1px solid var(--sev-high-border);
+  border-radius: 999px;
+  background: var(--surface-card);
+  font: 600 0.6875rem / 1.5 var(--font-body);
+  color: var(--sev-high-text);
+  white-space: nowrap;
 }
 /* How many times this exact line appears in the file. */
 .times {
@@ -104,12 +142,7 @@
   font: 600 0.75rem / 1.5 var(--font-body);
   font-variant-numeric: tabular-nums;
   color: var(--text-secondary);
-}
-.lines {
-  grid-column: 2 / -1;
-  font-size: 0.75rem;
-  color: var(--text-faint);
-  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* More than 5 distinct lines: the first 5, the rest behind "Show N more".
