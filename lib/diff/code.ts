@@ -7,6 +7,7 @@ import { CRYPTO_ALGO_PATTERNS, PASSWORD_HASHING_PATTERNS } from './change-detect
 import { DANGEROUS_CODE_PATTERNS } from './regex/dangerous-code'
 import { UNSAFE_NAVIGATION_PATTERNS } from './regex/navigation'
 import { withLine } from './util/finding-id'
+import { firstUse } from './util/first-use'
 import { findMatch } from './util/line-match'
 import { findRegexFinding } from './util/regex-finding'
 import { RISK_RULES, type RiskRuleId } from './util/risk-scoring'
@@ -19,21 +20,16 @@ const findCodeFinding = (
   buildMessage: MessageFn,
   regexes: readonly RegExp[] = [],
 ): Pattern | null => {
-  for (const [index, line] of added.entries()) {
-    const match = findMatch(line, patterns, regexes)
-
-    if (match) {
-      const finding: Pattern = {
-        ruleId,
-        severity: RISK_RULES[ruleId].severity,
-        filename,
-        message: buildMessage(filename, match),
-        evidence: line.trim(),
-      }
-      return withLine(finding, addedLineNumbers?.[index])
-    }
+  const hit = firstUse(added, (line) => findMatch(line, patterns, regexes))
+  if (!hit) return null
+  const finding: Pattern = {
+    ruleId,
+    severity: RISK_RULES[ruleId].severity,
+    filename,
+    message: buildMessage(filename, hit.match),
+    evidence: added[hit.index].trim(),
   }
-  return null
+  return withLine(finding, addedLineNumbers?.[hit.index])
 }
 
 const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePatternFindings => {
