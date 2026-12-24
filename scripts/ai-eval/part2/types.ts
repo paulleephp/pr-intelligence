@@ -174,6 +174,8 @@ interface RecordBase {
   source: string
   ruleId: string
   context: number
+  /** EVAL_PROMPT_VERSION when it was answered; absent in records written before prompt 6. */
+  promptVersion?: string
   /** Present when the PR's whole patch was sent instead of snippets. */
   wholePatch?: true
   label: Verdict

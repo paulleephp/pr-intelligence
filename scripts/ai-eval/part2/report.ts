@@ -6,6 +6,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { DATA_DIR, DATA_FILES_PART2, readJsonl } from '../data-files'
 import { oncePerCall } from './calls'
+import { promptVersionOf } from './prompt-version'
 import { REAL_RISK } from './scorers'
 import { type CaseOutput, RATINGS, type RatingRecord, type RunRecord, type Verdict } from './types'
 
@@ -82,6 +83,7 @@ const ratingsOf = (run: number) => {
 export const summarizeRun = (records: RunRecord[], ratings?: Record<string, number>) => ({
   cases: records.length,
   context: records[0]?.context,
+  promptVersion: promptVersionOf(records),
   ...accuracy(records, (r) => r.label),
   accuracyByRule: byRule(records),
   unclearRate: share(
@@ -98,12 +100,18 @@ export const summarizeRun = (records: RunRecord[], ratings?: Record<string, numb
   usage: usage(records),
 })
 
-/** How often two runs give the same verdict, and the cases where they don't. */
+/**
+ * How often two runs give the same verdict, and the cases where they don't. Runs answered by
+ * different prompts are flagged: their differences aren't consistency alone.
+ */
 export const compare = (first: RunRecord[], second: RunRecord[]) => {
   const verdicts = new Map(second.map((r) => [r.n, r.verdict]))
   const differ = first.filter((r) => verdicts.get(r.n) !== r.verdict)
+  const [firstPrompt, secondPrompt] = [promptVersionOf(first), promptVersionOf(second)]
+  const differentPrompts = firstPrompt && secondPrompt && firstPrompt !== secondPrompt
   return {
     runs: CONSISTENCY_PAIR,
+    ...(differentPrompts && { differentPrompts: [firstPrompt, secondPrompt] }),
     sameVerdict: share(first.length - differ.length, first.length),
     differ: differ.map((r) => ({ ...ref(r), first: r.verdict, second: verdicts.get(r.n) })),
   }

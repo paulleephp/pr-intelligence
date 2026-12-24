@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } fr
 import type { PrBatch } from '../batches'
 import type { EvalCase } from '../cases'
 import type { Assessment } from '../claude'
+import { EVAL_PROMPT_VERSION } from '../prompt'
 import { runPart2 } from '../run'
 import { windowOf } from '../snippet'
 import type { RunRecord, Verdict } from '../types'
@@ -194,6 +195,7 @@ describe('runPart2', () => {
           source: 'hand-written',
           ruleId: 'R016',
           context: 5,
+          promptVersion: EVAL_PROMPT_VERSION,
           wholePatch: true,
           label: 'confirmed',
           verdict: 'likely-harmless',
@@ -219,6 +221,7 @@ describe('runPart2', () => {
         source: 'hand-written',
         ruleId: 'R016',
         context: 5,
+        promptVersion: EVAL_PROMPT_VERSION,
         wholePatch: true,
         label: 'confirmed',
         verdict: 'error',
