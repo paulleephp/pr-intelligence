@@ -59,3 +59,6 @@ Six likely-harmless cases swapped for real hits that the title and description d
 ### Part 2 run script merged (#217, 2026-12-23)
 The user runs it with their own keys: steps in `scripts/ai-eval/README.md`, "Part 2", and on card 280.
 
+### Part 2 runs on the user's Claude plan, not the API (user, 2026-12-24)
+The API run stopped on an empty API credit balance. The user chose to send the prompts the way a visitor will with "Ask Claude": through their Claude plan, not an API call. `part2/claude.ts` therefore calls `claude -p` (Claude Code, signed in with the plan) instead of the SDK, with the whole handed-over prompt as one user message, tools off and JSON output; no API key. The SDK's effort setting, server-side fallback and free token count don't apply. First, **one pass** (run 1, ±5, 30 cases) to see how many tokens the prompts use, from Claude Code's reported usage; runs 2 and 3 follow if the user decides to go on. Task: S7.2-T13.
+
