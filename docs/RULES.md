@@ -49,10 +49,10 @@ JS/TS lines added plus deleted across the whole PR: 100–199 is low, 200–400 
 A deleted file in a test folder (`__tests__/`, `test/`, `tests/`, `e2e/`) or named `*.test.*` or `*.spec.*`.
 
 ### R012: insecure crypto algorithm
-An added line using a weak algorithm or mode: MD5, SHA-1, DES, 3DES or ECB. One finding per file, at the first matching line that isn't an import, re-export or `require` line; if every match is one, the finding stays on the first.
+An added line using a weak algorithm or mode: MD5, SHA-1, DES, 3DES or ECB. One finding per file, at the first matching line that isn't an import, re-export or `require` line; if every match is one, the finding stays on the first. Type-only imports and re-exports (`import type …`, or every name marked `type`) are ignored.
 
 ### R013: password hashing changed
-An added line that uses a password-hashing library or function: bcrypt, argon2, scrypt or PBKDF2. One finding per file, at the first matching line that isn't an import, re-export or `require` line; if every match is one, the finding stays on the first.
+An added line that uses a password-hashing library or function: bcrypt, argon2, scrypt or PBKDF2. One finding per file, at the first matching line that isn't an import, re-export or `require` line; if every match is one, the finding stays on the first. Type-only imports and re-exports (`import type …`, or every name marked `type`) are ignored.
 
 ### R014: security-sensitive path modified
 A changed file whose path has a security keyword at the start of a folder or file name, such as `security/`, `crypto/`, `cryptography/` or `encryption/`.
@@ -61,7 +61,7 @@ A changed file whose path has a security keyword at the start of a folder or fil
 A write to `window.location` (`=`, `.href =`, `.assign()`, `.replace()`) whose value isn't a plain relative or `http(s)` string, because a `javascript:` URL can run script in the visitor's browser.
 
 ### R016: dangerous code execution or DOM sink
-New `eval(…)`, `new Function(…)`, `innerHTML`/`outerHTML` writes, `document.write(…)`, or a shell command run with `exec`/`execSync` from `child_process`. One finding per file, at the first matching line that isn't an import, re-export or `require` line; if every match is one, the finding stays on the first. So a `child_process` import alone still flags the file.
+New `eval(…)`, `new Function(…)`, `innerHTML`/`outerHTML` writes, `document.write(…)`, or a shell command run with `exec`/`execSync` from `child_process`. One finding per file, at the first matching line that isn't an import, re-export or `require` line; if every match is one, the finding stays on the first. Type-only imports and re-exports (`import type …`, or every name marked `type`) are ignored. So a `child_process` import alone still flags the file.
 
 ## Retired IDs
 
