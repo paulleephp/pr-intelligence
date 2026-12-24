@@ -59,6 +59,7 @@ const aggregateSchema = z.object({
       condition: z.string(),
       severity: severitySchema,
       count: countSchema,
+      findingCount: countSchema.optional(),
     }),
   ),
   fileSeverity: z.record(z.string(), severitySchema),

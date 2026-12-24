@@ -72,12 +72,18 @@ export interface RuleCount {
   ruleId: string
   condition: string
   severity: PatternSeverity
+  /** Files the rule fired in (R008: 1, for the whole PR). */
   count: number
+  /** Findings the rule has, when more than `count`: e.g. 80 removed checks in 20 files. */
+  findingCount?: number
 }
 
 export interface PRAggregate {
+  /** Every finding, each removed or changed check included. */
   findings: Pattern[]
+  /** Each rule once per file, plus R008 once for the PR (S7.2-T17). */
   totalFindings: number
+  /** Counted the same way as `totalFindings`. */
   severityCounts: SeverityCounts
   ruleCounts: RuleCount[]
   fileSeverity: Record<string, PatternSeverity>

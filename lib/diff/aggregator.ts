@@ -35,9 +35,22 @@ const flattenCodePatterns = (reports: CodeAnalysis[]): Pattern[] =>
     ].filter(isPattern),
   ])
 
-const countRules = (findings: Pattern[], prRules: RuleCount[]): RuleCount[] => {
+// The summary counts a rule once per file (S7.2-T17, D28): 80 removed checks in 20 files are 20,
+// so one refactor doesn't outweigh everything else. `findings` keeps every check.
+const firstPerRuleAndFile = (findings: Pattern[]): Pattern[] => {
+  const seen = new Set<string>()
+  return findings.filter(({ ruleId, filename }) => {
+    const key = `${ruleId}:${filename}`
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
+// Each rule's count of files, with `findingCount` when the rule has more findings than files.
+const countRules = (findings: Pattern[], perFile: Pattern[], prRules: RuleCount[]): RuleCount[] => {
   const counts = new Map<string, RuleCount>()
-  for (const { ruleId, severity } of findings) {
+  for (const { ruleId, severity } of perFile) {
     const existing = counts.get(ruleId)
     if (existing) {
       existing.count++
@@ -46,6 +59,10 @@ const countRules = (findings: Pattern[], prRules: RuleCount[]): RuleCount[] => {
     const rule = RISK_RULES[ruleId as keyof typeof RISK_RULES]
     const condition = rule?.condition ?? ruleId
     counts.set(ruleId, { ruleId, condition, severity, count: 1 })
+  }
+  for (const ruleCount of counts.values()) {
+    const findingCount = findings.filter(({ ruleId }) => ruleId === ruleCount.ruleId).length
+    if (findingCount !== ruleCount.count) ruleCount.findingCount = findingCount
   }
   return [...counts.values(), ...prRules].sort(
     (a, b) => SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity] || b.count - a.count,
@@ -75,7 +92,8 @@ export const aggregateData = ({
   const fileSeverity: Record<string, PatternSeverity> = {}
   let overallSeverity: PatternSeverity | null = null
 
-  for (const { severity, filename } of findings) {
+  const perFile = firstPerRuleAndFile(findings)
+  for (const { severity, filename } of perFile) {
     severityCounts[severity]++
     fileSeverity[filename] = higherSeverity(fileSeverity[filename] ?? null, severity)
     overallSeverity = higherSeverity(overallSeverity, severity)
@@ -92,8 +110,8 @@ export const aggregateData = ({
     fileSeverityCounts[severity]++
   }
 
-  const ruleCounts = countRules(findings, prRules)
-  const totalFindings = findings.length + prRules.length
+  const ruleCounts = countRules(findings, perFile, prRules)
+  const totalFindings = perFile.length + prRules.length
 
   return {
     findings,
