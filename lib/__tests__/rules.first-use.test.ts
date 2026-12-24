@@ -72,6 +72,18 @@ describe('imports over several lines', () => {
     expect(code(added(...lines)).cryptoAlgoPatterns?.line).toBe(4)
   })
 
+  it('skips a destructuring require over several lines for the use on line 4 (R016)', () => {
+    const lines = ['const {', '  exec,', '} = require("child_process");', 'exec(cmd + input);']
+
+    expect(code(added(...lines)).dangerousCodeCalls).toMatchObject({ line: 4, evidence: lines[3] })
+  })
+
+  it('skips a require of a property for the call on line 2 (R016)', () => {
+    const lines = ['const run = require("child_process").execSync;', 'execSync(cmd);']
+
+    expect(code(added(...lines)).dangerousCodeCalls?.line).toBe(2)
+  })
+
   it('keeps the finding, on the name in the braces, when nothing else matches', () => {
     const lines = ['import {', '  type Options,', '  default as md5,', '} from "md5";']
 
