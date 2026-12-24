@@ -29,7 +29,7 @@ describe('R002 - isAdmin and login checks (S7-T39)', () => {
   it.each([
     ['+if (!user?.isAdmin) {', 'if (!user?.isAdmin'],
     ['+if (!SESSION?.USER) {', 'if (!SESSION'],
-    ['+if (USER.ISADMIN) {', 'if (user.isAdmin'],
+    ['+if (USER.ISADMIN) {', 'if (USER.ISADMIN'],
   ])('flags added line %s as "logic changed", quoting %j', (patch, quoted) => {
     expect(code(patch).authPatterns?.message).toBe(
       `Authentication/authorization logic changed in src/a.ts: "${quoted}"`,

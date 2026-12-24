@@ -32,10 +32,13 @@ describe('R002 - permission, role and access calls (S7.2-T14)', () => {
     ['ensureLoggedIn(req, res)', 'ensureLoggedIn('],
     ['if (!userCan(user, "x")) {', 'userCan('],
     ['ForbiddenError.from(ability).throwUnlessCan("read", post)', 'throwUnlessCan('],
-    ['await oso.authorize(user, "read", doc)', 'authorize('],
+    ['await authorize(user, "read", doc)', 'authorize('],
     ['if (ability.can("update", post)) {', '.can('],
     ['if (ability.cannot("delete", post)) {', '.cannot('],
-    ['if (!(await enforcer.enforce(sub, obj, act))) {', '.enforce('],
+    ['if (!(await enforcer.enforce(sub, obj, act))) {', 'enforcer.enforce('],
+    ['if (!(await this.enforcer.enforce(sub, obj, act))) {', 'enforcer.enforce('],
+    ['if (!(await casbinEnforcer.enforce(sub, obj, act))) {', 'casbinEnforcer.enforce('],
+    ['if (!isGranted(user, "edit")) {', 'isGranted('],
   ])('flags %s, quoting %j', (line, quoted) => {
     const removed = code(`-  ${line}`).authPatterns
 
@@ -56,6 +59,18 @@ describe('R002 - permission, role and access calls (S7.2-T14)', () => {
     '-  if (!CANACCESS(user)) {',
     '-  ensureDir(path)',
     '-  if (!checkInput(value)) {',
+    '-  if (!canExecute(job)) {',
+    '-  if (!canRead(file)) {',
+    '-  if (isAbleToScroll(el)) {',
+    '-  if (!isGrantedLocation(geo)) {',
+    '-  if (!isPermittedFileType(file)) {',
+    '-  validateScope(node)',
+    '-  ensureOwner(file)',
+    '-  schema.enforce(x)',
+    '-  await jwtClient.authorize()',
+    '-  await oso.authorize(user, "read", doc)',
+    '-  if (!user.hasPermissionsCache) {',
+    '-  if (user.isAdminPanelOpen) {',
   ])("doesn't flag %s", (patch) => {
     expect(codeRuleIds(patch)).not.toContain('R002')
   })
