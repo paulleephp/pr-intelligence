@@ -46,7 +46,7 @@ export const authChecks = (patch: string, filename?: string) => code(patch, file
 /** R002's first finding for one patch, for a patch with a single check. */
 export const authCheck = (patch: string, filename?: string) => authChecks(patch, filename)[0]
 
-/** Rule IDs of the line-based code findings (R002, R012, R013, R015, R016) for one patch. */
+/** Rule IDs of the line-based code findings (R002, R012, R013, R015, R016, R019) for one patch. */
 export const codeRuleIds = (patch: string, filename?: string) => {
   const r = code(patch, filename)
   return [
@@ -55,10 +55,14 @@ export const codeRuleIds = (patch: string, filename?: string) => {
     r.cryptoAlgoPatterns,
     r.unsafeNavigation,
     r.dangerousCodeCalls,
+    r.fixedOAuthState,
   ]
     .filter((p) => p !== null)
     .map((p) => p.ruleId)
 }
+
+/** JS source with `#{` for `${`, so template literals can be written as plain test strings. */
+export const js = (source: string) => source.replaceAll('#{', '${')
 
 /**
  * Token-shaped fake secrets for R007, from the reviewer's probe (rows 1-11) and follow-up list

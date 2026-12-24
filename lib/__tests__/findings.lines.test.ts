@@ -32,6 +32,7 @@ describe('finding lines', () => {
     ['R013', 'src/a.ts', 'const hash = await bcrypt.hash(password, 10);'],
     ['R015', 'src/a.ts', 'window.location.href = next;'],
     ['R016', 'src/a.ts', 'eval(code);'],
+    ['R019', 'src/a.ts', "const url = '/authorize?client_id=x&state=fixed';"],
   ])('records the new-file line of the flagged added line for %s', (ruleId, filename, flagged) => {
     const withLines = ruleFindings(ruleId, file({ filename, patch: flaggedAt52(flagged) })).filter(
       (f) => f.line !== undefined,
