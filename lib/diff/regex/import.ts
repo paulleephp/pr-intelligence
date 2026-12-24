@@ -44,3 +44,14 @@ export const IMPORT_LINE = verboseRegex`
     \s* (?: [;,] \s* )? $           # then ; or , and nothing else
   )
 `
+
+// An import or re-export of types only, which never runs: R012, R013 and R016 ignore it, even as
+// a file's only match (lib/diff/util/first-use.ts).
+export const TYPE_ONLY_IMPORT = verboseRegex`
+  ^ \s*
+  (?: import | export )
+  \s+ type \b                       # import type or export type
+  (?!                               # but not a value named type: import type from "y"
+    \s* (?: , | from \b | = )
+  )
+`
