@@ -1,17 +1,33 @@
-import { IMPORT_LINE, TYPE_ONLY_IMPORT } from '../regex/import'
+import { IMPORT_LINE, OPEN_BRACES_IMPORT, TYPE_ONLY_IMPORT } from '../regex/import'
 
 /** An added line a rule matched: its place in `added`, and what matched. */
 export type LineHit = { index: number; match: string }
+
+// Where an import opened over several lines closes: the index of the added line with its `}`,
+// when the added lines run on one after another to it in the new file; null otherwise.
+const closingIndex = (
+  added: readonly string[],
+  lineNumbers: readonly number[] | undefined,
+  start: number,
+): number | null => {
+  if (!OPEN_BRACES_IMPORT.test(added[start])) return null
+  for (let index = start + 1; index < added.length; index++) {
+    const follows = lineNumbers?.[index] === (lineNumbers?.[index - 1] ?? Number.NaN) + 1
+    if (!follows) return null
+    if (added[index].includes('}')) return index
+  }
+  return null
+}
 
 /**
  * The added line a one-finding-per-file rule reports (R012, R013, R015, R016; the user,
  * 2026-12-24): the first match that isn't an import or require line, so the finding points at
  * where the module is used. A file whose only matches are imports still gets one, at the first
  * import: R016's `child_process` import is how `cp.exec(cmd)` is caught, as that call isn't matched.
- * A type-only import never runs, so it's skipped, every line of it when it spans several:
- * the skip runs on while the added lines follow one another in the file (`lineNumbers`, each
- * added line's number in the new file), up to the `}`. A gap means the rest of the import is
- * unchanged, so the skip stops there; without line numbers it covers the first line only.
+ * A type-only import never runs, so it's skipped (the user, 2026-12-25): `import type`, or every
+ * name with an inline `type`. One over several lines is judged whole when all its lines were
+ * added one after another (`lineNumbers`, each added line's number in the new file); otherwise
+ * only its first line can be judged, and `import type {` alone is skipped.
  */
 export const firstUse = (
   added: readonly string[],
@@ -19,23 +35,21 @@ export const firstUse = (
   lineNumbers?: readonly number[],
 ): LineHit | null => {
   let firstImport: LineHit | null = null
-  let inTypeImport = false
-  for (const [index, line] of added.entries()) {
-    const followsPrevious =
-      index > 0 && lineNumbers?.[index] === (lineNumbers?.[index - 1] ?? 0) + 1
-    if (inTypeImport && followsPrevious) {
-      inTypeImport = !line.includes('}')
-      continue
-    }
-    inTypeImport = false
-    if (TYPE_ONLY_IMPORT.test(line)) {
-      inTypeImport = line.includes('{') && !line.includes('}')
+  let index = 0
+  while (index < added.length) {
+    const line = added[index]
+    const end = closingIndex(added, lineNumbers, index)
+    const whole = end === null ? line : added.slice(index, end + 1).join(' ')
+    if (TYPE_ONLY_IMPORT.test(whole)) {
+      index = (end ?? index) + 1
       continue
     }
     const match = matchOf(line)
-    if (match === null) continue
-    if (!IMPORT_LINE.test(line)) return { index, match }
-    firstImport ??= { index, match }
+    if (match !== null) {
+      if (!IMPORT_LINE.test(line)) return { index, match }
+      firstImport ??= { index, match }
+    }
+    index++
   }
   return firstImport
 }
