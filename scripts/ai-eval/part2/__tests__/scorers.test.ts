@@ -9,6 +9,7 @@ import type { CaseOutput, Verdict } from '../types'
 
 const output = (verdict: CaseOutput['verdict']): CaseOutput => ({
   verdict,
+  call: 'pr',
   servedBy: 'claude-opus-5-5',
   inputTokens: 1,
   cacheCreationInputTokens: 0,

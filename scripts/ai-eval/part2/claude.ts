@@ -1,13 +1,14 @@
-// One `claude -p` call per case, on the user's Claude plan through Claude Code, which is already
-// signed in. Nothing here reads, sets or prints a key. The prompt goes in on stdin as one user
-// message, the system text and then the case, as S7-T3 hands them over to a visitor.
+// One `claude -p` call per PR (S7.2-T19), on the user's Claude plan through Claude Code, which is
+// already signed in. Nothing here reads, sets or prints a key. The prompt goes in on stdin as one
+// user message, the system text and then the PR's findings as JSON.
 import { spawn } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { z } from 'zod'
+import type { PrBatch } from './batches'
 import { CALL_TIMEOUT_MS, EFFORT, MODEL, NEUTRAL_SYSTEM_PROMPT } from './constants'
-import { buildCaseMessage, systemPrompt } from './prompt'
-import type { CaseInput, CaseOutput } from './types'
-import { parseVerdict } from './verdict'
+import { buildPrMessage, systemPrompt } from './prompt'
+import type { Answer, CallUsage, PrRequest } from './types'
+import { parseAnswers } from './verdict'
 
 /** Claude Code's flags: no tools, MCP servers, skills, CLAUDE.md or saved session. */
 export const CLAUDE_ARGS = [
@@ -28,9 +29,9 @@ export const CLAUDE_ARGS = [
   '--no-session-persistence',
 ]
 
-/** The one user message for a case: the system text, then the case. */
-export const messageFor = (input: CaseInput, context: number): string =>
-  `${systemPrompt(context)}\n\n${buildCaseMessage(input)}`
+/** The one user message for a PR: the system text, then the PR's findings as JSON. */
+export const messageFor = (request: PrRequest, context: number): string =>
+  `${systemPrompt(context)}\n\n${buildPrMessage(request)}`
 
 // The parts of Claude Code's `--output-format json` result that the run records.
 const modelUsageSchema = z.object({ outputTokens: z.number() })
@@ -84,11 +85,18 @@ const servedByOf = ({ modelUsage }: ClaudeResult): string =>
     ([, a], [, b]) => b.outputTokens - a.outputTokens,
   )[0]?.[0] ?? MODEL
 
-export const assess = async (input: CaseInput, context: number): Promise<CaseOutput> => {
+/** What one PR's call used, and each sent finding's answer by id. */
+export interface Assessment {
+  usage: CallUsage
+  answers: Record<string, Answer>
+}
+
+export const assess = async (batch: PrBatch, context: number): Promise<Assessment> => {
   const started = performance.now()
-  const result = resultSchema.parse(JSON.parse(await runClaude(messageFor(input, context))))
+  const result = resultSchema.parse(JSON.parse(await runClaude(messageFor(batch.request, context))))
   if (result.is_error) throw new Error(`claude -p: ${result.subtype}: ${result.result ?? ''}`)
-  const usage = {
+  const usage: CallUsage = {
+    call: batch.pr,
     ...(result.stop_reason && { stopReason: result.stop_reason }),
     servedBy: servedByOf(result),
     inputTokens: result.usage.input_tokens,
@@ -98,7 +106,10 @@ export const assess = async (input: CaseInput, context: number): Promise<CaseOut
     costUsd: result.total_cost_usd,
     durationMs: Math.round(performance.now() - started),
   }
-  if (result.stop_reason === 'refusal') return { verdict: 'refusal', ...usage }
-  const { verdict, explanation } = parseVerdict(result.result ?? '')
-  return { verdict, ...(explanation && { explanation }), ...usage }
+  const ids = batch.sent.map((c) => c.id)
+  const answers: Record<string, Answer> =
+    result.stop_reason === 'refusal'
+      ? Object.fromEntries(ids.map((id) => [id, { verdict: 'refusal' }]))
+      : parseAnswers(result.result ?? '', ids)
+  return { usage, answers }
 }
