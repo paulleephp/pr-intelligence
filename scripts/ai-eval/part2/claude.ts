@@ -51,11 +51,16 @@ const resultSchema = z.object({
 type ClaudeResult = z.infer<typeof resultSchema>
 
 // Runs in the system's temp folder, away from the repo, so no project settings or git status
-// reach the call. ANTHROPIC_API_KEY is left out of the child's environment, unread, so Claude
-// Code uses the Claude plan it is signed in to.
+// reach the call. The variables that would point Claude Code at another key, token or server
+// are left out of the child's environment, unread, so it uses the Claude plan it is signed in to.
 const runClaude = (message: string): Promise<string> =>
   new Promise((resolve, reject) => {
-    const { ANTHROPIC_API_KEY: _unused, ...env } = process.env
+    const {
+      ANTHROPIC_API_KEY: _key,
+      ANTHROPIC_AUTH_TOKEN: _token,
+      ANTHROPIC_BASE_URL: _baseUrl,
+      ...env
+    } = process.env
     const child = spawn('claude', CLAUDE_ARGS, { cwd: tmpdir(), env, timeout: CALL_TIMEOUT_MS })
     let stdout = ''
     let stderr = ''

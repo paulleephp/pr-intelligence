@@ -1,5 +1,6 @@
 // One Part 2 run: prints what would run, then (with --yes) sends each case to `claude -p` as one
-// Braintrust experiment, prints the token and cost totals, and exports the answers to data/part2-run<k>.jsonl for `hf upload`.
+// Braintrust experiment, prints the token and cost totals, and exports the answers to
+// data/part2-run<k>.jsonl for `hf upload`.
 import { Eval } from 'braintrust'
 import { DATA_FILES_PART2, writeJson, writeJsonl } from '../data-files'
 import { type EvalCase, readCases, toEvalCases } from './cases'

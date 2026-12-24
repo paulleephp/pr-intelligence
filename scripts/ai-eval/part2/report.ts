@@ -106,7 +106,6 @@ export const summarizeRun = (records: RunRecord[], ratings?: Record<string, numb
   refusals: countWhere(records, (r) => r.verdict === 'refusal'),
   invalid: countWhere(records, (r) => r.verdict === 'invalid'),
   errors: countWhere(records, (r) => r.verdict === 'error'),
-  fallbacks: countWhere(records, (r) => isAnswered(r) && r.fallback === true),
   confidentlyWrong: records
     .filter((r) => REAL_RISK.includes(r.label) && r.verdict === 'likely-harmless')
     .map(ref),
