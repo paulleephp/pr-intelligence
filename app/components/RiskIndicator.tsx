@@ -1,3 +1,4 @@
+import { buildFindingId } from '@/lib/diff/util/finding-id'
 import type { NoFindingsProps, RiskIndicatorProps } from '@/types/ui/components'
 import { describeUnscannedReasons } from './_lib/file-display'
 import { pluralize } from './_lib/format'
@@ -71,7 +72,8 @@ export function RiskIndicator({ aggregate, reviewSize, unscanned = [] }: RiskInd
                         </summary>
                         <ul className="space-y-2 border-border border-t px-3 py-2">
                           {ruleFindings.map((finding) => (
-                            <li key={`${finding.filename}-${finding.message}`} className="text-xs">
+                            // Unique per finding and line; many findings in one file can share a message.
+                            <li key={finding.id ?? buildFindingId(finding)} className="text-xs">
                               <p className="break-all font-mono">{finding.filename}</p>
                               <p className="text-faint">{finding.message}</p>
                             </li>
