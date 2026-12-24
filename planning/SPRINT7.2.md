@@ -144,6 +144,10 @@ The human "rating" score in Braintrust goes from three levels to four: **useful 
 The project already has a three-level "rating" score from the one-case trial, and `ensureHumanReviewScore` leaves an existing score unchanged. Make the upload replace its categories (Braintrust's REST API, if it allows it), or say what the user must do by hand in Braintrust. No run has been rated yet, so no ratings are lost.
 Blocked by: nothing (`part2/` doesn't overlap #224).
 
+## S7.2-T17. Summary counts once per rule per file (boba; tests kimchi; for D28); added 2026-12-24
+D28 (#230) counts every total once per rule per file. In the response: `aggregate.totalFindings`, `severityCounts` and `ruleCounts[].count` count a rule once per file (as before S7.2-T15; R008 stays 1 per PR), and each rule count also says how many checks it covers and in how many files where that differs, for hints like "80 auth checks in 20 files" (field names boba's; leave keys out when equal or absent). `aggregate.findings` keeps every check. Overall risk and files by severity are unchanged.
+Blocked by: #228 merged.
+
 ## S7.2-T12. Remove the unused `tailwind.config.ts` (boba, XS); added by the user, 2026-12-24 — **merged (#222, 2026-12-24)**
 Tailwind 4 is configured in `app/globals.css` (`@import "tailwindcss"`, `@theme`) and reads no JS config without `@config`; the file is an empty Tailwind 3 leftover. Remove it and its `.dockerignore` line. No change to the site; `npm run build` and `npm run check` pass.
 
