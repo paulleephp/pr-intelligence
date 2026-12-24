@@ -46,7 +46,11 @@
   gap: 4px 12px;
   margin-bottom: 8px;
 }
+/* The file name links to the file in the PR's diff on GitHub. */
 .file-head .path {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
   min-width: 0;
   font: 0.75rem / 1.5 var(--font-mono);
   overflow-wrap: anywhere;
@@ -80,19 +84,13 @@
 .checks li {
   min-width: 0;
 }
-/* Gutter, sign, code, and "12×" for a repeated line. */
+/* Sign, code, and "12×" for a repeated line. No line numbers: the file name
+   links to GitHub's diff, which shows them better. */
 .row {
   display: grid;
-  grid-template-columns: 2.5rem 1rem minmax(0, 1fr) auto;
-  gap: 0 4px;
+  grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+  gap: 0 6px;
   padding: 4px 8px 4px 0;
-}
-.ln {
-  padding-right: 4px;
-  text-align: right;
-  font: 0.75rem / 1.5 var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  color: var(--text-faint);
 }
 .checks li + li {
   border-top: 1px solid var(--surface-card);
@@ -124,40 +122,13 @@
   font: 0.75rem / 1.5 var(--font-mono);
   overflow-wrap: anywhere;
 }
-/* A repeated line: the "12×" button shows the other line numbers. */
+/* How many times this exact line appears in the file. */
 .times {
   align-self: start;
-  padding: 0 6px;
-  border: 1px solid var(--surface-border);
-  border-radius: 999px;
-  background: var(--surface-card);
-  font: 600 0.75rem / 1.4 var(--font-body);
+  font: 600 0.75rem / 1.5 var(--font-body);
   font-variant-numeric: tabular-nums;
   color: var(--text-secondary);
   white-space: nowrap;
-  cursor: pointer;
-  position: relative;
-}
-/* Hit area: 44 px wide and 24 px tall (WCAG 2.5.8 AA), inside its own row
-   (rows are about 26 px), so stacked buttons never overlap. */
-.times::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: max(100%, 44px);
-  height: 24px;
-  transform: translate(-50%, -50%);
-}
-.times[aria-expanded="true"] {
-  background: var(--surface-page);
-}
-.also {
-  margin: 0;
-  padding: 0 8px 6px calc(3.5rem + 8px);
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-faint);
 }
 
 /* More than 5 distinct lines: the first 5, the rest behind "Show N more".

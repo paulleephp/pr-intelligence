@@ -19,7 +19,7 @@
 
 <main class="wrap">
 <div class="results">
-<p class="muted">Prototype note (D27, S7.2-T15): R002 reports every removed permission check, so one file can have 20. In Risk indicators the rule row opens to one block per file, most findings first. Identical lines of code share one row: the first line number in the gutter, and the "12×" button shows the others (open on the first row here); only the button toggles, so the code stays selectable. Rows go removed before changed, then most repeats first, then by first line number. As in a GitHub diff, the sign says which file the gutter number is from: "−" the old file, "+" the new one. The background says what happened: red takes a check away (a removed check, or an added decorator such as @Public() that opens a route, shown with a red "+"), green is a check changed in place. A file's tally names each kind it has, removed first: "3 removed · 1 route made public · 2 changed"; with one kind only, "20 checks removed", "1 route made public" or "2 checks changed". In the API a route made public is change "removed" with a new-file line and no old-file line; that is what marks it. Counts follow D28 (<a class="pr-open" href="summary-counts.html">summary-counts.html</a>): a rule counts once per file, and the checks are counted beside it. The cards are one results column wide, as from 1024 px. Make the window 640 px or narrower for the phone layout.</p>
+<p class="muted">Prototype note (D27, S7.2-T15, D28): R002 reports every removed permission check, so one file can have 20. In Risk indicators the rule row opens to one block per file, most findings first. Each file name links to that file in the PR's diff on GitHub (<span class="mono">/pull/&lt;n&gt;/files#diff-&lt;SHA-256 of the path&gt;</span>), where the lines and their numbers read best, so the page shows no line numbers. Identical lines of code share one row with "12×". Rows go removed before changed, then most repeats first, then by first line. Like a diff, "−" is a removed line and "+" an added one; red takes a check away (a removed check, or an added decorator such as @Public() that opens a route), green is a check changed in place. A file's tally names each kind it has, removed first: "3 removed · 1 route made public · 2 changed"; with one kind only, "20 checks removed", "1 route made public" or "2 checks changed". Counts follow D28 (<a class="pr-open" href="summary-counts.html">summary-counts.html</a>): a rule counts once per file, and the checks are counted beside it. The cards are one results column wide, as from 1024 px. Make the window 640 px or narrower for the phone layout.</p>
 
 <section class="demo-col">
 <h2 class="label state-note">One removed check in one file: quiet</h2>
@@ -29,9 +29,9 @@
 <details class="inset rule-open" open><summary><span>Authentication check potentially removed<span class="rule-id">R002</span></span><span class="count">1</span></summary>
 <div class="rule-body">
 <div class="file-block">
-<div class="file-head"><span class="path">src/<wbr>routes/<wbr>orgs.ts</span><span class="tally">1 check removed</span></div>
+<div class="file-head"><a class="path" href="https://github.com/acme/api/pull/318/files#diff-717ea745530c4901ef95788557c7a8adfcdab4426ae401039da21d2693bace73">src/<wbr>routes/<wbr>orgs.ts</a><span class="tally">1 check removed</span></div>
 <ul class="checks">
-<li class="removed"><div class="row"><span class="ln"><span class="sr-only">Old line </span>88</span><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!user.hasPermission('orgs:delete')) return res.status(403).end();</code></div></li>
+<li class="removed"><div class="row"><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!user.hasPermission('orgs:delete')) return res.status(403).end();</code></div></li>
 </ul>
 </div>
 </div></details></div>
@@ -56,24 +56,24 @@
 <details class="inset rule-open" open><summary><span>Authentication check potentially removed<span class="rule-id">R002</span><span class="spread">23 auth checks</span></span><span class="count">3</span></summary>
 <div class="rule-body">
 <div class="file-block" id="admin-ts">
-<div class="file-head"><span class="path">src/<wbr>graphql/<wbr>resolvers/<wbr>admin.ts</span><span class="tally many">20 checks removed</span></div>
+<div class="file-head"><a class="path" href="https://github.com/acme/api/pull/318/files#diff-db41205096f2649b5c23895be33dc89349cb532c7800ef70bacdb92a390a8acc">src/<wbr>graphql/<wbr>resolvers/<wbr>admin.ts</a><span class="tally many">20 checks removed</span></div>
 <ul class="checks">
-<li class="removed"><div class="row"><span class="ln"><span class="sr-only">Old line </span>14</span><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!ctx.user.hasPermission('admin')) throw new ForbiddenError();</code><button class="times" type="button" aria-expanded="true" aria-controls="also-1"><span aria-hidden="true">12×</span><span class="sr-only">Appears 12 times; show the other line numbers</span></button></div><p class="also" id="also-1">Also at old lines 31, 48, 65, 82, 99, 116, 133, 150, 167, 184, 201</p></li>
-<li class="removed"><div class="row"><span class="ln"><span class="sr-only">Old line </span>22</span><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!ctx.session?.user) throw new AuthenticationError();</code><button class="times" type="button" aria-expanded="false" aria-controls="also-2"><span aria-hidden="true">5×</span><span class="sr-only">Appears 5 times; show the other line numbers</span></button></div><p class="also" id="also-2" hidden>Also at old lines 57, 108, 159, 210</p></li>
-<li class="removed"><div class="row"><span class="ln"><span class="sr-only">Old line </span>236</span><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!ctx.user?.isAdmin) return null;</code><button class="times" type="button" aria-expanded="false" aria-controls="also-3"><span aria-hidden="true">2×</span><span class="sr-only">Appears 2 times; show the other line numbers</span></button></div><p class="also" id="also-3" hidden>Also at old line 251</p></li>
-<li class="removed"><div class="row"><span class="ln"><span class="sr-only">Old line </span>274</span><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>assert(ctx.user.hasPermission('billing:write'));</code></div></li>
+<li class="removed"><div class="row"><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!ctx.user.hasPermission('admin')) throw new ForbiddenError();</code><span class="times"><span aria-hidden="true">12×</span><span class="sr-only">Appears 12 times</span></span></div></li>
+<li class="removed"><div class="row"><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!ctx.session?.user) throw new AuthenticationError();</code><span class="times"><span aria-hidden="true">5×</span><span class="sr-only">Appears 5 times</span></span></div></li>
+<li class="removed"><div class="row"><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!ctx.user?.isAdmin) return null;</code><span class="times"><span aria-hidden="true">2×</span><span class="sr-only">Appears 2 times</span></span></div></li>
+<li class="removed"><div class="row"><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>assert(ctx.user.hasPermission('billing:write'));</code></div></li>
 </ul>
 </div>
 <div class="file-block">
-<div class="file-head"><span class="path">src/<wbr>graphql/<wbr>resolvers/<wbr>orgs.ts</span><span class="tally many">2 checks removed</span></div>
+<div class="file-head"><a class="path" href="https://github.com/acme/api/pull/318/files#diff-3dca3699ea166c4095b71e2c44bd97eb3195c3033db1c538af814a7a249b046a">src/<wbr>graphql/<wbr>resolvers/<wbr>orgs.ts</a><span class="tally many">2 checks removed</span></div>
 <ul class="checks">
-<li class="removed"><div class="row"><span class="ln"><span class="sr-only">Old line </span>40</span><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!ctx.user.hasPermission('orgs:write')) throw new ForbiddenError();</code><button class="times" type="button" aria-expanded="false" aria-controls="also-4"><span aria-hidden="true">2×</span><span class="sr-only">Appears 2 times; show the other line numbers</span></button></div><p class="also" id="also-4" hidden>Also at old line 77</p></li>
+<li class="removed"><div class="row"><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!ctx.user.hasPermission('orgs:write')) throw new ForbiddenError();</code><span class="times"><span aria-hidden="true">2×</span><span class="sr-only">Appears 2 times</span></span></div></li>
 </ul>
 </div>
 <div class="file-block">
-<div class="file-head"><span class="path">src/<wbr>routes/<wbr>billing.ts</span><span class="tally">1 check changed</span></div>
+<div class="file-head"><a class="path" href="https://github.com/acme/api/pull/318/files#diff-264820174cb38c65bb05fa49a93fb06b2299d72c0830202d410bf42eb17e9356">src/<wbr>routes/<wbr>billing.ts</a><span class="tally">1 check changed</span></div>
 <ul class="checks">
-<li class="changed"><div class="row"><span class="ln"><span class="sr-only">Line </span>52</span><span class="sign changed" aria-hidden="true">+</span><code><span class="sr-only">Changed: </span>const allowed = await user.hasPermission('billing:read');</code></div></li>
+<li class="changed"><div class="row"><span class="sign changed" aria-hidden="true">+</span><code><span class="sr-only">Changed: </span>const allowed = await user.hasPermission('billing:read');</code></div></li>
 </ul>
 </div>
 </div></details></div>
@@ -81,16 +81,16 @@
 </section>
 
 <section class="demo-col">
-<h2 class="label state-note">A route made public: an added decorator, red, with the new-file line after "+"</h2>
+<h2 class="label state-note">A route made public: an added decorator, red, with a red "+"</h2>
 <section class="card">
 <h2 class="card-title">Risk indicators</h2>
 <div class="level-group"><div class="split m0"><span class="badge sev-high">High</span><span class="t-high">1 finding</span></div>
 <details class="inset rule-open" open><summary><span>Authentication check potentially removed<span class="rule-id">R002</span></span><span class="count">1</span></summary>
 <div class="rule-body">
 <div class="file-block">
-<div class="file-head"><span class="path">src/<wbr>admin/<wbr>admin.controller.ts</span><span class="tally">1 route made public</span></div>
+<div class="file-head"><a class="path" href="https://github.com/acme/api/pull/318/files#diff-d88b48afb18048457a5ed7eb1925ff47b69f7e5af45f23fff96d267a03340710">src/<wbr>admin/<wbr>admin.controller.ts</a><span class="tally">1 route made public</span></div>
 <ul class="checks">
-<li class="removed"><div class="row"><span class="ln"><span class="sr-only">Line </span>7</span><span class="sign opened" aria-hidden="true">+</span><code><span class="sr-only">Added, makes the route public: </span>@Public()</code></div></li>
+<li class="removed"><div class="row"><span class="sign opened" aria-hidden="true">+</span><code><span class="sr-only">Added, makes the route public: </span>@Public()</code></div></li>
 </ul>
 </div>
 </div></details></div>
@@ -105,20 +105,20 @@
 <details class="inset rule-open" open><summary><span>Authentication check potentially removed<span class="rule-id">R002</span><span class="spread">10 auth checks</span></span><span class="count">1</span></summary>
 <div class="rule-body">
 <div class="file-block">
-<div class="file-head"><span class="path">src/<wbr>api/<wbr>handlers.ts</span><span class="tally many">8 removed · 2 changed</span></div>
+<div class="file-head"><a class="path" href="https://github.com/acme/api/pull/318/files#diff-28bcc66be61d7d8b23415cb18483e2b6b4f894bbee55ff4b746b4aeac938dee1">src/<wbr>api/<wbr>handlers.ts</a><span class="tally many">8 removed · 2 changed</span></div>
 <ul class="checks">
-<li class="removed"><div class="row"><span class="ln"><span class="sr-only">Old line </span>18</span><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!req.user.hasPermission('users:read')) return res.sendStatus(403);</code><button class="times" type="button" aria-expanded="false" aria-controls="also-5"><span aria-hidden="true">2×</span><span class="sr-only">Appears 2 times; show the other line numbers</span></button></div><p class="also" id="also-5" hidden>Also at old line 44</p></li>
-<li class="removed"><div class="row"><span class="ln"><span class="sr-only">Old line </span>9</span><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!req.session.userId) return res.redirect('/login');</code></div></li>
-<li class="removed"><div class="row"><span class="ln"><span class="sr-only">Old line </span>71</span><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!req.user.hasPermission('users:write')) return res.sendStatus(403);</code></div></li>
-<li class="removed"><div class="row"><span class="ln"><span class="sr-only">Old line </span>102</span><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!req.user?.isAdmin) return res.sendStatus(404);</code></div></li>
-<li class="removed"><div class="row"><span class="ln"><span class="sr-only">Old line </span>130</span><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!req.user.hasPermission('audit:read')) return res.sendStatus(403);</code></div></li>
+<li class="removed"><div class="row"><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!req.user.hasPermission('users:read')) return res.sendStatus(403);</code><span class="times"><span aria-hidden="true">2×</span><span class="sr-only">Appears 2 times</span></span></div></li>
+<li class="removed"><div class="row"><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!req.session.userId) return res.redirect('/login');</code></div></li>
+<li class="removed"><div class="row"><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!req.user.hasPermission('users:write')) return res.sendStatus(403);</code></div></li>
+<li class="removed"><div class="row"><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!req.user?.isAdmin) return res.sendStatus(404);</code></div></li>
+<li class="removed"><div class="row"><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!req.user.hasPermission('audit:read')) return res.sendStatus(403);</code></div></li>
 </ul>
 <details class="more"><summary><span class="when-closed">Show 4 more</span><span class="when-open">Show fewer</span></summary>
 <ul class="checks">
-<li class="removed"><div class="row"><span class="ln"><span class="sr-only">Old line </span>158</span><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!req.user.hasPermission('exports:run')) return res.sendStatus(403);</code></div></li>
-<li class="removed"><div class="row"><span class="ln"><span class="sr-only">Old line </span>187</span><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!this.isLoggedIn()) throw new Unauthorized();</code></div></li>
-<li class="changed"><div class="row"><span class="ln"><span class="sr-only">Line </span>21</span><span class="sign changed" aria-hidden="true">+</span><code><span class="sr-only">Changed: </span>if (req.user.hasPermission('users:read') || req.query.debug) next();</code></div></li>
-<li class="changed"><div class="row"><span class="ln"><span class="sr-only">Line </span>160</span><span class="sign changed" aria-hidden="true">+</span><code><span class="sr-only">Changed: </span>const canExport = req.user.hasPermission('exports:run');</code></div></li>
+<li class="removed"><div class="row"><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!req.user.hasPermission('exports:run')) return res.sendStatus(403);</code></div></li>
+<li class="removed"><div class="row"><span class="sign removed" aria-hidden="true">−</span><code><span class="sr-only">Removed: </span>if (!this.isLoggedIn()) throw new Unauthorized();</code></div></li>
+<li class="changed"><div class="row"><span class="sign changed" aria-hidden="true">+</span><code><span class="sr-only">Changed: </span>if (req.user.hasPermission('users:read') || req.query.debug) next();</code></div></li>
+<li class="changed"><div class="row"><span class="sign changed" aria-hidden="true">+</span><code><span class="sr-only">Changed: </span>const canExport = req.user.hasPermission('exports:run');</code></div></li>
 </ul>
 </details>
 </div>
