@@ -46,15 +46,48 @@ export interface FrozenCase {
   reason: string
 }
 
-/** What Claude sees for one case: the PR's text, the area and the marked snippet, no claim of ours. */
-export interface CaseInput {
+/** The PR's own text, as its author wrote it. */
+export interface PrText {
   title: string
+  /** Cut at 1,000 characters; absent when empty or when it may hold a secret. */
   description?: string
-  area: string
-  filename: string
-  /** Where the marked line is, e.g. "removed, line 365 of the old file". */
-  flagged: string
+}
+
+/** The marked line: "removed" counts in the old file, "added" in the new one. */
+export interface MarkedLine {
+  side: 'removed' | 'added'
+  number: number
+}
+
+/** One finding in the request: where it is and its snippet, with no claim of ours (S7.2-T19). */
+export interface FindingItem {
+  /** The case number, which the answer echoes. */
+  id: string
+  file: string
+  line: MarkedLine
+  /** The marked line with up to ±N diff lines across hunks, @@ headers kept. */
   snippet: string
+}
+
+/** The findings of one area, at most MAX_FINDINGS_PER_AREA, spread across files. */
+export interface AreaGroup {
+  area: string
+  findings: FindingItem[]
+  /** How many of the area's findings the cap left out; absent when none. */
+  omittedFindings?: number
+}
+
+/** The JSON Claude gets for one PR (the user's schema, 2026-12-24). */
+export interface PrRequest {
+  pr: PrText
+  areas: AreaGroup[]
+}
+
+/** One case as its Braintrust row shows it: the PR's text, its area and its finding. */
+export interface CaseInput {
+  pr: PrText
+  area: string
+  finding: FindingItem
 }
 
 export interface CaseExpected {
@@ -64,6 +97,8 @@ export interface CaseExpected {
 export interface CaseMetadata {
   n: number
   source: string
+  /** Which PR the case belongs to: its URL, or one key per hand-written case. */
+  pr: string
   ruleId: string
   context: number
   reason: string
@@ -72,9 +107,24 @@ export interface CaseMetadata {
 }
 
 /** Claude's answer for one case. Keys with nothing to say are left out. */
-export interface CaseOutput {
+export interface CaseOutput extends CallUsage {
   verdict: Verdict | NoVerdict
   explanation?: string
+}
+
+/** One answer from the response, before it's scored. */
+export interface Answer {
+  verdict: Verdict | NoVerdict
+  explanation?: string
+}
+
+/**
+ * What one `claude -p` call for a PR used. Every case of the PR carries it, with `call`, so
+ * totals count each call once.
+ */
+export interface CallUsage {
+  /** The PR the call was for (CaseMetadata.pr). */
+  call: string
   stopReason?: string
   /** The model that answered. */
   servedBy: string

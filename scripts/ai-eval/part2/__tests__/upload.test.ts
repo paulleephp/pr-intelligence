@@ -1,6 +1,7 @@
 /**
  * scripts/ai-eval/part2/upload.ts (S7.2-T13): the upload step. The run file, the cases, Braintrust
- * and the experiment file are faked; nothing is sent.
+ * and the experiment file are faked; nothing is sent. The cases are batched per PR for real, as
+ * run.ts sent them (S7.2-T19); each case here is its own PR.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EvalCase } from '../cases'
@@ -35,14 +36,24 @@ vi.mock('../human-review', () => ({ ensureHumanReviewScore }))
 const evalCase = (n: number): EvalCase => ({
   id: String(n),
   input: {
-    title: 'Add login',
+    pr: { title: 'Add login' },
     area: 'code execution and HTML rendering',
-    filename: `src/${n}.ts`,
-    flagged: 'added, line 1 of the new file',
-    snippet: '>+eval(code)',
+    finding: {
+      id: String(n),
+      file: `src/${n}.ts`,
+      line: { side: 'added', number: 1 },
+      snippet: '>+eval(code)',
+    },
   },
   expected: { label: 'confirmed' },
-  metadata: { n, source: 'hand-written', ruleId: 'R016', context: 15, reason: 'why' },
+  metadata: {
+    n,
+    source: 'hand-written',
+    pr: `hand-written:${n}`,
+    ruleId: 'R016',
+    context: 15,
+    reason: 'why',
+  },
 })
 
 const CASE_FIELDS = {
@@ -55,6 +66,7 @@ const CASE_FIELDS = {
 const OUTPUT = {
   verdict: 'confirmed',
   explanation: 'It runs user input.',
+  call: 'hand-written:1',
   servedBy: 'claude-opus-5-5',
   inputTokens: 10,
   cacheCreationInputTokens: 20,
@@ -146,7 +158,7 @@ describe('uploadPart2', () => {
       })
     })
 
-    it('says --limit in its name and metadata when the file has fewer records than cases', async () => {
+    it('says --limit in its name and metadata when the file has fewer PRs than the set', async () => {
       readJsonl.mockReturnValue([answered(1)])
 
       await uploadPart2(2)
