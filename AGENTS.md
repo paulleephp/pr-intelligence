@@ -130,7 +130,7 @@ Identify yourself:
 4. When the code passes review, the coder parks on a detached HEAD and tells `kimchi`. `kimchi` commits the tests straight onto the same PR branch and pushes there (plain push, no force); there is no separate test PR (user, 2026-12-15). Fixes needed after that go through `kimchi`, or wait until `kimchi` hands the branch back. `banh-mi` re-checks the branch with the tests.
 5. The user merges the PR with code and tests together.
 
-Only `mochi` edits `.md` files (README, AGENTS.md, planning, STYLEGUIDE). Other agents send doc changes to `mochi`. Design tokens and design decisions from `galbi` reach STYLEGUIDE.md the same way. Only `galbi` edits `design/`, and `galbi` edits nothing else. Only `kimchi` edits test files.
+Only `mochi` edits `.md` files (README, AGENTS.md, planning, STYLEGUIDE). Other agents send doc changes to `mochi`. Design tokens and design decisions from `galbi` reach STYLEGUIDE.md the same way. Only `galbi` edits `design/`, and `galbi` edits nothing else. Only `kimchi` edits test files, except under `scripts/ai-eval/`, where boba writes the tests for boba's own changes (user, 2026-12-24).
 
 ## Acceptance Criteria
 
