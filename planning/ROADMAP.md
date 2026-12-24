@@ -95,6 +95,8 @@ The Sprint 8 and 9 drafts take the next version numbers when they're scheduled. 
 
 ## Later
 
+- **Switch from npm to pnpm (user, 2026-12-24; after v0.7.2 ships, so it doesn't clash with open lockfile PRs; boba, S).** Why: six worktrees each hold about 337 MB of `node_modules` (about 2 GB); pnpm's shared store links packages, so installs are fast and small, and it's stricter about undeclared imports. The runtime stays Node (Bun was considered and declined: its gain needs Bun as the runtime). Scope: `pnpm-lock.yaml` from `pnpm import` (versions checked against the old lock) and a `packageManager` field; the Dockerfile's install step; CI with pnpm setup and `pnpm install --frozen-lockfile` (a workflow commit the user pushes); `npm ci`/`npm run` in AGENTS.md, CODER.md, TESTING.md and README (mochi); every agent reinstalls once; build, check, tests, e2e and rule-eval checked under pnpm. Open for the user at scoping: Corepack, or agents install pnpm themselves.
+
 - **Done in Sprint 6 (S6-T17): static frontend with a small Hono API server, no Next.js server** (user, 2026-12-03; details in `private/STATIC-FRONTEND.md`).
 - Cache of merged PRs' analyses, in the same SQLite database as M1 (user, 2026-12-22; `docs/DESIGN-DECISIONS.md`). Supabase is dropped for now, including the Sprint 8 draft's verdict cache
 - Review workflow that runs stages in order and retries from the failed stage (`LATER-REVIEW-WORKFLOW.md`, outdated draft)
