@@ -36,7 +36,7 @@ const MIXED: ChangedFile[] = [
     patch: patchLines(
       '@@ -1 +1,6 @@',
       ' x',
-      '+if (user.isAdmin) {', // R002
+      '+@Public()', // R002: an opened route
       '+const d = md5(input);', // R012
       '+const hash = await bcrypt.hash(pw, 10);', // R013
       '+window.location.href = next;', // R015

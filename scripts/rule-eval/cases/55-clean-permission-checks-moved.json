@@ -1,0 +1,13 @@
+{
+  "id": "clean-permission-checks-moved",
+  "description": "Moves the delete handler, with its permission check, below the update handler",
+  "source": "realistic, written for S7.2-T15",
+  "expected": [],
+  "files": [
+    {
+      "filename": "src/api/projects/handlers.ts",
+      "status": "modified",
+      "patch": "@@ -20,13 +20,13 @@ export const listProjects = async (req: Request, res: Response) => {\n }\n \n-export const deleteProject = async (req: Request, res: Response) => {\n-  if (!req.user.hasPermission('projects:delete')) {\n-    return res.status(403).end()\n-  }\n-  await Project.destroy({ where: { id: req.params.id } })\n-  res.status(204).end()\n-}\n-\n export const updateProject = async (req: Request, res: Response) => {\n   if (!req.user.hasPermission('projects:write')) {\n     return res.status(403).end()\n   }\n   res.json(await Project.update(req.body, { where: { id: req.params.id } }))\n }\n+\n+export const deleteProject = async (req: Request, res: Response) => {\n+  if (!req.user.hasPermission('projects:delete')) {\n+    return res.status(403).end()\n+  }\n+  await Project.destroy({ where: { id: req.params.id } })\n+  res.status(204).end()\n+}"
+    }
+  ]
+}

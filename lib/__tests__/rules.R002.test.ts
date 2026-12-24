@@ -4,27 +4,28 @@ import { authCheck, authChecks, codeRuleIds } from './fixtures/rules'
 
 describe('R002 - authentication check changes', () => {
   it.each([
-    "+  if (!user.hasPermission('admin')) return res.status(403);",
-    '+  if (user.isAdmin) {',
-    "+  const ok = await acl.hasPermission(user, 'write');",
-    '+  // permission validation moved to middleware',
-  ])('flags added line: %s', (patch) => {
-    const finding = authCheck(patch)
+    "  if (!user.hasPermission('admin')) return res.status(403);",
+    '  if (user.isAdmin) {',
+    "  const ok = await acl.hasPermission(user, 'write');",
+    '  // permission validation moved to middleware',
+  ])('flags removed line: %s, and not the same line added (S7.2-T15)', (line) => {
+    const finding = authCheck(`-${line}`)
 
     expect(finding).toMatchObject({ ruleId: 'R002', severity: 'high', filename: 'src/a.ts' })
-    expect(finding?.evidence).toBe(patch.slice(1).trim())
+    expect(finding?.evidence).toBe(line.trim())
+    expect(authChecks(`+${line}`)).toEqual([])
   })
 
   it('matches case-insensitively', () => {
-    expect(codeRuleIds('+if (USER.ISADMIN) {')).toContain('R002')
+    expect(codeRuleIds('-if (USER.ISADMIN) {')).toContain('R002')
   })
 
   it('does not match a pattern word embedded in a longer identifier', () => {
     expect(codeRuleIds('+const hasPermissionsCache = new Map();')).not.toContain('R002')
   })
 
-  it('reports every changed check in the file, in line order (S7.2-T15)', () => {
-    const findings = authChecks("+if (user.isAdmin) {\n+if (user.hasPermission('x')) {")
+  it('reports every removed check in the file, in line order (S7.2-T15)', () => {
+    const findings = authChecks("-if (user.isAdmin) {\n-if (user.hasPermission('x')) {")
 
     expect(findings.map((f) => f.evidence)).toEqual([
       'if (user.isAdmin) {',
@@ -39,12 +40,11 @@ describe('R002 - authentication check changes', () => {
     expect(finding?.message).toContain('check removed')
   })
 
-  it('reports a check removed and another added, the removed one first (S7.2-T15)', () => {
+  it('reports only the removed check when a different kind is added (S7.2-T15)', () => {
     const findings = authChecks("+if (user.isAdmin) {\n-if (!user.hasPermission('admin')) {")
 
     expect(findings.map((f) => [f.change, f.evidence])).toEqual([
       ['removed', "if (!user.hasPermission('admin')) {"],
-      ['changed', 'if (user.isAdmin) {'],
     ])
   })
 

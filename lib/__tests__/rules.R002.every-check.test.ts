@@ -1,9 +1,10 @@
 /**
- * R002 reports every removed or changed check in a file (S7.2-T15, lib/diff/code.ts). A removed
- * check has `change: 'removed'` and its old-file `oldLine`; a changed one `change: 'changed'` and
- * its new-file `line`. A line the PR adds back unchanged is moved, not removed or changed, one copy
- * at a time. A throw within 3 old lines below a removed check is part of it. Removed checks come
- * first.
+ * R002 reports every removed or edited check in a file (S7.2-T15, lib/diff/auth-checks.ts; the
+ * user, 2026-12-24). A removed check has `change: 'removed'` and its old-file `oldLine`. A check
+ * edited in place (a removed and an added line in one hunk matching the same pattern) is one
+ * `change: 'changed'` at its new-file `line`. A check only added gives nothing, except an added
+ * open-route decorator, which is "removed" at its new-file line. A line added back unchanged is
+ * moved, one copy at a time. A throw within 3 old lines below a removed check is part of it.
  */
 import { describe, expect, it } from 'vitest'
 import { getCodeReport } from '@/lib/diff/code'
@@ -76,19 +77,38 @@ describe('R002 - every removed or changed check (S7.2-T15)', () => {
       expect(checks('@@ -1,3 +1,3 @@', `-${CHECK}`, ' a', ' b', `+  ${CHECK}`)).toEqual([])
     })
 
-    it('reports an edit in place as the old check removed and the new one changed', () => {
+    it('reports an edit in place as one change at the new line', () => {
       const edited = "if (!user.hasPermission('owner')) {"
 
-      expect(checks('@@ -5,1 +5,1 @@', `-${CHECK}`, `+${edited}`)).toEqual([
-        { change: 'removed', oldLine: 5, evidence: CHECK },
-        { change: 'changed', line: 5, evidence: edited },
+      expect(checks('@@ -5,2 +5,2 @@', `-${CHECK}`, ' a', `+${edited}`)).toEqual([
+        { change: 'changed', line: 6, evidence: edited },
       ])
     })
 
-    it('reports an added check as changed', () => {
-      expect(checks('@@ -1,1 +1,2 @@', ' a', `+${CHECK}`)).toEqual([
-        { change: 'changed', line: 2, evidence: CHECK },
+    it('reports an edit split across hunks as removed', () => {
+      const edited = "if (!user.hasPermission('owner')) {"
+      const patch = ['@@ -5,1 +5,0 @@', `-${CHECK}`, '@@ -20,0 +19,1 @@', `+${edited}`]
+
+      expect(checks(...patch)).toEqual([{ change: 'removed', oldLine: 5, evidence: CHECK }])
+    })
+
+    it('pairs each edit with one added check of the same pattern', () => {
+      const found = checks(
+        '@@ -1,2 +1,2 @@',
+        `-${CHECK}`,
+        '-if (!req.user.isAdmin) return',
+        "+if (!user.hasPermission('owner')) {",
+        "+if (!user.hasPermission('editor')) {",
+      )
+
+      expect(found).toEqual([
+        { change: 'changed', line: 1, evidence: "if (!user.hasPermission('owner')) {" },
+        { change: 'removed', oldLine: 2, evidence: 'if (!req.user.isAdmin) return' },
       ])
+    })
+
+    it('reports nothing for a check that is only added', () => {
+      expect(checks('@@ -1,1 +1,2 @@', ' a', `+${CHECK}`)).toEqual([])
     })
 
     it('cancels one copy per added line: 12 identical checks removed and 1 added back is 11', () => {
@@ -99,16 +119,27 @@ describe('R002 - every removed or changed check (S7.2-T15)', () => {
       expect(found.every((f) => f.change === 'removed')).toBe(true)
     })
 
-    it('reports the extra copies when 1 check is removed and 3 identical ones added', () => {
-      const found = checks('@@ -1,1 +1,3 @@', `-${CHECK}`, `+${CHECK}`, `+${CHECK}`, `+${CHECK}`)
-
-      expect(found.map((f) => f.change)).toEqual(['changed', 'changed'])
+    it('reports nothing when 1 check is removed and 3 identical ones added', () => {
+      expect(checks('@@ -1,1 +1,3 @@', `-${CHECK}`, `+${CHECK}`, `+${CHECK}`, `+${CHECK}`)).toEqual(
+        [],
+      )
     })
 
-    it('lists removed checks before changed ones, whatever the patch order', () => {
-      const found = checks('@@ -1,2 +1,2 @@', '+if (user.isAdmin) {', ' a', `-${CHECK}`)
+    it('lists findings in the patch order of removed lines, then the opened routes', () => {
+      const found = checks(
+        '@@ -1,3 +1,3 @@',
+        '+@Public()',
+        '-if (!req.user.isAdmin) return',
+        `-${CHECK}`,
+        "+if (!user.hasPermission('owner')) {",
+        ' a',
+      )
 
-      expect(found.map((f) => f.change)).toEqual(['removed', 'changed'])
+      expect(found).toEqual([
+        { change: 'removed', oldLine: 1, evidence: 'if (!req.user.isAdmin) return' },
+        { change: 'changed', line: 2, evidence: "if (!user.hasPermission('owner')) {" },
+        { change: 'removed', line: 1, evidence: '@Public()' },
+      ])
     })
   })
 

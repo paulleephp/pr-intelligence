@@ -26,7 +26,7 @@ const AUTH_CHECK = "  if (!user.hasPermission('admin')) return res.status(403);"
 
 describe('finding lines', () => {
   it.each([
-    ['R002', 'src/a.ts', AUTH_CHECK],
+    ['R002', 'src/a.ts', '@Public()'],
     ['R007', 'src/a.ts', `const github_token = "${FAKE.ghp}";`],
     ['R012', 'src/a.ts', 'const d = md5(input);'],
     ['R013', 'src/a.ts', 'const hash = await bcrypt.hash(password, 10);'],
@@ -57,28 +57,38 @@ describe('finding lines', () => {
       expect(finding).not.toHaveProperty('line')
     })
 
-    it('has line, no oldLine, and id R002:<file>:<line>, when the check was added', () => {
+    it('has line, no oldLine, and id R002:<file>:<line>, when the check was edited', () => {
       const patch = patchLines(
-        '@@ -10,2 +10,3 @@',
+        '@@ -10,3 +10,3 @@',
         ' const a = 1;',
-        `+${AUTH_CHECK}`,
+        `-${AUTH_CHECK}`,
+        "+  if (!user.hasPermission('owner')) return res.status(403);",
         ' const b = 2;',
       )
+      const findings = ruleFindings('R002', file({ filename: 'src/a.ts', patch }))
+
+      expect(findings).toHaveLength(1)
+      expect(findings[0]).toMatchObject({ change: 'changed', line: 11, id: 'R002:src/a.ts:11' })
+      expect(findings[0]).not.toHaveProperty('oldLine')
+    })
+
+    it('has line, no oldLine, and id R002:<file>:<line>, for an added open-route decorator', () => {
+      const patch = patchLines('@@ -10,2 +10,3 @@', ' a', '+@Public()', ' b')
       const [finding] = ruleFindings('R002', file({ filename: 'src/a.ts', patch }))
 
-      expect(finding).toMatchObject({ change: 'changed', line: 11, id: 'R002:src/a.ts:11' })
+      expect(finding).toMatchObject({ change: 'removed', line: 11, id: 'R002:src/a.ts:11' })
       expect(finding).not.toHaveProperty('oldLine')
     })
 
-    it('reports a removed and an added check apart, each with its own line and id', () => {
-      const patch = patchLines('@@ -1,2 +1,2 @@', `-${AUTH_CHECK}`, '+  if (user.isAdmin) {', ' }')
+    it('gives a removed check and an opened route each their own line and id', () => {
+      const patch = patchLines('@@ -1,2 +1,2 @@', `-${AUTH_CHECK}`, '+@Public()', ' }')
       const findings = ruleFindings('R002', file({ filename: 'src/a.ts', patch }))
 
       expect(
         findings.map(({ change, line, oldLine, id }) => ({ change, line, oldLine, id })),
       ).toEqual([
         { change: 'removed', line: undefined, oldLine: 1, id: 'R002:src/a.ts:old1' },
-        { change: 'changed', line: 1, oldLine: undefined, id: 'R002:src/a.ts:1' },
+        { change: 'removed', line: 1, oldLine: undefined, id: 'R002:src/a.ts:1' },
       ])
     })
   })

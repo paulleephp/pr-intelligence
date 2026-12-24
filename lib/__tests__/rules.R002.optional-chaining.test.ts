@@ -27,11 +27,11 @@ describe('R002 - isAdmin and login checks (S7-T39)', () => {
   })
 
   it.each([
-    ['+if (!user?.isAdmin) {', 'if (!user?.isAdmin'],
-    ['+if (!SESSION?.USER) {', 'if (!SESSION'],
-    ['+if (USER.ISADMIN) {', 'if (USER.ISADMIN'],
-  ])('flags added line %s as "logic changed", quoting %j', (patch, quoted) => {
-    expect(authCheck(patch)?.message).toBe(
+    ['if (!user?.isAdmin) {', 'if (!user?.isAdmin'],
+    ['if (!SESSION?.USER) {', 'if (!SESSION'],
+    ['if (USER.ISADMIN) {', 'if (USER.ISADMIN'],
+  ])('flags %s edited in place as "logic changed", quoting %j', (line, quoted) => {
+    expect(authCheck(`-${line} // old\n+${line}`)?.message).toBe(
       `Authentication/authorization logic changed in src/a.ts: "${quoted}"`,
     )
   })
@@ -51,7 +51,7 @@ describe('R002 - isAdmin and login checks (S7-T39)', () => {
 
   it('reports a line from each list or regex, in line order', () => {
     const findings = authChecks(
-      "+if (!session?.user) {\n+if (user.hasPermission('x')) {\n+if (user.isAdmin) {",
+      "-if (!session?.user) {\n-if (user.hasPermission('x')) {\n-if (user.isAdmin) {",
     )
 
     expect(findings.map((f) => f.evidence)).toEqual([
@@ -61,12 +61,11 @@ describe('R002 - isAdmin and login checks (S7-T39)', () => {
     ])
   })
 
-  it('lists a removed check before an added one', () => {
+  it('reports a removed check, and nothing for a different one added', () => {
     const findings = authChecks('-if (!this.isLoggedIn()) {\n+if (user.isAdmin) {')
 
     expect(findings.map((f) => [f.change, f.evidence])).toEqual([
       ['removed', 'if (!this.isLoggedIn()) {'],
-      ['changed', 'if (user.isAdmin) {'],
     ])
   })
 })
