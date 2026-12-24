@@ -19,7 +19,7 @@
 
 <main class="wrap">
 <div class="results">
-<p class="muted">Prototype note (D27, S7.2-T15): R002 reports every removed permission check, so one file can have 20. In Risk indicators the rule row opens to one block per file, most findings first. Identical lines of code share one row with all their line numbers. Rows go removed before changed, then most repeats first, then by first line number. Removed checks give the line in the old file; changed checks the line in the new file. The cards are one results column wide, as from 1024 px. Make the window 640 px or narrower for the phone layout.</p>
+<p class="muted">Prototype note (D27, S7.2-T15): R002 reports every removed permission check, so one file can have 20. In Risk indicators the rule row opens to one block per file, most findings first. Identical lines of code share one row with all their line numbers. Rows go removed before changed, then most repeats first, then by first line number. Removed checks give the line in the old file; changed checks the line in the new file. Counts follow D28 (<a class="pr-open" href="summary-counts.html">summary-counts.html</a>): a rule counts once per file, and the checks are counted beside it. The cards are one results column wide, as from 1024 px. Make the window 640 px or narrower for the phone layout.</p>
 
 <section class="demo-col">
 <h2 class="label state-note">One removed check in one file: quiet</h2>
@@ -39,11 +39,11 @@
 </section>
 
 <section class="demo-col">
-<h2 class="label state-note">Closed: the count, and "in 3 files" when a file has more than one</h2>
+<h2 class="label state-note">Closed: the count of files (D28), and "23 auth checks" when a file has more than one</h2>
 <section class="card">
 <h2 class="card-title">Risk indicators</h2>
-<div class="level-group"><div class="split m0"><span class="badge sev-high">High</span><span class="t-high">23 findings</span></div>
-<details class="inset rule-open"><summary><span>Authentication check potentially removed<span class="rule-id">R002</span><span class="spread">in 3 files</span></span><span class="count">23</span></summary>
+<div class="level-group"><div class="split m0"><span class="badge sev-high">High</span><span class="t-high">3 findings</span></div>
+<details class="inset rule-open"><summary><span>Authentication check potentially removed<span class="rule-id">R002</span><span class="spread">23 auth checks</span></span><span class="count">3</span></summary>
 <div class="rule-body"><p class="file-block muted">Open the state below.</p></div></details></div>
 </section>
 </section>
@@ -52,8 +52,8 @@
 <h2 class="label state-note">20 removed checks in one resolver, among 23 in 3 files: open</h2>
 <section class="card">
 <h2 class="card-title">Risk indicators</h2>
-<div class="level-group"><div class="split m0"><span class="badge sev-high">High</span><span class="t-high">23 findings</span></div>
-<details class="inset rule-open" open><summary><span>Authentication check potentially removed<span class="rule-id">R002</span><span class="spread">in 3 files</span></span><span class="count">23</span></summary>
+<div class="level-group"><div class="split m0"><span class="badge sev-high">High</span><span class="t-high">3 findings</span></div>
+<details class="inset rule-open" open><summary><span>Authentication check potentially removed<span class="rule-id">R002</span><span class="spread">23 auth checks</span></span><span class="count">3</span></summary>
 <div class="rule-body">
 <div class="file-block" id="admin-ts">
 <div class="file-head"><span class="path">src/<wbr>graphql/<wbr>resolvers/<wbr>admin.ts</span><span class="tally many">20 checks removed</span></div>
@@ -84,8 +84,8 @@
 <h2 class="label state-note">More than 5 different lines in one file: the first 5, then "Show 4 more" and "Show fewer"</h2>
 <section class="card">
 <h2 class="card-title">Risk indicators</h2>
-<div class="level-group"><div class="split m0"><span class="badge sev-high">High</span><span class="t-high">10 findings</span></div>
-<details class="inset rule-open" open><summary><span>Authentication check potentially removed<span class="rule-id">R002</span></span><span class="count">10</span></summary>
+<div class="level-group"><div class="split m0"><span class="badge sev-high">High</span><span class="t-high">1 finding</span></div>
+<details class="inset rule-open" open><summary><span>Authentication check potentially removed<span class="rule-id">R002</span><span class="spread">10 auth checks</span></span><span class="count">1</span></summary>
 <div class="rule-body">
 <div class="file-block">
 <div class="file-head"><span class="path">src/<wbr>api/<wbr>handlers.ts</span><span class="tally many">8 removed · 2 changed</span></div>
@@ -110,23 +110,23 @@
 </section>
 
 <section>
-<h2 class="label state-note">Changed files: the file's findings count under its severity, from 2 findings</h2>
+<h2 class="label state-note">Changed files: the file's auth checks under its severity, from 2</h2>
 <section class="card full">
 <h2 class="card-title">Changed files (4)</h2>
 <div class="table-wrap"><table>
 <thead class="label"><tr><th>File</th><th>Type</th><th>Status</th><th class="r">Lines</th><th>Severity</th></tr></thead>
 <tbody>
-<tr><td class="file" title="src/graphql/resolvers/admin.ts" style="--n:9"><span class="dir">src/graphql/resolvers</span><span class="name">/admin.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+12</span> <span class="del">−64</span></td><td><span class="badge sev-high">High</span><span class="sub-hint">20 findings</span></td></tr>
-<tr><td class="file" title="src/graphql/resolvers/orgs.ts" style="--n:8"><span class="dir">src/graphql/resolvers</span><span class="name">/orgs.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+3</span> <span class="del">−9</span></td><td><span class="badge sev-high">High</span><span class="sub-hint">2 findings</span></td></tr>
+<tr><td class="file" title="src/graphql/resolvers/admin.ts" style="--n:9"><span class="dir">src/graphql/resolvers</span><span class="name">/admin.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+12</span> <span class="del">−64</span></td><td><span class="badge sev-high">High</span><span class="sub-hint">20 auth checks</span></td></tr>
+<tr><td class="file" title="src/graphql/resolvers/orgs.ts" style="--n:8"><span class="dir">src/graphql/resolvers</span><span class="name">/orgs.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+3</span> <span class="del">−9</span></td><td><span class="badge sev-high">High</span><span class="sub-hint">2 auth checks</span></td></tr>
 <tr><td class="file" title="src/routes/billing.ts" style="--n:11"><span class="dir">src/routes</span><span class="name">/billing.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+8</span> <span class="del">−2</span></td><td><span class="badge sev-high">High</span></td></tr>
 <tr><td class="file" title="src/graphql/schema.graphql" style="--n:15"><span class="dir">src/graphql</span><span class="name">/schema.graphql</span></td><td>Other</td><td><span class="status st-modified">modified</span></td><td><span class="add">+4</span> <span class="del">−4</span></td><td><span class="badge unscanned" title="Not JS or TS">Not scanned</span></td></tr>
 </tbody>
 </table></div>
 <ul class="files phone-only">
 <li><p class="path">src/<wbr>graphql/<wbr>resolvers/<wbr>admin.ts</p><div class="facts">
-<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+12</span> <span class="del">−64</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-high">High</span><span class="sub-hint">20 findings</span></span></div></li>
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+12</span> <span class="del">−64</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-high">High</span><span class="sub-hint">20 auth checks</span></span></div></li>
 <li><p class="path">src/<wbr>graphql/<wbr>resolvers/<wbr>orgs.ts</p><div class="facts">
-<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+3</span> <span class="del">−9</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-high">High</span><span class="sub-hint">2 findings</span></span></div></li>
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+3</span> <span class="del">−9</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-high">High</span><span class="sub-hint">2 auth checks</span></span></div></li>
 <li><p class="path">src/<wbr>routes/<wbr>billing.ts</p><div class="facts">
 <span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+8</span> <span class="del">−2</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-high">High</span></span></div></li>
 <li><p class="path">src/<wbr>graphql/<wbr>schema.graphql</p><div class="facts">
