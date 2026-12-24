@@ -182,6 +182,7 @@ A PR that changes only files under `design/` doesn't need the `images` or `terra
 - `checks` still runs on every PR. Pushes to `main` (`deploy.yml`, which calls this workflow) and any PR touching anything outside `design/` run everything as today.
 - The App can't push under `.github/workflows/`: boba prepares the branch and hands it to the user, who commits and pushes it (as with #206).
 - **Prepared (boba, 2026-12-25), committed locally as 9f00510, waiting for the user's push:** a `changes` job (PRs only, fetch-depth 2) runs `git diff --name-only HEAD^1 HEAD` on the PR's merge commit and outputs `design-only=true` only when there is at least one file and every file is under `design/`. `images` skips on it; `terraform` runs on `!cancelled() && design-only != 'true'`, so it still runs when `deploy.yml` calls `ci.yml` (where `changes` is skipped). On other PRs, `terraform` waits for `changes` first (about 10–20 s).
+- **In review: #241 (2026-12-25).** banh-mi asked for two fixes, which the user pushes again: `--no-renames` on the diff, so a file moved into `design/` doesn't count as design-only; and `!cancelled()` on `images` too, so a failed `changes` job can't silently skip the image build.
 **Acceptance:** on a design-only PR, `images` and `terraform` show as skipped and the PR can merge; a PR touching `design/` and anything else runs both; `deploy.yml` is unchanged in behaviour.
 
 ## S7.2-T12. Remove the unused `tailwind.config.ts` (boba, XS); added by the user, 2026-12-24 — **merged (#222, 2026-12-24)**
