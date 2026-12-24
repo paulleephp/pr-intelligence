@@ -1,0 +1,152 @@
+/* D27: many findings of one rule in one file (S7.2-T15). R002 reports every
+   removed check, so one resolver can carry 20. The rule row opens to one
+   block per file; inside, identical lines of code share a row with their line
+   numbers, so 20 removed checks aren't 20 near-identical rows. */
+
+/* The rule row as a disclosure, like the app's <details class="inset">. */
+.rule-open > summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  cursor: pointer;
+  list-style: none;
+}
+.rule-open > summary::-webkit-details-marker {
+  display: none;
+}
+.rule-open > summary .count {
+  align-self: start;
+}
+/* "in 3 files": only when the count is more than the number of files. */
+.spread {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-faint);
+}
+.rule-body {
+  border-top: 1px solid var(--surface-border);
+}
+
+/* One block per file, most findings first. */
+.file-block {
+  padding: 10px 12px 12px;
+}
+.file-block + .file-block {
+  border-top: 1px solid var(--surface-border);
+}
+.file-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+}
+.file-head .path {
+  min-width: 0;
+  font: 0.75rem / 1.5 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+/* The tally. One finding: plain faint text. Two or more: a filled pill in the
+   rule's severity, so 20 reads louder than 1 before any line is read. */
+.tally {
+  flex: none;
+  font-size: 0.75rem;
+  color: var(--text-faint);
+}
+.tally.many {
+  padding: 1px 8px;
+  border: 1px solid var(--sev-high-border);
+  border-radius: 999px;
+  background: var(--sev-high-fill);
+  color: var(--sev-high-text);
+  font-weight: 600;
+}
+
+/* Lines of code: one row per distinct line, like a diff. */
+.checks {
+  margin: 0;
+  padding: 0;
+  list-style-type: "";
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-inset);
+  background: var(--surface-card);
+}
+.checks li {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+  gap: 0 6px;
+  padding: 6px 8px 6px 0;
+}
+.checks li + li {
+  border-top: 1px solid var(--surface-inset);
+}
+.sign {
+  text-align: center;
+  font: 600 0.75rem / 1.5 var(--font-mono);
+}
+.sign.removed {
+  color: var(--status-removed);
+}
+.sign.changed {
+  color: var(--status-added);
+}
+.checks code {
+  font: 0.75rem / 1.5 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+/* How many times this exact line appears in the file. */
+.times {
+  align-self: start;
+  font: 600 0.75rem / 1.5 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+.lines {
+  grid-column: 2 / -1;
+  font-size: 0.75rem;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* More than 5 distinct lines: the first 5, the rest behind "Show N more". */
+.more > summary {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  margin-top: 4px;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-decoration: underline;
+  list-style: none;
+}
+.more > summary::-webkit-details-marker {
+  display: none;
+}
+.more[open] > summary {
+  display: none;
+}
+.more .checks {
+  margin-top: -1px;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+/* Changed files: the file's findings count under its severity badge, from 2. */
+.findings-hint {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+/* Prototype only: the card at the width of one results column from 1024 px. */
+.demo-col {
+  max-width: 616px;
+}
+.state-note {
+  margin: 0 0 8px;
+}
