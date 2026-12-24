@@ -1,7 +1,8 @@
 /**
- * IMPORT_LINE (lib/diff/regex/import.ts): a line that only brings a module in. R012, R013, R015
- * and R016 skip such lines when the file has a matching line that uses the module
- * (first-use.test.ts, rules.first-use.test.ts).
+ * IMPORT_LINE (lib/diff/regex/import.ts): a line that only brings a module in, or a line of an
+ * import over several lines (a lone name, or `} from "…"`). R012, R013, R015 and R016 skip such
+ * lines when the file has a matching line that uses the module (first-use.test.ts,
+ * rules.first-use.test.ts).
  */
 import { describe, expect, it } from 'vitest'
 import { IMPORT_LINE } from '@/lib/diff/regex/import'
@@ -24,6 +25,13 @@ describe('IMPORT_LINE', () => {
     "let x = require('y')",
     'var cp = require ( "child_process" ) ;',
     'const cp = require("child_process")   ',
+    '  md5,',
+    '  md5',
+    '  type Foo,',
+    '  default as md5,',
+    '  exec as run ,',
+    '} from "md5";',
+    "}from 'md5'",
   ])('matches: %s', (line) => {
     expect(IMPORT_LINE.test(line)).toBe(true)
   })
@@ -40,6 +48,10 @@ describe('IMPORT_LINE', () => {
     ['a declaration without require', 'const hash = await bcrypt.hash(password, 4);'],
     ['a use of the module', 'exec("rm -rf " + userInput);'],
     ['the word import later in the line', 'log("import md5 from md5");'],
+    ['a call inside braces', '  md5(x),'],
+    ['a statement with one name', '  return md5'],
+    ['two names on one line', '  md5, sha1,'],
+    ['a closing brace without from', '} md5("x");'],
   ])('does not match %s: %s', (_, line) => {
     expect(IMPORT_LINE.test(line)).toBe(false)
   })

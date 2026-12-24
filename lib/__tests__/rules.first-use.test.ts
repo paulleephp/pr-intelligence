@@ -66,10 +66,20 @@ describe('R012, R013 and R016 report the first use', () => {
 })
 
 describe('imports over several lines', () => {
-  // KNOWN GAP: IMPORT_LINE reads one line, so a name inside `import { … }` spread over several
-  // lines (here `  md5,` on line 2) counts as a use, and the finding stops there.
-  it.fails('skips the names inside the braces for the use on line 4', () => {
+  it('skips the names inside the braces for the use on line 4', () => {
     const lines = ['import {', '  md5,', '} from "md5";', 'const d = md5(pw);']
+
+    expect(code(added(...lines)).cryptoAlgoPatterns?.line).toBe(4)
+  })
+
+  it('keeps the finding, on the name in the braces, when nothing else matches', () => {
+    const lines = ['import {', '  type Options,', '  default as md5,', '} from "md5";']
+
+    expect(code(added(...lines)).cryptoAlgoPatterns?.line).toBe(3)
+  })
+
+  it('also passes over a lone `name,` line outside an import, like an array item', () => {
+    const lines = ['const hashers = [', '  md5,', '];', 'md5(pw);']
 
     expect(code(added(...lines)).cryptoAlgoPatterns?.line).toBe(4)
   })
