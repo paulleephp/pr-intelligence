@@ -117,6 +117,15 @@ Braintrust logging, scorers, ratings and the report stay as they are. Tests by k
 5. **Split (user, 2026-12-24):** `run.ts` becomes an ask step: it sends the cases with `claude -p`, scores them locally with the same scorers, and writes only `data/part2-run<k>.jsonl`, with no Braintrust. A new `upload-cli.mts`, run by the user with their Braintrust key, reads that file and logs it as the run's experiment, then the human-review score and `data/part2-run<k>-experiment.json` as before. Whether boba runs the ask step on the user's plan is the user's call.
 Blocked by: nothing.
 
+## S7.2-T14. R002 catches removed `hasAnyPermission` checks and removed "unauthorized" throws (boba; tests kimchi); added by the user, 2026-12-24
+Found in Part 2's one-case trial: a PR (case #1's) removes four checks of the form `if (!(await user.hasAnyPermission([...]))) throw new UnauthorizedException(...)` from one file, and none are flagged. R002 matches `hasPermission` only as a whole word, and doesn't look for a removed throw at all.
+1. Add `has(Any|All)Permission(s)` to R002's patterns.
+2. A removed `throw new (Unauthorized|Forbidden)(Exception|Error)` counts as a removed check, on removed lines only, so newly added checks aren't flagged as "logic changed".
+3. `npm run rule-eval` before and after, results saved; RULES and KNOWN-LIMITATIONS text to mochi.
+Not in scope: R002 still reports only the first match per file (`authPatterns: Pattern | null`); reporting every removed check changes `metadata.ts`, the schema and the UI, and is for the user to scope.
+After it merges, new findings from that PR need new Part 2 cases with labels the user confirms (boba asks the user how).
+Blocked by: nothing.
+
 ## S7.2-T12. Remove the unused `tailwind.config.ts` (boba, XS); added by the user, 2026-12-24 — **merged (#222, 2026-12-24)**
 Tailwind 4 is configured in `app/globals.css` (`@import "tailwindcss"`, `@theme`) and reads no JS config without `@config`; the file is an empty Tailwind 3 leftover. Remove it and its `.dockerignore` line. No change to the site; `npm run build` and `npm run check` pass.
 
