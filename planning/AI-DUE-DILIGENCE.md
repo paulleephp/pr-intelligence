@@ -65,6 +65,13 @@ The message marks the flagged lines and names the area, without our rule's claim
 ### Part 2 run 1 done (boba, 2026-12-25)
 30 PRs, 34 findings sent, 28 correct (prompt version 5, ±5). Misses: #2, #15, #16, #21, #27, #28; #15 and #16 confidently wrong. #21 led to R019 (S8-C3). Ratings are with the user; the summary goes here after.
 
+### Part 2 runs 1–3 done, all on prompt 5 (2026-12-25)
+From the run files (banh-mi), as answered / correct among answered / cost: run 1 (±5) 30 of 34 / 25 / $1.01; run 2 (±15) 31 / 25 / $1.28; run 3 (±5) 31 / 25 / $0.87. (boba's earlier "28 correct" for run 1 counted differently; the run files are the reference.)
+- **Consistency:** runs 1 and 3 agree on 33 of 34; the one change is #23 (R015), unclear → likely-harmless. Run-to-run noise is about 1 case in 34.
+- **Context:** ±15 made no difference: run 2 matches run 3 exactly.
+- **Missed in all three runs:** #15 and #16 (R013, confirmed called likely-harmless: confidently wrong), #27 and #28 (R016, the cases behind prompt 6), #2 (R002), #21 (R015; it led to R019).
+- Uploaded as `part2-run1-context5-prompt5`, `part2-run2-context15-prompt5`, `part2-run3-context5-prompt5`. #244 (prompt 6) can merge now. Offered to the user: a prompt-6 run at ±5 on the same cases, which needs a fourth run number.
+
 ### Prompt version 6: is the result safe, not only the change (user, 2026-12-25; #244)
 From #27 (an `innerHTML` path kept, its sanitiser out of view) and #28 (`sync-exec` swapped for `execSync`, `cmd` out of view): a verdict judges whether the code at the marked line is safe for its area after the change, not only whether the change adds risk. "Likely harmless" needs the result shown to be safe; "unclear from diff" applies even when the change adds no new risk. Both labels stay unclear-from-diff. **Runs 2 and 3 use prompt 6, run 1 used prompt 5**, so run 1 vs 2 differs in wording as well as width, and run 1 vs 3 is no longer a pure consistency check.
 **Passes review (banh-mi, 8c5f6de, 2026-12-25); hold the merge until runs 2 and 3 are done (user):** each run record gets `promptVersion` (old records read as 5), the upload takes it from the records and refuses a file mixing prompts, and the report shows it and marks `differentPrompts` on a compared pair; `--skip` onto another prompt's file is refused. Run 1 is on Braintrust as `part2-run1-context5-prompt5`. **Decided (user, 2026-12-25): runs 1–3 all use prompt 5**, so they compare cleanly; prompt 6 is for the next round, after the new rules. Run 2 (±15) runs next on prompt 5. Run 3 (the ±5 repeat) waits until the user has seen run 2; it gives the noise baseline for reading run 2's changes with only 34 cases. Run 1 took 30 calls, about $1.01 and 3.5 minutes.
