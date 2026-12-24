@@ -73,6 +73,20 @@ Text needs at least 4.5:1 on every surface it's used on, including both stripes;
 
 - Critical is the only solid badge, so it reads as its own level.
 - Never show severity by color alone: badges and legends always include the label.
+
+### Diff rows (D27, D28; #230)
+
+R002's file blocks show the lines like a GitHub diff.
+
+| Row | Sign | Background | Token |
+|-----|------|------------|-------|
+| Removed line | "−" | `#fbe8ea` | `--diff-removed-bg` |
+| Added line (a changed check's new line) | "+" | `#e3f0e8` | `--diff-added-bg` (= `--surface-band`) |
+| Route made public (an added `@Public()`) | "!" | `#faefd2` | `--diff-warning-bg` |
+| Sign and text on the warning row | | `#6b4e00` | `--diff-warning-text` |
+
+- Red and green mean only removed and added, as on GitHub. A route made public is neither, so it gets the "!" on its own amber tint, with a small "makes route public" tag.
+- `--diff-warning-bg` is paler than medium severity's tint and `--diff-warning-text` has its own name (same value as medium's text), so the row doesn't read as medium severity. The text is 6.8:1 on the tint.
 - "Files by severity" bars may be slightly under 3:1 against their track, because each has its label and count in text beside it.
 
 ### File status and PR state

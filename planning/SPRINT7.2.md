@@ -144,9 +144,43 @@ The human "rating" score in Braintrust goes from three levels to four: **useful 
 The project already has a three-level "rating" score from the one-case trial, and `ensureHumanReviewScore` leaves an existing score unchanged. Make the upload replace its categories (Braintrust's REST API, if it allows it), or say what the user must do by hand in Braintrust. No run has been rated yet, so no ratings are lost.
 Blocked by: nothing (`part2/` doesn't overlap #224).
 
-## S7.2-T17. Summary counts once per rule per file (boba; tests kimchi; for D28); added 2026-12-24
+## S7.2-T17. Summary counts once per rule per file (boba; tests kimchi; for D28); added 2026-12-24 — **merged (#231, 2026-12-24)**
 D28 (#230) counts every total once per rule per file. In the response: `aggregate.totalFindings`, `severityCounts` and `ruleCounts[].count` count a rule once per file (as before S7.2-T15; R008 stays 1 per PR), and each rule count also says how many checks it covers (e.g. `checks: 80`, left out when equal to `count`; `count` is already the number of files), for hints like "80 auth checks in 20 files". Per-file numbers (D27's "20 checks removed", the Changed files hint "20 auth checks") are counted on the page from `aggregate.findings`, as D27 already groups lines there (banh-mi). `aggregate.findings` keeps every check. Overall risk and files by severity are unchanged.
-Blocked by: nothing (#228 merged). **In review: #231.**
+Blocked by: nothing (#228 merged).
+
+## S7.2-T18. Each changed file carries its GitHub diff anchor (boba, XS; tests kimchi; for D28); added 2026-12-24 — **dropped (2026-12-24):** takoyaki computes the anchor on the page with `crypto.subtle` (a small hook, once per analysis; the name stays plain text until the hash is ready or if hashing isn't available), so the response and the conflict-prone schema don't change and cached analyses get the link too.
+D28 (#230) links each R002 file to `https://github.com/<owner>/<repo>/pull/<n>/files#diff-<SHA-256 hex of the path>`. SHA-256 in the browser is async only, so the server adds the anchor (e.g. `diffAnchor: "diff-<hex>"`, name boba's) to each `changedFiles` entry, computed from the file's current path (GitHub hashes the new path of a renamed file). The page builds the URL from the PR URL it already has. Touches the conflict-prone `lib/schemas/pr-analysis.ts`.
+Blocked by: #231 (S7.2-T17) merged.
+
+## S7.2-T19. Part 2 redesign: one message per PR, pointing at lines only (boba, code and tests); decided by the user with boba, 2026-12-24 — **merged (#233–#237, 2026-12-24)**
+**As delivered** (the user changed the unit several times on the day; the plan below is the first brief, kept as a record). Current behaviour is in `scripts/ai-eval/README.md`, "Part 2":
+- #233: one finding per message, its snippet crossing hunks with `@@` headers; the flagged line marked; areas per rule (`part2/areas.ts`); "snippet-only" removed from the scoring; stored cases trimmed to evidence, change and `line` or `oldLine`; 37 cases on Hugging Face.
+- #234: **one message per PR**, JSON in and out; findings grouped by area, **at most 5 per area**, spread across files (one per file in turn), the rest left out and counted in `omittedFindings`. The eval applies the same cap. The user's reasoning: every finding needs the same care whatever the count ("all it takes is one mistake"), so the cap spreads over files rather than taking the first five.
+- #235: overlapping snippets in a file are merged, with `[id]` in the gutter; `changedFiles` and `otherFiles` (auth-pattern added lines in files with no finding sent), from `data/part2-pr-files.jsonl` (fetched once, read-only, uploaded by the user).
+- #236: snippets take in the hunks just before and after the flagged hunk (up to 40 lines either side), since a replacement `@Authorize` one hunk above a removed check was 2 lines out of reach at ±5; **a PR whose JS/TS patches total at most 20,000 characters is sent whole** (`wholePatch: true`; 23 of the 30 PRs). No PR links for Claude to fetch itself (tool turns, cost, public repos only).
+- #237: `--skip <n>`.
+- **boba writes the AI-eval tests** for boba's own changes under `scripts/ai-eval/` (user, 2026-12-24); kimchi isn't needed there.
+
+**First brief:**
+**Why:** a snippet is cut to its own hunk. On the motivating PR, GitHub puts each method's new `@Authorize` decorator in an earlier hunk than the removed check in its body, so no single-finding snippet shows the replacement, even at ±100 lines.
+1. **Point at lines only.** The message carries the diff, marks the lines our rules flagged and names the area (e.g. authorization). It doesn't carry our claim: no rule condition ("check potentially removed"), no severity, no message. Reword the prompt and the scoring to match: drop the "is the rule's concern real" framing.
+2. **One message per PR**, holding the patch of every non-test JS/TS file, flagged or not. Left out: test and fixture files (S7-T1's list), config files (`*.config.*`, rc files), package manifests and lock files, Terraform and anything else outside JS/TS. Claude answers per flagged line; each answer is scored against its label as before.
+3. **Cases 31–37** (club.resolver.ts in the motivating PR), labels approved by the user: all likely-harmless with the description. Without it: unclear-from-diff for 31–33 and 37, likely-harmless for 34–36. Add them to `part2-cases.jsonl` from boba's drafts.
+4. **Stored cases keep only what's used:** evidence, change, and `line` or `oldLine`. Drop severity, message, and the repeated filename, rule and id.
+5. **"Snippet-only" goes:** it doesn't fit a whole-PR message. Its replacement (e.g. with vs without the PR description) is open for the user.
+Sizes on the motivating PR: 44 files, 118 KB of patches; the non-test JS/TS part is 30 files, 72 KB (about 20k tokens), fine for the eval.
+**Not in this task:** the product's prompt (S7-T1, S7-T3). Whether "Ask Claude" also points at lines only and sends whole PRs is the user's decision; 72 KB is over its planned 30 KB limit.
+
+## S7.2-T20. R012, R013 and R016 point at the use, not the import (boba; tests kimchi); decided by the user, 2026-12-24 — **merged (#238, 2026-12-24)**
+These rules give one finding per file at the first matching added line, which was usually the import (`import bcrypt from "bcrypt"`), so a reader (and Claude, in Part 2 case #17) never saw `bcrypt.hash(password, 10)`. They now point at the first matching line that isn't an import, re-export or `require` line (single-line or spread over several lines; `IMPORT_LINE` in `lib/diff/regex/import.ts`, `lib/diff/util/first-use.ts`). If every match is an import, the finding stays on the first one, so no file loses its finding (R016's `child_process` import still catches `cp.exec(cmd)`). Finding IDs carry the line, so these IDs change where the import comes first. Side effects, accepted: a lone `name,` line (e.g. an array item) is passed over like an import line; `require(name)` with an unquoted name counts as a use. R015 shares the code; its patterns never match an import.
+
+## S7.2-T21. CI skips the image build and the Terraform checks on design-only PRs (boba prepares, the user pushes); asked by the user, 2026-12-24
+A PR that changes only files under `design/` doesn't need the `images` or `terraform` jobs in `ci.yml`.
+- Add a small first job that lists the PR's changed files (`git diff --name-only` against the base, so no third-party action) and outputs whether every one is under `design/`. `images` and `terraform` get `needs:` on it and an `if:` that skips them when it's design-only.
+- Skip at job level, not with `paths-ignore` on the workflow: a skipped job passes a required check, while a workflow that never starts leaves required checks waiting forever.
+- `checks` still runs on every PR. Pushes to `main` (`deploy.yml`, which calls this workflow) and any PR touching anything outside `design/` run everything as today.
+- The App can't push under `.github/workflows/`: boba prepares the branch and hands it to the user, who commits and pushes it (as with #206).
+**Acceptance:** on a design-only PR, `images` and `terraform` show as skipped and the PR can merge; a PR touching `design/` and anything else runs both; `deploy.yml` is unchanged in behaviour.
 
 ## S7.2-T12. Remove the unused `tailwind.config.ts` (boba, XS); added by the user, 2026-12-24 — **merged (#222, 2026-12-24)**
 Tailwind 4 is configured in `app/globals.css` (`@import "tailwindcss"`, `@theme`) and reads no JS config without `@config`; the file is an empty Tailwind 3 leftover. Remove it and its `.dockerignore` line. No change to the site; `npm run build` and `npm run check` pass.

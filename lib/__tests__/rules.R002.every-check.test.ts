@@ -154,10 +154,13 @@ describe('R002 - every removed or changed check (S7.2-T15)', () => {
     const { aggregate } = analyzeDiff([file({ filename: 'src/a.ts', patch })])
     const r002 = aggregate.findings.filter((f) => f.ruleId === 'R002')
 
-    it('counts each finding in the rule and severity counts', () => {
+    it('counts the file once, with every finding in findingCount (S7.2-T17)', () => {
       expect(r002).toHaveLength(3)
-      expect(aggregate.ruleCounts.find((r) => r.ruleId === 'R002')?.count).toBe(3)
-      expect(aggregate.severityCounts.high).toBe(3)
+      expect(aggregate.ruleCounts.find((r) => r.ruleId === 'R002')).toMatchObject({
+        count: 1,
+        findingCount: 3,
+      })
+      expect(aggregate.severityCounts.high).toBe(1)
     })
 
     it('gives each finding its own id, old<n> for a removed one', () => {

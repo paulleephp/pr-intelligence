@@ -9,7 +9,10 @@ import type { RunRecord, Verdict } from '../types'
 
 const PR = 'https://github.com/o/r/pull/'
 
-/** An answered case: 1,000 input, 200 cache-write, 300 cache-read and 500 output tokens, $0.014, 2 s. */
+/**
+ * An answered case: 1,000 input, 200 cache-write, 300 cache-read and 500 output tokens, $0.014,
+ * 2 s. Each case is its own call unless `call` says otherwise.
+ */
 const answer = (
   n: number,
   verdict: RunRecord['verdict'],
@@ -22,9 +25,9 @@ const answer = (
     ruleId: 'R007',
     context: 5,
     label,
-    labelSnippetOnly: label,
     scores: {},
     verdict,
+    call: `call-${n}`,
     servedBy: 'claude-opus-5-5',
     inputTokens: 1_000,
     cacheCreationInputTokens: 200,
@@ -41,7 +44,6 @@ const failed = (n: number, label: Verdict = 'confirmed'): RunRecord => ({
   ruleId: 'R007',
   context: 5,
   label,
-  labelSnippetOnly: label,
   scores: {},
   verdict: 'error',
   explanation: 'timeout',
@@ -81,13 +83,11 @@ describe('summarizeRun', () => {
     expect(summarizeRun(run)).toMatchObject({ answered: 1, accuracy: 1, unclearRate: 0.5 })
   })
 
-  it('scores the snippet-only accuracy against its own label', () => {
-    const run = [
-      answer(1, 'confirmed', 'confirmed', { labelSnippetOnly: 'likely-harmless' }),
-      answer(2, 'confirmed', 'confirmed'),
-    ]
-
-    expect(summarizeRun(run)).toMatchObject({ accuracy: 1, accuracySnippetOnly: 0.5 })
+  // S7.2-T19 dropped snippet-only accuracy; its replacement is open.
+  it('has no snippet-only accuracy', () => {
+    expect(summarizeRun([answer(1, 'confirmed', 'confirmed')])).not.toHaveProperty(
+      'accuracySnippetOnly',
+    )
   })
 
   it('gives accuracy per rule, sorted by rule', () => {
@@ -130,7 +130,8 @@ describe('summarizeRun', () => {
   })
 
   describe('usage', () => {
-    // Cost is Claude Code's costUsd as given; per-PR tokens include the cache tokens.
+    // One call per PR since S7.2-T19. Cost is Claude Code's costUsd as given; tokens include
+    // the cache tokens.
     it('averages tokens, cost and time per answered call, leaving errors out', () => {
       const run = [
         answer(1, 'confirmed', 'confirmed', { durationMs: 1_000 }),
@@ -146,34 +147,31 @@ describe('summarizeRun', () => {
       ]
 
       expect(summarizeRun(run).usage).toEqual({
-        perFinding: {
+        perPr: {
+          calls: 2,
           averageInputTokens: 2_000,
           averageCacheCreationInputTokens: 400,
           averageCacheReadInputTokens: 600,
           averageOutputTokens: 1_000,
+          averageTokens: 4_000,
           averageCost: 0.028,
         },
-        perPr: { prs: 1, averageTokens: 8_000, averageCost: 0.056 },
         totalCost: 0.06,
         averageMsPerCall: 2_000,
         maxMsPerCall: 3_000,
       })
     })
 
-    it('groups calls by PR, and counts each hand-written case as its own PR', () => {
+    it("counts a call once, though each of its PR's findings carries it", () => {
       const run = [
-        answer(1, 'confirmed', 'confirmed'),
-        answer(2, 'confirmed', 'confirmed'),
-        answer(3, 'confirmed', 'confirmed', { source: `${PR}2` }),
-        answer(4, 'confirmed', 'confirmed', { source: 'hand-written' }),
-        answer(5, 'confirmed', 'confirmed', { source: 'hand-written' }),
+        answer(1, 'confirmed', 'confirmed', { call: 'pr-1' }),
+        answer(2, 'confirmed', 'confirmed', { call: 'pr-1' }),
+        answer(3, 'confirmed', 'confirmed', { call: 'pr-2' }),
       ]
 
-      // 4 PRs, 5 calls of 2,000 tokens.
-      expect(summarizeRun(run).usage.perPr).toEqual({
-        prs: 4,
-        averageTokens: 2_500,
-        averageCost: 0.0175,
+      expect(summarizeRun(run).usage).toMatchObject({
+        perPr: { calls: 2, averageTokens: 2_000, averageCost: 0.014 },
+        totalCost: 0.03,
       })
     })
 

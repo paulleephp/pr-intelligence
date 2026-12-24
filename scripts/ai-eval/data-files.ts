@@ -26,8 +26,10 @@ export const DATA_FILES = {
 
 /** S7-T16 Part 2's files, in the same folder and the same Hugging Face dataset. */
 export const DATA_FILES_PART2 = {
-  /** The 30 confirmed cases: each finding, its file's patch and both labels. */
+  /** The confirmed cases: each finding, its file's patch and both labels. */
   cases: 'part2-cases.jsonl',
+  /** Every changed file of each case's PR, from GitHub (S7.2-T19): JS/TS files keep their patch. */
+  prFiles: 'part2-pr-files.jsonl',
   /** One file per run: Claude's verdict and the scores for each case. */
   run: (run: number): string => `part2-run${run}.jsonl`,
   /** The Braintrust experiment each run wrote to, so ratings-cli.mts can read it back. */

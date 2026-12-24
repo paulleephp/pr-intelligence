@@ -1,7 +1,9 @@
 /**
  * scripts/ai-eval/part2/cases.ts (S7-T16 Part 2): the frozen cases as Claude sees them. Nothing
  * that may hold a secret is sent: a description is dropped, a title or snippet stops the run. The
- * cases are built inline; no data file is read.
+ * cases are built inline; no data file is read. Since S7.2-T19 the input names the area and where
+ * the marked line is, never the rule or its condition; the snippet itself is snippet.test.ts's,
+ * and grouping per PR batches.test.ts's.
  */
 import { describe, expect, it } from 'vitest'
 import { textHasSecret, toEvalCases } from '../cases'
@@ -11,25 +13,23 @@ import type { FrozenCase } from '../types'
 const SECRET = 'password = "hunter2hunter2X"'
 const FLAGGED_LINE = 15
 
-/** One hunk of 30 added lines, `line <i>`; `overrides` replace lines by number. */
+/**
+ * 30 added lines, `line <i>`, each in its own hunk, so ±N is what reaches them (a window covers
+ * its own hunk and the hunks either side whole); `overrides` replace lines by number.
+ */
 const patch = (overrides: Record<number, string> = {}) =>
-  [
-    '@@ -0,0 +1,30 @@',
-    ...Array.from({ length: 30 }, (_, i) => `+${overrides[i + 1] ?? `line ${i + 1}`}`),
-  ].join('\n')
+  Array.from(
+    { length: 30 },
+    (_, i) => `@@ -0,0 +${i + 1},1 @@\n+${overrides[i + 1] ?? `line ${i + 1}`}`,
+  ).join('\n')
 
 const frozen = (overrides: Partial<FrozenCase> = {}): FrozenCase => ({
   n: 3,
   source: 'https://github.com/o/r/pull/1',
-  ruleId: 'R007',
-  condition: 'eval() is called',
+  ruleId: 'R016',
   filename: 'src/a.ts',
-  line: FLAGGED_LINE,
   finding: {
-    ruleId: 'R007',
-    severity: 'high',
-    filename: 'src/a.ts',
-    message: 'eval',
+    evidence: `line ${FLAGGED_LINE}`,
     line: FLAGGED_LINE,
   },
   patch: patch(),
@@ -41,8 +41,14 @@ const frozen = (overrides: Partial<FrozenCase> = {}): FrozenCase => ({
   ...overrides,
 })
 
+// The snippet's diff lines, without the gutter and the @@ headers.
+const diffLines = (snippet: string) =>
+  snippet
+    .split('\n')
+    .filter((line) => !line.includes('@@'))
+    .map((line) => line.replace(/^(\[[\d,]+\])?\s+/, ''))
 const lineNumbers = (snippet: string) =>
-  snippet.split('\n').map((line) => Number(line.split(' ')[1]))
+  diffLines(snippet).map((line) => Number(line.split(' ')[1]))
 const one = (overrides: Partial<FrozenCase> = {}, context = 5) =>
   toEvalCases([frozen(overrides)], context)[0]
 
@@ -62,17 +68,18 @@ describe('toEvalCases', () => {
     expect(one()).toEqual({
       id: '3',
       input: {
-        title: 'Add the parser',
-        description: 'Parses the config.',
-        ruleId: 'R007',
-        condition: 'eval() is called',
-        filename: 'src/a.ts',
+        pr: { title: 'Add the parser', description: 'Parses the config.' },
+        area: 'code execution and HTML rendering',
+        finding: { id: '3', file: 'src/a.ts', line: { side: 'added', number: 15 } },
         snippet: expect.any(String),
       },
-      expected: { label: 'confirmed', labelSnippetOnly: 'unclear-from-diff' },
+      window: expect.objectContaining({ index: 14 }),
+      expected: { label: 'confirmed' },
       metadata: {
         n: 3,
         source: 'https://github.com/o/r/pull/1',
+        pr: 'https://github.com/o/r/pull/1',
+        ruleId: 'R016',
         context: 5,
         reason: 'eval on user input',
       },
@@ -82,14 +89,14 @@ describe('toEvalCases', () => {
   it.each([
     [5, 10, 20],
     [15, 1, 30],
-    [0, 15, 15],
-  ])('cuts the snippet ±%i lines around the flagged line', (context, first, last) => {
+    [0, 14, 16],
+  ])('cuts the snippet at ±%i: lines %i to %i', (context, first, last) => {
     const { snippet } = one({}, context).input
     const numbers = lineNumbers(snippet)
 
     expect(numbers[0]).toBe(first)
     expect(numbers.at(-1)).toBe(last)
-    expect(snippet.split('\n')[0]).toBe(`+line ${first}`)
+    expect(diffLines(snippet)[0]).toBe(`+line ${first}`)
   })
 
   describe('secrets', () => {
@@ -97,7 +104,7 @@ describe('toEvalCases', () => {
     it('drops a description with a secret, and says so in the metadata', () => {
       const result = one({ description: `Rotates the key.\n${SECRET}` })
 
-      expect(result.input).not.toHaveProperty('description')
+      expect(result.input.pr).not.toHaveProperty('description')
       expect(result.metadata.descriptionDropped).toBe(true)
       expect(JSON.stringify(result)).not.toContain('hunter2')
     })
@@ -106,19 +113,19 @@ describe('toEvalCases', () => {
       expect(one().metadata).not.toHaveProperty('descriptionDropped')
       const none = one({ description: undefined })
 
-      expect(none.input).not.toHaveProperty('description')
+      expect(none.input.pr).not.toHaveProperty('description')
       expect(none.metadata).not.toHaveProperty('descriptionDropped')
     })
 
     it('leaves out an empty description', () => {
-      expect(one({ description: '' }).input).not.toHaveProperty('description')
+      expect(one({ description: '' }).input.pr).not.toHaveProperty('description')
     })
 
     // Only the first 1,000 characters are sent, so only they are checked.
     it('cuts a description at 1,000 characters, past which a secret is never sent', () => {
       const result = one({ description: `${'a'.repeat(1_000)}\n${SECRET}` })
 
-      expect(result.input.description).toBe('a'.repeat(1_000))
+      expect(result.input.pr.description).toBe('a'.repeat(1_000))
       expect(result.metadata).not.toHaveProperty('descriptionDropped')
     })
 
@@ -149,6 +156,50 @@ describe('toEvalCases', () => {
     const finding = { ...frozen().finding, line: 99 }
 
     expect(() => one({ finding })).toThrow("Case 3: the flagged line isn't in the patch")
+  })
+
+  // S7.2-T19: the message points at the line and its area, never at our claim.
+  it('sends no rule, condition, severity or message of ours', () => {
+    const { input } = one()
+
+    expect(Object.keys(input).sort()).toEqual(['area', 'finding', 'pr', 'snippet'])
+    expect(Object.keys(input.finding).sort()).toEqual(['file', 'id', 'line'])
+    expect(JSON.stringify(input)).not.toMatch(/R016|condition|severity/)
+  })
+
+  it("tags the flagged line with the case's id in the snippet", () => {
+    expect(one().input.snippet).toContain('[3] +line 15')
+  })
+
+  it('names a removed line by its line in the old file', () => {
+    const removed = '@@ -40,3 +40,2 @@\n keep\n-if (!user.hasPermission(x)) return\n keep'
+    const finding = { evidence: 'if (!user.hasPermission(x)) return', oldLine: 41 }
+
+    expect(one({ ruleId: 'R002', patch: removed, finding }).input).toMatchObject({
+      area: 'authentication and authorization',
+      finding: { line: { side: 'removed', number: 41 } },
+    })
+  })
+
+  it('stops the run for a rule with no area, naming the rule', () => {
+    expect(() => one({ ruleId: 'R007' })).toThrow('No area for R007')
+  })
+
+  it('keys a hand-written case as its own PR, and a real one by its URL', () => {
+    const [real, a, b] = toEvalCases(
+      [
+        frozen(),
+        frozen({ n: 4, source: 'hand-written' }),
+        frozen({ n: 5, source: 'hand-written' }),
+      ],
+      5,
+    )
+
+    expect([real, a, b].map((c) => c.metadata.pr)).toEqual([
+      'https://github.com/o/r/pull/1',
+      'hand-written:4',
+      'hand-written:5',
+    ])
   })
 
   it('keeps the order and ids of several cases', () => {

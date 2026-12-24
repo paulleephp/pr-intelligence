@@ -1,10 +1,12 @@
 /**
  * scripts/ai-eval/part2/upload.ts (S7.2-T13): the upload step. The run file, the cases, Braintrust
- * and the experiment file are faked; nothing is sent.
+ * and the experiment file are faked; nothing is sent. The cases are batched per PR for real, as
+ * run.ts sent them (S7.2-T19); each case here is its own PR.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EvalCase } from '../cases'
 import { EVAL_PROMPT_VERSION } from '../prompt'
+import { windowOf } from '../snippet'
 import type { RunRecord } from '../types'
 import { uploadPart2 } from '../upload'
 
@@ -30,32 +32,50 @@ vi.mock('../../data-files', () => ({
   writeJson,
 }))
 vi.mock('../cases', () => ({ readCases: () => [], toEvalCases }))
+vi.mock('../other-files', async (original) => ({
+  ...(await original<typeof import('../other-files')>()),
+  readPrFiles: () => new Map(),
+}))
 vi.mock('../human-review', () => ({ ensureHumanReviewScore }))
+
+// A one-line window for a fixture case; the batching merges it like a real one.
+const windowFor = (n: number) => {
+  const window = windowOf(`@@ -0,0 +${n},1 @@\n+eval(code)`, { evidence: 'eval(code)', line: n }, 0)
+  if (!window) throw new Error('no window')
+  return window
+}
 
 const evalCase = (n: number): EvalCase => ({
   id: String(n),
   input: {
-    title: 'Add login',
-    ruleId: 'R007',
-    condition: 'eval() call',
-    filename: `src/${n}.ts`,
-    snippet: '+ eval(code)',
+    pr: { title: 'Add login' },
+    area: 'code execution and HTML rendering',
+    finding: { id: String(n), file: `src/${n}.ts`, line: { side: 'added', number: n } },
+    snippet: '[1] +eval(code)',
   },
-  expected: { label: 'confirmed', labelSnippetOnly: 'confirmed' },
-  metadata: { n, source: 'hand-written', context: 15, reason: 'why' },
+  expected: { label: 'confirmed' },
+  metadata: {
+    n,
+    source: 'hand-written',
+    pr: `hand-written:${n}`,
+    ruleId: 'R016',
+    context: 15,
+    reason: 'why',
+  },
+  window: windowFor(n),
 })
 
 const CASE_FIELDS = {
   source: 'hand-written',
-  ruleId: 'R007',
+  ruleId: 'R016',
   context: 15,
   label: 'confirmed',
-  labelSnippetOnly: 'confirmed',
 } as const
 
 const OUTPUT = {
   verdict: 'confirmed',
   explanation: 'It runs user input.',
+  call: 'hand-written:1',
   servedBy: 'claude-opus-5-5',
   inputTokens: 10,
   cacheCreationInputTokens: 20,
@@ -69,7 +89,7 @@ const answered = (n: number): RunRecord => ({
   n,
   ...CASE_FIELDS,
   ...OUTPUT,
-  scores: { accuracy: 1, accuracy_snippet_only: 1, confident_wrong: 0 },
+  scores: { accuracy: 1, confident_wrong: 0 },
 })
 
 const failed = (n: number): RunRecord => ({
@@ -147,7 +167,7 @@ describe('uploadPart2', () => {
       })
     })
 
-    it('says --limit in its name and metadata when the file has fewer records than cases', async () => {
+    it('says --limit in its name and metadata when the file has fewer PRs than the set', async () => {
       readJsonl.mockReturnValue([answered(1)])
 
       await uploadPart2(2)

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Summary counts with many findings · PR Intelligence prototype</title>
+<link rel="icon" href="brand/favicon.svg">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/paper.css">
+<link rel="stylesheet" href="css/analysis.css">
+<link rel="stylesheet" href="css/size.css">
+<link rel="stylesheet" href="css/many-findings.css">
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <div class="lockup"><a class="home" href="landing.html"><img src="brand/mark.svg" alt=""><span class="wordmark">PR Intelligence</span></a><span class="tagline">GitHub PR Analysis Tool</span></div>
+  <nav class="nav"><a href="https://github.com/paulleephp/pr-intelligence">GitHub ↗</a></nav>
+</div></header>
+
+<main class="wrap">
+<div class="results">
+<p class="muted">Prototype note (D28, after S7.2-T15): a rule counts once per file in every total: the Risk findings tile, the severity bar and legend, the level lines and the rule rows in Risk indicators. That is what "a finding" meant before R002 reported every check, so the numbers don't jump. How many checks a file lost is still on the page, next to the count ("80 auth checks in 20 files") and in D27's per-file pills. Distinct lines (D27's "12×") aren't used for totals: 12 identical checks in 12 functions are 12 removals. Files by severity already counts files and doesn't change. Example: a refactor that removes 80 permission checks in 20 resolvers, plus a key in a config file and 2 changed auth files.</p>
+
+<section>
+<h2 class="label state-note">Counting every check (as #228 counts them): not this</h2>
+<section class="card">
+<div class="grid-4">
+<div class="inset tile"><p class="label">Risk findings</p><p class="value">84</p></div>
+</div>
+<div class="mt">
+<h3 class="label mb">Severity distribution</h3>
+<div class="bar" role="img" aria-label="84 findings by severity">
+<i class="m-critical" style="flex:1"></i><i class="m-high" style="flex:80"></i><i class="m-medium" style="flex:1"></i><i class="m-low" style="flex:2"></i>
+</div>
+<div class="legend">
+<span><i class="dot m-critical"></i>Critical <b class="t-critical">1</b></span>
+<span><i class="dot m-high"></i>High <b class="t-high">80</b></span>
+<span><i class="dot m-medium"></i>Medium <b class="t-medium">1</b></span>
+<span><i class="dot m-low"></i>Low <b class="t-low">2</b></span>
+</div>
+</div>
+</section>
+</section>
+
+<section>
+<h2 class="label state-note">D28: once per rule and file, the checks beside it</h2>
+<section class="card">
+<div class="summary-head">
+<div>
+<p class="pr-meta"><a class="repo" href="https://github.com/acme/api">acme/api</a> · PR #318 · <span class="pr-open">Open</span></p>
+<h2 class="pr-title">refactor: move permissions into resolver middleware</h2>
+<div class="author"><span class="avatar"></span>@octo-dev · opened <time datetime="2026-12-20T09:10:00Z" title="December 20, 2026, 09:10 UTC">Dec 20, 2026</time></div>
+</div>
+<div class="overall"><span class="label">Overall risk</span><span class="badge sev-critical">Critical</span></div>
+</div>
+<div class="grid-4">
+<div class="inset tile"><p class="label">Files changed</p><p class="value">31</p></div>
+<div class="inset tile"><p class="label">Lines changed</p><p class="value">1,204</p><p class="hint">+388 / −816</p></div>
+<div class="inset tile"><p class="label">Risk findings</p><p class="value">24</p><p class="hint">80 auth checks in 20 files</p></div>
+<div class="inset tile"><p class="label">Blast radius</p><p class="value"><span class="badge level">Wide</span></p></div>
+</div>
+<div class="mt">
+<h3 class="label mb">Severity distribution</h3>
+<div class="bar" role="img" aria-label="24 findings by severity, each rule counted once per file">
+<i class="m-critical" style="flex:1"></i><i class="m-high" style="flex:20"></i><i class="m-medium" style="flex:1"></i><i class="m-low" style="flex:2"></i>
+</div>
+<div class="legend">
+<span><i class="dot m-critical"></i>Critical <b class="t-critical">1</b></span>
+<span><i class="dot m-high"></i>High <b class="t-high">20</b></span>
+<span><i class="dot m-medium"></i>Medium <b class="t-medium">1</b></span>
+<span><i class="dot m-low"></i>Low <b class="t-low">2</b></span>
+</div>
+<p class="muted mt-s">Each rule counts once per file. The 80 auth checks removed or changed in 20 files are 20 High findings.</p>
+</div>
+</section>
+</section>
+
+<section class="demo-col">
+<h2 class="label state-note">D28 in Risk indicators: the level line and the rule row count files</h2>
+<section class="card">
+<h2 class="card-title">Risk indicators</h2>
+<div class="level-group"><div class="split m0"><span class="badge sev-critical">Critical</span><span class="t-critical">1 finding</span></div>
+<div class="inset rule"><span>Private key/api key pattern detected<span class="rule-id">R007</span></span><span class="count">1</span></div></div>
+<div class="level-group"><div class="split m0"><span class="badge sev-high">High</span><span class="t-high">20 findings</span></div>
+<details class="inset rule-open"><summary><span>Authentication check potentially removed<span class="rule-id">R002</span><span class="spread">80 auth checks</span></span><span class="count">20</span></summary>
+<div class="rule-body"><p class="file-block muted">Opens to one block per file, as in <a class="pr-open" href="many-findings.html">many-findings.html</a>.</p></div></details></div>
+<div class="level-group"><div class="split m0"><span class="badge sev-medium">Medium</span><span class="t-medium">1 finding</span></div>
+<div class="inset rule size"><span>Review size: 742 lines to review<span class="rule-id">R008</span></span><span class="count">Whole PR</span></div></div>
+<div class="level-group"><div class="split m0"><span class="badge sev-low">Low</span><span class="t-low">2 findings</span></div>
+<div class="inset rule"><span>Authentication files modified<span class="rule-id">R001</span></span><span class="count">2</span></div></div>
+</section>
+</section>
+
+<section class="demo-col">
+<h2 class="label state-note">One check per file: no hint, no note, the same numbers as before S7.2-T15</h2>
+<section class="card">
+<div class="grid-tiles">
+<div class="inset tile"><p class="label">Risk findings</p><p class="value">4</p></div>
+<div class="inset tile"><p class="label">Files changed</p><p class="value">10</p></div>
+</div>
+<div class="mt">
+<div class="legend">
+<span><i class="dot m-critical"></i>Critical <b class="t-critical">1</b></span>
+<span><i class="dot m-high"></i>High <b class="t-high">1</b></span>
+<span><i class="dot m-medium"></i>Medium <b class="t-medium">1</b></span>
+<span><i class="dot m-low"></i>Low <b class="t-low">1</b></span>
+</div>
+</div>
+</section>
+</section>
+</div>
+</main>
+</body>
+</html>

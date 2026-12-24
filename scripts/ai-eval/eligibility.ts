@@ -35,7 +35,7 @@ const matchesAny = (value: string, patterns: readonly RegExp[]): boolean =>
 
 // Migration, `.env*` and production-config paths, with the patterns files-to-review.ts uses.
 // There is no schema path pattern yet, so schema files aren't excluded here.
-const isExcludedPath = (filename: string): boolean => {
+export const isExcludedPath = (filename: string): boolean => {
   const name = basename(filename).toLowerCase()
   return (
     ENV_FILE_PATTERN.test(name) ||

@@ -5,6 +5,7 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { DATA_DIR, DATA_FILES_PART2, readJsonl } from '../data-files'
+import { oncePerCall } from './calls'
 import { REAL_RISK } from './scorers'
 import { type CaseOutput, RATINGS, type RatingRecord, type RunRecord, type Verdict } from './types'
 
@@ -27,8 +28,6 @@ const ref = ({ n, source, ruleId }: RunRecord) => ({ n, source, ruleId })
 // Claude Code's own figure for the call, so the report matches the totals the run prints.
 const costOf = ({ costUsd }: CaseOutput): number => costUsd
 
-const isAnswered = (r: RunRecord): r is Answered => 'servedBy' in r
-
 const accuracy = (records: RunRecord[], label: (r: RunRecord) => Verdict) => {
   const answered = records.filter((r) => ANSWERS.includes(r.verdict))
   const right = countWhere(answered, (r) => r.verdict === label(r))
@@ -46,40 +45,27 @@ const byRule = (records: RunRecord[]) =>
     ]),
   )
 
-// Hand-written cases share a source, so each counts as its own PR.
-const groupByPr = (records: Answered[]): Answered[][] => {
-  const prs = new Map<string, Answered[]>()
-  for (const r of records) {
-    const key = r.source === 'hand-written' ? `hand-written:${r.n}` : r.source
-    prs.set(key, [...(prs.get(key) ?? []), r])
-  }
-  return [...prs.values()]
-}
-
 const tokensOf = (r: Answered): number =>
   r.inputTokens + r.cacheCreationInputTokens + r.cacheReadInputTokens + r.outputTokens
 
+// One call per PR since S7.2-T19, so per PR and per call are the same; each call counts once.
 const usage = (records: RunRecord[]) => {
-  const answered = records.filter(isAnswered)
-  const prs = groupByPr(answered)
+  const calls = oncePerCall(records)
   return {
-    perFinding: {
-      averageInputTokens: Math.round(mean(answered.map((r) => r.inputTokens))),
-      averageCacheCreationInputTokens: Math.round(
-        mean(answered.map((r) => r.cacheCreationInputTokens)),
-      ),
-      averageCacheReadInputTokens: Math.round(mean(answered.map((r) => r.cacheReadInputTokens))),
-      averageOutputTokens: Math.round(mean(answered.map((r) => r.outputTokens))),
-      averageCost: round(mean(answered.map(costOf)), 4),
-    },
     perPr: {
-      prs: prs.length,
-      averageTokens: Math.round(mean(prs.map((pr) => sum(pr.map(tokensOf))))),
-      averageCost: round(mean(prs.map((pr) => sum(pr.map(costOf)))), 4),
+      calls: calls.length,
+      averageInputTokens: Math.round(mean(calls.map((r) => r.inputTokens))),
+      averageCacheCreationInputTokens: Math.round(
+        mean(calls.map((r) => r.cacheCreationInputTokens)),
+      ),
+      averageCacheReadInputTokens: Math.round(mean(calls.map((r) => r.cacheReadInputTokens))),
+      averageOutputTokens: Math.round(mean(calls.map((r) => r.outputTokens))),
+      averageTokens: Math.round(mean(calls.map(tokensOf))),
+      averageCost: round(mean(calls.map(costOf)), 4),
     },
-    totalCost: round(sum(answered.map(costOf)), 2),
-    averageMsPerCall: Math.round(mean(answered.map((r) => r.durationMs))),
-    maxMsPerCall: Math.max(0, ...answered.map((r) => r.durationMs)),
+    totalCost: round(sum(calls.map(costOf)), 2),
+    averageMsPerCall: Math.round(mean(calls.map((r) => r.durationMs))),
+    maxMsPerCall: Math.max(0, ...calls.map((r) => r.durationMs)),
   }
 }
 
@@ -97,7 +83,6 @@ export const summarizeRun = (records: RunRecord[], ratings?: Record<string, numb
   cases: records.length,
   context: records[0]?.context,
   ...accuracy(records, (r) => r.label),
-  accuracySnippetOnly: accuracy(records, (r) => r.labelSnippetOnly).accuracy,
   accuracyByRule: byRule(records),
   unclearRate: share(
     countWhere(records, (r) => r.verdict === 'unclear-from-diff'),

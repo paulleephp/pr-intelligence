@@ -4,9 +4,11 @@
 // is sent to Claude here.
 import { init } from 'braintrust'
 import { DATA_FILES_PART2, readJsonl, writeJson } from '../data-files'
+import { toPrBatches } from './batches'
 import { readCases, toEvalCases } from './cases'
 import { BRAINTRUST_PROJECT, MODEL } from './constants'
 import { ensureHumanReviewScore } from './human-review'
+import { readPrFiles } from './other-files'
 import { EVAL_PROMPT_VERSION } from './prompt'
 import type { RunRecord } from './types'
 
@@ -16,8 +18,8 @@ const outputOf = ({
   source: _source,
   ruleId: _ruleId,
   context: _context,
+  wholePatch: _wholePatch,
   label: _label,
-  labelSnippetOnly: _labelSnippetOnly,
   scores: _scores,
   ...output
 }: RunRecord) => output
@@ -29,9 +31,11 @@ export const uploadPart2 = async (run: number): Promise<void> => {
   if (!process.env.BRAINTRUST_API_KEY)
     throw new Error('Set BRAINTRUST_API_KEY in your shell first.')
   // The same cases run.ts sent, rebuilt from the frozen set, so each row shows what Claude saw.
-  const cases = new Map(toEvalCases(readCases(), context).map((c) => [c.metadata.n, c]))
-  // A --limit run has fewer records than cases; its name says so, as the run's file doesn't.
-  const limit = records.length < cases.size ? records.length : undefined
+  const batches = toPrBatches(toEvalCases(readCases(), context), readPrFiles())
+  const cases = new Map(batches.flatMap((b) => b.sent).map((c) => [c.metadata.n, c]))
+  // A --limit run has fewer PRs than the set; its name says so, as the run's file doesn't.
+  const prs = new Set(records.map((r) => cases.get(r.n)?.metadata.pr)).size
+  const limit = prs < batches.length ? prs : undefined
   const experiment = init({
     project: BRAINTRUST_PROJECT,
     experiment: `part2-run${run}-context${context}-prompt${EVAL_PROMPT_VERSION}${limit ? `-limit${limit}` : ''}`,
@@ -52,7 +56,7 @@ export const uploadPart2 = async (run: number): Promise<void> => {
       output: failed ? null : outputOf(record),
       expected: evalCase.expected,
       scores: record.scores,
-      metadata: { ...evalCase.metadata },
+      metadata: { ...evalCase.metadata, ...(record.wholePatch && { wholePatch: true }) },
       ...(failed && { error: record.explanation }),
     })
   }
