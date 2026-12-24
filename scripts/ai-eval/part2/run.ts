@@ -1,15 +1,13 @@
-// One Part 2 run: prints what would run, then (with --yes) sends each case to `claude -p` as one
-// Braintrust experiment, prints the token and cost totals, and exports the answers to
-// data/part2-run<k>.jsonl for `hf upload`.
-import { Eval } from 'braintrust'
-import { DATA_FILES_PART2, writeJson, writeJsonl } from '../data-files'
+// One Part 2 run, the ask step: prints what would run, then (with --yes) sends each case to
+// `claude -p`, scores the answers here with the same scorers Braintrust shows, prints the token
+// and cost totals, and writes data/part2-run<k>.jsonl. No Braintrust: upload-cli.mts logs the
+// file as the run's experiment afterwards.
+import { DATA_FILES_PART2, writeJsonl } from '../data-files'
 import { type EvalCase, readCases, toEvalCases } from './cases'
 import { assess, CLAUDE_ARGS, messageFor } from './claude'
-import { BRAINTRUST_PROJECT, MAX_CONCURRENCY, MODEL, RUN_CONTEXT } from './constants'
-import { ensureHumanReviewScore } from './human-review'
-import { EVAL_PROMPT_VERSION } from './prompt'
+import { MAX_CONCURRENCY, MODEL, RUN_CONTEXT } from './constants'
 import { appliedScores, SCORERS } from './scorers'
-import type { CaseExpected, CaseInput, CaseMetadata, CaseOutput, RunRecord } from './types'
+import type { CaseOutput, RunRecord } from './types'
 
 // The empty --tools value shows as "" so the printed command reads as typed.
 const commandLine = (): string =>
@@ -53,25 +51,46 @@ const printTotals = (records: RunRecord[]): void => {
   )
 }
 
-type Result = {
-  input: CaseInput
-  expected: CaseExpected
-  metadata: CaseMetadata
-  output: CaseOutput | undefined
-  error: unknown
-  scores: Record<string, number | null>
+/** Scores one answer as Braintrust's scorers would; a failed call has no answer, so no scores. */
+const scoreOf = (output: CaseOutput, { expected }: EvalCase): Record<string, number> =>
+  appliedScores(
+    Object.fromEntries(
+      SCORERS.map((scorer) => scorer({ output, expected })).map((s) => [s.name, s.score]),
+    ),
+  )
+
+/** Asks Claude about one case and turns the answer, or the failure, into its export line. */
+const askCase = async (evalCase: EvalCase, context: number): Promise<RunRecord> => {
+  const { input, expected, metadata } = evalCase
+  const base = {
+    n: metadata.n,
+    source: metadata.source,
+    ruleId: input.ruleId,
+    context: metadata.context,
+    label: expected.label,
+    labelSnippetOnly: expected.labelSnippetOnly,
+  }
+  try {
+    const output = await assess(input, context)
+    console.log(`  #${metadata.n} ${output.verdict}`)
+    return { ...base, ...output, scores: scoreOf(output, evalCase) }
+  } catch (error) {
+    console.log(`  #${metadata.n} error`)
+    return { ...base, verdict: 'error', explanation: String(error), scores: {} }
+  }
 }
 
-const toRecord = ({ input, expected, metadata, output, error, scores }: Result): RunRecord => ({
-  n: metadata.n,
-  source: metadata.source,
-  ruleId: input.ruleId,
-  context: metadata.context,
-  label: expected.label,
-  labelSnippetOnly: expected.labelSnippetOnly,
-  ...(output ?? { verdict: 'error' as const, explanation: String(error) }),
-  scores: appliedScores(scores),
-})
+/** Runs every case with at most MAX_CONCURRENCY calls at once. */
+const askAll = async (cases: EvalCase[], context: number): Promise<RunRecord[]> => {
+  const records: RunRecord[] = []
+  const queue = [...cases]
+  const worker = async (): Promise<void> => {
+    for (let next = queue.shift(); next; next = queue.shift())
+      records.push(await askCase(next, context))
+  }
+  await Promise.all(Array.from({ length: Math.min(MAX_CONCURRENCY, cases.length) }, worker))
+  return records.sort((a, b) => a.n - b.n)
+}
 
 export const runPart2 = async (run: number, confirmed: boolean, limit?: number): Promise<void> => {
   const context = RUN_CONTEXT[run]
@@ -85,31 +104,10 @@ export const runPart2 = async (run: number, confirmed: boolean, limit?: number):
     console.log('Nothing was sent. Run again with --yes to start the run.')
     return
   }
-  if (!process.env.BRAINTRUST_API_KEY)
-    throw new Error('Set BRAINTRUST_API_KEY in your shell first.')
-  const { summary, results } = await Eval(BRAINTRUST_PROJECT, {
-    experimentName: `part2-run${run}-context${context}-prompt${EVAL_PROMPT_VERSION}${limit ? `-limit${limit}` : ''}`,
-    data: cases,
-    task: (input: CaseInput) => assess(input, context),
-    scores: SCORERS,
-    metadata: {
-      model: MODEL,
-      context,
-      run,
-      promptVersion: EVAL_PROMPT_VERSION,
-      ...(limit && { limit }),
-    },
-    maxConcurrency: MAX_CONCURRENCY,
-  })
-  if (summary.projectId) await ensureHumanReviewScore(summary.projectId)
-  const records = (results as Result[]).map(toRecord).sort((a, b) => a.n - b.n)
+  console.log('\nAnswers:')
+  const records = await askAll(cases, context)
   writeJsonl(DATA_FILES_PART2.run(run), records)
-  writeJson(DATA_FILES_PART2.experiment(run), {
-    name: summary.experimentName,
-    ...(summary.experimentId && { id: summary.experimentId }),
-    ...(summary.experimentUrl && { url: summary.experimentUrl }),
-  })
-  console.log(`Experiment: ${summary.experimentUrl ?? summary.experimentName}`)
-  console.log(`Answers: scripts/ai-eval/data/${DATA_FILES_PART2.run(run)}`)
+  console.log(`\nWritten: scripts/ai-eval/data/${DATA_FILES_PART2.run(run)}`)
   printTotals(records)
+  console.log(`Next: node scripts/ai-eval/part2/upload-cli.mts --run ${run}`)
 }

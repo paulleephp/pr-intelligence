@@ -1,6 +1,7 @@
 // S7-T16 Part 2: `node scripts/ai-eval/part2/run-cli.mts --run <1|2|3> [--limit <n>] [--yes]`.
 // Without --yes it only prints what would run. Each case goes to `claude -p` on the user's Claude
-// plan; BRAINTRUST_API_KEY comes from the user's shell. See README.md.
+// plan, and the answers go to data/part2-run<k>.jsonl; upload-cli.mts sends them to Braintrust.
+// See README.md.
 import { parseArgs } from 'node:util'
 import { createServer } from 'vite'
 
@@ -12,11 +13,9 @@ const { values } = parseArgs({
   },
 })
 
-// Vite loads the TypeScript code with the repo's `@` alias, as count.mts does. Braintrust's SDK
-// loads as a plain Node package: the server config bundles every package, which fails for it.
+// Vite loads the TypeScript code with the repo's `@` alias, as count.mts does.
 const vite = await createServer({
   configFile: 'vite.server.config.mts',
-  ssr: { external: ['braintrust'] },
   server: { middlewareMode: true, ws: false },
   appType: 'custom',
   logLevel: 'error',
