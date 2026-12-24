@@ -88,4 +88,17 @@ describe('firstUse', () => {
 
     expect(firstUse(added, md5)?.index).toBe(1)
   })
+
+  it('skips an inline-type import over several lines, joined by its line numbers', () => {
+    const added = ['import {', '  type Md5,', '} from "md5";']
+
+    expect(firstUse(added, md5, [1, 2, 3])).toBeNull()
+    expect(firstUse(added, md5)?.index).toBe(2)
+  })
+
+  it('tests each line of a mixed import over several lines', () => {
+    const added = ['import {', '  type Md5,', '  md5,', '} from "md5";']
+
+    expect(firstUse(added, md5, [1, 2, 3, 4])?.index).toBe(2)
+  })
 })

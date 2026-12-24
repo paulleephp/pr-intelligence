@@ -61,7 +61,7 @@ describe('type-only imports', () => {
     expect(code(added('import type from "child_process";')).dangerousCodeCalls?.line).toBe(1)
   })
 
-  it('still flag an import with inline type modifiers (not covered on purpose)', () => {
+  it('still flag an import with an inline type beside a value, on line 1', () => {
     const line = 'import { type ChildProcess, exec } from "child_process";'
 
     expect(code(added(line)).dangerousCodeCalls?.line).toBe(1)
