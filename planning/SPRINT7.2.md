@@ -188,7 +188,7 @@ A PR that changes only files under `design/` doesn't need the `images` or `terra
 - **Follow-up #242 (2026-12-25), pushed by the user, passes review (banh-mi, 411624a; the same lines as 6eebce9);** merge on green CI; the old `release-0.7.2-s7.2-t21` branch can be deleted by the user.
 **Acceptance:** on a design-only PR, `images` and `terraform` show as skipped and the PR can merge; a PR touching `design/` and anything else runs both; `deploy.yml` is unchanged in behaviour.
 
-## S7.2-T22. New rule R019: hard-coded OAuth `state` or `nonce` (boba; tests kimchi); asked by the user, 2026-12-25
+## S7.2-T22. New rule R019: hard-coded OAuth `state` or `nonce` (boba; tests kimchi); asked by the user, 2026-12-25 — **in review: #243**
 **Why:** found through Part 2 case #21: an added line built the login URL with fixed values, `` `${getAPIURL()}/users/login/?client_id=${oidClientID}&state=fj8o3n7bdy1op5&nonce=13sfaed52le09&redirect_uri=${redirectURL}` ``. A fixed `state` removes OAuth's login-CSRF protection and a fixed `nonce` removes OpenID Connect's replay protection. Neither the label nor Claude caught it. **ID:** R019, since R017 is retired and IDs are never reused.
 - **Flag** an added JS/TS line with `state=` or `nonce=` followed by a literal value (letters, digits, `-`, `_`; not `${…}`, not a variable), **only when the same line also has** `client_id=`, `redirect_uri=` or `response_type=`. Without that condition `?state=open` (GitHub's issues API) and UI `state=` values would be flagged.
 - One finding per file, at the first matching line, like R012, R013 and R016.
