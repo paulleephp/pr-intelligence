@@ -63,8 +63,8 @@ export const TYPE_ONLY_IMPORT = verboseRegex`
     )
     | export \s+ type \s*           # or export type, then braces or a star:
     (?: \{ | \* )                   #   export type { T } or export type * from
-    | import \s* \{ \s*              # or an import whose every name is a type:
-    ${INLINE_TYPE_NAME}             #   import { type A, type B as C } from "y"
+    | (?: import | export ) \s* \{  # or an import or re-export whose every name is a type:
+    \s* ${INLINE_TYPE_NAME}         #   import { type A, type B as C } from "y"
     (?:
       \s* , \s* ${INLINE_TYPE_NAME}
     )*
@@ -72,10 +72,10 @@ export const TYPE_ONLY_IMPORT = verboseRegex`
   )
 `
 
-// The first line of an import or type re-export whose braces close on a later line.
+// The first line of an import or re-export whose braces close on a later line.
 export const OPEN_BRACES_IMPORT = verboseRegex`
   ^ \s*
-  (?: import | export \s+ type ) \b
+  (?: import | export ) \b
   [^{}]* \{                         # up to the opening brace
   [^}]* $                           # and no closing brace after it
 `
