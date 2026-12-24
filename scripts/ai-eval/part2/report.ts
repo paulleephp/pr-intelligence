@@ -5,7 +5,6 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { DATA_DIR, DATA_FILES_PART2, readJsonl } from '../data-files'
-import { PRICE_PER_MILLION } from './constants'
 import { REAL_RISK } from './scorers'
 import { type CaseOutput, RATINGS, type RatingRecord, type RunRecord, type Verdict } from './types'
 
@@ -25,9 +24,8 @@ const countWhere = (records: RunRecord[], test: (r: RunRecord) => boolean): numb
   records.filter(test).length
 const ref = ({ n, source, ruleId }: RunRecord) => ({ n, source, ruleId })
 
-// Claude Opus 5.5's prices; a case a fallback model answered may cost a little differently.
-const costOf = ({ inputTokens, outputTokens }: CaseOutput): number =>
-  (inputTokens * PRICE_PER_MILLION.input + outputTokens * PRICE_PER_MILLION.output) / 1_000_000
+// Claude Code's own figure for the call, so the report matches the totals the run prints.
+const costOf = ({ costUsd }: CaseOutput): number => costUsd
 
 const isAnswered = (r: RunRecord): r is Answered => 'servedBy' in r
 
@@ -58,7 +56,8 @@ const groupByPr = (records: Answered[]): Answered[][] => {
   return [...prs.values()]
 }
 
-const tokensOf = (r: Answered): number => r.inputTokens + r.outputTokens
+const tokensOf = (r: Answered): number =>
+  r.inputTokens + r.cacheCreationInputTokens + r.cacheReadInputTokens + r.outputTokens
 
 const usage = (records: RunRecord[]) => {
   const answered = records.filter(isAnswered)
@@ -66,6 +65,10 @@ const usage = (records: RunRecord[]) => {
   return {
     perFinding: {
       averageInputTokens: Math.round(mean(answered.map((r) => r.inputTokens))),
+      averageCacheCreationInputTokens: Math.round(
+        mean(answered.map((r) => r.cacheCreationInputTokens)),
+      ),
+      averageCacheReadInputTokens: Math.round(mean(answered.map((r) => r.cacheReadInputTokens))),
       averageOutputTokens: Math.round(mean(answered.map((r) => r.outputTokens))),
       averageCost: round(mean(answered.map(costOf)), 4),
     },

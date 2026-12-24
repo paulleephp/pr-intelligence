@@ -12,6 +12,3 @@ export const RUN_CONTEXT: Record<number, number> = { 1: 5, 2: 15, 3: 5 }
 
 export const BRAINTRUST_PROJECT = 'pr-intelligence-ai-eval'
 export const MAX_CONCURRENCY = 5
-
-/** Claude Opus 5.5's list prices, in dollars per million tokens (the report's cost). */
-export const PRICE_PER_MILLION = { input: 4, output: 20 }
