@@ -199,6 +199,21 @@ A PR that changes only files under `design/` doesn't need the `images` or `terra
 **PR description:** don't name the outside repo or its PR (AGENTS.md).
 - **Code passes review (banh-mi, edbb87d, 2026-12-25)**, with R019 to be added to `docs/architecture.svg`'s code-rule list; kimchi's tests next. Extra known limitations for mochi at merge: `&amp;state=` in HTML-escaped strings, and a `URLSearchParams` string without `?` or `&` before `state`. R019 isn't in Part 2's sent rules (`SENT_RULES`, `areas.ts`); whether to add it is the user's call.
 
+## S7.2-T23. Six new JS/TS rules from the OWASP Top 10 gaps (boba, one PR per rule, in order; tests kimchi); asked by the user, 2026-12-25
+**Why:** comparing our rules with the OWASP Top 10:2025 showed gaps that a line-based JS/TS rule can fill. Each follows R019's pattern: a narrow match on an added line, plus a context condition where needed to keep false positives down; one finding per file through `firstUse` unless noted. **Severities are proposed, waiting for the user.** IDs continue after R019; retired IDs are never reused.
+| ID | Rule | OWASP | Proposed severity |
+|----|------|-------|-------------------|
+| R020 | SQL built from strings: a template literal with `${…}` or `+` concatenation inside a call to `query(`, `execute(`, `raw(`, `$queryRawUnsafe(` or similar, where the string starts with a SQL keyword (`SELECT`, `INSERT`, `UPDATE`, `DELETE`). Tagged templates (`sql\`…\``, `Prisma.sql`) and placeholders (`?`, `$1`) aren't flagged | A05 Injection, CWE-89 | high |
+| R021 | TLS verification off: `rejectUnauthorized: false`, `NODE_TLS_REJECT_UNAUTHORIZED` set to `'0'`, `strictSSL: false`, `insecure: true` on an HTTPS agent | A04, CWE-295 | high |
+| R022 | JWT not verified: `jwt.decode(` (jsonwebtoken) on a line or file with no `verify(`; `algorithms` containing `'none'`; `ignoreExpiration: true` | A07, CWE-347 | high |
+| R023 | `Math.random()` for something secret: on a line whose name or key says token, secret, nonce, password, otp, salt, key, session or id-for-auth | A04, CWE-338 | medium |
+| R024 | Fail-open around auth: in a file that matches R002's check patterns, a `catch` block that returns `true`, calls `next()` or is empty | A10, CWE-636 | high |
+| R025 | Open CORS with credentials: `origin: '*'` or `origin: true` with `credentials: true` (same line or same `cors(` call in the hunk); `Access-Control-Allow-Origin` set from the request's `Origin` header | A01, CWE-942 | medium |
+- Order: R020, R021, R022, R024, R023, R025 (most useful first). Each PR adds its rule everywhere rules are listed (rule table, CodeAnalysis, aggregator, `docs/architecture.svg`), with hand checks like #243's.
+- Not sent to AI (Part 2 / "Ask Claude") unless the user decides otherwise.
+- Every PR description: no outside repos. mochi adds RULES.md and KNOWN-LIMITATIONS at each merge.
+**Tests (kimchi), per rule:** flagged and not-flagged lines from the table (e.g. R020: `` query(`SELECT * FROM t WHERE id = ${id}`) `` flagged, `` sql`SELECT … ${id}` `` and `query('SELECT … WHERE id = ?', [id])` not; R023: `const token = Math.random().toString(36)` flagged, `const jitter = Math.random() * 100` not), one finding per file, and a rule-eval case.
+
 ## S7.2-T12. Remove the unused `tailwind.config.ts` (boba, XS); added by the user, 2026-12-24 — **merged (#222, 2026-12-24)**
 Tailwind 4 is configured in `app/globals.css` (`@import "tailwindcss"`, `@theme`) and reads no JS config without `@config`; the file is an empty Tailwind 3 leftover. Remove it and its `.dockerignore` line. No change to the site; `npm run build` and `npm run check` pass.
 
