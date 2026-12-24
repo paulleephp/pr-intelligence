@@ -45,8 +45,8 @@ export const RISK_RULES = {
     condition: 'Dangerous code execution or DOM sink introduced',
     severity: Severity.High,
   },
-  // Medium is proposed, not yet the user's decision (S7.2-T22): a weakness, not directly
-  // exploitable like a removed auth check.
+  // Medium (the user, 2026-12-25, S7.2-T22): a weakness, not directly exploitable like a removed
+  // auth check.
   R019: {
     condition: 'Hard-coded OAuth state or nonce',
     severity: Severity.Medium,
