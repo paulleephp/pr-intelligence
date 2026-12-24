@@ -1,4 +1,4 @@
-import type { Pattern } from '@/types/diff/pattern'
+import type { AuthCheckChange } from '@/types/diff/pattern'
 
 /** The four verdicts, as the labels in the case file spell them. */
 export const VERDICTS = [
@@ -12,6 +12,18 @@ export type Verdict = (typeof VERDICTS)[number]
 /** What the run records when there is no verdict: declined, unreadable, or the call failed. */
 export type NoVerdict = 'refusal' | 'invalid' | 'error'
 
+/** Where the flagged line is (S7.2-T19): only what locates it; the rule and file are the case's. */
+export interface FrozenFinding {
+  /** The flagged line, trimmed. */
+  evidence: string
+  /** R002 only: whether the check was removed or changed. */
+  change?: AuthCheckChange
+  /** The line in the new file, for an added line. */
+  line?: number
+  /** The line in the old file, for a removed line. */
+  oldLine?: number
+}
+
 /** One frozen case (data/part2-cases.jsonl): a finding, its file's patch and both labels. */
 export interface FrozenCase {
   n: number
@@ -20,10 +32,8 @@ export interface FrozenCase {
   mergeCommitSha?: string
   handWrittenId?: string
   ruleId: string
-  condition: string
   filename: string
-  line?: number
-  finding: Pattern
+  finding: FrozenFinding
   patch: string
   title: string
   /** Cut at 1,000 characters and secret-scanned when the set was frozen; absent when empty. */
@@ -31,29 +41,30 @@ export interface FrozenCase {
   descriptionHandWritten?: boolean
   /** The label with the title and description, which the prompt includes. */
   label: Verdict
-  /** The label from the snippet alone. */
+  /** The label from the snippet alone; not scored since S7.2-T19, kept for what replaces it. */
   labelSnippetOnly: Verdict
   reason: string
 }
 
-/** What Claude sees for one case. */
+/** What Claude sees for one case: the PR's text, the area and the marked snippet, no claim of ours. */
 export interface CaseInput {
   title: string
   description?: string
-  ruleId: string
-  condition: string
+  area: string
   filename: string
+  /** Where the marked line is, e.g. "removed, line 365 of the old file". */
+  flagged: string
   snippet: string
 }
 
 export interface CaseExpected {
   label: Verdict
-  labelSnippetOnly: Verdict
 }
 
 export interface CaseMetadata {
   n: number
   source: string
+  ruleId: string
   context: number
   reason: string
   /** Present when the description was left out because it may hold a secret. */
@@ -93,7 +104,6 @@ interface RecordBase {
   ruleId: string
   context: number
   label: Verdict
-  labelSnippetOnly: Verdict
   /** Only the scores that apply: confident_wrong is absent unless the label is a real risk. */
   scores: Record<string, number>
 }

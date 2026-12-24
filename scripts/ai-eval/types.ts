@@ -53,5 +53,7 @@ export interface PatchLine {
   text: string
   marker: string
   newLine: number
+  /** The line in the old file, for removed and unchanged lines (S7.2-T19). */
+  oldLine?: number
   hunk: number
 }

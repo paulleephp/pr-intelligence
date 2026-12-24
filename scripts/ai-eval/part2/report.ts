@@ -97,7 +97,6 @@ export const summarizeRun = (records: RunRecord[], ratings?: Record<string, numb
   cases: records.length,
   context: records[0]?.context,
   ...accuracy(records, (r) => r.label),
-  accuracySnippetOnly: accuracy(records, (r) => r.labelSnippetOnly).accuracy,
   accuracyByRule: byRule(records),
   unclearRate: share(
     countWhere(records, (r) => r.verdict === 'unclear-from-diff'),

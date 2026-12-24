@@ -24,7 +24,7 @@ const printPlan = (cases: EvalCase[], context: number): void => {
   console.log(`  ${commandLine()} < (system text + case)`)
   for (const { input, metadata } of cases) {
     const chars = messageFor(input, context).length
-    console.log(`  #${metadata.n} ${input.ruleId} ${input.filename} (${chars} characters)`)
+    console.log(`  #${metadata.n} ${metadata.ruleId} ${input.filename} (${chars} characters)`)
   }
 }
 
@@ -67,10 +67,9 @@ const askCase = async (evalCase: EvalCase, context: number): Promise<RunRecord> 
   const base = {
     n: metadata.n,
     source: metadata.source,
-    ruleId: input.ruleId,
+    ruleId: metadata.ruleId,
     context: metadata.context,
     label: expected.label,
-    labelSnippetOnly: expected.labelSnippetOnly,
   }
   try {
     const output = await assess(input, context)
