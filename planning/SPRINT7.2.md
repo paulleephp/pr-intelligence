@@ -128,7 +128,7 @@ Not in scope: R002 still reports only the first match per file (`authPatterns: P
 After it merges, new findings from that PR need new Part 2 cases with labels the user confirms (boba asks the user how).
 Blocked by: nothing.
 
-## S7.2-T15. R002 reports every removed check, not just the first per file (boba; design galbi D27; frontend takoyaki; tests kimchi); added by the user, 2026-12-24
+## S7.2-T15. R002 reports every removed check, not just the first per file (boba; design galbi D27; frontend takoyaki; tests kimchi); added by the user, 2026-12-24 — **step 1 merged (#228, 2026-12-24)**
 Why (user): "removing 1 is very differently nuanced than removing 20." Today `authPatterns: Pattern | null` keeps only the first R002 match in a file.
 1. **Backend (boba):** `CodeAnalysis.authPatterns` becomes a list of every removed or changed check in the file, each with its own line and evidence; the aggregate findings and the rule counts include each one. Touches the conflict-prone `lib/types/pr/metadata.ts` and `lib/schemas/pr-analysis.ts`. No empty-list or null slots in the response (absence means not found).
    **For D27 (galbi, #226):** each R002 entry also says whether the check was removed or changed, and a removed one carries its line number in the old file (today findings on removed lines have no line). Field names are boba's; the UI labels them "Old line 88" and "Line 52".
@@ -146,7 +146,7 @@ Blocked by: nothing (`part2/` doesn't overlap #224).
 
 ## S7.2-T17. Summary counts once per rule per file (boba; tests kimchi; for D28); added 2026-12-24
 D28 (#230) counts every total once per rule per file. In the response: `aggregate.totalFindings`, `severityCounts` and `ruleCounts[].count` count a rule once per file (as before S7.2-T15; R008 stays 1 per PR), and each rule count also says how many checks it covers (e.g. `checks: 80`, left out when equal to `count`; `count` is already the number of files), for hints like "80 auth checks in 20 files". Per-file numbers (D27's "20 checks removed", the Changed files hint "20 auth checks") are counted on the page from `aggregate.findings`, as D27 already groups lines there (banh-mi). `aggregate.findings` keeps every check. Overall risk and files by severity are unchanged.
-Blocked by: #228 merged.
+Blocked by: nothing (#228 merged). **In review: #231.**
 
 ## S7.2-T12. Remove the unused `tailwind.config.ts` (boba, XS); added by the user, 2026-12-24 — **merged (#222, 2026-12-24)**
 Tailwind 4 is configured in `app/globals.css` (`@import "tailwindcss"`, `@theme`) and reads no JS config without `@config`; the file is an empty Tailwind 3 leftover. Remove it and its `.dockerignore` line. No change to the site; `npm run build` and `npm run check` pass.
