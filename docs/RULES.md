@@ -16,20 +16,22 @@ Other changed files, such as config, `.env`, migrations, dependency manifests, C
 
 ## Rules in use
 
-| Rule | Flags | Severity | Looks at |
-|------|-------|----------|----------|
-| R001 | Authentication files modified | low | Path |
-| R002 | Authentication check potentially removed | high | Code |
-| R007 | Private key, API key or password | critical | Code |
-| R008 | Review size: a large PR | low, medium or high | Whole PR |
-| R010 | Test files removed | medium | Path |
-| R012 | Insecure crypto algorithm | high | Code |
-| R013 | Password hashing changed | medium | Code |
-| R014 | Security-sensitive path modified | low | Path |
-| R015 | Unsafe navigation: `window.location` set from a dynamic value | high | Code |
-| R016 | Dangerous code execution or DOM sink | high | Code |
+| Rule | Flags | Severity | Looks at | OWASP Top 10:2025 | CWE |
+|------|-------|----------|----------|-------------------|-----|
+| R001 | Authentication files modified | low | Path | A07 (points at code to review) | — |
+| R002 | Authentication check potentially removed | high | Code | A01 Broken Access Control | CWE-862, CWE-285 |
+| R007 | Private key, API key or password | critical | Code | A07 Authentication Failures; A04 for keys | CWE-798, CWE-321 |
+| R008 | Review size: a large PR | low, medium or high | Whole PR | — | — |
+| R010 | Test files removed | medium | Path | — | — |
+| R012 | Insecure crypto algorithm | high | Code | A04 Cryptographic Failures | CWE-327, CWE-328 |
+| R013 | Password hashing changed | medium | Code | A04 (points at code to review) | CWE-916 |
+| R014 | Security-sensitive path modified | low | Path | A04, A07 (points at code to review) | — |
+| R015 | Unsafe navigation: `window.location` set from a dynamic value | high | Code | A05 Injection | CWE-79 |
+| R016 | Dangerous code execution or DOM sink | high | Code | A05 Injection | CWE-95, CWE-79, CWE-78 |
 
 The rule table lives in `lib/diff/util/risk-scoring.ts`.
+
+The OWASP and CWE columns say which weakness each finding relates to (user, 2026-12-25). They're our own mapping, not an official OWASP list. A rule covers only part of its category (A05 also covers SQL injection, for example). "Points at code to review" means the rule flags a place worth a look, not a weakness in itself. R008 and R010 are about the review, not a weakness.
 
 ### R001: authentication files modified
 A changed file whose path has an auth keyword at the start of a folder or file name, such as `auth/`, `login.ts`, `session/`, `permissions/`, `sign-in/` or `AuthProvider.tsx`. Since December 2026 (S7-T39) it also matches a keyword in a Next.js route group (`app/(auth)/page.tsx`) and a camelCase word mid-name (`useAuth.ts`, `getSession.ts`). `author.ts` isn't flagged.

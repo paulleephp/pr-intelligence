@@ -211,7 +211,7 @@ A PR that changes only files under `design/` doesn't need the `images` or `terra
 | R025 | Open CORS with credentials: `origin: '*'` or `origin: true` with `credentials: true` (same line or same `cors(` call in the hunk); `Access-Control-Allow-Origin` set from the request's `Origin` header | A01, CWE-942 | medium |
 - Order: R020, R021, R022, R024, R023, R025 (most useful first). Each PR adds its rule everywhere rules are listed (rule table, CodeAnalysis, aggregator, `docs/architecture.svg`), with hand checks like #243's.
 - Not sent to AI (Part 2 / "Ask Claude") unless the user decides otherwise.
-- Every PR description: no outside repos. mochi adds RULES.md and KNOWN-LIMITATIONS at each merge.
+- Every PR description: no outside repos. mochi adds RULES.md (with its OWASP and CWE columns) and KNOWN-LIMITATIONS at each merge.
 **Tests (kimchi), per rule:** flagged and not-flagged lines from the table (e.g. R020: `` query(`SELECT * FROM t WHERE id = ${id}`) `` flagged, `` sql`SELECT … ${id}` `` and `query('SELECT … WHERE id = ?', [id])` not; R023: `const token = Math.random().toString(36)` flagged, `const jitter = Math.random() * 100` not), one finding per file, and a rule-eval case.
 
 ## S7.2-T12. Remove the unused `tailwind.config.ts` (boba, XS); added by the user, 2026-12-24 — **merged (#222, 2026-12-24)**
