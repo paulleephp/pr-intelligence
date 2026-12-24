@@ -1,49 +1,104 @@
-// One request per case, with #205's settings (constants.ts). The client reads the key from the user's shell (ANTHROPIC_API_KEY, or an `ant auth login`
-// profile); nothing here reads, prints or stores it.
-import Anthropic from '@anthropic-ai/sdk'
-import { EFFORT, FALLBACK_BETA, MAX_TOKENS, MODEL } from './constants'
+// One `claude -p` call per case, on the user's Claude plan through Claude Code, which is already
+// signed in. Nothing here reads, sets or prints a key. The prompt goes in on stdin as one user
+// message, the system text and then the case, as S7-T3 hands them over to a visitor.
+import { spawn } from 'node:child_process'
+import { tmpdir } from 'node:os'
+import { z } from 'zod'
+import { CALL_TIMEOUT_MS, EFFORT, MODEL, NEUTRAL_SYSTEM_PROMPT } from './constants'
 import { buildCaseMessage, systemPrompt } from './prompt'
 import type { CaseInput, CaseOutput } from './types'
 import { parseVerdict } from './verdict'
 
-export const createClient = (): Anthropic => new Anthropic()
+/** Claude Code's flags: no tools, MCP servers, skills, CLAUDE.md or saved session. */
+export const CLAUDE_ARGS = [
+  '-p',
+  '--output-format',
+  'json',
+  '--model',
+  MODEL,
+  '--effort',
+  EFFORT,
+  '--system-prompt',
+  NEUTRAL_SYSTEM_PROMPT,
+  '--tools',
+  '',
+  '--strict-mcp-config',
+  '--disable-slash-commands',
+  '--safe-mode',
+  '--no-session-persistence',
+]
 
-/** The request for one case, also used to count its input tokens before the run. */
-export const requestFor = (input: CaseInput, context: number) => ({
-  model: MODEL,
-  system: systemPrompt(context),
-  messages: [{ role: 'user' as const, content: buildCaseMessage(input) }],
+/** The one user message for a case: the system text, then the case. */
+export const messageFor = (input: CaseInput, context: number): string =>
+  `${systemPrompt(context)}\n\n${buildCaseMessage(input)}`
+
+// The parts of Claude Code's `--output-format json` result that the run records.
+const modelUsageSchema = z.object({ outputTokens: z.number() })
+const resultSchema = z.object({
+  is_error: z.boolean(),
+  subtype: z.string(),
+  result: z.string().optional(),
+  stop_reason: z.string().nullish(),
+  total_cost_usd: z.number(),
+  usage: z.object({
+    input_tokens: z.number(),
+    output_tokens: z.number(),
+    cache_creation_input_tokens: z.number().optional(),
+    cache_read_input_tokens: z.number().optional(),
+  }),
+  modelUsage: z.record(z.string(), modelUsageSchema).optional(),
 })
+type ClaudeResult = z.infer<typeof resultSchema>
 
-export const assess = async (
-  client: Anthropic,
-  input: CaseInput,
-  context: number,
-): Promise<CaseOutput> => {
-  const started = performance.now()
-  const response = await client.beta.messages.create({
-    ...requestFor(input, context),
-    max_tokens: MAX_TOKENS,
-    output_config: { effort: EFFORT },
-    betas: [FALLBACK_BETA],
-    fallbacks: 'default',
+// Runs in the system's temp folder, away from the repo, so no project settings or git status
+// reach the call. The variables that would point Claude Code at another key, token or server
+// are left out of the child's environment, unread, so it uses the Claude plan it is signed in to.
+const runClaude = (message: string): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const {
+      ANTHROPIC_API_KEY: _key,
+      ANTHROPIC_AUTH_TOKEN: _token,
+      ANTHROPIC_BASE_URL: _baseUrl,
+      ...env
+    } = process.env
+    const child = spawn('claude', CLAUDE_ARGS, { cwd: tmpdir(), env, timeout: CALL_TIMEOUT_MS })
+    let stdout = ''
+    let stderr = ''
+    child.stdout.on('data', (chunk) => {
+      stdout += chunk
+    })
+    child.stderr.on('data', (chunk) => {
+      stderr += chunk
+    })
+    child.on('error', reject)
+    child.on('close', (code, signal) => {
+      if (code === 0) resolve(stdout)
+      else reject(new Error(`claude -p failed (${signal ?? `exit ${code}`}): ${stderr || stdout}`))
+    })
+    child.stdin.end(message)
   })
-  // The usage lists one fallback_message entry per fallback model that ran.
-  const fellBack = (response.usage.iterations ?? []).some(
-    (entry) => entry.type === 'fallback_message',
-  )
+
+/** The model that wrote the answer: the one with the most output tokens. */
+const servedByOf = ({ modelUsage }: ClaudeResult): string =>
+  Object.entries(modelUsage ?? {}).sort(
+    ([, a], [, b]) => b.outputTokens - a.outputTokens,
+  )[0]?.[0] ?? MODEL
+
+export const assess = async (input: CaseInput, context: number): Promise<CaseOutput> => {
+  const started = performance.now()
+  const result = resultSchema.parse(JSON.parse(await runClaude(messageFor(input, context))))
+  if (result.is_error) throw new Error(`claude -p: ${result.subtype}: ${result.result ?? ''}`)
   const usage = {
-    ...(response.stop_reason && { stopReason: response.stop_reason }),
-    servedBy: response.model,
-    ...(fellBack && { fallback: true as const }),
-    inputTokens: response.usage.input_tokens,
-    outputTokens: response.usage.output_tokens,
+    ...(result.stop_reason && { stopReason: result.stop_reason }),
+    servedBy: servedByOf(result),
+    inputTokens: result.usage.input_tokens,
+    cacheCreationInputTokens: result.usage.cache_creation_input_tokens ?? 0,
+    cacheReadInputTokens: result.usage.cache_read_input_tokens ?? 0,
+    outputTokens: result.usage.output_tokens,
+    costUsd: result.total_cost_usd,
     durationMs: Math.round(performance.now() - started),
   }
-  if (response.stop_reason === 'refusal') return { verdict: 'refusal', ...usage }
-  const text = response.content
-    .flatMap((block) => (block.type === 'text' ? [block.text] : []))
-    .join('\n')
-  const { verdict, explanation } = parseVerdict(text)
+  if (result.stop_reason === 'refusal') return { verdict: 'refusal', ...usage }
+  const { verdict, explanation } = parseVerdict(result.result ?? '')
   return { verdict, ...(explanation && { explanation }), ...usage }
 }

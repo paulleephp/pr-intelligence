@@ -67,11 +67,14 @@ export interface CaseOutput {
   stopReason?: string
   /** The model that answered. */
   servedBy: string
-  /** Present when a fallback model answered after a decline. */
-  fallback?: true
+  /** Input tokens not read from or written to the cache. */
   inputTokens: number
+  cacheCreationInputTokens: number
+  cacheReadInputTokens: number
   outputTokens: number
-  /** The request's wall-clock time, retries included. */
+  /** Claude Code's total_cost_usd for the call. */
+  costUsd: number
+  /** The call's wall-clock time, retries included. */
   durationMs: number
 }
 

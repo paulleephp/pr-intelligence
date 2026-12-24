@@ -1,0 +1,68 @@
+// The upload step: logs data/part2-run<k>.jsonl, written by run.ts, as the run's Braintrust
+// experiment, one row per case with the scores run.ts worked out. Then it adds the human-review
+// score to the project and writes data/part2-run<k>-experiment.json for ratings-cli.mts. Nothing
+// is sent to Claude here.
+import { init } from 'braintrust'
+import { DATA_FILES_PART2, readJsonl, writeJson } from '../data-files'
+import { readCases, toEvalCases } from './cases'
+import { BRAINTRUST_PROJECT, MODEL } from './constants'
+import { ensureHumanReviewScore } from './human-review'
+import { EVAL_PROMPT_VERSION } from './prompt'
+import type { RunRecord } from './types'
+
+/** The record's answer as Claude gave it: everything but the case's own fields and scores. */
+const outputOf = ({
+  n: _n,
+  source: _source,
+  ruleId: _ruleId,
+  context: _context,
+  label: _label,
+  labelSnippetOnly: _labelSnippetOnly,
+  scores: _scores,
+  ...output
+}: RunRecord) => output
+
+export const uploadPart2 = async (run: number): Promise<void> => {
+  const records = readJsonl<RunRecord>(DATA_FILES_PART2.run(run))
+  const context = records[0]?.context
+  if (context === undefined) throw new Error(`No answers in ${DATA_FILES_PART2.run(run)}.`)
+  if (!process.env.BRAINTRUST_API_KEY)
+    throw new Error('Set BRAINTRUST_API_KEY in your shell first.')
+  // The same cases run.ts sent, rebuilt from the frozen set, so each row shows what Claude saw.
+  const cases = new Map(toEvalCases(readCases(), context).map((c) => [c.metadata.n, c]))
+  // A --limit run has fewer records than cases; its name says so, as the run's file doesn't.
+  const limit = records.length < cases.size ? records.length : undefined
+  const experiment = init({
+    project: BRAINTRUST_PROJECT,
+    experiment: `part2-run${run}-context${context}-prompt${EVAL_PROMPT_VERSION}${limit ? `-limit${limit}` : ''}`,
+    metadata: {
+      model: MODEL,
+      context,
+      run,
+      promptVersion: EVAL_PROMPT_VERSION,
+      ...(limit && { limit }),
+    },
+  })
+  for (const record of records) {
+    const evalCase = cases.get(record.n)
+    if (!evalCase) throw new Error(`Case #${record.n} isn't in ${DATA_FILES_PART2.cases}.`)
+    const failed = record.verdict === 'error'
+    experiment.log({
+      input: evalCase.input,
+      output: failed ? null : outputOf(record),
+      expected: evalCase.expected,
+      scores: record.scores,
+      metadata: { ...evalCase.metadata },
+      ...(failed && { error: record.explanation }),
+    })
+  }
+  await experiment.flush()
+  const summary = await experiment.summarize()
+  if (summary.projectId) await ensureHumanReviewScore(summary.projectId)
+  writeJson(DATA_FILES_PART2.experiment(run), {
+    name: summary.experimentName,
+    ...(summary.experimentId && { id: summary.experimentId }),
+    ...(summary.experimentUrl && { url: summary.experimentUrl }),
+  })
+  console.log(`Experiment: ${summary.experimentUrl ?? summary.experimentName}`)
+}
