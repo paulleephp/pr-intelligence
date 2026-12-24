@@ -197,6 +197,7 @@ A PR that changes only files under `design/` doesn't need the `images` or `terra
 - **Known limitations** (mochi adds to KNOWN-LIMITATIONS.md at merge): `state` or `nonce` set in an object (`{ state: 'abc', client_id }`), a URL built over several lines, and a literal generated elsewhere at build time aren't caught.
 **Tests (kimchi):** the case's line → flagged; `state=${crypto.randomUUID()}` → not flagged; `?state=open&per_page=100` → not flagged; `nonce=abc` with `response_type=code` → flagged; one finding per file with two matching lines. A rule-eval case too.
 **PR description:** don't name the outside repo or its PR (AGENTS.md).
+- **Code passes review (banh-mi, edbb87d, 2026-12-25)**, with R019 to be added to `docs/architecture.svg`'s code-rule list; kimchi's tests next. Extra known limitations for mochi at merge: `&amp;state=` in HTML-escaped strings, and a `URLSearchParams` string without `?` or `&` before `state`. R019 isn't in Part 2's sent rules (`SENT_RULES`, `areas.ts`); whether to add it is the user's call.
 
 ## S7.2-T12. Remove the unused `tailwind.config.ts` (boba, XS); added by the user, 2026-12-24 — **merged (#222, 2026-12-24)**
 Tailwind 4 is configured in `app/globals.css` (`@import "tailwindcss"`, `@theme`) and reads no JS config without `@config`; the file is an empty Tailwind 3 leftover. Remove it and its `.dockerignore` line. No change to the site; `npm run build` and `npm run check` pass.
