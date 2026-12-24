@@ -65,7 +65,7 @@ export function CheckFiles({ findings }: CheckFilesProps) {
         return (
           <div key={file.filename} className="px-3 pt-2.5 pb-3">
             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-xs">
-              <span className="min-w-0 font-mono">
+              <span className="min-w-0 font-mono [overflow-wrap:anywhere]">
                 <BreakablePath filename={file.filename} />
               </span>
               <span
