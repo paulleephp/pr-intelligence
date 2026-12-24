@@ -123,7 +123,7 @@ describe('summarizeRun', () => {
   })
 
   it('adds the ratings only when given', () => {
-    const ratings = { useful: 2, obvious: 1, wrong: 0 }
+    const ratings = { useful: 2, 'partly-useful': 3, obvious: 1, wrong: 0 }
 
     expect(summarizeRun(RUN)).not.toHaveProperty('ratings')
     expect(summarizeRun(RUN, ratings).ratings).toEqual(ratings)

@@ -97,7 +97,8 @@ describe('ratingOf', () => {
 
   it.each([
     [1, 'useful'],
-    [0.5, 'obvious'],
+    [0.67, 'partly-useful'],
+    [0.33, 'obvious'],
     [0, 'wrong'],
   ] as const)('reads %s as %s', (value, rating) => {
     expect(ratingOf(row(value))).toEqual({ n: 7, rating })
@@ -116,6 +117,7 @@ describe('ratingOf', () => {
     ['no rating', row(undefined)],
     ['a null rating', row(null)],
     ['an unknown rating value', row(0.25)],
+    ['the old three-level obvious value', row(0.5)],
     ['no scores', { metadata: { n: 7 } }],
     ['no metadata', { scores: { rating: 1 } }],
     ['no n in the metadata', { metadata: {}, scores: { rating: 1 } }],

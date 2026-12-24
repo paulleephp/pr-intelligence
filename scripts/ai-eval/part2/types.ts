@@ -104,5 +104,5 @@ export interface RatingRecord {
   rating: Rating
 }
 
-export const RATINGS = ['useful', 'obvious', 'wrong'] as const
+export const RATINGS = ['useful', 'partly-useful', 'obvious', 'wrong'] as const
 export type Rating = (typeof RATINGS)[number]
