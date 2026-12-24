@@ -44,3 +44,38 @@ export const IMPORT_LINE = verboseRegex`
     \s* (?: [;,] \s* )? $           # then ; or , and nothing else
   )
 `
+
+// One name with an inline type modifier, maybe renamed: `type ChildProcess`, `type A as B`.
+const INLINE_TYPE_NAME = verboseRegex`
+  type \s+ [\w$]+
+  (?: \s+ as \s+ [\w$]+ )?
+`
+
+// An import or re-export of types only, which never runs: R012, R013 and R016 ignore it, even as
+// a file's only match (lib/diff/util/first-use.ts). A type alias (`export type Algo = …`) isn't one.
+// An import over several lines is tested as its lines joined with spaces.
+export const TYPE_ONLY_IMPORT = verboseRegex`
+  ^ \s*
+  (?:
+    import \s+ type \b              # import type
+    (?!                             # but not a value named type: import type from "y"
+      \s* (?: , | from \b | = )
+    )
+    | export \s+ type \s*           # or export type, then braces or a star:
+    (?: \{ | \* )                   #   export type { T } or export type * from
+    | (?: import | export ) \s* \{  # or an import or re-export whose every name is a type:
+    \s* ${INLINE_TYPE_NAME}         #   import { type A, type B as C } from "y"
+    (?:
+      \s* , \s* ${INLINE_TYPE_NAME}
+    )*
+    \s* (?: , \s* )? \}
+  )
+`
+
+// The first line of an import or re-export whose braces close on a later line.
+export const OPEN_BRACES_IMPORT = verboseRegex`
+  ^ \s*
+  (?: import | export ) \b
+  [^{}]* \{                         # up to the opening brace
+  [^}]* $                           # and no closing brace after it
+`
