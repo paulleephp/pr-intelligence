@@ -171,7 +171,7 @@ Blocked by: #231 (S7.2-T17) merged.
 Sizes on the motivating PR: 44 files, 118 KB of patches; the non-test JS/TS part is 30 files, 72 KB (about 20k tokens), fine for the eval.
 **Not in this task:** the product's prompt (S7-T1, S7-T3). Whether "Ask Claude" also points at lines only and sends whole PRs is the user's decision; 72 KB is over its planned 30 KB limit.
 
-## S7.2-T20. R012, R013 and R016 point at the use, not the import (boba; tests kimchi); decided by the user, 2026-12-24 — **in review: #238**
+## S7.2-T20. R012, R013 and R016 point at the use, not the import (boba; tests kimchi); decided by the user, 2026-12-24 — **merged (#238, 2026-12-24)**
 These rules give one finding per file at the first matching added line, which was usually the import (`import bcrypt from "bcrypt"`), so a reader (and Claude, in Part 2 case #17) never saw `bcrypt.hash(password, 10)`. They now point at the first matching line that isn't an import, re-export or `require` line (single-line or spread over several lines; `IMPORT_LINE` in `lib/diff/regex/import.ts`, `lib/diff/util/first-use.ts`). If every match is an import, the finding stays on the first one, so no file loses its finding (R016's `child_process` import still catches `cp.exec(cmd)`). Finding IDs carry the line, so these IDs change where the import comes first. Side effects, accepted: a lone `name,` line (e.g. an array item) is passed over like an import line; `require(name)` with an unquoted name counts as a use. R015 shares the code; its patterns never match an import.
 
 ## S7.2-T21. CI skips the image build and the Terraform checks on design-only PRs (boba prepares, the user pushes); asked by the user, 2026-12-24
