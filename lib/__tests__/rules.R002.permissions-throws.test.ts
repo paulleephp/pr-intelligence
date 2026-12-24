@@ -1,45 +1,14 @@
 /**
- * R002 additions in S7.2-T14 (lib/diff/regex/auth-check.ts, lib/diff/code.ts):
- * `has(Any|All)Permission(s)(` joins AUTH_CHECK_PATTERNS, and REMOVED_AUTH_CHECK_PATTERNS catch a
- * removed `throw new Unauthorized/Forbidden…`. A throw counts only on removed lines, and only when
- * the file has more removed than added throws, so an edit in place doesn't flag.
+ * R002 in S7.2-T14 (lib/diff/regex/auth-check.ts, lib/diff/code.ts): REMOVED_AUTH_CHECK_PATTERNS
+ * catch a removed `throw new Unauthorized/Forbidden…`. A throw counts only on removed lines, and
+ * only when the file has more removed than added throws, so an edit in place doesn't flag. The
+ * permission and access calls are in rules.R002.access-calls.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { code, codeRuleIds } from './fixtures/rules'
 
 const removedMessage = (quoted: string) =>
   `Authentication/authorization check removed in src/a.ts: "${quoted}"`
-
-describe('R002 - any/all permission checks (S7.2-T14)', () => {
-  it.each([
-    ["-if (!user.hasAnyPermission(['read', 'write'])) {", 'hasAnyPermission('],
-    ['-  if (!hasAllPermissions(perms)) return', 'hasAllPermissions('],
-    ['-if (!acl.hasAllPermission (list)) {', 'hasAllPermission ('],
-    ['-if (!ctx.user?.hasAnyPermissions([X])) {', 'hasAnyPermissions('],
-  ])('flags removed line %s as "check removed", quoting %j', (patch, quoted) => {
-    const finding = code(patch).authPatterns
-
-    expect(finding).toMatchObject({ ruleId: 'R002', severity: 'high' })
-    expect(finding?.message).toBe(removedMessage(quoted))
-    expect(finding?.evidence).toBe(patch.slice(1).trim())
-  })
-
-  it.each(["+if (user.hasAnyPermission(['admin'])) {", '+if (USER.HASALLPERMISSIONS(LIST)) {'])(
-    'flags added line %s as "logic changed"',
-    (patch) => {
-      expect(code(patch).authPatterns?.message).toContain('logic changed')
-    },
-  )
-
-  it.each([
-    "-if (!user.hasAnyRole(['admin'])) {",
-    '-const hasAnyPermissionCache = new Map()',
-    '-if (!rehasAnyPermission(list)) {',
-    '-if (!user.hasSomePermissions(list)) {',
-  ])("doesn't flag %s", (patch) => {
-    expect(codeRuleIds(patch)).not.toContain('R002')
-  })
-})
 
 describe('R002 - removed unauthorized/forbidden throws (S7.2-T14)', () => {
   describe('a net removal', () => {
