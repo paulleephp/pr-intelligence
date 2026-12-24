@@ -188,16 +188,7 @@ A PR that changes only files under `design/` doesn't need the `images` or `terra
 - **Follow-up merged (#242, 2026-12-25)**, the same lines as 6eebce9; the old `release-0.7.2-s7.2-t21` branch can be deleted by the user.
 **Acceptance:** on a design-only PR, `images` and `terraform` show as skipped and the PR can merge; a PR touching `design/` and anything else runs both; `deploy.yml` is unchanged in behaviour.
 
-## S7.2-T22. New rule R019: hard-coded OAuth `state` or `nonce` (boba; tests kimchi); asked by the user, 2026-12-25 — **passes review: #243**
-**Why:** found through Part 2 case #21: an added line built the login URL with fixed values, `` `${getAPIURL()}/users/login/?client_id=${oidClientID}&state=fj8o3n7bdy1op5&nonce=13sfaed52le09&redirect_uri=${redirectURL}` ``. A fixed `state` removes OAuth's login-CSRF protection and a fixed `nonce` removes OpenID Connect's replay protection. Neither the label nor Claude caught it. **ID:** R019, since R017 is retired and IDs are never reused.
-- **Flag** an added JS/TS line with `state=` or `nonce=` followed by a literal value (letters, digits, `-`, `_`; not `${…}`, not a variable), **only when the same line also has** `client_id=`, `redirect_uri=` or `response_type=`. Without that condition `?state=open` (GitHub's issues API) and UI `state=` values would be flagged.
-- One finding per file, at the first matching line, like R012, R013 and R016.
-- **Severity: medium (user, 2026-12-25).** OWASP calls a fixed `state` or `nonce` a CSRF flaw but leaves severity to the case; a comparable advisory (OAuth client without a `state` check) is rated moderate. It lets an attacker log a victim into the attacker's account, but isn't a direct bypass like a removed check (High).
-- Add R019 everywhere rules are listed (rule table, risk scoring, Part 2 areas if it's added there).
-- **Known limitations** (mochi adds to KNOWN-LIMITATIONS.md at merge): `state` or `nonce` set in an object (`{ state: 'abc', client_id }`), a URL built over several lines, and a literal generated elsewhere at build time aren't caught.
-**Tests (kimchi):** the case's line → flagged; `state=${crypto.randomUUID()}` → not flagged; `?state=open&per_page=100` → not flagged; `nonce=abc` with `response_type=code` → flagged; one finding per file with two matching lines. A rule-eval case too.
-**PR description:** don't name the outside repo or its PR (AGENTS.md).
-- **Code passes review (banh-mi, edbb87d, 2026-12-25)**, with R019 to be added to `docs/architecture.svg`'s code-rule list; kimchi's tests next. Extra known limitations for mochi at merge: `&amp;state=` in HTML-escaped strings; a `URLSearchParams` string without `?` or `&` before `state`; object forms such as `URLSearchParams({ state: 'x' })`; the OAuth parameter and the fixed value on different lines; a value with a percent-escape (`&state=abc%20def`). `&State=` isn't a gap: OAuth parameter names are case-sensitive. **Passes review with tests (banh-mi, 5a640a7, 2026-12-25)**, rule-eval cases 57–59; merge on green CI. R019 isn't in Part 2's sent rules (`SENT_RULES`, `areas.ts`); whether to add it is the user's call.
+## S7.2-T22. New rule R019: hard-coded OAuth `state` or `nonce` — **moved to v0.8 (user, 2026-12-25): needs more research first; `SPRINT8.md` S8-C3**
 
 ## S7.2-T23. Six new JS/TS rules from the OWASP Top 10 gaps — **moved to v0.8 (user, 2026-12-25): `SPRINT8.md` S8-C2**
 
