@@ -4,6 +4,9 @@
    numbers, so 20 removed checks aren't 20 near-identical rows. */
 
 /* The rule row as a disclosure, like the app's <details class="inset">. */
+.rule-open {
+  margin-top: 6px; /* like .rule; the app's space-y-1.5 */
+}
 .rule-open > summary {
   display: flex;
   justify-content: space-between;
