@@ -4,7 +4,7 @@ import { hasSecret } from '../eligibility'
 import type { PatchLine } from '../types'
 import { areaOf } from './areas'
 import { cutSnippetAcrossHunks } from './snippet'
-import type { CaseExpected, CaseInput, CaseMetadata, FrozenCase } from './types'
+import type { CaseExpected, CaseInput, CaseMetadata, FrozenCase, MarkedLine } from './types'
 
 /** S7-T16 Part 2: descriptions are cut at this length (already so in the frozen set). */
 const MAX_DESCRIPTION = 1_000
@@ -27,11 +27,13 @@ export const textHasSecret = (text: string, filename: string): boolean =>
     filename,
   )
 
-// Where the marked line is, in words, so Claude can match it to the snippet.
-const describeFlagged = ({ marker, newLine, oldLine }: PatchLine): string =>
-  marker === '-'
-    ? `removed, line ${oldLine} of the old file`
-    : `added, line ${newLine} of the new file`
+// Where the marked line is, so Claude can match it to the snippet.
+const markedLine = ({ marker, newLine, oldLine }: PatchLine): MarkedLine =>
+  marker === '-' ? { side: 'removed', number: oldLine ?? 0 } : { side: 'added', number: newLine }
+
+// Hand-written cases share a source, so each is its own PR.
+const prKey = ({ n, source }: FrozenCase): string =>
+  source === 'hand-written' ? `hand-written:${n}` : source
 
 // A wider snippet can reach a line the ±5 check never saw, so each width is checked again.
 // A description that may hold a secret is left out; a title or snippet stops the run.
@@ -48,17 +50,20 @@ const toEvalCase = (frozen: FrozenCase, context: number): EvalCase => {
   return {
     id: String(n),
     input: {
-      title,
-      ...(description && !dropped && { description }),
+      pr: { title, ...(description && !dropped && { description }) },
       area: areaOf(ruleId),
-      filename,
-      flagged: describeFlagged(snippet.flagged),
-      snippet: snippet.text,
+      finding: {
+        id: String(n),
+        file: filename,
+        line: markedLine(snippet.flagged),
+        snippet: snippet.text,
+      },
     },
     expected: { label: frozen.label },
     metadata: {
       n,
       source,
+      pr: prKey(frozen),
       ruleId,
       context,
       reason,

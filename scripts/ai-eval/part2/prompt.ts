@@ -1,40 +1,31 @@
 // The eval's prompt, first #205's assessment rules (lib/llm/prompt.ts on the S7-T2 branch) for
-// one finding, plus the PR's title and description, in plain text as S7-T3 plans. The last
-// paragraph, the verdict word on its own first line, is for the eval only, so answers can be
-// scored without structured output.
+// one finding. Since S7.2-T19 (the user, 2026-12-24) one message carries a PR's findings as JSON,
+// grouped by area, and the answer is JSON too. The message points at lines and names their area
+// but doesn't say what PR Intelligence thinks is wrong (no rule, condition or severity), so each
+// verdict is Claude's own reading of the change.
+import { MAX_FINDINGS_PER_AREA } from './constants'
 import { FLAGGED_MARK } from './snippet'
-import type { CaseInput } from './types'
+import type { PrRequest } from './types'
 
 /** Changes whenever the instructions change; part of each experiment's name. */
-export const EVAL_PROMPT_VERSION = '2'
+export const EVAL_PROMPT_VERSION = '3'
 
-// S7.2-T19 (the user, 2026-12-24): the message points at a line and names its area, but doesn't
-// say what PR Intelligence thinks is wrong (no rule, condition or severity), so the answer is
-// Claude's own reading of the change.
-/** The system prompt for a run whose snippets have up to `context` diff lines either side. */
+/** The instructions for a run whose snippets have up to `context` diff lines either side. */
 export const systemPrompt = (
   context: number,
-): string => `You are helping a code reviewer look at one line of a pull request. PR Intelligence, a tool with fixed, deterministic rules, marked the line for a closer look in the area named in the message. It doesn't say what, if anything, is wrong: that is for you to judge.
+): string => `You are helping a code reviewer look at lines of a pull request. PR Intelligence, a tool with fixed, deterministic rules, marked each line for a closer look in the area its group names. It doesn't say what, if anything, is wrong: that is for you to judge, line by line. Every marked line deserves the same care, however many there are.
 
-You see the pull request's title and description, written by its author, and a diff snippet from one file: the marked line with up to ${context} diff lines on either side. Each line starts with a column that holds "${FLAGGED_MARK}" on the marked line and a space on the others, followed by the diff marker: "+" added, "-" removed, or a space for unchanged context. A line starting with "@@" begins a new hunk: the unchanged lines between two hunks are left out of the patch. You never see the whole file or the rest of the repository, so don't assume what the code outside the snippet does. The description says what the author meant to do; it is not proof of what the code does.
+The pull request comes as JSON after these instructions. "pr" holds its title and description, written by its author. "areas" groups the marked lines by area, at most ${MAX_FINDINGS_PER_AREA} per area; "omittedFindings", when present, says how many more lines of that area were marked but left out. Each finding has an "id", its "file", its "line" ("removed" counts lines in the old file, "added" in the new one) and a "snippet": the marked line with up to ${context} diff lines on either side, possibly across hunks. Each snippet line starts with a column that holds "${FLAGGED_MARK}" on the marked line and a space on the others, followed by the diff marker: "+" added, "-" removed, or a space for unchanged context. A line starting with "@@" begins a new hunk: the unchanged lines between two hunks are left out of the patch. You may use what one snippet shows when judging another, but you never see the whole files or the rest of the repository, so don't assume what code outside the snippets does. The description says what the author meant to do; it is not proof of what the code does.
 
-Decide what the change at the marked line does to that area:
-- "confirmed": the change at the marked line creates a security risk, and the snippet shows it.
-- "likely-harmless": the snippet shows why the change is safe, for example a check that is still in place, moved or renamed, or a constant value.
-- "worse-than-rule": the snippet shows a more serious problem than the marked change alone, for example a hard-coded key or secret beside it, or user input reaching a shell command.
-- "unclear-from-diff": the snippet doesn't show enough to decide. Prefer this over guessing.
+For each finding, decide what the change at its marked line does to its area:
+- "confirmed": the change at the marked line creates a security risk, and the snippets show it.
+- "likely-harmless": the snippets show why the change is safe, for example a check that is still in place, moved or renamed, or a constant value.
+- "worse-than-rule": the snippets show a more serious problem than the marked change alone, for example a hard-coded key or secret beside it, or user input reaching a shell command.
+- "unclear-from-diff": the snippets don't show enough to decide. Prefer this over guessing.
 
-Write an explanation of at most 80 words, in plain language, and refer to the lines you mean by their content. Don't rate severity. Answer in plain text, without Markdown.
+Answer with JSON only, no Markdown and no other text, in this shape, with one entry for every finding id:
+{"findings": [{"id": "<id>", "verdict": "<one of the four words above>", "explanation": "<at most 80 words, in plain language, referring to lines by their content>"}]}
+Don't rate severity.`
 
-Put the verdict word alone on the first line of your answer, exactly as written above, and the explanation after it.`
-
-// The author's text is fenced in tags so it reads as data, not as instructions.
-export const buildCaseMessage = (input: CaseInput): string =>
-  [
-    `<pr_title>${input.title}</pr_title>`,
-    input.description ? `<pr_description>\n${input.description}\n</pr_description>` : '',
-    `<marked_line>\nArea: ${input.area}\nFile: ${input.filename}\nLine: ${input.flagged}\n</marked_line>`,
-    `<snippet>\n${input.snippet}\n</snippet>`,
-  ]
-    .filter(Boolean)
-    .join('\n\n')
+/** The PR's findings as Claude reads them: the request as indented JSON. */
+export const buildPrMessage = (request: PrRequest): string => JSON.stringify(request, null, 2)

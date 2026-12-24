@@ -12,3 +12,6 @@ export const RUN_CONTEXT: Record<number, number> = { 1: 5, 2: 15, 3: 5 }
 
 export const BRAINTRUST_PROJECT = 'pr-intelligence-ai-eval'
 export const MAX_CONCURRENCY = 5
+
+/** At most this many findings of one area go into a PR's message (the user, 2026-12-24). */
+export const MAX_FINDINGS_PER_AREA = 5

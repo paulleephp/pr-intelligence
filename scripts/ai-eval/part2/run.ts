@@ -1,10 +1,12 @@
-// One Part 2 run, the ask step: prints what would run, then (with --yes) sends each case to
-// `claude -p`, scores the answers here with the same scorers Braintrust shows, prints the token
-// and cost totals, and writes data/part2-run<k>.jsonl. No Braintrust: upload-cli.mts logs the
-// file as the run's experiment afterwards.
+// One Part 2 run, the ask step: prints what would run, then (with --yes) sends each PR's findings
+// to `claude -p` in one call (S7.2-T19), scores each answer here with the same scorers Braintrust
+// shows, prints the token and cost totals, and writes data/part2-run<k>.jsonl, one line per sent
+// case. No Braintrust: upload-cli.mts logs the file as the run's experiment afterwards.
 import { rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { DATA_DIR, DATA_FILES_PART2, writeJsonl } from '../data-files'
+import { type PrBatch, toPrBatches } from './batches'
+import { oncePerCall } from './calls'
 import { type EvalCase, readCases, toEvalCases } from './cases'
 import { assess, CLAUDE_ARGS, messageFor } from './claude'
 import { MAX_CONCURRENCY, MODEL, RUN_CONTEXT } from './constants'
@@ -17,14 +19,18 @@ const commandLine = (): string =>
     ' ',
   )
 
-const printPlan = (cases: EvalCase[], context: number): void => {
+const ids = (cases: EvalCase[]): string => cases.map((c) => `#${c.id}`).join(' ')
+
+const printPlan = (batches: PrBatch[], context: number): void => {
+  const sent = batches.reduce((count, batch) => count + batch.sent.length, 0)
   console.log(
-    `${cases.length} cases at ±${context} on ${MODEL}, one call each, on your Claude plan:`,
+    `${batches.length} PRs, ${sent} findings at ±${context} on ${MODEL}, one call per PR, on your Claude plan:`,
   )
-  console.log(`  ${commandLine()} < (system text + case)`)
-  for (const { input, metadata } of cases) {
-    const chars = messageFor(input, context).length
-    console.log(`  #${metadata.n} ${metadata.ruleId} ${input.filename} (${chars} characters)`)
+  console.log(`  ${commandLine()} < (system text + PR as JSON)`)
+  for (const batch of batches) {
+    const chars = messageFor(batch.request, context).length
+    console.log(`  ${batch.source}: ${ids(batch.sent)} (${chars} characters)`)
+    if (batch.omitted.length > 0) console.log(`    left out by the cap: ${ids(batch.omitted)}`)
   }
 }
 
@@ -35,13 +41,11 @@ const TOTAL_KEYS = [
   ['outputTokens', 'Output tokens'],
 ] as const
 
-const printTotals = (records: RunRecord[]): void => {
-  const answered = records.filter((r): r is RunRecord & CaseOutput => 'servedBy' in r)
+const printTotals = (records: RunRecord[], calls: number): void => {
+  const answered = oncePerCall(records)
   const total = (pick: (r: CaseOutput) => number): number =>
     answered.reduce((sum, r) => sum + pick(r), 0)
-  console.log(
-    `\nTotals for ${answered.length} of ${records.length} cases (failed calls have none):`,
-  )
+  console.log(`\nTotals for ${answered.length} of ${calls} calls (failed calls have none):`)
   for (const [key, label] of TOTAL_KEYS)
     console.log(
       `  ${label.padEnd(20)}${total((r) => r[key])
@@ -61,56 +65,65 @@ const scoreOf = (output: CaseOutput, { expected }: EvalCase): Record<string, num
     ),
   )
 
-/** Asks Claude about one case and turns the answer, or the failure, into its export line. */
-const askCase = async (evalCase: EvalCase, context: number): Promise<RunRecord> => {
-  const { input, expected, metadata } = evalCase
-  const base = {
-    n: metadata.n,
-    source: metadata.source,
-    ruleId: metadata.ruleId,
-    context: metadata.context,
-    label: expected.label,
-  }
+const baseOf = ({ expected, metadata }: EvalCase) => ({
+  n: metadata.n,
+  source: metadata.source,
+  ruleId: metadata.ruleId,
+  context: metadata.context,
+  label: expected.label,
+})
+
+/** Asks Claude about one PR and turns each sent case's answer, or the failure, into its line. */
+const askBatch = async (batch: PrBatch, context: number): Promise<RunRecord[]> => {
   try {
-    const output = await assess(input, context)
-    console.log(`  #${metadata.n} ${output.verdict}`)
-    return { ...base, ...output, scores: scoreOf(output, evalCase) }
+    const { usage, answers } = await assess(batch, context)
+    return batch.sent.map((evalCase) => {
+      const output: CaseOutput = { ...answers[evalCase.id], ...usage }
+      console.log(`  #${evalCase.id} ${output.verdict}`)
+      return { ...baseOf(evalCase), ...output, scores: scoreOf(output, evalCase) }
+    })
   } catch (error) {
-    console.log(`  #${metadata.n} error`)
-    return { ...base, verdict: 'error', explanation: String(error), scores: {} }
+    console.log(`  ${ids(batch.sent)} error`)
+    return batch.sent.map((evalCase) => ({
+      ...baseOf(evalCase),
+      verdict: 'error',
+      explanation: String(error),
+      scores: {},
+    }))
   }
 }
 
-/** Runs every case with at most MAX_CONCURRENCY calls at once. */
-const askAll = async (cases: EvalCase[], context: number): Promise<RunRecord[]> => {
+/** Runs every PR with at most MAX_CONCURRENCY calls at once. */
+const askAll = async (batches: PrBatch[], context: number): Promise<RunRecord[]> => {
   const records: RunRecord[] = []
-  const queue = [...cases]
+  const queue = [...batches]
   const worker = async (): Promise<void> => {
     for (let next = queue.shift(); next; next = queue.shift())
-      records.push(await askCase(next, context))
+      records.push(...(await askBatch(next, context)))
   }
-  await Promise.all(Array.from({ length: Math.min(MAX_CONCURRENCY, cases.length) }, worker))
+  await Promise.all(Array.from({ length: Math.min(MAX_CONCURRENCY, batches.length) }, worker))
   return records.sort((a, b) => a.n - b.n)
 }
 
+/** `limit` runs the first PRs only. */
 export const runPart2 = async (run: number, confirmed: boolean, limit?: number): Promise<void> => {
   const context = RUN_CONTEXT[run]
   if (!context) throw new Error('Pass --run 1, 2 or 3 (±5, ±15, ±5 again).')
   if (limit !== undefined && !(Number.isInteger(limit) && limit > 0))
     throw new Error('Pass --limit as a whole number above 0.')
   // Cut and secret-check every snippet, title and description before anything is sent.
-  const cases = toEvalCases(readCases(), context).slice(0, limit)
-  printPlan(cases, context)
+  const batches = toPrBatches(toEvalCases(readCases(), context)).slice(0, limit)
+  printPlan(batches, context)
   if (!confirmed) {
     console.log('Nothing was sent. Run again with --yes to start the run.')
     return
   }
   console.log('\nAnswers:')
-  const records = await askAll(cases, context)
+  const records = await askAll(batches, context)
   writeJsonl(DATA_FILES_PART2.run(run), records)
   // The previous upload's experiment holds the old answers; ratings-cli.mts must not read it.
   rmSync(join(DATA_DIR, DATA_FILES_PART2.experiment(run)), { force: true })
   console.log(`\nWritten: scripts/ai-eval/data/${DATA_FILES_PART2.run(run)}`)
-  printTotals(records)
+  printTotals(records, batches.length)
   console.log(`Next: node scripts/ai-eval/part2/upload-cli.mts --run ${run}`)
 }
