@@ -30,6 +30,30 @@
 .rule-body {
   border-top: 1px solid var(--surface-border);
 }
+/* D29: one sentence before the files says the rows are the PR's changes,
+   not ours, and explains only the signs the rule shows. Each sign sits on
+   its row's tint so the sentence reads as the rows' key. */
+.why {
+  margin: 0;
+  padding: 10px 12px 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.why .sign {
+  display: inline-block;
+  min-width: 1.25em;
+  border-radius: 3px;
+}
+.why .sign.removed {
+  background: var(--diff-removed-bg);
+}
+.why .sign.changed {
+  background: var(--diff-added-bg);
+}
+.why .sign.warn {
+  background: var(--diff-warning-bg);
+}
 
 /* One block per file, most findings first. */
 .file-block {
@@ -55,9 +79,10 @@
   font: 0.75rem / 1.5 var(--font-mono);
   overflow-wrap: anywhere;
 }
-/* The tally. One finding: plain faint text. Two or more: a filled pill in
-   High, R002's severity (hard-coded: only R002 reports every match), so 20
-   reads louder than 1 before any line is read. */
+/* The file's count of checks, the count only (D29: the signs show the kind).
+   One: plain faint text. Two or more: a filled pill in High, R002's severity
+   (hard-coded: only R002 reports every match), so 20 reads louder than 1
+   before any line is read. */
 .tally {
   flex: none;
   font-size: 0.75rem;
