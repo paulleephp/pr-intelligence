@@ -1,4 +1,4 @@
-// S7-T16 Part 2: `node scripts/ai-eval/part2/run-cli.mts --run <1|2|3> [--skip <n>] [--limit <n>]
+// S7-T16 Part 2: `node scripts/ai-eval/part2/run-cli.mts --run <1|2|3|4> [--skip <n>] [--limit <n>]
 // [--yes]`. Without --yes it only prints what would run. --skip leaves out the first n PRs and adds
 // to the run's file (selection.ts). Each case goes to `claude -p` on the user's Claude
 // plan, and the answers go to data/part2-run<k>.jsonl; upload-cli.mts sends them to Braintrust.

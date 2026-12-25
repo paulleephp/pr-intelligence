@@ -244,6 +244,10 @@ describe('compare', () => {
     expect(compare(first, second).differentPrompts).toEqual(['5', '6'])
   })
 
+  it('names the pair of runs it is given', () => {
+    expect(compare([], [], [3, 4]).runs).toEqual([3, 4])
+  })
+
   it("doesn't flag runs answered by the same prompt", () => {
     const run = [answer(1, 'confirmed', 'confirmed', { promptVersion: '6' })]
 

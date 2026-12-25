@@ -120,7 +120,7 @@ export const runPart2 = async (
   skip?: number,
 ): Promise<void> => {
   const context = RUN_CONTEXT[run]
-  if (!context) throw new Error('Pass --run 1, 2 or 3 (±5, ±15, ±5 again).')
+  if (!context) throw new Error('Pass --run 1, 2, 3 or 4 (±5, ±15, ±5 again, ±5 on prompt 6).')
   checkSelection(limit, skip)
   // Cut and secret-check every snippet, title and description before anything is sent.
   const all = toPrBatches(toEvalCases(readCases(), context), readPrFiles())
