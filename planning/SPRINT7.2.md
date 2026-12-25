@@ -128,7 +128,7 @@ Not in scope: R002 still reports only the first match per file (`authPatterns: P
 After it merges, new findings from that PR need new Part 2 cases with labels the user confirms (boba asks the user how).
 Blocked by: nothing.
 
-## S7.2-T15. R002 reports every removed check, not just the first per file (boba; design galbi D27; frontend takoyaki; tests kimchi); added by the user, 2026-12-24 — **step 1 merged (#228, 2026-12-24)**
+## S7.2-T15. R002 reports every removed check, not just the first per file (boba; design galbi D27; frontend takoyaki; tests kimchi); added by the user, 2026-12-24 — **step 1 merged (#228, 2026-12-24); step 3 merged (#232, 2026-12-25)**
 Why (user): "removing 1 is very differently nuanced than removing 20." Today `authPatterns: Pattern | null` keeps only the first R002 match in a file.
 1. **Backend (boba):** `CodeAnalysis.authPatterns` becomes a list of every removed or changed check in the file, each with its own line and evidence; the aggregate findings and the rule counts include each one. Touches the conflict-prone `lib/types/pr/metadata.ts` and `lib/schemas/pr-analysis.ts`. No empty-list or null slots in the response (absence means not found).
    **For D27 (galbi, #226):** each R002 entry also says whether the check was removed or changed, and a removed one carries its line number in the old file (today findings on removed lines have no line). Field names are boba's; the UI labels them "Old line 88" and "Line 52".
@@ -191,6 +191,15 @@ A PR that changes only files under `design/` doesn't need the `images` or `terra
 ## S7.2-T22. New rule R019: hard-coded OAuth `state` or `nonce` — **moved to v0.8 (user, 2026-12-25): needs more research first; `SPRINT8.md` S8-C3**
 
 ## S7.2-T23. Six new JS/TS rules from the OWASP Top 10 gaps — **moved to v0.8 (user, 2026-12-25): `SPRINT8.md` S8-C2**
+
+## S7.2-T24. Test and fixture files: no code rules, and R007 checks token formats only (boba; tests kimchi); decided by the user, 2026-12-25
+**Why:** testing #232, the user saw its test and fixture files marked High. R002's "route made public" pattern matches `@Public(` anywhere on an added line, so test strings (`f('a.ts', 'removed', 7, '@Public()', 'line')`) and a fixture comment became findings. More broadly, the code rules still run on test and fixture files, although test code is never sent to Claude and doesn't count toward review size.
+1. **Test and fixture files** (`isTestPath`: `__tests__/`, `test(s)/`, `e2e/`, `fixture(s)/`, `*.test.*`, `*.spec.*`) skip the code rules **R002, R012, R013, R015 and R016** (and the planned R019–R025 when they land). They're still listed in Changed files.
+2. **R007 in test and fixture files checks the known token formats only:** private key headers, AWS `AKIA…`, GitHub `ghp_…`/`github_pat_…`, Slack `xox…`, live Stripe `sk_live_…` and JWTs. A real one in a fixture or recorded response is a leak like any other. **Secret-sounding names with a quoted value** (`password: 'test1234'`) **stay skipped in tests:** tests hold them on purpose. Until now R007 skipped test files entirely. The user asked for close attention to both halves; S8-C4 evaluates them.
+3. **R002's open-route pattern matches only a decorator at the start of a line** (after leading whitespace): `  @Public()` counts; `'@Public()'` in a string or `@Public()` in a comment doesn't. Apply the same anchoring to the guard-decorator pattern if it has the same gap.
+4. **Unchanged:** R010 (test files removed); R001 and R014 (paths) still apply to test files.
+- Side effect, accepted: our own R007 tests contain fake tokens, so PRs touching them will show R007 findings; a reviewer checks the token is fake.
+**Tests (kimchi):** #232's `CheckFiles.test.tsx` lines and `check-fixtures.ts` comment → no finding; an `innerHTML` write and a removed `hasPermission(` in a `__tests__/` file → none; `ghp_…` and a private key header in a fixture → R007; `password: 'test1234'` in a test → none, but in `src/` → R007; `  @Public()` in a controller → R002, `'@Public()'` in a string in `src/` → none; rule-eval cases for each.
 
 ## S7.2-T12. Remove the unused `tailwind.config.ts` (boba, XS); added by the user, 2026-12-24 — **merged (#222, 2026-12-24)**
 Tailwind 4 is configured in `app/globals.css` (`@import "tailwindcss"`, `@theme`) and reads no JS config without `@config`; the file is an empty Tailwind 3 leftover. Remove it and its `.dockerignore` line. No change to the site; `npm run build` and `npm run check` pass.
