@@ -87,7 +87,7 @@ Every one of the 34 findings rated in each run (scale: `scripts/ai-eval/RATING-G
 - **Caveat:** runs 2 and 3 started from run 1's ratings (copied by a one-off script), and the user re-checked the rows that differed. So the ratings agree across runs partly by construction; the verdict agreement (0.971) does not have this problem.
 - **Open with the user:** the labels for #2 and #27; how the rating guide treats a specific likely-harmless reason; for v0.8, a "found more" score and a plain-Claude baseline (no findings given).
 
-### Part 2 run 4: prompt 6, ±5 (boba, 2026-12-25; #249)
+### Part 2 run 4: prompt 6, ±5 (boba, 2026-12-25; #249 passes review at bbaacd3)
 Same 34 findings. 26 answered, 23 correct among answered (0.885), $1.34; run 3 (prompt 5, ±5): 31 answered, 25 correct (0.806), $0.87. No refusals or errors.
 - **More "unclear":** 8 of 34, against 3 in run 3. Accuracy rises because it answers less, not because it gets more right.
 - **Agreement with run 3: 0.853 (29 of 34)**, against 0.971 between runs 1 and 3, so the prompt change is beyond run-to-run noise.
