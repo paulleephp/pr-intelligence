@@ -34,10 +34,12 @@ describe('PRSummary with R002 findingCount', () => {
     )
     const tile = screen.getByText('Risk findings').closest('div') as HTMLElement
 
-    expect(within(tile).getByText('5 auth checks in 2 files')).toBeInTheDocument()
+    expect(
+      within(tile).getByText('This PR removes or changes 5 auth checks in 2 files'),
+    ).toBeInTheDocument()
     expect(
       screen.getByText(
-        'Each rule counts once per file. The 5 auth checks removed or changed in 2 files are 2 High findings.',
+        'Each rule counts once per file. This PR removes or changes 5 auth checks in 2 files, so they count as 2 High findings.',
       ),
     ).toBeInTheDocument()
     expect(
@@ -45,10 +47,10 @@ describe('PRSummary with R002 findingCount', () => {
     ).toBeInTheDocument()
   })
 
-  it('says "is 1 High finding" for checks in one file', () => {
+  it('says "they count as 1 High finding" for checks in one file', () => {
     render(<PRSummary report={buildReport([removedChecks('src/a.ts', 3)])} />)
 
-    expect(screen.getByText(/in 1 file is 1 High finding\.$/)).toBeInTheDocument()
+    expect(screen.getByText(/in 1 file, so they count as 1 High finding\.$/)).toBeInTheDocument()
   })
 
   it('has no hint or note with one check per file', () => {
