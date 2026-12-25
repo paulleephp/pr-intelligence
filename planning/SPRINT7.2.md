@@ -128,7 +128,7 @@ Not in scope: R002 still reports only the first match per file (`authPatterns: P
 After it merges, new findings from that PR need new Part 2 cases with labels the user confirms (boba asks the user how).
 Blocked by: nothing.
 
-## S7.2-T15. R002 reports every removed check, not just the first per file (boba; design galbi D27; frontend takoyaki; tests kimchi); added by the user, 2026-12-24 — **step 1 merged (#228, 2026-12-24); step 3 merged (#232, 2026-12-25)**
+## S7.2-T15. R002 reports every removed check, not just the first per file (boba; design galbi D27; frontend takoyaki; tests kimchi); added by the user, 2026-12-24 — **step 1 merged (#228, 2026-12-24); step 3 merged (#232, 2026-12-25); D28 follow-up merged (#240, 2026-12-25); done**
 Why (user): "removing 1 is very differently nuanced than removing 20." Today `authPatterns: Pattern | null` keeps only the first R002 match in a file.
 1. **Backend (boba):** `CodeAnalysis.authPatterns` becomes a list of every removed or changed check in the file, each with its own line and evidence; the aggregate findings and the rule counts include each one. Touches the conflict-prone `lib/types/pr/metadata.ts` and `lib/schemas/pr-analysis.ts`. No empty-list or null slots in the response (absence means not found).
    **For D27 (galbi, #226):** each R002 entry also says whether the check was removed or changed, and a removed one carries its line number in the old file (today findings on removed lines have no line). Field names are boba's; the UI labels them "Old line 88" and "Line 52".
