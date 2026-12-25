@@ -73,6 +73,20 @@ From the run files (banh-mi), as answered / correct among answered / cost: run 1
 - **The user's view of the misses (2026-12-25):** #15 and #16 (R013, scrypt N=16384): the "confirmed" labels stand; Claude's likely-harmless is a miss. #27 and #28 (R016): Claude's reasoning made sense under prompt 5; prompt 6 (#244) addresses them. #2 (R002, a dev bypass moved to a `@Public()` controller): a known limitation, not something more rules or prompts fix: whether removed and added checks grant the same access can't be decided from the code alone, since real ACLs also live in data and config; that needs human review (added to KNOWN-LIMITATIONS, R002). #21 led to R019.
 - Uploaded as `part2-run1-context5-prompt5`, `part2-run2-context15-prompt5`, `part2-run3-context5-prompt5`. #244 (prompt 6) can merge now. Offered to the user: a prompt-6 run at ±5 on the same cases, which needs a fourth run number.
 
+### Part 2 ratings done, all three runs (the user, 2026-12-25; boba)
+Every one of the 34 findings rated in each run (scale: `scripts/ai-eval/RATING-GUIDE.md`). Ratings, refreshed report and corrected cases are in the private Hugging Face dataset (`part2-ratings-run1..3.jsonl`, `part2-report.json`).
+
+| Run | Useful | Partly useful | Obvious | Wrong | Accuracy on answered |
+|-----|--------|---------------|---------|-------|----------------------|
+| 1 (±5) | 28 | 2 | 1 | 3 | 0.833 |
+| 2 (±15) | 28 | 2 | 0 | 4 | 0.806 |
+| 3 (±5) | 30 | 1 | 0 | 3 | 0.806 |
+
+- Run 1 vs run 3: same verdict on 0.971 of findings.
+- **Wrong in every run:** #15 and #16 (scrypt at the default cost, called safe) and #28 (`execSync`, "no new risk"). #23 varies: obvious, wrong, partly useful.
+- **Caveat:** runs 2 and 3 started from run 1's ratings (copied by a one-off script), and the user re-checked the rows that differed. So the ratings agree across runs partly by construction; the verdict agreement (0.971) does not have this problem.
+- **Open with the user:** the labels for #2 and #27; how the rating guide treats a specific likely-harmless reason; for v0.8, a "found more" score and a plain-Claude baseline (no findings given).
+
 ### Prompt version 6: is the result safe, not only the change (user, 2026-12-25; #244)
 From #27 (an `innerHTML` path kept, its sanitiser out of view) and #28 (`sync-exec` swapped for `execSync`, `cmd` out of view): a verdict judges whether the code at the marked line is safe for its area after the change, not only whether the change adds risk. "Likely harmless" needs the result shown to be safe; "unclear from diff" applies even when the change adds no new risk. Both labels stay unclear-from-diff. **Runs 2 and 3 use prompt 6, run 1 used prompt 5**, so run 1 vs 2 differs in wording as well as width, and run 1 vs 3 is no longer a pure consistency check.
 **Passes review (banh-mi, 8c5f6de, 2026-12-25); hold the merge until runs 2 and 3 are done (user):** each run record gets `promptVersion` (old records read as 5), the upload takes it from the records and refuses a file mixing prompts, and the report shows it and marks `differentPrompts` on a compared pair; `--skip` onto another prompt's file is refused. Run 1 is on Braintrust as `part2-run1-context5-prompt5`. **Decided (user, 2026-12-25): runs 1–3 all use prompt 5**, so they compare cleanly; prompt 6 is for the next round, after the new rules. Run 2 (±15) runs next on prompt 5. Run 3 (the ±5 repeat) waits until the user has seen run 2; it gives the noise baseline for reading run 2's changes with only 34 cases. Run 1 took 30 calls, about $1.01 and 3.5 minutes.
