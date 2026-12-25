@@ -87,6 +87,16 @@ Every one of the 34 findings rated in each run (scale: `scripts/ai-eval/RATING-G
 - **Caveat:** runs 2 and 3 started from run 1's ratings (copied by a one-off script), and the user re-checked the rows that differed. So the ratings agree across runs partly by construction; the verdict agreement (0.971) does not have this problem.
 - **Open with the user:** the labels for #2 and #27; how the rating guide treats a specific likely-harmless reason; for v0.8, a "found more" score and a plain-Claude baseline (no findings given).
 
+### Part 2 run 4: prompt 6, ±5 (boba, 2026-12-25; #249)
+Same 34 findings. 26 answered, 23 correct among answered (0.885), $1.34; run 3 (prompt 5, ±5): 31 answered, 25 correct (0.806), $0.87. No refusals or errors.
+- **More "unclear":** 8 of 34, against 3 in run 3. Accuracy rises because it answers less, not because it gets more right.
+- **Agreement with run 3: 0.853 (29 of 34)**, against 0.971 between runs 1 and 3, so the prompt change is beyond run-to-run noise.
+- **Fixed:** #27 and #28 (R016) moved to unclear-from-diff, matching their labels: what prompt 6 was for.
+- **Lost:** #1 and #3 (R002, labelled likely-harmless) moved to unclear; correct in run 3.
+- **Still wrong:** #15 and #16 (R013, scrypt at the default cost): Claude now names the default cost but still calls it safe. #2 and #21 are unchanged.
+- **Noisy:** #23 (R015) moved to unclear (its label); it already flipped between runs 1 and 3.
+- **Open labels** scored as they stand (#2 likely-harmless, #27 unclear-from-diff); a change to either moves the numbers. Ratings for run 4 not started; whether they start from run 3's is the user's call.
+
 ### Prompt version 6: is the result safe, not only the change (user, 2026-12-25; #244)
 From #27 (an `innerHTML` path kept, its sanitiser out of view) and #28 (`sync-exec` swapped for `execSync`, `cmd` out of view): a verdict judges whether the code at the marked line is safe for its area after the change, not only whether the change adds risk. "Likely harmless" needs the result shown to be safe; "unclear from diff" applies even when the change adds no new risk. Both labels stay unclear-from-diff. **Runs 2 and 3 use prompt 6, run 1 used prompt 5**, so run 1 vs 2 differs in wording as well as width, and run 1 vs 3 is no longer a pure consistency check.
 **Merged (#244, 2026-12-25).** **Passes review (banh-mi, 8c5f6de, 2026-12-25); hold the merge until runs 2 and 3 are done (user):** each run record gets `promptVersion` (old records read as 5), the upload takes it from the records and refuses a file mixing prompts, and the report shows it and marks `differentPrompts` on a compared pair; `--skip` onto another prompt's file is refused. Run 1 is on Braintrust as `part2-run1-context5-prompt5`. **Decided (user, 2026-12-25): runs 1–3 all use prompt 5**, so they compare cleanly; prompt 6 is for the next round, after the new rules. Run 2 (±15) runs next on prompt 5. Run 3 (the ±5 repeat) waits until the user has seen run 2; it gives the noise baseline for reading run 2's changes with only 34 cases. Run 1 took 30 calls, about $1.01 and 3.5 minutes.
