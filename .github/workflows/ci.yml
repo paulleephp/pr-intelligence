@@ -15,6 +15,31 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Whether a PR changes only files under design/, so images and terraform can skip it. They skip
+  # as jobs, not with paths-ignore: a skipped job passes a required check, a run that never starts
+  # leaves it waiting. A PR is checked out as its merge commit, whose first parent is the base.
+  changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      design-only: ${{ steps.diff.outputs.design-only }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - id: diff
+        # No files, or any file outside design/, means everything runs. --no-renames lists both
+        # paths of a move, so moving a file into design/ still counts its old place.
+        run: |
+          files=$(git diff --name-only --no-renames HEAD^1 HEAD)
+          if [ -n "$files" ] && ! grep -qv '^design/' <<< "$files"; then
+            echo "design-only=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "design-only=false" >> "$GITHUB_OUTPUT"
+          fi
+
   checks:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -31,9 +56,12 @@ jobs:
       - run: npx tsc --noEmit
       - run: npx vitest run
 
-  # The deploy workflow builds and pushes these same images, so here they're built for PRs only.
+  # The deploy workflow builds and pushes these same images, so here they're built for PRs only,
+  # and not for a PR that changes only design/. !cancelled() runs this even if changes failed, as
+  # a skipped job would pass the required check.
   images:
-    if: github.event_name == 'pull_request'
+    needs: changes
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.design-only != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -62,8 +90,11 @@ jobs:
           build-args: GITHUB_SHA=${{ github.sha }}
           cache-from: type=gha
 
-  # Checks only. The user runs plan and apply; CI never holds the CDN's credentials.
+  # Checks only. The user runs plan and apply; CI never holds the CDN's credentials. Skipped for a
+  # PR that changes only design/; a deploy has no changes job, and !cancelled() still runs this.
   terraform:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.design-only != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     defaults:

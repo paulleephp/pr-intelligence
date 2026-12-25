@@ -15,6 +15,7 @@ export const findRegexFinding = (
   const hit = firstUse(
     added,
     (line) => patterns.map((pattern) => pattern.exec(line)?.[0]).find(Boolean) ?? null,
+    addedLineNumbers,
   )
   if (!hit) return null
   const finding: Pattern = {

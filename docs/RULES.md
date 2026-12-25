@@ -16,20 +16,22 @@ Other changed files, such as config, `.env`, migrations, dependency manifests, C
 
 ## Rules in use
 
-| Rule | Flags | Severity | Looks at |
-|------|-------|----------|----------|
-| R001 | Authentication files modified | low | Path |
-| R002 | Authentication check potentially removed | high | Code |
-| R007 | Private key, API key or password | critical | Code |
-| R008 | Review size: a large PR | low, medium or high | Whole PR |
-| R010 | Test files removed | medium | Path |
-| R012 | Insecure crypto algorithm | high | Code |
-| R013 | Password hashing changed | medium | Code |
-| R014 | Security-sensitive path modified | low | Path |
-| R015 | Unsafe navigation: `window.location` set from a dynamic value | high | Code |
-| R016 | Dangerous code execution or DOM sink | high | Code |
+| Rule | Flags | Severity | Looks at | OWASP Top 10:2025 | CWE |
+|------|-------|----------|----------|-------------------|-----|
+| R001 | Authentication files modified | low | Path | A07 (points at code to review) | — |
+| R002 | Authentication check potentially removed | high | Code | A01 Broken Access Control | CWE-862, CWE-285 |
+| R007 | Private key, API key or password | critical | Code | A07 Authentication Failures; A04 for keys | CWE-798, CWE-321 |
+| R008 | Review size: a large PR | low, medium or high | Whole PR | — | — |
+| R010 | Test files removed | medium | Path | — | — |
+| R012 | Insecure crypto algorithm | high | Code | A04 Cryptographic Failures | CWE-327, CWE-328 |
+| R013 | Password hashing changed | medium | Code | A04 (points at code to review) | CWE-916 |
+| R014 | Security-sensitive path modified | low | Path | A04, A07 (points at code to review) | — |
+| R015 | Unsafe navigation: `window.location` set from a dynamic value | high | Code | A05 Injection | CWE-79 |
+| R016 | Dangerous code execution or DOM sink | high | Code | A05 Injection | CWE-95, CWE-79, CWE-78 |
 
 The rule table lives in `lib/diff/util/risk-scoring.ts`.
+
+The OWASP and CWE columns say which weakness each finding relates to (user, 2026-12-25). They're our own mapping, not an official OWASP list. A rule covers only part of its category (A05 also covers SQL injection, for example). "Points at code to review" means the rule flags a place worth a look, not a weakness in itself. R008 and R010 are about the review, not a weakness.
 
 ### R001: authentication files modified
 A changed file whose path has an auth keyword at the start of a folder or file name, such as `auth/`, `login.ts`, `session/`, `permissions/`, `sign-in/` or `AuthProvider.tsx`. Since December 2026 (S7-T39) it also matches a keyword in a Next.js route group (`app/(auth)/page.tsx`) and a camelCase word mid-name (`useAuth.ts`, `getSession.ts`). `author.ts` isn't flagged.
@@ -49,10 +51,10 @@ JS/TS lines added plus deleted across the whole PR: 100–199 is low, 200–400 
 A deleted file in a test folder (`__tests__/`, `test/`, `tests/`, `e2e/`) or named `*.test.*` or `*.spec.*`.
 
 ### R012: insecure crypto algorithm
-An added line using a weak algorithm or mode: MD5, SHA-1, DES, 3DES or ECB. One finding per file, at the first matching line that isn't an import, re-export or `require` line; if every match is one, the finding stays on the first.
+An added line using a weak algorithm or mode: MD5, SHA-1, DES, 3DES or ECB. One finding per file, at the first matching line that isn't an import, re-export or `require` line; if every match is one, the finding stays on the first. Type-only imports and re-exports (`import type …`, or every name marked `type`) are ignored.
 
 ### R013: password hashing changed
-An added line that uses a password-hashing library or function: bcrypt, argon2, scrypt or PBKDF2. One finding per file, at the first matching line that isn't an import, re-export or `require` line; if every match is one, the finding stays on the first.
+An added line that uses a password-hashing library or function: bcrypt, argon2, scrypt or PBKDF2. One finding per file, at the first matching line that isn't an import, re-export or `require` line; if every match is one, the finding stays on the first. Type-only imports and re-exports (`import type …`, or every name marked `type`) are ignored.
 
 ### R014: security-sensitive path modified
 A changed file whose path has a security keyword at the start of a folder or file name, such as `security/`, `crypto/`, `cryptography/` or `encryption/`.
@@ -61,7 +63,7 @@ A changed file whose path has a security keyword at the start of a folder or fil
 A write to `window.location` (`=`, `.href =`, `.assign()`, `.replace()`) whose value isn't a plain relative or `http(s)` string, because a `javascript:` URL can run script in the visitor's browser.
 
 ### R016: dangerous code execution or DOM sink
-New `eval(…)`, `new Function(…)`, `innerHTML`/`outerHTML` writes, `document.write(…)`, or a shell command run with `exec`/`execSync` from `child_process`. One finding per file, at the first matching line that isn't an import, re-export or `require` line; if every match is one, the finding stays on the first. So a `child_process` import alone still flags the file.
+New `eval(…)`, `new Function(…)`, `innerHTML`/`outerHTML` writes, `document.write(…)`, or a shell command run with `exec`/`execSync` from `child_process`. One finding per file, at the first matching line that isn't an import, re-export or `require` line; if every match is one, the finding stays on the first. Type-only imports and re-exports (`import type …`, or every name marked `type`) are ignored. So a `child_process` import alone still flags the file.
 
 ## Retired IDs
 
