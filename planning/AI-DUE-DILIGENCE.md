@@ -95,7 +95,7 @@ Same 34 findings. 26 answered, 23 correct among answered (0.885), $1.34; run 3 (
 - **Lost:** #1 and #3 (R002, labelled likely-harmless) moved to unclear; correct in run 3.
 - **Still wrong:** #15 and #16 (R013, scrypt at the default cost): Claude now names the default cost but still calls it safe. #2 and #21 are unchanged.
 - **Noisy:** #23 (R015) moved to unclear (its label); it already flipped between runs 1 and 3.
-- **Labels:** #2 stays likely-harmless (user, 2026-12-25), so it's a miss in runs 1–4. #27 (unclear-from-diff) is still open; a change would move the numbers. Ratings for run 4 not started; whether they start from run 3's is the user's call.
+- **Labels:** #2 stays likely-harmless (user, 2026-12-25), so it's a miss in runs 1–4. #27 stays unclear-from-diff (user, 2026-12-25): the code comment says the markup is already sanitised, but nothing in the hunk shows it; run 4 is right on it, runs 1–3 miss it. Both labels were already in the data, so no numbers change. Ratings for run 4 not started; whether they start from run 3's is the user's call.
 
 ### Prompt version 6: is the result safe, not only the change (user, 2026-12-25; #244)
 From #27 (an `innerHTML` path kept, its sanitiser out of view) and #28 (`sync-exec` swapped for `execSync`, `cmd` out of view): a verdict judges whether the code at the marked line is safe for its area after the change, not only whether the change adds risk. "Likely harmless" needs the result shown to be safe; "unclear from diff" applies even when the change adds no new risk. Both labels stay unclear-from-diff. Runs 1–3 all used prompt 5 (decided below); run 4 is the first on prompt 6.
