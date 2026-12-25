@@ -8,12 +8,14 @@ import type {
 } from 'react'
 import type { BlastRadius, BlastRadiusLevel } from '@/lib/types/diff/blast-radius'
 import type { FileToReview } from '@/lib/types/diff/files-to-review'
+import type { Pattern } from '@/lib/types/diff/pattern'
 import type { ReviewSize } from '@/lib/types/diff/review-size'
 import type { PrChangeSummary } from '@/lib/types/diff/summary'
 import type { RepositoryInfo } from '@/lib/types/github/repository'
 import type { PRAggregate, PRAnalysisResponse, UnscannedFile } from '@/lib/types/pr/metadata'
 import type {
   ChangedFileRow,
+  CheckRow,
   FileSeverity,
   LookRow,
   PRReport,
@@ -218,4 +220,13 @@ export interface StartCutPathProps {
 
 export interface NotScannedNoteProps {
   files: readonly UnscannedFile[]
+}
+
+export interface CheckFilesProps {
+  /** One rule's findings, each with its removed/changed marker (R002, D27). */
+  findings: readonly Pattern[]
+}
+
+export interface CheckRowsProps {
+  rows: readonly CheckRow[]
 }

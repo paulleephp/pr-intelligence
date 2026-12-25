@@ -1,6 +1,6 @@
 import type { FileType } from '@/lib/types/diff/file'
 import type { FileToReview, FileToReviewKind } from '@/lib/types/diff/files-to-review'
-import type { PatternSeverity } from '@/lib/types/diff/pattern'
+import type { AuthCheckChange, PatternSeverity } from '@/lib/types/diff/pattern'
 import type { PRAnalysisResponse, UnscannedFile, UnscannedReason } from '@/lib/types/pr/metadata'
 import type { PRMetadata } from '@/types/pr/metdata'
 
@@ -117,4 +117,23 @@ export interface ProjectFacts {
   website: { url: string; text: string } | null
   release: { url: string; name: string; date: string | null } | null
   topics: readonly string[]
+}
+
+/** D27: one distinct line of code among a file's R002 checks, with every line it's on. */
+export interface CheckRow {
+  change: AuthCheckChange
+  /** The trimmed evidence, shown once for all its lines. */
+  code: string
+  /** True when the line numbers are in the old file (a removed line). */
+  old: boolean
+  /** Ascending. */
+  lines: number[]
+}
+
+/** D27: a file's R002 checks, most repeated rows first. */
+export interface CheckFile {
+  filename: string
+  removed: number
+  changed: number
+  rows: CheckRow[]
 }
