@@ -83,6 +83,13 @@ describe('summarizeRun', () => {
     expect(summarizeRun(run)).toMatchObject({ answered: 1, accuracy: 1, unclearRate: 0.5 })
   })
 
+  it('gives the prompt version that answered, prompt 5 for records without one', () => {
+    expect(summarizeRun(RUN).promptVersion).toBe('5')
+    expect(
+      summarizeRun([answer(1, 'confirmed', 'confirmed', { promptVersion: '6' })]).promptVersion,
+    ).toBe('6')
+  })
+
   // S7.2-T19 dropped snippet-only accuracy; its replacement is open.
   it('has no snippet-only accuracy', () => {
     expect(summarizeRun([answer(1, 'confirmed', 'confirmed')])).not.toHaveProperty(
@@ -228,5 +235,18 @@ describe('compare', () => {
 
   it('gives 0, not NaN, for two empty runs', () => {
     expect(compare([], [])).toEqual({ runs: [1, 3], sameVerdict: 0, differ: [] })
+  })
+
+  it('flags two runs answered by different prompts', () => {
+    const first = [answer(1, 'confirmed', 'confirmed')]
+    const second = [answer(1, 'confirmed', 'confirmed', { promptVersion: '6' })]
+
+    expect(compare(first, second).differentPrompts).toEqual(['5', '6'])
+  })
+
+  it("doesn't flag runs answered by the same prompt", () => {
+    const run = [answer(1, 'confirmed', 'confirmed', { promptVersion: '6' })]
+
+    expect(compare(run, run)).not.toHaveProperty('differentPrompts')
   })
 })
