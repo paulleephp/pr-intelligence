@@ -94,8 +94,8 @@ afterEach(() => {
 
 describe('runPart2', () => {
   describe('the arguments', () => {
-    it.each([0, 5])('refuses run %i', async (run) => {
-      await expect(runPart2(run, true)).rejects.toThrow('Pass --run 1, 2, 3 or 4')
+    it.each([0, 6])('refuses run %i', async (run) => {
+      await expect(runPart2(run, true)).rejects.toThrow('Pass --run 1 to 5')
       expect(toEvalCases).not.toHaveBeenCalled()
     })
 

@@ -1,4 +1,4 @@
-// S7-T16 Part 2: `node scripts/ai-eval/part2/ratings-cli.mts --run <1|2|3|4>`, after rating a run in
+// S7-T16 Part 2: `node scripts/ai-eval/part2/ratings-cli.mts --run <1-5>`, after rating a run in
 // Braintrust. Needs BRAINTRUST_API_KEY in the user's shell.
 import { parseArgs } from 'node:util'
 import { createServer } from 'vite'

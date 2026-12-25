@@ -1,7 +1,7 @@
 /**
  * scripts/ai-eval/part2/report.ts buildReport (S7.2-T16): a run's ratings file is counted at all
- * four levels, zeros included; runs 3 and 4 (prompts 5 and 6) are compared once both exist. The
- * data files are faked.
+ * four levels, zeros included; runs 3 and 4 (prompts 5 and 6) are compared once both exist, and
+ * run 5 with run 4. The data files are faked.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { buildReport } from '../report'
@@ -62,6 +62,18 @@ describe('buildReport', () => {
       differentPrompts: ['5', '6'],
       sameVerdict: 0,
     })
+  })
+
+  it('compares run 5 with run 4 for run 5 findings only', () => {
+    const record = { n: 1, ruleId: 'R002', verdict: 'unclear-from-diff', label: 'likely-harmless' }
+    FILES['part2-run4.jsonl'] = [record, { ...record, n: 2 }]
+    FILES['part2-run5.jsonl'] = [record]
+
+    const { promptRepeat } = buildReport()
+
+    delete FILES['part2-run4.jsonl']
+    delete FILES['part2-run5.jsonl']
+    expect(promptRepeat).toEqual({ runs: [5, 4], sameVerdict: 1, differ: [] })
   })
 
   it('leaves the prompt change out until run 4 exists', () => {
