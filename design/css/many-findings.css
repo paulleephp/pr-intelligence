@@ -79,7 +79,7 @@
   font: 0.75rem / 1.5 var(--font-mono);
   overflow-wrap: anywhere;
 }
-/* The file's count of checks, the count only (D29: the signs show the kind).
+/* The file's count of changes ("20 changes"), the count only (D29: the signs show the kind).
    One: plain faint text. Two or more: a filled pill in High, R002's severity
    (hard-coded: only R002 reports every match), so 20 reads louder than 1
    before any line is read. */
