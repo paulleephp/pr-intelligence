@@ -20,7 +20,7 @@
 
 <main class="wrap">
 <div class="results">
-<p class="muted">Prototype note (D28, after S7.2-T15): a rule counts once per file in every total: the Risk findings tile, the severity bar and legend, the level lines and the rule rows in Risk indicators. That is what "a finding" meant before R002 reported every check, so the numbers don't jump. How many checks a file lost is still on the page, next to the count ("80 auth checks in 20 files") and in D27's per-file pills. Distinct lines (D27's "12×") aren't used for totals: 12 identical checks in 12 functions are 12 removals. Files by severity already counts files and doesn't change. Example: a refactor that removes 80 permission checks in 20 resolvers, plus a key in a config file and 2 changed auth files.</p>
+<p class="muted">Prototype note (D28, after S7.2-T15): a rule counts once per file in every total: the Risk findings tile, the severity bar and legend, the level lines and the rule rows in Risk indicators. That is what "a finding" meant before R002 reported every check, so the numbers don't jump. How many checks a file lost is still on the page, next to the count ("This PR removes or changes 80 auth checks in 20 files", worded as the PR's action per D29) and in D27's per-file pills. Distinct lines (D27's "12×") aren't used for totals: 12 identical checks in 12 functions are 12 removals. Files by severity already counts files and doesn't change. Example: a refactor that removes 80 permission checks in 20 resolvers, plus a key in a config file and 2 changed auth files.</p>
 
 <section>
 <h2 class="label state-note">Counting every check (as #228 counts them): not this</h2>
@@ -57,7 +57,7 @@
 <div class="grid-4">
 <div class="inset tile"><p class="label">Files changed</p><p class="value">31</p></div>
 <div class="inset tile"><p class="label">Lines changed</p><p class="value">1,204</p><p class="hint">+388 / −816</p></div>
-<div class="inset tile"><p class="label">Risk findings</p><p class="value">24</p><p class="hint">80 auth checks in 20 files</p></div>
+<div class="inset tile"><p class="label">Risk findings</p><p class="value">24</p><p class="hint">This PR removes or changes 80 auth checks in 20 files</p></div>
 <div class="inset tile"><p class="label">Blast radius</p><p class="value"><span class="badge level">Wide</span></p></div>
 </div>
 <div class="mt">
@@ -71,7 +71,7 @@
 <span><i class="dot m-medium"></i>Medium <b class="t-medium">1</b></span>
 <span><i class="dot m-low"></i>Low <b class="t-low">2</b></span>
 </div>
-<p class="muted mt-s">Each rule counts once per file. The 80 auth checks removed or changed in 20 files are 20 High findings.</p>
+<p class="muted mt-s">Each rule counts once per file. This PR removes or changes 80 auth checks in 20 files, so they count as 20 High findings.</p>
 </div>
 </section>
 </section>
