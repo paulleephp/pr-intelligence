@@ -76,3 +76,10 @@ Follow-up to S7.2-T24, which made R007 check only the known token formats in tes
 - **Secret-sounding names in tests:** run the skipped half on the same files without acting on it, and label what it would have found. Question: do real credentials hide behind names in tests often enough to bring it back, perhaps only for fixtures and recorded responses, or only for values that look random?
 - boba's expectation: JWTs (`eyJ….eyJ…`) are the value rule most likely to fire on real test fixtures (sample tokens in auth tests).
 - Output: counts and labels in `planning/` (no outside repo names in PRs), and a recommendation for the user. The data stays private like the rest of the eval data (Hugging Face).
+
+## S8-D1. Home page: "Why PR Intelligence" section (galbi designs, then takoyaki; mochi words the copy with the user); queued by the user, 2026-12-25 — **not started: the user is still reading the Part 2 results**
+Where PR Intelligence differs from LLM review bots. The user's source points:
+- **Deterministic and explainable:** the same PR always gets the same findings, each naming its rule and line; LLM reviewers vary from run to run.
+- **Nothing installed:** paste any public PR URL. (Review bots are typically an app added to a repo you control; **verify before it's public copy, and prefer not naming a competitor.**)
+- **No code sent to an LLM by us:** the analysis is all rules. If "Ask Claude" ships (S7-T3/T4), the visitor sends the prompt themselves, so the wording becomes e.g. "nothing goes to an AI unless you choose to ask Claude"; settle it with that decision.
+- **Left out on purpose:** the Part 2 figure ("runs agreed on 33 of 34") is about the LLM eval, not the product.
