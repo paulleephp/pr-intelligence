@@ -11,6 +11,7 @@ import { firstUse } from './util/first-use'
 import { findMatch } from './util/line-match'
 import { findRegexFinding } from './util/regex-finding'
 import { RISK_RULES, type RiskRuleId } from './util/risk-scoring'
+import { isTestPath } from './util/test-path'
 
 const findCodeFinding = (
   { added, addedLineNumbers }: DiffHunks,
@@ -71,8 +72,18 @@ const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePattern
   }
 }
 
-// Runs on JS/TS files only (core.ts).
+// A test or fixture file's code doesn't run in production, and its strings often quote the very
+// code the rules look for, such as '@Public()' (S7.2-T24, the user, 2026-12-25).
+const NO_CODE_FINDINGS: CodePatternFindings = {
+  authPatterns: [],
+  passwordHashingPatterns: null,
+  cryptoAlgoPatterns: null,
+  unsafeNavigation: null,
+  dangerousCodeCalls: null,
+}
+
+// Runs on JS/TS files only (core.ts), and not on test or fixture files.
 export const getCodeReport = ({ hunks, filename }: CodeReportArg): CodeAnalysis => ({
   filename,
-  ...getCodePatternFindings(hunks, filename),
+  ...(isTestPath(filename) ? NO_CODE_FINDINGS : getCodePatternFindings(hunks, filename)),
 })

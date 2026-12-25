@@ -13,11 +13,14 @@ export type DetectRiskyPatternsArg = {
   filename: string
   type: SecretScanType
   claimedLines?: Set<number>
+  /** Only the value rules, which know a secret by its format (test and fixture files). */
+  valuesOnly?: boolean
 }
 
 export interface SecretLineContext {
   code: string
   type: SecretScanType
+  valuesOnly?: boolean
 }
 
 export type SecretScanKind = 'name' | 'value'
