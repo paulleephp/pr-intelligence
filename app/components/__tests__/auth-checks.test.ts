@@ -1,15 +1,11 @@
 /**
  * app/components/_lib/auth-checks.ts (S7.2-T15 step 3, D27): R002's findings grouped into file
- * blocks, each with rows of identical lines of code, and the tally and line labels they show.
+ * blocks, each with rows of identical lines of code, and the tally they show (D28: three kinds,
+ * no line labels). The D28 hints are in auth-checks.hints.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import type { Pattern } from '@/lib/types/diff/pattern'
-import {
-  describeCheckLines,
-  describeCheckTally,
-  groupCheckFiles,
-  hasCheckChanges,
-} from '../_lib/auth-checks'
+import { describeCheckTally, groupCheckFiles, hasCheckChanges } from '../_lib/auth-checks'
 import { authFinding as f } from './check-fixtures'
 
 describe('hasCheckChanges', () => {
@@ -48,18 +44,25 @@ describe('groupCheckFiles', () => {
     ])
   })
 
-  it('counts removed and changed findings per file, a finding without a marker as removed', () => {
+  it('counts each kind per file: no marker is removed, only a new-file line is a route made public', () => {
     const [file] = groupCheckFiles([
       f('a.ts', 'removed', 1),
       f('a.ts', 'changed', 2),
       f('a.ts', 'changed', 3),
       { ...f('a.ts', 'removed', 4), change: undefined },
+      f('a.ts', 'removed', 5, '@Public()', 'line'),
     ])
 
-    expect(file).toMatchObject({ removed: 2, changed: 2 })
+    expect(file).toMatchObject({ counts: { removed: 2, opened: 1, changed: 2 }, total: 5 })
   })
 
-  it('shares a row between findings with the same change, side and trimmed evidence', () => {
+  it('counts a removed finding with both line sides as removed', () => {
+    const [file] = groupCheckFiles([{ ...f('a.ts', 'removed', 4), line: 6 }])
+
+    expect(file.counts).toEqual({ removed: 1, opened: 0, changed: 0 })
+  })
+
+  it('shares a row between findings of the same kind and trimmed evidence', () => {
     const [file] = groupCheckFiles([
       f('a.ts', 'removed', 31, 'if (!ok) {'),
       f('a.ts', 'removed', 14, '   if (!ok) {  '),
@@ -68,9 +71,9 @@ describe('groupCheckFiles', () => {
     ])
 
     expect(file.rows).toEqual([
-      { change: 'removed', code: 'if (!ok) {', old: true, lines: [14, 31] },
-      { change: 'removed', code: 'if (!ok) {', old: false, lines: [9] },
-      { change: 'changed', code: 'if (!ok) {', old: false, lines: [14] },
+      { kind: 'removed', code: 'if (!ok) {', count: 2, firstLine: 14 },
+      { kind: 'opened', code: 'if (!ok) {', count: 1, firstLine: 9 },
+      { kind: 'changed', code: 'if (!ok) {', count: 1, firstLine: 14 },
     ])
   })
 
@@ -82,53 +85,65 @@ describe('groupCheckFiles', () => {
     expect(file.rows[0].code).toBe('check removed')
   })
 
-  it('orders rows removed first, then by most lines, then by lowest first line', () => {
+  it('orders rows removed, opened, changed, then by count, then by lowest line', () => {
     const [file] = groupCheckFiles([
-      f('a.ts', 'changed', 1, 'c1', 'line'),
-      f('a.ts', 'changed', 2, 'c1', 'line'),
-      f('a.ts', 'changed', 3, 'c1', 'line'),
+      f('a.ts', 'changed', 1, 'c1'),
+      f('a.ts', 'changed', 2, 'c1'),
+      f('a.ts', 'changed', 3, 'c1'),
+      f('a.ts', 'removed', 1, '@Public()', 'line'),
       f('a.ts', 'removed', 40, 'late'),
       f('a.ts', 'removed', 20, 'early'),
       f('a.ts', 'removed', 50, 'twice'),
       f('a.ts', 'removed', 60, 'twice'),
     ])
 
-    expect(file.rows.map((row) => row.code)).toEqual(['twice', 'early', 'late', 'c1'])
+    expect(file.rows.map((row) => row.code)).toEqual(['twice', 'early', 'late', '@Public()', 'c1'])
   })
 
-  it("sorts each row's line numbers ascending, numerically", () => {
-    const [file] = groupCheckFiles([100, 9, 31].map((n) => f('a.ts', 'removed', n, 'x')))
+  it('takes the old line of a finding with both sides for the order', () => {
+    const [file] = groupCheckFiles([
+      f('a.ts', 'removed', 10, 'old 10'),
+      { ...f('a.ts', 'removed', 20, 'old 20'), line: 1 },
+    ])
 
-    expect(file.rows[0].lines).toEqual([9, 31, 100])
+    expect(file.rows.map((row) => [row.code, row.firstLine])).toEqual([
+      ['old 10', 10],
+      ['old 20', 20],
+    ])
   })
 
-  it('keeps a row with no line number, with no lines', () => {
-    const [file] = groupCheckFiles([{ ...f('a.ts', 'removed', 1), oldLine: undefined }])
+  it('puts a row with no line number last among its kind', () => {
+    const [file] = groupCheckFiles([
+      { ...f('a.ts', 'removed', 1, 'none'), oldLine: undefined },
+      f('a.ts', 'removed', 900, 'late'),
+    ])
 
-    expect(file.rows[0]).toMatchObject({ old: false, lines: [] })
+    expect(file.rows.map((row) => row.code)).toEqual(['late', 'none'])
+    expect(file.rows[1].firstLine).toBe(Number.POSITIVE_INFINITY)
   })
 })
+
+const tally = (removed: number, opened: number, changed: number) =>
+  describeCheckTally({
+    filename: 'a.ts',
+    counts: { removed, opened, changed },
+    total: removed + opened + changed,
+    rows: [],
+  })
 
 describe('describeCheckTally', () => {
   it.each([
-    [1, 0, '1 check removed'],
-    [20, 0, '20 checks removed'],
-    [0, 1, '1 check changed'],
-    [0, 2, '2 checks changed'],
-    [8, 2, '8 removed · 2 changed'],
-    [1, 1, '1 removed · 1 changed'],
-  ])('%i removed and %i changed reads %j', (removed, changed, text) => {
-    expect(describeCheckTally({ filename: 'a.ts', removed, changed, rows: [] })).toBe(text)
-  })
-})
-
-describe('describeCheckLines', () => {
-  it.each([
-    [true, [88], 'Old line 88'],
-    [true, [14, 31], 'Old lines 14, 31'],
-    [false, [52], 'Line 52'],
-    [false, [3, 9, 12], 'Lines 3, 9, 12'],
-  ])('old %s with lines %j reads %j', (old, lines, text) => {
-    expect(describeCheckLines({ change: 'removed', code: 'x', old, lines })).toBe(text)
+    [1, 0, 0, '1 check removed'],
+    [20, 0, 0, '20 checks removed'],
+    [0, 1, 0, '1 route made public'],
+    [0, 3, 0, '3 routes made public'],
+    [0, 0, 1, '1 check changed'],
+    [0, 0, 2, '2 checks changed'],
+    [8, 0, 2, '8 removed · 2 changed'],
+    [1, 1, 0, '1 removed · 1 route made public'],
+    [0, 2, 1, '2 routes made public · 1 changed'],
+    [3, 1, 2, '3 removed · 1 route made public · 2 changed'],
+  ])('%i removed, %i opened and %i changed reads %j', (removed, opened, changed, text) => {
+    expect(tally(removed, opened, changed)).toBe(text)
   })
 })

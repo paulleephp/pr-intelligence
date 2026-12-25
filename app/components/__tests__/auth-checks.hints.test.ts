@@ -1,0 +1,92 @@
+/**
+ * app/components/_lib/auth-checks.ts, D28: each rule counts once per file, so R002's checks are
+ * named beside it when the server sends findingCount (only when a file has 2 or more).
+ */
+import { describe, expect, it } from 'vitest'
+import type { RuleCount } from '@/lib/types/pr/metadata'
+import {
+  countAuthChecks,
+  describeChecksHint,
+  describeChecksNote,
+  describeRuleChecks,
+} from '../_lib/auth-checks'
+import { authFinding as f } from './check-fixtures'
+
+const r002 = (count: number, findingCount?: number): RuleCount => ({
+  ruleId: 'R002',
+  condition: 'Auth check removed or changed',
+  severity: 'high',
+  count,
+  ...(findingCount === undefined ? {} : { findingCount }),
+})
+
+const R016: RuleCount = {
+  ruleId: 'R016',
+  condition: 'Dangerous code',
+  severity: 'high',
+  count: 3,
+  findingCount: 9,
+}
+
+describe('describeRuleChecks', () => {
+  it('names the checks for R002 with findingCount', () => {
+    expect(describeRuleChecks(r002(20, 80))).toBe('80 auth checks')
+  })
+
+  it('is null for R002 without findingCount, or for another rule', () => {
+    expect(describeRuleChecks(r002(3))).toBeNull()
+    expect(describeRuleChecks(R016)).toBeNull()
+  })
+})
+
+describe('describeChecksHint', () => {
+  it.each([
+    [20, 80, '80 auth checks in 20 files'],
+    [1, 2, '2 auth checks in 1 file'],
+  ])('%i files and %i checks read %j', (count, findingCount, text) => {
+    expect(describeChecksHint([R016, r002(count, findingCount)])).toBe(text)
+  })
+
+  it('is null without R002 findingCount', () => {
+    expect(describeChecksHint([R016, r002(3)])).toBeNull()
+    expect(describeChecksHint([])).toBeNull()
+  })
+})
+
+describe('describeChecksNote', () => {
+  it('explains that 80 checks in 20 files are 20 High findings', () => {
+    expect(describeChecksNote([r002(20, 80)])).toBe(
+      'Each rule counts once per file. The 80 auth checks removed or changed in 20 files are 20 High findings.',
+    )
+  })
+
+  it('says "is 1 High finding" for one file', () => {
+    expect(describeChecksNote([r002(1, 3)])).toBe(
+      'Each rule counts once per file. The 3 auth checks removed or changed in 1 file is 1 High finding.',
+    )
+  })
+
+  it('uses the rule severity label', () => {
+    expect(describeChecksNote([{ ...r002(2, 4), severity: 'critical' }])).toMatch(
+      /are 2 Critical findings\.$/,
+    )
+  })
+
+  it('is null without R002 findingCount', () => {
+    expect(describeChecksNote([R016, r002(5)])).toBeNull()
+  })
+})
+
+describe('countAuthChecks', () => {
+  it("counts one file's R002 findings only", () => {
+    const findings = [
+      f('a.ts', 'removed', 1),
+      f('a.ts', 'changed', 2),
+      f('b.ts', 'removed', 1),
+      { ...f('a.ts', 'removed', 3), ruleId: 'R016' },
+    ]
+
+    expect(countAuthChecks(findings, 'a.ts')).toBe(2)
+    expect(countAuthChecks(findings, 'c.ts')).toBe(0)
+  })
+})
