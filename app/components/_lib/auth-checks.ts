@@ -11,7 +11,7 @@ export const AUTH_CHECK_RULE_ID = 'R002'
 // D27: more distinct lines than this in one file, and the rest go behind "Show N more".
 export const SHOWN_CHECK_ROWS = 5
 
-// Rows and tallies go removed, then routes made public, then changed (D28).
+// Rows go removed, then routes made public, then changed (D28).
 const KIND_ORDER: readonly CheckKind[] = ['removed', 'opened', 'changed']
 
 // An added route-opening decorator comes as change "removed" with only a new-file line.
@@ -57,32 +57,12 @@ export function groupCheckFiles(findings: readonly Pattern[]): CheckFile[] {
     byFile.set(finding.filename, [...(byFile.get(finding.filename) ?? []), finding])
   }
   return [...byFile]
-    .map(([filename, list]) => {
-      const counts: Record<CheckKind, number> = { removed: 0, opened: 0, changed: 0 }
-      for (const finding of list) counts[kindOf(finding)] += 1
-      return { filename, counts, total: list.length, rows: groupRows(list) }
-    })
+    .map(([filename, list]) => ({ filename, total: list.length, rows: groupRows(list) }))
     .sort((a, b) => b.total - a.total)
 }
 
-const SINGLE_KIND: Record<CheckKind, (count: number) => string> = {
-  removed: (count) => `${pluralize(count, 'check')} removed`,
-  opened: (count) => `${pluralize(count, 'route')} made public`,
-  changed: (count) => `${pluralize(count, 'check')} changed`,
-}
-
-const MIXED_KIND: Record<CheckKind, (count: number) => string> = {
-  removed: (count) => `${count} removed`,
-  opened: (count) => `${pluralize(count, 'route')} made public`,
-  changed: (count) => `${count} changed`,
-}
-
-/** "20 checks removed", "1 route made public", or "3 removed · 1 route made public · 2 changed". */
-export function describeCheckTally({ counts }: CheckFile): string {
-  const kinds = KIND_ORDER.filter((kind) => counts[kind] > 0)
-  if (kinds.length === 1) return SINGLE_KIND[kinds[0]](counts[kinds[0]])
-  return kinds.map((kind) => MIXED_KIND[kind](counts[kind])).join(' · ')
-}
+/** A file's count of changes, "20 changes" or "1 change"; the rows' signs show the kind (D29). */
+export const describeCheckTally = ({ total }: CheckFile): string => pluralize(total, 'change')
 
 // D28: totals count a rule once per file; R002's checks are named beside them when a file has
 // 2 or more (the server sends findingCount only then).
@@ -95,20 +75,22 @@ export const describeRuleChecks = (rule: RuleCount): string | null =>
     ? pluralize(rule.findingCount, 'auth check')
     : null
 
-/** The Risk findings tile hint: "80 auth checks in 20 files". */
+// D29: the PR is the one removing or changing the checks, not our analysis.
+const prChanges = (checks: number, files: number): string =>
+  `This PR removes or changes ${pluralize(checks, 'auth check')} in ${pluralize(files, 'file')}`
+
+/** The Risk findings tile hint: "This PR removes or changes 80 auth checks in 20 files". */
 export function describeChecksHint(ruleCounts: readonly RuleCount[]): string | null {
   const rule = authCheckRule(ruleCounts)
-  return rule?.findingCount
-    ? `${pluralize(rule.findingCount, 'auth check')} in ${pluralize(rule.count, 'file')}`
-    : null
+  return rule?.findingCount ? prChanges(rule.findingCount, rule.count) : null
 }
 
-/** The note under the severity legend: "…The 80 auth checks removed or changed in 20 files are 20 High findings." */
+/** The note under the severity legend: "…This PR removes or changes 80 auth checks in 20 files, so they count as 20 High findings." */
 export function describeChecksNote(ruleCounts: readonly RuleCount[]): string | null {
   const rule = authCheckRule(ruleCounts)
   if (!rule?.findingCount) return null
   const level = SEVERITY_STYLES[rule.severity].label
-  return `Each rule counts once per file. The ${pluralize(rule.findingCount, 'auth check')} removed or changed in ${pluralize(rule.count, 'file')} ${rule.count === 1 ? 'is' : 'are'} ${pluralize(rule.count, `${level} finding`)}.`
+  return `Each rule counts once per file. ${prChanges(rule.findingCount, rule.count)}, so they count as ${pluralize(rule.count, `${level} finding`)}.`
 }
 
 /** A file's R002 findings, for the Changed files hint "20 auth checks". */

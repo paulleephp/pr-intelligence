@@ -138,7 +138,6 @@ export interface CheckRow {
 /** D27: a file's R002 checks, rows in display order. */
 export interface CheckFile {
   filename: string
-  counts: Record<CheckKind, number>
   total: number
   rows: CheckRow[]
 }

@@ -41,8 +41,8 @@ describe('describeRuleChecks', () => {
 
 describe('describeChecksHint', () => {
   it.each([
-    [20, 80, '80 auth checks in 20 files'],
-    [1, 2, '2 auth checks in 1 file'],
+    [20, 80, 'This PR removes or changes 80 auth checks in 20 files'],
+    [1, 2, 'This PR removes or changes 2 auth checks in 1 file'],
   ])('%i files and %i checks read %j', (count, findingCount, text) => {
     expect(describeChecksHint([R016, r002(count, findingCount)])).toBe(text)
   })
@@ -54,21 +54,21 @@ describe('describeChecksHint', () => {
 })
 
 describe('describeChecksNote', () => {
-  it('explains that 80 checks in 20 files are 20 High findings', () => {
+  it('explains that 80 checks in 20 files count as 20 High findings', () => {
     expect(describeChecksNote([r002(20, 80)])).toBe(
-      'Each rule counts once per file. The 80 auth checks removed or changed in 20 files are 20 High findings.',
+      'Each rule counts once per file. This PR removes or changes 80 auth checks in 20 files, so they count as 20 High findings.',
     )
   })
 
-  it('says "is 1 High finding" for one file', () => {
+  it('says "they count as 1 High finding" for one file', () => {
     expect(describeChecksNote([r002(1, 3)])).toBe(
-      'Each rule counts once per file. The 3 auth checks removed or changed in 1 file is 1 High finding.',
+      'Each rule counts once per file. This PR removes or changes 3 auth checks in 1 file, so they count as 1 High finding.',
     )
   })
 
   it('uses the rule severity label', () => {
     expect(describeChecksNote([{ ...r002(2, 4), severity: 'critical' }])).toMatch(
-      /are 2 Critical findings\.$/,
+      /they count as 2 Critical findings\.$/,
     )
   })
 

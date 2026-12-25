@@ -1,7 +1,7 @@
 /**
  * app/components/_lib/auth-checks.ts (S7.2-T15 step 3, D27): R002's findings grouped into file
- * blocks, each with rows of identical lines of code, and the tally they show (D28: three kinds,
- * no line labels). The D28 hints are in auth-checks.hints.test.ts.
+ * blocks, each with rows of identical lines of code, and the count they show (D29: changes only,
+ * the rows' signs show the kind). The D28 hints are in auth-checks.hints.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import type { Pattern } from '@/lib/types/diff/pattern'
@@ -44,22 +44,29 @@ describe('groupCheckFiles', () => {
     ])
   })
 
-  it('counts each kind per file: no marker is removed, only a new-file line is a route made public', () => {
+  it('sorts kinds per file: no marker is removed, only a new-file line is a route made public', () => {
     const [file] = groupCheckFiles([
-      f('a.ts', 'removed', 1),
-      f('a.ts', 'changed', 2),
-      f('a.ts', 'changed', 3),
-      { ...f('a.ts', 'removed', 4), change: undefined },
+      f('a.ts', 'removed', 1, 'r1'),
+      f('a.ts', 'changed', 2, 'c2'),
+      f('a.ts', 'changed', 3, 'c3'),
+      { ...f('a.ts', 'removed', 4, 'r4'), change: undefined },
       f('a.ts', 'removed', 5, '@Public()', 'line'),
     ])
 
-    expect(file).toMatchObject({ counts: { removed: 2, opened: 1, changed: 2 }, total: 5 })
+    expect(file.total).toBe(5)
+    expect(file.rows.map((row) => [row.kind, row.code])).toEqual([
+      ['removed', 'r1'],
+      ['removed', 'r4'],
+      ['opened', '@Public()'],
+      ['changed', 'c2'],
+      ['changed', 'c3'],
+    ])
   })
 
-  it('counts a removed finding with both line sides as removed', () => {
+  it('reads a removed finding with both line sides as removed', () => {
     const [file] = groupCheckFiles([{ ...f('a.ts', 'removed', 4), line: 6 }])
 
-    expect(file.counts).toEqual({ removed: 1, opened: 0, changed: 0 })
+    expect(file.rows.map((row) => row.kind)).toEqual(['removed'])
   })
 
   it('shares a row between findings of the same kind and trimmed evidence', () => {
@@ -123,27 +130,12 @@ describe('groupCheckFiles', () => {
   })
 })
 
-const tally = (removed: number, opened: number, changed: number) =>
-  describeCheckTally({
-    filename: 'a.ts',
-    counts: { removed, opened, changed },
-    total: removed + opened + changed,
-    rows: [],
-  })
-
 describe('describeCheckTally', () => {
   it.each([
-    [1, 0, 0, '1 check removed'],
-    [20, 0, 0, '20 checks removed'],
-    [0, 1, 0, '1 route made public'],
-    [0, 3, 0, '3 routes made public'],
-    [0, 0, 1, '1 check changed'],
-    [0, 0, 2, '2 checks changed'],
-    [8, 0, 2, '8 removed · 2 changed'],
-    [1, 1, 0, '1 removed · 1 route made public'],
-    [0, 2, 1, '2 routes made public · 1 changed'],
-    [3, 1, 2, '3 removed · 1 route made public · 2 changed'],
-  ])('%i removed, %i opened and %i changed reads %j', (removed, opened, changed, text) => {
-    expect(tally(removed, opened, changed)).toBe(text)
+    [1, '1 change'],
+    [2, '2 changes'],
+    [20, '20 changes'],
+  ])('%i findings read %j, whatever their kinds', (total, text) => {
+    expect(describeCheckTally({ filename: 'a.ts', total, rows: [] })).toBe(text)
   })
 })

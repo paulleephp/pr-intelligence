@@ -15,6 +15,7 @@ import type { RepositoryInfo } from '@/lib/types/github/repository'
 import type { PRAggregate, PRAnalysisResponse, UnscannedFile } from '@/lib/types/pr/metadata'
 import type {
   ChangedFileRow,
+  CheckKind,
   CheckRow,
   FileSeverity,
   LookRow,
@@ -229,6 +230,13 @@ export interface CheckFilesProps {
   findings: readonly Pattern[]
   /** The PR on GitHub; each file name links to its diff there (D28). Plain names without it. */
   prUrl?: string
+}
+
+export interface CheckKeyProps {
+  /** The kinds of change this rule's findings have; the sentence explains only their signs (D29). */
+  kinds: ReadonlySet<CheckKind>
+  /** Whether the file names link to GitHub, so the sentence can say so. */
+  linked: boolean
 }
 
 export interface CheckPathProps {

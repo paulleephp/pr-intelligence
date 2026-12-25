@@ -44,7 +44,10 @@ describe('RiskIndicator: R002 file blocks', () => {
     )
     const details = ruleDetails()
 
-    expect(within(details).getByText('2 removed · 1 changed')).toBeInTheDocument()
+    expect(
+      within(details).getByText(/^Changes this PR makes to authorization:/),
+    ).toBeInTheDocument()
+    expect(within(details).getByText('3 changes')).toBeInTheDocument()
     expect(within(details).getByText('2×')).toBeInTheDocument()
     expect(within(details).queryByText(/check removed in src\/a\.ts/)).not.toBeInTheDocument()
   })
