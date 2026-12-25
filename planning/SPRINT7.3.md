@@ -4,7 +4,7 @@ Its own release, after v0.7.2.
 
 **Branch:** `release-0.7.3`, made from `main` after v0.7.2 ships. Task PRs target it.
 
-## S7.3-T1. Keep `staging` in step with `main` after each release (boba, XS); added by the user, 2026-12-20
+## S7.3-T1. Keep `staging` in step with `main` after each release (boba, XS); added by the user, 2026-12-20 — **merged (#247, 2026-12-25)**; works only while `staging` → `main` uses a merge commit; manual checks 1–2 after the next merge to `main`
 **Why (user, 2026-12-20):** each `staging` → `main` merge creates a merge commit that exists only on `main`. The next sprint branch starts from `main`, so its PR into `staging` lists all those old merge commits as new (#191 showed #78, #97, #126 and #190).
 **Files:** a new workflow, `.github/workflows/sync-staging.yml`. **The user commits it**, because the App can't push workflows.
 - **Trigger:** on every push to `main`, push `main` to `staging` as a **fast-forward only**: `git push origin HEAD:staging`, never `--force`.

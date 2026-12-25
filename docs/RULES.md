@@ -14,6 +14,8 @@ Rules run on **JavaScript and TypeScript files only**: `.js`, `.jsx`, `.mjs`, `.
 
 Other changed files, such as config, `.env`, migrations, dependency manifests, CI workflows, infrastructure and scripts, aren't scanned. They're listed as **files to review**, with their kind and no severity, as a reminder to look at them yourself.
 
+**Test and fixture files** (`__tests__/`, `test/`, `tests/`, `e2e/`, `fixture/`, `fixtures/`, `*.test.*`, `*.spec.*`) get no code rules (user, 2026-12-25, S7.2-T24): their checks, decorators and crypto calls are test data. Only R007's known token formats are checked there, since a real token in a test is still leaked. Path rules (R001, R010, R014) and R008 work as before.
+
 ## Rules in use
 
 | Rule | Flags | Severity | Looks at | OWASP Top 10:2025 | CWE |
@@ -43,6 +45,7 @@ A permission check such as `if (!user.hasPermission(…))` or `if (user.isAdmin�
 - **Known token formats:** private key headers (`-----BEGIN … PRIVATE KEY-----`), AWS access keys (`AKIA…`), GitHub tokens (`ghp_…`, `github_pat_…`), Slack tokens (`xox…`), live Stripe keys (`sk_live_…`) and JWTs (`eyJ….eyJ…`).
 - **Secret-sounding names given a hard-coded value:** a password, API key, SSH key, `*_secret` or a named credential such as `GITHUB_TOKEN` or `JWT_SECRET`, assigned a quoted literal: `const password = "hunter2xyz";`. A name alone isn't flagged, and neither is a value read from elsewhere (`process.env.X`, a variable, a call).
 - Comments are skipped.
+- **In test and fixture files** only the known token formats are checked; secret-sounding names are skipped there, since tests are full of `password: 'x'` (S7.2-T24).
 
 ### R008: review size
 JS/TS lines added plus deleted across the whole PR: 100–199 is low, 200–400 medium, over 400 high, and under 100 gives no finding. Tests, fixtures, mocks, locale files, config files, Storybook stories and formatting-only changes don't count. It's the only finding about the whole PR rather than a file, so it counts in the PR's totals and overall severity but in no file's severity. The same counting gives blast radius its third measure, the largest file.

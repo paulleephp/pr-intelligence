@@ -27,11 +27,17 @@ R015 matches text on changed lines only, so:
 - **Checks that are only added aren't flagged** (user, 2026-12-24), except a decorator that opens a route to everyone (`@Public()`, `@AllowAnonymous()`, `@SkipAuth()`), reported as removed ("route made public"). Removing such a decorator isn't flagged, since it makes the route stricter.
 - **Only these throws count as a check:** `Unauthorized`/`Forbidden` + `Exception`/`Error`. `UnauthorizedHttpException`, `AccessDeniedException`, `PermissionDeniedError`, `NotAuthorizedError`, the British `Unauthorised…`, `createError(401)`, `res.status(403)` and `new HttpException(…, 401)` aren't seen. A bare `@Public` with no parentheses isn't seen either.
 - **A check moved to another file** is flagged in the file it left, for a reviewer to confirm the move. Throws edited in place don't flag. When a file both edits some throws and drops one, the line shown can be an edited throw rather than the dropped one; the finding itself is still right.
+- **A decorator after another on the same line isn't seen** (`@Get(':id') @UseGuards(AuthGuard)`): decorators are matched only at the start of a line (S7.2-T24).
 - **Policy files aren't scanned** (`.polar`, Casbin's `.conf` and CSV), so loosening a rule there isn't seen.
 
 ### Weak hashing (R012)
 
 - **Every MD5 or SHA-1 call is flagged, whatever it's for.** A SHA-1 used for an ETag or a cache key isn't a security problem, but the rule can't tell what the hash protects.
+
+### Test and fixture files (R007, code rules)
+
+- **A hard-coded password in a test file isn't flagged.** In test and fixture files R007 checks known token formats only, not secret-sounding names, so `const password = 'realProdPassword'` in a test isn't reported (S7.2-T24). An eval of this is planned for v0.8 (S8-C4).
+- **Code rules don't run on test and fixture files**, so a test that disables auth or uses `eval` isn't flagged.
 
 ### Passwords, API keys and SSH keys found by name (R007)
 
