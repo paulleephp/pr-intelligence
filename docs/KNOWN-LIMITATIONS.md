@@ -17,6 +17,7 @@ R015 matches text on changed lines only, so:
 
 ### Removed permission checks (R002)
 
+- **It can't tell whether access stays the same** (user, 2026-12-25). R002 reports each removed or changed check; it can't tell whether checks added elsewhere (e.g. decorators) grant the same access, and the effective permissions often depend on data and config outside the diff (database ACLs, per-user rules). Deciding that needs a human reviewer.
 - **Any removed `if (!session…)` is flagged**, as a removed login check, even when the session isn't a login session (a database or editor session, say). `if (!sessionId)` isn't flagged.
 - **Each check is its own finding (since S7.2-T15)**, so a refactor that removes 20 checks from one file shows 20. A removed throw within 3 lines below a removed check counts as part of it; a condition spread over several lines whose check is more than 3 lines above the throw counts twice, and two check calls on separate lines of one condition count as two.
 - **An edit in place is one "changed" finding** only when the old and new lines are in the same hunk and match the same pattern; an edit split across hunks reads as removed, and a removed check plus an unrelated new check of the same pattern in one hunk reads as one "changed".

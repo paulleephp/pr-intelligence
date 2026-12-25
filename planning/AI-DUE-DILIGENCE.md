@@ -70,6 +70,7 @@ From the run files (banh-mi), as answered / correct among answered / cost: run 1
 - **Consistency:** runs 1 and 3 agree on 33 of 34; the one change is #23 (R015), unclear → likely-harmless. Run-to-run noise is about 1 case in 34.
 - **Context:** ±15 made no difference: run 2 matches run 3 exactly.
 - **Missed in all three runs:** #15 and #16 (R013, confirmed called likely-harmless: confidently wrong), #27 and #28 (R016, the cases behind prompt 6), #2 (R002), #21 (R015; it led to R019).
+- **The user's view of the misses (2026-12-25):** #15 and #16 (R013, scrypt N=16384): the "confirmed" labels stand; Claude's likely-harmless is a miss. #27 and #28 (R016): Claude's reasoning made sense under prompt 5; prompt 6 (#244) addresses them. #2 (R002, a dev bypass moved to a `@Public()` controller): a known limitation, not something more rules or prompts fix: whether removed and added checks grant the same access can't be decided from the code alone, since real ACLs also live in data and config; that needs human review (added to KNOWN-LIMITATIONS, R002). #21 led to R019.
 - Uploaded as `part2-run1-context5-prompt5`, `part2-run2-context15-prompt5`, `part2-run3-context5-prompt5`. #244 (prompt 6) can merge now. Offered to the user: a prompt-6 run at ±5 on the same cases, which needs a fourth run number.
 
 ### Prompt version 6: is the result safe, not only the change (user, 2026-12-25; #244)
