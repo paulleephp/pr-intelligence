@@ -40,6 +40,23 @@ jobs:
             echo "design-only=false" >> "$GITHUB_OUTPUT"
           fi
 
+  # A release PR's version must be new, and match its release-<a.b.c> branch (S7.3-T3, from the
+  # v0.7.2 post-mortem: that release went live untagged). Only on PRs into staging: task PRs into
+  # release-… don't change the version, and staging → main carries the one already checked.
+  version:
+    if: github.event_name == 'pull_request' && github.base_ref == 'staging'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      HEAD_BRANCH: ${{ github.head_ref }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: deploy/check-release-version.sh "$(jq -r .version package.json)" "$HEAD_BRANCH"
+
   checks:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
