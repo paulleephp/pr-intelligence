@@ -56,6 +56,11 @@ export const RISK_RULES = {
     condition: 'SQL built from strings',
     severity: Severity.High,
   },
+  // High (the user, 2026-12-26, S8-C2): any server is trusted, OWASP A04, CWE-295.
+  R021: {
+    condition: 'TLS certificate checks turned off',
+    severity: Severity.High,
+  },
 } as const
 
 export const SEVERITY_RANK: Record<PatternSeverity, number> = {

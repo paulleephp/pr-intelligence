@@ -1,5 +1,5 @@
 /**
- * Code-pattern rules (R002, R012, R013, R015, R016, R019, R020), and since S7-T22 every rule, only
+ * Code-pattern rules (R002, R012, R013, R015, R016, R019, R021), and since S7-T22 every rule, only
  * run on JS/TS files (JS_TS_FILE_PATTERN).
  */
 import { describe, expect, it } from 'vitest'
@@ -11,7 +11,7 @@ import { analyzedRuleIds, FAKE, file } from './fixtures/rules'
 // Scope decision (2026-11-22): the code-pattern rules are written for JS/TS syntax, so analyzeDiff
 // only runs them on JS/TS files. The gate is in analyzeDiff, so these go through it.
 describe('code-pattern rules run on JS/TS files only', () => {
-  const CODE_PATTERN_RULES = ['R002', 'R012', 'R013', 'R015', 'R016', 'R019', 'R020']
+  const CODE_PATTERN_RULES = ['R002', 'R012', 'R013', 'R015', 'R016', 'R019', 'R021']
   const ONE_OF_EACH = [
     '@@ -1,1 +1,6 @@',
     '-if (!user.hasPermission(req)) {', // R002 (removed auth check)
@@ -20,7 +20,7 @@ describe('code-pattern rules run on JS/TS files only', () => {
     '+window.location.href = next;', // R015
     '+eval(x);', // R016
     "+const url = '/a?client_id=x&state=one';", // R019
-    "+db.query('DELETE FROM t WHERE id = ' + id);", // R020
+    '+opts.rejectUnauthorized = false;', // R021
   ].join('\n')
 
   it('reports R016 for eval( in a .tsx file', () => {

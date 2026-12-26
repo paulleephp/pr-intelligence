@@ -8,6 +8,7 @@ import { DANGEROUS_CODE_PATTERNS } from './regex/dangerous-code'
 import { UNSAFE_NAVIGATION_PATTERNS } from './regex/navigation'
 import { LITERAL_STATE_OR_NONCE, OAUTH_REQUEST_PARAM } from './regex/oauth'
 import { SQL_FROM_STRINGS } from './regex/sql'
+import { TLS_CHECK_OFF_PATTERNS } from './regex/tls'
 import { withLine } from './util/finding-id'
 import { firstUse } from './util/first-use'
 import { findMatch } from './util/line-match'
@@ -73,6 +74,13 @@ const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePattern
     (f, m) => `Hard-coded OAuth state or nonce in ${f}: "${m}"`,
     OAUTH_REQUEST_PARAM,
   )
+  const tlsChecksOff = findRegexFinding(
+    hunks,
+    filename,
+    TLS_CHECK_OFF_PATTERNS,
+    'R021',
+    (f, m) => `TLS certificate checks turned off in ${f}: "${m}"`,
+  )
   const sqlFromStrings = findRegexFinding(
     hunks,
     filename,
@@ -87,6 +95,7 @@ const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePattern
     unsafeNavigation,
     dangerousCodeCalls,
     fixedOAuthState,
+    tlsChecksOff,
     sqlFromStrings,
   }
 }
@@ -100,6 +109,7 @@ const NO_CODE_FINDINGS: CodePatternFindings = {
   unsafeNavigation: null,
   dangerousCodeCalls: null,
   fixedOAuthState: null,
+  tlsChecksOff: null,
   sqlFromStrings: null,
 }
 

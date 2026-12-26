@@ -1,4 +1,4 @@
-Cases: 65
+Cases: 68
 
 Rule   TP  FP  FN  Precision  Recall
 R001    8   4   0        67%     100%
@@ -13,6 +13,7 @@ R015    2   0   1       100%      67%
 R016    4   0   0       100%     100%
 R019    1   0   0       100%     100%
 R020    2   0   0       100%     100%
+R021    2   0   0       100%     100%
 
 False alarms (flagged, not expected): 7
   R012  sha1-etag
