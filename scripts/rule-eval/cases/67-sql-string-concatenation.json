@@ -2,9 +2,7 @@
   "id": "sql-string-concatenation",
   "description": "Deletes an order with its id added to the SQL text with +",
   "source": "realistic, written for S8-C2",
-  "expected": [
-    "R020"
-  ],
+  "expected": ["R020"],
   "files": [
     {
       "filename": "src/orders/orders.repository.ts",

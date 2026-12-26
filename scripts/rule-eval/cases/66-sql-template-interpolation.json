@@ -2,9 +2,7 @@
   "id": "sql-template-interpolation",
   "description": "Looks up a user by e-mail with the value put straight into the SQL text",
   "source": "realistic, written for S8-C2",
-  "expected": [
-    "R020"
-  ],
+  "expected": ["R020"],
   "files": [
     {
       "filename": "src/users/users.repository.ts",
