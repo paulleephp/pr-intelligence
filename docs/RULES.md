@@ -30,6 +30,7 @@ Other changed files, such as config, `.env`, migrations, dependency manifests, C
 | R014 | Security-sensitive path modified | low | Path | A04, A07 (points at code to review) | — |
 | R015 | Unsafe navigation: `window.location` set from a dynamic value | high | Code | A05 Injection | CWE-79 |
 | R016 | Dangerous code execution or DOM sink | high | Code | A05 Injection | CWE-95, CWE-79, CWE-78 |
+| R019 | Hard-coded OAuth `state` or `nonce` | medium | Code | A07 Authentication Failures | CWE-352 |
 
 The rule table lives in `lib/diff/util/risk-scoring.ts`.
 
@@ -67,6 +68,9 @@ A write to `window.location` (`=`, `.href =`, `.assign()`, `.replace()`) whose v
 
 ### R016: dangerous code execution or DOM sink
 New `eval(…)`, `new Function(…)`, `innerHTML`/`outerHTML` writes, `document.write(…)`, or a shell command run with `exec`/`execSync` from `child_process`. One finding per file, at the first matching line that isn't an import, re-export or `require` line; if every match is one, the finding stays on the first. Type-only imports and re-exports (`import type …`, or every name marked `type`) are ignored. So a `child_process` import alone still flags the file.
+
+### R019: hard-coded OAuth state or nonce
+An added line with `state=` or `nonce=` followed by a fixed value (letters, digits, `-`, `_`; not `${…}` or a variable), on a line that also has `client_id=`, `redirect_uri=` or `response_type=`. A fixed `state` removes OAuth's login-CSRF protection, and a fixed `nonce` removes OpenID Connect's replay protection. One finding per file, at the first matching line. It doesn't check whether `state` is verified on the callback.
 
 ## Retired IDs
 

@@ -49,6 +49,12 @@ Only JavaScript and TypeScript files are scanned. Other changed files (config, `
 - Any dynamic value assigned to a location is flagged, even if validated elsewhere.
 - **Misses:** a bare `location = url` (only `window.`/`document.`/`self.`/`top.`/`parent.`/`globalThis.` prefixes, `location.href =` and `location.assign()`/`replace()`).
 
+### R019: hard-coded OAuth state or nonce
+
+- **It can't tell whether `state` is checked on the callback,** which is the more common flaw; that needs the callback handler, usually in another file.
+- **Misses:** `state` in an object (`{ state: 'abc' }`, `URLSearchParams({ state: 'x' })`), a URL built over several lines, a fixed value kept in a constant or config, `&amp;state=` in HTML-escaped strings, a `URLSearchParams` string without `?` or `&` before `state`, and a value with a percent-escape (`abc%20def`).
+- **False alarms:** end-to-end tests outside our test paths, such as `playwright/*.e2e.ts`, which aren't treated as test files (user, 2026-12-26).
+
 ### Blast radius
 
 - Lockfiles, snapshots, assets, binaries, empty files, pure renames and permission-only changes don't count.
