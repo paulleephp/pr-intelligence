@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-// e2e specs (S7-T30). Agents or the user run them with `npm run e2e`; agents start a browser no
+// e2e specs (S7-T30). Agents or the user run them with `pnpm run e2e`; agents start a browser no
 // other way, and leave `--live`, `e2e:record` and installing browsers to the user (AGENTS.md).
 // The app (API and page) runs on its own port, so it doesn't clash with a dev server.
 const PORT = Number(process.env.E2E_PORT ?? 3210)
@@ -18,7 +18,7 @@ export default defineConfig({
     screenshot: 'off',
     video: 'off',
   },
-  // The user installs the browsers: `npx playwright install chromium firefox webkit`.
+  // The user installs the browsers: `pnpm exec playwright install chromium firefox webkit`.
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
@@ -26,7 +26,7 @@ export default defineConfig({
   ],
   // Gets E2E_RECORDINGS from scripts/e2e.mjs through the environment.
   webServer: {
-    command: `npm run dev -- -p ${PORT} -H 127.0.0.1`,
+    command: `pnpm run dev -p ${PORT} -H 127.0.0.1`,
     url: BASE_URL,
     reuseExistingServer: false,
     timeout: 120_000,

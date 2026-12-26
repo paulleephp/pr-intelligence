@@ -3,7 +3,7 @@ import { defineConfig } from 'vite'
 
 // Bundles the API server and its packages into build/server.js. The pages have their own config
 // (vite.config.mts).
-// `npm run dev` loads this file too (command 'serve'), for the API beside the pages.
+// `pnpm run dev` loads this file too (command 'serve'), for the API beside the pages.
 export default defineConfig(({ command }) => ({
   publicDir: false,
   resolve: { alias: { '@': fileURLToPath(new URL('.', import.meta.url)).replace(/\/$/, '') } },
