@@ -42,7 +42,7 @@ Its own small release, after v0.7.2: the staging sync (S7.3-T1) and the switch t
 
 **Tests (kimchi):** none new; the existing suite must pass under pnpm.
 
-## S7.3-T3. CI checks the version on release PRs (boba prepares, the user pushes; XS); asked by the user, 2026-12-26
+## S7.3-T3. CI checks the version on release PRs (boba prepares, the user pushes; XS); asked by the user, 2026-12-26 — **merged: script #259, CI job #261 (into `release-0.8.0`; the workflow commit missed #259), 2026-12-26**; first real run on the `release-0.8.0` → `staging` PR
 **Why (v0.7.2 post-mortem):** v0.7.2 went live untagged because `package.json` still said 0.7.1; nothing checked it before the merge.
 **Branch:** `release-0.7.3-s7.3-t3` from `origin/release-0.7.3`; PR into `release-0.7.3`.
 **Scope:** a job in `.github/workflows/ci.yml` that runs only on PRs into `staging`:
