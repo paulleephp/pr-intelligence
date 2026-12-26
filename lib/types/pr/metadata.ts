@@ -37,6 +37,8 @@ export interface CodeAnalysis {
   dangerousCodeCalls: Pattern | null
   /** R019 (S7.2-T22). */
   fixedOAuthState: Pattern | null
+  /** R021 (S8-C2). */
+  tlsChecksOff: Pattern | null
 }
 
 export type CodePatternFindings = Omit<CodeAnalysis, 'filename'>
