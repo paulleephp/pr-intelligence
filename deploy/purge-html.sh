@@ -8,6 +8,9 @@
 # load theirs from the edge, and the new web image no longer has them. The hashed folder is
 # /assets/ since the Vite build (S7-T15), /_next/static/ before it; both are skipped while a
 # release from before the switch can still be the outgoing one.
+# The CDN answers success even when it evicts nothing (card 296: the home page outlived a purge),
+# so afterwards each URL is loaded once, and the script fails if any still serves a copy cached
+# before the purge.
 # Needs CLOUDFLARE_PURGE_TOKEN (Cache Purge on this zone only) and CLOUDFLARE_ZONE_ID.
 set -euo pipefail
 
@@ -15,6 +18,11 @@ readonly SITE=https://prrev.you
 readonly IMAGE=ghcr.io/${GITHUB_REPOSITORY:?}/web
 # URLs per purge request: the free plan's limit.
 readonly BATCH_SIZE=30
+# Checks after the purge, and the wait before each, for an eviction still spreading to the edge.
+readonly VERIFY_TRIES=3
+readonly VERIFY_DELAY_SECONDS=5
+# A copy cached just after the purge can show an age a second above the time since it, by rounding.
+readonly AGE_SLACK_SECONDS=1
 : "${CLOUDFLARE_PURGE_TOKEN:?}" "${CLOUDFLARE_ZONE_ID:?}"
 
 # The files in a release's site folder, relative to it. Runs in a command substitution, where
@@ -53,8 +61,34 @@ purge() {
     jq -e '.success' >/dev/null
 }
 
+# The age of the copy the edge serves for a URL, in seconds; 0 for one fresh from the origin, which
+# sends no Age. Any status counts: the outgoing release's pages may be 404s now.
+edge_age() {
+  local headers
+  headers=$(curl -sS -o /dev/null -D - --max-time 20 "$1") || return
+  awk -F': *' 'tolower($1) == "age" { age = $2 + 0 } END { print age + 0 }' <<<"${headers//$'\r'/}"
+}
+
+# Fails, listing them, if any URL still serves a copy older than the purge that began at `since`.
+verify() {
+  local since=$1 try url age stale=()
+  shift
+  for ((try = 1; try <= VERIFY_TRIES; try++)); do
+    sleep "$VERIFY_DELAY_SECONDS"
+    stale=()
+    for url in "$@"; do
+      age=$(edge_age "$url") || { echo "Couldn't load $url" >&2 && return 1; }
+      ((age <= $(date +%s) - since + AGE_SLACK_SECONDS)) || stale+=("$url (age ${age}s)")
+    done
+    ((${#stale[@]} == 0)) && return
+  done
+  echo "The CDN still serves these from before the purge:" >&2
+  printf '  %s\n' "${stale[@]}" >&2
+  return 1
+}
+
 main() {
-  local sha url files='' urls=()
+  local sha url since files='' urls=()
   (($# > 0)) || { echo "usage: $0 <commit sha>..." >&2 && exit 2; }
   for sha in "$@"; do
     [[ $sha =~ ^[0-9a-f]{40}$ ]] || { echo "Not a commit sha: $sha" >&2 && exit 2; }
@@ -65,10 +99,14 @@ main() {
   done
   while read -r url; do urls+=("$url"); done < <(printf '%s' "$files" | page_urls | sort -u)
   ((${#urls[@]} > 0)) || { echo "No pages found in the web images" >&2 && exit 1; }
+  echo "Purging ${#urls[@]} URLs from the CDN cache:"
+  printf '  %s\n' "${urls[@]}"
+  since=$(date +%s)
   for ((i = 0; i < ${#urls[@]}; i += BATCH_SIZE)); do
     printf '%s\n' "${urls[@]:i:BATCH_SIZE}" | purge
   done
-  echo "Purged ${#urls[@]} URLs from the CDN cache"
+  verify "$since" "${urls[@]}"
+  echo "Purged ${#urls[@]} URLs; none is still served from before the purge"
 }
 
 main "$@"
