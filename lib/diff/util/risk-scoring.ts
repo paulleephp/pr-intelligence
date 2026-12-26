@@ -45,6 +45,12 @@ export const RISK_RULES = {
     condition: 'Dangerous code execution or DOM sink introduced',
     severity: Severity.High,
   },
+  // Medium (the user, 2026-12-25, S7.2-T22): a weakness, not directly exploitable like a removed
+  // auth check.
+  R019: {
+    condition: 'Hard-coded OAuth state or nonce',
+    severity: Severity.Medium,
+  },
   // High (the user, 2026-12-26, S8-C2): SQL injection, OWASP A05, CWE-89.
   R020: {
     condition: 'SQL built from strings',
