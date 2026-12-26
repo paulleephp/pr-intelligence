@@ -1,6 +1,6 @@
 {
   "name": "pr-intelligence",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "private": true,
   "license": "MIT",
   "scripts": {
@@ -57,9 +57,5 @@
     "vite": "^8.3.8",
     "vitest": "^5.1.1"
   },
-  "allowScripts": {
-    "fsevents@2.3.3": true,
-    "msw@2.15.0": true,
-    "esbuild@0.21.5": true
-  }
+  "packageManager": "pnpm@11.5.2+sha512.71c631e382066efc25625d5cf029075de07b61b37f6e27350fbd84b1bda5864c8c1967adc280776b45c30a715c0359a3be08fef42d5bb09e2b99029979692916"
 }

@@ -1,0 +1,4 @@
+# pnpm runs no package's install script unless it's allowed here (S7.3-T2). msw's only copies a
+# service worker when package.json sets msw.workerDirectory, which this project doesn't.
+allowBuilds:
+  msw: false
