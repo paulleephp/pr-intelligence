@@ -95,6 +95,13 @@ The Sprint 8 and 9 drafts take the next version numbers when they're scheduled. 
 
 ## Later
 
+- **Grow the AI eval set (deferred until v0.8 is done, maybe v0.8.1; user, 2026-12-26).** Why deferred: mining takes long and the payoff is uncertain for now. Plan for when it's picked up (boba):
+  - Mine about 100–150 more findings from real merged PRs with the existing fetch pipeline (about $4–5 a run). No hand-written PRs in the headline set.
+  - Dev/test split: the current 34 findings become dev data. Prompt 6 was designed from cases #27 and #28, so run 4's gain is partly in-sample.
+  - A separate "known traps" suite for hand-written cases (including the 4 hand-written PRs of 2026-12-26), reported apart from headline accuracy.
+  - Labelling: boba labels the obvious cases blind (before seeing the model's answer). A case goes to the user when boba isn't confident, the model disagrees with the label, the truth depends on code outside the repo, or the PR's story and its code conflict. Calibrate first: boba labels the current 34 blind and compares with the user's labels. The user spot-checks about 10% of boba's labels; each record stores `labeller: boba | user`.
+  - User time: about 1–1.5 h per 100 findings, instead of 4–5 h.
+
 - **Switch from npm to pnpm (scheduled: v0.7.3, S7.3-T2, 2026-12-26; user, 2026-12-24; after v0.7.2 ships, so it doesn't clash with open lockfile PRs; boba, S).** Why: six worktrees each hold about 337 MB of `node_modules` (about 2 GB); pnpm's shared store links packages, so installs are fast and small, and it's stricter about undeclared imports. The runtime stays Node (Bun was considered and declined: its gain needs Bun as the runtime). Scope: `pnpm-lock.yaml` from `pnpm import` (versions checked against the old lock) and a `packageManager` field; the Dockerfile's install step; CI with pnpm setup and `pnpm install --frozen-lockfile` (a workflow commit the user pushes); `npm ci`/`npm run` in AGENTS.md, CODER.md, TESTING.md and README (mochi); every agent reinstalls once; build, check, tests, e2e and rule-eval checked under pnpm. Open for the user at scoping: Corepack, or agents install pnpm themselves.
 
 - **Done in Sprint 6 (S6-T17): static frontend with a small Hono API server, no Next.js server** (user, 2026-12-03; details in `private/STATIC-FRONTEND.md`).
