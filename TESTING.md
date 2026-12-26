@@ -1,27 +1,27 @@
 # Testing Standards
 
-**Vitest** handles unit and integration tests, for both backend and frontend. **React Testing Library** is used for components. **Playwright** runs end-to-end specs in `e2e/` (pilot for #163; S7-T30 and S7-T31, 2026-12-16). Agents write the specs and may run `npm run e2e` (user, 2026-12-22), watching it for hangs; otherwise agents never run a browser (AGENTS.md "No browsers, no heavy commands"). The user also does all visual checks, which the specs leave out.
+**Vitest** handles unit and integration tests, for both backend and frontend. **React Testing Library** is used for components. **Playwright** runs end-to-end specs in `e2e/` (pilot for #163; S7-T30 and S7-T31, 2026-12-16). Agents write the specs and may run `pnpm run e2e` (user, 2026-12-22), watching it for hangs; otherwise agents never run a browser (AGENTS.md "No browsers, no heavy commands"). The user also does all visual checks, which the specs leave out.
 
-Don't hard-code test counts or coverage figures in this file, because they go stale. Run `npm test -- --run` or `npm run test:coverage` for current numbers.
+Don't hard-code test counts or coverage figures in this file, because they go stale. Run `pnpm test --run` or `pnpm run test:coverage` for current numbers.
 
 ## Quick Start
 
 ```bash
-npm test                       # All tests, watch mode
-npm test -- --run              # All tests, run once (CI / before commit)
-npm run test:frontend          # Frontend project only (components, hook, lib/api client)
-npm run test:backend           # Backend project only (diff engine, GitHub client, API routes)
-npm run test:backend -- --run  # Any script + `-- --run` = single run; add a path to narrow further
-npx tsc --noEmit               # Type-check src AND tests (Vitest does not type-check)
-npm run test:ui                # Browser UI
-npm run test:coverage          # Coverage report (HTML in coverage/)
+pnpm test                       # All tests, watch mode
+pnpm test --run              # All tests, run once (CI / before commit)
+pnpm run test:frontend          # Frontend project only (components, hook, lib/api client)
+pnpm run test:backend           # Backend project only (diff engine, GitHub client, API routes)
+pnpm run test:backend --run  # Any script + `--run` = single run; add a path to narrow further
+pnpm exec tsc --noEmit               # Type-check src AND tests (Vitest does not type-check)
+pnpm run test:ui                # Browser UI
+pnpm run test:coverage          # Coverage report (HTML in coverage/)
 ```
 
-Use the project scripts while working on one side, so the frontend and backend coders don't break each other's loop. **Run the full `npm test -- --run` before committing:** the frontend fixtures use the real diff engine, so backend changes can break frontend tests.
+Use the project scripts while working on one side, so the frontend and backend coders don't break each other's loop. **Run the full `pnpm test --run` before committing:** the frontend fixtures use the real diff engine, so backend changes can break frontend tests.
 
 > Watch mode only starts in an interactive terminal. In CI or agent shells (no TTY) every script runs once and exits.
 
-> **Vitest strips types without checking them.** A green `npm test` does **not** mean the tests compile. Always run `npx tsc --noEmit` as well.
+> **Vitest strips types without checking them.** A green `pnpm test` does **not** mean the tests compile. Always run `pnpm exec tsc --noEmit` as well.
 
 ## Test File Organization
 
@@ -136,7 +136,7 @@ Frontend: components show severity *groups* and must **never show raw scores**. 
 - **Mock external dependencies** (Octokit, network calls), but **not** the deterministic engine. Run that for real.
 - **Assert behavior, not shape.** `expect(Array.isArray(analysis.secret)).toBe(true)` proves very little. Assert the actual findings.
 - **Import Vitest APIs explicitly** (`import { describe, it, expect, vi } from "vitest"`). `globals: true` is on, but `tsconfig.json` doesn't include `vitest/globals` types.
-- **Don't exclude tests from `tsconfig.json`.** They must pass `npx tsc --noEmit`. If a cast is unavoidable (deliberately invalid input, `vi.mock` limitations), put it in one helper with a comment saying why.
+- **Don't exclude tests from `tsconfig.json`.** They must pass `pnpm exec tsc --noEmit`. If a cast is unavoidable (deliberately invalid input, `vi.mock` limitations), put it in one helper with a comment saying why.
 - **Keep each test file under 10 KB.** Biome's `files.maxSize` silently skips larger files, so they aren't linted. Split by topic instead, as with `github.*.test.ts` and `rules.R007.*.test.ts`.
 
 ## Frontend Testing
@@ -204,10 +204,10 @@ Target: >80% statements, >75% branches, >80% functions/lines. The report covers 
 ## Pre-Commit
 
 ```bash
-npm test -- --run && npx tsc --noEmit && npm run check && npm run build
+pnpm test --run && pnpm exec tsc --noEmit && pnpm run check && pnpm run build
 ```
 
-- **`npm run check` runs Biome** (`biome check`: lint, formatting and import order; `biome.jsonc`: single quotes, semicolons only where needed; `design/` isn't formatted). It fails on any of them. `npm run lint` checks lint rules only and misses formatting, so use `check` before committing. Biome skips what `.gitignore` ignores, `public/`, `*.md` files, and any file over 10 KB.
+- **`pnpm run check` runs Biome** (`biome check`: lint, formatting and import order; `biome.jsonc`: single quotes, semicolons only where needed; `design/` isn't formatted). It fails on any of them. `pnpm run lint` checks lint rules only and misses formatting, so use `check` before committing. Biome skips what `.gitignore` ignores, `public/`, `*.md` files, and any file over 10 KB.
 - **Don't run `lint:fix` / `check:fix` without reading the diff:** one fix it offers turns the Octokit mock's `function` into an arrow function, which breaks `new Octokit()`. Intentional patterns carry a `biome-ignore` comment with the reason.
 
 ## Fixture PRs for manual checks
@@ -220,16 +220,16 @@ Open PRs with known contents live in the public repo [`paulleephp/pr-intelligenc
 
 ## End-to-end specs (Playwright)
 
-A pilot covering #163 (S7-T30 and S7-T31, user, 2026-12-16). Specs run in Chromium, Firefox and WebKit (S7-T33, #169); install the browsers once with `npx playwright install`.
-- **Agents (kimchi) write the specs and may run them with `npm run e2e`** (user, 2026-12-22). After a minute, check the output; if it hasn't moved, stop the run and its dev server (port 3210) and report the hang. `--live`, `e2e:record` and `npx playwright install` stay with the user. No CI job.
+A pilot covering #163 (S7-T30 and S7-T31, user, 2026-12-16). Specs run in Chromium, Firefox and WebKit (S7-T33, #169); install the browsers once with `pnpm exec playwright install`.
+- **Agents (kimchi) write the specs and may run them with `pnpm run e2e`** (user, 2026-12-22). After a minute, check the output; if it hasn't moved, stop the run and its dev server (port 3210) and report the hang. `--live`, `e2e:record` and `pnpm exec playwright install` stay with the user. No CI job.
 - **User journeys only (user, 2026-12-16):** "Playwright should test high-impact, user-visible journeys across real browsers, not every edge case or business rule that belongs in faster unit or API tests." A spec walks one journey, such as analysing a PR and finding the Files to look at card, or opening a group with the keyboard. Counts, exact sentences, per-kind rows and other edge cases go in unit or component tests. Colours, layout and phone widths stay manual checks, and no screenshots are saved.
-- **Recorded GitHub data by default:** GitHub's responses for each fixture PR are saved in the gitignored `.e2e-recordings/` in the main checkout, and the server replays them when `E2E_RECORDINGS=1` (set by `npm run e2e`). The user refreshes them with `npm run e2e:record` after a fixture changes. `npm run e2e -- --live` checks against real GitHub when an issue needs it. Replay never works in the production build.
+- **Recorded GitHub data by default:** GitHub's responses for each fixture PR are saved in the gitignored `.e2e-recordings/` in the main checkout, and the server replays them when `E2E_RECORDINGS=1` (set by `pnpm run e2e`). The user refreshes them with `pnpm run e2e:record` after a fixture changes. `pnpm run e2e --live` checks against real GitHub when an issue needs it. Replay never works in the production build.
 - Selectors: roles, accessible names and visible text first, `data-testid` only when nothing else works.
 
 ## Tips
 
 - **Probe before writing tests.** To see what the engine does with many inputs, write a throwaway `lib/__tests__/zz-probe.test.ts` that runs `analyzeDiff` on each case and prints the findings, then delete it.
-- **Count tests with the JSON reporter, not `vitest list`.** `vitest list` doesn't expand `it.each` rows. Use `npx vitest run --reporter=json --outputFile=<file>` and read `numTotalTests` and each `assertionResults[].title`.
+- **Count tests with the JSON reporter, not `vitest list`.** `vitest list` doesn't expand `it.each` rows. Use `pnpm exec vitest run --reporter=json --outputFile=<file>` and read `numTotalTests` and each `assertionResults[].title`.
 - **When moving or splitting test files,** save the JSON report before and after and compare the (full name, status) pairs. Every old test should still exist with the same result.
 
 ## Config
