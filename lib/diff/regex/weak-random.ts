@@ -7,11 +7,16 @@ import { verboseRegex } from './verbose'
 //   name is group 1, without quotes or the object before it.
 //   Matches: `const token = Math.random().toString(36)` (token),
 //     `{ resetCode: String(Math.random()).slice(2, 8) }` (resetCode), `this.salt = Math.random()`
-//   In `{ id: user.id, token: Math.random() }` the name is token, not id.
+//   In `{ id: user.id, token: Math.random() }` the name is token, not id, and in
+//   `const token: string = Math.random().toString(36)` token, not string.
 //   Doesn't match: `if (token === Math.random())`, `shuffle(Math.random())`  (rules.R023.test.ts)
 export const RANDOM_ASSIGNMENT = verboseRegex`
   (?<! [\w$] )
   ['"]? ( [A-Za-z_$] [\w$]* ) ['"]?     # the name, maybe quoted
+  (?:                                   # a TypeScript type annotation, then =:
+    \s* : \s* [\w$.<>[\]|&\x20]+?        #   string, number, Array<string>
+    (?= \s* =(?!=) )
+  )?
   \s* (?: : | =(?!=) ) \s*              # a key or an assignment, not a comparison
   [^;=:]*?                              # the start of the value, in the same statement and
                                         #   not past another key, so the name nearest the

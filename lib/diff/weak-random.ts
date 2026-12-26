@@ -27,12 +27,15 @@ const SECRET_WORDS = new Set([
 ])
 const SECRET_WORDS_AFTER_ANOTHER = new Set(['key', 'code'])
 
+// A plural counts as the word: tokens, salts, apiKeys.
+const singular = (word: string): string => (word.length > 3 ? word.replace(/s$/, '') : word)
+
 /** True when the name, split into words, names a secret (lib/diff/weak-random.ts). */
 export const isSecretName = (name: string): boolean => {
   const words = name
     .split(NAME_WORD_BREAK)
     .filter(Boolean)
-    .map((word) => word.toLowerCase())
+    .map((word) => singular(word.toLowerCase()))
   return words.some(
     (word, index) => SECRET_WORDS.has(word) || (index > 0 && SECRET_WORDS_AFTER_ANOTHER.has(word)),
   )
