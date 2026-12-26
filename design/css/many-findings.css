@@ -1,0 +1,202 @@
+/* D27: many findings of one rule in one file (S7.2-T15). R002 reports every
+   removed check, so one resolver can carry 20. The rule row opens to one
+   block per file; inside, identical lines of code share a row with their line
+   numbers, so 20 removed checks aren't 20 near-identical rows. */
+
+/* The rule row as a disclosure, like the app's <details class="inset">. */
+.rule-open {
+  margin-top: 6px; /* like .rule; the app's space-y-1.5 */
+}
+.rule-open > summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  cursor: pointer;
+  list-style: none;
+}
+.rule-open > summary::-webkit-details-marker {
+  display: none;
+}
+.rule-open > summary .count {
+  align-self: start;
+}
+/* "in 3 files": only when the count is more than the number of files. */
+.spread {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-faint);
+}
+.rule-body {
+  border-top: 1px solid var(--surface-border);
+}
+/* D29: one sentence before the files says the rows are the PR's changes,
+   not ours, and explains only the signs the rule shows. Each sign sits on
+   its row's tint so the sentence reads as the rows' key. */
+.why {
+  margin: 0;
+  padding: 10px 12px 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.why .sign {
+  display: inline-block;
+  min-width: 1.25em;
+  border-radius: 3px;
+}
+.why .sign.removed {
+  background: var(--diff-removed-bg);
+}
+.why .sign.changed {
+  background: var(--diff-added-bg);
+}
+.why .sign.warn {
+  background: var(--diff-warning-bg);
+}
+
+/* One block per file, most findings first. */
+.file-block {
+  padding: 10px 12px 12px;
+}
+.file-block + .file-block {
+  border-top: 1px solid var(--surface-border);
+}
+.file-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+}
+/* The file name links to the file in the PR's diff on GitHub. */
+.file-head .path {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  min-width: 0;
+  font: 0.75rem / 1.5 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+/* The file's count of changes ("20 changes"), the count only (D29: the signs show the kind).
+   One: plain faint text. Two or more: a filled pill in High, R002's severity
+   (hard-coded: only R002 reports every match), so 20 reads louder than 1
+   before any line is read. */
+.tally {
+  flex: none;
+  font-size: 0.75rem;
+  color: var(--text-faint);
+}
+.tally.many {
+  padding: 1px 8px;
+  border: 1px solid var(--sev-high-border);
+  border-radius: 999px;
+  background: var(--sev-high-fill);
+  color: var(--sev-high-text);
+  font-weight: 600;
+}
+
+/* Lines of code: one row per distinct line, like a diff. */
+.checks {
+  margin: 0;
+  padding: 0;
+  list-style-type: "";
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-inset);
+  background: var(--surface-card);
+}
+.checks li {
+  min-width: 0;
+}
+/* Sign, code, and "12×" for a repeated line. No line numbers: the file name
+   links to GitHub's diff, which shows them better. */
+.row {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+  gap: 0 6px;
+  padding: 4px 8px 4px 0;
+}
+.checks li + li {
+  border-top: 1px solid var(--surface-card);
+}
+/* Highlighted like a GitHub diff: red for a removed line, green for a changed
+   check's new line, amber for a route made public (@Public()). */
+.checks li.removed {
+  background: var(--diff-removed-bg);
+}
+.checks li.changed {
+  background: var(--diff-added-bg);
+}
+.checks li.opened {
+  background: var(--diff-warning-bg);
+}
+.sign {
+  text-align: center;
+  font: 600 0.75rem / 1.5 var(--font-mono);
+}
+.sign.removed {
+  color: var(--status-removed);
+}
+.sign.changed {
+  color: var(--status-added);
+}
+/* "!" for an added decorator that opens a route: not a diff sign. 6.8:1 on
+   the amber; the code text is 11.8:1. */
+.sign.warn {
+  color: var(--diff-warning-text);
+}
+.checks code {
+  font: 0.75rem / 1.5 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+/* Says what the "!" row does: "makes route public" on @Public(). */
+.risk-tag {
+  align-self: start;
+  padding: 0 6px;
+  border: 1px solid var(--sev-high-border);
+  border-radius: 999px;
+  background: var(--surface-card);
+  font: 600 0.6875rem / 1.5 var(--font-body);
+  color: var(--sev-high-text);
+  white-space: nowrap;
+}
+/* How many times this exact line appears in the file. */
+.times {
+  align-self: start;
+  font: 600 0.75rem / 1.5 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* More than 5 distinct lines: the first 5, the rest behind "Show N more".
+   The summary stays when open and reads "Show fewer", so focus stays on it
+   and the rows close again. */
+.more > summary {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  margin: 4px 0;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-decoration: underline;
+  list-style: none;
+}
+.more > summary::-webkit-details-marker {
+  display: none;
+}
+.more[open] .when-closed,
+.more:not([open]) .when-open {
+  display: none;
+}
+
+/* Prototype only: the card at the width of one results column from 1024 px. */
+.demo-col {
+  max-width: 616px;
+}
+.state-note {
+  margin: 0 0 8px;
+}

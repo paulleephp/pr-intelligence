@@ -1,4 +1,17 @@
 @import "tailwindcss";
+/* Self-hosted IBM Plex (S7-T15), Latin text. Weights as in design/css/tokens.css (D5); one
+   weight each for Condensed and Mono (D17), so nothing may ask for Condensed 700 or Mono 500. */
+@import "@fontsource/ibm-plex-sans-condensed/latin-600.css";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+/* The package's wght.css has every script; this is its Latin face only. */
+@font-face {
+  font-family: "IBM Plex Sans Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 700;
+  src: url("@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2")
+    format("woff2-variations");
+}
 
 /* Design tokens (S6-T1): the values of design/css/tokens.css ("Greenbar", D5), one light
    theme, as Tailwind theme tokens (bg-card, text-sev-high, rounded-card, ...). Names drop
@@ -37,6 +50,12 @@
   --color-status-renamed: #1b5f85;
   --color-status-copied: #674791;
   --color-status-border: #b3cebf;
+  /* Diff rows (D27, D28): red for a removed line, green for a changed check's new line, amber
+     for a route made public. --diff-added-bg is the page's band colour. */
+  --color-diff-removed-bg: #fbe8ea;
+  --color-diff-added-bg: var(--color-band);
+  --color-diff-warning-bg: #faefd2;
+  --color-diff-warning: #6b4e00;
 
   --color-state-open: #08704a;
   --color-state-merged: #7437ba;
@@ -103,7 +122,13 @@
   }
 }
 
-/* Fonts load through next/font in app/layout.tsx, which sets the --font-plex-* variables. */
+/* The "fallback" faces are made by fontaine (vite.config.mts): local fonts with Plex's metrics,
+   so the text doesn't move when Plex arrives. */
+:root {
+  --font-plex-sans: "IBM Plex Sans Variable", "IBM Plex Sans Variable fallback";
+  --font-plex-condensed: "IBM Plex Sans Condensed", "IBM Plex Sans Condensed fallback";
+  --font-plex-mono: "IBM Plex Mono", "IBM Plex Mono fallback";
+}
 @theme inline {
   --font-sans: var(--font-plex-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: var(--font-plex-condensed), var(--font-plex-sans), system-ui, sans-serif;

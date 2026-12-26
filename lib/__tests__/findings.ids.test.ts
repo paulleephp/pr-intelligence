@@ -36,7 +36,7 @@ const MIXED: ChangedFile[] = [
     patch: patchLines(
       '@@ -1 +1,6 @@',
       ' x',
-      '+if (user.isAdmin) {', // R002
+      '+@Public()', // R002: an opened route
       '+const d = md5(input);', // R012
       '+const hash = await bcrypt.hash(pw, 10);', // R013
       '+window.location.href = next;', // R015
@@ -90,11 +90,12 @@ describe('finding ids', () => {
   // Decided 2026-11-24 (PR #21): ids live on aggregate.findings only, the list the UI reads. The
   // per-file reports left the response in S7.2-T5 but still feed aggregate, built as analyzeDiff does.
   it('puts ids only on aggregate.findings; the per-file reports keep line but no id', () => {
-    // Every finding field of each report, so a field added later is checked too.
+    // Every finding field of each report, lists included (R002's since S7.2-T15), so a field
+    // added later is checked too.
     const findingFields = (report: object) =>
-      Object.values(report).filter(
-        (v): v is Pattern => typeof v === 'object' && v !== null && 'ruleId' in v,
-      )
+      Object.values(report)
+        .flat()
+        .filter((v): v is Pattern => typeof v === 'object' && v !== null && 'ruleId' in v)
     const perFile = MIXED.flatMap(({ filename, status, patch }) => {
       const category = getCategoryReport({ filename, status }).category
       if (!patch) return category

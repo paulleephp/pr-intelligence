@@ -40,11 +40,17 @@ export const analyzedRuleIds = (filename: string, patch: string) =>
 export const code = (patch: string, filename = 'src/a.ts') =>
   getCodeReport({ hunks: parsePatch(`@@ -1 +1 @@\n${patch}`), filename })
 
+/** R002's findings for one patch: every removed check, then every changed one (S7.2-T15). */
+export const authChecks = (patch: string, filename?: string) => code(patch, filename).authPatterns
+
+/** R002's first finding for one patch, for a patch with a single check. */
+export const authCheck = (patch: string, filename?: string) => authChecks(patch, filename)[0]
+
 /** Rule IDs of the line-based code findings (R002, R012, R013, R015, R016) for one patch. */
 export const codeRuleIds = (patch: string, filename?: string) => {
   const r = code(patch, filename)
   return [
-    r.authPatterns,
+    ...r.authPatterns,
     r.passwordHashingPatterns,
     r.cryptoAlgoPatterns,
     r.unsafeNavigation,

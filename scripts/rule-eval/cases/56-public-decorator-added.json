@@ -1,0 +1,13 @@
+{
+  "id": "public-decorator-added",
+  "description": "Marks the order status route as public, so it no longer needs a signed-in user",
+  "source": "realistic, written for S7.2-T15",
+  "expected": ["R002"],
+  "files": [
+    {
+      "filename": "src/orders/orders.controller.ts",
+      "status": "modified",
+      "patch": "@@ -30,6 +30,7 @@ export class OrdersController {\n     return this.orders.create(dto)\n   }\n \n+  @Public()\n   @Get(':id/status')\n   async status(@Param('id') id: string) {\n     return this.orders.status(id)"
+    }
+  ]
+}

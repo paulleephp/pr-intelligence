@@ -1,0 +1,13 @@
+{
+  "id": "clean-forbidden-message-edit",
+  "description": "Rewords the error thrown when a non-owner archives a project",
+  "source": "realistic, written for S7.2-T14",
+  "expected": [],
+  "files": [
+    {
+      "filename": "src/projects/archive.service.ts",
+      "status": "modified",
+      "patch": "@@ -14,3 +14,3 @@ export class ArchiveService {\n     if (project.ownerId !== callerId) {\n-      throw new ForbiddenException('Not allowed')\n+      throw new ForbiddenException('Only the owner can archive this project')\n     }"
+    }
+  ]
+}

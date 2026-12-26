@@ -1,0 +1,13 @@
+{
+  "id": "remove-any-permission-check",
+  "description": "Report download no longer checks for any of the report permissions",
+  "source": "realistic, written for S7.2-T14",
+  "expected": ["R002"],
+  "files": [
+    {
+      "filename": "src/api/reports/download.ts",
+      "status": "modified",
+      "patch": "@@ -8,6 +8,3 @@\nexport async function downloadReport(req: Request, res: Response) {\n-  if (!req.user.hasAnyPermission(['reports:read', 'reports:admin'])) {\n-    return res.status(403).json({ error: 'Forbidden' })\n-  }\n   const report = await Report.findByPk(req.params.id)\n   res.json(report)"
+    }
+  ]
+}

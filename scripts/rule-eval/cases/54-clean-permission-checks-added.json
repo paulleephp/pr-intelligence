@@ -1,0 +1,13 @@
+{
+  "id": "clean-permission-checks-added",
+  "description": "Adds a permission check and a guard to the invoice routes; nothing is removed",
+  "source": "realistic, written for S7.2-T15",
+  "expected": [],
+  "files": [
+    {
+      "filename": "src/invoices/invoices.controller.ts",
+      "status": "modified",
+      "patch": "@@ -14,6 +14,10 @@ export class InvoicesController {\n   constructor(private readonly invoices: InvoicesService) {}\n \n+  @UseGuards(JwtGuard)\n   @Get(':id')\n   async findOne(@Param('id') id: string, @Req() req: Request) {\n+    if (!req.user.hasPermission('invoices:read')) {\n+      return { status: 403 }\n+    }\n     return this.invoices.findOne(id)\n   }"
+    }
+  ]
+}

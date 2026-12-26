@@ -30,3 +30,7 @@ This tool automates the initial investigation. Paste a GitHub PR URL and it fetc
 - [Design decisions](docs/DESIGN-DECISIONS.md): why it works this way, and what's planned
 - [Architecture](docs/ARCHITECTURE.md): how it's built and the tech stack
 
+
+## License
+
+MIT, see [LICENSE](LICENSE). You may use, change and share the code; keep the copyright notice and the license text with it.

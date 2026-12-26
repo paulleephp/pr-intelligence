@@ -147,4 +147,3 @@ const nodeEnvRegex = verboseRegex('i')`
 - Commit and stage only when asked. Delete files with plain `rm`, not `git rm --cached` (that stages the deletion); check `git diff --cached --name-only` is empty afterwards
 - For full test results run `npx vitest run --reporter=json --outputFile=<tmp>/r.json` and parse the JSON. Console output inside tests is suppressed, so a throwaway probe test must write to a file and be deleted afterwards
 - An `it.fails` test failing with "Expect test to fail" means the bug is fixed. Ask the tester to switch it to `it`; coders don't edit test files
-- A tsc error in `.next/types/validator.ts` about a missing route is stale `next dev` output, not a source error. Restart `next dev` or delete `.next/types`

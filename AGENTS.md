@@ -22,7 +22,7 @@ Rules and severity are fully deterministic; no AI is involved in detection or se
 
 | Component | Technology |
 |-----------|------------|
-| Frontend Framework | Next.js App Router, built to static pages (`output: "export"`); Next.js doesn't run in production |
+| Frontend Framework | Vite + React; the home and 404 pages are prerendered at build time (`scripts/prerender.mts`); no Next.js since S7-T15 (#214, #219) |
 | UI Library | React + TypeScript |
 | Styling | Tailwind CSS; class lists joined with `cn()` (`clsx` + `tailwind-merge`, `app/components/_lib/cn.ts`; user, 2026-12-06) |
 | Backend Runtime | Node.js |
@@ -63,7 +63,7 @@ Several agents work on this repo at the same time. Agents message each other by 
 
 ### Workspaces
 - Work only in your own worktree. Never check out a branch, stage or commit in another agent's folder, including the main checkout.
-- Each worktree has its own `node_modules` (install with `npm ci`, which never modifies `package-lock.json`) and its own copy of `.env` (gitignored; copy it from the main checkout). In a fresh worktree, run `npx next typegen` once so `npx tsc --noEmit` can find the generated route types (otherwise it reports missing types such as `LayoutProps`). `npm run dev` starts the API and `next dev` together (`npx next dev` alone has no API). If two agents run it at once, give each page its own port: `npm run dev -- -p 3100`. `npm run build` makes `build/` (`server.js` and `site/`), and `npm start` runs the API only.
+- Each worktree has its own `node_modules` (install with `npm ci`, which never modifies `package-lock.json`) and its own copy of `.env` (gitignored; copy it from the main checkout). `npm run dev` starts one Vite server for the pages and the API (`/api/*`, `/health`). Leftover `.next/`, `out/` or `next-env.d.ts` from before S7-T15 are no longer gitignored: delete them, or `npm run check` may lint them. If two agents run it at once, give each page its own port: `npm run dev -- -p 3100`. `npm run build` makes `build/` (`server.js` and `site/`), and `npm start` runs the API only.
 - **Private notes:** hosting, deployment and security details are in `~/repos/pr-intelligence/private/` (gitignored, main checkout only; start with `HOSTING-AND-SECURITY.md`). Read them there; never copy them into the repo, a commit, a PR, a review or a message to an outside service (user, 2026-12-12).
 - Biome skips any file over 10 KB (`files.maxSize` in `biome.jsonc`) without a warning, so keep source and test files under it; split by topic rather than raising the limit.
 - Before opening a PR, run `npm run check` (Biome lint, formatting and import order; fails on problems), not just `npm run lint`, which misses formatting. `npm run check:fix` applies fixes; read its diff before committing. Biome doesn't check `.md` files. **Don't pipe it** (e.g. into `tail`): a pipe hides its failing exit code. Run it on its own, or with `set -o pipefail` (#138, 2026-12-09).
@@ -113,6 +113,7 @@ Identify yourself:
 - **Reviews and PR comments:** start with `[<id>]`.
 
 ### PR descriptions (user, 2026-12-12)
+**Never reference other public repositories' PRs or issues in a PR description (user, 2026-12-23):** no links and no `owner/repo#N` mentions, e.g. the PRs used as fixtures or in `scripts/ai-eval/`. GitHub would add a back-reference on their PR. Name them in the private notes, planning docs or messages instead. The same goes for reviews and PR comments.
 **A PR description is under 3 sentences:** what changed and why, nothing the brief or the diff already says. No section lists of changes, decisions, tests or checks you ran. Things mochi needs (new RX numbers, decisions beyond the brief) go to `mochi` in your message, not into the PR. **The one exception is manual checks for the user:** they go to `banh-mi` and are also copied into the PR under a `Manual checks` heading, which doesn't count toward the 3 sentences (user, 2026-12-15). For a task briefed in the private notes, write the PR copy in general terms and leave server details out. If you think a PR needs more than 3 sentences, ask the user first (through `mochi`) instead of writing it. Reviews and PR comments are kept short the same way.
 
 ### Parallel or sequential
@@ -129,7 +130,7 @@ Identify yourself:
 4. When the code passes review, the coder parks on a detached HEAD and tells `kimchi`. `kimchi` commits the tests straight onto the same PR branch and pushes there (plain push, no force); there is no separate test PR (user, 2026-12-15). Fixes needed after that go through `kimchi`, or wait until `kimchi` hands the branch back. `banh-mi` re-checks the branch with the tests.
 5. The user merges the PR with code and tests together.
 
-Only `mochi` edits `.md` files (README, AGENTS.md, planning, STYLEGUIDE). Other agents send doc changes to `mochi`. Design tokens and design decisions from `galbi` reach STYLEGUIDE.md the same way. Only `galbi` edits `design/`, and `galbi` edits nothing else. Only `kimchi` edits test files.
+Only `mochi` edits `.md` files (README, AGENTS.md, planning, STYLEGUIDE). Other agents send doc changes to `mochi`. Design tokens and design decisions from `galbi` reach STYLEGUIDE.md the same way. Only `galbi` edits `design/`, and `galbi` edits nothing else. Only `kimchi` edits test files, except under `scripts/ai-eval/`, where boba writes the tests for boba's own changes (user, 2026-12-24).
 
 ## Acceptance Criteria
 
