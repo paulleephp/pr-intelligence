@@ -25,7 +25,11 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 
 **Moved to Sprint 8 (user, 2026-12-18):** S7-T16, S7-T1 to S7-T5, S7-T27, D21 and building D18, so Sprint 7 can finish and ship without them. They keep their S7 IDs, and their briefs stay below. S7-T14 (CSP) stays in Sprint 7.
 
-**AI work: ON HOLD (user, 2026-12-06).** First S7-T16, a due-diligence study of whether AI assessment gives meaningful insight. Every AI task below (S7-T1 to S7-T5, D18; S7-T14 no longer, user 2026-12-09) waits for its result and for the user's go. If the answer is no, the AI tasks are dropped or reshaped; if yes, they resume in the order below, adjusted by what S7-T16 found.
+**On hold (user, 2026-12-22): the Sprint 8 AI work (S7-T1, S7-T3, D25, S7-T4, S7-T5) and its branch (e.g. `release-0.8.0`) wait until the user decides what to do with the rest of the AI eval (S7-T16 Parts 2 and 3).** Nothing AI goes into `release-0.7.2` meanwhile, except the ai-eval scripts (#203). **D25 lifted (user, 2026-12-23): galbi starts the "Ask Claude" design now, on `release-0.8.0` (made from `release-0.7.2` on 2026-12-23).** **Hold lifted (user, 2026-12-26): Part 2 is enough. Everything ships with Ask Claude in v0.8, with no Part 3 first.** **Dropped (user, 2026-12-26): "Get an AI review" (S7-T27, D21) and Part 3**: Greptile and Bugbot review only PRs on repos where their GitHub app is installed (admin rights), on any plan, so they can't review the public PRs our visitors paste. Ask Claude is the only AI feature in v0.8. **Prompt 6 ships (user, 2026-12-26):** more prompt tweaking isn't expected to change much; no prompt 7. Then S7-T1, S7-T3, S7-T4 (from D25), S7-T5.
+
+**Reshaped (user, 2026-12-22): "open Claude with the prompt filled in", no API key** (`SPRINT7.md`, "Reshaped"). S7-T2 is dropped (#205 closed). S7-T3 returns the prompt; S7-T4 becomes the "Ask Claude" section, designed first as D25. S7-T14 no longer gates S7-T4. Order: S7-T1 → S7-T3 → D25 → S7-T4 (after S7-T15).
+
+**Go (user, 2026-12-22): AI assessment gives meaningful insight.** The user decided from their own check; the planned `scripts/ai-eval/` study was not run. S7-T1 to S7-T5 and building D18 go ahead in the order below. S7-T27 and D21 stay on hold (they waited on S7-T16 Part 3). (Was: **ON HOLD (user, 2026-12-06).** First S7-T16, a due-diligence study of whether AI assessment gives meaningful insight. Every AI task below (S7-T1 to S7-T5, D18; S7-T14 no longer, user 2026-12-09) waits for its result and for the user's go. If the answer is no, the AI tasks are dropped or reshaped; if yes, they resume in the order below, adjusted by what S7-T16 found.)
 | Step | Task | Who | Size | Starts when |
 |---|---|---|---|---|
 | 0 | **S7-T16 due diligence: does AI add meaningful insight?** | boba (harness, data), the user (runs it, rates, decides) | M | after boba's prioritized tasks (S7-T8, T10, T11, T12); alongside S7-T15 |
@@ -38,7 +42,7 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 | A | D18 AI section design update | galbi | S | now (PR #132, in review) | `design/ai-*.html` |
 | B | S7-T3 payload route | boba | S | S7-T1 merged | `server/routes/`, `lib/api.ts` |
 | C | S7-T14 (private brief) | boba | S | S7-T15 merged | see private brief |
-| C | S7-T4 AI section | takoyaki | M | S7-T15, S7-T1, S7-T2, S7-T3, D18 merged; S7-T14 merged before it ships | AI components on the Vite frontend |
+| C | S7-T4 AI section ("Ask Claude", reshaped 2026-12-22) | takoyaki | M | S7-T15, S7-T1, S7-T3, D25 merged | AI components on the Vite frontend |
 | — | S7-T5 tests | kimchi | — | after each merge above | test files |
 Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: nothing in them may import from `next` or depend on how the pages are built.
 
@@ -59,7 +63,8 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 
 **Acceptance:** the workflow runs on its own PR and passes. `npm run check` starts green (Sprint 4 PRs #26 and #27). Biome's remaining infos (`noUselessStringRaw`) and the `docs/style-guide.html` size warning don't fail it, which the user accepted.
 
-## S7-T1. Eligibility and payload builder (backend, M) — **ON HOLD until S7-T16 says go** (user, 2026-12-06)
+## S7-T1. Eligibility and payload builder (backend, M) — **go (user, 2026-12-22)**; was on hold for S7-T16
+**The PR's title and description are sent too (user, 2026-12-23):** they're often where the "why" lives (e.g. sigi_agrisas#129's description says the bcrypt cost was lowered to 8, which the finding's snippet can't show). Confirmed (user, 2026-12-23): the description is cut to 1,000 characters and goes through the same secret scan as the snippets; a match drops the description, not the findings. Empty descriptions are left out (no `"description": null`).
 **Role:** Coder (backend)
 **Depends on:** S4-T4 (Sprint 4)
 **First step:** make `id` required on findings in `aggregate.findings`, in both the type (e.g. `Finding = Pattern & { id: string }`) and the Zod schema, and update the tests that build findings without ids. Verdicts are matched back by id, so it must always be present (deferred from S4-T4).
@@ -72,11 +77,13 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
   2. Keep findings whose rule is `sent`.
   3. Drop any finding whose file isn't JS/TS (`JS_TS_FILE_PATTERN`), with outcome `excluded-file`. A defensive guard only: the five sent rules already run on JS/TS files only, so this shouldn't happen.
   4. Drop any finding whose file has an R003, R004, R007 or R009 finding, or whose path matches migration, schema, `.env*` or production-config patterns (reuse the existing path constants). CI and infrastructure files never reach this step: they aren't JS/TS (step 3).
+  4a. Drop any finding in a test or fixture file (`isTestPath(filename) || isTestFile(filename)`, reuse them; don't add a pattern), with outcome `excluded-test` (user, 2026-12-22, after S7-T16 Part 1: 22 of 23 eligible findings were in test files).
   5. Cut the flagged line with 5 lines of context either side from its patch hunk. Keep the patch's `+`/`-`/space markers and include removed lines inside the window (R002 is about removals). Never reach outside the hunk.
+     - Fill `line` on each `AssessmentFinding` (`lib/types/llm/payload.ts`, from S7-T2) so the prompt can cite line numbers.
      - **R002 from a removed line has no `line`** (Sprint 4 decision: no position in the new file). The payload builder must still locate it, e.g. by recording the removed line's position in the old file or in the hunk (an `oldLine` field set by `parsePatch`). Add that here as part of S7-T1; don't send R002 without context.
-  6. Run the secret detectors over each snippet. **Any match → drop the finding** with status `possible-secret`. Never redact-and-send.
-  7. Serialize to JSON and measure it in UTF-8 bytes (e.g. `Buffer.byteLength(json, "utf8")`). Over **10 KB** (10,000 bytes): status `too-large`, it can't be sent to Claude from the app, but copy and download still work. Over **30 KB** (30,000 bytes): status `too-large-to-copy`, nothing is offered.
-- **Per-finding outcome** for the UI: `sent`, `excluded-security`, `deterministic`, `excluded-file`, `possible-secret`. (`not-js-ts` was dropped by the user on 2026-12-02: it can't occur, see step 3.)
+  6. Run the secret detectors over each snippet. **Any match → drop the finding** with status `possible-secret`. Never redact-and-send. **Comments included (user, 2026-12-22):** scan the snippet as it will be sent, comment lines kept. The detectors strip comments today, so a key in a commented-out line inside the window would otherwise go to Claude (S7-T16 Part 1).
+  7. **Changed 2026-12-22 (user):** no 10 KB send cap and no `too-large` status (nothing is sent from the app). Keep the 30 KB copy cap (`too-large-to-copy`). In the preview, replace `available` with `askAvailable` (public repo and something eligible) and keep `copyAvailable`; drop `limitBytes`. Was: Serialize to JSON and measure it in UTF-8 bytes (e.g. `Buffer.byteLength(json, "utf8")`). Over **10 KB** (10,000 bytes): status `too-large`, it can't be sent to Claude from the app, but copy and download still work. Over **30 KB** (30,000 bytes): status `too-large-to-copy`, nothing is offered.
+- **Per-finding outcome** for the UI: `sent`, `excluded-security`, `deterministic`, `excluded-file`, `excluded-test`, `possible-secret`. The `excluded-test` reason text for the UI: mochi gets it from the user with D18's other reasons. (`not-js-ts` was dropped by the user on 2026-12-02: it can't occur, see step 3.)
 - **Preview in the analysis response:** add `aiAssessment: { available, copyAvailable, reason?, findings: [{ id, outcome, reason }], payloadBytes, limitBytes: 10000, copyLimitBytes: 30000 }`. It must not contain the snippets themselves. `available` (send to Claude) is false for private repos, no eligible findings, or over 10 KB. `copyAvailable` is false for private repos, no eligible findings, or over 30 KB. The limits go in `lib/llm/constants.ts`.
 - **Private flag:** read `base.repo.private` from the `pulls.get` response the analysis route already makes. No extra request.
 
@@ -86,12 +93,13 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 - An R015 finding in `src/nav.ts` → sent, snippet is lines n−5 to n+5.
 - An R016 finding in a file that also has an R007 finding → `excluded-file`, nothing from that file in the payload.
 - An R002 finding whose snippet contains an `AKIA…` key → `possible-secret`, not in the payload.
+- An R016 finding in `test/e2e/app.test.ts`, in `src/__tests__/a.ts` and in `src/fixtures/b.ts` → `excluded-test` each, nothing from those files in the payload; an R015 finding in `src/contest/entry.ts` is still sent.
 - A hand-built R016 finding on a non-JS/TS file (the rules never produce one) → `excluded-file`, nothing from that file in the payload.
 - Eligible findings whose JSON is over 10,000 bytes → `too-large`, `available: false`, `copyAvailable: true`; over 30,000 bytes → `too-large-to-copy`, both false.
 - Private repo → `available: false`, reason `private-repo`, payload empty.
 - The preview never includes snippet text.
 
-## S7-T2. Claude client, in the browser (backend, M) — **ON HOLD until S7-T16 says go** (user, 2026-12-06)
+## S7-T2. Claude client, in the browser (backend, M) — **dropped (user, 2026-12-22: open Claude with the prompt filled in; no API key)**; built in #205, closed without merging. Its prompt rules (`lib/llm/prompt.ts` in #205) move to S7-T3
 **Changed 2026-12-06 (user): the call goes from the visitor's browser straight to Anthropic. The key never reaches our server.**
 **Role:** Coder (backend)
 **Files:** new `lib/llm/claude.ts`, `lib/llm/prompt.ts`, `lib/schemas/ai-assessment.ts`; add `@anthropic-ai/sdk`
@@ -116,7 +124,20 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 
 **Acceptance:** with the SDK mocked, each error kind maps correctly, the retry happens exactly once, the key never appears in any log call, a valid response yields typed verdicts with token usage, and the module imports nothing Node-only.
 
-## S7-T3. Payload route (backend, S) — **ON HOLD until S7-T16 says go** (user, 2026-12-06)
+**Decisions (boba, #205, 2026-12-22):**
+- `usage-limit` covers 402 (billing or credit), 403 (permission), the 429 spend-limit codes (`enforced_spend_limit_reached`, `contract_spend_limit_reached`, checked before `rate-limited`) and 404 (a model the organization can't use). 529 and other 5xx → `provider-error`. Connection errors, timeouts and a failed SDK chunk load → `network`. An empty key → `invalid-key` without a request.
+- An organization with legacy zero data retention or HIPAA readiness gets a 401 for any browser request, even with a valid key; it shows as `invalid-key`. S7-T4's invalid-key message should mention it ("…or your organization doesn't allow requests from a browser").
+- With structured output, the default refusal fallback skips models later than 5.5, so some refusals stand; they end as `refused`.
+- The verdict is lowercased before validation. The answer must name every finding ID exactly once, or it counts as invalid output (one retry).
+- Token usage sums `usage.iterations` when present (a declined attempt before a fallback counts), plus the retry. `model` is the model that answered; `promptVersion` is returned.
+- Logging is `{ kind, status }` only, per the brief (stricter than CODER.md's "log every caught error"); the SDK's own logger is off.
+- The payload type `AssessmentFinding` (`lib/types/llm/payload.ts`) has an optional `line` so the prompt can cite line numbers; S7-T1 fills it.
+- The SDK chunk is about 460 KB raw, 97 KB gzipped, loaded only when the visitor clicks "Assess".
+- Anthropic's docs advise against calling the API from a browser because a developer's key would be exposed in page code. Here it's the visitor's own key, but any script that runs on our page could read it, so the CSP (S7-T14) must merge before S7-T4 ships.
+
+## S7-T3. Payload route (backend, S) — **go (user, 2026-12-22)**; was on hold for S7-T16
+- **Group repeated findings (user, 2026-12-24, from S7.2-T15):** R002 now reports every removed check, so a refactor can give dozens of near-identical findings. The prompt builder groups findings with the same file and the same trimmed evidence into one entry listing all their lines (as D27 does on the page), so the prompt doesn't repeat snippets or pass the 30 KB limit for nothing.
+**Changed 2026-12-22 (user): the route returns the prompt.** Besides the payload, it returns `prompt`: the full text to paste into Claude (our fixed instructions, `PROMPT_VERSION`, the PR URL, then each finding's rule, condition, file, lines and snippet), plus `promptChars`. Reuse the prompt rules from #205's `lib/llm/prompt.ts` (diff only; answer "unclear" when the snippet doesn't show enough; never change severity; about 80 words per finding with line numbers), asking for a plain-text answer a person reads, not JSON. No 10 KB cap: over 30 KB → 400 as before; `promptChars` lets the page decide whether the prompt fits in the link (about 14,000 characters).
 **Changed 2026-12-06 (user):** no key and no Claude call on our server. The route only hands out the filtered payload; the browser sends it to Claude (S7-T2) or offers it to copy or download (S7-T4).
 **Role:** Coder (backend)
 **Depends on:** S7-T1
@@ -133,7 +154,8 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 
 **Acceptance:** private repo → 400 before the payload is built; over 30 KB → 400; 10–30 KB → 200 with the payload; the response never contains anything S7-T1 dropped.
 
-## S7-T4. AI assessment section (frontend, M) — **ON HOLD until S7-T16 says go** (user, 2026-12-06)
+## S7-T4. AI assessment section (frontend, M) — **go (user, 2026-12-22)**; was on hold for S7-T16
+**Reshaped 2026-12-22 (user): "Ask Claude", no API key.** Build from D25 (not D18's key and results screens). The section keeps "why it's offered", the sent and not-sent lists and the states for private repos, no eligible findings and over 30 KB. On "Ask Claude": fetch the prompt from S7-T3, copy it to the clipboard, and open Claude with it filled in (`claude://claude.ai/new?q=` for Desktop, `https://claude.ai/new?q=` for the web, as D25 lays out); over about 14,000 characters, open Claude without `q` and say "Paste it into the new chat". Copy and download stay. **Out:** the key field, `assess()`, loading and error states for the API, tokens, verdicts and results. **Depends on:** S7-T15, S7-T1, S7-T3, D25; not S7-T2 or S7-T14. Where the scope below disagrees, this note wins. Manual checks for the user: the Desktop link opens Claude with the prompt filled in and not sent; the web link fills the prompt (if it doesn't, the paste fallback is the default).
 **Also:** the landing page's "How it works" step 2 says "No AI involved" (S6-T10). Propose new wording to the user and change it with this task.
 
 **Role:** Coder (frontend)
@@ -163,7 +185,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 
 **Acceptance:** renders every state above against fixture data; the key isn't present in storage, the URL or the DOM after submit; no request to our origin carries the key; copy and download contain exactly the S7-T3 payload plus the instructions; works at mobile width. "Manual checks" note for the user: a real assessment with their own key on a public PR, and copy and download pasted into Claude.
 
-## S7-T5. Tests (AI tasks) — **ON HOLD until S7-T16 says go** (user, 2026-12-06)
+## S7-T5. Tests (AI tasks) — **go (user, 2026-12-22)**; was on hold for S7-T16
 **Role:** Tester
 **Scope**
 - S7-T1: one test per filtering step and per outcome; the 10 KB and 30 KB boundaries (exactly at each limit and one over; include a multi-byte case, e.g. accented characters, where the character count is under the limit but the byte count is over); the preview never contains snippet text. **Security tests are the priority:** for each excluded rule (R003, R004, R007, R009), prove nothing from that file reaches the payload, even when an eligible rule fires on the same file.
@@ -173,7 +195,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 
 ## S7-T6. After submit: scroll to the results, hide the input, analyze another PR (takoyaki, S) — merged (#159); added by the user, 2026-12-05
 **Why (user, 2026-12-05):** "Also, on mobile, after clicking analyzing PR, the page should scroll to below; it currently looks like nothing happened. We can also Hide the input after entering the PR URL and give user option to analyze another PR after the analysis is complete. This can be put on next sprint, but with higher priority than the rest"
-**Depends on:** D13, merged (#130): `design/after-submit.html` and `design/after-submit.css`. Built from that prototype.
+**Depends on:** D13, merged (#130): `design/after-submit.html` and `design/css/after-submit.css`. Built from that prototype.
 
 **Behavior** (the look is D13's):
 1. **Scroll on submit:** when an analysis starts, the page scrolls so the compact line that names the PR (D13, `id="analysis"`) sits just below the sticky header (`scroll-margin-top: 80px`), with the loading skeleton under it, if it isn't already in view. On a phone that is always the case today; on wide screens it usually isn't needed. Smooth scrolling, but instant with `prefers-reduced-motion`. Don't move focus; the existing status line already announces "Analyzing…". **"In view" (takoyaki, #159):** the scroll is skipped only when the line's top sits between the header (80 px) and 40% of the viewport height; a strict in-view test would never scroll on a phone, where the line shows but the skeleton is off screen.
@@ -187,6 +209,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 **Tests (kimchi, after merge):** input hidden after submit and while loading; "Analyze another PR" shown only when complete, brings back an empty, focused input; results kept until the next submit; input and URL kept on each error; scroll called on submit (mocked `scrollIntoView`) with `behavior` depending on reduced motion.
 
 ## S7-T7. "What is blast radius?" tooltip (takoyaki, S) — prioritized, after S7-T6; added by the user, 2026-12-05
+**Merged (#209, 2026-12-23); decisions (takoyaki):** the pointer can move from the button onto the popup without it closing (150 ms grace), so its text can be read and selected; a click pins it open (with a mouse, a click while hovering keeps it open, a second click closes it); the button has `aria-expanded`, `aria-controls` and `aria-describedby` pointing at the popup; the section skeleton has no placeholder next to its heading bar (as in D15), the summary tile does.
 **Why (user, 2026-12-05):** "Another prioritized task for next sprint. Add tooltip with question mark icon next to Blast radius header. It should explain what blast radius is when clicked or hovered over it"
 **Depends on:** D15 merged (galbi designs it first).
 - A question-mark icon button right after the "Blast radius" heading, **outside the `<h2>`** in the same flex row, so the heading's accessible name stays "Blast radius" (banh-mi, #131 review). After S7-T9 that heading is in the Blast radius section (blast radius details and Affected areas); if the summary keeps a "Blast radius" label next to the level, it gets the same button (and a placeholder of the same size in the skeleton, so nothing moves). Icon in its own SVG file, like the other icons.
@@ -195,6 +218,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 - **Text** (draft by mochi from `docs/DESIGN-DECISIONS.md`; the user may edit it in review): "How far this PR's changes reach. It counts the changed files (lockfiles, snapshots, images and files with no real change are left out) and the top-level modules they touch. The level is the higher of the two: Contained is up to 10 files in 1 module, Moderate 11–30 files or 2–3 modules, Wide 31 or more files or 4 or more modules. It's worked out from the list of changed files only, so it doesn't follow imports into code the PR didn't change. The test line is shown separately and doesn't change the level." Level names are the ones the badges use (`_lib/blast-radius.ts`: Contained, Moderate, Wide; corrected from Low/Medium/High by galbi in #131). Keep the level names and numbers in one place: build them from the same constants the blast-radius levels use, so the text can't go out of date.
 - No new dependency for the popup.
 - **Use D20's help text (2026-12-16):** after S7-T26 the popup also explains the largest file, lists what isn't counted and says "The level is the highest of the three." The text in `design/analysis-files.html` (D20, #162) replaces the draft above.
+- **Shorter text (user, 2026-12-22, D23 #200):** two sentences, replacing D20's: "How far this PR's changes reach, based on the changed files, the top-level modules they touch and the largest JS/TS file; the level is the highest of the three. It reads only the list of changed files, so it doesn't follow imports, and the test line doesn't change the level." No bands or exclusion list, so the "level numbers match the constants" test below no longer applies.
 **Acceptance:** matches D15; works with mouse, keyboard and touch; "Manual checks" note (375 and 1280 px; hover, Tab + Escape, tap and tap outside).
 **Tests (kimchi, after merge):** the button's name and `aria-expanded`; opens on click, focus and hover, closes on Escape and outside click; the text's level numbers match the blast-radius constants.
 
@@ -271,7 +295,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 - `font-bold` → `font-semibold` on the hero h1 (`page.tsx`) and the Header wordmark, so the class says what's drawn. In `HowItWorks.tsx`, change the step titles' `font-medium` to **`font-normal`, don't just remove it**: Tailwind's preflight sets `b, strong { font-weight: bolder }`, which would ask for Mono 700 and get a fake bold (banh-mi, after #129 merged). Nothing else may ask for Condensed 700 or Mono 500 afterwards (grep the display and mono classes).
 - Use `cn()` in each component whose classes change (CODER.md §14).
 **Acceptance:** the build's `_next/static/media` has no Condensed 700 or Mono 500 files and preloads 3 font files instead of 5; matches the merged D17 prototype; "Manual checks" note for the user (375 and 1280 px: hero, wordmark, "How it works", a card title, mono file paths; no fake-bold look).
-**Built in #140 (takoyaki, 2026-12-09):** also the "How it works" `<h2>` (`font-medium` in mono → `font-normal`, matching `design/how.css`, `.how h2` 400); 3 fonts preloaded (was 5). Folded in: `RX-066:` dropped from the `ChangedFilesTable.tsx` comment.
+**Built in #140 (takoyaki, 2026-12-09):** also the "How it works" `<h2>` (`font-medium` in mono → `font-normal`, matching `design/css/how.css`, `.how h2` 400); 3 fonts preloaded (was 5). Folded in: `RX-066:` dropped from the `ChangedFilesTable.tsx` comment.
 **Tests (kimchi, after merge):** update any test that checks those classes; a test that `layout.tsx` asks for only Condensed 600 and Mono 400, if that can be checked without a build.
 
 ## S7-T14. Content-Security-Policy (boba, S) — brief in `private/HOSTING-AND-SECURITY.md` (gitignored)
@@ -283,7 +307,9 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 **Server side:** the hashed files move from `/_next/static/` to `/assets/`, so the server config changes in V1 (details in `private/HOSTING-AND-SECURITY.md`).
 **Acceptance:** as in `VITE-FRONTEND.md`; no `next` package left; "Manual checks" for the user at 375 and 1280 px (fonts, images, first paint with JavaScript slowed or off, the 404 page).
 
-## S7-T16. Due diligence: does AI assessment give meaningful insight? (boba + the user, M) — prerequisite for every AI task; added by the user, 2026-12-06
+## S7-T16. Due diligence: does AI assessment give meaningful insight? (boba + the user, M) — **closed: go (user, 2026-12-22)**, decided from the user's own check, without the study below; added by the user, 2026-12-06
+
+**Part 1 only, after the go (user, 2026-12-22):** boba runs Part 1 below (no AI, no key) to learn how often the AI section would appear; Parts 2 and 3 are skipped. The numbers go to mochi, who adds them to `planning/AI-DUE-DILIGENCE.md`. If eligible findings are rare, the user decides whether S7-T1's rules change before it starts. **Keep all the data (user, 2026-12-22):** everything the run uses and produces is committed as JSON under `scripts/ai-eval/data/`: the PR list with how it was picked (repo, number, URL, merge commit SHA, fetch date), the raw GitHub responses as fetched (PR, changed files with patches, repository), our analysis output per PR, each R002/R012/R013/R015/R016 finding with its eligibility and the exclusion that stopped it, the payload as S7-T1 would cut it, and the summary numbers. Public PR data only, never a token. The script can rerun the counts from the saved files without calling GitHub. If the data would pass about 5 MB, boba asks mochi first. **Changed (user, 2026-12-22): the data is JSON Lines (`.jsonl`) in a private Hugging Face dataset, not in this repository.** The repo keeps the scripts, a small `summary.json` and a README line saying where the data lives ("a private Hugging Face dataset on the user's account", with no dataset ID or username). `scripts/ai-eval/data/` is gitignored. The user creates the dataset and runs the upload and download with Hugging Face's own CLI (`hf upload`, `hf download`) under their own login; no script and no agent handles a Hugging Face token. The dataset ID comes from an env variable (`AI_EVAL_DATASET`) where a script needs it. Hugging Face for now, Braintrust when needed (user, 2026-12-22): "we can also use both and switch or migrate, as needed." Hugging Face holds the data; Braintrust is for evaluating model answers (labelled sets, runs to compare, scores, ratings), as Part 2 would have needed. JSON Lines keeps the data portable between them.
 **Why (user, 2026-12-06):** "we need a due diligence task that will be done to determine if we can actually get meaningful insight from ai analysis". The AI tasks (S7-T1 to S7-T5, D18) are on hold until this answers yes.
 **The question:** for the five rules we'd send (R002, R012, R013, R015, R016), given only the flagged lines with ±5 lines of diff context, does Claude tell a reviewer something they didn't already get from the rule, and is it right?
 **Role:** boba builds the harness and the data set; the user runs the Claude calls with their own key and rates the answers; mochi writes up the result. No app code changes.
@@ -293,6 +319,17 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 - Run our own analysis over about 30 recent merged PRs from 5–6 popular public JS/TS repositories (picked for variety: a framework, a backend, a CLI, an app with auth). One run, spaced out; it uses our GitHub token and stays well inside GitHub's limits.
 - Count per PR: findings by rule, how many are R002/R012/R013/R015/R016, how many would pass every S7-T1 exclusion (JS/TS file, no R003/R004/R007/R009 on the file, no secret match), and the payload size in bytes.
 - If eligible findings are rare (e.g. under 1 PR in 10), say so: the feature would rarely appear, whatever its quality.
+
+**Part 2 runs (user, 2026-12-23), adapted to "Ask Claude":** it tests the prompt we hand over (S7-T3's prompt), not an in-app verdict, and settles the context size (±5 or ±15 lines). Decisions:
+- **Runs by script with the user's own Anthropic key, eval only** (user: "eval only"): the product still has no key. The key is read from the user's shell environment; no agent sees, handles or logs it; the script prints the expected cost first.
+- **Braintrust** for the labelled set, the runs (one experiment each) and the user's ratings. The user creates the account and an API key; agents never sign in. Free plan (checked 2026-12-23): unlimited experiments and datasets, but **14-day retention** and one human-review score per project, so the ratings are one score (useful / obvious / wrong), and every run's results are also exported as JSONL to the private Hugging Face dataset, which stays the lasting copy.
+- **Finding the cases is the main work:** Part 1's random sample had one product-code finding, and R002, R012 and R013 never fired. boba searches public repos for PRs likely to hit each of the five rules (bcrypt or hashing changes, JWT or auth middleware, crypto algorithms, `innerHTML`, redirects), runs our rules, keeps the hits, and fills gaps with hand-written cases marked as such. No test or fixture files (S7-T1 step 4a).
+- **Title and description in the prompt (user, 2026-12-23):** the labels are judged against the snippet plus the PR's title and description, so cases the description settles (e.g. #14, sigi_agrisas#129) are relabelled before the user confirms.
+- **Labels before any run:** boba proposes each finding's answer (`confirmed`, `likely-harmless`, `worse-than-rule`, `unclear-from-diff`) with a one-line reason; the user confirms or changes them; then the set is frozen in Braintrust and on Hugging Face.
+- **Prompt:** S7-T3's plain-text prompt, with one eval-only line asking Claude to start each finding's answer with its verdict word, so a scorer can read it.
+- **Measures and the bar:** as below; the go is already decided, so the result improves the prompt and the context window rather than deciding the feature.
+- **Part 3 later** (user, 2026-12-23): decided after Part 2. **Dropped (user, 2026-12-26)** with S7-T27: the tools can't review a PR on a repo you don't own.
+- **No change to the app.** Code in `scripts/ai-eval/` (the app can't import it, #207); one PR, then the user's runs; mochi writes the result into `AI-DUE-DILIGENCE.md`.
 
 **Part 2. Is the AI's answer right and useful? (labelled set, the user's key)**
 - **Data set:** 25–30 findings for the five rules, each a real snippet (flagged lines ±5 lines, as S7-T1 would cut it) with a known answer written down **before** any AI call: `confirmed`, `likely-harmless`, `worse-than-rule` or `unclear-from-diff`. Prefer real public PRs (security fixes, CVE patches, refactors that moved an auth check into middleware, crypto upgrades and downgrades, bcrypt cost changes, `innerHTML` with constant vs user input, `window.location` with a constant vs a query parameter). Hand-written cases only to fill gaps, marked as such. Aim for a mix: roughly a third harmless, a third real risks, a third where the diff alone can't tell.
@@ -467,7 +504,7 @@ Recount `severityCounts` in the landing samples too: R001 findings are low after
 - **Tests (kimchi, 2b51dd4):** `rules.R008.test.ts` (bands and aggregate), `review-size.test.ts` (what counts), `blast-radius.largest-file.test.ts`, plus schema tests for `reviewSize` and `largestFile`. For the TESTING.md R008 note on merge.
 - **UI (takoyaki, 2026-12-16):** "No JS/TS lines to count" covers both a PR with no JS/TS and one whose JS/TS lines are all excluded (tests, config, fixtures, formatting), as D20's `size-states.html` labels it. The Blast radius help text waits for S7-T7. Built in #166: the R008 row is a plain inset row, not expandable, since no file findings sit under it.
 
-## S7-T27. "Get an AI review": our findings as context, and where to get one (galbi D21, boba, takoyaki; S) — **ON HOLD until S7-T16 Part 3**; added by the user, 2026-12-12
+## S7-T27. "Get an AI review": our findings as context, and where to get one (galbi D21, boba, takoyaki; S) — **dropped (user, 2026-12-26)**: Greptile and Bugbot review only PRs on repos where their GitHub app is installed (admin rights), on any plan, so they can't review the public PRs our visitors paste; kept as a record; added by the user, 2026-12-12
 **Why (user, 2026-12-12):** full AI reviewers such as Greptile and Bugbot will review better than we can; our job is better information. Point users to them and hand them our findings as context, so they can run those tools themselves. Goes ahead only if S7-T16 Part 3 (Run B) shows our findings improve their reviews; if so, it replaces the built-in Claude call (S7-T2, S7-T4).
 - **Copy findings as context:** one button copies our findings as plain text an AI reviewer can take from a PR comment or description: rule, file, line numbers, message, severity, plus one line saying they come from deterministic rules. No code beyond the flagged lines, and nothing the AI payload exclusions forbid (secrets, matched hunks). Format from Part 3's Run B, whichever worked best.
 - **Links:** plain text links to Greptile and Bugbot, each with one neutral line on cost as checked at build time (2026-12-12: Greptile free tier 50 credits a month and free for qualifying open-source projects; Bugbot paid, about $1.00–1.50 per review). No logos, no tracking parameters, no wording that suggests a partnership. A note that they're separate services with their own terms and pricing.
@@ -575,7 +612,7 @@ From 1024 px, build D22's packed layout in the results page (today `PRResults.ts
 **Tests (kimchi):** below 1024 px the section order is unchanged; at every width the DOM keeps D16's order (D22 decided 2026-12-20: the grid-alt order, so the columns don't reorder the DOM; screen readers follow the DOM).
 **Acceptance:** matches D22; "Manual checks" note at 1024 and 1280 px with fixtures#14 and a PR with no findings: no hole under Project info or beside Files by severity.
 
-## S7-T39. R001 and R002 gaps found by the rule benchmark (boba, S) — added by the user, 2026-12-18
+## S7-T39. R001 and R002 gaps found by the rule benchmark (boba, S) — merged (#185, 2026-12-22); added by the user, 2026-12-18
 **Why:** E1's benchmark (`scripts/rule-eval/`, #181) and kimchi's fixtures#16 found gaps listed in `docs/KNOWN-LIMITATIONS.md`. This is the first rule change since the baseline, so it also gives E1 its "after" run.
 **R001 (auth paths, `lib/diff/regex/paths.ts`):**
 - A keyword inside parentheses, such as a Next.js route group: `app/(auth)/page.tsx`.
@@ -590,6 +627,7 @@ From 1024 px, build D22's packed layout in the results page (today `PRResults.ts
 **Docs (mochi, on merge):** RULES.md for R002's wider scope; KNOWN-LIMITATIONS for what's fixed and any new false alarms.
 
 ## S7-T40. "Summary" sub-heading in Blast radius (takoyaki, XS) — polish; added by the user, 2026-12-18
+**Merged (#208, 2026-12-23); decision (takoyaki):** the skeleton shows "Summary" and "Affected areas" as real text, as in D23's `loading.html` ("Affected areas" was a placeholder bar before).
 **Why (user):** "for consistency we do need a sub header": Affected areas has one, the rows before it don't.
 **Depends on:** D23 merged; S7-T37 (#183) merged, since it changes `BlastRadius.tsx`.
 - An `h3` "Summary" above the Files, Modules and Largest file rows in `BlastRadiusDetails` (`app/components/BlastRadius.tsx`), styled like the "Affected areas" `h3`. "Summary" is the user's name; the top of the page has no visible "Summary" heading, so there's no clash.

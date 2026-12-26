@@ -1,2 +1,0 @@
-# Certificates: Caddy gets and renews them from Let's Encrypt (S7-T36). setup.sh --cdn-only
-# replaces this file with tls-origin.caddy.

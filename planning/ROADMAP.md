@@ -6,7 +6,7 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 
 **Numbering (user, 2026-12-20):** releases are semver tags, and each release has its own branch, `release-<version>`.
 - **v0.7.0:** Sprint 7 + 7.1, live 2026-12-20 (`159bfda`, also tagged `release-2026-12-20-4`).
-- **v0.7.1:** the current `sprint-7.2` content (#191), including the rollback test.
+- **v0.7.1:** the `sprint-7.2` content (#191) plus version tags (#195). Live 2026-12-21 (`ef13d82`); the rollback test passed (Rollback to v0.7.0, then deploy forward).
 - **v0.7.2:** the rest of Sprint 7.2, on branch `release-0.7.2`.
 - **Planned work:** Sprint 7.3 becomes `release-0.7.3`.
 
@@ -22,9 +22,9 @@ The Sprint 8 and 9 drafts take the next version numbers when they're scheduled. 
 | **6** | Design: the approved prototype applied to the app (palette, fonts, logo, favicon), with room for polish, and a limit on requests per visitor | Done and released 2026-12-06 (`release-2026-12-06-3`): the design, the landing page, files by type, the per-visitor and 300-file limits, and the Hono API server with static pages |
 | **7** | Results page in reading order, the gap-free grid, repository info, rule fixes, the Vite frontend and the CSP. The AI assessment it was planned for moved to Sprint 8 (user, 2026-12-18) | Released 2026-12-20 together with 7.1 (`release-2026-12-20-4`). Unfinished tasks keep their S7 IDs and continue on `sprint-7.2` (status on the Fizzy board) |
 | **7.1** | Deploy as code: Docker Compose on the server instead of systemd and the hand-run setup, an Ansible playbook for the host, and the CDN settings in Terraform (S7.1-T1). Top priority (user, 2026-12-19) | Released 2026-12-20 (`release-2026-12-20-4`). S7.1-T2 (removing the old deploy scripts) is due 2026-12-27 |
-| **7.2** | Faster page loads: the HTML pages cached at the CDN's edge, cleared on every deploy (S7.2-T1) | Next (`SPRINT7.2.md`), branch `sprint-7.2` from `main` after the 7.1 release |
+| **7.2** | Faster page loads: the HTML pages cached at the CDN's edge, cleared on every deploy (S7.2-T1) | v0.7.1 released 2026-12-21 (part of it, with version tags). The rest is v0.7.2 on branch `release-0.7.2` (`SPRINT7.2.md`) |
 | **7.3** | `staging` kept in step with `main` after each release (S7.3-T1) | Planned (`SPRINT7.3.md`) |
-| **8** | Optional AI assessment of flagged JS/TS findings with the user's own Anthropic key (moved from Sprint 7; S7-T16 due diligence first), then saved AI results (draft) | Draft (`SPRINT8.md`; AI briefs in `SPRINT7.md`, `SPRINT7-TASKS.md`) |
+| **8** | Optional "Ask Claude": open Claude with a prompt of the flagged JS/TS findings, no API key (reshaped 2026-12-22) (moved from Sprint 7; go from the user, 2026-12-22), then saved AI results (draft) | Draft (`SPRINT8.md`; AI briefs in `SPRINT7.md`, `SPRINT7-TASKS.md`) |
 | **9** | Release readiness: LLM response validation, docs, demos of failure cases, v1.0.0 (draft, not scoped) | Draft (`SPRINT9.md`) |
 | Later | See "Later" below | Unscheduled |
 
@@ -86,17 +86,19 @@ The Sprint 8 and 9 drafts take the next version numbers when they're scheduled. 
 - **First (user, 2026-12-05, higher priority than the rest):** after submit, scroll to the results on phones, hide the input, and offer "Analyze another PR" when the analysis is complete (D13, then S7-T6)
 - **Then (user, 2026-12-05, prioritized):** a question-mark tooltip next to the "Blast radius" heading that explains it, on hover, focus or tap (D15, then S7-T7)
 - **Then (user, 2026-12-05, second prioritized task):** the results page in reading order: summary (now with the project and the created date; blast radius as a level only), then project info (stars, forks, description, website, topics, latest release), Risk indicators, Line changes, Files by severity, Files by type, Blast radius with Affected areas, Changed files (D16, S7-T8, S7-T9; the tooltip follows the new layout)
-- **Then, before the AI frontend work (user, 2026-12-06):** the frontend without Next.js, built with Vite (S7-T15, `VITE-FRONTEND.md`): our own prerender script, plain `<img>` with an Avatar helper, Fontsource + `fontaine`; about 49 KB less JavaScript; 3–4 agent days. The CSP (S7-T14) and the AI section (S7-T4) come after it. Lighter Zod (S7-T12) and fewer font weights (S7-T13) go alongside
+- **Done (2026-12-23, #214 and #219):** the frontend without Next.js, built with Vite (S7-T15, `VITE-FRONTEND.md`); 119 KB of JavaScript gzipped, against about 180 KB with Next. Was planned (user, 2026-12-06) as: our own prerender script, plain `<img>` with an Avatar helper, Fontsource + `fontaine`; about 49 KB less JavaScript; 3–4 agent days. The CSP (S7-T14) and the AI section (S7-T4) come after it. Lighter Zod (S7-T12) and fewer font weights (S7-T13) go alongside
 - Any time: no CI run for PRs that only change docs (S7-T10; user, 2026-12-06)
 - P15, moved from Sprint 6 (user, 2026-12-04): the user's regex deep dive and readability refactor. Independent of the AI work
 - First: confirm HTTPS on `prrev.you` (required before users send their API key). CI moved to Sprint 5 (P17)
-- **On hold (user, 2026-12-06): due diligence first (S7-T16)**, to find out whether AI assessment gives meaningful insight before building it; the AI tasks below resume only on the user's go.
+- **Go (user, 2026-12-22): AI assessment gives meaningful insight.** The user decided from their own check; the planned `scripts/ai-eval/` study was not run. The AI tasks resume in the order in `SPRINT7-TASKS.md`. S7-T27 and D21 ("Get an AI review") and Part 3 were dropped (user, 2026-12-26): Greptile and Bugbot review only PRs on repos where their GitHub app is installed (admin rights), on any plan, so they can't review the public PRs our visitors paste. Ask Claude goes ahead in v0.8 (Part 2 enough).
 - Optional AI assessment: Claude only, with the user's own Anthropic API key. Flagged JS/TS lines for findings that need judgment (auth checks, crypto, password hashing, unsafe sinks) are sent for a verdict, public repositories only, capped at 10 KB. Only JS/TS source code is ever sent; secrets, schema, production config, CI and infrastructure files never are, for security reasons. **The key never reaches our server** (user, 2026-12-06): the browser sends the filtered payload straight to Anthropic, behind a strict Content-Security-Policy; the same payload can also be copied or downloaded (up to 30 KB) without a key. No database: nothing is cached
 
 ## Later
 
+- **Switch from npm to pnpm (user, 2026-12-24; after v0.7.2 ships, so it doesn't clash with open lockfile PRs; boba, S).** Why: six worktrees each hold about 337 MB of `node_modules` (about 2 GB); pnpm's shared store links packages, so installs are fast and small, and it's stricter about undeclared imports. The runtime stays Node (Bun was considered and declined: its gain needs Bun as the runtime). Scope: `pnpm-lock.yaml` from `pnpm import` (versions checked against the old lock) and a `packageManager` field; the Dockerfile's install step; CI with pnpm setup and `pnpm install --frozen-lockfile` (a workflow commit the user pushes); `npm ci`/`npm run` in AGENTS.md, CODER.md, TESTING.md and README (mochi); every agent reinstalls once; build, check, tests, e2e and rule-eval checked under pnpm. Open for the user at scoping: Corepack, or agents install pnpm themselves.
+
 - **Done in Sprint 6 (S6-T17): static frontend with a small Hono API server, no Next.js server** (user, 2026-12-03; details in `private/STATIC-FRONTEND.md`).
-- Verdict cache (Supabase): see the Sprint 8 draft
+- Cache of merged PRs' analyses, in the same SQLite database as M1 (user, 2026-12-22; `docs/DESIGN-DECISIONS.md`). Supabase is dropped for now, including the Sprint 8 draft's verdict cache
 - Review workflow that runs stages in order and retries from the failed stage (`LATER-REVIEW-WORKFLOW.md`, outdated draft)
 - R001/R014: match keywords inside names (`useAuth.ts`), all-caps acronyms (`SSOConfig.ts`) and `AccessControl` (see `docs/KNOWN-LIMITATIONS.md`)
 - Complexity increase detection and change metrics
@@ -106,7 +108,7 @@ The Sprint 8 and 9 drafts take the next version numbers when they're scheduled. 
 
 These are also in `docs/DESIGN-DECISIONS.md` ("Planned features").
 
-- **LLM keys:** AI assessment uses Claude only, with the user's own Anthropic API key. No other AI platforms are planned. The app has no AI key of its own. The key goes from the browser straight to Anthropic and never reaches our server (user, 2026-12-06); it's never stored, in a database, in browser storage or in logs. Without a key, the payload can be copied or downloaded.
+- **No LLM keys (user, 2026-12-22):** "Ask Claude" opens Claude with the prompt filled in; the visitor uses their own Claude plan. Earlier: AI assessment uses Claude only, with the user's own Anthropic API key. No other AI platforms are planned. The app has no AI key of its own. The key goes from the browser straight to Anthropic and never reaches our server (user, 2026-12-06); it's never stored, in a database, in browser storage or in logs. Without a key, the payload can be copied or downloaded.
 - **AI assessment is optional and selective:** deterministic results stand on their own. Only findings where a rule can locate a change but not judge it (R002, R012, R013, R015, R016) are sent, as flagged JS/TS lines with context. Secrets, database schema, production configuration, CI workflows and infrastructure files (R007, R003, R004, R009; CI and infrastructure files aren't JS/TS) are never sent, for security reasons. The AI adds a verdict next to a finding; it never changes the rule's severity.
 
 ## Development process

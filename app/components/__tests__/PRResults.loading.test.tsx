@@ -7,19 +7,10 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { act, render, screen } from '@testing-library/react'
-import type { ImageProps } from 'next/image'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import githubAvatarLoader from '@/lib/image-loader'
 import { LOADING_FADE_MS } from '../_lib/loading'
 import { PRResults } from '../PRResults'
 import { mixedReport } from './fixtures'
-
-// Vitest doesn't read next.config.ts, so set the app's image loader here. It only takes full avatar
-// URLs: without `unoptimized`, it throws on the printer's path.
-vi.mock('next/image', async (importOriginal) => {
-  const { default: Image } = await importOriginal<typeof import('next/image')>()
-  return { default: (props: ImageProps) => <Image loader={githubAvatarLoader} {...props} /> }
-})
 
 const report = mixedReport()
 const LOADING = <PRResults report={null} loading />

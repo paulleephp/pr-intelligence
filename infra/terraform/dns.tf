@@ -14,11 +14,12 @@ resource "cloudflare_dns_record" "apex" {
   ttl     = local.automatic_ttl
 }
 
+# A CNAME to the apex, as it was made by hand, so it follows the apex's address.
 resource "cloudflare_dns_record" "www" {
   zone_id = var.zone_id
   name    = "www.prrev.you"
-  type    = "A"
-  content = var.server_ipv4
+  type    = "CNAME"
+  content = "prrev.you"
   proxied = true
   ttl     = local.automatic_ttl
 }

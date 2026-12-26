@@ -3,7 +3,14 @@ import { describe, expect, it } from 'vitest'
 import { SEVERITY_SCORES } from '@/lib/diff/constants/patterns'
 import { NO_AREAS_TEXT } from '../_lib/areas'
 import { PRResults } from '../PRResults'
-import { buildReport, cleanReport, FILES, mixedReport, UNSCANNED } from './fixtures'
+import {
+  buildReport,
+  cleanReport,
+  FILES,
+  mixedReport,
+  REVIEW_SIZE_ONLY,
+  UNSCANNED,
+} from './fixtures'
 
 // While loading, and the change to the results: PRResults.loading.test.tsx.
 describe('PRResults', () => {
@@ -65,6 +72,21 @@ describe('PRResults', () => {
       }
       expect(screen.getByText(OLD_NOTE)).toBeInTheDocument()
       expect(screen.queryByText(NEW_NOTE)).not.toBeInTheDocument()
+    })
+
+    // S7.2-T8 (D3): Files by severity needs a file with a finding. R008 (the PR's size) has no
+    // file, so alone it would show Critical to Low all at 0.
+    it.each([
+      ['hides', 'only R008 fired', [REVIEW_SIZE_ONLY], 1],
+      ['shows', 'R008 and a file finding fired', [REVIEW_SIZE_ONLY, FILES.low], 2],
+    ])('%s Files by severity when %s', (action, _, files, totalFindings) => {
+      const report = buildReport(files)
+      render(<PRResults report={report} loading={false} />)
+
+      expect(report.analysis.analysis.aggregate.totalFindings).toBe(totalFindings)
+      const heading = screen.queryByRole('heading', { name: 'Files by severity' })
+      if (action === 'shows') expect(heading).toBeInTheDocument()
+      else expect(heading).toBeNull()
     })
 
     it('has no unscanned note with 0 findings when every file was scanned', () => {

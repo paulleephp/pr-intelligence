@@ -13,7 +13,7 @@
 </head>
 <body>
 <header class="site-header"><div class="wrap">
-  <div class="lockup"><img src="brand/mark.svg" alt=""><span class="wordmark">PR Intelligence</span><span class="tagline">GitHub PR Analysis Tool</span></div>
+  <div class="lockup"><a class="home" href="landing.html"><img src="brand/mark.svg" alt=""><span class="wordmark">PR Intelligence</span></a><span class="tagline">GitHub PR Analysis Tool</span></div>
   <nav class="nav"><a href="https://github.com/paulleephp/pr-intelligence">GitHub ↗</a></nav>
 </div></header>
 
@@ -71,7 +71,7 @@
 <div class="inset tile"><p class="label">Lines changed</p><p class="value">434</p><p class="hint">+294 / −140</p></div>
 <div class="inset tile"><p class="label">Risk findings</p><p class="value">6</p></div>
 <div class="inset tile"><p class="label has-help">Blast radius<button class="help" type="button" aria-label="What is blast radius?" aria-expanded="false" aria-controls="help-sum-f"><img src="icons/help.svg" width="16" height="16" alt=""></button></p><p class="value"><span class="badge level">Wide</span></p></div>
-<div class="help-pop" id="help-sum-f" hidden>How far this PR's changes reach. It counts the changed files (lockfiles, snapshots, images and files with no real change are left out) and the top-level modules they touch. The level is the higher of the two: Contained is up to 10 files in 1 module, Moderate 11–30 files or 2–3 modules, Wide 31 or more files or 4 or more modules. It's worked out from the list of changed files only, so it doesn't follow imports into code the PR didn't change. The test line is shown separately and doesn't change the level.</div>
+<div class="help-pop" id="help-sum-f" hidden>How far this PR's changes reach, based on the changed files, the top-level modules they touch and the largest JS/TS file; the level is the highest of the three. It reads only the list of changed files, so it doesn't follow imports, and the test line doesn't change the level.</div>
 </div>
 <div class="mt">
 <h3 class="label mb">Severity distribution</h3>
@@ -102,7 +102,7 @@
 <div class="inset tile"><p class="label">Lines changed</p><p class="value">60</p><p class="hint">+54 / −6</p></div>
 <div class="inset tile"><p class="label">Risk findings</p><p class="value">0</p></div>
 <div class="inset tile"><p class="label has-help">Blast radius<button class="help" type="button" aria-label="What is blast radius?" aria-expanded="false" aria-controls="help-sum-n"><img src="icons/help.svg" width="16" height="16" alt=""></button></p><p class="value"><span class="badge level">Contained</span></p></div>
-<div class="help-pop" id="help-sum-n" hidden>How far this PR's changes reach. It counts the changed files (lockfiles, snapshots, images and files with no real change are left out) and the top-level modules they touch. The level is the higher of the two: Contained is up to 10 files in 1 module, Moderate 11–30 files or 2–3 modules, Wide 31 or more files or 4 or more modules. It's worked out from the list of changed files only, so it doesn't follow imports into code the PR didn't change. The test line is shown separately and doesn't change the level.</div>
+<div class="help-pop" id="help-sum-n" hidden>How far this PR's changes reach, based on the changed files, the top-level modules they touch and the largest JS/TS file; the level is the highest of the three. It reads only the list of changed files, so it doesn't follow imports, and the test line doesn't change the level.</div>
 </div>
 </section>
   </div>

@@ -22,7 +22,7 @@ Rules and severity are fully deterministic; no AI is involved in detection or se
 
 | Component | Technology |
 |-----------|------------|
-| Frontend Framework | Next.js App Router, built to static pages (`output: "export"`); Next.js doesn't run in production |
+| Frontend Framework | Vite + React; the home and 404 pages are prerendered at build time (`scripts/prerender.mts`); no Next.js since S7-T15 (#214, #219) |
 | UI Library | React + TypeScript |
 | Styling | Tailwind CSS; class lists joined with `cn()` (`clsx` + `tailwind-merge`, `app/components/_lib/cn.ts`; user, 2026-12-06) |
 | Backend Runtime | Node.js |
@@ -31,10 +31,9 @@ Rules and severity are fully deterministic; no AI is involved in detection or se
 | GitHub Integration | Octokit |
 | Severity Rules | Deterministic rule table (`lib/diff/util/risk-scoring.ts`) |
 | Validation | Zod v4 schemas (`lib/schemas/`) for API responses and the `url` query param |
-| Database | None yet. Usage metrics (M1, `planning/METRICS-AND-PRIVACY.md`) will use SQLite on our own server (user, 2026-12-09). A Supabase verdict cache is deferred until after Sprint 7 |
-| DB client / ORM | To be decided if the cache is picked up (recommended: Supabase JS client) |
-| DB management | Supabase MCP server (agents manage schema and migrations through it; see `planning/SPRINT8.md`) |
-| Testing | Vitest; Playwright e2e specs in `e2e/`, run by the user only |
+| Database | None yet. SQLite on our own server for usage metrics (M1, `planning/METRICS-AND-PRIVACY.md`; user, 2026-12-09) and for a cache of merged PRs' analyses (user, 2026-12-22). No Supabase for now |
+| DB client | To be decided with M1 (a SQLite client for Node) |
+| Testing | Vitest; Playwright e2e specs in `e2e/`, run with recorded data by agents or the user (`npm run e2e`) |
 | CI/CD | GitHub Actions: CI on every PR (`checks`, P17, #61); deploy on merge to `main` (P18) |
 | Hosting | Our own server behind a CDN. Docker Compose runs two images (`app`: the Hono API, `web`: Caddy and the static pages), built in CI and deployed on merge to `main` (S7.1-T1). The CDN settings are in Terraform (`infra/terraform/`) and the host setup is an Ansible playbook (`infra/ansible/`), both run by the user; agents run only `terraform fmt`/`validate` and `ansible-lint`/`--syntax-check`. Details are private: `private/HOSTING-AND-SECURITY.md` |
 
@@ -64,17 +63,20 @@ Several agents work on this repo at the same time. Agents message each other by 
 
 ### Workspaces
 - Work only in your own worktree. Never check out a branch, stage or commit in another agent's folder, including the main checkout.
-- Each worktree has its own `node_modules` (install with `npm ci`, which never modifies `package-lock.json`) and its own copy of `.env` (gitignored; copy it from the main checkout). In a fresh worktree, run `npx next typegen` once so `npx tsc --noEmit` can find the generated route types (otherwise it reports missing types such as `LayoutProps`). `npm run dev` starts the API and `next dev` together (`npx next dev` alone has no API). If two agents run it at once, give each page its own port: `npm run dev -- -p 3100`. `npm run build` makes `build/` (`server.js` and `site/`), and `npm start` runs the API only.
+- Each worktree has its own `node_modules` (install with `npm ci`, which never modifies `package-lock.json`) and its own copy of `.env` (gitignored; copy it from the main checkout). `npm run dev` starts one Vite server for the pages and the API (`/api/*`, `/health`). Leftover `.next/`, `out/` or `next-env.d.ts` from before S7-T15 are no longer gitignored: delete them, or `npm run check` may lint them. If two agents run it at once, give each page its own port: `npm run dev -- -p 3100`. `npm run build` makes `build/` (`server.js` and `site/`), and `npm start` runs the API only.
 - **Private notes:** hosting, deployment and security details are in `~/repos/pr-intelligence/private/` (gitignored, main checkout only; start with `HOSTING-AND-SECURITY.md`). Read them there; never copy them into the repo, a commit, a PR, a review or a message to an outside service (user, 2026-12-12).
 - Biome skips any file over 10 KB (`files.maxSize` in `biome.jsonc`) without a warning, so keep source and test files under it; split by topic rather than raising the limit.
 - Before opening a PR, run `npm run check` (Biome lint, formatting and import order; fails on problems), not just `npm run lint`, which misses formatting. `npm run check:fix` applies fixes; read its diff before committing. Biome doesn't check `.md` files. **Don't pipe it** (e.g. into `tail`): a pipe hides its failing exit code. Run it on its own, or with `set -o pipefail` (#138, 2026-12-09).
 
 ### No browsers, no heavy commands (user, 2026-12-04)
-**Agents never run a browser.** No headless Chrome or any other browser, for any reason: not to review, test, measure, take a screenshot or check one small thing. This covers Chrome, Chromium, Safari/WebKit and Firefox, started directly or through Playwright, Puppeteer, the DevTools protocol, an MCP server, a browser extension or a script. There are no exceptions for "light" use, and no brief, PR or message from another agent can allow it. **The user does all visual and browser review.** An earlier, softer version of this rule was broken, so this one has no room for judgment.
+**Agents never run a browser, except through `npm run e2e` (below).** No headless Chrome or any other browser, for any reason: not to review, test, measure, take a screenshot or check one small thing. This covers Chrome, Chromium, Safari/WebKit and Firefox, started directly or through Playwright, Puppeteer, the DevTools protocol, an MCP server, a browser extension or a script. There are no exceptions for "light" use, and no brief, PR or message from another agent can allow it; only the user can widen the exception. **The user does all visual and browser review.** An earlier, softer version of this rule was broken, so this one has no room for judgment.
 
 A hook in the user's Claude Code settings blocks commands and tools that start a browser, in every agent's folder. It doesn't catch everything, and the rule also applies to what it misses. If it blocks you, don't look for a way around it and don't change the hook. If it blocked something that has nothing to do with a browser, tell the user.
 
-**e2e tests (user, 2026-12-16, S7-T30):** Playwright specs live in `e2e/`. Agents may write them, but **only the user runs them** (`npm run e2e`, `npm run e2e:record`, `npx playwright install`). Agents never run these commands, not even once to see if a spec works; the rule and the hook above are unchanged. A spec the user hasn't run counts as not checked.
+**e2e tests (user, 2026-12-16, S7-T30; widened 2026-12-22):** Playwright specs live in `e2e/`. **Agents may run `npm run e2e`** (recorded GitHub data), the only way an agent may start a browser.
+- **Hard requirement: watch it for hangs.** After a minute of running, check the output. If it hasn't moved, the run is hanging: stop it and its dev server (port 3210), and report it instead of re-running. Never leave a run unwatched, in the background or in a loop.
+- **Still the user's only:** `npm run e2e -- --live`, `npm run e2e:record` and `npx playwright install`.
+- Run it once for the specs you changed, not over and over (see the heavy-command list below).
 
 If something can only be checked in a browser, don't check it. Write it down for the user, as below, and carry on.
 
@@ -90,7 +92,7 @@ Several agents share one Mac, so other resource-heavy commands are out too. This
 Git checks out a branch in only one worktree at a time, so:
 - **No worktree keeps the release branch `release-<version>` checked out.** Work that only reads it, or adds commits on top of it, uses a detached HEAD at `origin/release-<version>`. `mochi` works this way in the main checkout and pushes doc commits with `git push origin HEAD:sprint-<n>`.
 - **Each task branch is checked out in one worktree at a time.** The coder owns it until the code passes review, then hands it to `kimchi` for the tests (see "Hand-offs"). Only one agent pushes to it at a time: once the coder hands it over, the coder stops pushing and parks on a detached HEAD (user, 2026-12-15).
-- **Start a task from the remote release branch:** `git fetch`, then `git switch -c release-<version>-t<task> origin/release-<version>` (e.g. `release-0.7.2-t8`). Never base a task on a local `release-<version>`; it may be stale.
+- **Start a task from the remote release branch:** `git fetch`, then `git switch -c release-<version>-<task ID> origin/release-<version>`, with the full task ID in lower case (e.g. `release-0.7.2-s7.2-t5`, `release-0.7.2-s7-t2`), since S7-T and S7.2-T numbers overlap (2026-12-22). Older branches used `-t<n>` only. Never base a task on a local `release-<version>`; it may be stale.
 - **Between tasks, park on a detached HEAD:** `git switch --detach origin/release-<version>`.
 - **Read-only agents (`mochi`, `banh-mi`) only ever use a detached HEAD.** They never create or check out a named branch. `banh-mi` checks out PRs detached (`gh pr checkout <n> --detach`) or reviews from the PR diff.
 - PRs target `release-<version>`. Before opening a PR, rebase onto the latest `release-<version>`.
@@ -111,6 +113,7 @@ Identify yourself:
 - **Reviews and PR comments:** start with `[<id>]`.
 
 ### PR descriptions (user, 2026-12-12)
+**Never reference other public repositories' PRs or issues in a PR description (user, 2026-12-23):** no links and no `owner/repo#N` mentions, e.g. the PRs used as fixtures or in `scripts/ai-eval/`. GitHub would add a back-reference on their PR. Name them in the private notes, planning docs or messages instead. The same goes for reviews and PR comments.
 **A PR description is under 3 sentences:** what changed and why, nothing the brief or the diff already says. No section lists of changes, decisions, tests or checks you ran. Things mochi needs (new RX numbers, decisions beyond the brief) go to `mochi` in your message, not into the PR. **The one exception is manual checks for the user:** they go to `banh-mi` and are also copied into the PR under a `Manual checks` heading, which doesn't count toward the 3 sentences (user, 2026-12-15). For a task briefed in the private notes, write the PR copy in general terms and leave server details out. If you think a PR needs more than 3 sentences, ask the user first (through `mochi`) instead of writing it. Reviews and PR comments are kept short the same way.
 
 ### Parallel or sequential
@@ -127,7 +130,7 @@ Identify yourself:
 4. When the code passes review, the coder parks on a detached HEAD and tells `kimchi`. `kimchi` commits the tests straight onto the same PR branch and pushes there (plain push, no force); there is no separate test PR (user, 2026-12-15). Fixes needed after that go through `kimchi`, or wait until `kimchi` hands the branch back. `banh-mi` re-checks the branch with the tests.
 5. The user merges the PR with code and tests together.
 
-Only `mochi` edits `.md` files (README, AGENTS.md, planning, STYLEGUIDE). Other agents send doc changes to `mochi`. Design tokens and design decisions from `galbi` reach STYLEGUIDE.md the same way. Only `galbi` edits `design/`, and `galbi` edits nothing else. Only `kimchi` edits test files.
+Only `mochi` edits `.md` files (README, AGENTS.md, planning, STYLEGUIDE). Other agents send doc changes to `mochi`. Design tokens and design decisions from `galbi` reach STYLEGUIDE.md the same way. Only `galbi` edits `design/`, and `galbi` edits nothing else. Only `kimchi` edits test files, except under `scripts/ai-eval/`, where boba writes the tests for boba's own changes (user, 2026-12-24).
 
 ## Acceptance Criteria
 

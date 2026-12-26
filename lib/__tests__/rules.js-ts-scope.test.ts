@@ -113,13 +113,13 @@ describe('every rule runs on JS/TS files only (S7-T22)', () => {
   })
 
   it.each(['.env', 'config/app.yml', 'deploy.sh', 'README.md', 'app/a.py', 'src/a.ts.bak'])(
-    'lists %s as not scanned, with the reason not-js-ts, and leaves out its reports',
+    'lists %s as not scanned, with the reason not-js-ts, and gives it no findings',
     (filename) => {
-      const analysis = analysisOf(filename, '+x')
+      // eval( gives R016 in a JS/TS file.
+      const analysis = analysisOf(filename, '+eval(x);')
 
       expect(analysis.unscannedFiles).toEqual([{ filename, reason: 'not-js-ts' }])
-      expect(analysis.secret).toEqual([])
-      expect(analysis.code).toEqual([])
+      expect(analysis.aggregate.findings).toEqual([])
     },
   )
 

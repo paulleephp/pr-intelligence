@@ -6,7 +6,7 @@ variable "zone_id" {
 }
 
 variable "server_ipv4" {
-  description = "The server's IPv4 address, the content of the apex and www records."
+  description = "The server's IPv4 address, the content of the apex record."
   type        = string
 
   validation {
@@ -21,11 +21,17 @@ variable "apex_record_id" {
 }
 
 variable "www_record_id" {
-  description = "ID of the existing www A record, for the first import."
+  description = "ID of the existing www CNAME record, for the first import."
   type        = string
 }
 
 variable "rate_limit_ruleset_id" {
   description = "ID of the zone's existing http_ratelimit ruleset, for the first import."
   type        = string
+}
+
+variable "cache_ruleset_id" {
+  description = "ID of the zone's http_request_cache_settings ruleset, if one exists, for its import."
+  type        = string
+  default     = null
 }

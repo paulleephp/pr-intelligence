@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import { cn } from '../_lib/cn'
 
 const STEPS = [
@@ -39,21 +38,23 @@ export function HowItWorks() {
             ))}
           </ol>
         </div>
-        <Image
+        <img
           src="/images/illustrations/terminal-panel.svg"
           alt=""
           width={60}
           height={230}
-          unoptimized
+          loading="lazy"
+          decoding="async"
           className="absolute top-1/2 right-6 hidden -translate-y-1/2 min-[641px]:block"
         />
       </div>
-      <Image
+      <img
         src="/images/illustrations/terminal-keyboard.svg"
         alt=""
         width={640}
         height={100}
-        unoptimized
+        loading="lazy"
+        decoding="async"
         className="mx-auto mt-2.5 hidden h-auto w-[83%] min-[641px]:block"
       />
     </section>

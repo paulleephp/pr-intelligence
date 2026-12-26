@@ -14,7 +14,7 @@
 </head>
 <body>
 <header class="site-header"><div class="wrap">
-  <div class="lockup"><img src="brand/mark.svg" alt=""><span class="wordmark">PR Intelligence</span><span class="tagline">GitHub PR Analysis Tool</span></div>
+  <div class="lockup"><a class="home" href="landing.html"><img src="brand/mark.svg" alt=""><span class="wordmark">PR Intelligence</span></a><span class="tagline">GitHub PR Analysis Tool</span></div>
   <nav class="nav"><a href="https://github.com/paulleephp/pr-intelligence">GitHub ↗</a></nav>
 </div></header>
 
@@ -40,7 +40,7 @@
 <div class="inset tile"><p class="label">Lines changed</p><p class="value">436</p><p class="hint">+296 / −140</p></div>
 <div class="inset tile"><p class="label">Risk findings</p><p class="value">4</p></div>
 <div class="inset tile"><p class="label has-help">Blast radius<button class="help" type="button" aria-label="What is blast radius?" aria-expanded="false" aria-controls="help-sum"><img src="icons/help.svg" width="16" height="16" alt=""></button></p><p class="value"><span class="badge level">Wide</span></p></div>
-<div class="help-pop" id="help-sum" hidden>How far this PR's changes reach. It counts the changed files (lockfiles, snapshots, images and files with no real change are left out) and the top-level modules they touch. Contained is up to 10 files in 1 module, Moderate 11–30 files or 2–3 modules, Wide 31 or more files or 4 or more modules. The largest file is the JS/TS file with the most changed lines: Contained up to 100, Moderate 101–400, Wide over 400. Tests, config, fixtures, mocks, locale and story files and formatting-only changes aren't counted. The level is the highest of the three. It's worked out from the list of changed files only, so it doesn't follow imports into code the PR didn't change. The test line is shown separately and doesn't change the level.</div>
+<div class="help-pop" id="help-sum" hidden>How far this PR's changes reach, based on the changed files, the top-level modules they touch and the largest JS/TS file; the level is the highest of the three. It reads only the list of changed files, so it doesn't follow imports, and the test line doesn't change the level.</div>
 </div>
 <div class="mt">
 <h3 class="label mb">Severity distribution</h3>
@@ -83,6 +83,12 @@
 <div class="level-group"><div class="split m0"><span class="badge sev-low">Low</span><span class="t-low">1 finding</span></div>
 <div class="inset rule"><span>Authentication files modified<span class="rule-id">R001</span></span><span class="count">1</span></div></div>
 </section>
+<section class="card types wide-only">
+<h2 class="card-title">Files by type</h2>
+<div><span>Backend</span><b>6</b><p><span class="add">+285</span> <span class="del">−137</span></p></div>
+<div><span>Config</span><b>3</b><p><span class="add">+11</span> <span class="del">−3</span></p></div>
+<div><span>Frontend</span><b>1</b><p><span class="add">+0</span> <span class="del">−0</span></p></div>
+</section>
 </div>
 <div class="col">
 <section class="card">
@@ -104,7 +110,7 @@
 <div class="fbs"><span class="t-none">None</span><div class="track"><i class="m-none" style="width:100%"></i></div><b class="num r">2</b></div>
 <p class="muted">Not scanned: 5 files (4 not JS or TS, 1 binary)</p>
 </section>
-<section class="card types">
+<section class="card types narrow-only">
 <h2 class="card-title">Files by type</h2>
 <div><span>Backend</span><b>6</b><p><span class="add">+285</span> <span class="del">−137</span></p></div>
 <div><span>Config</span><b>3</b><p><span class="add">+11</span> <span class="del">−3</span></p></div>

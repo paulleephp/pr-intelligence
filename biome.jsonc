@@ -53,6 +53,28 @@
       "formatter": {
         "enabled": false
       }
+    },
+    {
+      // scripts/ are dev tools (rule-eval, ai-eval, e2e helpers). They may import from lib/,
+      // never the reverse: the Docker build leaves scripts/ out, so app code can't use them.
+      "includes": ["app/**", "lib/**", "server/**", "types/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@/scripts/**", "**/scripts/**"],
+                    "message": "scripts/ are dev tools, outside the build: app, lib, server and types code must not import them."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

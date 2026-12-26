@@ -18,7 +18,7 @@ const ROW =
 
 const TAGS = 'flex flex-wrap gap-1.5 min-[641px]:flex-none min-[641px]:justify-end'
 
-// A closed group's arrow points down, an open one's up (design/look.css).
+// A closed group's arrow points down, an open one's up (design/css/look.css).
 const SUMMARY =
   "flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 font-semibold focus-visible:outline-offset-[-3px] after:ml-auto after:size-2 after:rotate-45 after:border-faint after:border-r-2 after:border-b-2 after:content-[''] group-open:after:-rotate-135 [&::-webkit-details-marker]:hidden"
 

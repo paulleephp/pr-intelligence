@@ -11,11 +11,25 @@ describe('PRAnalysis - Full Analysis', () => {
   it('should analyze a file with no secrets or risky patterns', () => {
     const analysis = analyzeDiff([prFiles.button])
 
-    expect(analysis.secret).toHaveLength(1)
-    expect(analysis.category).toHaveLength(1)
-    expect(analysis.code).toHaveLength(1)
+    expect(analysis.unscannedFiles).toEqual([])
     expect(analysis.aggregate.findings).toEqual([])
     expect(analysis.aggregate.overallSeverity).toBeNull()
+  })
+
+  // S7.2-T5 (user, 2026-12-22): the per-file reports only feed aggregate; a missing key means
+  // nothing was found, so the response has no lists of null slots.
+  it('leaves the per-file reports out of the analysis; their findings are in aggregate', () => {
+    const analysis = analyzeDiff([prFiles.button, prFiles.tokenAdded])
+
+    expect(Object.keys(analysis).sort()).toEqual([
+      'aggregate',
+      'blastRadius',
+      'fileTypes',
+      'filesToReview',
+      'reviewSize',
+      'unscannedFiles',
+    ])
+    expect(analysis.aggregate.findings.map((f) => f.ruleId)).toEqual(['R007'])
   })
 
   it('should include aggregate data in analysis', () => {
@@ -28,7 +42,7 @@ describe('PRAnalysis - Full Analysis', () => {
   it("parses each file's patch on its own: only the file that adds a secret gets a finding", () => {
     const analysis = analyzeDiff([prFiles.tokenRemoved, prFiles.tokenAdded])
 
-    expect(analysis.secret.map((r) => r.filename)).toEqual(['src/old-config.ts', 'src/config.ts'])
+    expect(analysis.unscannedFiles).toEqual([])
     expect(analysis.aggregate.findings).toEqual([
       expect.objectContaining({ ruleId: 'R007', severity: 'critical', filename: 'src/config.ts' }),
     ])
@@ -43,8 +57,7 @@ describe('unscannedFiles - files with no text diff', () => {
     ])
 
     expect(analysis.unscannedFiles).toEqual([{ filename: 'src/old.ts', reason: 'no-patch' }])
-    expect(analysis.secret).toEqual([])
-    expect(analysis.code).toEqual([])
+    expect(analysis.aggregate.findings).toEqual([])
   })
 
   it('treats a missing patch (null/undefined from the API) as no-patch', () => {
@@ -91,8 +104,9 @@ describe('unscannedFiles - files with no text diff', () => {
     ])
 
     expect(analysis.unscannedFiles.map((f) => f.filename)).toEqual(['assets/logo.png'])
-    expect(analysis.secret).toHaveLength(1)
-    expect(analysis.aggregate.totalFindings).toBeGreaterThan(0)
+    expect(analysis.aggregate.findings).toEqual([
+      expect.objectContaining({ ruleId: 'R007', filename: 'src/config.ts' }),
+    ])
   })
 
   it("does not treat an added line that mentions 'Binary files ... differ' as binary", () => {
@@ -115,9 +129,7 @@ describe('Edge Cases', () => {
     ])
 
     expect(analysis.unscannedFiles).toEqual([{ filename: 'x.ts', reason: 'no-patch' }])
-    expect(analysis.secret).toEqual([])
-    expect(analysis.code).toEqual([])
-    expect(analysis.category.map((r) => r.filename)).toEqual(['x.ts'])
+    expect(analysis.aggregate.findings).toEqual([])
     expect(analysis.aggregate.fileSeverity).toEqual({})
   })
 

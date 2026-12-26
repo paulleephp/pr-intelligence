@@ -27,5 +27,6 @@ terraform {
 }
 
 # The API token comes from CLOUDFLARE_API_TOKEN. It's scoped to this zone only: DNS edit, zone
-# settings, rulesets and Bot Management (for Bot Fight Mode).
+# settings, rulesets, Cache Rules (S7.2-T1) and Bot Management (for Bot Fight Mode). Purging the
+# cache uses a separate token, in the deploy workflows only.
 provider "cloudflare" {}

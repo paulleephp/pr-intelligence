@@ -1,0 +1,13 @@
+{
+  "id": "clean-added-forbidden-throw",
+  "description": "Archiving a project now throws when the caller doesn't own it",
+  "source": "realistic, written for S7.2-T14",
+  "expected": [],
+  "files": [
+    {
+      "filename": "src/projects/archive.service.ts",
+      "status": "modified",
+      "patch": "@@ -12,4 +12,7 @@ export class ArchiveService {\n   async archive(projectId: string, callerId: string) {\n     const project = await this.projects.findOneOrFail(projectId)\n+    if (project.ownerId !== callerId) {\n+      throw new ForbiddenException('Only the owner can archive this project')\n+    }\n     project.archivedAt = new Date()\n     await this.projects.save(project)"
+    }
+  ]
+}

@@ -6,11 +6,16 @@ import type { Pattern, PatternSeverity } from '../diff/pattern'
 import type { ReviewSize } from '../diff/review-size'
 import type { PrChangeSummary } from '../diff/summary'
 
-export interface ChangedFile {
+/** A changed file as the analysis response lists it: no diff (S7.2-T6). */
+export interface ChangedFileSummary {
   filename: string
   status: PRFileStatus
   additions: number
   deletions: number
+}
+
+/** A changed file on the server, with its diff for the analysis. */
+export interface ChangedFile extends ChangedFileSummary {
   patch: string
 }
 
@@ -24,7 +29,8 @@ export interface SecretAnalysis {
 
 export interface CodeAnalysis {
   filename: string
-  authPatterns: Pattern | null
+  /** R002: every removed or changed check in the file (S7.2-T15). */
+  authPatterns: Pattern[]
   passwordHashingPatterns: Pattern | null
   cryptoAlgoPatterns: Pattern | null
   unsafeNavigation: Pattern | null
@@ -54,9 +60,6 @@ export interface CodeReportArg {
 export interface PRAnalysis {
   unscannedFiles: UnscannedFile[]
   filesToReview: FileToReview[]
-  secret: SecretAnalysis[]
-  category: CategoryAnalysis[]
-  code: CodeAnalysis[]
   fileTypes: Record<string, FileType>
   reviewSize: ReviewSize
   aggregate: PRAggregate
@@ -69,12 +72,18 @@ export interface RuleCount {
   ruleId: string
   condition: string
   severity: PatternSeverity
+  /** Files the rule fired in (R008: 1, for the whole PR). */
   count: number
+  /** Findings the rule has, when more than `count`: e.g. 80 removed checks in 20 files. */
+  findingCount?: number
 }
 
 export interface PRAggregate {
+  /** Every finding, each removed or changed check included. */
   findings: Pattern[]
+  /** Each rule once per file, plus R008 once for the PR (S7.2-T17). */
   totalFindings: number
+  /** Counted the same way as `totalFindings`. */
   severityCounts: SeverityCounts
   ruleCounts: RuleCount[]
   fileSeverity: Record<string, PatternSeverity>
@@ -83,7 +92,7 @@ export interface PRAggregate {
 }
 
 export interface PRAnalysisResponse {
-  changedFiles: ChangedFile[]
+  changedFiles: ChangedFileSummary[]
   prChangeSummary: PrChangeSummary
   analysis: PRAnalysis
 }

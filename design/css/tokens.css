@@ -41,6 +41,14 @@
   --status-renamed: #1b5f85;
   --status-copied: #674791;
   --status-border: #b3cebf;
+  /* Diff line highlights (D27 code rows): same lightness, so neither shouts. */
+  --diff-removed-bg: #fbe8ea;
+  --diff-added-bg: var(--surface-band);
+  /* A line that is neither removed nor a changed check: a route made public
+     (@Public()). Its own amber, paler than --sev-medium-fill so it does not read
+     as medium severity; the text value matches --sev-medium-text. */
+  --diff-warning-bg: #faefd2;
+  --diff-warning-text: #6b4e00;
 
   /* PR state */
   --state-open: #08704a;

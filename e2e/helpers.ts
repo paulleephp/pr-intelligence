@@ -1,5 +1,5 @@
-// Shared steps for the e2e specs (S7-T31). Only the user runs them (`npm run e2e`); agents never
-// start a browser. Fixture PRs: https://github.com/paulleephp/pr-intelligence-fixtures#readme
+// Shared steps for the e2e specs (S7-T31), run by agents or the user with `npm run e2e`.
+// Fixture PRs: https://github.com/paulleephp/pr-intelligence-fixtures#readme
 import { expect, type Page } from '@playwright/test'
 
 const FIXTURES = 'https://github.com/paulleephp/pr-intelligence-fixtures/pull/'
@@ -14,6 +14,8 @@ const card = (page: Page, heading: RegExp) =>
 export const changedFiles = (page: Page) => card(page, /^Changed files \(\d+\)$/)
 
 export const filesToLookAt = (page: Page) => card(page, /^Files to look at \(\d+\)$/)
+
+export const blastRadius = (page: Page) => card(page, /^Blast radius$/)
 
 /** Analyzes a PR from the landing page and waits for its report. */
 export const analyze = async (page: Page, url: string): Promise<void> => {
