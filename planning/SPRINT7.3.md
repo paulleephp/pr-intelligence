@@ -41,3 +41,19 @@ Its own small release, after v0.7.2: the staging sync (S7.3-T1) and the switch t
 2. After the v0.7.3 deploy, the deploy is green, `v0.7.3` is tagged, and https://prrev.you/health reports the new commit.
 
 **Tests (kimchi):** none new; the existing suite must pass under pnpm.
+
+## S7.3-T3. CI checks the version on release PRs (boba prepares, the user pushes; XS); asked by the user, 2026-12-26
+**Why (v0.7.2 post-mortem):** v0.7.2 went live untagged because `package.json` still said 0.7.1; nothing checked it before the merge.
+**Branch:** `release-0.7.3-s7.3-t3` from `origin/release-0.7.3`; PR into `release-0.7.3`.
+**Scope:** a job in `.github/workflows/ci.yml` that runs only on PRs into `staging`:
+1. Read `version` from `package.json`; it must be `X.Y.Z`.
+2. Fail if the tag `v<version>` already exists, with a message saying to bump the version in `package.json`.
+3. Fail if the PR's head branch is `release-<a.b.c>` and `<a.b.c>` isn't the version.
+- Not on task PRs into `release-…`, and not on `staging` → `main`.
+- Read tags with the job's own `GITHUB_TOKEN` (`contents: read`). Pin actions by commit sha, as the other workflows do.
+- **Required check:** if this job isn't in the branch rules for `staging`, say in the PR which setting the user would change; that's the user's call.
+- The App can't push workflow files: commit it on the branch and send mochi the exact diff and the push command for the user.
+
+**Acceptance:** the PR shows the job's logic for all three cases (e.g. a dry run of the script with `0.7.1`, `0.7.3` and a mismatched branch name).
+**Manual checks (user):** the release-0.7.3 → staging PR runs the job and it passes (version 0.7.3, no tag yet).
+**Tests (kimchi):** none.
