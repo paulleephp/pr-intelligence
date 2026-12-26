@@ -1,10 +1,18 @@
 // R025 (S8-C2): CORS open to every site with credentials. Flagged when an added line allows any
 // origin and credentials are on in the same cors() call's options, on that line or the added
 // lines with it up to the call's `})`; or when an added line sets Access-Control-Allow-Origin
-// from the request's Origin header. One finding per file, at the first.
+// from the request's Origin header without checking it against a list on that line. One finding
+// per file, at the first.
 import type { DiffHunks } from '@/types/diff/hunk'
 import type { Pattern } from '@/types/diff/pattern'
-import { ANY_ORIGIN, CORS_CALL, CREDENTIALS_ON, OPTIONS_END, REFLECTED_ORIGIN } from './regex/cors'
+import {
+  ANY_ORIGIN,
+  CORS_CALL,
+  CREDENTIALS_ON,
+  OPTIONS_END,
+  ORIGIN_CHECKED,
+  REFLECTED_ORIGIN,
+} from './regex/cors'
 import { withLine } from './util/finding-id'
 import { RISK_RULES } from './util/risk-scoring'
 
@@ -34,7 +42,7 @@ const callLines = (
 const openCorsAt = ({ added, addedLineNumbers }: DiffHunks, index: number): string | null => {
   const line = added[index]
   const reflected = REFLECTED_ORIGIN.exec(line)
-  if (reflected) return reflected[0]
+  if (reflected && !ORIGIN_CHECKED.test(line)) return reflected[0]
   const anyOrigin = ANY_ORIGIN.exec(line)
   if (anyOrigin && CREDENTIALS_ON.test(line)) return line.trim()
   if (!CORS_CALL.test(line)) return null

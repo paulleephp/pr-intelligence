@@ -18,15 +18,24 @@ export const CREDENTIALS_ON = verboseRegex`
   \b credentials ['"]? \s* : \s* true \b
 `
 
-// The start of a cors() call, whose options may run over the lines below.
+// The start of a cors() call with its options written in place, which may run over the lines
+//   below. Options passed in a variable aren't read.
 //   Matches: `app.use(cors({`, `cors({ origin: '*' })`
+//   Doesn't match: `app.use(cors(corsOptions))`  (rules.R025.test.ts)
 export const CORS_CALL = verboseRegex`
-  \b cors \s* \(
+  \b cors \s* \( \s* \{
 `
 
 // The end of a call's options on a line: `})` or `}),`.
 export const OPTIONS_END = verboseRegex`
   \} \s* \)
+`
+
+// The Origin header checked against a list on the same line, so only allowed origins are echoed.
+//   Matches: `allowed.includes(req.headers.origin) ? req.headers.origin : ''`,
+//     `ALLOWED.has(origin)`  (rules.R025.test.ts)
+export const ORIGIN_CHECKED = verboseRegex`
+  \. (?: includes | has | indexOf | test ) \s* \(
 `
 
 // Access-Control-Allow-Origin set from the request's Origin header, which allows every site.
