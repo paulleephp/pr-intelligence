@@ -4,6 +4,7 @@ import type { Pattern } from '@/types/diff/pattern'
 import type { CodeAnalysis, CodePatternFindings, CodeReportArg } from '@/types/pr/metadata'
 import { findAuthCheckChanges } from './auth-checks'
 import { CRYPTO_ALGO_PATTERNS, PASSWORD_HASHING_PATTERNS } from './change-detection'
+import { findFailOpenCatch } from './fail-open'
 import { DANGEROUS_CODE_PATTERNS } from './regex/dangerous-code'
 import { UNSAFE_NAVIGATION_PATTERNS } from './regex/navigation'
 import { withLine } from './util/finding-id'
@@ -63,12 +64,14 @@ const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePattern
     'R016',
     (f, m) => `Dangerous code execution or DOM sink introduced in ${f}: "${m}"`,
   )
+  const failOpenCatch = findFailOpenCatch(hunks, filename)
   return {
     authPatterns,
     passwordHashingPatterns,
     cryptoAlgoPatterns,
     unsafeNavigation,
     dangerousCodeCalls,
+    failOpenCatch,
   }
 }
 
@@ -80,6 +83,7 @@ const NO_CODE_FINDINGS: CodePatternFindings = {
   cryptoAlgoPatterns: null,
   unsafeNavigation: null,
   dangerousCodeCalls: null,
+  failOpenCatch: null,
 }
 
 // Runs on JS/TS files only (core.ts), and not on test or fixture files.
