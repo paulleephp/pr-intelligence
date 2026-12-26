@@ -45,6 +45,11 @@ export const RISK_RULES = {
     condition: 'Dangerous code execution or DOM sink introduced',
     severity: Severity.High,
   },
+  // High (the user, 2026-12-26, S8-C2): SQL injection, OWASP A05, CWE-89.
+  R020: {
+    condition: 'SQL built from strings',
+    severity: Severity.High,
+  },
 } as const
 
 export const SEVERITY_RANK: Record<PatternSeverity, number> = {

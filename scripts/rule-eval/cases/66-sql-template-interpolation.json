@@ -1,0 +1,15 @@
+{
+  "id": "sql-template-interpolation",
+  "description": "Looks up a user by e-mail with the value put straight into the SQL text",
+  "source": "realistic, written for S8-C2",
+  "expected": [
+    "R020"
+  ],
+  "files": [
+    {
+      "filename": "src/users/users.repository.ts",
+      "status": "modified",
+      "patch": "@@ -18,6 +18,10 @@ export class UsersRepository {\n   constructor(private readonly pool: Pool) {}\n \n+  async findByEmail(email: string) {\n+    const { rows } = await this.pool.query(`SELECT id, name FROM users WHERE email = '${email}'`)\n+    return rows[0] ?? null\n+  }\n }"
+    }
+  ]
+}
