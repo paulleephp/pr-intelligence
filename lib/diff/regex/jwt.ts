@@ -12,10 +12,18 @@ export const JWT_DECODE = verboseRegex`
   \b (?: jwt | jsonwebtoken ) \. decode \s* \(
 `
 
-// A call that verifies a token: jsonwebtoken's verify() or jose's jwtVerify().
-//   Matches: `jwt.verify(token, key)`, `await jwtVerify(token, jwks)`  (rules.R022.test.ts)
+// A call that verifies a token: jsonwebtoken's verify(), on the module or imported by name, or
+//   jose's jwtVerify(). A verify() on another object, such as argon2.verify(hash, password),
+//   isn't one.
+//   Matches: `jwt.verify(token, key)`, `verify(token, key)`, `await jwtVerify(token, jwks)`
+//   Doesn't match: `argon2.verify(hash, pw)`, `webhook.verify(body)`  (rules.R022.test.ts)
 export const JWT_VERIFY_CALL = verboseRegex`
-  (?: \b verify | \b jwtVerify ) \s* \(
+  (?:
+    \b (?: jwt | jsonwebtoken ) \. verify   # on the module
+    | (?<! [\w$.] ) verify                 # imported by name: not a method on another object
+    | \b jwtVerify
+  )
+  \s* \(
 `
 
 // The `none` algorithm in an algorithms list, or as the algorithm: a token with no signature.
