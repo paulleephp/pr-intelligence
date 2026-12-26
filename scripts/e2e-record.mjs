@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// `npm run e2e:record` (S7-T30): saves GitHub's responses for the PRs in e2e/recorded-prs.json, so
-// `npm run e2e` can replay them without calling GitHub. Run it after a fixture PR changes or a
+// `pnpm run e2e:record` (S7-T30): saves GitHub's responses for the PRs in e2e/recorded-prs.json, so
+// `pnpm run e2e` can replay them without calling GitHub. Run it after a fixture PR changes or a
 // recording is missing. Uses GITHUB_TOKEN from .env. Saves response bodies only, never headers or
 // the token, to .e2e-recordings/ in the main checkout (gitignored).
 

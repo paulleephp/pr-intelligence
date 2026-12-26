@@ -7,8 +7,8 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 **Numbering (user, 2026-12-20):** releases are semver tags, and each release has its own branch, `release-<version>`.
 - **v0.7.0:** Sprint 7 + 7.1, live 2026-12-20 (`159bfda`, also tagged `release-2026-12-20-4`).
 - **v0.7.1:** the `sprint-7.2` content (#191) plus version tags (#195). Live 2026-12-21 (`ef13d82`); the rollback test passed (Rollback to v0.7.0, then deploy forward).
-- **v0.7.2:** the rest of Sprint 7.2, on branch `release-0.7.2`.
-- **Planned work:** Sprint 7.3 becomes `release-0.7.3`.
+- **v0.7.2:** the rest of Sprint 7.2, including the Vite frontend (S7-T15). Live 2026-12-26 (`5accd57`, #255). The first deploy (`2418ced`, #251) went live untagged: `package.json` still said 0.7.1 (fixed in #252), and the edge kept the old home page because a purge by URL didn't reach cached pages (card 296, fixed in #253 with `PURGE` in the page rule and a check after each purge).
+- **v0.7.3 (next, small):** the switch to pnpm (S7.3-T2, prioritized by the user 2026-12-26), on branch `release-0.7.3` (`SPRINT7.3.md`). Then v0.8 on `release-0.8.0` (brought up to date with main on 2026-12-26).
 
 The Sprint 8 and 9 drafts take the next version numbers when they're scheduled. (From 2026-12-19 to 2026-12-20, sprints after 7 were numbered 7.1, 7.2, 7.3.)
 
@@ -22,7 +22,7 @@ The Sprint 8 and 9 drafts take the next version numbers when they're scheduled. 
 | **6** | Design: the approved prototype applied to the app (palette, fonts, logo, favicon), with room for polish, and a limit on requests per visitor | Done and released 2026-12-06 (`release-2026-12-06-3`): the design, the landing page, files by type, the per-visitor and 300-file limits, and the Hono API server with static pages |
 | **7** | Results page in reading order, the gap-free grid, repository info, rule fixes, the Vite frontend and the CSP. The AI assessment it was planned for moved to Sprint 8 (user, 2026-12-18) | Released 2026-12-20 together with 7.1 (`release-2026-12-20-4`). Unfinished tasks keep their S7 IDs and continue on `sprint-7.2` (status on the Fizzy board) |
 | **7.1** | Deploy as code: Docker Compose on the server instead of systemd and the hand-run setup, an Ansible playbook for the host, and the CDN settings in Terraform (S7.1-T1). Top priority (user, 2026-12-19) | Released 2026-12-20 (`release-2026-12-20-4`). S7.1-T2 (removing the old deploy scripts) is due 2026-12-27 |
-| **7.2** | Faster page loads: the HTML pages cached at the CDN's edge, cleared on every deploy (S7.2-T1) | v0.7.1 released 2026-12-21 (part of it, with version tags). The rest is v0.7.2 on branch `release-0.7.2` (`SPRINT7.2.md`) |
+| **7.2** | Faster page loads: the HTML pages cached at the CDN's edge, cleared on every deploy (S7.2-T1) | v0.7.1 released 2026-12-21 (part of it, with version tags). The rest is v0.7.2, released 2026-12-26 (`SPRINT7.2.md`) |
 | **7.3** | `staging` kept in step with `main` after each release (S7.3-T1) | Planned (`SPRINT7.3.md`) |
 | **8** | Optional "Ask Claude": open Claude with a prompt of the flagged JS/TS findings, no API key (reshaped 2026-12-22) (moved from Sprint 7; go from the user, 2026-12-22), then saved AI results (draft) | Draft (`SPRINT8.md`; AI briefs in `SPRINT7.md`, `SPRINT7-TASKS.md`) |
 | **9** | Release readiness: LLM response validation, docs, demos of failure cases, v1.0.0 (draft, not scoped) | Draft (`SPRINT9.md`) |
@@ -95,7 +95,7 @@ The Sprint 8 and 9 drafts take the next version numbers when they're scheduled. 
 
 ## Later
 
-- **Switch from npm to pnpm (user, 2026-12-24; after v0.7.2 ships, so it doesn't clash with open lockfile PRs; boba, S).** Why: six worktrees each hold about 337 MB of `node_modules` (about 2 GB); pnpm's shared store links packages, so installs are fast and small, and it's stricter about undeclared imports. The runtime stays Node (Bun was considered and declined: its gain needs Bun as the runtime). Scope: `pnpm-lock.yaml` from `pnpm import` (versions checked against the old lock) and a `packageManager` field; the Dockerfile's install step; CI with pnpm setup and `pnpm install --frozen-lockfile` (a workflow commit the user pushes); `npm ci`/`npm run` in AGENTS.md, CODER.md, TESTING.md and README (mochi); every agent reinstalls once; build, check, tests, e2e and rule-eval checked under pnpm. Open for the user at scoping: Corepack, or agents install pnpm themselves.
+- **Switch from npm to pnpm (scheduled: v0.7.3, S7.3-T2, 2026-12-26; user, 2026-12-24; after v0.7.2 ships, so it doesn't clash with open lockfile PRs; boba, S).** Why: six worktrees each hold about 337 MB of `node_modules` (about 2 GB); pnpm's shared store links packages, so installs are fast and small, and it's stricter about undeclared imports. The runtime stays Node (Bun was considered and declined: its gain needs Bun as the runtime). Scope: `pnpm-lock.yaml` from `pnpm import` (versions checked against the old lock) and a `packageManager` field; the Dockerfile's install step; CI with pnpm setup and `pnpm install --frozen-lockfile` (a workflow commit the user pushes); `npm ci`/`npm run` in AGENTS.md, CODER.md, TESTING.md and README (mochi); every agent reinstalls once; build, check, tests, e2e and rule-eval checked under pnpm. Open for the user at scoping: Corepack, or agents install pnpm themselves.
 
 - **Done in Sprint 6 (S6-T17): static frontend with a small Hono API server, no Next.js server** (user, 2026-12-03; details in `private/STATIC-FRONTEND.md`).
 - Cache of merged PRs' analyses, in the same SQLite database as M1 (user, 2026-12-22; `docs/DESIGN-DECISIONS.md`). Supabase is dropped for now, including the Sprint 8 draft's verdict cache
