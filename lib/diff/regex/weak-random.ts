@@ -7,12 +7,15 @@ import { verboseRegex } from './verbose'
 //   name is group 1, without quotes or the object before it.
 //   Matches: `const token = Math.random().toString(36)` (token),
 //     `{ resetCode: String(Math.random()).slice(2, 8) }` (resetCode), `this.salt = Math.random()`
+//   In `{ id: user.id, token: Math.random() }` the name is token, not id.
 //   Doesn't match: `if (token === Math.random())`, `shuffle(Math.random())`  (rules.R023.test.ts)
 export const RANDOM_ASSIGNMENT = verboseRegex`
   (?<! [\w$] )
   ['"]? ( [A-Za-z_$] [\w$]* ) ['"]?     # the name, maybe quoted
   \s* (?: : | =(?!=) ) \s*              # a key or an assignment, not a comparison
-  [^;=]*?                               # the start of the value, in the same statement
+  [^;=:]*?                              # the start of the value, in the same statement and
+                                        #   not past another key, so the name nearest the
+                                        #   call is the one read
   \b Math \. random \s* \( \s* \)
 `
 
