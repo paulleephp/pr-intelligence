@@ -71,6 +71,35 @@ describe('R024 - the auth check gate', () => {
   })
 })
 
+// A JWT verify call opens the gate too (the user, 2026-12-26); R002's own list is unchanged.
+describe('R024 - a JWT verify call opens the gate', () => {
+  it.each([
+    'try { req.user = jwt.verify(token, secret) } catch { next() }',
+    'try { await jwtVerify(t, jwks) } catch (e) { return true }',
+    'try { verify(token, key) } catch {}',
+    'try { await jose.jwtVerify(t, jwks) } catch { next() }',
+  ])('flags %s', (line) => {
+    expect(codeRuleIds(`+${line}`)).toContain('R024')
+  })
+
+  it.each([
+    ['an unchanged', ' const claims = jsonwebtoken.verify(token, key)'],
+    ['a removed', '-const claims = jwt.verify(token, key)'],
+  ])('opens on %s verify line', (_, line) => {
+    expect(codeRuleIds(`${line}\n+} catch (e) { return true }`)).toContain('R024')
+  })
+
+  it.each([
+    'try { await argon2.verify(h, pw) } catch (e) { return true }',
+    'try { webhook.verify(body, sig) } catch { next() }',
+    'try { this.verify(token) } catch {}',
+    'try { verifyToken(token) } catch {}',
+    'try { JSON.parse(s) } catch {}',
+  ])('does not flag %s', (line) => {
+    expect(codeRuleIds(`+${line}`)).not.toContain('R024')
+  })
+})
+
 describe('R024 - unchanged catches', () => {
   it('flags an unchanged catch whose body changes to return true, at the added line', () => {
     const patch = [' } catch (err) {', '-  return false', '+  return true', ' }'].join('\n')
