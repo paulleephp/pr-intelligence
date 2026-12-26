@@ -51,6 +51,11 @@ export const RISK_RULES = {
     condition: 'Hard-coded OAuth state or nonce',
     severity: Severity.Medium,
   },
+  // High (the user, 2026-12-26, S8-C2): SQL injection, OWASP A05, CWE-89.
+  R020: {
+    condition: 'SQL built from strings',
+    severity: Severity.High,
+  },
   // High (the user, 2026-12-26, S8-C2): any server is trusted, OWASP A04, CWE-295.
   R021: {
     condition: 'TLS certificate checks turned off',

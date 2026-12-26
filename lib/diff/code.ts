@@ -7,6 +7,7 @@ import { CRYPTO_ALGO_PATTERNS, PASSWORD_HASHING_PATTERNS } from './change-detect
 import { DANGEROUS_CODE_PATTERNS } from './regex/dangerous-code'
 import { UNSAFE_NAVIGATION_PATTERNS } from './regex/navigation'
 import { LITERAL_STATE_OR_NONCE, OAUTH_REQUEST_PARAM } from './regex/oauth'
+import { SQL_FROM_STRINGS } from './regex/sql'
 import { TLS_CHECK_OFF_PATTERNS } from './regex/tls'
 import { withLine } from './util/finding-id'
 import { firstUse } from './util/first-use'
@@ -80,6 +81,13 @@ const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePattern
     'R021',
     (f, m) => `TLS certificate checks turned off in ${f}: "${m}"`,
   )
+  const sqlFromStrings = findRegexFinding(
+    hunks,
+    filename,
+    [SQL_FROM_STRINGS],
+    'R020',
+    (f, m) => `SQL built from strings in ${f}: "${m}"`,
+  )
   return {
     authPatterns,
     passwordHashingPatterns,
@@ -88,6 +96,7 @@ const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePattern
     dangerousCodeCalls,
     fixedOAuthState,
     tlsChecksOff,
+    sqlFromStrings,
   }
 }
 
@@ -101,6 +110,7 @@ const NO_CODE_FINDINGS: CodePatternFindings = {
   dangerousCodeCalls: null,
   fixedOAuthState: null,
   tlsChecksOff: null,
+  sqlFromStrings: null,
 }
 
 // Runs on JS/TS files only (core.ts), and not on test or fixture files.
