@@ -347,7 +347,7 @@ The user's change, no design choice left: the PR input's placeholder becomes "En
 - **New `size-states.html`:** each band, a long path wrapping, and the no-JS/TS state; all copy for the user's approval.
 - **After review (galbi):** `analysis-empty` and `analysis-variants` get the new help and the Largest file row; the leftover Database and Configuration area names are gone. To stay under 10 KB, `analysis-empty`'s hidden summary help points to `analysis-files` instead of repeating the text.
 
-## D21. "Get an AI review" (Sprint 8, S7-T27) (galbi, S) — **go (user, 2026-12-26): ships with Ask Claude, no Part 3 first**; check the Greptile and Bugbot cost lines again at build time; added by the user, 2026-12-12
+## D21. "Get an AI review" (Sprint 8, S7-T27) (galbi, S) — **dropped (user, 2026-12-26)**: Greptile and Bugbot review only PRs on repos where their GitHub app is installed (admin rights), on any plan, so they can't review the public PRs our visitors paste; kept as a record; added by the user, 2026-12-12
 A small section on the results page: a "Copy findings for your AI reviewer" button, plain links to Greptile and Bugbot with one neutral line on cost each, and a short note that these tools work on repositories you control and are separate services. No logos. States: copied, nothing to copy (no findings). May reuse D18's copy/download pattern. Copy for the user's approval. Brief: `SPRINT7-TASKS.md` S7-T27.
 
 ## D22. Results grid without gaps (Sprint 7, S7-T38) (galbi, S) — in review (#184), layout decided 2026-12-20; added by the user, 2026-12-18
