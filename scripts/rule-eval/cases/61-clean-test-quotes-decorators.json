@@ -1,0 +1,13 @@
+{
+  "id": "clean-test-quotes-decorators",
+  "description": "A test asserts that the controller source keeps its guard and has no public route",
+  "source": "realistic, written for S7.2-T24",
+  "expected": [],
+  "files": [
+    {
+      "filename": "src/orders/orders.controller.spec.ts",
+      "status": "modified",
+      "patch": "@@ -10,4 +10,6 @@ describe('OrdersController', () => {\n   it('keeps the guard', () => {\n-    expect(src).toContain('@UseGuards(AuthGuard)')\n+    expect(src).toContain('@UseGuards(AuthGuard, RolesGuard)')\n+    expect(src).not.toContain('@Public()')\n+    expect(eval('1 + 1')).toBe(2)\n   })\n })"
+    }
+  ]
+}

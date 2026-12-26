@@ -1,8 +1,21 @@
 @import "tailwindcss";
+/* Self-hosted IBM Plex (S7-T15), Latin text. Weights as in design/css/tokens.css (D5); one
+   weight each for Condensed and Mono (D17), so nothing may ask for Condensed 700 or Mono 500. */
+@import "@fontsource/ibm-plex-sans-condensed/latin-600.css";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+/* The package's wght.css has every script; this is its Latin face only. */
+@font-face {
+  font-family: "IBM Plex Sans Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 700;
+  src: url("@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2")
+    format("woff2-variations");
+}
 
-/* Design tokens (S6-T1): the values of design/tokens.css ("Greenbar", D5), one light
+/* Design tokens (S6-T1): the values of design/css/tokens.css ("Greenbar", D5), one light
    theme, as Tailwind theme tokens (bg-card, text-sev-high, rounded-card, ...). Names drop
-   the "surface-" and "text-" prefixes and the "-text" suffix of design/tokens.css; see the
+   the "surface-" and "text-" prefixes and the "-text" suffix of design/css/tokens.css; see the
    S6-T1 brief. Severity: sev-<level> is the text color, -mark the dot and bar, -border and
    -fill the badge. */
 @theme {
@@ -37,6 +50,12 @@
   --color-status-renamed: #1b5f85;
   --color-status-copied: #674791;
   --color-status-border: #b3cebf;
+  /* Diff rows (D27, D28): red for a removed line, green for a changed check's new line, amber
+     for a route made public. --diff-added-bg is the page's band colour. */
+  --color-diff-removed-bg: #fbe8ea;
+  --color-diff-added-bg: var(--color-band);
+  --color-diff-warning-bg: #faefd2;
+  --color-diff-warning: #6b4e00;
 
   --color-state-open: #08704a;
   --color-state-merged: #7437ba;
@@ -86,7 +105,7 @@
   --text-lg--line-height: 1.5;
   --text-xl--line-height: 1.5;
 
-  /* Loading state (design/loading.css). The fade lasts LOADING_FADE_MS in _lib/loading.ts. */
+  /* Loading state (design/css/loading.css). The fade lasts LOADING_FADE_MS in _lib/loading.ts. */
   --animate-skeleton: skeleton 1.6s ease-in-out infinite;
   --animate-loading-out: loading-out 250ms ease-out forwards;
 
@@ -103,14 +122,20 @@
   }
 }
 
-/* Fonts load through next/font in app/layout.tsx, which sets the --font-plex-* variables. */
+/* The "fallback" faces are made by fontaine (vite.config.mts): local fonts with Plex's metrics,
+   so the text doesn't move when Plex arrives. */
+:root {
+  --font-plex-sans: "IBM Plex Sans Variable", "IBM Plex Sans Variable fallback";
+  --font-plex-condensed: "IBM Plex Sans Condensed", "IBM Plex Sans Condensed fallback";
+  --font-plex-mono: "IBM Plex Mono", "IBM Plex Mono fallback";
+}
 @theme inline {
   --font-sans: var(--font-plex-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: var(--font-plex-condensed), var(--font-plex-sans), system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, "SF Mono", Menlo, monospace;
 }
 
-/* One light theme. Paper sizes (design/paper.css): one feed hole per stripe, narrower
+/* One light theme. Paper sizes (design/css/paper.css): one feed hole per stripe, narrower
    strips on small screens. On phones they fit in the page's 16px margin. */
 :root {
   color-scheme: light;
@@ -131,7 +156,7 @@
   }
 }
 
-/* The page is one long sheet of greenbar paper (design/paper.css): stripes, and a strip
+/* The page is one long sheet of greenbar paper (design/css/paper.css): stripes, and a strip
    with feed holes down each edge. One background on body, so it scrolls with the content. */
 body {
   --holes: radial-gradient(
@@ -167,7 +192,7 @@ body {
   }
 }
 
-/* Changed files table, long paths (D1c, design/analysis.css): the folder part is
+/* Changed files table, long paths (D1c, design/css/analysis.css): the folder part is
    cut with an ellipsis (src/conf…/keys.ts) and the file name always shows. A name
    wider than the column wraps. --n is the length of "/name" in characters; the
    font is monospace, so the folder gets 100% minus that, or nothing if under 2

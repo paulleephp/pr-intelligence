@@ -115,14 +115,33 @@ describe('landing page', () => {
     expect(follows(sample() as Node, howItWorks() as Node)).toBe(true)
   })
 
-  // S6-T19: right under the form, so none of them waits for lazy loading (LCP).
-  it("loads the five machine images at once (loading='eager')", () => {
+  // S6-T19: the printer is the LCP image, so it doesn't wait for lazy loading. S7.2-T11: the four
+  // that phones hide are lazy, so phones neither preload nor fetch them.
+  it('loads the printer at once and the four drawings phones hide lazily', () => {
     render(<PRAnalyzer />)
-    const images = illustrations().filter((img) => MACHINES.includes(img.getAttribute('src') ?? ''))
+    const loading = Object.fromEntries(
+      illustrations()
+        .filter((img) => MACHINES.includes(img.getAttribute('src') ?? ''))
+        .map((img) => [img.getAttribute('src'), img.getAttribute('loading')]),
+    )
 
-    expect(images).toHaveLength(5)
-    for (const img of images) {
-      expect(img).toHaveAttribute('loading', 'eager')
+    expect(loading).toEqual({
+      [`${FOLDER}mainframe.svg`]: 'lazy',
+      [`${FOLDER}tape-drive.svg`]: 'lazy',
+      [`${FOLDER}line-printer.svg`]: 'eager',
+      [`${FOLDER}card-punch.svg`]: 'lazy',
+      [`${FOLDER}terminal.svg`]: 'lazy',
+    })
+  })
+
+  // Only the printer shows on phones; the others are hidden below 641 px.
+  it('hides on phones exactly the drawings that load lazily', () => {
+    render(<PRAnalyzer />)
+
+    for (const img of illustrations().filter((i) =>
+      MACHINES.includes(i.getAttribute('src') ?? ''),
+    )) {
+      expect(img.classList.contains('hidden')).toBe(img.getAttribute('loading') === 'lazy')
     }
   })
 

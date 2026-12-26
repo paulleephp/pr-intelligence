@@ -20,7 +20,7 @@ resource "cloudflare_ruleset" "rate_limit" {
       action      = "block"
       enabled     = true
       ratelimit = {
-        characteristics     = ["cf.colo.id", "ip.src"]
+        characteristics     = ["ip.src", "cf.colo.id"]
         period              = local.api_period_seconds
         requests_per_period = local.api_requests_per_period
         mitigation_timeout  = local.api_block_seconds

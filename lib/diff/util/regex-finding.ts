@@ -2,6 +2,7 @@ import type { MessageFn } from '@/types/diff/finding'
 import type { DiffHunks } from '@/types/diff/hunk'
 import type { Pattern } from '@/types/diff/pattern'
 import { withLine } from './finding-id'
+import { firstUse } from './first-use'
 import { RISK_RULES, type RiskRuleId } from './risk-scoring'
 
 export const findRegexFinding = (
@@ -11,18 +12,18 @@ export const findRegexFinding = (
   ruleId: RiskRuleId,
   buildMessage: MessageFn,
 ): Pattern | null => {
-  for (const [index, line] of added.entries()) {
-    const match = patterns.map((pattern) => pattern.exec(line)?.[0]).find(Boolean)
-    if (match) {
-      const finding: Pattern = {
-        ruleId,
-        severity: RISK_RULES[ruleId].severity,
-        filename,
-        message: buildMessage(filename, match.trim()),
-        evidence: line.trim(),
-      }
-      return withLine(finding, addedLineNumbers?.[index])
-    }
+  const hit = firstUse(
+    added,
+    (line) => patterns.map((pattern) => pattern.exec(line)?.[0]).find(Boolean) ?? null,
+    addedLineNumbers,
+  )
+  if (!hit) return null
+  const finding: Pattern = {
+    ruleId,
+    severity: RISK_RULES[ruleId].severity,
+    filename,
+    message: buildMessage(filename, hit.match.trim()),
+    evidence: added[hit.index].trim(),
   }
-  return null
+  return withLine(finding, addedLineNumbers?.[hit.index])
 }

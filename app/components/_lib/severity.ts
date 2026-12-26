@@ -1,4 +1,5 @@
 import type { PatternSeverity } from '@/lib/types/diff/pattern'
+import type { SeverityCounts } from '@/lib/types/pr/metadata'
 import type { FileSeverity, SeverityStyle } from '@/types/ui/report'
 
 export const SEVERITY_ORDER: readonly PatternSeverity[] = ['critical', 'high', 'medium', 'low']
@@ -10,7 +11,7 @@ export const FILE_SEVERITY_ORDER: readonly FileSeverity[] = [...SEVERITY_ORDER, 
 export const SEVERITY_LABEL =
   'inline-flex min-w-[5.75rem] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-px font-medium text-xs'
 
-// design/components.css (D5): critical is the only solid badge; high, medium and low have
+// design/css/components.css (D5): critical is the only solid badge; high, medium and low have
 // a light tint; none is an outline with no fill.
 export const SEVERITY_STYLES: Record<FileSeverity, SeverityStyle> = {
   critical: {
@@ -57,3 +58,9 @@ export const SEVERITY_STYLES: Record<FileSeverity, SeverityStyle> = {
 
 export const severityRank = (severity: FileSeverity): number =>
   FILE_SEVERITY_ORDER.indexOf(severity)
+
+// Files with a finding, from the file-level counts. Whole-PR findings such as R008 (review
+// size) have no file, so they don't count.
+export function countFlaggedFiles(fileSeverityCounts: SeverityCounts): number {
+  return Object.values(fileSeverityCounts).reduce((sum, n) => sum + n, 0)
+}

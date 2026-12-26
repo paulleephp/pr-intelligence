@@ -4,9 +4,22 @@ Renumbered from Sprint 6 on 2026-12-04, when the design work became Sprint 6; ta
 
 **Moved to Sprint 8 (user, 2026-12-18):** the AI work below now belongs to Sprint 8 (`SPRINT8.md`); Sprint 7 ships without it. Task IDs stay S7-T*.
 
-**ON HOLD (user, 2026-12-06):** the AI work waits for S7-T16, a due-diligence study of whether AI assessment gives meaningful insight (accuracy on a labelled set of real findings, usefulness rated by the user, how often findings are even eligible). Go, reshape or drop is the user's decision from its write-up, `AI-DUE-DILIGENCE.md`.
+**Go (user, 2026-12-22): AI assessment gives meaningful insight.** The user decided from their own check; the planned `scripts/ai-eval/` study was not run. The AI work below resumes. (Was ON HOLD from 2026-12-06 for S7-T16, a due-diligence study of whether AI assessment gives meaningful insight (accuracy on a labelled set of real findings, usefulness rated by the user, how often findings are even eligible). Go, reshape or drop was the user's decision.)
 
 Status: scoped and briefed 2026-11-24 (moved here from Sprint 4). Renumbered from Sprint 5 on 2026-11-27, when the polish work became Sprint 5. Prerequisite from Sprint 4: line numbers and stable IDs on findings. Replaces the original Sprint 4 "Core analysis" plan (security invariant analysis and change-impact analysis), which is in git history at commit `44160c8`.
+
+## Reshaped: open Claude with the prompt filled in (user, 2026-12-22)
+**The PR's title and description are sent too (user, 2026-12-23):** they're often where the "why" lives (e.g. sigi_agrisas#129's description says the bcrypt cost was lowered to 8, which the finding's snippet can't show). Confirmed (user, 2026-12-23): the description is cut to 1,000 characters and goes through the same secret scan as the snippets; a match drops the description, not the findings. Empty descriptions are left out (no `"description": null`).
+
+**Decision (user, 2026-12-22):** "open claude with prompt filled in" ... "api key is gone". "Verdict stays in Claude. The evaluation is up to the user. We're not interested in the result." This replaces sending to Anthropic's API with the visitor's key (B, 2026-12-06) and everything that came with it: the key field, the browser call and SDK, verdicts and token counts in our page, and the 10 KB send cap. Copy and download (A) stay. Claude stays the only AI platform. Sections below that describe the key, the browser call, budget or results are superseded where they disagree with this one.
+
+1. The visitor clicks "Ask Claude" next to the findings.
+2. Our server builds the prompt: our fixed instructions plus the eligible findings (flagged JS/TS lines with ±5 lines of context, every exclusion and the secret check as before, no test or fixture files).
+3. The page copies the prompt to the clipboard and opens Claude with it filled in: Claude Desktop through `claude://claude.ai/new?q=<prompt>` (documented by Anthropic: fills the message box, never sends by itself, cuts `q` at about 14,000 characters), or Claude on the web through `https://claude.ai/new?q=<prompt>` (not documented; the user checks it works, otherwise the visitor pastes).
+4. The visitor reviews and sends it in Claude, on their own Claude plan, and reads the answer there.
+
+**Limits:** a prompt over about 14,000 characters opens Claude without `q` and the visitor pastes from the clipboard; over 30 KB, nothing is offered (as before). There's no other cap.
+**What stays:** which findings are sent and why (below), the security exclusions, the secret check, public repositories only, the not-sent lists, and the rule's severity never changing. **What's gone:** API keys, `@anthropic-ai/sdk`, `api.anthropic.com` in the CSP, verdicts, token counts and the Assess loading and error states.
 
 ## First: CI workflow (carried over from Sprint 4, decided 2026-11-25)
 
@@ -16,7 +29,7 @@ Before the AI work, add a GitHub Actions workflow that runs `npm run check`, the
 
 **Met:** `https://prrev.you` has been live since 2026-12-03. **Sprint 7 can't ship without HTTPS:** the page that takes the user's API key must not be served over HTTP, or a network attacker could change it to steal the key. The domain is `prrev.you` (user, 2026-12-02), with HTTPS from P18's first deploy.
 
-## The user's own Anthropic key (decided 2026-11-24)
+## The user's own Anthropic key (decided 2026-11-24) — superseded 2026-12-22: no API key (see "Reshaped" above)
 
 **Wording (user, 2026-12-06):** the UI never says "bring your own key"; that framing is dropped. The key line starts "It goes from your browser straight to Anthropic…".
 
@@ -77,6 +90,7 @@ CI workflows and infrastructure files had their own rules, R006 and R011, until 
 - **Send cap: 10 KB of JSON** for the findings data (our fixed instructions don't count). **Copy and download cap: 30 KB** (30,000 bytes); over that, nothing is offered and the UI says the PR is too large. 10 KB means 10,000 bytes, measured as UTF-8 (changed from 10,000 characters by the user, 2026-12-02, so the "10 KB" shown in the UI is literally true; for ASCII code the two are the same). Over the cap, the request isn't sent and the UI says "Too large for AI assessment (over 10 KB)"; copy and download are still offered up to 30 KB. At about 650 bytes per finding, roughly 15 findings fit. Decided 2026-11-24. Never whole files, never anything outside the PR's diff.
 - **JS/TS files only:** a hunk is sent only from a file matching `JS_TS_FILE_PATTERN`.
 - **Files excluded outright:** even a JS/TS file is never sent if it has an R003, R004, R007 or R009 finding, or matches migration, schema, `.env*` or production-config paths.
+- **No test or fixture code** (user, 2026-12-22, after S7-T16 Part 1: 22 of 23 eligible findings were in test files): a finding in a test or fixture file is never sent. Test files are the app's existing definition (`isTestPath` or `isTestFile` in `lib/diff/util/test-path.ts`): a `__tests__`, `test`, `tests`, `e2e`, `fixture` or `fixtures` folder, or a `.test.`/`.spec.` file name. The finding still shows as usual, listed as not sent.
 - **Secret check as a second line of defence:** every remaining hunk is run through the secret detectors before sending. If anything matches, the hunk is dropped (not redacted) and the finding is listed as "not sent: possible secret".
 - **Public repositories only** (decided 2026-11-24). AI assessment isn't offered for private repos (`base.repo.private` from `pulls.get`, no extra request); the section says "AI assessment isn't available for private repositories". Deterministic analysis is unaffected.
 - No repository source, no code from outside the PR (`docs/DESIGN-DECISIONS.md`). The AI is told it only sees the diff.
@@ -90,7 +104,7 @@ Per finding, validated with Zod:
 - A "likely harmless" verdict is a natural input to the backlog's "mark as safe" idea later; not in this sprint.
 - Findings need a stable ID (e.g. rule + file + line) so verdicts can be matched back. The coder adds this if it doesn't exist.
 
-## Backend deliverables (carried from the original plan, adjusted)
+## Backend deliverables (carried from the original plan, adjusted) — 1 to 4 superseded 2026-12-22 (no Claude call, key, budget or verdicts); 0 stays, returning the prompt
 
 0. **Payload route:** `GET /api/pr/assessment-payload?url=` builds the filtered payload on our server and returns it (S7-T3). No key, no Claude call on our server.
 1. **Claude call (runs in the browser since 2026-12-06):** via the official `@anthropic-ai/sdk` with its browser opt-in, loaded only when the user clicks "Assess", in one module (`assess(payload, key) → verdicts + token usage`). No provider interface: there is only one platform.
@@ -103,7 +117,7 @@ Per finding, validated with Zod:
 4. **Validation and retry:** responses validated with Zod; an invalid response is retried once with the validation error, then reported as failed.
 5. **No cache or database this sprint** (decided 2026-11-24). Each assessment calls Claude again; on the user's own key that costs them cents. See "Future deliverables".
 
-## Frontend
+## Frontend — 2 to 4 superseded 2026-12-22 (no key field, no sending, no results); 1 and 5 stay, plus "Ask Claude"
 
 Built on the Vite frontend (S7-T15, `VITE-FRONTEND.md`), not Next.js: the AI section (S7-T4) and the CSP (S7-T14) start after S7-T15 merges. The payload builder, the Claude client and the payload route (S7-T1 to S7-T3) don't depend on how the pages are built.
 

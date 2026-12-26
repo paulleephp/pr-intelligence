@@ -20,6 +20,12 @@ export const BLAST_RADIUS_LEVEL_LABELS: Readonly<Record<BlastRadiusLevel, string
   wide: 'Wide',
 }
 
+// D15, S7-T7: the "What is blast radius?" help (user's shorter text, D23 #200).
+export const BLAST_RADIUS_HELP_LABEL = 'What is blast radius?'
+
+export const BLAST_RADIUS_HELP_TEXT =
+  "How far this PR's changes reach, based on the changed files, the top-level modules they touch and the largest JS/TS file; the level is the highest of the three. It reads only the list of changed files, so it doesn't follow imports, and the test line doesn't change the level."
+
 export const NO_MODULES_LABEL = 'No modules'
 
 export const SHOW_LESS_LABEL = 'Show less'

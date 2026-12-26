@@ -1,9 +1,12 @@
+import { buildFindingId } from '@/lib/diff/util/finding-id'
 import type { NoFindingsProps, RiskIndicatorProps } from '@/types/ui/components'
+import { describeRuleChecks, hasCheckChanges } from './_lib/auth-checks'
 import { describeUnscannedReasons } from './_lib/file-display'
 import { pluralize } from './_lib/format'
 import { SEVERITY_ORDER, SEVERITY_STYLES } from './_lib/severity'
 import { REVIEW_SIZE_RULE_ID } from './_lib/size'
 import { CARD, CARD_TITLE, COUNT, INSET } from './_lib/surfaces'
+import { CheckFiles } from './report/CheckFiles'
 import { ReviewSizeRow } from './report/ReviewSizeRow'
 import { SeverityBadge } from './severity/SeverityBadge'
 
@@ -27,7 +30,12 @@ export function NoFindings({ unscanned }: NoFindingsProps) {
   )
 }
 
-export function RiskIndicator({ aggregate, reviewSize, unscanned = [] }: RiskIndicatorProps) {
+export function RiskIndicator({
+  aggregate,
+  prUrl,
+  reviewSize,
+  unscanned = [],
+}: RiskIndicatorProps) {
   const { ruleCounts, findings, severityCounts } = aggregate
   const levels = SEVERITY_ORDER.filter((level) => severityCounts[level] > 0)
 
@@ -59,6 +67,7 @@ export function RiskIndicator({ aggregate, reviewSize, unscanned = [] }: RiskInd
                     )
                   }
                   const ruleFindings = findings.filter((f) => f.ruleId === rule.ruleId)
+                  const checks = describeRuleChecks(rule)
                   return (
                     <li key={rule.ruleId}>
                       <details className={INSET}>
@@ -66,17 +75,24 @@ export function RiskIndicator({ aggregate, reviewSize, unscanned = [] }: RiskInd
                           <span className="min-w-0">
                             {rule.condition}
                             <span className="ml-2 font-mono text-faint text-xs">{rule.ruleId}</span>
+                            {/* D28: the count is files; the checks are named under the rule. */}
+                            {checks && <span className="block text-faint text-xs">{checks}</span>}
                           </span>
                           <span className={`self-start ${COUNT}`}>{rule.count}</span>
                         </summary>
-                        <ul className="space-y-2 border-border border-t px-3 py-2">
-                          {ruleFindings.map((finding) => (
-                            <li key={`${finding.filename}-${finding.message}`} className="text-xs">
-                              <p className="break-all font-mono">{finding.filename}</p>
-                              <p className="text-faint">{finding.message}</p>
-                            </li>
-                          ))}
-                        </ul>
+                        {hasCheckChanges(ruleFindings) ? (
+                          <CheckFiles findings={ruleFindings} prUrl={prUrl} />
+                        ) : (
+                          <ul className="space-y-2 border-border border-t px-3 py-2">
+                            {ruleFindings.map((finding) => (
+                              // Unique per finding and line; many findings in one file can share a message.
+                              <li key={finding.id ?? buildFindingId(finding)} className="text-xs">
+                                <p className="break-all font-mono">{finding.filename}</p>
+                                <p className="text-faint">{finding.message}</p>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                       </details>
                     </li>
                   )

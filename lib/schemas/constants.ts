@@ -1,7 +1,7 @@
 import type { BlastRadiusLevel, TestSignalState } from '@/lib/types/diff/blast-radius'
 import type { FileType } from '@/lib/types/diff/file'
 import type { FileToReviewKind, MigrationChange } from '@/lib/types/diff/files-to-review'
-import type { PatternSeverity } from '@/lib/types/diff/pattern'
+import type { AuthCheckChange, PatternSeverity } from '@/lib/types/diff/pattern'
 import type { UnscannedReason } from '@/lib/types/pr/metadata'
 
 export const PATTERN_SEVERITIES = [
@@ -10,6 +10,11 @@ export const PATTERN_SEVERITIES = [
   'high',
   'critical',
 ] as const satisfies readonly PatternSeverity[]
+
+export const AUTH_CHECK_CHANGES = [
+  'removed',
+  'changed',
+] as const satisfies readonly AuthCheckChange[]
 
 export const FILE_TYPES = [
   'frontend',

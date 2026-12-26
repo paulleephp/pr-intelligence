@@ -1,9 +1,4 @@
-export const AUTH_PATTERNS = [
-  'if (!user.hasPermission',
-  'if (user.isAdmin',
-  'hasPermission',
-  'permission validation',
-]
+export const AUTH_PATTERNS = ['hasPermission', 'permission validation']
 
 export const PASSWORD_HASHING_PATTERNS = [
   'bcrypt',

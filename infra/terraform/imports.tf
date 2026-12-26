@@ -31,3 +31,10 @@ import {
   to = cloudflare_ruleset.rate_limit
   id = "zones/${var.zone_id}/${var.rate_limit_ruleset_id}"
 }
+
+# Only if the zone already has a cache ruleset (S7.2-T1); otherwise leave cache_ruleset_id unset.
+import {
+  for_each = var.cache_ruleset_id == null ? [] : [var.cache_ruleset_id]
+  to       = cloudflare_ruleset.cache
+  id       = "zones/${var.zone_id}/${each.value}"
+}

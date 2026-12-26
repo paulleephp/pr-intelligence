@@ -2,28 +2,16 @@ import type { MessageFn } from '@/types/diff/finding'
 import type { DiffHunks } from '@/types/diff/hunk'
 import type { Pattern } from '@/types/diff/pattern'
 import type { CodeAnalysis, CodePatternFindings, CodeReportArg } from '@/types/pr/metadata'
-import { AUTH_PATTERNS, CRYPTO_ALGO_PATTERNS, PASSWORD_HASHING_PATTERNS } from './change-detection'
+import { findAuthCheckChanges } from './auth-checks'
+import { CRYPTO_ALGO_PATTERNS, PASSWORD_HASHING_PATTERNS } from './change-detection'
 import { DANGEROUS_CODE_PATTERNS } from './regex/dangerous-code'
 import { UNSAFE_NAVIGATION_PATTERNS } from './regex/navigation'
-import { verboseRegex } from './regex/verbose'
 import { withLine } from './util/finding-id'
+import { firstUse } from './util/first-use'
+import { findMatch } from './util/line-match'
 import { findRegexFinding } from './util/regex-finding'
 import { RISK_RULES, type RiskRuleId } from './util/risk-scoring'
-
-// A pattern that is a single word (letters, digits, `_`), so it's matched as a whole word.
-//   Matches: `md5`  Doesn't match: `pbkdf2Sync(`  (rules.R012.test.ts, rules.R013.test.ts)
-const WORD_PATTERN = /^\w+$/
-
-const lineMatches = (lowerLine: string, pattern: string): boolean => {
-  const lowerPattern = pattern.toLowerCase()
-  if (WORD_PATTERN.test(lowerPattern)) {
-    // The word as a whole word, so `des` isn't found in `description`.
-    //   Matches: `des` in `createCipheriv("des-ede3-cbc", …)`
-    //   Doesn't match: `des` in `item.description`  (rules.R012.test.ts)
-    return verboseRegex`\b ${lowerPattern} \b`.test(lowerLine)
-  }
-  return lowerLine.includes(lowerPattern)
-}
+import { isTestPath } from './util/test-path'
 
 const findCodeFinding = (
   { added, addedLineNumbers }: DiffHunks,
@@ -31,53 +19,22 @@ const findCodeFinding = (
   patterns: readonly string[],
   ruleId: RiskRuleId,
   buildMessage: MessageFn,
+  regexes: readonly RegExp[] = [],
 ): Pattern | null => {
-  for (const [index, line] of added.entries()) {
-    const lowerLine = line.toLowerCase()
-    const match = patterns.find((pattern) => lineMatches(lowerLine, pattern))
-
-    if (match) {
-      const finding: Pattern = {
-        ruleId,
-        severity: RISK_RULES[ruleId].severity,
-        filename,
-        message: buildMessage(filename, match),
-        evidence: line.trim(),
-      }
-      return withLine(finding, addedLineNumbers?.[index])
-    }
-  }
-  return null
-}
-
-const asNetRemovedLines = (hunks: DiffHunks): DiffHunks => {
-  const addedTrimmed = new Set(hunks.added.map((line) => line.trim()))
-  const added = hunks.removed.filter((line) => !addedTrimmed.has(line.trim()))
-  return { added, removed: [], context: [] }
-}
-
-const findAuthCheckChange = (hunks: DiffHunks, filename: string): Pattern | null => {
-  const removedAuthCheck = findCodeFinding(
-    asNetRemovedLines(hunks),
+  const hit = firstUse(added, (line) => findMatch(line, patterns, regexes), addedLineNumbers)
+  if (!hit) return null
+  const finding: Pattern = {
+    ruleId,
+    severity: RISK_RULES[ruleId].severity,
     filename,
-    AUTH_PATTERNS,
-    'R002',
-    (f, m) => `Authentication/authorization check removed in ${f}: "${m}"`,
-  )
-  return (
-    removedAuthCheck ??
-    findCodeFinding(
-      hunks,
-      filename,
-      AUTH_PATTERNS,
-      'R002',
-      (f, m) => `Authentication/authorization logic changed in ${f}: "${m}"`,
-    )
-  )
+    message: buildMessage(filename, hit.match),
+    evidence: added[hit.index].trim(),
+  }
+  return withLine(finding, addedLineNumbers?.[hit.index])
 }
 
 const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePatternFindings => {
-  const authPatterns = findAuthCheckChange(hunks, filename)
+  const authPatterns = findAuthCheckChanges(hunks, filename)
   const passwordHashingPatterns = findCodeFinding(
     hunks,
     filename,
@@ -115,8 +72,18 @@ const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePattern
   }
 }
 
-// Runs on JS/TS files only (core.ts).
+// A test or fixture file's code doesn't run in production, and its strings often quote the very
+// code the rules look for, such as '@Public()' (S7.2-T24, the user, 2026-12-25).
+const NO_CODE_FINDINGS: CodePatternFindings = {
+  authPatterns: [],
+  passwordHashingPatterns: null,
+  cryptoAlgoPatterns: null,
+  unsafeNavigation: null,
+  dangerousCodeCalls: null,
+}
+
+// Runs on JS/TS files only (core.ts), and not on test or fixture files.
 export const getCodeReport = ({ hunks, filename }: CodeReportArg): CodeAnalysis => ({
   filename,
-  ...getCodePatternFindings(hunks, filename),
+  ...(isTestPath(filename) ? NO_CODE_FINDINGS : getCodePatternFindings(hunks, filename)),
 })

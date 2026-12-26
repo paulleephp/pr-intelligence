@@ -1,12 +1,22 @@
-import type { Dispatch, ReactNode, Ref, SetStateAction } from 'react'
+import type {
+  ButtonHTMLAttributes,
+  Dispatch,
+  HTMLAttributes,
+  ReactNode,
+  Ref,
+  SetStateAction,
+} from 'react'
 import type { BlastRadius, BlastRadiusLevel } from '@/lib/types/diff/blast-radius'
 import type { FileToReview } from '@/lib/types/diff/files-to-review'
+import type { Pattern } from '@/lib/types/diff/pattern'
 import type { ReviewSize } from '@/lib/types/diff/review-size'
 import type { PrChangeSummary } from '@/lib/types/diff/summary'
 import type { RepositoryInfo } from '@/lib/types/github/repository'
 import type { PRAggregate, PRAnalysisResponse, UnscannedFile } from '@/lib/types/pr/metadata'
 import type {
   ChangedFileRow,
+  CheckKind,
+  CheckRow,
   FileSeverity,
   LookRow,
   PRReport,
@@ -90,6 +100,8 @@ export interface AffectedAreasProps {
 
 export interface RiskIndicatorProps {
   aggregate: PRAggregate
+  /** The PR on GitHub, for R002's links to each file's diff (D28). */
+  prUrl?: string
   /** R008's counted lines; its row comes from ruleCounts (D20). */
   reviewSize?: ReviewSize
   /** Changed files that weren't scanned; mentioned only when there are no findings. */
@@ -127,6 +139,23 @@ export interface PRLineProps {
 
 export interface BlastRadiusDetailsProps {
   blastRadius: BlastRadius
+}
+
+/** What `useHelpPopup` hands to the help button and its popup (S7-T7). */
+export interface HelpPopupState {
+  open: boolean
+  popupId: string
+  buttonProps: Pick<
+    ButtonHTMLAttributes<HTMLButtonElement>,
+    'onClick' | 'onFocus' | 'onBlur' | 'onMouseEnter' | 'onMouseLeave'
+  > & { ref: Ref<HTMLButtonElement> }
+  popupProps: Pick<HTMLAttributes<HTMLDivElement>, 'onMouseEnter' | 'onMouseLeave'> & {
+    ref: Ref<HTMLDivElement>
+  }
+}
+
+export interface HelpProps {
+  help: HelpPopupState
 }
 
 export interface LevelBadgeProps {
@@ -194,4 +223,28 @@ export interface StartCutPathProps {
 
 export interface NotScannedNoteProps {
   files: readonly UnscannedFile[]
+}
+
+export interface CheckFilesProps {
+  /** One rule's findings, each with its removed/changed marker (R002, D27). */
+  findings: readonly Pattern[]
+  /** The PR on GitHub; each file name links to its diff there (D28). Plain names without it. */
+  prUrl?: string
+}
+
+export interface CheckKeyProps {
+  /** The kinds of change this rule's findings have; the sentence explains only their signs (D29). */
+  kinds: ReadonlySet<CheckKind>
+  /** Whether the file names link to GitHub, so the sentence can say so. */
+  linked: boolean
+}
+
+export interface CheckPathProps {
+  filename: string
+  /** The file in the PR's diff; plain text without it. */
+  href?: string
+}
+
+export interface CheckRowsProps {
+  rows: readonly CheckRow[]
 }

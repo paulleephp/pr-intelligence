@@ -13,10 +13,6 @@
 # testing
 /coverage
 
-# next.js
-/.next/
-/out/
-
 # production
 /build
 
@@ -38,7 +34,6 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts
 
 # vitest
 .vitest
@@ -67,3 +62,6 @@ agents.yaml
 *.tfvars
 backend.hcl
 /infra/ansible/inventory
+
+# S7-T16 data: kept in a private Hugging Face dataset (scripts/ai-eval/README.md)
+/scripts/ai-eval/data/

@@ -13,15 +13,30 @@ const OPTIONAL_SUFFIX = verboseRegex`
   )?
 `
 
-// Lookahead; a path keyword ends at `/`, `.`, `_`, `-`, a digit, the end of the path, or
+// Lookahead; a path keyword ends at `/`, `.`, `_`, `-`, `)`, a digit, the end of the path, or
 //   a capital after a lowercase letter (camelCase). Shared by the auth and security patterns.
-//   Matches after: `Auth` in `AuthProvider.tsx`, `oauth` in `oauth2/`
+//   Matches after: `Auth` in `AuthProvider.tsx`, `oauth` in `oauth2/`, `auth` in `(auth)/`
 //   Doesn't match after: `auth` in `author.ts`
 const KEYWORD_END = verboseRegex`
   (?=                    # the keyword ends at:
-    [/._\-0-9]           #   a separator or a digit (oauth2/)
+    [/._\-0-9)]          #   a separator, a digit (oauth2/) or a route group's )
     | $                  #   or the end of the path
     | (?<=[a-z]) [A-Z]   #   or a capital after a lowercase letter (AuthProvider)
+  )
+`
+
+// The start of a path segment. Used by the security keywords.
+const SEGMENT_START = verboseRegex`/`
+
+// Where an auth keyword may start (S7-T39): a path segment, a Next.js route group, or a capital
+//   after a lowercase letter or digit mid-name. The last one also flags names such as
+//   `useSessionStorage.ts` (user, 2026-12-18).
+//   Matches before: `auth` in `/app/(auth)/`, `Auth` in `/useAuth.ts`, `Session` in `/getSession.ts`
+//   Doesn't match before: `auth` in `/author.ts` (the keyword check fails), `session` in `/mysession.ts`
+const AUTH_KEYWORD_START = verboseRegex`
+  (?:
+    / \(?                       # start of a path segment, or of a route group: /(auth)
+    | (?<= [a-z0-9] ) (?= [A-Z] ) # or mid-name, at a capital after a lowercase letter or digit
   )
 `
 
@@ -31,8 +46,8 @@ const KEYWORD_END = verboseRegex`
 //   `author` would match `auth`). Inline flags need Node 23+; the API server runs Node 26.
 //   Matches: `/Login` in `/src/components/LoginForm.tsx`
 //   Doesn't match: `/author.ts`
-const keywordSegment = (names: readonly string[]): RegExp => verboseRegex`
-  /                          # start of a path segment
+const keywordSegment = (names: readonly string[], start = SEGMENT_START): RegExp => verboseRegex`
+  ${start}                   # where a keyword may start
   (?i: ${names.join('|')} )  # one of the names, in any case
   ${KEYWORD_END}             # case-sensitive: the camelCase check needs it
 `
@@ -44,24 +59,30 @@ const directory = (names: readonly string[]): RegExp => verboseRegex`
 `
 
 export const AUTH_PATHS: readonly RegExp[] = [
-  // R001: an auth keyword starting a path segment (keywordSegment).
-  //   Matches: `/src/sessionStore.ts`  Doesn't match: `/src/Sessionless.ts`
-  //   See KNOWN-LIMITATIONS: a keyword mid-name (`useAuth.ts`) or before an acronym is missed.
-  keywordSegment([
-    'auth',
-    'authn',
-    'authz',
-    'authentication',
-    'authorization',
-    'oauth',
-    'sso',
-    'login',
-    'logout',
-    'sessions?',
-    'permissions?',
-    'access-control',
-    'rbac',
-  ]),
+  // R001: an auth keyword starting a path segment, a route group or a camelCase word.
+  //   Matches: `/src/sessionStore.ts`, `/app/(sign-in)/page.tsx`, `/src/hooks/useAuth.ts`
+  //   Doesn't match: `/src/Sessionless.ts`, `/src/author.ts`
+  //   See KNOWN-LIMITATIONS: a keyword before an acronym (`SSOConfig.ts`) is missed.
+  keywordSegment(
+    [
+      'auth',
+      'authn',
+      'authz',
+      'authentication',
+      'authorization',
+      'oauth',
+      'sso',
+      'login',
+      'logout',
+      'sessions?',
+      'permissions?',
+      'access-control',
+      'rbac',
+      'sign-?in',
+      'sign-?up',
+    ],
+    AUTH_KEYWORD_START,
+  ),
 ]
 
 // A JS/TS config extension: `.js`, `.mjs`, `.cjs`, `.ts`, `.mts` or `.cts`. Shared by the

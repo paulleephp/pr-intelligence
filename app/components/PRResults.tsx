@@ -1,7 +1,13 @@
 import { useCallback, useState } from 'react'
 import type { PRReportProps, PRResultsProps } from '@/types/ui/components'
 import { getUnscannedChangedFiles } from './_lib/change-summary'
-import { RESULTS_COLUMN, RESULTS_GRID } from './_lib/surfaces'
+import { countFlaggedFiles } from './_lib/severity'
+import {
+  RESULTS_CELL_BELOW_LG,
+  RESULTS_CELL_FROM_LG,
+  RESULTS_COLUMN,
+  RESULTS_GRID,
+} from './_lib/surfaces'
 import { BlastRadiusSection } from './BlastRadius'
 import { ChangedFilesTable } from './ChangedFilesTable'
 import { FilesBySeverity } from './FilesBySeverity'
@@ -43,12 +49,15 @@ function PRReportSections({ report }: PRReportProps) {
   const { analysis, metadata } = report
   const { aggregate } = analysis.analysis
   const unscanned = getUnscannedChangedFiles(analysis)
-  const hasFindings = aggregate.totalFindings > 0
+  // D3: only files with a finding; R008 alone (the whole PR's size) doesn't count.
+  const hasFileFindings = countFlaggedFiles(aggregate.fileSeverityCounts) > 0
 
   // D22, in the D16 reading order. From 1024 px two columns with no gaps: Project info and
-  // Risk indicators on the left; Line changes, Files by severity and Files by type on the
-  // right (no Files by severity with no findings, D3). One column below 1024 px, in the same
-  // order. Blast radius, Files to look at and Changed files take the whole width.
+  // Risk indicators on the left; Line changes, then Files by severity if a file has a
+  // finding (D3), on the right. S7.2-T8 balances them: Files by type goes under Risk
+  // indicators when Files by severity is shown, and under Line changes when it isn't. One
+  // column below 1024 px, Files by type last. Blast radius, Files to look at and Changed
+  // files take the whole width.
   return (
     <div className="space-y-8">
       <PRSummary report={report} />
@@ -60,23 +69,36 @@ function PRReportSections({ report }: PRReportProps) {
           <div className="min-w-0">
             <RiskIndicator
               aggregate={aggregate}
+              prUrl={metadata.html_url}
               reviewSize={analysis.analysis.reviewSize}
               unscanned={unscanned}
             />
           </div>
+          {hasFileFindings && (
+            <div className={RESULTS_CELL_FROM_LG}>
+              <FilesByType analysis={analysis} />
+            </div>
+          )}
         </div>
         <div className={RESULTS_COLUMN}>
           <div className="min-w-0">
             <LineChangesCard summary={analysis.prChangeSummary} />
           </div>
-          {hasFindings && (
-            <div className="min-w-0">
-              <FilesBySeverity analysis={analysis} />
-            </div>
+          {hasFileFindings ? (
+            <>
+              <div className="min-w-0">
+                <FilesBySeverity analysis={analysis} />
+              </div>
+              {/* A file with a finding is a changed file, so this card is never empty. */}
+              <div className={RESULTS_CELL_BELOW_LG}>
+                <FilesByType analysis={analysis} />
+              </div>
+            </>
+          ) : (
+            // No wrapper: with no changed files the card is null, and an empty grid cell
+            // would add a gap on phones. Its rows are short, so it never overflows.
+            <FilesByType analysis={analysis} />
           )}
-          {/* No wrapper: with no changed files the card is null, and an empty grid cell
-              would add a gap on phones. Its rows are short, so it never overflows. */}
-          <FilesByType analysis={analysis} />
         </div>
       </div>
       <BlastRadiusSection analysis={analysis} />

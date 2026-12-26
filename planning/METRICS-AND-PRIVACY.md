@@ -26,7 +26,7 @@ For a failed analysis: the time, the error type and the duration only, **with no
 
 **M2. Design (galbi, S).** `/privacy` and `/terms`, with footer links on every page and D6's small machines standing on the footer (B3).
 
-**M3. Pages (takoyaki, S).** Static pages with the wording below once the user approves it. The email address is shown as text, with no `mailto:` link and not in its plain form anywhere in the HTML, the JavaScript or this repository.
+**M3. Pages (takoyaki, S).** Static pages with the wording below (approved by the user, 2026-12-22). The email address is never in this repository, in any form (user, 2026-12-22): it comes from a build-time env variable, `CONTACT_EMAIL` (with the framework's public prefix), which the user types in as a GitHub Actions secret and in their own `.env`. A `mailto:` link is fine (user, 2026-12-22; replaces the 2026-12-04 "no `mailto:`, not scrapable" rule). The production build fails if it's missing, so the page never ships without it; the workflow change goes to the user to push. Code, tests, fixtures and `.env.example` use a placeholder such as `contact@example.com`.
 
 **M4. Tests (kimchi, S).** Above all, what is never recorded.
 
@@ -34,7 +34,7 @@ For a failed analysis: the time, the error type and the duration only, **with no
 
 ## Open
 - ~~How long records are kept.~~ **12 months (user, 2026-12-12).**
-- The user's approval of the wording.
+- ~~The user's approval of the wording.~~ **Approved: the privacy and terms drafts below, including the Cloudflare paragraph (user, 2026-12-22).**
 
 ## Draft: privacy policy
 > **Privacy**

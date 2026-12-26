@@ -17,13 +17,27 @@ R015 matches text on changed lines only, so:
 
 ### Removed permission checks (R002)
 
-Found by the rule scoring set (E1, 2026-12-18). Neither of these is flagged when the PR removes it:
-- a check written with optional chaining, such as `if (!user?.isAdmin)`;
-- a login check such as `if (!session?.user)` that redirects to sign-in.
+- **It can't tell whether access stays the same** (user, 2026-12-25). R002 reports each removed or changed check; it can't tell whether checks added elsewhere (e.g. decorators) grant the same access, and the effective permissions often depend on data and config outside the diff (database ACLs, per-user rules). Deciding that needs a human reviewer.
+- **Any removed `if (!session…)` is flagged**, as a removed login check, even when the session isn't a login session (a database or editor session, say). `if (!sessionId)` isn't flagged.
+- **Each check is its own finding (since S7.2-T15)**, so a refactor that removes 20 checks from one file shows 20. A removed throw within 3 lines below a removed check counts as part of it; a condition spread over several lines whose check is more than 3 lines above the throw counts twice, and two check calls on separate lines of one condition count as two.
+- **An edit in place is one "changed" finding** only when the old and new lines are in the same hunk and match the same pattern; an edit split across hunks reads as removed, and a removed check plus an unrelated new check of the same pattern in one hunk reads as one "changed".
+- **Moved checks cancel copy by copy:** when several identical lines are moved and some are removed, the first copies in the patch count as moved.
+- **Names outside the list aren't seen**, such as a project's own `mayEdit(…)` or `holds(…)`, or a name that only starts with `hasPermission` (`hasPermissionTo('edit')`). Matching is case-sensitive, so snake_case and other casings (`has_permission`, `HASPERMISSION`) aren't seen either.
+- **Names left out on purpose**, because they also name non-auth code: `canRead`/`canWrite`/`canExecute`, `validate…`, and `x.authorize(` other than `oso.authorize(`. A bare `authorize(` still also matches token fetching. Casbin is seen only on an object named `…enforcer` (`enforcer.enforce(`), not the short `e.enforce(` from its docs; Oso only on an object named `oso`.
+- **Checks that are only added aren't flagged** (user, 2026-12-24), except a decorator that opens a route to everyone (`@Public()`, `@AllowAnonymous()`, `@SkipAuth()`), reported as removed ("route made public"). Removing such a decorator isn't flagged, since it makes the route stricter.
+- **Only these throws count as a check:** `Unauthorized`/`Forbidden` + `Exception`/`Error`. `UnauthorizedHttpException`, `AccessDeniedException`, `PermissionDeniedError`, `NotAuthorizedError`, the British `Unauthorised…`, `createError(401)`, `res.status(403)` and `new HttpException(…, 401)` aren't seen. A bare `@Public` with no parentheses isn't seen either.
+- **A check moved to another file** is flagged in the file it left, for a reviewer to confirm the move. Throws edited in place don't flag. When a file both edits some throws and drops one, the line shown can be an edited throw rather than the dropped one; the finding itself is still right.
+- **A decorator after another on the same line isn't seen** (`@Get(':id') @UseGuards(AuthGuard)`): decorators are matched only at the start of a line (S7.2-T24).
+- **Policy files aren't scanned** (`.polar`, Casbin's `.conf` and CSV), so loosening a rule there isn't seen.
 
 ### Weak hashing (R012)
 
 - **Every MD5 or SHA-1 call is flagged, whatever it's for.** A SHA-1 used for an ETag or a cache key isn't a security problem, but the rule can't tell what the hash protects.
+
+### Test and fixture files (R007, code rules)
+
+- **A hard-coded password in a test file isn't flagged.** In test and fixture files R007 checks known token formats only, not secret-sounding names, so `const password = 'realProdPassword'` in a test isn't reported (S7.2-T24). An eval of this is planned for v0.8 (S8-C4).
+- **Code rules don't run on test and fixture files**, so a test that disables auth or uses `eval` isn't flagged.
 
 ### Passwords, API keys and SSH keys found by name (R007)
 
@@ -63,13 +77,11 @@ Since December 2026, secrets inside comments aren't flagged, by design: a commen
 
 - **R001 and R014 look at JS/TS files only** (since December 2026); a non-JS/TS file in an `auth/` or `security/` folder is listed for review instead.
 - **R001 and R014 match keywords at the start of a path segment.** A keyword counts when it's followed by a separator (`/`, `.`, `-`, `_`), a digit (`oauth2/`), or a camelCase capital (`AuthProvider.tsx`). A lowercase letter doesn't count, so `author.ts` and `authority/` aren't flagged.
+- **R001 also matches a keyword in a route group (`app/(auth)/`) and a camelCase word mid-name (`useAuth.ts`)** since December 2026. R014 doesn't: `useSecurity.ts` and `app/(security)/` are missed.
 - **Missed:**
-  - a keyword in the middle of a name (`useAuth.ts`)
   - an all-caps acronym followed by a word (`SSOConfig.ts`, `AUTHProvider.ts`)
   - `AccessControl.ts`, because the keyword is `access-control`
-  - a keyword in parentheses, such as a Next.js route group: `app/(auth)/page.tsx`
-  - sign-in and sign-up names: `sign-in/`, `signin/`, `signup/`, so `app/(auth)/sign-in/[id]/page.tsx` is in no area
-- **Flagged, though not always sensitive:** camelCase names that start with a keyword, such as `sessionStorage.ts` or `loginIcon.tsx`. This matches how `session-storage.ts` was already treated.
+- **Flagged, though not always sensitive:** camelCase names with a keyword at the start or mid-name, such as `sessionStorage.ts`, `useSessionStorage.ts` or `loginIcon.tsx`. The user accepted these false alarms for the mid-name matches (2026-12-18); in the rule scoring set R001's precision is 60% (4 false alarms of 10) at 100% recall.
 
 ### Review size (R008) and the largest file
 

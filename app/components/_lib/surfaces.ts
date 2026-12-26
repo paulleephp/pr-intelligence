@@ -1,4 +1,4 @@
-// Class lists several sections share (design/components.css: .card, .card-title, .label,
+// Class lists several sections share (design/css/components.css: .card, .card-title, .label,
 // .inset, .count). Phone styles come first; 641 px and up is the desktop layout.
 export const CARD = 'rounded-card border border-border bg-card p-4 min-[641px]:p-6'
 
@@ -12,7 +12,8 @@ export const INSET = 'rounded-inset border border-border bg-inset'
 export const PILL =
   'inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-2.5 py-px font-medium text-xs'
 
-// A small mono tag: a module in Blast radius, a topic in Project info (design/components.css .chip).
+// A small mono tag: a module in Blast radius, a topic in Project info
+// (design/css/components.css .chip).
 export const CHIP =
   'rounded border border-border px-1.5 py-px font-mono text-secondary text-xs leading-[normal]'
 
@@ -38,3 +39,9 @@ export const PAGE_WRAP =
 export const RESULTS_GRID = 'grid grid-cols-1 items-start gap-8 lg:grid-cols-2'
 
 export const RESULTS_COLUMN = 'contents lg:flex lg:min-w-0 lg:flex-col lg:gap-8'
+
+// S7.2-T8: a card shown in one place below 1024 px and in another from 1024 px. Each copy
+// is `display: none` at the other width, so screen readers and Tab follow the screen.
+export const RESULTS_CELL_BELOW_LG = 'min-w-0 lg:hidden'
+
+export const RESULTS_CELL_FROM_LG = 'hidden min-w-0 lg:block'
