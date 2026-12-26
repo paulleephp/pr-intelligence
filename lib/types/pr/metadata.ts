@@ -35,6 +35,8 @@ export interface CodeAnalysis {
   cryptoAlgoPatterns: Pattern | null
   unsafeNavigation: Pattern | null
   dangerousCodeCalls: Pattern | null
+  /** R019 (S7.2-T22). */
+  fixedOAuthState: Pattern | null
 }
 
 export type CodePatternFindings = Omit<CodeAnalysis, 'filename'>
