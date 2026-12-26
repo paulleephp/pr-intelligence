@@ -6,6 +6,7 @@ import { findAuthCheckChanges } from './auth-checks'
 import { CRYPTO_ALGO_PATTERNS, PASSWORD_HASHING_PATTERNS } from './change-detection'
 import { DANGEROUS_CODE_PATTERNS } from './regex/dangerous-code'
 import { UNSAFE_NAVIGATION_PATTERNS } from './regex/navigation'
+import { LITERAL_STATE_OR_NONCE, OAUTH_REQUEST_PARAM } from './regex/oauth'
 import { withLine } from './util/finding-id'
 import { firstUse } from './util/first-use'
 import { findMatch } from './util/line-match'
@@ -63,12 +64,21 @@ const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePattern
     'R016',
     (f, m) => `Dangerous code execution or DOM sink introduced in ${f}: "${m}"`,
   )
+  const fixedOAuthState = findRegexFinding(
+    hunks,
+    filename,
+    [LITERAL_STATE_OR_NONCE],
+    'R019',
+    (f, m) => `Hard-coded OAuth state or nonce in ${f}: "${m}"`,
+    OAUTH_REQUEST_PARAM,
+  )
   return {
     authPatterns,
     passwordHashingPatterns,
     cryptoAlgoPatterns,
     unsafeNavigation,
     dangerousCodeCalls,
+    fixedOAuthState,
   }
 }
 
