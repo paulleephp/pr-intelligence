@@ -22,7 +22,7 @@ Its own small release, after v0.7.2: the staging sync (S7.3-T1) and the switch t
 **Docs (mochi, on merge):** the release steps in the private `DEPLOY.md`.
 **Tests (kimchi):** none.
 
-## S7.3-T2. Switch from npm to pnpm (boba, S; workflow commit by the user); prioritized by the user, 2026-12-26
+## S7.3-T2. Switch from npm to pnpm (boba, S; workflow commit by the user); prioritized by the user, 2026-12-26 — **merged (#256, 2026-12-26)**; Corepack is installed in the image (Node 26 dropped it); commands drop the literal `--` (`pnpm run dev -p 3100`, `pnpm run e2e --live`); docs switched (b93e808)
 **Why (user, 2026-12-24):** six worktrees each hold about 337 MB of `node_modules` (about 2 GB). pnpm's shared store links packages, so installs are fast and small, and it's stricter about imports a package doesn't declare. The runtime stays Node (Bun declined).
 **Branch:** `release-0.7.3-s7.3-t2` from `origin/release-0.7.3`; PR into `release-0.7.3`.
 **Scope:**
