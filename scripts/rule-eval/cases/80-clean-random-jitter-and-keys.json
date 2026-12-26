@@ -1,0 +1,13 @@
+{
+  "id": "clean-random-jitter-and-keys",
+  "description": "Adds jitter to retries and random ids for toast messages, nothing secret",
+  "source": "realistic, written for S8-C2",
+  "expected": [],
+  "files": [
+    {
+      "filename": "src/ui/retry.ts",
+      "status": "modified",
+      "patch": "@@ -1,6 +1,9 @@\n export const backoff = (attempt: number) => {\n-  return 2 ** attempt * 100\n+  const jitter = Math.random() * 100\n+  return 2 ** attempt * 100 + jitter\n }\n+\n+export const toastId = () => Math.random().toString(36).slice(2)"
+    }
+  ]
+}

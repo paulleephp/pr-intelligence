@@ -45,6 +45,11 @@ export const RISK_RULES = {
     condition: 'Dangerous code execution or DOM sink introduced',
     severity: Severity.High,
   },
+  // Medium (the user, 2026-12-26, S8-C2): a guessable secret, OWASP A04, CWE-338.
+  R023: {
+    condition: 'Math.random() used for a secret',
+    severity: Severity.Medium,
+  },
 } as const
 
 export const SEVERITY_RANK: Record<PatternSeverity, number> = {
