@@ -32,6 +32,7 @@ const flattenCodePatterns = (reports: CodeAnalysis[]): Pattern[] =>
       r.cryptoAlgoPatterns,
       r.unsafeNavigation,
       r.dangerousCodeCalls,
+      r.tlsChecksOff,
     ].filter(isPattern),
   ])
 

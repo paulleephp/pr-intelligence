@@ -1,0 +1,13 @@
+{
+  "id": "clean-tls-checks-by-env",
+  "description": "Keeps certificate checks on, except in local development, where the value isn't a literal false",
+  "source": "realistic, written for S8-C2",
+  "expected": [],
+  "files": [
+    {
+      "filename": "src/db/pool.ts",
+      "status": "modified",
+      "patch": "@@ -10,6 +10,9 @@ export const pool = new Pool({\n   connectionString: config.databaseUrl,\n   max: 10,\n+  ssl: {\n+    rejectUnauthorized: config.env !== 'development',\n+  },\n })"
+    }
+  ]
+}
