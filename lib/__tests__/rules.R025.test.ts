@@ -81,8 +81,25 @@ describe('R025 - any origin with credentials', () => {
     expect(flags(patch.join('\n'))).toBe(false)
   })
 
-  // KNOWN GAP: only added lines are read, so an origin changed to '*' in a call whose
-  // credentials: true is unchanged is missed.
+  it('does not read on below cors() with its options in a variable', () => {
+    const patch = added(
+      'app.use(cors(corsOptions))',
+      'const x = { origin: true }',
+      'fetch(u, { credentials: true })',
+    )
+
+    expect(flags(patch)).toBe(false)
+  })
+
+  // KNOWN GAP (KNOWN-LIMITATIONS): the options are read on only when `{` opens on the cors( line.
+  it.fails('flags cors( with its `{` on the next line', () => {
+    expect(
+      flags(added('app.use(cors(', '  {', "    origin: '*',", '    credentials: true,', '  }))')),
+    ).toBe(true)
+  })
+
+  // KNOWN GAP (KNOWN-LIMITATIONS): only added lines are read, so an origin changed to '*' in a
+  // call whose credentials: true is unchanged is missed.
   it.fails('flags an origin changed to * beside unchanged credentials', () => {
     expect(
       flags(['+app.use(cors({', "+  origin: '*',", '   credentials: true,', ' }))'].join('\n')),
@@ -107,6 +124,34 @@ describe('R025 - the request Origin echoed back', () => {
     "res.setHeader('Access-Control-Allow-Origin', origin); log(req.headers.origin)",
   ])('does not flag %s', (line) => {
     expect(flags(added(line))).toBe(false)
+  })
+
+  it.each([
+    "res.setHeader('Access-Control-Allow-Origin', allowed.includes(req.headers.origin) ? req.headers.origin : '')",
+    "if (ALLOWED.has(req.headers.origin)) res.setHeader('Access-Control-Allow-Origin', req.headers.origin)",
+    "res.setHeader('Access-Control-Allow-Origin', list.indexOf(req.headers.origin) >= 0 ? req.headers.origin : '')",
+    "if (/\\.example\\.com$/.test(req.headers.origin)) res.setHeader('Access-Control-Allow-Origin', req.headers.origin)",
+  ])('does not flag an Origin checked against a list on the same line: %s', (line) => {
+    expect(flags(added(line))).toBe(false)
+  })
+
+  // KNOWN GAP (KNOWN-LIMITATIONS): only a check on the same line counts.
+  it.fails('does not flag an Origin checked on the line before', () => {
+    const patch = added(
+      'if (!ALLOWED.has(req.headers.origin)) return',
+      "res.setHeader('Access-Control-Allow-Origin', req.headers.origin)",
+    )
+
+    expect(flags(patch)).toBe(false)
+  })
+
+  // KNOWN GAP (KNOWN-LIMITATIONS): any .includes( / .has( / .indexOf( / .test( on the line counts
+  // as a check, even one that isn't on the Origin.
+  it.fails('flags an echo beside an unrelated .includes(', () => {
+    const line =
+      "res.setHeader('Access-Control-Allow-Origin', req.headers.origin); if (path.includes('/api')) next()"
+
+    expect(flags(added(line))).toBe(true)
   })
 
   it('quotes the header through the Origin read', () => {
