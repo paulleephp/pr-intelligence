@@ -10,9 +10,14 @@ import { promptVersionOf } from './prompt-version'
 import { REAL_RISK } from './scorers'
 import { type CaseOutput, RATINGS, type RatingRecord, type RunRecord, type Verdict } from './types'
 
-const RUNS = [1, 2, 3]
+const RUNS = [1, 2, 3, 4, 5]
+type RunPair = readonly [number, number]
 /** The two ±5 runs compared for consistency. */
-const CONSISTENCY_PAIR = [1, 3] as const
+const CONSISTENCY_PAIR: RunPair = [1, 3]
+/** The ±5 runs on prompts 5 and 6, compared for what the prompt changed. */
+const PROMPT_PAIR: RunPair = [3, 4]
+/** Run 5 repeats run 4 for a few findings; it comes first, so only its findings are compared. */
+const REPEAT_PAIR: RunPair = [5, 4]
 /** A verdict that takes a side; unclear, refusals, invalid output and errors don't count. */
 const ANSWERS: readonly string[] = ['confirmed', 'likely-harmless', 'worse-than-rule']
 
@@ -104,13 +109,17 @@ export const summarizeRun = (records: RunRecord[], ratings?: Record<string, numb
  * How often two runs give the same verdict, and the cases where they don't. Runs answered by
  * different prompts are flagged: their differences aren't consistency alone.
  */
-export const compare = (first: RunRecord[], second: RunRecord[]) => {
+export const compare = (
+  first: RunRecord[],
+  second: RunRecord[],
+  runs: RunPair = CONSISTENCY_PAIR,
+) => {
   const verdicts = new Map(second.map((r) => [r.n, r.verdict]))
   const differ = first.filter((r) => verdicts.get(r.n) !== r.verdict)
   const [firstPrompt, secondPrompt] = [promptVersionOf(first), promptVersionOf(second)]
   const differentPrompts = firstPrompt && secondPrompt && firstPrompt !== secondPrompt
   return {
-    runs: CONSISTENCY_PAIR,
+    runs,
     ...(differentPrompts && { differentPrompts: [firstPrompt, secondPrompt] }),
     sameVerdict: share(first.length - differ.length, first.length),
     differ: differ.map((r) => ({ ...ref(r), first: r.verdict, second: verdicts.get(r.n) })),
@@ -126,10 +135,14 @@ export const buildReport = () => {
     ]),
   )
   const [a, b] = CONSISTENCY_PAIR.map((run) => runs.get(run))
+  const [p5, p6] = PROMPT_PAIR.map((run) => runs.get(run))
+  const [repeat, original] = REPEAT_PAIR.map((run) => runs.get(run))
   return {
     runs: Object.fromEntries(
       [...runs].map(([run, records]) => [run, summarizeRun(records, ratingsOf(run))]),
     ),
     ...(a && b && { consistency: compare(a, b) }),
+    ...(p5 && p6 && { promptChange: compare(p5, p6, PROMPT_PAIR) }),
+    ...(repeat && original && { promptRepeat: compare(repeat, original, REPEAT_PAIR) }),
   }
 }
