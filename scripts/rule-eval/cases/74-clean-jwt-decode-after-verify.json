@@ -1,0 +1,13 @@
+{
+  "id": "clean-jwt-decode-after-verify",
+  "description": "Reads the token's header with decode after verifying it in the same function",
+  "source": "realistic, written for S8-C2",
+  "expected": [],
+  "files": [
+    {
+      "filename": "src/api/read-claims.ts",
+      "status": "modified",
+      "patch": "@@ -20,6 +20,8 @@ export const readToken = (token: string) => {\n   const claims = jwt.verify(token, config.jwtSecret, { algorithms: ['HS256'] })\n+  const { header } = jwt.decode(token, { complete: true }) ?? {}\n+  logger.debug({ kid: header?.kid }, 'token verified')\n   return claims\n }"
+    }
+  ]
+}

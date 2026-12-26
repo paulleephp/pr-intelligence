@@ -5,6 +5,7 @@ import type { CodeAnalysis, CodePatternFindings, CodeReportArg } from '@/types/p
 import { findAuthCheckChanges } from './auth-checks'
 import { CRYPTO_ALGO_PATTERNS, PASSWORD_HASHING_PATTERNS } from './change-detection'
 import { DANGEROUS_CODE_PATTERNS } from './regex/dangerous-code'
+import { JWT_DECODE, JWT_UNVERIFIED_PATTERNS, JWT_VERIFY_CALL } from './regex/jwt'
 import { UNSAFE_NAVIGATION_PATTERNS } from './regex/navigation'
 import { withLine } from './util/finding-id'
 import { firstUse } from './util/first-use'
@@ -32,6 +33,13 @@ const findCodeFinding = (
   }
   return withLine(finding, addedLineNumbers?.[hit.index])
 }
+
+// R022: decode() counts only when no verify call shows in the patch, added or unchanged lines,
+// as code often decodes a token it has verified.
+const jwtPatterns = ({ added, context }: DiffHunks): readonly RegExp[] =>
+  [...added, ...context].some((line) => JWT_VERIFY_CALL.test(line))
+    ? JWT_UNVERIFIED_PATTERNS
+    : [JWT_DECODE, ...JWT_UNVERIFIED_PATTERNS]
 
 const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePatternFindings => {
   const authPatterns = findAuthCheckChanges(hunks, filename)
@@ -63,12 +71,20 @@ const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePattern
     'R016',
     (f, m) => `Dangerous code execution or DOM sink introduced in ${f}: "${m}"`,
   )
+  const unverifiedJwt = findRegexFinding(
+    hunks,
+    filename,
+    jwtPatterns(hunks),
+    'R022',
+    (f, m) => `JWT not verified in ${f}: "${m}"`,
+  )
   return {
     authPatterns,
     passwordHashingPatterns,
     cryptoAlgoPatterns,
     unsafeNavigation,
     dangerousCodeCalls,
+    unverifiedJwt,
   }
 }
 
@@ -80,6 +96,7 @@ const NO_CODE_FINDINGS: CodePatternFindings = {
   cryptoAlgoPatterns: null,
   unsafeNavigation: null,
   dangerousCodeCalls: null,
+  unverifiedJwt: null,
 }
 
 // Runs on JS/TS files only (core.ts), and not on test or fixture files.

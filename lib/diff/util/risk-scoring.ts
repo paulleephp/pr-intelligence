@@ -45,6 +45,12 @@ export const RISK_RULES = {
     condition: 'Dangerous code execution or DOM sink introduced',
     severity: Severity.High,
   },
+  // High (the user, 2026-12-26, S8-C2): a forged or expired token is accepted, OWASP A07,
+  // CWE-347.
+  R022: {
+    condition: 'JWT not verified',
+    severity: Severity.High,
+  },
 } as const
 
 export const SEVERITY_RANK: Record<PatternSeverity, number> = {
