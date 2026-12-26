@@ -90,6 +90,7 @@ const NO_CODE_FINDINGS: CodePatternFindings = {
   cryptoAlgoPatterns: null,
   unsafeNavigation: null,
   dangerousCodeCalls: null,
+  fixedOAuthState: null,
 }
 
 // Runs on JS/TS files only (core.ts), and not on test or fixture files.
