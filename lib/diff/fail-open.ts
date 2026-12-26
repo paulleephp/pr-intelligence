@@ -1,7 +1,8 @@
 // R024 (S8-C2): a catch that fails open, in a file whose patch has an auth check that R002 knows
-// (AUTH_PATTERNS, AUTH_CHECK_PATTERNS) on any line, added, removed or unchanged. The catch is
-// read in the new file's order, added and unchanged lines together, so a catch whose body is
-// changed to `return true` counts as well as a new one. One finding per file, at the first.
+// (AUTH_PATTERNS, AUTH_CHECK_PATTERNS) or a JWT verify call (the user, 2026-12-26) on any line,
+// added, removed or unchanged. The catch is read in the new file's order, added and unchanged
+// lines together, so a catch whose body is changed to `return true` counts as well as a new one.
+// One finding per file, at the first.
 import type { DiffHunks } from '@/types/diff/hunk'
 import type { Pattern } from '@/types/diff/pattern'
 import { AUTH_PATTERNS } from './change-detection'
@@ -11,6 +12,7 @@ import {
   CATCH_FAIL_OPEN_LINE,
   CATCH_OPEN,
   FAIL_OPEN_LINE,
+  JWT_VERIFY_GATE,
   NO_CODE_LINE,
   PROMISE_CATCH_FAIL_OPEN,
 } from './regex/fail-open'
@@ -22,8 +24,9 @@ import { RISK_RULES } from './util/risk-scoring'
 type NewLine = { number: number; text: string; added: boolean }
 
 const hasAuthCheck = ({ added, removed, context }: DiffHunks): boolean =>
-  [...added, ...removed, ...context].some((line) =>
-    Boolean(matchLine(line, AUTH_PATTERNS, AUTH_CHECK_PATTERNS)),
+  [...added, ...removed, ...context].some(
+    (line) =>
+      Boolean(matchLine(line, AUTH_PATTERNS, AUTH_CHECK_PATTERNS)) || JWT_VERIFY_GATE.test(line),
   )
 
 // The added and unchanged lines in the new file's order. A line with no number is left out.
