@@ -1,6 +1,6 @@
 /**
- * Code-pattern rules (R002, R012, R013, R015, R016, R020), and since S7-T22 every rule, only run on JS/TS
- * files (JS_TS_FILE_PATTERN).
+ * Code-pattern rules (R002, R012, R013, R015, R016, R019, R020), and since S7-T22 every rule, only
+ * run on JS/TS files (JS_TS_FILE_PATTERN).
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
@@ -11,14 +11,15 @@ import { analyzedRuleIds, FAKE, file } from './fixtures/rules'
 // Scope decision (2026-11-22): the code-pattern rules are written for JS/TS syntax, so analyzeDiff
 // only runs them on JS/TS files. The gate is in analyzeDiff, so these go through it.
 describe('code-pattern rules run on JS/TS files only', () => {
-  const CODE_PATTERN_RULES = ['R002', 'R012', 'R013', 'R015', 'R016', 'R020']
+  const CODE_PATTERN_RULES = ['R002', 'R012', 'R013', 'R015', 'R016', 'R019', 'R020']
   const ONE_OF_EACH = [
-    '@@ -1,1 +1,5 @@',
+    '@@ -1,1 +1,6 @@',
     '-if (!user.hasPermission(req)) {', // R002 (removed auth check)
     '+const h = md5(x);', // R012
     '+await bcrypt.hash(pw, 10);', // R013
     '+window.location.href = next;', // R015
     '+eval(x);', // R016
+    "+const url = '/a?client_id=x&state=one';", // R019
     "+db.query('DELETE FROM t WHERE id = ' + id);", // R020
   ].join('\n')
 
@@ -41,7 +42,7 @@ describe('code-pattern rules run on JS/TS files only', () => {
     'src/a.cts',
     'types/global.d.ts',
     'src/App.TSX',
-  ])('runs all six code-pattern rules on %s', (filename) => {
+  ])('runs all seven code-pattern rules on %s', (filename) => {
     expect(analyzedRuleIds(filename, ONE_OF_EACH)).toEqual(
       expect.arrayContaining(CODE_PATTERN_RULES),
     )
