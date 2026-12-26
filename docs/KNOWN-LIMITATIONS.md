@@ -55,6 +55,16 @@ Only JavaScript and TypeScript files are scanned. Other changed files (config, `
 - **Misses:** `state` in an object (`{ state: 'abc' }`, `URLSearchParams({ state: 'x' })`), a URL built over several lines, a fixed value kept in a constant or config, `&amp;state=` in HTML-escaped strings, a `URLSearchParams` string without `?` or `&` before `state`, and a value with a percent-escape (`abc%20def`).
 - **False alarms:** end-to-end tests outside our test paths, such as `playwright/*.e2e.ts`, which aren't treated as test files (user, 2026-12-26).
 
+### R020: SQL built from strings
+
+- **Misses:** SQL starting on the line after the call, SQL built into a variable first, `query({ text })`, SQL that isn't the first argument or isn't first in a concatenation, and statements starting with `WITH`, `MERGE`, `REPLACE` or `CALL`.
+- **False alarms:** a safe `${…}` (a constant table name, a generated `$1, $2…` list) and plain-English "Select …"/"Update …" text passed to `query(`.
+
+### R021: TLS certificate checks turned off
+
+- **Only literal values:** `rejectUnauthorized: !isDev`, a variable holding `false` or an env-driven value isn't flagged; a literal off inside a dev-only branch is, on purpose.
+- **Misses:** a key and value on different lines, `checkServerIdentity: () => undefined`, `insecure: true` outside an `Agent(` call on that line (`new HttpsAgent({ insecure: true })`), and the setting in `.env` or `package.json` scripts (not JS/TS).
+
 ### Blast radius
 
 - Lockfiles, snapshots, assets, binaries, empty files, pure renames and permission-only changes don't count.
