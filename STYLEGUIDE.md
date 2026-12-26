@@ -6,8 +6,8 @@
 Layout → Box Model → Typography → Visual → Interactive → Responsive
 
 ```bash
-npm run format:fix    # Auto-format all files
-npm run format        # Check formatting
+pnpm run format        # Auto-format all files (biome format --write)
+pnpm run check         # Check formatting, lint and imports
 ```
 
 Config in `.prettierrc.json`:
@@ -188,8 +188,8 @@ See **[TESTING.md](./TESTING.md)** for comprehensive testing guide.
 Quick reference:
 
 ```bash
-npm test                  # Watch mode
-npm test -- --run         # Run once
-npm run test:ui           # Browser UI
-npm run test:coverage     # Coverage report
+pnpm test                  # Watch mode
+pnpm test --run         # Run once
+pnpm run test:ui           # Browser UI
+pnpm run test:coverage     # Coverage report
 ```

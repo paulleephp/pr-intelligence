@@ -48,7 +48,7 @@ export default defineConfig({
             // The AI eval's offline helpers (S7-T16); the scripts that call out aren't tested.
             'scripts/ai-eval/**/*.test.ts',
           ],
-          // e2e/ holds Playwright specs, run by `npm run e2e` (S7-T30).
+          // e2e/ holds Playwright specs, run by `pnpm run e2e` (S7-T30).
           exclude: [...FRONTEND_TESTS, 'node_modules/**', 'e2e/**'],
         },
       },

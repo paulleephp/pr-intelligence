@@ -67,10 +67,12 @@ export const AUTH_CHECK_PATTERNS: readonly RegExp[] = [
     )
     \s* \(
   `,
-  // A route decorator that guards a handler; removing it changes who can call the route.
-  //   Matches: `@UseGuards(AuthGuard)`, `@Roles('admin')`, `@Authorize(`
-  //   Doesn't match: `@Injectable()`, `@Get(':id')`, `@Public()`
+  // A route decorator that guards a handler; removing it changes who can call the route. Only at
+  // the start of a line, so a string or comment quoting one isn't a decorator (S7.2-T24).
+  //   Matches: `@UseGuards(AuthGuard)`, `  @Roles('admin')`, `@Authorize(`
+  //   Doesn't match: `@Injectable()`, `@Get(':id')`, `@Public()`, `'@Roles()'`, `// @Roles()`
   verboseRegex`
+    ^ \s*     # the start of the line, after any indent
     @ (?: UseGuards | Roles | Authorize | Authorized | RequirePermissions? | RequireRoles?
         | Permissions | HasPermissions? | CheckPolicies | CheckAbilities ) \s* \(
   `,
@@ -88,11 +90,13 @@ export const REMOVED_AUTH_CHECK_PATTERNS: readonly RegExp[] = [
 ]
 
 // R002 on added lines only: a decorator that opens a route to everyone, so adding one is flagged
-// although it adds no check (S7.2-T15); removing one closes the route, which isn't flagged.
-//   Matches: `@Public()`, `@AllowAnonymous()`, `@SkipAuth()`
-//   Doesn't match: `@Get(':id')`, JSDoc `@public`
+// although it adds no check (S7.2-T15); removing one closes the route, which isn't flagged. Only
+// at the start of a line, so a string or comment quoting one isn't a decorator (S7.2-T24).
+//   Matches: `@Public()`, `  @AllowAnonymous()`, `@SkipAuth()`
+//   Doesn't match: `@Get(':id')`, JSDoc `@public`, `'@Public()'`, `// @Public()`
 export const OPEN_ROUTE_PATTERNS: readonly RegExp[] = [
   verboseRegex`
+    ^ \s*     # the start of the line, after any indent
     @ (?: Public | AllowAnonymous | SkipAuth ) \s* \(
   `,
 ]

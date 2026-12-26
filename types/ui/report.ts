@@ -39,6 +39,8 @@ export interface ChangedFileRow {
   type: FileType
   severity: FileSeverity
   unscannedReason: UnscannedReason | null
+  /** The file's R002 findings (D28's "20 auth checks" hint, from 2). */
+  authChecks?: number
 }
 
 export interface PRStateStyle {
@@ -117,4 +119,25 @@ export interface ProjectFacts {
   website: { url: string; text: string } | null
   release: { url: string; name: string; date: string | null } | null
   topics: readonly string[]
+}
+
+/** D28: a removed line, a route made public (an added `@Public()`), or a changed check's new line. */
+export type CheckKind = 'removed' | 'opened' | 'changed'
+
+/** D27: one distinct line of code among a file's R002 checks. */
+export interface CheckRow {
+  kind: CheckKind
+  /** The trimmed evidence, shown once however often it appears. */
+  code: string
+  /** How many findings share this line of code. */
+  count: number
+  /** The lowest line number among them, old or new file, for the row order (not shown). */
+  firstLine: number
+}
+
+/** D27: a file's R002 checks, rows in display order. */
+export interface CheckFile {
+  filename: string
+  total: number
+  rows: CheckRow[]
 }

@@ -1,4 +1,5 @@
 import type { PRSummaryProps } from '@/types/ui/components'
+import { describeChecksHint, describeChecksNote } from './_lib/auth-checks'
 import { countChangedFiles } from './_lib/change-summary'
 import { PR_STATE_STYLES } from './_lib/file-display'
 import { formatShortDate, formatTimestamp } from './_lib/format'
@@ -17,7 +18,9 @@ export function PRSummary({ report }: PRSummaryProps) {
   const { totalLinesAdded, totalLinesRemoved } = analysis.prChangeSummary
   const changedCount = countChangedFiles(analysis.prChangeSummary)
   const { aggregate, blastRadius } = analysis.analysis
-  const { severityCounts, totalFindings, overallSeverity } = aggregate
+  const { severityCounts, totalFindings, overallSeverity, ruleCounts } = aggregate
+  const checksHint = describeChecksHint(ruleCounts)
+  const checksNote = describeChecksNote(ruleCounts)
   const stateStyle = PR_STATE_STYLES[metadata.state]
   const linesChanged = totalLinesAdded + totalLinesRemoved
   const { repository } = metadata
@@ -94,7 +97,7 @@ export function PRSummary({ report }: PRSummaryProps) {
           value={linesChanged}
           hint={`+${totalLinesAdded} / −${totalLinesRemoved}`}
         />
-        <StatTile label="Risk findings" value={totalFindings} />
+        <StatTile label="Risk findings" value={totalFindings} hint={checksHint} />
         <StatTile
           label={
             <span className="flex items-center gap-1">
@@ -113,8 +116,10 @@ export function PRSummary({ report }: PRSummaryProps) {
           <SeverityBar
             counts={severityCounts}
             order={SEVERITY_ORDER}
-            ariaLabel={`${totalFindings} findings by severity`}
+            ariaLabel={`${totalFindings} findings by severity${checksNote ? ', each rule counted once per file' : ''}`}
           />
+          {/* D28: why 80 removed checks count as 20 findings. */}
+          {checksNote && <p className="mt-3 text-faint">{checksNote}</p>}
         </div>
       )}
     </section>

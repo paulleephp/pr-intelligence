@@ -13,11 +13,11 @@
 </head>
 <body>
 <main class="wrap ai" style="padding-block:40px 64px">
-  <p class="label">D2 · Ready: public repo, 3 findings can be sent. Sits below the deterministic results.</p>
+  <p class="label">D2, D25 · Ready: public repo, 3 findings can be sent. Sits below the deterministic results. "Ask Claude" copies the prompt and opens Claude on the web with it filled in (<code class="mono">claude.ai/new?q=</code>, new tab); the link below it opens Claude Desktop instead (<code class="mono">claude://claude.ai/new?q=</code>). The answer stays in Claude.</p>
   <section class="card ai">
     <div class="ai-head">
       <h2>AI assessment</h2>
-      <p>Optional. The rules above already ran. For 3 findings in this PR, a rule can tell where something changed but not whether the change is harmful. AI assessment helps judge those.</p>
+      <p>Optional. The rules above already ran. For 3 findings in this PR, a rule can tell where something changed but not whether the change is harmful. Claude can help judge those.</p>
     </div>
 
     <div class="ai-grid">
@@ -30,15 +30,13 @@
         </ul>
       </div>
 
-      <form class="key inset" autocomplete="off">
-        <label for="key">Anthropic API key</label>
-        <input id="key" type="password" placeholder="sk-ant-…" autocomplete="off" spellcheck="false">
-        <div class="hint-row"><img src="icons/lock.svg" width="14" height="14" alt=""><span>It goes from your browser straight to Anthropic, never to our server, and is never stored. Tip: use a key from a workspace with a low spend limit.</span></div>
-        <div class="meter" role="img" aria-label="2.1 KB of 10 KB"><i style="width:21%"></i></div>
-        <div class="budget"><span>3 findings · 2.1 KB of 10 KB</span><span>≈ 900 tokens (estimate)</span></div>
-        <button class="cta" type="button" disabled>Assess 3 findings</button>
-<div class="share"><p>No key? Copy the findings and our instructions into your own Claude.</p><div class="share-btns"><button class="btn-secondary" type="button">Copy for Claude</button><button class="btn-secondary" type="button">Download JSON</button></div></div>
-      </form>
+      <div class="ask inset">
+        <p class="ask-count">3 findings, with our instructions</p>
+        <a class="cta" href="#" target="_blank" rel="noopener">Ask Claude<img src="icons/external.svg" width="16" height="16" alt="(opens in a new tab)"></a>
+        <a class="alt-link" href="#">Use the Claude Desktop app instead</a>
+        <div class="hint-row"><img src="icons/lock.svg" width="14" height="14" alt=""><span>Claude opens with the prompt ready. Nothing is sent until you press send in Claude, on your own Claude plan. The prompt is also copied, in case you need to paste it.</span></div>
+        <div class="share"><p>Or copy the findings and our instructions yourself.</p><div class="share-btns"><button class="btn-secondary" type="button">Copy for Claude</button><button class="btn-secondary" type="button">Download JSON</button></div></div>
+      </div>
     </div>
 
     <div class="ai-cols">
@@ -54,11 +52,12 @@
         </ul>
       </div>
       <div class="group">
-        <h3>Not sent, on purpose <span>(2)</span></h3>
-        <p class="note">For these findings the rule's answer is complete. AI wouldn't add anything.</p>
+        <h3>Not sent, on purpose <span>(3)</span></h3>
+        <p class="note">For these findings the rule's answer is complete, or the code is a test. AI wouldn't add anything.</p>
         <ul class="list inset">
           <li class="item"><div class="item-top"><span class="badge sev-medium">Medium</span>Authentication files modified<span class="mono muted">R001</span></div><span class="file">src/auth/session.ts</span><span class="reason">The finding is the location itself.</span></li>
           <li class="item"><div class="item-top"><span class="badge sev-low">Low</span>Dependencies added, removed or upgraded<span class="mono muted">R005</span></div><span class="file">package.json</span><span class="reason">AI knowledge of vulnerable versions is outdated and can be wrong.</span></li>
+          <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Dangerous code execution or DOM sink introduced<span class="mono muted">R016</span></div><span class="file">src/__tests__/preview.test.tsx:9</span><span class="outcome">Not sent: test code</span><span class="reason">Test and fixture code isn't sent to AI.</span></li>
         </ul>
       </div>
     </div>

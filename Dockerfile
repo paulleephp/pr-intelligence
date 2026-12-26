@@ -12,12 +12,16 @@ ARG CADDY_IMAGE=caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099
 
 FROM ${NODE_IMAGE} AS build
 WORKDIR /src
-COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund
+# pnpm comes through Corepack, at the version and hash in package.json's packageManager (S7.3-T2).
+# Node no longer ships Corepack since version 25, so it's installed first, pinned.
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+RUN npm install --global --no-audit --no-fund corepack@0.37.0 && corepack enable pnpm
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
 COPY . .
 # Built into server.js, so /health tells which commit is running (vite.server.config.mts).
 ARG GITHUB_SHA=local
-RUN GITHUB_SHA=${GITHUB_SHA} npm run build
+RUN GITHUB_SHA=${GITHUB_SHA} pnpm run build
 
 FROM ${NODE_IMAGE} AS app
 ARG GITHUB_SHA=local

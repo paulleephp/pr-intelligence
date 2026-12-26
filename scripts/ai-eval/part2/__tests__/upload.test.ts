@@ -92,6 +92,10 @@ const answered = (n: number): RunRecord => ({
   scores: { accuracy: 1, confident_wrong: 0 },
 })
 
+const answeredBy =
+  (promptVersion: string) =>
+  (n: number): RunRecord => ({ ...answered(n), promptVersion })
+
 const failed = (n: number): RunRecord => ({
   n,
   ...CASE_FIELDS,
@@ -153,6 +157,8 @@ describe('uploadPart2', () => {
 
   describe('the experiment', () => {
     it('is named for the run, context and prompt, with the model in its metadata', async () => {
+      readJsonl.mockReturnValue([1, 2].map(answeredBy(EVAL_PROMPT_VERSION)))
+
       await uploadPart2(2)
 
       expect(init).toHaveBeenCalledWith({
@@ -167,6 +173,24 @@ describe('uploadPart2', () => {
       })
     })
 
+    it("names a file from before the version was recorded prompt 5, whatever today's prompt is", async () => {
+      await uploadPart2(2)
+
+      expect(init).toHaveBeenCalledWith(
+        expect.objectContaining({
+          experiment: 'part2-run2-context15-prompt5',
+          metadata: expect.objectContaining({ promptVersion: '5' }),
+        }),
+      )
+    })
+
+    it('refuses a file whose records come from two prompts', async () => {
+      readJsonl.mockReturnValue([answered(1), answeredBy('6')(2)])
+
+      await expect(uploadPart2(2)).rejects.toThrow('prompts 5 and 6')
+      expect(init).not.toHaveBeenCalled()
+    })
+
     it('says --limit in its name and metadata when the file has fewer PRs than the set', async () => {
       readJsonl.mockReturnValue([answered(1)])
 
@@ -174,7 +198,7 @@ describe('uploadPart2', () => {
 
       expect(init).toHaveBeenCalledWith(
         expect.objectContaining({
-          experiment: `part2-run2-context15-prompt${EVAL_PROMPT_VERSION}-limit1`,
+          experiment: 'part2-run2-context15-prompt5-limit1',
           metadata: expect.objectContaining({ limit: 1 }),
         }),
       )

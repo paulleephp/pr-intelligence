@@ -9,7 +9,7 @@ import { readCases, toEvalCases } from './cases'
 import { BRAINTRUST_PROJECT, MODEL } from './constants'
 import { ensureHumanReviewScore } from './human-review'
 import { readPrFiles } from './other-files'
-import { EVAL_PROMPT_VERSION } from './prompt'
+import { promptVersionOf } from './prompt-version'
 import type { RunRecord } from './types'
 
 /** The record's answer as Claude gave it: everything but the case's own fields and scores. */
@@ -18,6 +18,7 @@ const outputOf = ({
   source: _source,
   ruleId: _ruleId,
   context: _context,
+  promptVersion: _promptVersion,
   wholePatch: _wholePatch,
   label: _label,
   scores: _scores,
@@ -28,6 +29,8 @@ export const uploadPart2 = async (run: number): Promise<void> => {
   const records = readJsonl<RunRecord>(DATA_FILES_PART2.run(run))
   const context = records[0]?.context
   if (context === undefined) throw new Error(`No answers in ${DATA_FILES_PART2.run(run)}.`)
+  // The prompt that answered, not today's: a file from before a prompt change keeps its version.
+  const promptVersion = promptVersionOf(records)
   if (!process.env.BRAINTRUST_API_KEY)
     throw new Error('Set BRAINTRUST_API_KEY in your shell first.')
   // The same cases run.ts sent, rebuilt from the frozen set, so each row shows what Claude saw.
@@ -38,12 +41,12 @@ export const uploadPart2 = async (run: number): Promise<void> => {
   const limit = prs < batches.length ? prs : undefined
   const experiment = init({
     project: BRAINTRUST_PROJECT,
-    experiment: `part2-run${run}-context${context}-prompt${EVAL_PROMPT_VERSION}${limit ? `-limit${limit}` : ''}`,
+    experiment: `part2-run${run}-context${context}-prompt${promptVersion}${limit ? `-limit${limit}` : ''}`,
     metadata: {
       model: MODEL,
       context,
       run,
-      promptVersion: EVAL_PROMPT_VERSION,
+      promptVersion,
       ...(limit && { limit }),
     },
   })

@@ -1,0 +1,13 @@
+{
+  "id": "clean-commented-decorator",
+  "description": "Adds a note above a route about why it isn't public",
+  "source": "realistic, written for S7.2-T24",
+  "expected": [],
+  "files": [
+    {
+      "filename": "src/orders/orders.controller.ts",
+      "status": "modified",
+      "patch": "@@ -30,3 +30,4 @@ export class OrdersController {\n   }\n \n+  // Not @Public(): the status leaks order details.\n   @Get(':id/status')"
+    }
+  ]
+}

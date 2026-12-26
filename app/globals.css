@@ -50,6 +50,12 @@
   --color-status-renamed: #1b5f85;
   --color-status-copied: #674791;
   --color-status-border: #b3cebf;
+  /* Diff rows (D27, D28): red for a removed line, green for a changed check's new line, amber
+     for a route made public. --diff-added-bg is the page's band colour. */
+  --color-diff-removed-bg: #fbe8ea;
+  --color-diff-added-bg: var(--color-band);
+  --color-diff-warning-bg: #faefd2;
+  --color-diff-warning: #6b4e00;
 
   --color-state-open: #08704a;
   --color-state-merged: #7437ba;

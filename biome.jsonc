@@ -48,9 +48,12 @@
   },
   "overrides": [
     {
-      // ignore design folder
+      // ignore design folder: its HTML prototypes are neither formatted nor linted
       "includes": ["design/**"],
       "formatter": {
+        "enabled": false
+      },
+      "linter": {
         "enabled": false
       }
     },

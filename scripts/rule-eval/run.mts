@@ -14,7 +14,7 @@ const readCases = (): unknown[] =>
     .sort()
     .map((name) => JSON.parse(readFileSync(join(CASES_DIR, name), 'utf8')))
 
-// Vite loads the TypeScript analysis code with the repo's `@` alias, as `npm run dev` does.
+// Vite loads the TypeScript analysis code with the repo's `@` alias, as `pnpm run dev` does.
 const vite = await createServer({
   configFile: 'vite.server.config.mts',
   server: { middlewareMode: true, ws: false },

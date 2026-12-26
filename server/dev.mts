@@ -1,5 +1,6 @@
-// `npm run dev`: one Vite server for the pages and the API. `-- -p 3100 -H 127.0.0.1` sets the
-// port and host (Playwright's webServer uses both).
+// `pnpm run dev`: one Vite server for the pages and the API. `-p 3100 -H 127.0.0.1` sets the port
+// and host (Playwright's webServer uses both). pnpm passes a `--` through to the script, so one is
+// dropped, for anyone still typing npm's `pnpm run dev -- -p 3100`.
 import { existsSync } from 'node:fs'
 import type { IncomingMessage } from 'node:http'
 import { parseArgs } from 'node:util'
@@ -14,7 +15,9 @@ if (existsSync(ENV_FILE)) {
   process.loadEnvFile(ENV_FILE)
 }
 
+const args = process.argv.slice(2)
 const { values } = parseArgs({
+  args: args[0] === '--' ? args.slice(1) : args,
   options: {
     port: { type: 'string', short: 'p' },
     hostname: { type: 'string', short: 'H' },

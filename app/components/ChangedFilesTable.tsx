@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import type { PRAnalysisResponse } from '@/lib/types/pr/metadata'
 import type { ChangedFilesTableProps } from '@/types/ui/components'
 import type { ChangedFileRow } from '@/types/ui/report'
+import { countAuthChecks } from './_lib/auth-checks'
 import { isUnchangedFile } from './_lib/change-summary'
 import { FALLBACK_FILE_TYPE, FILE_TYPE_LABELS, statusClass } from './_lib/file-display'
 import { severityRank } from './_lib/severity'
@@ -20,6 +21,7 @@ const toRows = ({ changedFiles, analysis }: PRAnalysisResponse): ChangedFileRow[
     type: analysis.fileTypes[filename] ?? FALLBACK_FILE_TYPE,
     severity: analysis.aggregate.fileSeverity[filename] ?? 'none',
     unscannedReason: unscanned.get(filename) ?? null,
+    authChecks: countAuthChecks(analysis.aggregate.findings, filename),
   }))
   return rows.sort(
     (a, b) =>

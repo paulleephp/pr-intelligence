@@ -1,0 +1,41 @@
+name: Sync staging
+
+# Each staging → main merge makes a merge commit that only main has. Moving staging up to main
+# afterwards keeps the next release's PR into staging down to its own commits.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Queued, never cancelled, so two quick merges sync one after the other.
+concurrency:
+  group: sync-staging
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      # The only step that needs the token kept: the push below uses it. Full history, so both
+      # branches' ancestry can be compared.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      # Fast-forward only, never --force: the staging ruleset also refuses anything else. A push
+      # with GITHUB_TOKEN starts no other workflow, and none runs on pushes to staging anyway.
+      - name: Fast-forward staging to main
+        run: |
+          if git merge-base --is-ancestor HEAD origin/staging; then
+            echo "staging already has $GITHUB_SHA"
+            exit 0
+          fi
+          if ! git merge-base --is-ancestor origin/staging HEAD; then
+            echo "::error::staging has commits main lacks, so it can't be fast-forwarded. Nothing was changed. Compare with: git log origin/main..origin/staging"
+            exit 1
+          fi
+          git push origin HEAD:staging

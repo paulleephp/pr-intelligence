@@ -1,4 +1,4 @@
-// S7-T16 Part 2: `node scripts/ai-eval/part2/upload-cli.mts --run <1|2|3>`, after run-cli.mts.
+// S7-T16 Part 2: `node scripts/ai-eval/part2/upload-cli.mts --run <1-5>`, after run-cli.mts.
 // Logs data/part2-run<k>.jsonl as the run's Braintrust experiment. Needs BRAINTRUST_API_KEY in
 // the user's shell; nothing is sent to Claude.
 import { parseArgs } from 'node:util'

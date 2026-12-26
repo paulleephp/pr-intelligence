@@ -33,12 +33,18 @@ const dataFnMap: Record<SecretScanType, GetHandlerFn> = {
 
 const SECRET_SCAN_ORDER: readonly SecretScanType[] = ['secret', 'apiKey', 'password', 'ssh']
 
+// In a test or fixture file, a secret-sounding name with a quoted value is almost always a dummy,
+// so only the value rules run there: a real token's format, such as `ghp_` or a private key
+// header, is worth flagging wherever it's committed (S7.2-T24, the user, 2026-12-25).
 export const getSecretsReport = ({ hunks, filename }: GetSecretReportArg): SecretAnalysis => {
   const claimedLines = new Set<number>()
-  const skipScan = isTestPath(filename)
+  const valuesOnly = isTestPath(filename)
   const results = {} as Record<SecretScanType, Pattern | null>
   for (const type of SECRET_SCAN_ORDER) {
-    results[type] = skipScan ? null : detectRiskyPatterns({ hunks, filename, type, claimedLines })
+    const scans = !valuesOnly || type === 'secret'
+    results[type] = scans
+      ? detectRiskyPatterns({ hunks, filename, type, claimedLines, valuesOnly })
+      : null
   }
   return { filename, ...results }
 }
@@ -71,7 +77,7 @@ const findValueMatch = ({ code, type }: SecretLineContext): string | null =>
 
 const findMatch = (context: SecretLineContext): string | null => {
   const valueMatch = findValueMatch(context)
-  if (valueMatch) {
+  if (valueMatch || context.valuesOnly) {
     return valueMatch
   }
   const nameLine = splitCamelCase(context.code)
@@ -87,6 +93,7 @@ const detectRiskyPatterns = ({
   filename,
   type,
   claimedLines = new Set<number>(),
+  valuesOnly,
 }: DetectRiskyPatternsArg): Pattern | null => {
   const formatFn = dataFnMap[type]
 
@@ -95,7 +102,7 @@ const detectRiskyPatterns = ({
       continue
     }
     const code = removeComments(line.slice(0, SECRET_SCAN_LINE_LIMIT))
-    const match = code ? findMatch({ code, type }) : null
+    const match = code ? findMatch({ code, type, valuesOnly }) : null
     if (match) {
       claimedLines.add(index)
       return withLine(formatFn({ filename, pattern: match }), hunks.addedLineNumbers?.[index])

@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } fr
 import type { PrBatch } from '../batches'
 import type { EvalCase } from '../cases'
 import type { Assessment } from '../claude'
+import { EVAL_PROMPT_VERSION } from '../prompt'
 import { runPart2 } from '../run'
 import { windowOf } from '../snippet'
 import type { RunRecord, Verdict } from '../types'
@@ -93,8 +94,8 @@ afterEach(() => {
 
 describe('runPart2', () => {
   describe('the arguments', () => {
-    it.each([0, 4])('refuses run %i', async (run) => {
-      await expect(runPart2(run, true)).rejects.toThrow('Pass --run 1, 2 or 3')
+    it.each([0, 6])('refuses run %i', async (run) => {
+      await expect(runPart2(run, true)).rejects.toThrow('Pass --run 1 to 5')
       expect(toEvalCases).not.toHaveBeenCalled()
     })
 
@@ -194,6 +195,7 @@ describe('runPart2', () => {
           source: 'hand-written',
           ruleId: 'R016',
           context: 5,
+          promptVersion: EVAL_PROMPT_VERSION,
           wholePatch: true,
           label: 'confirmed',
           verdict: 'likely-harmless',
@@ -219,6 +221,7 @@ describe('runPart2', () => {
         source: 'hand-written',
         ruleId: 'R016',
         context: 5,
+        promptVersion: EVAL_PROMPT_VERSION,
         wholePatch: true,
         label: 'confirmed',
         verdict: 'error',

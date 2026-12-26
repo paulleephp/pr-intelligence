@@ -11,8 +11,10 @@ import { type EvalCase, readCases, toEvalCases } from './cases'
 import { assess, CLAUDE_ARGS, messageFor } from './claude'
 import { MAX_CONCURRENCY, MODEL, RUN_CONTEXT } from './constants'
 import { readPrFiles } from './other-files'
+import { EVAL_PROMPT_VERSION } from './prompt'
+import { checkSamePrompt } from './prompt-version'
 import { appliedScores, SCORERS } from './scorers'
-import { checkSelection, mergeRecords, readRunRecords, select } from './selection'
+import { checkSelection, mergeRecords, readRunRecords, select, selectCases } from './selection'
 import type { CaseOutput, RunRecord } from './types'
 
 // The empty --tools value shows as "" so the printed command reads as typed.
@@ -73,6 +75,7 @@ const baseOf = ({ expected, metadata }: EvalCase, batch: PrBatch) => ({
   source: metadata.source,
   ruleId: metadata.ruleId,
   context: metadata.context,
+  promptVersion: EVAL_PROMPT_VERSION,
   ...(batch.wholePatch && { wholePatch: true as const }),
   label: expected.label,
 })
@@ -109,19 +112,25 @@ const askAll = async (batches: PrBatch[], context: number): Promise<RunRecord[]>
   return records.sort((a, b) => a.n - b.n)
 }
 
-/** `skip` leaves out the first PRs and `limit` runs at most that many after them. */
+/**
+ * `skip` leaves out the first PRs and `limit` runs at most that many after them; `cases` runs only
+ * the PRs holding those findings.
+ */
 export const runPart2 = async (
   run: number,
   confirmed: boolean,
   limit?: number,
   skip?: number,
+  cases?: number[],
 ): Promise<void> => {
   const context = RUN_CONTEXT[run]
-  if (!context) throw new Error('Pass --run 1, 2 or 3 (±5, ±15, ±5 again).')
-  checkSelection(limit, skip)
+  if (!context) throw new Error('Pass --run 1 to 5 (±5, ±15, ±5 again, then ±5 on prompt 6 twice).')
+  checkSelection(limit, skip, cases)
   // Cut and secret-check every snippet, title and description before anything is sent.
   const all = toPrBatches(toEvalCases(readCases(), context), readPrFiles())
-  const batches = select(all, limit, skip)
+  const batches = cases ? selectCases(all, cases) : select(all, limit, skip)
+  const earlier = skip === undefined ? [] : readRunRecords(run)
+  checkSamePrompt(earlier)
   printPlan(batches, context)
   if (!confirmed) {
     console.log('Nothing was sent. Run again with --yes to start the run.')
@@ -130,7 +139,7 @@ export const runPart2 = async (
   console.log('\nAnswers:')
   const records = await askAll(batches, context)
   // With --skip, the file keeps the earlier PRs' lines.
-  const kept = skip === undefined ? records : mergeRecords(readRunRecords(run), records)
+  const kept = skip === undefined ? records : mergeRecords(earlier, records)
   writeJsonl(DATA_FILES_PART2.run(run), kept)
   // The previous upload's experiment holds the old answers; ratings-cli.mts must not read it.
   rmSync(join(DATA_DIR, DATA_FILES_PART2.experiment(run)), { force: true })

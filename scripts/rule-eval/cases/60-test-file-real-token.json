@@ -1,0 +1,13 @@
+{
+  "id": "test-file-real-token",
+  "description": "Pastes a real-format GitHub token into a test helper",
+  "source": "realistic, written for S7.2-T24",
+  "expected": ["R007"],
+  "files": [
+    {
+      "filename": "src/__tests__/helpers/github.ts",
+      "status": "modified",
+      "patch": "@@ -3,2 +3,3 @@ import { Octokit } from '@octokit/rest'\n \n-export const client = new Octokit()\n+const mockToken = 'ghp_abcdefghijklmnopqrstuvwxyz0123'\n+export const client = new Octokit({ auth: mockToken })"
+    }
+  ]
+}

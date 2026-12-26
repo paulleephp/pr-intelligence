@@ -1,6 +1,6 @@
 /**
  * R007 - secrets: what R007 deliberately skips. Lines with a low-risk word (LOW_RISK_LINE: test,
- * mock, demo, example, todo, fixme) outside a trailing comment, and files in test paths
+ * mock, demo, example, todo, fixme) outside a trailing comment, and name rules in test paths
  * (isTestPath). Code: lib/diff/secret.ts. The rest of R007 is in rules.R007.*.test.ts.
  */
 import { describe, expect, it } from 'vitest'
@@ -57,21 +57,27 @@ describe('R007 - low-risk filter and trailing comments', () => {
   })
 })
 
-// Decisions (2026-11-22): secrets in test paths are fine, because fixtures and tests hold many mock
-// keys. Fixture folders (fixture/ or fixtures/, anywhere) count as test paths.
-describe('R007 - test paths are ignored', () => {
-  it.each([
-    'src/__tests__/client.test.ts',
-    'test/fixtures.ts',
-    'tests/helpers/keys.ts',
-    'e2e/login.ts',
-    'src/api.test.ts',
-    'src/api.spec.tsx',
-    ...FIXTURE_PATHS,
-  ])('does not report secrets in %s', (filename) => {
-    expect(
-      secretFindings(`const t = "${FAKE.ghp}"; const github_token = "abcd1234";`, filename),
-    ).toEqual([])
+// Decisions: fixture folders (fixture/ or fixtures/, anywhere) count as test paths (2026-11-22).
+// In a test path only the value rules run, which know a secret by its format: a dummy under a
+// secret-sounding name is skipped, a real token format is reported (the user, 2026-12-25,
+// S7.2-T24). The value rules there: rules.R007.test-paths.test.ts.
+const TEST_PATHS = [
+  'src/__tests__/client.test.ts',
+  'test/fixtures.ts',
+  'tests/helpers/keys.ts',
+  'e2e/login.ts',
+  'src/api.test.ts',
+  'src/api.spec.tsx',
+  ...FIXTURE_PATHS.filter((path) => path.endsWith('.ts')),
+]
+
+describe('R007 - test paths', () => {
+  it.each(TEST_PATHS)('reports a token format in %s', (filename) => {
+    expect(secretFindings(`const t = "${FAKE.ghp}";`, filename)).toHaveLength(1)
+  })
+
+  it.each(TEST_PATHS)('skips a name with a quoted value in %s', (filename) => {
+    expect(secretFindings('const github_token = "abcd1234";', filename)).toEqual([])
   })
 
   // A "test" comment doesn't hide a secret, but a test path does.
@@ -99,7 +105,8 @@ describe('R007 - test paths are ignored', () => {
     expect(secretFindings(`const t = "${FAKE.ghp}";`, filename)).toHaveLength(1)
   })
 
-  it('still applies the other code rules in test files', () => {
-    expect(codeRuleIds('+eval(userInput);', 'src/__tests__/a.test.ts')).toContain('R016')
+  it('applies no other code rule in test files (S7.2-T24), but does elsewhere', () => {
+    expect(codeRuleIds('+eval(userInput);', 'src/__tests__/a.test.ts')).toEqual([])
+    expect(codeRuleIds('+eval(userInput);', 'src/a.ts')).toContain('R016')
   })
 })
