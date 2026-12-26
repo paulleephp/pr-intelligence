@@ -36,3 +36,11 @@ hf upload "$AI_EVAL_DATASET" scripts/ai-eval/data . --repo-type dataset --includ
 How to rate each answer: [RATING-GUIDE.md](RATING-GUIDE.md). The rating has four levels: useful (1), partly useful (0.67), obvious (0.33) and wrong (0). Each upload sets them; change them in `part2/human-review.ts`, not in Braintrust.
 
 Braintrust's free plan deletes experiments after 14 days, so `ratings-cli.mts` exports the ratings to `data/part2-ratings-run<k>.jsonl`, and `report-cli.mts` adds them to the numbers. The numbers are accuracy on answered findings (per rule and overall, not counting "unclear"), confidently wrong cases, the unclear rate, refusals, invalid answers, errors, ratings, tokens, cost (Claude Code's `total_cost_usd`) and time, run 1 vs run 3 consistency (`consistency`), run 3 vs run 4 (`promptChange`, with `differentPrompts: ["5", "6"]`), and run 4 vs run 5 on run 5's findings (`promptRepeat`), each shown once both runs' files exist. A partial run (`--limit`, `--cases`) uploads with `-limit<n>` in its Braintrust name, e.g. `part2-run5-context5-prompt6-limit5`. All of it goes to the Hugging Face dataset with `hf upload`.
+
+# R007 in test and fixture files (S8-C4, #262)
+
+`r007/fetch-cli.mts` samples merged PRs that change test files, from the repos in `data/r007-repos.json` (`GH_TOKEN=<App token>`). `r007/scan-cli.mts` scans both halves (token formats, and the skipped secret-name check) with no network, and writes `data/r007-findings.jsonl` and `data/r007-report.json`. Labels are in `data/r007-labels.jsonl`. Upload:
+
+```
+hf upload "$AI_EVAL_DATASET" scripts/ai-eval/data . --repo-type dataset --include "r007-*"
+```
