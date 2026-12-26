@@ -42,10 +42,15 @@ describe('R024 - a catch that fails open', () => {
     ['} catch (err) {', '  return false'],
     ['} catch (err) {', '  next(err)'],
     ['} catch (err) {', '  throw err'],
-    ['} catch (err) {', '  log(err)', '  return true'],
     ['} catch (err) {', '} finally {'],
   ])('does not flag %s', (...lines) => {
     expect(flags(added(...lines))).toBe(false)
+  })
+
+  // KNOWN GAP (KNOWN-LIMITATIONS): only the catch's first statement is read, so a fail-open line
+  // after it is missed.
+  it.fails('flags a catch that logs, then returns true', () => {
+    expect(flags(added('} catch (err) {', '  log(err)', '  return true'))).toBe(true)
   })
 })
 
