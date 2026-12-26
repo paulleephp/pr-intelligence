@@ -28,7 +28,7 @@ export const recordingFile = (owner: string, repo: string, prNumber: number): st
 
 export const missingRecordingMessage = (owner: string, repo: string, prNumber: number): string =>
   `No e2e recording for ${owner}/${repo}#${prNumber}. Add the PR to e2e/recorded-prs.json and ` +
-  'run `npm run e2e:record`, or run `npm run e2e -- --live`.'
+  'run `pnpm run e2e:record`, or run `pnpm run e2e --live`.'
 
 export const readRecording = (owner: string, repo: string, prNumber: number): PrRecording => {
   const file = recordingFile(owner, repo, prNumber)
@@ -44,7 +44,7 @@ export const readRepoRecording = (owner: string, repo: string): RepoRecording =>
   const file = repoRecordingFile(owner, repo)
   if (!existsSync(file)) {
     throw new Error(
-      `No e2e recording for the repository ${owner}/${repo}. Run \`npm run e2e:record\`.`,
+      `No e2e recording for the repository ${owner}/${repo}. Run \`pnpm run e2e:record\`.`,
     )
   }
   return JSON.parse(readFileSync(file, 'utf8')) as RepoRecording
