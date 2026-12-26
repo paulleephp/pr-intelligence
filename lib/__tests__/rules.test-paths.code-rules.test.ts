@@ -1,6 +1,6 @@
 /**
- * No code rule (R002, R012, R013, R015, R016, R021) runs on test or fixture files (S7.2-T24, the user,
- * 2026-12-25): their code doesn't run in production, and their strings quote the code the rules
+ * No code rule (R002, R012, R013, R015, R016, R019, R021) runs on test or fixture files (S7.2-T24,
+ * the user, 2026-12-25): their code doesn't run in production, and their strings quote the code the rules
  * look for. The same lines in src/ still fire.
  */
 import { describe, expect, it } from 'vitest'
@@ -21,6 +21,7 @@ const LINES: [string, string][] = [
   ['R015', '+window.location.href = next;'],
   ['R002', '+@Public()'],
   ['R002', '-@UseGuards(AuthGuard)'],
+  ['R019', "+const url = '/a?client_id=x&state=one';"],
   ['R021', '+opts.rejectUnauthorized = false;'],
 ]
 
