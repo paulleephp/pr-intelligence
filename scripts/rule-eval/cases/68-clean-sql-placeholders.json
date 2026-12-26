@@ -1,0 +1,13 @@
+{
+  "id": "clean-sql-placeholders",
+  "description": "Queries with a placeholder and with a tagged template, which keep the values out of the SQL text",
+  "source": "realistic, written for S8-C2",
+  "expected": [],
+  "files": [
+    {
+      "filename": "src/invoices/invoices.repository.ts",
+      "status": "modified",
+      "patch": "@@ -12,6 +12,13 @@ export const invoicesRepository = {\n   },\n \n+  async byCustomer(customerId: string) {\n+    return db.query('SELECT * FROM invoices WHERE customer_id = $1', [customerId])\n+  },\n+\n+  async totals(year: number) {\n+    return db.query(sql`SELECT SUM(total) FROM invoices WHERE year = ${year}`)\n+  },\n }"
+    }
+  ]
+}
