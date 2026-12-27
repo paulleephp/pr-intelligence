@@ -71,11 +71,21 @@ Only JavaScript and TypeScript files are scanned. Other changed files (config, `
 - **Misses:** `decode` imported by name (`import { decode } from 'jsonwebtoken'`), jose's `decodeJwt(`, and options or algorithm lists split over lines. Client-side `jwtDecode()` isn't flagged, on purpose.
 - **False alarms:** `algorithm: 'none'` outside JWT code, such as a compression or cache option.
 
+### R023: Math.random() used for a secret
+
+- **Misses:** `Math.random()` on a later line than the name, inside a helper (`token = randomString()`), after a ternary's `:`, and names that don't contain a secret word.
+- **False alarms:** measurements named after a secret (`sessionTimeout`, `tokenTtl`, `saltRounds`) and keys or codes after another word (`rowKey`, `itemKey`, `zipCode`, `errorCode`).
+
 ### R024: auth check may fail open
 
 - **Only the first code line of a catch counts,** so `logger.warn(err); return true` is missed, as is a one-line catch with several statements.
 - **Misses:** other fail-open forms (`return undefined`, `return { allowed: true }`, `res.send()`, `.catch(() => null)`, `res.locals.allowed = true`, a fallback role), a body emptied by removed lines, a `catch {` line outside the hunk's context, and files whose only check is a custom name.
 - **False alarms:** any empty or `return true` catch in a file whose patch has an auth check, even one not around the check.
+
+### R025: CORS open to every site with credentials
+
+- **Misses:** options passed in a variable (`cors(corsOptions)`) or set on unchanged lines, options objects that aren't in a `cors(` call (socket.io, Fastify plugins), origin callbacks, and an Origin check on a line before the header is set.
+- **False alarms:** a reflected `Origin` already checked against an allow-list on an earlier line, and a reflected `Origin` without credentials, which is flagged too.
 
 ### Blast radius
 

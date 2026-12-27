@@ -34,7 +34,9 @@ Other changed files, such as config, `.env`, migrations, dependency manifests, C
 | R020 | SQL built from strings | high | Code | A05 Injection | CWE-89 |
 | R021 | TLS certificate checks turned off | high | Code | A04 Cryptographic Failures | CWE-295 |
 | R022 | JWT not verified | high | Code | A07 Authentication Failures | CWE-347 |
+| R023 | `Math.random()` used for a secret | medium | Code | A04 Cryptographic Failures | CWE-338 |
 | R024 | Auth check may fail open | high | Code | A10 Mishandling of Exceptional Conditions | CWE-636 |
+| R025 | CORS open to every site with credentials | medium | Code | A01 Broken Access Control | CWE-942 |
 
 The rule table lives in `lib/diff/util/risk-scoring.ts`.
 
@@ -85,8 +87,14 @@ A call to `query(`, `execute(`, `raw(`, `unsafe(`, `$queryRawUnsafe(` or `$execu
 ### R022: JWT not verified
 `jwt.decode(` or `jsonwebtoken.decode(` in a file whose patch has no JWT verify call (`jwt.verify(`, `jsonwebtoken.verify(`, a bare `verify(` or jose's `jwtVerify(`; other `verify(` calls such as argon2's don't count, user 2026-12-26); `algorithms` set to or containing `'none'`; or `ignoreExpiration: true`. One finding per file.
 
+### R023: Math.random() used for a secret
+An added line that assigns a value with `Math.random()` in it (`=` or `:`, also after a TypeScript type) to a name whose words mark a secret: token, secret, nonce, password, passwd, pwd, otp, salt, session, csrf, xsrf, pin or apiKey, plurals included; `key` and `code` count only after another word (`resetCode`, `apiKey`), since alone they're usually a list key or a status code. In an object with several keys, the key nearest the call is read. One finding per file.
+
 ### R024: auth check may fail open
 In a file whose patch has an R002 check or a JWT verify call (user, 2026-12-26), a `catch` that returns `true`, calls `next()` (not `next(err)`) or is empty, including `.catch(() => true)` and a body on the line after `catch`. One finding per file, at an added line.
+
+### R025: CORS open to every site with credentials
+`origin: '*'` or `origin: true` together with `credentials: true`, on the same added line or in the same `cors({ … })` call written over the added lines that follow it (up to its `})`, at most 20 lines); or `Access-Control-Allow-Origin` set from the request's `Origin` header (`req.headers.origin`, `.get('origin')`, `header('Origin')`) with no `.includes(`, `.has(`, `.indexOf(` or `.test(` check on that line. One finding per file.
 
 ## Retired IDs
 
