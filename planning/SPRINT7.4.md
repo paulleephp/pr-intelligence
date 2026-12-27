@@ -27,6 +27,7 @@ A small layout release, made from `staging` (user, 2026-12-27).
 - Add a unit test for the choice function: left shorter, right shorter, a tie (right).
 - One run of `pnpm run e2e` for the changed spec, watched for hangs (AGENTS.md).
 
+**Built (#273, takoyaki, 2026-12-27), decisions beyond the brief:** `shorterColumn(left, right)` is exported from the hook as the plain function, with `MOVING_CARD_ATTR` marking the copies the measuring skips; `ResultsColumn` and `ShorterColumnState` live in `types/ui/components.ts`. No `matchMedia` listener: crossing 1024 px resizes the columns, so the `ResizeObserver` catches it; below 1024 px the last choice is kept and has no effect. The scroll position relies on the browser's scroll anchoring (a manual check). Both Files by type copies are now always rendered, even with no findings. Not changed: `PRResultsSkeleton.tsx` keeps the old fixed placement (open for the user, with `design/loading.html`).
 **Out of scope:** other cards moving, any change below 1024 px, and new cards.
 **Acceptance:** `pnpm run check`, `pnpm exec tsc --noEmit`, the test suite and one `pnpm run e2e` run pass; `results-columns.spec.ts` passes in Chromium.
 **Manual checks (user):** on a PR with many findings (e.g. fixture #14) and one with none (#1), at 1024 and 1280 px: Files by type ends the shorter column, nothing jumps after the page has loaded, and dragging the window across 1024 px or opening a finding's details in Risk indicators moves it at most once. Tab order follows what's on screen.
