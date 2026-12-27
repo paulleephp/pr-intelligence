@@ -1,0 +1,13 @@
+{
+  "id": "sql-string-concatenation",
+  "description": "Deletes an order with its id added to the SQL text with +",
+  "source": "realistic, written for S8-C2",
+  "expected": ["R020"],
+  "files": [
+    {
+      "filename": "src/orders/orders.repository.ts",
+      "status": "modified",
+      "patch": "@@ -40,6 +40,9 @@ export const ordersRepository = {\n   },\n \n+  async remove(id: string) {\n+    await db.execute('DELETE FROM orders WHERE id = ' + id)\n+  },\n }"
+    }
+  ]
+}

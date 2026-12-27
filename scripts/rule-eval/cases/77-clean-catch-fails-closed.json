@@ -1,0 +1,13 @@
+{
+  "id": "clean-catch-fails-closed",
+  "description": "Turns a permission service error into a 403 instead of passing it on",
+  "source": "realistic, written for S8-C2",
+  "expected": [],
+  "files": [
+    {
+      "filename": "src/api/projects/can-view.ts",
+      "status": "modified",
+      "patch": "@@ -6,8 +6,10 @@ export const canViewProject = async (user: User, projectId: string) => {\n   try {\n     return await permissions.hasPermission(user.id, projectId, 'view')\n   } catch (err) {\n-    throw err\n+    logger.error({ err }, 'permission check failed')\n+    return false\n   }\n }"
+    }
+  ]
+}
