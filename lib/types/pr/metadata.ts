@@ -35,6 +35,18 @@ export interface CodeAnalysis {
   cryptoAlgoPatterns: Pattern | null
   unsafeNavigation: Pattern | null
   dangerousCodeCalls: Pattern | null
+  /** R019 (S7.2-T22). */
+  fixedOAuthState: Pattern | null
+  /** R021 (S8-C2). */
+  tlsChecksOff: Pattern | null
+  /** R020 (S8-C2). */
+  sqlFromStrings: Pattern | null
+  /** R022 (S8-C2). */
+  unverifiedJwt: Pattern | null
+  /** R024 (S8-C2). */
+  failOpenCatch: Pattern | null
+  /** R023 (S8-C2). */
+  weakRandomSecret: Pattern | null
   /** R025 (S8-C2). */
   openCors: Pattern | null
 }

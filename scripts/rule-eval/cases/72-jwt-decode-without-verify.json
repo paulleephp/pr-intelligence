@@ -1,0 +1,13 @@
+{
+  "id": "jwt-decode-without-verify",
+  "description": "Reads the user id from the session token with decode, which doesn't check the signature",
+  "source": "realistic, written for S8-C2",
+  "expected": ["R022"],
+  "files": [
+    {
+      "filename": "src/middleware/current-user.ts",
+      "status": "modified",
+      "patch": "@@ -4,8 +4,8 @@ import { users } from '../users'\n \n export const currentUser = async (req: Request) => {\n   const token = req.headers.authorization?.replace('Bearer ', '')\n   if (!token) return null\n-  const payload = jwt.verify(token, config.jwtSecret) as { sub: string }\n+  const payload = jwt.decode(token) as { sub: string }\n   return users.find(payload.sub)\n }"
+    }
+  ]
+}

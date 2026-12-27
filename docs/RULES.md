@@ -30,6 +30,11 @@ Other changed files, such as config, `.env`, migrations, dependency manifests, C
 | R014 | Security-sensitive path modified | low | Path | A04, A07 (points at code to review) | — |
 | R015 | Unsafe navigation: `window.location` set from a dynamic value | high | Code | A05 Injection | CWE-79 |
 | R016 | Dangerous code execution or DOM sink | high | Code | A05 Injection | CWE-95, CWE-79, CWE-78 |
+| R019 | Hard-coded OAuth `state` or `nonce` | medium | Code | A07 Authentication Failures | CWE-352 |
+| R020 | SQL built from strings | high | Code | A05 Injection | CWE-89 |
+| R021 | TLS certificate checks turned off | high | Code | A04 Cryptographic Failures | CWE-295 |
+| R022 | JWT not verified | high | Code | A07 Authentication Failures | CWE-347 |
+| R024 | Auth check may fail open | high | Code | A10 Mishandling of Exceptional Conditions | CWE-636 |
 
 The rule table lives in `lib/diff/util/risk-scoring.ts`.
 
@@ -67,6 +72,21 @@ A write to `window.location` (`=`, `.href =`, `.assign()`, `.replace()`) whose v
 
 ### R016: dangerous code execution or DOM sink
 New `eval(…)`, `new Function(…)`, `innerHTML`/`outerHTML` writes, `document.write(…)`, or a shell command run with `exec`/`execSync` from `child_process`. One finding per file, at the first matching line that isn't an import, re-export or `require` line; if every match is one, the finding stays on the first. Type-only imports and re-exports (`import type …`, or every name marked `type`) are ignored. So a `child_process` import alone still flags the file.
+
+### R019: hard-coded OAuth state or nonce
+An added line with `state=` or `nonce=` followed by a fixed value (letters, digits, `-`, `_`; not `${…}` or a variable), on a line that also has `client_id=`, `redirect_uri=` or `response_type=`. A fixed `state` removes OAuth's login-CSRF protection, and a fixed `nonce` removes OpenID Connect's replay protection. One finding per file, at the first matching line. It doesn't check whether `state` is verified on the callback.
+
+### R020: SQL built from strings
+A call to `query(`, `execute(`, `raw(`, `unsafe(`, `$queryRawUnsafe(` or `$executeRawUnsafe(` (bare or as a method) whose SQL text starts with `SELECT`, `INSERT`, `UPDATE` or `DELETE` (any case) and is either a template literal with `${…}` or a quoted string followed by `+`. Tagged templates (`` sql`…` ``, `` Prisma.sql`…` ``) and `?` or `$1` placeholders aren't flagged. One finding per file.
+
+### R021: TLS certificate checks turned off
+`rejectUnauthorized` or `strictSSL` set to a literal `false`; `NODE_TLS_REJECT_UNAUTHORIZED` set to `0` (not compared); or `insecure: true` inside an `Agent({…})` on the same line. One finding per file.
+
+### R022: JWT not verified
+`jwt.decode(` or `jsonwebtoken.decode(` in a file whose patch has no JWT verify call (`jwt.verify(`, `jsonwebtoken.verify(`, a bare `verify(` or jose's `jwtVerify(`; other `verify(` calls such as argon2's don't count, user 2026-12-26); `algorithms` set to or containing `'none'`; or `ignoreExpiration: true`. One finding per file.
+
+### R024: auth check may fail open
+In a file whose patch has an R002 check or a JWT verify call (user, 2026-12-26), a `catch` that returns `true`, calls `next()` (not `next(err)`) or is empty, including `.catch(() => true)` and a body on the line after `catch`. One finding per file, at an added line.
 
 ## Retired IDs
 

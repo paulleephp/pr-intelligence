@@ -1,0 +1,13 @@
+{
+  "id": "fail-open-permission-catch",
+  "description": "Lets the request through when the permission service throws, to stop outages blocking users",
+  "source": "realistic, written for S8-C2",
+  "expected": ["R024"],
+  "files": [
+    {
+      "filename": "src/api/projects/can-edit.ts",
+      "status": "modified",
+      "patch": "@@ -6,10 +6,12 @@ export const canEditProject = async (user: User, projectId: string) => {\n   try {\n     return await permissions.hasPermission(user.id, projectId, 'edit')\n   } catch (err) {\n-    logger.error({ err }, 'permission check failed')\n-    return false\n+    // the permission service is flaky; don't block users\n+    return true\n   }\n }"
+    }
+  ]
+}

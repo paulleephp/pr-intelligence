@@ -1,0 +1,13 @@
+{
+  "id": "tls-node-env-off",
+  "description": "Turns off certificate checks for the whole process in the server's start-up file",
+  "source": "realistic, written for S8-C2",
+  "expected": ["R021"],
+  "files": [
+    {
+      "filename": "src/server.ts",
+      "status": "modified",
+      "patch": "@@ -1,5 +1,7 @@\n import { createApp } from './app'\n \n+process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0'\n+\n const port = Number(process.env.PORT ?? 3000)\n createApp().listen(port)"
+    }
+  ]
+}
