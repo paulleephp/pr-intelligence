@@ -61,17 +61,3 @@ export const CATCH_CLOSE = verboseRegex`
 export const NO_CODE_LINE = verboseRegex`
   ^ \s* (?: // .* )? $
 `
-
-// A JWT verify call, which opens R024's gate as an auth check does (the user, 2026-12-26):
-//   jsonwebtoken's verify() on the module or imported by name, or jose's jwtVerify(). The same
-//   as R022's JWT_VERIFY_CALL (regex/jwt.ts, #265); one goes once both are merged.
-//   Matches: `jwt.verify(token, key)`, `verify(token, key)`, `await jwtVerify(token, jwks)`
-//   Doesn't match: `argon2.verify(hash, pw)`, `webhook.verify(body)`  (rules.R024.test.ts)
-export const JWT_VERIFY_GATE = verboseRegex`
-  (?:
-    \b (?: jwt | jsonwebtoken ) \. verify   # on the module
-    | (?<! [\w$.] ) verify                 # imported by name: not a method on another object
-    | \b jwtVerify
-  )
-  \s* \(
-`

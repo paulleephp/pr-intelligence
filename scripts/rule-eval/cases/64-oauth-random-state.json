@@ -1,0 +1,13 @@
+{
+  "id": "oauth-random-state",
+  "description": "Builds the OAuth authorize URL with a fresh random state; only R001, for the auth folder, no R019",
+  "source": "realistic, written for S7.2-T22",
+  "expected": ["R001"],
+  "files": [
+    {
+      "filename": "src/auth/authorize.ts",
+      "status": "modified",
+      "patch": "@@ -4,2 +4,3 @@ export function authorizeURL(base: string, id: string, cb: string): string {\n-  return `${base}/authorize?client_id=${id}&redirect_uri=${cb}`\n+  const state = crypto.randomUUID()\n+  return `${base}/authorize?client_id=${id}&state=${state}&redirect_uri=${cb}`\n }"
+    }
+  ]
+}

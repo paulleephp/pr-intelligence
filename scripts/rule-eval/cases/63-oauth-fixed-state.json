@@ -1,0 +1,13 @@
+{
+  "id": "oauth-fixed-state",
+  "description": "Builds the single sign-on login URL with a fixed state and nonce; R001 for the sso file",
+  "source": "realistic, written for S7.2-T22",
+  "expected": ["R001", "R019"],
+  "files": [
+    {
+      "filename": "src/lib/sso.ts",
+      "status": "modified",
+      "patch": "@@ -12,3 +12,7 @@ import { getAPIURL } from './api'\n \n export function loginURL(redirectURL: string): string {\n-  return `${getAPIURL()}/users/login/`\n+  return (\n+    `${getAPIURL()}/users/login/?client_id=${oidClientID}` +\n+    `&response_type=code&state=fj8o3n7bdy1op5&nonce=13sfaed52le09&redirect_uri=${redirectURL}`\n+  )\n }"
+    }
+  ]
+}

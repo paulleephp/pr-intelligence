@@ -12,10 +12,10 @@ import {
   CATCH_FAIL_OPEN_LINE,
   CATCH_OPEN,
   FAIL_OPEN_LINE,
-  JWT_VERIFY_GATE,
   NO_CODE_LINE,
   PROMISE_CATCH_FAIL_OPEN,
 } from './regex/fail-open'
+import { JWT_VERIFY_CALL } from './regex/jwt'
 import { withLine } from './util/finding-id'
 import { matchLine } from './util/line-match'
 import { RISK_RULES } from './util/risk-scoring'
@@ -26,7 +26,7 @@ type NewLine = { number: number; text: string; added: boolean }
 const hasAuthCheck = ({ added, removed, context }: DiffHunks): boolean =>
   [...added, ...removed, ...context].some(
     (line) =>
-      Boolean(matchLine(line, AUTH_PATTERNS, AUTH_CHECK_PATTERNS)) || JWT_VERIFY_GATE.test(line),
+      Boolean(matchLine(line, AUTH_PATTERNS, AUTH_CHECK_PATTERNS)) || JWT_VERIFY_CALL.test(line),
   )
 
 // The added and unchanged lines in the new file's order. A line with no number is left out.

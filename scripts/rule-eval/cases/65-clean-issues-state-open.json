@@ -1,0 +1,13 @@
+{
+  "id": "clean-issues-state-open",
+  "description": "Lists a repository's open issues from the GitHub API",
+  "source": "realistic, written for S7.2-T22",
+  "expected": [],
+  "files": [
+    {
+      "filename": "src/github/issues.ts",
+      "status": "modified",
+      "patch": "@@ -7,1 +7,1 @@ export async function openIssues(repo: string) {\n-  const res = await fetch(`https://api.github.com/repos/${repo}/issues`)\n+  const res = await fetch(`https://api.github.com/repos/${repo}/issues?state=open&per_page=100`)"
+    }
+  ]
+}
