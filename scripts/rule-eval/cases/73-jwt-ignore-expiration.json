@@ -1,0 +1,13 @@
+{
+  "id": "jwt-ignore-expiration",
+  "description": "Accepts expired refresh tokens to stop users being signed out",
+  "source": "realistic, written for S8-C2",
+  "expected": ["R001", "R022"],
+  "files": [
+    {
+      "filename": "src/auth/refresh.ts",
+      "status": "modified",
+      "patch": "@@ -12,7 +12,7 @@ export const refresh = (token: string) => {\n-  const claims = jwt.verify(token, config.refreshSecret)\n+  const claims = jwt.verify(token, config.refreshSecret, { ignoreExpiration: true })\n   return issueTokens(claims.sub)\n }"
+    }
+  ]
+}

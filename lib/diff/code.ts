@@ -5,6 +5,7 @@ import type { CodeAnalysis, CodePatternFindings, CodeReportArg } from '@/types/p
 import { findAuthCheckChanges } from './auth-checks'
 import { CRYPTO_ALGO_PATTERNS, PASSWORD_HASHING_PATTERNS } from './change-detection'
 import { DANGEROUS_CODE_PATTERNS } from './regex/dangerous-code'
+import { JWT_DECODE, JWT_UNVERIFIED_PATTERNS, JWT_VERIFY_CALL } from './regex/jwt'
 import { UNSAFE_NAVIGATION_PATTERNS } from './regex/navigation'
 import { LITERAL_STATE_OR_NONCE, OAUTH_REQUEST_PARAM } from './regex/oauth'
 import { SQL_FROM_STRINGS } from './regex/sql'
@@ -35,6 +36,13 @@ const findCodeFinding = (
   }
   return withLine(finding, addedLineNumbers?.[hit.index])
 }
+
+// R022: decode() counts only when no verify call shows in the patch, added or unchanged lines,
+// as code often decodes a token it has verified.
+const jwtPatterns = ({ added, context }: DiffHunks): readonly RegExp[] =>
+  [...added, ...context].some((line) => JWT_VERIFY_CALL.test(line))
+    ? JWT_UNVERIFIED_PATTERNS
+    : [JWT_DECODE, ...JWT_UNVERIFIED_PATTERNS]
 
 const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePatternFindings => {
   const authPatterns = findAuthCheckChanges(hunks, filename)
@@ -88,6 +96,13 @@ const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePattern
     'R020',
     (f, m) => `SQL built from strings in ${f}: "${m}"`,
   )
+  const unverifiedJwt = findRegexFinding(
+    hunks,
+    filename,
+    jwtPatterns(hunks),
+    'R022',
+    (f, m) => `JWT not verified in ${f}: "${m}"`,
+  )
   return {
     authPatterns,
     passwordHashingPatterns,
@@ -97,6 +112,7 @@ const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePattern
     fixedOAuthState,
     tlsChecksOff,
     sqlFromStrings,
+    unverifiedJwt,
   }
 }
 
@@ -111,6 +127,7 @@ const NO_CODE_FINDINGS: CodePatternFindings = {
   fixedOAuthState: null,
   tlsChecksOff: null,
   sqlFromStrings: null,
+  unverifiedJwt: null,
 }
 
 // Runs on JS/TS files only (core.ts), and not on test or fixture files.
