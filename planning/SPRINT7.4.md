@@ -1,10 +1,10 @@
-# Release 0.8.4
+# Release 0.7.4
 
 A small layout release, made from `staging` (user, 2026-12-27).
 
-**Branch:** `release-0.8.4`, cut on 2026-12-27 from `origin/staging` at `287564e` (v0.7.3 plus #270). Task branches are `release-0.8.4-<task id>`, and their PRs target `release-0.8.4`. Already on it: #270. In review: #271 (`scripts/e2e.mjs` runs Playwright without `pnpm exec`, so Ctrl+C frees port 3210).
+**Branch:** `release-0.7.4`, cut on 2026-12-27 from `origin/staging` at `287564e` (v0.7.3 plus #270). Task branches are `release-0.7.4-<task id>`, and their PRs target `release-0.7.4`. Already on it: #270. Merged: #271 (`scripts/e2e.mjs` runs Playwright without `pnpm exec`, so Ctrl+C frees port 3210).
 
-## S8.4-T1. Results grid: Files by type goes in the shorter column, measured in the browser (galbi designs D30, then takoyaki; tests kimchi; S); asked by the user, 2026-12-27
+## S7.4-T1. Results grid: Files by type goes in the shorter column, measured in the browser (galbi designs D30, then takoyaki; tests kimchi; S); asked by the user, 2026-12-27
 **Why (user, 2026-12-27):** since #232, #240 and #248 (2026-12-25) the findings cards are taller. With fixture #14 at 1024 px, Files by type ends the left column, which was already the taller one, and the right column ends 270 px short when the most it may be short is 207 px (the card plus the gap). `e2e/results-columns.spec.ts:65` now fails in Chromium. S7.2-T8's fixed rule (Files by type goes left when Files by severity is shown, "no masonry and no height measuring", #213) can't keep up with the card heights. **The user reverses it:** from 1024 px, Files by type goes in whichever column is shorter without it, measured in the browser ("true masonry").
 
 **The rule:**

@@ -162,5 +162,5 @@ Update the AI section prototypes from D2 and D18 (`design/ai-assessment.html`, `
 
 *Shipped or closed; brief trimmed (2026-12-26). Status: merged (#246; built #248). Full text: `git show 99262e5:planning/DESIGN-TASKS.md`.*
 
-## D30. Results grid: Files by type in the shorter column, measured (Release 0.8.4, S8.4-T1) (galbi, XS; build takoyaki); asked by the user, 2026-12-27
-Brief: `planning/SPRINT8.4.md` S8.4-T1. Update the prototype note in `design/grid-states.html` to the new rule and add a sample where Files by type moves to the right column because the left one is taller. PR into `release-0.8.4` from `release-0.8.4-d30`.
+## D30. Results grid: Files by type in the shorter column, measured (Release 0.7.4, S7.4-T1) (galbi, XS; build takoyaki); asked by the user, 2026-12-27
+Brief: `planning/SPRINT7.4.md` S7.4-T1. Update the prototype note in `design/grid-states.html` to the new rule and add a sample where Files by type moves to the right column because the left one is taller. PR into `release-0.7.4` from `release-0.7.4-d30`.
