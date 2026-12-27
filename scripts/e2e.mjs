@@ -7,7 +7,12 @@
 // (AGENTS.md).
 
 import { spawn } from 'node:child_process'
+import { createRequire } from 'node:module'
 import { constants } from 'node:os'
+
+// Playwright's CLI, run with this Node. Not `pnpm exec`: on Ctrl+C pnpm kills its child before
+// Playwright has stopped the dev server, so the next run finds the port still in use.
+const PLAYWRIGHT_CLI = createRequire(import.meta.url).resolve('@playwright/test/cli')
 
 // Shells report a run killed by a signal as 128 plus the signal's number (130 for Ctrl+C).
 const SIGNAL_EXIT_BASE = 128
@@ -20,8 +25,8 @@ if (live) delete env.E2E_RECORDINGS
 else env.E2E_RECORDINGS = '1'
 
 const runner = spawn(
-  'pnpm',
-  ['exec', 'playwright', 'test', ...args.filter((arg) => arg !== '--live')],
+  process.execPath,
+  [PLAYWRIGHT_CLI, 'test', ...args.filter((arg) => arg !== '--live')],
   {
     stdio: 'inherit',
     env,
