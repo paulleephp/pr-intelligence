@@ -88,8 +88,8 @@ Follow-up to S7.2-T24, which made R007 check only the known token formats in tes
 - **Data uploaded** to the private Hugging Face dataset (user, 2026-12-26), with each private key's body redacted (`...[REDACTED]...`) first: the saved S8-C4 data holds no key text.
 
 ## S8-C5. Diagram: the code-rules box in `docs/architecture.svg` (boba; XS); asked by the user, 2026-12-27
-Rule PRs don't touch the diagram (user, 2026-12-27; #263–#268 had svg commits undone). Once R020–R025 have all merged, update the code-rules box in `docs/architecture.svg` in one PR: add R020, R021, R022, R023, R024 and R025 (R019 is already in it, from #243). Keep the box readable at its current size.
-**Blocked by:** #263, #264, #265, #266, #267, #268 merging.
+Rule PRs don't touch the diagram (user, 2026-12-27; #263–#268 had svg commits undone). Once R020–R025 have all merged, update the code-rules box in `docs/architecture.svg` in one PR: add R020, R021, R022, R023, R024 and R025 (R019 is already in it, from #243). Keep the box readable at its current size. **Changed by the user (2026-12-27):** the box names what the rules cover instead of IDs ("auth · crypto · tokens · TLS" / "injection · unsafe sinks · CORS"); whether the path-rules box follows is open. PR: #269, with banh-mi for re-check.
+**Blocked by:** nothing (#263–#268 merged).
 
 ## S8-D1. Home page: "Why PR Intelligence" section (galbi designs, then takoyaki; mochi words the copy with the user); queued by the user, 2026-12-25 — **not started: the user is still reading the Part 2 results**
 Where PR Intelligence differs from LLM review bots. The user's source points:
