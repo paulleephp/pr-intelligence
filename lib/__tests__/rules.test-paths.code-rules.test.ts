@@ -1,7 +1,7 @@
 /**
- * No code rule (R002, R012, R013, R015, R016, R019, R020, R021, R022) runs on test or fixture
- * files (S7.2-T24, the user, 2026-12-25): their code doesn't run in production, and their strings
- * quote the code the rules look for. The same lines in src/ still fire.
+ * No code rule (R002, R012, R013, R015, R016, R019–R024) runs on test or fixture files (S7.2-T24,
+ * the user, 2026-12-25): their code doesn't run in production, and their strings quote the code
+ * the rules look for. The same lines in src/ still fire.
  */
 import { describe, expect, it } from 'vitest'
 import { codeRuleIds, FIXTURE_PATHS } from './fixtures/rules'
@@ -25,6 +25,8 @@ const LINES: [string, string][] = [
   ['R020', "+db.query('DELETE FROM t WHERE id = ' + id);"],
   ['R021', '+opts.rejectUnauthorized = false;'],
   ['R022', '+const claims = jwt.decode(token);'],
+  ['R023', '+const token = Math.random().toString(36);'],
+  ['R024', "+if (!user.hasPermission('admin')) return deny();\n+} catch (e) { return true }"],
 ]
 
 describe('code rules in test paths', () => {

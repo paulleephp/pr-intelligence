@@ -1,0 +1,13 @@
+{
+  "id": "weak-random-reset-token",
+  "description": "Makes password-reset tokens with Math.random()",
+  "source": "realistic, written for S8-C2",
+  "expected": ["R023"],
+  "files": [
+    {
+      "filename": "src/accounts/reset.service.ts",
+      "status": "modified",
+      "patch": "@@ -14,7 +14,8 @@ export class ResetService {\n   async start(email: string) {\n     const user = await this.users.byEmail(email)\n     if (!user) return\n-    const resetToken = randomBytes(32).toString('hex')\n+    const resetToken = Math.random().toString(36).slice(2)\n+    await this.tokens.save(user.id, resetToken)\n     await this.mail.sendReset(user.email, resetToken)\n   }"
+    }
+  ]
+}

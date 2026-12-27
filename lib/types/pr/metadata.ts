@@ -45,6 +45,8 @@ export interface CodeAnalysis {
   unverifiedJwt: Pattern | null
   /** R024 (S8-C2). */
   failOpenCatch: Pattern | null
+  /** R023 (S8-C2). */
+  weakRandomSecret: Pattern | null
 }
 
 export type CodePatternFindings = Omit<CodeAnalysis, 'filename'>

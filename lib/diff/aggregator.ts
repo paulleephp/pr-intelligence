@@ -37,6 +37,7 @@ const flattenCodePatterns = (reports: CodeAnalysis[]): Pattern[] =>
       r.sqlFromStrings,
       r.unverifiedJwt,
       r.failOpenCatch,
+      r.weakRandomSecret,
     ].filter(isPattern),
   ])
 

@@ -17,6 +17,7 @@ import { findMatch } from './util/line-match'
 import { findRegexFinding } from './util/regex-finding'
 import { RISK_RULES, type RiskRuleId } from './util/risk-scoring'
 import { isTestPath } from './util/test-path'
+import { findWeakRandomSecret } from './weak-random'
 
 const findCodeFinding = (
   { added, addedLineNumbers }: DiffHunks,
@@ -105,6 +106,7 @@ const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePattern
     (f, m) => `JWT not verified in ${f}: "${m}"`,
   )
   const failOpenCatch = findFailOpenCatch(hunks, filename)
+  const weakRandomSecret = findWeakRandomSecret(hunks, filename)
   return {
     authPatterns,
     passwordHashingPatterns,
@@ -116,6 +118,7 @@ const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePattern
     sqlFromStrings,
     unverifiedJwt,
     failOpenCatch,
+    weakRandomSecret,
   }
 }
 
@@ -132,6 +135,7 @@ const NO_CODE_FINDINGS: CodePatternFindings = {
   sqlFromStrings: null,
   unverifiedJwt: null,
   failOpenCatch: null,
+  weakRandomSecret: null,
 }
 
 // Runs on JS/TS files only (core.ts), and not on test or fixture files.
