@@ -46,7 +46,7 @@ export const authChecks = (patch: string, filename?: string) => code(patch, file
 /** R002's first finding for one patch, for a patch with a single check. */
 export const authCheck = (patch: string, filename?: string) => authChecks(patch, filename)[0]
 
-/** Rule IDs of the line-based code findings (R002, R012, R013, R015, R016, R019, R020, R021, R022, R024, R023) for one patch. */
+/** Rule IDs of the line-based code findings (R002, R012, R013, R015, R016, R019–R024) for one patch. */
 export const codeRuleIds = (patch: string, filename?: string) => {
   const r = code(patch, filename)
   return [
