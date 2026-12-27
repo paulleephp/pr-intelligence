@@ -4,6 +4,7 @@ import type { Pattern } from '@/types/diff/pattern'
 import type { CodeAnalysis, CodePatternFindings, CodeReportArg } from '@/types/pr/metadata'
 import { findAuthCheckChanges } from './auth-checks'
 import { CRYPTO_ALGO_PATTERNS, PASSWORD_HASHING_PATTERNS } from './change-detection'
+import { findOpenCors } from './cors'
 import { findFailOpenCatch } from './fail-open'
 import { DANGEROUS_CODE_PATTERNS } from './regex/dangerous-code'
 import { JWT_DECODE, JWT_UNVERIFIED_PATTERNS, JWT_VERIFY_CALL } from './regex/jwt'
@@ -107,6 +108,7 @@ const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePattern
   )
   const failOpenCatch = findFailOpenCatch(hunks, filename)
   const weakRandomSecret = findWeakRandomSecret(hunks, filename)
+  const openCors = findOpenCors(hunks, filename)
   return {
     authPatterns,
     passwordHashingPatterns,
@@ -119,6 +121,7 @@ const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePattern
     unverifiedJwt,
     failOpenCatch,
     weakRandomSecret,
+    openCors,
   }
 }
 
@@ -136,6 +139,7 @@ const NO_CODE_FINDINGS: CodePatternFindings = {
   unverifiedJwt: null,
   failOpenCatch: null,
   weakRandomSecret: null,
+  openCors: null,
 }
 
 // Runs on JS/TS files only (core.ts), and not on test or fixture files.

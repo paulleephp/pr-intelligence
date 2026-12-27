@@ -1,0 +1,13 @@
+{
+  "id": "cors-reflected-origin",
+  "description": "Echoes the caller's Origin header back in a hand-written CORS middleware",
+  "source": "realistic, written for S8-C2",
+  "expected": ["R025"],
+  "files": [
+    {
+      "filename": "src/middleware/cors.ts",
+      "status": "modified",
+      "patch": "@@ -1,6 +1,8 @@\n export const corsHeaders = (req: Request, res: Response, next: NextFunction) => {\n-  res.setHeader('Access-Control-Allow-Origin', config.webUrl)\n+  res.setHeader('Access-Control-Allow-Origin', req.headers.origin ?? '*')\n+  res.setHeader('Access-Control-Allow-Credentials', 'true')\n+  res.setHeader('Vary', 'Origin')\n   next()\n }"
+    }
+  ]
+}

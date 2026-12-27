@@ -1,0 +1,13 @@
+{
+  "id": "clean-cors-allow-list",
+  "description": "Allows a list of known origins with credentials",
+  "source": "realistic, written for S8-C2",
+  "expected": [],
+  "files": [
+    {
+      "filename": "src/app.ts",
+      "status": "modified",
+      "patch": "@@ -12,7 +12,10 @@ const app = express()\n \n app.use(express.json())\n-app.use(cors({ origin: config.webUrl }))\n+app.use(cors({\n+  origin: [config.webUrl, config.adminUrl],\n+  credentials: true,\n+}))\n \n app.use('/api', routes)"
+    }
+  ]
+}

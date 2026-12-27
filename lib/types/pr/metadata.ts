@@ -47,6 +47,8 @@ export interface CodeAnalysis {
   failOpenCatch: Pattern | null
   /** R023 (S8-C2). */
   weakRandomSecret: Pattern | null
+  /** R025 (S8-C2). */
+  openCors: Pattern | null
 }
 
 export type CodePatternFindings = Omit<CodeAnalysis, 'filename'>

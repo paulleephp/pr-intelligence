@@ -1,5 +1,5 @@
 /**
- * Code-pattern rules (R002, R012, R013, R015, R016, R019–R024), and since S7-T22 every rule, only
+ * Code-pattern rules (R002, R012, R013, R015, R016, R019–R025), and since S7-T22 every rule, only
  * run on JS/TS files (JS_TS_FILE_PATTERN).
  */
 import { describe, expect, it } from 'vitest'
@@ -23,9 +23,10 @@ describe('code-pattern rules run on JS/TS files only', () => {
     'R022',
     'R023',
     'R024',
+    'R025',
   ]
   const ONE_OF_EACH = [
-    '@@ -1,1 +1,10 @@',
+    '@@ -1,1 +1,11 @@',
     '-if (!user.hasPermission(req)) {', // R002 (removed auth check)
     '+const h = md5(x);', // R012
     '+await bcrypt.hash(pw, 10);', // R013
@@ -37,6 +38,7 @@ describe('code-pattern rules run on JS/TS files only', () => {
     '+const claims = jwt.decode(token);', // R022
     '+const token = Math.random().toString(36);', // R023
     '+} catch (e) { return true }', // R024, with R002's check above
+    '+app.use(cors({ origin: true, credentials: true }));', // R025
   ].join('\n')
 
   it('reports R016 for eval( in a .tsx file', () => {
@@ -58,7 +60,7 @@ describe('code-pattern rules run on JS/TS files only', () => {
     'src/a.cts',
     'types/global.d.ts',
     'src/App.TSX',
-  ])('runs all eleven code-pattern rules on %s', (filename) => {
+  ])('runs all twelve code-pattern rules on %s', (filename) => {
     expect(analyzedRuleIds(filename, ONE_OF_EACH)).toEqual(
       expect.arrayContaining(CODE_PATTERN_RULES),
     )

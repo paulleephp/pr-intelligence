@@ -78,6 +78,12 @@ export const RISK_RULES = {
     condition: 'Math.random() used for a secret',
     severity: Severity.Medium,
   },
+  // Medium (the user, 2026-12-26, S8-C2): any site can read signed-in responses, OWASP A01,
+  // CWE-942.
+  R025: {
+    condition: 'CORS open to every site with credentials',
+    severity: Severity.Medium,
+  },
 } as const
 
 export const SEVERITY_RANK: Record<PatternSeverity, number> = {

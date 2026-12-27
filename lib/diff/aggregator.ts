@@ -38,6 +38,7 @@ const flattenCodePatterns = (reports: CodeAnalysis[]): Pattern[] =>
       r.unverifiedJwt,
       r.failOpenCatch,
       r.weakRandomSecret,
+      r.openCors,
     ].filter(isPattern),
   ])
 
