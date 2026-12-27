@@ -1,5 +1,5 @@
 /**
- * No code rule (R002, R012, R013, R015, R016, R019–R024) runs on test or fixture files (S7.2-T24,
+ * No code rule (R002, R012, R013, R015, R016, R019–R025) runs on test or fixture files (S7.2-T24,
  * the user, 2026-12-25): their code doesn't run in production, and their strings quote the code
  * the rules look for. The same lines in src/ still fire.
  */
@@ -27,6 +27,7 @@ const LINES: [string, string][] = [
   ['R022', '+const claims = jwt.decode(token);'],
   ['R023', '+const token = Math.random().toString(36);'],
   ['R024', "+if (!user.hasPermission('admin')) return deny();\n+} catch (e) { return true }"],
+  ['R025', '+app.use(cors({ origin: true, credentials: true }));'],
 ]
 
 describe('code rules in test paths', () => {
