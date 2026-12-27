@@ -14,6 +14,7 @@ A small layout release, made from `staging` (user, 2026-12-27).
 - **Keep the S7.2-T8 approach to placement:** Files by type is rendered once per place, with the copy that isn't used hidden with `display: none`, so screen readers and Tab follow the screen. No CSS `order`, grid placement or absolute positioning. Only one copy is ever shown.
 - **Below 1024 px nothing changes:** one column in the D16 order, Files by type last.
 - **The prerendered pages** (home, 404) have no results grid, so they're unaffected. A result loaded without JavaScript isn't a case: the results need JS.
+- **From D30 (galbi, #272):** measure each column down to its last card other than Files by type, so moving the card doesn't change the next measurement and nothing loops; round the heights (`Math.round`) before comparing. If the script hasn't run, the right copy shows.
 - Keep the measuring in a small hook of its own (e.g. `app/components/_lib/use-shorter-column.ts`, beside `use-help-popup.ts`), and keep the choice itself (two heights in, a column out) in a plain function the tests can call without a browser.
 
 **D30 (galbi, `design/` only):** update the prototype note in `design/grid-states.html` (and `analysis.html` if it says the same) to the new rule, with a sample that shows Files by type moving to the right column when the left one is taller. A small script in the prototype may do the measuring, as `design/sample.js` does for other states. banh-mi reviews it against this brief, and the user's merge approves the design.
