@@ -26,7 +26,7 @@
   <!-- 2. GitHub -->
   <rect class="box" x="40" y="126" width="640" height="60" rx="10"/>
   <text class="h" x="360" y="151" text-anchor="middle">GitHub API (Octokit)</text>
-  <text class="s" x="360" y="171" text-anchor="middle">PR metadata · changed files with their patches (up to 3,000 files)</text>
+  <text class="s" x="360" y="171" text-anchor="middle">PR metadata · changed files with their patches (up to 300 files)</text>
   <line class="flow" x1="360" y1="186" x2="360" y2="208"/>
 
   <!-- 3. Engine -->
@@ -37,23 +37,23 @@
   <text class="h2" x="360" y="275" text-anchor="middle">Diff parser: added and removed lines, with line numbers</text>
 
   <rect class="inner" x="60" y="304" width="192" height="86" rx="8"/>
-  <text class="h2" x="156" y="328" text-anchor="middle">Path rules (any file)</text>
-  <text class="s" x="156" y="350" text-anchor="middle">R001 R003 R004 R006</text>
-  <text class="s" x="156" y="368" text-anchor="middle">R010 R011 R014 R018</text>
+  <text class="h2" x="156" y="328" text-anchor="middle">Path rules (JS/TS only)</text>
+  <text class="s" x="156" y="350" text-anchor="middle">auth files · security paths</text>
+  <text class="s" x="156" y="368" text-anchor="middle">test files removed</text>
 
   <rect class="inner" x="264" y="304" width="192" height="86" rx="8"/>
   <text class="h2" x="360" y="328" text-anchor="middle">Code rules (JS/TS only)</text>
-  <text class="s" x="360" y="350" text-anchor="middle">R002 R012 R013</text>
-  <text class="s" x="360" y="368" text-anchor="middle">R015 R016 R019</text>
+  <text class="s" x="360" y="350" text-anchor="middle">auth · crypto · tokens · TLS</text>
+  <text class="s" x="360" y="368" text-anchor="middle">injection · unsafe sinks · CORS</text>
 
   <rect class="inner" x="468" y="304" width="192" height="86" rx="8"/>
-  <text class="h2" x="564" y="328" text-anchor="middle">Content (any text file)</text>
-  <text class="s" x="564" y="350" text-anchor="middle">R005 deps · R007 secrets</text>
-  <text class="s" x="564" y="368" text-anchor="middle">R009 production config</text>
+  <text class="h2" x="564" y="328" text-anchor="middle">Secrets and size (JS/TS)</text>
+  <text class="s" x="564" y="350" text-anchor="middle">keys · tokens · passwords</text>
+  <text class="s" x="564" y="368" text-anchor="middle">review size of the whole PR</text>
 
   <rect class="inner" x="60" y="402" width="294" height="44" rx="8"/>
   <text class="h2" x="207" y="420" text-anchor="middle">Categories and statistics</text>
-  <text class="s" x="207" y="437" text-anchor="middle">file types · lines added and removed</text>
+  <text class="s" x="207" y="437" text-anchor="middle">file types · lines · other files to review</text>
 
   <rect class="inner" x="366" y="402" width="294" height="44" rx="8"/>
   <text class="h2" x="513" y="420" text-anchor="middle">Blast radius</text>
