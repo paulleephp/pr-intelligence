@@ -65,6 +65,18 @@ Only JavaScript and TypeScript files are scanned. Other changed files (config, `
 - **Only literal values:** `rejectUnauthorized: !isDev`, a variable holding `false` or an env-driven value isn't flagged; a literal off inside a dev-only branch is, on purpose.
 - **Misses:** a key and value on different lines, `checkServerIdentity: () => undefined`, `insecure: true` outside an `Agent(` call on that line (`new HttpsAgent({ insecure: true })`), and the setting in `.env` or `package.json` scripts (not JS/TS).
 
+### R022: JWT not verified
+
+- **Patch only:** a verify elsewhere in the file, outside the changed hunks, doesn't count, so `decode(` can be flagged in a file that verifies. A bare `verify(` that isn't jsonwebtoken's still counts.
+- **Misses:** `decode` imported by name (`import { decode } from 'jsonwebtoken'`), jose's `decodeJwt(`, and options or algorithm lists split over lines. Client-side `jwtDecode()` isn't flagged, on purpose.
+- **False alarms:** `algorithm: 'none'` outside JWT code, such as a compression or cache option.
+
+### R024: auth check may fail open
+
+- **Only the first code line of a catch counts,** so `logger.warn(err); return true` is missed, as is a one-line catch with several statements.
+- **Misses:** other fail-open forms (`return undefined`, `return { allowed: true }`, `res.send()`, `.catch(() => null)`, `res.locals.allowed = true`, a fallback role), a body emptied by removed lines, a `catch {` line outside the hunk's context, and files whose only check is a custom name.
+- **False alarms:** any empty or `return true` catch in a file whose patch has an auth check, even one not around the check.
+
 ### Blast radius
 
 - Lockfiles, snapshots, assets, binaries, empty files, pure renames and permission-only changes don't count.
