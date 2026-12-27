@@ -4,6 +4,7 @@ import type { Pattern } from '@/types/diff/pattern'
 import type { CodeAnalysis, CodePatternFindings, CodeReportArg } from '@/types/pr/metadata'
 import { findAuthCheckChanges } from './auth-checks'
 import { CRYPTO_ALGO_PATTERNS, PASSWORD_HASHING_PATTERNS } from './change-detection'
+import { findFailOpenCatch } from './fail-open'
 import { DANGEROUS_CODE_PATTERNS } from './regex/dangerous-code'
 import { JWT_DECODE, JWT_UNVERIFIED_PATTERNS, JWT_VERIFY_CALL } from './regex/jwt'
 import { UNSAFE_NAVIGATION_PATTERNS } from './regex/navigation'
@@ -103,6 +104,7 @@ const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePattern
     'R022',
     (f, m) => `JWT not verified in ${f}: "${m}"`,
   )
+  const failOpenCatch = findFailOpenCatch(hunks, filename)
   return {
     authPatterns,
     passwordHashingPatterns,
@@ -113,6 +115,7 @@ const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePattern
     tlsChecksOff,
     sqlFromStrings,
     unverifiedJwt,
+    failOpenCatch,
   }
 }
 
@@ -128,6 +131,7 @@ const NO_CODE_FINDINGS: CodePatternFindings = {
   tlsChecksOff: null,
   sqlFromStrings: null,
   unverifiedJwt: null,
+  failOpenCatch: null,
 }
 
 // Runs on JS/TS files only (core.ts), and not on test or fixture files.

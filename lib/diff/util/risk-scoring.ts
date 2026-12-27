@@ -67,6 +67,12 @@ export const RISK_RULES = {
     condition: 'JWT not verified',
     severity: Severity.High,
   },
+  // High (the user, 2026-12-26, S8-C2): a failed auth check lets the request through, OWASP
+  // A10, CWE-636.
+  R024: {
+    condition: 'Auth check may fail open',
+    severity: Severity.High,
+  },
 } as const
 
 export const SEVERITY_RANK: Record<PatternSeverity, number> = {

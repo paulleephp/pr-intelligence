@@ -43,6 +43,8 @@ export interface CodeAnalysis {
   sqlFromStrings: Pattern | null
   /** R022 (S8-C2). */
   unverifiedJwt: Pattern | null
+  /** R024 (S8-C2). */
+  failOpenCatch: Pattern | null
 }
 
 export type CodePatternFindings = Omit<CodeAnalysis, 'filename'>

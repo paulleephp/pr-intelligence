@@ -1,0 +1,13 @@
+{
+  "id": "fail-open-middleware-next",
+  "description": "Calls next() when the role check throws in an Express middleware",
+  "source": "realistic, written for S8-C2",
+  "expected": ["R002", "R024"],
+  "files": [
+    {
+      "filename": "src/api/middleware/require-role.ts",
+      "status": "modified",
+      "patch": "@@ -3,9 +3,11 @@ export const requireRole = (role: string) => async (req, res, next) => {\n   try {\n-    await checkRole(req.user, role)\n+    if (!(await hasRole(req.user, role))) return res.status(403).end()\n     next()\n-  } catch (err) {\n-    next(err)\n-  }\n+  } catch (err) {\n+    next()\n+  }\n }"
+    }
+  ]
+}
