@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { ResultsColumn, ShorterColumnState } from '@/types/ui/components'
 
-// The results grid has two columns from 1024 px (RESULTS_GRID, Tailwind's lg).
-const TWO_COLUMNS_QUERY = '(min-width: 1024px)'
+// The results grid has two columns from Tailwind's lg (RESULTS_GRID): 64rem, 1024 px at the
+// default font size. In rem, so it matches the grid whatever the browser's font size.
+const TWO_COLUMNS_QUERY = '(min-width: 64rem)'
 
 /** Marks each copy of the card that moves (Files by type), so the measuring skips it. */
 export const MOVING_CARD_ATTR = 'data-moving-card'
