@@ -122,6 +122,10 @@
                       "**/lib/response"
                     ],
                     "message": "Server-only code: the frontend gets it through the API response. Shared types go in lib/types, shared values in lib/shared."
+                  },
+                  {
+                    "group": ["./**/../**", "../**/../**", "@/**/../**"],
+                    "message": "A path that steps back in (a/../b) can hide a server import from the patterns above: write it without the extra .. or with @/."
                   }
                 ]
               }
@@ -203,6 +207,10 @@
                       "../response"
                     ],
                     "message": "Server-only code: the frontend gets it through the API response. Shared types go in lib/types, shared values in lib/shared."
+                  },
+                  {
+                    "group": ["./**/../**", "../**/../**", "@/**/../**"],
+                    "message": "A path that steps back in (a/../b) can hide a server import from the patterns above: write it without the extra .. or with @/."
                   }
                 ]
               }
@@ -212,9 +220,10 @@
       }
     },
     {
-      // S8-C6: the same for lib/types, but with @/ and lib/ paths only: inside lib/types a
-      // relative ./diff or ../diff means lib/types/diff, which is allowed.
-      "includes": ["lib/types/**", "!**/__tests__/**"],
+      // S8-C6, S8-C7: the same for lib/types and the root types/ folder, but with @/ and lib/
+      // paths only: inside them a relative ./diff or ../diff means a types folder, which is
+      // allowed.
+      "includes": ["lib/types/**", "types/**", "!**/__tests__/**"],
       "linter": {
         "rules": {
           "style": {
@@ -252,6 +261,10 @@
                       "**/lib/response"
                     ],
                     "message": "Server-only code: the frontend gets it through the API response. Shared types go in lib/types, shared values in lib/shared."
+                  },
+                  {
+                    "group": ["./**/../**", "../**/../**", "@/**/../**"],
+                    "message": "A path that steps back in (a/../b) can hide a server import from the patterns above: write it without the extra .. or with @/."
                   }
                 ]
               }
