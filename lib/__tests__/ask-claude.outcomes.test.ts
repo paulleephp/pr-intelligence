@@ -92,7 +92,9 @@ describe('the 3-per-rule cap', () => {
     expect(outcomes(result)).toEqual({ a1: 'sent', a2: 'not-sent-limit', b1: 'sent', c1: 'sent' })
   })
 
-  it('caps each rule on its own, even in one area', () => {
+  // 12 findings in all: the cap is per rule, not per prompt or area. Each of these rules has its
+  // own area since R11, R14 and R16 were renamed (the user, 2026-12-28).
+  it('caps each rule on its own', () => {
     const rules = ['R02', 'R11', 'R14', 'R16']
     const findings = rules.flatMap((ruleId) =>
       [1, 2, 3].map((line) => finding(ruleId, 'src/a.ts', line, `${ruleId}-${line}`)),
@@ -100,7 +102,7 @@ describe('the 3-per-rule cap', () => {
     const result = ask([redirect('src/a.ts', 3)], findings)
 
     expect(Object.values(outcomes(result)).every((o) => o === 'sent')).toBe(true)
-    expect(requestOf(result).areas).toHaveLength(1)
+    expect(requestOf(result).areas).toHaveLength(rules.length)
   })
 })
 

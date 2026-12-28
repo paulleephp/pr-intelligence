@@ -98,12 +98,13 @@ describe('areas', () => {
   })
 
   it.each([
-    ['R11', 'authentication and authorization'],
+    ['R02', 'authentication and authorization'],
+    ['R11', 'OAuth login (state and nonce)'],
     ['R12', 'database queries'],
     ['R13', 'TLS and certificates'],
-    ['R14', 'authentication and authorization'],
+    ['R14', 'token verification (JWT)'],
     ['R15', 'randomness for secrets'],
-    ['R16', 'authentication and authorization'],
+    ['R16', 'error handling around auth checks'],
     ['R17', 'cross-origin access (CORS)'],
   ])('puts %s in %s', (ruleId, area) => {
     expect(areaOf(ruleId)).toBe(area)
