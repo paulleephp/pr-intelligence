@@ -1,3 +1,4 @@
+import type { AskClaudePromptResponse } from '@/lib/types/llm/ask-claude'
 import type { PRAnalysisResponse } from '@/lib/types/pr/metadata'
 import type { PRMetadata } from '@/types/pr/metdata'
 import type { ApiEndpoint, ApiRequestOptions, ApiResult, ResponseSchema } from '@/types/ui/api'
@@ -7,6 +8,7 @@ import {
   API_TIMEOUT_MS,
   JSON_CONTENT_TYPE,
 } from './api-constants'
+import { askClaudePromptSchema } from './schemas/ask-claude'
 import { errorBodySchema } from './schemas/common'
 import { prAnalysisResponseSchema } from './schemas/pr-analysis'
 import { prMetadataSchema } from './schemas/pr-metadata'
@@ -83,4 +85,12 @@ export function fetchPrAnalysis(
   options?: ApiRequestOptions,
 ): Promise<ApiResult<PRAnalysisResponse>> {
   return fetchPrData(API_ENDPOINTS.PR_ANALYSIS, url, prAnalysisResponseSchema, options)
+}
+
+/** The "Ask Claude" prompt, built on the server (S7-T3); never cached. */
+export function fetchAskClaudePrompt(
+  url: string,
+  options?: ApiRequestOptions,
+): Promise<ApiResult<AskClaudePromptResponse>> {
+  return fetchPrData(API_ENDPOINTS.ASK_CLAUDE, url, askClaudePromptSchema, options)
 }

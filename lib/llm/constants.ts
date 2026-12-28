@@ -1,14 +1,15 @@
 // "Ask Claude" (S7-T1; the user, 2026-12-28) and the AI eval's Part 2 build the same message.
 // These limits are the app's; the eval keeps its own cap (scripts/ai-eval/part2/constants.ts).
 
-/** At most this many findings of one rule go into the prompt, spread across files. */
-export const MAX_FINDINGS_PER_RULE = 3
+import { MAX_PROMPT_BYTES } from '@/lib/shared/ask-claude-limits'
+import type { AskClaudeReason } from '@/lib/types/llm/ask-claude'
 
-/** A prompt over this many UTF-8 bytes isn't offered, and nothing is trimmed to fit. */
-export const MAX_PROMPT_BYTES = 50_000
-
-/** Up to about this many characters the prompt goes in the Claude link (`q=`). */
-export const MAX_LINK_CHARS = 14_000
+// The limits the page also needs live in shared code (S8-C6).
+export {
+  MAX_FINDINGS_PER_RULE,
+  MAX_LINK_CHARS,
+  MAX_PROMPT_BYTES,
+} from '@/lib/shared/ask-claude-limits'
 
 /** The PR description is cut at this many characters. */
 export const MAX_DESCRIPTION_CHARS = 1_000
@@ -31,3 +32,10 @@ export const MAX_OTHER_FILES = 10
 
 /** At most this many files in the PR's file list. */
 export const MAX_LISTED_FILES = 100
+
+/** The route's message for each reason it builds no prompt (S7-T3). */
+export const ASK_CLAUDE_REFUSALS: Readonly<Record<AskClaudeReason, string>> = {
+  'private-repo': 'This PR is in a private repository, so no prompt is built for it.',
+  'nothing-eligible': "None of this PR's findings can go in a prompt for Claude.",
+  'too-large': `The prompt would be over ${MAX_PROMPT_BYTES / 1_000} KB, so it isn't offered.`,
+}

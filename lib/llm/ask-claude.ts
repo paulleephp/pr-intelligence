@@ -15,10 +15,16 @@ import { MAX_FINDINGS_PER_RULE, MAX_PROMPT_BYTES, SNIPPET_CONTEXT } from './cons
 import { decideFindings, filesWithSecretFindings, numberSendable } from './decide'
 import { OUTCOMES } from './outcomes'
 import { toPrText } from './pr-text'
-import { messageFor } from './prompt'
+import { type AnswerFormat, messageFor, PROMPT_VERSIONS } from './prompt'
 import { buildRequest } from './request'
 
 export { toPreview } from './preview'
+
+// A person reads the answer in Claude, so it comes as plain text (prompt 7; the user, 2026-12-28).
+const ANSWER_FORMAT: AnswerFormat = 'plain-text'
+
+/** The version of the prompt "Ask Claude" builds. */
+export const ASK_CLAUDE_PROMPT_VERSION = PROMPT_VERSIONS[ANSWER_FORMAT]
 
 const utf8 = new TextEncoder()
 
@@ -51,7 +57,7 @@ const outcomesOf = (
 
 // Over MAX_PROMPT_BYTES the prompt isn't offered, and nothing is trimmed to fit.
 const promptOrTooLarge = (request: PrRequest, findings: FindingEligibility[]): AskClaude => {
-  const prompt = messageFor(request, { context: SNIPPET_CONTEXT })
+  const prompt = messageFor(request, { answerFormat: ANSWER_FORMAT, context: SNIPPET_CONTEXT })
   const size = { promptBytes: utf8.encode(prompt).length, promptChars: prompt.length }
   if (size.promptBytes > MAX_PROMPT_BYTES) return { reason: 'too-large', ...size, findings }
   return { prompt, ...size, findings }

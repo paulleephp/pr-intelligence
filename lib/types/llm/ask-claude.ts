@@ -5,6 +5,7 @@ export const ASK_CLAUDE_OUTCOMES = [
   'deterministic',
   'excluded-file',
   'excluded-test',
+  'line-not-found',
   'possible-secret',
   'not-sent-limit',
 ] as const
@@ -50,4 +51,20 @@ export interface AskClaudePreview extends Partial<PromptSize> {
   available: boolean
   reason?: AskClaudeReason
   findings: FindingEligibility[]
+}
+
+/** GET /api/pr/ask-claude's answer: the prompt to copy, its size and its version (S7-T3). */
+export interface AskClaudePromptResponse extends PromptSize {
+  prompt: string
+  promptVersion: string
+}
+
+/** Why the route builds no prompt. */
+export interface AskClaudeRefusal {
+  reason: AskClaudeReason
+}
+
+/** The route's 400 body when there's no prompt: the sentence to show, and the reason. */
+export interface AskClaudeRefusalBody extends AskClaudeRefusal {
+  error: string
 }
