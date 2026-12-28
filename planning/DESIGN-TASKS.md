@@ -171,5 +171,5 @@ Brief and draft copy: `planning/SPRINT8.md` S8-D1. Four points in one band in `d
 ## D32. Rule IDs in `design/` renumbered (Sprint 8, S8-C1) (galbi, XS) — merged (#279, 2026-12-28)
 IDs only, following `lib/diff/util/legacy-rule-ids.ts`; the three retired rows in `ai-assessment.html` wait for D33.
 
-## D33. "Ask Claude" design refresh (Sprint 8, before S7-T4) (galbi, S); scope from the user, 2026-12-28
+## D33. "Ask Claude" design refresh (Sprint 8, before S7-T4) (galbi, S); scope from the user, 2026-12-28 — merged (#280, 2026-12-28)
 Brief: `planning/SPRINT8.md`, "Ask Claude in v0.8", D33.

@@ -57,7 +57,7 @@ Build from D33 (D25 updated). Below the deterministic results, always shown: why
 ### S7-T5. Tests (kimchi)
 S7-T1: every outcome, the cap, the boundaries and the exclusions above (security tests first). S7-T3: private, too large, nothing dropped leaks, the per-visitor limit. S7-T4: every state, the link choice at the 14,000-character line, copy content, and prerender without browser globals.
 
-### D33. "Ask Claude" design refresh (galbi, S; before S7-T4)
+### D33. "Ask Claude" design refresh (galbi, S; before S7-T4) — merged (#280, 2026-12-28)
 Update `design/ai-assessment.html` and `design/ai-states.html` to this scope: today's rules (the retired R009, R003 and R005 rows go), the not-sent reasons (secrets file, test file, possible secret, over the 3-per-rule cap, a rule with no line), the "too large (over 50 KB)" state in place of 30 KB. "Copy for Claude" and "Download JSON" stay, as in D25. Copy claims only what the tool does: "anything that looks like a secret is left out", not "never".
 
 ## S8-R1. Research: hosting options — **dropped (user, 2026-12-20): the app stays on our own server**; brief and decision in `private/HOSTING-AND-SECURITY.md` (gitignored)
