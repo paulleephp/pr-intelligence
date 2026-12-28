@@ -11,7 +11,7 @@ import type { PRAnalysis } from '@/types/pr/metadata'
 import { cutSnippet } from './snippet'
 import type { CandidateFinding, EvalPr, ExclusionReason, PayloadEntry, PrResult } from './types'
 
-/** The rules Part 1 counted as sent; "Ask Claude" sends more (lib/llm/eligibility.ts). */
+/** The rules Part 1 counted as sent; "Ask Claude" sends more (lib/llm/outcomes.ts). */
 export const SENT_RULES = ['R02', 'R06', 'R07', 'R09', 'R10']
 
 /** A finding of these keeps its whole file out; the rest of S7-T1's list is retired. */
