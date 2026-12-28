@@ -20,7 +20,7 @@
 
 <main class="wrap">
 <div class="results">
-<p class="muted">Prototype note (D28, after S7.2-T15): a rule counts once per file in every total: the Risk findings tile, the severity bar and legend, the level lines and the rule rows in Risk indicators. That is what "a finding" meant before R002 reported every check, so the numbers don't jump. How many checks a file lost is still on the page, next to the count ("This PR removes or changes 80 auth checks in 20 files", worded as the PR's action per D29) and in D27's per-file pills. Distinct lines (D27's "12×") aren't used for totals: 12 identical checks in 12 functions are 12 removals. Files by severity already counts files and doesn't change. Example: a refactor that removes 80 permission checks in 20 resolvers, plus a key in a config file and 2 changed auth files.</p>
+<p class="muted">Prototype note (D28, after S7.2-T15): a rule counts once per file in every total: the Risk findings tile, the severity bar and legend, the level lines and the rule rows in Risk indicators. That is what "a finding" meant before R02 reported every check, so the numbers don't jump. How many checks a file lost is still on the page, next to the count ("This PR removes or changes 80 auth checks in 20 files", worded as the PR's action per D29) and in D27's per-file pills. Distinct lines (D27's "12×") aren't used for totals: 12 identical checks in 12 functions are 12 removals. Files by severity already counts files and doesn't change. Example: a refactor that removes 80 permission checks in 20 resolvers, plus a key in a config file and 2 changed auth files.</p>
 
 <section>
 <h2 class="label state-note">Counting every check (as #228 counts them): not this</h2>
@@ -81,14 +81,14 @@
 <section class="card">
 <h2 class="card-title">Risk indicators</h2>
 <div class="level-group"><div class="split m0"><span class="badge sev-critical">Critical</span><span class="t-critical">1 finding</span></div>
-<div class="inset rule"><span>Private key/api key pattern detected<span class="rule-id">R007</span></span><span class="count">1</span></div></div>
+<div class="inset rule"><span>Private key/api key pattern detected<span class="rule-id">R03</span></span><span class="count">1</span></div></div>
 <div class="level-group"><div class="split m0"><span class="badge sev-high">High</span><span class="t-high">20 findings</span></div>
-<details class="inset rule-open"><summary><span>Authentication check potentially removed<span class="rule-id">R002</span><span class="spread">80 auth checks</span></span><span class="count">20</span></summary>
+<details class="inset rule-open"><summary><span>Authentication check potentially removed<span class="rule-id">R02</span><span class="spread">80 auth checks</span></span><span class="count">20</span></summary>
 <div class="rule-body"><p class="file-block muted">Opens to one block per file, as in <a class="pr-open" href="many-findings.html">many-findings.html</a>.</p></div></details></div>
 <div class="level-group"><div class="split m0"><span class="badge sev-medium">Medium</span><span class="t-medium">1 finding</span></div>
-<div class="inset rule size"><span>Review size: 742 lines to review<span class="rule-id">R008</span></span><span class="count">Whole PR</span></div></div>
+<div class="inset rule size"><span>Review size: 742 lines to review<span class="rule-id">R04</span></span><span class="count">Whole PR</span></div></div>
 <div class="level-group"><div class="split m0"><span class="badge sev-low">Low</span><span class="t-low">2 findings</span></div>
-<div class="inset rule"><span>Authentication files modified<span class="rule-id">R001</span></span><span class="count">2</span></div></div>
+<div class="inset rule"><span>Authentication files modified<span class="rule-id">R01</span></span><span class="count">2</span></div></div>
 </section>
 </section>
 

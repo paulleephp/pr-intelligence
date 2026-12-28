@@ -19,14 +19,14 @@
 
 <main class="wrap">
 <div class="results">
-<p class="muted">Prototype note (D27, S7.2-T15, D28, D29): R002 reports every removed permission check, so one file can have 20. In Risk indicators the rule row opens to one block per file, most findings first. Each file name links to that file in the PR's diff on GitHub (<span class="mono">/pull/&lt;n&gt;/files#diff-&lt;SHA-256 of the path&gt;</span>), where the lines and their numbers read best, so the page shows no line numbers. Identical lines of code share one row with "12×". Rows go removed before changed, then most repeats first, then by first line. Rows follow a GitHub diff: a removed line is red with "−", a changed check's new line green with "+". An added decorator such as @Public() takes protection off a route: red would say deleted and green would say harmless addition, so it gets a warning tint (amber) with a "!" and the tag "makes route public". D29: the rows describe what the PR did, not what we did. The opened rule starts with one sentence that says so and explains only the signs it shows ("Changes this PR makes to authorization: − a check it removes, + a check it changes, ! a decorator it adds that makes a route public."), and each file shows only its count, "20 changes" ("1 change" in plain text), matching the sentence and covering all three kinds, since the signs already show the kind. Counts follow D28 (<a class="pr-open" href="summary-counts.html">summary-counts.html</a>): a rule counts once per file, and the checks are counted beside it. The cards are one results column wide, as from 1024 px. Make the window 640 px or narrower for the phone layout.</p>
+<p class="muted">Prototype note (D27, S7.2-T15, D28, D29): R02 reports every removed permission check, so one file can have 20. In Risk indicators the rule row opens to one block per file, most findings first. Each file name links to that file in the PR's diff on GitHub (<span class="mono">/pull/&lt;n&gt;/files#diff-&lt;SHA-256 of the path&gt;</span>), where the lines and their numbers read best, so the page shows no line numbers. Identical lines of code share one row with "12×". Rows go removed before changed, then most repeats first, then by first line. Rows follow a GitHub diff: a removed line is red with "−", a changed check's new line green with "+". An added decorator such as @Public() takes protection off a route: red would say deleted and green would say harmless addition, so it gets a warning tint (amber) with a "!" and the tag "makes route public". D29: the rows describe what the PR did, not what we did. The opened rule starts with one sentence that says so and explains only the signs it shows ("Changes this PR makes to authorization: − a check it removes, + a check it changes, ! a decorator it adds that makes a route public."), and each file shows only its count, "20 changes" ("1 change" in plain text), matching the sentence and covering all three kinds, since the signs already show the kind. Counts follow D28 (<a class="pr-open" href="summary-counts.html">summary-counts.html</a>): a rule counts once per file, and the checks are counted beside it. The cards are one results column wide, as from 1024 px. Make the window 640 px or narrower for the phone layout.</p>
 
 <section class="demo-col">
 <h2 class="label state-note">One removed check in one file: quiet</h2>
 <section class="card">
 <h2 class="card-title">Risk indicators</h2>
 <div class="level-group"><div class="split m0"><span class="badge sev-high">High</span><span class="t-high">1 finding</span></div>
-<details class="inset rule-open" open><summary><span>Authentication check potentially removed<span class="rule-id">R002</span></span><span class="count">1</span></summary>
+<details class="inset rule-open" open><summary><span>Authentication check potentially removed<span class="rule-id">R02</span></span><span class="count">1</span></summary>
 <div class="rule-body">
 <p class="why">Changes this PR makes to authorization: <span class="sign removed" aria-hidden="true">−</span> a check it removes. Each file name opens its diff on GitHub.</p>
 <div class="file-block">
@@ -44,7 +44,7 @@
 <section class="card">
 <h2 class="card-title">Risk indicators</h2>
 <div class="level-group"><div class="split m0"><span class="badge sev-high">High</span><span class="t-high">3 findings</span></div>
-<details class="inset rule-open"><summary><span>Authentication check potentially removed<span class="rule-id">R002</span><span class="spread">23 auth checks</span></span><span class="count">3</span></summary>
+<details class="inset rule-open"><summary><span>Authentication check potentially removed<span class="rule-id">R02</span><span class="spread">23 auth checks</span></span><span class="count">3</span></summary>
 <div class="rule-body"><p class="file-block muted">Open the state below.</p></div></details></div>
 </section>
 </section>
@@ -54,7 +54,7 @@
 <section class="card">
 <h2 class="card-title">Risk indicators</h2>
 <div class="level-group"><div class="split m0"><span class="badge sev-high">High</span><span class="t-high">3 findings</span></div>
-<details class="inset rule-open" open><summary><span>Authentication check potentially removed<span class="rule-id">R002</span><span class="spread">23 auth checks</span></span><span class="count">3</span></summary>
+<details class="inset rule-open" open><summary><span>Authentication check potentially removed<span class="rule-id">R02</span><span class="spread">23 auth checks</span></span><span class="count">3</span></summary>
 <div class="rule-body">
 <p class="why">Changes this PR makes to authorization: <span class="sign removed" aria-hidden="true">−</span> a check it removes, <span class="sign changed" aria-hidden="true">+</span> a check it changes. Each file name opens its diff on GitHub.</p>
 <div class="file-block" id="admin-ts">
@@ -87,7 +87,7 @@
 <section class="card">
 <h2 class="card-title">Risk indicators</h2>
 <div class="level-group"><div class="split m0"><span class="badge sev-high">High</span><span class="t-high">1 finding</span></div>
-<details class="inset rule-open" open><summary><span>Authentication check potentially removed<span class="rule-id">R002</span></span><span class="count">1</span></summary>
+<details class="inset rule-open" open><summary><span>Authentication check potentially removed<span class="rule-id">R02</span></span><span class="count">1</span></summary>
 <div class="rule-body">
 <p class="why">Changes this PR makes to authorization: <span class="sign warn" aria-hidden="true">!</span> a decorator it adds that makes a route public. Each file name opens its diff on GitHub.</p>
 <div class="file-block">
@@ -105,7 +105,7 @@
 <section class="card">
 <h2 class="card-title">Risk indicators</h2>
 <div class="level-group"><div class="split m0"><span class="badge sev-high">High</span><span class="t-high">1 finding</span></div>
-<details class="inset rule-open" open><summary><span>Authentication check potentially removed<span class="rule-id">R002</span><span class="spread">10 auth checks</span></span><span class="count">1</span></summary>
+<details class="inset rule-open" open><summary><span>Authentication check potentially removed<span class="rule-id">R02</span><span class="spread">10 auth checks</span></span><span class="count">1</span></summary>
 <div class="rule-body">
 <p class="why">Changes this PR makes to authorization: <span class="sign removed" aria-hidden="true">−</span> a check it removes, <span class="sign changed" aria-hidden="true">+</span> a check it changes. Each file name opens its diff on GitHub.</p>
 <div class="file-block">
