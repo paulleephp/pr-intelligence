@@ -18,29 +18,29 @@ Other changed files, such as config, `.env`, migrations, dependency manifests, C
 
 ## Rules in use
 
-| Rule | Flags | Severity | Looks at | OWASP Top 10:2025 |
-|------|-------|----------|----------|-------------------|
-| R001 | Authentication files modified | low | Path | A07 (points at code to review) |
-| R002 | Authentication check potentially removed | high | Code | A01 Broken Access Control |
-| R007 | Private key, API key or password | critical | Code | A07 Authentication Failures; A04 for keys |
-| R008 | Review size: a large PR | low, medium or high | Whole PR | — |
-| R010 | Test files removed | medium | Path | — |
-| R012 | Insecure crypto algorithm | high | Code | A04 Cryptographic Failures |
-| R013 | Password hashing changed | medium | Code | A04 (points at code to review) |
-| R014 | Security-sensitive path modified | low | Path | A04, A07 (points at code to review) |
-| R015 | Unsafe navigation: `window.location` set from a dynamic value | high | Code | A05 Injection |
-| R016 | Dangerous code execution or DOM sink | high | Code | A05 Injection |
-| R019 | Hard-coded OAuth `state` or `nonce` | medium | Code | A07 Authentication Failures |
-| R020 | SQL built from strings | high | Code | A05 Injection |
-| R021 | TLS certificate checks turned off | high | Code | A04 Cryptographic Failures |
-| R022 | JWT not verified | high | Code | A07 Authentication Failures |
-| R023 | `Math.random()` used for a secret | medium | Code | A04 Cryptographic Failures |
-| R024 | Auth check may fail open | high | Code | A10 Mishandling of Exceptional Conditions |
-| R025 | CORS open to every site with credentials | medium | Code | A01 Broken Access Control |
+| Rule | Flags | Severity | Looks at | OWASP Top 10:2025 | CWE |
+|------|-------|----------|----------|-------------------|-----|
+| R001 | Authentication files modified | low | Path | A07 (points at code to review) | — |
+| R002 | Authentication check potentially removed | high | Code | A01 Broken Access Control | CWE-862, CWE-285 |
+| R007 | Private key, API key or password | critical | Code | A07 Authentication Failures; A04 for keys | CWE-798, CWE-321 |
+| R008 | Review size: a large PR | low, medium or high | Whole PR | — | — |
+| R010 | Test files removed | medium | Path | — | — |
+| R012 | Insecure crypto algorithm | high | Code | A04 Cryptographic Failures | CWE-327, CWE-328 |
+| R013 | Password hashing changed | medium | Code | A04 (points at code to review) | CWE-916 |
+| R014 | Security-sensitive path modified | low | Path | A04, A07 (points at code to review) | — |
+| R015 | Unsafe navigation: `window.location` set from a dynamic value | high | Code | A05 Injection | CWE-79 |
+| R016 | Dangerous code execution or DOM sink | high | Code | A05 Injection | CWE-95, CWE-79, CWE-78 |
+| R019 | Hard-coded OAuth `state` or `nonce` | medium | Code | A07 Authentication Failures | CWE-352 |
+| R020 | SQL built from strings | high | Code | A05 Injection | CWE-89 |
+| R021 | TLS certificate checks turned off | high | Code | A04 Cryptographic Failures | CWE-295 |
+| R022 | JWT not verified | high | Code | A07 Authentication Failures | CWE-347 |
+| R023 | `Math.random()` used for a secret | medium | Code | A04 Cryptographic Failures | CWE-338 |
+| R024 | Auth check may fail open | high | Code | A10 Mishandling of Exceptional Conditions | CWE-636 |
+| R025 | CORS open to every site with credentials | medium | Code | A01 Broken Access Control | CWE-942 |
 
 The rule table lives in `lib/diff/util/risk-scoring.ts`.
 
-The OWASP column names the category each rule's pattern relates to (user, 2026-12-25). It's our own mapping, not an official OWASP list, and not coverage: the rules touch 5 of the 10 categories (A01, A04, A05, A07, A10), each through a few line-level patterns, and we don't check a PR against the Top 10. No CWE is listed, since we don't look for CWEs (user, 2026-12-28). "Points at code to review" means the rule flags a place worth a look, not a weakness in itself. R008 and R010 are about the review, not a weakness.
+The OWASP and CWE columns say which weakness each finding relates to (user, 2026-12-25). They're our own mapping, not an official OWASP list, and not a claim to cover the OWASP Top 10: the rules touch 5 of the 10 categories (A01, A04, A05, A07, A10), each through a few line-level patterns, and a rule covers only part of its category. "Points at code to review" means the rule flags a place worth a look, not a weakness in itself. R008 and R010 are about the review, not a weakness.
 
 ### R001: authentication files modified
 A changed file whose path has an auth keyword at the start of a folder or file name, such as `auth/`, `login.ts`, `session/`, `permissions/`, `sign-in/` or `AuthProvider.tsx`. Since December 2026 (S7-T39) it also matches a keyword in a Next.js route group (`app/(auth)/page.tsx`) and a camelCase word mid-name (`useAuth.ts`, `getSession.ts`). `author.ts` isn't flagged.
