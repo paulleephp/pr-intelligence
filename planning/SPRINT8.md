@@ -30,7 +30,7 @@ These briefs replace S7-T1, S7-T3 and S7-T4 in `SPRINT7-TASKS.md` and the spec i
 - **Eligible:** every code rule except secrets: R02, R06, R07, R09, R10, R11–R17. Not sent: R03 (secrets; a file with an R03 finding sends nothing), and rules with no line (R01, R04, R05, R08).
 - **Never sent:** private repositories; test and fixture files; migration, `.env*` and production-config paths (no schema exclusion: real schema files aren't JS/TS, and JS/TS schemas aren't secrets; user, 2026-12-28); anything the secret detectors match (the finding, or the description, is dropped, never redacted). Comment lines are scanned as sent.
 - **Size:** measured in UTF-8 bytes; **over 50,000 the prompt is rejected as too large** (user), with no trimming. Up to about 14,000 characters it goes in the Claude link (`q=`); longer prompts open Claude empty and the visitor pastes from the clipboard.
-- **Open for the user:** prompt 6 asks Claude to answer in JSON, which suited scoring. For a person reading in Claude, the answer should be plain text with the same four verdict words and explanations. That's a change to the answer format only (as prompt 7), not to how findings are judged.
+- **Answer in plain text (user, 2026-12-28):** a person reads the answer, so the app's prompt asks for plain text, not JSON: per finding its id, file and line, one of the four verdicts (confirmed, likely harmless, worse than the rule, unclear from the diff) and a short explanation. Only the answer-format block (`ANSWER_FORMAT` in `lib/llm/prompt.ts`) changes, and the app's prompt becomes version 7; the judging instructions stay as in prompt 6. The eval keeps prompt 6 and JSON, since a script scores it. Done in S7-T3.
 
 ### S7-T1. Eligibility and message builder (boba, M; tests kimchi) — after S8-C1 (merged)
 - Move what Part 2 and the app share from `scripts/ai-eval/` into `lib/llm/` (eligibility, areas, snippet windows, whole patch, other files, prompt, message), and have `scripts/ai-eval/` import it from there (scripts may import lib, never the reverse). Part 2's tests keep passing; the eval keeps its own settings (5 per area, its prompt versions).
@@ -44,6 +44,7 @@ These briefs replace S7-T1, S7-T3 and S7-T4 in `SPRINT7-TASKS.md` and the spec i
 
 ### S7-T3. Prompt route (boba, S; after S7-T1 merges)
 - `GET /api/pr/ask-claude?url=<PR URL>` re-fetches the PR and builds the prompt on our server with S7-T1, so every exclusion and the secret scan run before any code reaches the browser. Private, nothing eligible or over 50 KB → 400 with the reason. Otherwise `{ prompt, promptBytes, promptChars, promptVersion }`.
+- **Plain-text answer (prompt 7):** change the app's `ANSWER_FORMAT` to the plain-text answer above; the eval keeps prompt 6. The route returns `promptVersion: '7'`. Tests: the app prompt asks for plain text and never says "JSON"; the eval prompt is unchanged.
 - Same per-visitor limit and 300-file limit as the other routes; `Cache-Control: no-store`; added to `lib/api.ts`'s allowlist with a Zod schema.
 - **Acceptance:** private → 400 before the prompt is built; over 50 KB → 400; the response holds nothing S7-T1 dropped.
 
