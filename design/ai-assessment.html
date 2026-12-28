@@ -38,7 +38,7 @@
         <p class="ask-count">6 findings, with our instructions</p>
         <button class="cta" type="button" data-ask="web">Ask Claude</button>
         <button class="alt-link" type="button" data-ask="desktop">Use the Claude Desktop app instead</button>
-        <div class="hint-row"><img src="icons/lock.svg" width="14" height="14" alt=""><span>Claude opens with the prompt ready. Nothing is sent until you press send in Claude, on your own Claude plan. The prompt is also copied, in case you need to paste it.</span></div>
+        <div class="hint-row"><img src="icons/lock.svg" width="14" height="14" alt=""><span>Claude opens with the prompt ready. The link carries the prompt to Claude; it's sent as a message only when you press send. Claude answers on your own Claude plan. The prompt is also copied, in case you need to paste it.</span></div>
         <p class="hint-row own-risk">Use Claude at your own risk.</p>
         <div class="share"><p>Or copy the findings and our instructions yourself.</p><div class="share-btns"><button class="btn-secondary" type="button">Copy for Claude</button><button class="btn-secondary" type="button">Download JSON</button></div></div>
       </div>
@@ -70,9 +70,9 @@
 <dialog class="ask-dialog" aria-labelledby="ask-dialog-title">
   <div class="ask-dialog-box">
     <h2 id="ask-dialog-title">Ask Claude about this PR?</h2>
-    <p>We'll copy a prompt with 6 findings and our instructions, then open Claude with it filled in. Nothing is sent until you press send in Claude, on your own Claude plan.</p>
+    <p>We'll copy a prompt with 6 findings and our instructions, then open Claude with it filled in. The link carries the prompt to Claude; it's sent as a message only when you press send. Claude answers on your own Claude plan.</p>
     <ul>
-      <li>Included: the PR's title and description, a list of its JavaScript and TypeScript files, and code from its changes around the 6 findings.</li>
+      <li>Included: the PR's title and description, a list of its JavaScript and TypeScript files, and code from its changes, around the findings or in full for a small PR.</li>
       <li>Left out: test files, migrations, <code class="mono">.env</code> and production config files, and anything that looks like a secret.</li>
     </ul>
     <p class="ask-dialog-risk">Use Claude at your own risk.</p>
