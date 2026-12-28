@@ -20,27 +20,35 @@ User's draft, not scoped yet. Some lines predate the Claude-only decision (`docs
 
 ## S8-R1. Research: hosting options — **dropped (user, 2026-12-20): the app stays on our own server**; brief and decision in `private/HOSTING-AND-SECURITY.md` (gitignored)
 
-## S8-C1. Renumber the rules R01 to R10 (boba, then kimchi; S–M) — next sprint, after S7-T26 and S7-T23 merge; added by the user, 2026-12-12
-**Why (user, 2026-12-12):** with eight IDs retired (R003, R004, R005, R006, R009, R011, R017, R018), the numbering has many gaps. Two-digit IDs start a new series, so a new ID can never be confused with an old three-digit one; this replaces "retired IDs are never reused" (`docs/DESIGN-DECISIONS.md`).
-**Proposed mapping (current order kept; the user can reorder before it starts):**
+## S8-C1. Renumber the rules R01 to R17 (boba, then kimchi; S–M) — **next, before the "Ask Claude" tasks (user, 2026-12-28)**: all rules are in; after v0.7.4 ships and `main` is merged into `release-0.8.0`; added by the user, 2026-12-12
+**Why (user, 2026-12-12):** with eight IDs retired (R003, R004, R005, R006, R009, R011, R017, R018), the numbering has many gaps. Two-digit IDs start a new series, so a new ID can never be confused with an old three-digit one; this replaces "retired IDs are never reused" (`docs/DESIGN-DECISIONS.md`). **Now (user, 2026-12-28):** every planned rule is merged and R019–R025 haven't shipped, so visitors see the new IDs once; S7-T1's eligibility list is then written with the new IDs.
+**Mapping (current order kept; the user can reorder before it starts):**
 
 | New | Old | Rule |
 |-----|-----|------|
 | R01 | R001 | Authentication files modified |
 | R02 | R002 | Authentication check potentially removed |
 | R03 | R007 | Secrets |
-| R04 | R008 | Review size (S7-T26) |
+| R04 | R008 | Review size |
 | R05 | R010 | Test files removed |
 | R06 | R012 | Insecure crypto algorithm |
 | R07 | R013 | Password hashing changed |
 | R08 | R014 | Security-sensitive path modified |
 | R09 | R015 | Unsafe navigation |
 | R10 | R016 | Dangerous code execution or DOM sink |
+| R11 | R019 | Hard-coded OAuth `state` or `nonce` |
+| R12 | R020 | SQL built from strings |
+| R13 | R021 | TLS certificate checks turned off |
+| R14 | R022 | JWT not verified |
+| R15 | R023 | `Math.random()` used for a secret |
+| R16 | R024 | Auth check may fail open |
+| R17 | R025 | CORS open to every site with credentials |
 
-- **Code (boba):** `RISK_RULES` keys and every reference (about 360 in 56 files today, including messages, schemas, fixtures and the landing samples). The API's rule IDs change, so the frontend and Zod schemas change in the same PR. Test file names such as `rules.R007.*.test.ts` are renamed by kimchi.
-- **One PR, no behaviour change:** same findings and severities before and after, checked on a few saved PRs; only the IDs differ.
-- **Tests (kimchi):** committed onto boba's PR branch (the default since 2026-12-15), renaming test files and IDs.
-**Docs (mochi, on merge):** `docs/RULES.md` (with an old → new table for anyone following earlier links), `docs/DESIGN-DECISIONS.md`, `docs/KNOWN-LIMITATIONS.md`, `docs/FEATURES.md`, TESTING.md, CODER.md, and open briefs that name rule IDs (the AI tasks, S7-T27).
+- **Code (boba):** `RISK_RULES` keys and every reference (messages, schemas, the landing samples, rule-eval expectations). The API's rule IDs change, so the frontend and Zod schemas change in the same PR. Test file names such as `rules.R007.*.test.ts` are renamed by kimchi. `docs/architecture.svg` names topics, not IDs, so it doesn't change.
+- **Saved data keeps the old IDs (user, 2026-12-28):** the rule-eval case files and results, the saved AI-eval runs and ratings, and the private Hugging Face dataset aren't rewritten. Where a script compares saved data with today's findings, it maps old → new IDs through one table in code (not by editing the data).
+- **One PR, no behaviour change:** same findings and severities before and after, checked with rule-eval (all cases unchanged apart from the IDs); only the IDs differ.
+- **Tests (kimchi):** committed onto boba's PR branch, renaming test files and IDs.
+**Docs (mochi, on merge):** `docs/RULES.md` (with the old → new table for anyone following earlier links or reading saved data), `docs/DESIGN-DECISIONS.md`, `docs/KNOWN-LIMITATIONS.md`, `docs/FEATURES.md`, TESTING.md, CODER.md, and open briefs that name rule IDs (the AI tasks).
 
 ## S8-C2. Six new JS/TS rules from the OWASP Top 10 gaps (boba, one PR per rule, in order; tests kimchi); asked by the user, 2026-12-25 (briefed as S7.2-T23, moved to v0.8 by the user) — **severities accepted as proposed (user, 2026-12-26)**. #264 passes re-check after the first conflict fix (272c2ef, 2026-12-27). PRs: #263 R020, #264 R021, #265 R022 (only a JWT verify call clears `decode(`; user, 2026-12-26), #266 R024 (its gate also counts `jwt.verify(`, not R002's list; user, 2026-12-26), #267 R023, #268 R025. All seven rule PRs (with #243) touch the same lines: merge one at a time; after each, boba fixes the lib half and kimchi the shared test files, then banh-mi re-checks.
 PRs target `release-0.8.0`, branches `release-0.8.0-s8-c2-r0NN`. If S8-C1 (renumbering) is scheduled first, these IDs follow its new series; otherwise S8-C1 renumbers them along with the rest.
