@@ -58,7 +58,7 @@ Update `design/ai-assessment.html` and `design/ai-states.html` to this scope: to
 
 ## S8-R1. Research: hosting options — **dropped (user, 2026-12-20): the app stays on our own server**; brief and decision in `private/HOSTING-AND-SECURITY.md` (gitignored)
 
-## S8-C1. Renumber the rules R01 to R17 (boba, then kimchi; S–M) — **merged (#277, 2026-12-28)**; docs updated; `design/` IDs in D32 (#279); added by the user, 2026-12-12
+## S8-C1. Renumber the rules R01 to R17 (boba, then kimchi; S–M) — **merged (#277, 2026-12-28)**; docs updated; `design/` IDs in D32 (#279, merged); added by the user, 2026-12-12
 **Why (user, 2026-12-12):** with eight IDs retired (R003, R004, R005, R006, R009, R011, R017, R018), the numbering has many gaps. Two-digit IDs start a new series, so a new ID can never be confused with an old three-digit one; this replaces "retired IDs are never reused" (`docs/DESIGN-DECISIONS.md`). **Now (user, 2026-12-28):** every planned rule is merged and R019–R025 haven't shipped, so visitors see the new IDs once; S7-T1's eligibility list is then written with the new IDs.
 **Mapping (current order kept; the user can reorder before it starts):**
 
@@ -136,7 +136,7 @@ Follow-up to S7.2-T24, which made R007 check only the known token formats in tes
 ## S8-C5. Diagram: the code-rules box in `docs/architecture.svg` (boba; XS); asked by the user, 2026-12-27
 Rule PRs don't touch the diagram (user, 2026-12-27; #263–#268 had svg commits undone). Once R020–R025 have all merged, update the code-rules box in `docs/architecture.svg` in one PR: add R020, R021, R022, R023, R024 and R025 (R019 is already in it, from #243). Keep the box readable at its current size. **Changed by the user (2026-12-27):** the box names what the rules cover instead of IDs ("auth · crypto · tokens · TLS" / "injection · unsafe sinks · CORS"); **Widened with the user's OK (2026-12-27):** the whole diagram matches the rules in use. All three rule boxes say what they cover: path rules (auth files, security paths, test files removed) and "Secrets and size (JS/TS)" (R007, R008) replace stale lists that named retired rules; the statistics box mentions other files to review and the 300-file limit (was 3,000). **Done:** #269 merged (user, 2026-12-27).
 
-## S8-D1. Home page: "Why PR Intelligence" section (galbi designs D31, then takoyaki; mochi words the copy with the user); queued by the user, 2026-12-25 — **design merged (D31, #276, 2026-12-28); build in review (#278); ships in v0.8 with "Ask Claude"**
+## S8-D1. Home page: "Why PR Intelligence" section (galbi designs D31, then takoyaki; mochi words the copy with the user); queued by the user, 2026-12-25 — **done: design #276, build #278 (2026-12-28); ships in v0.8 with "Ask Claude"**
 Where PR Intelligence differs from LLM review bots. Four short points in one band on the home page (user, 2026-12-28). Competitors aren't named (user, 2026-12-28).
 **Draft copy (mochi; the user settles it in D31's review):**
 - **Same PR, same findings.** Fixed rules, not a model: each finding names its rule, and its line when it's in the code, and a rerun gives the same answer (user, 2026-12-28: path and size findings have no line).

@@ -168,7 +168,7 @@ Brief: S7.4-T1, `SPRINT7.4.md`, deleted 2026-12-28: `git show 8214b3b:planning/S
 ## D31. Home page: "Why PR Intelligence" section (Sprint 8, S8-D1) (galbi, S; build takoyaki); go from the user, 2026-12-28 — **merged (#276, 2026-12-28)**; placed after the machines and before "Sample analysis" ("How it works" stays last); new `design/icons/external-dark.svg` for links on white cards
 Brief and draft copy: `planning/SPRINT8.md` S8-D1. Four points in one band in `design/landing.html`, desktop and mobile; no competitor named. Branch `release-0.8.0-d31` from `origin/release-0.8.0`, PR into `release-0.8.0`.
 
-## D32. Rule IDs in `design/` renumbered (Sprint 8, S8-C1) (galbi, XS) — in review (#279, 2026-12-28)
+## D32. Rule IDs in `design/` renumbered (Sprint 8, S8-C1) (galbi, XS) — merged (#279, 2026-12-28)
 IDs only, following `lib/diff/util/legacy-rule-ids.ts`; the three retired rows in `ai-assessment.html` wait for D33.
 
 ## D33. "Ask Claude" design refresh (Sprint 8, before S7-T4) (galbi, S); scope from the user, 2026-12-28
