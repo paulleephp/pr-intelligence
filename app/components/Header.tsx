@@ -1,6 +1,5 @@
 import { cn } from './_lib/cn'
-
-const REPO_URL = 'https://github.com/paulleephp/pr-intelligence'
+import { REPO_URL } from './_lib/repo'
 
 const HOME_LINK = cn(
   'flex items-baseline gap-2.5 -my-1 rounded-control p-1 hover:bg-page active:bg-page',
