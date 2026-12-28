@@ -98,9 +98,15 @@ Follow-up to S7.2-T24, which made R007 check only the known token formats in tes
 ## S8-C5. Diagram: the code-rules box in `docs/architecture.svg` (boba; XS); asked by the user, 2026-12-27
 Rule PRs don't touch the diagram (user, 2026-12-27; #263–#268 had svg commits undone). Once R020–R025 have all merged, update the code-rules box in `docs/architecture.svg` in one PR: add R020, R021, R022, R023, R024 and R025 (R019 is already in it, from #243). Keep the box readable at its current size. **Changed by the user (2026-12-27):** the box names what the rules cover instead of IDs ("auth · crypto · tokens · TLS" / "injection · unsafe sinks · CORS"); **Widened with the user's OK (2026-12-27):** the whole diagram matches the rules in use. All three rule boxes say what they cover: path rules (auth files, security paths, test files removed) and "Secrets and size (JS/TS)" (R007, R008) replace stale lists that named retired rules; the statistics box mentions other files to review and the 300-file limit (was 3,000). **Done:** #269 merged (user, 2026-12-27).
 
-## S8-D1. Home page: "Why PR Intelligence" section (galbi designs, then takoyaki; mochi words the copy with the user); queued by the user, 2026-12-25 — **not started: the user is still reading the Part 2 results**
-Where PR Intelligence differs from LLM review bots. The user's source points:
-- **Deterministic and explainable:** the same PR always gets the same findings, each naming its rule and line; LLM reviewers vary from run to run.
-- **Nothing installed:** paste any public PR URL. (Review bots are typically an app added to a repo you control; **verify before it's public copy, and prefer not naming a competitor.**)
-- **No code sent to an LLM by us:** the analysis is all rules. If "Ask Claude" ships (S7-T3/T4), the visitor sends the prompt themselves, so the wording becomes e.g. "nothing goes to an AI unless you choose to ask Claude"; settle it with that decision.
+## S8-D1. Home page: "Why PR Intelligence" section (galbi designs D31, then takoyaki; mochi words the copy with the user); queued by the user, 2026-12-25 — **go (user, 2026-12-28): galbi starts; ships in v0.8 with "Ask Claude"**
+Where PR Intelligence differs from LLM review bots. Four short points in one band on the home page (user, 2026-12-28). Competitors aren't named (user, 2026-12-28).
+**Draft copy (mochi; the user settles it in D31's review):**
+- **Same PR, same findings.** Fixed rules, not a model: every finding names its rule and the line it's on, and running it again gives the same answer.
+- **Nothing to install.** Paste any public PR URL. No app on your repository, no sign-in. (Review bots install an app on a repository you control; the user confirmed this framing, 2026-12-28.)
+- **Nothing goes to an AI unless you choose to ask Claude.** The analysis is all rules. "Ask Claude" hands you a prompt to send from your own Claude (user, 2026-12-28).
+- **Checks map to the OWASP Top 10.** Each rule names its OWASP category and CWE (`docs/RULES.md`) (user, 2026-12-28).
 - **Left out on purpose:** the Part 2 figure ("runs agreed on 33 of 34") is about the LLM eval, not the product.
+**Design (galbi, D31):** a section in `design/landing.html`, placed where it reads best with "How it works" (galbi proposes; below it is the default). Four points, each a short heading and one line; desktop and mobile. galbi may tighten the wording to fit; changes go back to mochi for the user.
+**Also:** "How it works" step 2 ends "No AI involved." Once "Ask Claude" ships that's still true of the analysis; S7-T4 proposes any change to it, not D31.
+**Build (takoyaki, after D31 merges):** the home page is prerendered (`scripts/prerender.mts`), so the section is static markup with no client code. **Tests (kimchi):** the section renders in the prerendered home page with its four headings.
+
