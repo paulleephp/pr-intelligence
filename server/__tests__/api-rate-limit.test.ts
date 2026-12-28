@@ -1,6 +1,6 @@
 /**
  * The limit per visitor on the API routes (S6-T12, #91): so many requests a minute, counted together
- * across both routes. Over it, the visitor gets a 429 and GitHub isn't called. The minute starts at a
+ * across the PR routes. Over it, the visitor gets a 429 and GitHub isn't called. The minute starts at a
  * visitor's first request. How a visitor is recognised: visitor.test.ts; the limit's value and how
  * many visitors are kept: rate-limit.test.ts (both in lib/__tests__).
  */
@@ -9,15 +9,21 @@ import { mockPRAnalysisSuccess, mockPRMetadataSuccess, mockPRUrls } from '@/app/
 import { RATE_LIMIT } from '@/lib/constants'
 import { createMockRequest } from './test-utils'
 
-const { mockGetPRMetadata, mockGetFullPRAnalysis } = vi.hoisted(() => ({
+const { mockGetPRMetadata, mockGetFullPRAnalysis, mockGetAskClaudePrompt } = vi.hoisted(() => ({
   mockGetPRMetadata: vi.fn(),
   mockGetFullPRAnalysis: vi.fn(),
+  mockGetAskClaudePrompt: vi.fn(),
 }))
 
 vi.mock('@/lib/github/pr-metadata/get', () => ({
   getPRMetadata: mockGetPRMetadata,
   getFullPRAnalysis: mockGetFullPRAnalysis,
 }))
+vi.mock('@/lib/github/pr-metadata/ask-claude', () => ({
+  getAskClaudePrompt: mockGetAskClaudePrompt,
+}))
+
+const ASK_CLAUDE_PROMPT = { prompt: 'p', promptBytes: 1, promptChars: 1, promptVersion: '7' }
 
 // Fresh modules per test. The counts last as long as the module, but the fake clock starts again at 0
 // for each test, so counts left by another test would end at the wrong time.
@@ -27,12 +33,16 @@ const LIMIT = RATE_LIMIT.MAX_REQUESTS
 const ANALYSES = LIMIT / 2 // the page makes two requests for each
 
 const githubCalls = () =>
-  mockGetPRMetadata.mock.calls.length + mockGetFullPRAnalysis.mock.calls.length
+  mockGetPRMetadata.mock.calls.length +
+  mockGetFullPRAnalysis.mock.calls.length +
+  mockGetAskClaudePrompt.mock.calls.length
 
 const metadata = (ip?: string, url: string = mockPRUrls.validPR) =>
   app.request(createMockRequest('/api/pr', url, ip ? { 'x-forwarded-for': ip } : {}))
 const analysis = (ip?: string, url: string = mockPRUrls.validPR) =>
   app.request(createMockRequest('/api/pr/analysis', url, ip ? { 'x-forwarded-for': ip } : {}))
+const askClaude = (ip?: string, url: string = mockPRUrls.validPR) =>
+  app.request(createMockRequest('/api/pr/ask-claude', url, ip ? { 'x-forwarded-for': ip } : {}))
 
 const post = (path: string, ip: string) =>
   app.request(path, { method: 'POST', headers: { 'x-forwarded-for': ip } })
@@ -55,6 +65,7 @@ beforeEach(async () => {
   ;({ app } = await import('../app'))
   mockGetPRMetadata.mockReset().mockResolvedValue(mockPRMetadataSuccess)
   mockGetFullPRAnalysis.mockReset().mockResolvedValue(mockPRAnalysisSuccess)
+  mockGetAskClaudePrompt.mockReset().mockResolvedValue(ASK_CLAUDE_PROMPT)
 })
 
 afterEach(() => {
@@ -66,6 +77,7 @@ describe('API limit per visitor', () => {
   it.each([
     ['/api/pr', metadata],
     ['/api/pr/analysis', analysis],
+    ['/api/pr/ask-claude', askClaude],
   ])(
     'allows requests up to the limit, then refuses %s without calling GitHub',
     async (_, route) => {

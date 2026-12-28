@@ -97,7 +97,8 @@ export const promptOf = (result: AskClaude): string => {
 /** The request Claude reads: the prompt is the instructions, then the request as JSON. */
 export const requestOf = (result: AskClaude): PrRequest => {
   const prompt = promptOf(result)
-  const instructions = systemPrompt({ context: SNIPPET_CONTEXT })
+  // "Ask Claude" asks for a plain-text answer (prompt 7, S7-T3).
+  const instructions = systemPrompt({ answerFormat: 'plain-text', context: SNIPPET_CONTEXT })
   if (!prompt.startsWith(instructions))
     throw new Error("the prompt doesn't start with the instructions")
 
