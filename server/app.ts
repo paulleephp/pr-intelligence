@@ -9,6 +9,13 @@ import { GET as getPR } from './routes/pr'
 
 export const app = new Hono()
 
+// The prompt holds the PR's code, so nothing on its path is stored: the route's answers, the 405
+// below and app.onError's 500 alike.
+app.use(API_ENDPOINTS.ASK_CLAUDE, async (c, next) => {
+  await next()
+  c.header('Cache-Control', 'no-store')
+})
+
 // Hono answers HEAD from these too.
 app.get(API_ENDPOINTS.PR_METADATA, (c) => getPR(c.req.raw))
 app.get(API_ENDPOINTS.PR_ANALYSIS, (c) => getAnalysis(c.req.raw))
