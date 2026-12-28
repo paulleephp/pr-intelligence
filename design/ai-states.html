@@ -13,7 +13,7 @@
 </head>
 <body>
 <main class="wrap ai" style="padding-block:40px 64px">
-  <p class="label">D2, D25 · States. Each replaces the "Will be sent" list and the Ask Claude panel. The explanation and the not-sent lists stay as on the ready page.</p>
+  <p class="label">D2, D25, D33 · States. Each replaces the "Will be sent" list and the Ask Claude panel. The explanation and the not-sent lists stay as on the ready page.</p>
 
   <p class="label state-label">Private repository</p>
   <section class="card ai">
@@ -30,7 +30,7 @@
   <p class="label state-label">No eligible findings: at least one held back for security (no buttons)</p>
   <section class="card ai">
     <div class="ai-head"><h2>AI assessment</h2></div>
-    <div class="callout inset"><span class="ico muted">i</span><div><b>Nothing in this PR can be sent to AI</b><p>Its findings are either never sent for security reasons or already fully answered by the rules. The lists below show why for each one.</p></div></div>
+    <div class="callout inset"><span class="ico muted">i</span><div><b>Nothing in this PR can be sent to AI</b><p>Its findings are left out for security reasons, come from test files, or are already fully answered by the rules. The lists below show why for each one.</p></div></div>
   </section>
 
   <p class="label state-label">Long prompt, over about 14,000 characters: Claude opens empty and the visitor pastes</p>
@@ -45,10 +45,10 @@
     </div>
   </section>
 
-  <p class="label state-label">Too large, over 30 KB (no buttons)</p>
+  <p class="label state-label">Too large, over 50 KB (no buttons; the prompt is never trimmed)</p>
   <section class="card ai">
     <div class="ai-head"><h2>AI assessment</h2></div>
-    <div class="callout inset"><span class="ico t-medium">!</span><div><b>Too large to ask Claude or copy (over 30 KB)</b><p>48 findings come to 34 KB. The rule results above are complete.</p></div></div>
+    <div class="callout inset"><span class="ico t-medium">!</span><div><b>Too large to ask Claude or copy (over 50 KB)</b><p>The prompt for 21 findings comes to 58 KB. The rule results above are complete.</p></div></div>
   </section>
 
   <p class="label state-label">After "Ask Claude" (the line is announced and stays; the button can be pressed again)</p>
