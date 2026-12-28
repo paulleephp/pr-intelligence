@@ -121,12 +121,6 @@
   color: var(--text-primary);
   font-weight: 600;
 }
-/* "Use Claude at your own risk." (user, 2026-12-28): its own quiet line under
-   the hint, lined up with the hint's text (14px icon + 8px gap). */
-.hint-row.own-risk {
-  margin: 0;
-  padding-left: 22px;
-}
 
 /* Copy and download (D18): outlined buttons (.btn-secondary, after-submit.css)
    below "Ask Claude", so they don't compete with it. */
