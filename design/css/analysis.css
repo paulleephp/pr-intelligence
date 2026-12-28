@@ -185,13 +185,10 @@
 }
 /* D22: from 1024 px two independent columns (.col), each stacking its cards
    with no gaps. Left: Project info, Risk indicators. Right: Line changes,
-   Files by severity. S7.2-T8 balances them with a fixed rule: when Files by
-   severity is shown (a file has a finding), Files by type goes at the end of
-   the left column; when it isn't, at the end of the right one. Below 1024 px
-   the one column keeps the D16 order, Files by type last. So the left-column
-   card is a second copy: .wide-only shows from 1024 px, .narrow-only below.
-   display: none takes the hidden copy out of the reading and Tab order.
-   .full cards take the whole width. */
+   Files by severity. Files by type goes in the shorter one (D30,
+   shorter-column.css). Below 1024 px one column in the D16 order.
+   .wide-only shows from 1024 px, .narrow-only below; .full cards take the
+   whole width. */
 .sections {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

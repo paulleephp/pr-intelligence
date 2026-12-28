@@ -12,6 +12,13 @@ import { buildAnalysis, buildReport, cleanReport, FILES, mixedReport, UNSCANNED 
 const card = () => screen.queryByRole('heading', { name: 'Files by type' })?.closest('section')
 const rows = () =>
   within(screen.getByRole('list', { name: 'Files by type' })).getAllByRole('listitem')
+/** In the results, one copy per column (S7.4-T1): each copy's rows. */
+const rowsPerCopy = () =>
+  screen.getAllByRole('list', { name: 'Files by type' }).map((list) =>
+    within(list)
+      .getAllByRole('listitem')
+      .map((row) => row.textContent),
+  )
 
 describe('FilesByType', () => {
   // mixedReport: src/config.ts (+10 −2), src/hash.ts (+4 −4), src/users/password.ts (+3 −0) are
@@ -57,7 +64,7 @@ describe('FilesByType in the results', () => {
   it("adds up to the 'Changed files (n)' heading, with unchanged and unscanned files", () => {
     const files = [...Object.values(FILES), UNSCANNED.binary, UNSCANNED.unchanged]
     render(<PRResults report={buildReport(files)} loading={false} />)
-    // With file findings there's one copy per width (S7.2-T8); both add up the same.
+    // One copy per column, one of them hidden (S7.4-T1); both add up the same.
     const cards = screen
       .getAllByRole('heading', { name: 'Files by type' })
       .map((heading) => heading.closest('section') as HTMLElement)
@@ -74,8 +81,7 @@ describe('FilesByType in the results', () => {
   it('shows for a PR with no findings', () => {
     render(<PRResults report={cleanReport()} loading={false} />)
 
-    expect(card()).toBeInTheDocument()
-    expect(rows().map((row) => row.textContent)).toEqual(['Docs1 fileLines: +2 −1'])
+    expect(rowsPerCopy()).toEqual([['Docs1 fileLines: +2 −1'], ['Docs1 fileLines: +2 −1']])
   })
 
   it('has no card for a PR with no changed files', () => {
