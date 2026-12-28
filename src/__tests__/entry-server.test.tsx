@@ -53,7 +53,7 @@ describe('prerendered pages', () => {
 
     expect(points.map((li) => li.querySelector('h3')?.textContent)).toEqual(WHY_POINTS)
     for (const point of points) {
-      expect(point.querySelector('h3 + p')?.textContent).not.toBe('')
+      expect(point.querySelector('h3 + p')?.textContent).toBeTruthy()
     }
   })
 
