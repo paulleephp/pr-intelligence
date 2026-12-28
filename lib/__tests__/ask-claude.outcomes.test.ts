@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { toPreview } from '@/lib/llm/ask-claude'
-import { FINDING_ELIGIBILITY, RULE_ELIGIBILITY } from '@/lib/llm/eligibility'
+import { OUTCOMES, RULE_OUTCOMES } from '@/lib/llm/outcomes'
 import { ASK_CLAUDE_OUTCOMES } from '@/lib/types/llm/ask-claude'
 import { added, ask, file, finding, outcomes, promptOf, requestOf } from './fixtures/ask-claude'
 import { FAKE } from './fixtures/rules'
@@ -36,13 +36,13 @@ describe('buildAskClaude outcomes', () => {
   )
 
   it.each([
-    ['R09:src/sent.ts', FINDING_ELIGIBILITY.sent],
-    ['R03:src/keys.ts', RULE_ELIGIBILITY.R03],
-    ['R01:src/auth/login.ts', RULE_ELIGIBILITY.R01],
-    ['R09:db/migrations/001.ts', FINDING_ELIGIBILITY.excludedPath],
-    ['R09:src/redirect.test.ts', FINDING_ELIGIBILITY.test],
-    ['not-in-patch', FINDING_ELIGIBILITY.notInPatch],
-    ['many-4', FINDING_ELIGIBILITY.limit],
+    ['R09:src/sent.ts', OUTCOMES.sent],
+    ['R03:src/keys.ts', RULE_OUTCOMES.R03],
+    ['R01:src/auth/login.ts', RULE_OUTCOMES.R01],
+    ['R09:db/migrations/001.ts', OUTCOMES.neverSentPath],
+    ['R09:src/redirect.test.ts', OUTCOMES.test],
+    ['not-in-patch', OUTCOMES.notInPatch],
+    ['many-4', OUTCOMES.limit],
   ])('gives %s its outcome and reason', (id, eligibility) => {
     expect(result.findings.find((f) => f.id === id)).toEqual({ id, ...eligibility })
   })
@@ -124,8 +124,8 @@ describe('no prompt', () => {
     expect(result).toEqual({
       reason: 'nothing-eligible',
       findings: [
-        { id: 'R03:src/keys.ts', ...RULE_ELIGIBILITY.R03 },
-        { id: 'R04:src/keys.ts', ...RULE_ELIGIBILITY.R04 },
+        { id: 'R03:src/keys.ts', ...RULE_OUTCOMES.R03 },
+        { id: 'R04:src/keys.ts', ...RULE_OUTCOMES.R04 },
       ],
     })
   })

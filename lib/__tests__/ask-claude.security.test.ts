@@ -5,7 +5,7 @@
  * goes. Each is checked whole-patch (a small PR) and as snippets (BIG_FILE makes a PR big).
  */
 import { describe, expect, it } from 'vitest'
-import { FINDING_ELIGIBILITY } from '@/lib/llm/eligibility'
+import { OUTCOMES } from '@/lib/llm/outcomes'
 import {
   AUTH_LINE,
   added,
@@ -52,7 +52,7 @@ describe.each(MODES)('Ask Claude never sends, as %s', (mode, padding) => {
       'R03:src/keys.ts': 'excluded-security',
       'R09:src/keys.ts': 'excluded-file',
     })
-    expect(result.findings[2].reason).toBe(FINDING_ELIGIBILITY.secretsFile.reason)
+    expect(result.findings[2].reason).toBe(OUTCOMES.secretsFile.reason)
     expect(prompt).not.toContain('keys.ts')
     expect(prompt).not.toContain(FAKE.awsAccessKey)
     expect(prompt).not.toContain('window.location = to')
@@ -91,7 +91,7 @@ describe('Ask Claude drops what may hold a secret', () => {
     const patch = added(['window.location.href = next', `// was ${FAKE.ghp}`])
     const result = ask([file('src/redirect.ts', patch)], [SENT_FINDING])
 
-    expect(result.findings[0]).toMatchObject(FINDING_ELIGIBILITY.possibleSecret)
+    expect(result.findings[0]).toMatchObject(OUTCOMES.possibleSecret)
     expect(result).toMatchObject({ reason: 'nothing-eligible' })
   })
 
@@ -121,8 +121,8 @@ describe('Ask Claude drops what may hold a secret', () => {
     const patch = added(['window.location.href = next', longLine])
     const result = ask([file('src/redirect.ts', patch)], [SENT_FINDING])
 
-    expect(result.findings[0]).toMatchObject(FINDING_ELIGIBILITY.longLine)
-    expect(FINDING_ELIGIBILITY.longLine.reason).not.toBe(FINDING_ELIGIBILITY.possibleSecret.reason)
+    expect(result.findings[0]).toMatchObject(OUTCOMES.longLine)
+    expect(OUTCOMES.longLine.reason).not.toBe(OUTCOMES.possibleSecret.reason)
   })
 
   it('sends a finding whose window has a line of exactly 300 characters', () => {
