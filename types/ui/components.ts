@@ -154,6 +154,17 @@ export interface HelpPopupState {
   }
 }
 
+/** A column of the results grid from 1024 px (S7.4-T1). */
+export type ResultsColumn = 'left' | 'right'
+
+/** What `useShorterColumn` hands to the results grid (S7.4-T1): its two columns and the choice. */
+export interface ShorterColumnState {
+  /** The column the moving card (Files by type) goes at the end of. */
+  column: ResultsColumn
+  leftRef: Ref<HTMLDivElement>
+  rightRef: Ref<HTMLDivElement>
+}
+
 export interface HelpProps {
   help: HelpPopupState
 }

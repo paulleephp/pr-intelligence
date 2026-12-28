@@ -1,14 +1,15 @@
 /**
  * The results page in reading order (D16, S7-T9): the summary, then the results grid, then Blast
  * radius, Files to look at and Changed files at full width. From 1024 px the grid has two
- * independent columns (D22, S7-T38). S7.2-T8 balances them: with a file finding, Files by type
- * goes under Risk indicators, otherwise under Line changes. Below 1024 px the columns are
- * `display: contents`, so the cards form one column in DOM order, which is D16's. Files by type
- * is rendered twice with a file finding, one copy hidden at each width. happy-dom has no layout
- * or CSS, so the order is the DOM order and the columns and widths are checked by their classes.
+ * independent columns (D22, S7-T38), and Files by type ends the one that is shorter without it
+ * (S7.4-T1). Below 1024 px the columns are `display: contents`, so the cards form one column in
+ * DOM order, which is D16's. Files by type has a copy at the end of each column, and one is
+ * hidden. happy-dom has no layout or CSS: every height is 0, a tie, so Files by type goes right
+ * unless a test stubs the heights; the order is the DOM order, and the columns and widths are
+ * checked by their classes. The choice itself: use-shorter-column.test.tsx.
  */
 import { render, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { NO_AREAS_TEXT } from '../_lib/areas'
 import { RESULTS_CELL_BELOW_LG, RESULTS_CELL_FROM_LG } from '../_lib/surfaces'
 import { PRResults } from '../PRResults'
@@ -21,9 +22,12 @@ const cardFor = (heading: string) =>
 
 const nameOf = (el: Element) => el.querySelector('h2')?.textContent
 
-// A cell is display: none below 1024 px with `hidden`, and from 1024 px with `lg:hidden`.
+// A cell is display: none below 1024 px with `hidden`, and from 1024 px with `lg:hidden`, or
+// with `hidden` and no `lg:block` to undo it.
 const shownBelowLg = (cell: Element) => !cell.classList.contains('hidden')
-const shownFromLg = (cell: Element) => !cell.classList.contains('lg:hidden')
+const shownFromLg = ({ classList }: Element) =>
+  !classList.contains('lg:hidden') &&
+  (!classList.contains('hidden') || classList.contains('lg:block'))
 
 /** The grid, its two columns and the cards in each, named by their headings, at each width. */
 const gridColumns = () => {
@@ -34,6 +38,17 @@ const gridColumns = () => {
   return { grid, columns, fromLg: namesWhere(shownFromLg), belowLg: namesWhere(shownBelowLg) }
 }
 
+/** Stubs the layout so the right column is taller: its last card, Files by severity, ends lower. */
+const rightColumnTaller = () =>
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+    const bottom = this.querySelector('h2')?.textContent === 'Files by severity' ? 1000 : 10
+    return { top: 0, bottom } as DOMRect
+  })
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
 const D16_ORDER = [
   'Project info',
   'Risk indicators',
@@ -43,7 +58,7 @@ const D16_ORDER = [
 ]
 
 describe('PRResults layout', () => {
-  // The DOM holds both copies of Files by type; each width shows one (the next two tests).
+  // The DOM holds both copies of Files by type; one is shown (the next tests).
   it('shows the sections in reading order', () => {
     render(<PRResults report={mixedReport()} loading={false} />)
 
@@ -60,9 +75,9 @@ describe('PRResults layout', () => {
     ])
   })
 
-  it('puts the cards in two columns from 1024 px, Files by type under Risk indicators with a file finding', () => {
+  it('puts the cards in two columns from 1024 px, Files by type on the right on a tie', () => {
     render(<PRResults report={mixedReport()} loading={false} />)
-    const { grid, columns, fromLg } = gridColumns()
+    const { grid, columns, fromLg, belowLg } = gridColumns()
 
     expect(grid).toHaveClass('grid', 'grid-cols-1', 'lg:grid-cols-2')
     expect(columns).toHaveLength(2)
@@ -70,18 +85,36 @@ describe('PRResults layout', () => {
       expect(column).toHaveClass('lg:flex', 'lg:flex-col', 'lg:min-w-0')
     }
     expect(fromLg).toEqual([
-      ['Project info', 'Risk indicators', 'Files by type'],
-      ['Line changes', 'Files by severity'],
+      ['Project info', 'Risk indicators'],
+      ['Line changes', 'Files by severity', 'Files by type'],
     ])
-    // Each copy of Files by type is hidden at the other width.
+    expect(belowLg).toEqual(fromLg)
+    // The left copy is hidden at every width.
     const [left, right] = columns.map((column) => column.lastElementChild)
-    expect(left).toHaveClass(...RESULTS_CELL_FROM_LG.split(' '))
-    expect(right).toHaveClass(...RESULTS_CELL_BELOW_LG.split(' '))
+    expect(left).toHaveClass('hidden')
+    expect(left).not.toHaveClass('lg:block')
+    expect(right).not.toHaveClass('hidden', 'lg:hidden')
     // Independent columns: no card spans rows any more (D16's Files by severity did).
     expect(grid.querySelector('[class*="row-span"]')).toBeNull()
     // Full width, after the grid.
     expect(grid.nextElementSibling).toBe(cardFor('Blast radius'))
     expect(grid).not.toContainElement(cardFor('Changed files (5)'))
+  })
+
+  it('moves Files by type under Risk indicators from 1024 px when the left column is shorter', () => {
+    rightColumnTaller()
+    render(<PRResults report={mixedReport()} loading={false} />)
+    const { columns, fromLg, belowLg } = gridColumns()
+
+    expect(fromLg).toEqual([
+      ['Project info', 'Risk indicators', 'Files by type'],
+      ['Line changes', 'Files by severity'],
+    ])
+    expect(belowLg.flat()).toEqual(D16_ORDER)
+    // Each copy of Files by type is hidden at the other width.
+    const [left, right] = columns.map((column) => column.lastElementChild)
+    expect(left).toHaveClass(...RESULTS_CELL_FROM_LG.split(' '))
+    expect(right).toHaveClass(...RESULTS_CELL_BELOW_LG.split(' '))
   })
 
   // Below 1024 px the columns add no box, so the grid lays out the cards themselves, one per
@@ -110,6 +143,7 @@ describe('PRResults layout', () => {
       'Test PR',
       'Project info',
       'Risk indicators',
+      'Files by type',
       'Line changes',
       'Files by type',
       'Blast radius',
@@ -125,12 +159,11 @@ describe('PRResults layout', () => {
     expect(within(cardFor('Blast radius')).getByText(NO_AREAS_TEXT)).toBeInTheDocument()
   })
 
-  // S7.2-T8: R008 is about the whole PR, so with no file finding Files by type stays on the right.
-  it('keeps Files by type under Line changes, once, when R008 is the only finding', () => {
+  // D3: R008 is about the whole PR, so it brings no Files by severity.
+  it('shows Files by type once, under Line changes, when R008 is the only finding', () => {
     render(<PRResults report={buildReport([REVIEW_SIZE_ONLY])} loading={false} />)
     const { fromLg, belowLg } = gridColumns()
 
-    expect(screen.getAllByRole('heading', { name: 'Files by type' })).toHaveLength(1)
     expect(fromLg).toEqual([
       ['Project info', 'Risk indicators'],
       ['Line changes', 'Files by type'],
