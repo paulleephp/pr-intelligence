@@ -11,7 +11,8 @@ const PR_TEXT_NAME = 'pull-request.txt'
 export const toPrText = ({ title, body }: PullText): PrText => {
   const text: PrText = {}
   if (!textMayHoldSecret(title, PR_TEXT_NAME)) text.title = title
-  const description = body?.trim().slice(0, MAX_DESCRIPTION_CHARS)
+  const trimmed = body?.trim()
+  const description = trimmed?.slice(0, MAX_DESCRIPTION_CHARS)
   if (description && !textMayHoldSecret(description, PR_TEXT_NAME)) text.description = description
   return text
 }

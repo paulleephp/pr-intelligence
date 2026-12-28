@@ -53,15 +53,16 @@ interface Range {
 }
 
 // Ranges that overlap or touch become one.
-const mergeRanges = (ranges: Range[]): Range[] =>
-  [...ranges]
-    .sort((a, b) => a.start - b.start)
-    .reduce<Range[]>((merged, range) => {
-      const last = merged.at(-1)
-      if (last && range.start <= last.end + 1) last.end = Math.max(last.end, range.end)
-      else merged.push({ ...range })
-      return merged
-    }, [])
+const mergeRanges = (ranges: Range[]): Range[] => {
+  const inOrder = [...ranges].sort((a, b) => a.start - b.start)
+  const merged: Range[] = []
+  for (const range of inOrder) {
+    const last = merged.at(-1)
+    if (last && range.start <= last.end + 1) last.end = Math.max(last.end, range.end)
+    else merged.push({ ...range })
+  }
+  return merged
+}
 
 /**
  * One file's marked excerpts, merged: every line starts with a gutter as wide as the longest tag,
@@ -76,9 +77,11 @@ export const mergeExcerpts = (
   for (const { id, excerpt } of flagged)
     tags.set(excerpt.index, [...(tags.get(excerpt.index) ?? []), id])
   const tagOf = (index: number) => `[${tags.get(index)?.join(',')}]`
-  const width = Math.max(...[...tags.keys()].map((index) => tagOf(index).length)) + 1
+  const tagLengths = [...tags.keys()].map((index) => tagOf(index).length)
+  const width = Math.max(...tagLengths) + 1
   const gutter = (index: number) => (tags.has(index) ? tagOf(index) : '').padEnd(width)
-  return mergeRanges(flagged.map(({ excerpt }) => excerpt)).map(({ start, end }) => {
+  const ranges = mergeRanges(flagged.map(({ excerpt }) => excerpt))
+  return ranges.map(({ start, end }) => {
     const text: string[] = []
     let hunk = -1
     for (let index = start; index <= end; index++) {

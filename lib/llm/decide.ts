@@ -16,8 +16,10 @@ import { excerptLines, excerptOf } from './snippet'
 const held = (eligibility: Eligibility): HeldFinding => ({ kind: 'held', eligibility })
 
 /** The files with a secrets (R03) finding, which send nothing at all. */
-export const filesWithSecretFindings = (findings: Pattern[]): Set<string> =>
-  new Set(findings.filter((f) => f.ruleId === SECRETS_RULE).map((f) => f.filename))
+export const filesWithSecretFindings = (findings: Pattern[]): Set<string> => {
+  const secretFindings = findings.filter((f) => f.ruleId === SECRETS_RULE)
+  return new Set(secretFindings.map((f) => f.filename))
+}
 
 /** Why nothing from a file is sent, or undefined when its code may go in the prompt. */
 export const fileLeftOutReason = (

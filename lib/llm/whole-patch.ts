@@ -10,15 +10,14 @@ import { patchMayHoldSecret } from './secret-scan'
 import { mergeExcerpts, wholePatchExcerpt } from './snippet'
 
 // One whole patch per file with a sent finding, in order of the files' first finding.
-const flaggedPatches = (sent: MarkedFinding[]): Snippet[] =>
-  [...new Set(sent.map((m) => m.item.file))].flatMap((file) =>
-    mergeExcerpts(
-      file,
-      sent
-        .filter((m) => m.item.file === file)
-        .map((m) => ({ id: m.item.id, excerpt: wholePatchExcerpt(m.excerpt) })),
-    ),
-  )
+const flaggedPatches = (sent: MarkedFinding[]): Snippet[] => {
+  const files = [...new Set(sent.map((m) => m.item.file))]
+  return files.flatMap((file) => {
+    const inFile = sent.filter((m) => m.item.file === file)
+    const excerpts = inFile.map((m) => ({ id: m.item.id, excerpt: wholePatchExcerpt(m.excerpt) }))
+    return mergeExcerpts(file, excerpts)
+  })
+}
 
 /** Every listed file's whole patch, or null when over `limit` or a secret may show. */
 export const wholePatch = (

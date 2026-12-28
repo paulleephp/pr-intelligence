@@ -19,11 +19,15 @@ import { patchMayHoldSecret } from './secret-scan'
 const AUTH_REGEXES = [...AUTH_CHECK_PATTERNS, ...OPEN_ROUTE_PATTERNS]
 
 /** The PR's JS/TS files with their counts, at most MAX_LISTED_FILES, in GitHub's order. */
-export const changedFileList = (files: PrFile[]): ChangedFileEntry[] =>
-  files
-    .filter(({ filename }) => isSendableFile(filename))
-    .slice(0, MAX_LISTED_FILES)
-    .map(({ filename, additions, deletions }) => ({ file: filename, additions, deletions }))
+export const changedFileList = (files: PrFile[]): ChangedFileEntry[] => {
+  const sendable = files.filter(({ filename }) => isSendableFile(filename))
+  const listed = sendable.slice(0, MAX_LISTED_FILES)
+  return listed.map(({ filename, additions, deletions }) => ({
+    file: filename,
+    additions,
+    deletions,
+  }))
+}
 
 const matchesAuth = ({ marker, text }: PatchLine): boolean =>
   marker === '+' && matchLine(text.slice(1), AUTH_PATTERNS, AUTH_REGEXES) !== null
@@ -40,7 +44,8 @@ const contextOf = (patch: string): { lines: PatchLine[]; text: string } | null =
     for (let i = index - OTHER_FILE_CONTEXT; i <= index + OTHER_FILE_CONTEXT; i++)
       if (lines[i]?.hunk === line.hunk) keep.add(i)
   })
-  const kept = [...keep].sort((a, b) => a - b).slice(0, MAX_OTHER_FILE_LINES)
+  const inOrder = [...keep].sort((a, b) => a - b)
+  const kept = inOrder.slice(0, MAX_OTHER_FILE_LINES)
   if (kept.length === 0) return null
 
   const text: string[] = []
@@ -54,16 +59,16 @@ const contextOf = (patch: string): { lines: PatchLine[]; text: string } | null =
 }
 
 /** Context from files without a sent finding: added lines matching our auth patterns. */
-export const otherFileContext = (files: PrFile[], findingFiles: Set<string>): Snippet[] =>
-  files
-    .filter(
-      (file) => isSendableFile(file.filename) && file.patch && !findingFiles.has(file.filename),
-    )
-    .flatMap(({ filename, patch = '' }): Snippet[] => {
-      const context = contextOf(patch)
-      // A possible secret keeps the file's context out; the rest goes on.
-      if (!context || patchMayHoldSecret(context.lines, filename)) return []
+export const otherFileContext = (files: PrFile[], findingFiles: Set<string>): Snippet[] => {
+  const others = files.filter(
+    (file) => isSendableFile(file.filename) && file.patch && !findingFiles.has(file.filename),
+  )
+  const snippets = others.flatMap(({ filename, patch = '' }): Snippet[] => {
+    const context = contextOf(patch)
+    // A possible secret keeps the file's context out; the rest goes on.
+    if (!context || patchMayHoldSecret(context.lines, filename)) return []
 
-      return [{ file: filename, text: context.text }]
-    })
-    .slice(0, MAX_OTHER_FILES)
+    return [{ file: filename, text: context.text }]
+  })
+  return snippets.slice(0, MAX_OTHER_FILES)
+}

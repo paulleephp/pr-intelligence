@@ -43,9 +43,10 @@ export const groupBy = <T>(items: T[], key: (item: T) => string): T[][] => {
 const spreadAcrossFiles = (marked: MarkedFinding[]): MarkedFinding[] => {
   const files = groupBy(marked, (m) => m.item.file)
   const longest = Math.max(...files.map((file) => file.length))
-  return Array.from({ length: longest }, (_, round) =>
+  const rounds = Array.from({ length: longest }, (_, round) =>
     files.flatMap((file) => file[round] ?? []),
-  ).flat()
+  )
+  return rounds.flat()
 }
 
 const toAreaGroup = (sent: MarkedFinding[], marked: MarkedFinding[]): AreaGroup => {
@@ -59,13 +60,13 @@ const toAreaGroup = (sent: MarkedFinding[], marked: MarkedFinding[]): AreaGroup 
 }
 
 // One snippet set per file with a sent finding, in order of the files' first finding.
-const snippetsOf = (sent: MarkedFinding[]): Snippet[] =>
-  groupBy(sent, (m) => m.item.file).flatMap((marked) =>
-    mergeExcerpts(
-      marked[0].item.file,
-      marked.map((m) => ({ id: m.item.id, excerpt: m.excerpt })),
-    ),
-  )
+const snippetsOf = (sent: MarkedFinding[]): Snippet[] => {
+  const byFile = groupBy(sent, (m) => m.item.file)
+  return byFile.flatMap((marked) => {
+    const excerpts = marked.map((m) => ({ id: m.item.id, excerpt: m.excerpt }))
+    return mergeExcerpts(marked[0].item.file, excerpts)
+  })
+}
 
 /** The PR's request; `files` is undefined for a hand-written eval case, which has none. */
 export const buildRequest = (
@@ -74,14 +75,17 @@ export const buildRequest = (
   files: PrFile[] | undefined,
   { cap, wholePatchLimit = WHOLE_PATCH_LIMIT }: RequestOptions,
 ): BuiltRequest => {
-  const sent = groupBy(marked, (m) => m.capKey).flatMap((group) =>
-    spreadAcrossFiles(group).slice(0, cap),
-  )
-  const areas = groupBy(sent, (m) => m.area).map((group) => toAreaGroup(group, marked))
+  const capGroups = groupBy(marked, (m) => m.capKey)
+  const sent = capGroups.flatMap((group) => {
+    const spread = spreadAcrossFiles(group)
+    return spread.slice(0, cap)
+  })
+  const sentByArea = groupBy(sent, (m) => m.area)
+  const areas = sentByArea.map((group) => toAreaGroup(group, marked))
   const whole = wholePatch(sent, files, wholePatchLimit)
   // The whole patch already shows the other files' lines.
-  const otherFiles =
-    !whole && files && otherFileContext(files, new Set(sent.map((m) => m.item.file)))
+  const sentFiles = new Set(sent.map((m) => m.item.file))
+  const otherFiles = !whole && files && otherFileContext(files, sentFiles)
   const request: PrRequest = {
     pr,
     areas,

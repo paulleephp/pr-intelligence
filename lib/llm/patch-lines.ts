@@ -35,18 +35,17 @@ export const toPatchLines = (patch: string): PatchLine[] => {
 const bareHeader = (header: string): string => HUNK_RANGE.exec(header)?.[0] ?? HUNK_HEADER
 
 /** The patch's hunk headers, line numbers only, in order. */
-export const hunkHeaders = (patch: string): string[] =>
-  patch
-    .split('\n')
-    .filter((line) => line.startsWith(HUNK_HEADER))
-    .map(bareHeader)
+export const hunkHeaders = (patch: string): string[] => {
+  const headers = patch.split('\n').filter((line) => line.startsWith(HUNK_HEADER))
+  return headers.map(bareHeader)
+}
 
 /** The patch as it may be sent: each hunk header cut to its line numbers. */
-export const withBareHeaders = (patch: string): string =>
-  patch
-    .split('\n')
-    .map((line) => (line.startsWith(HUNK_HEADER) ? bareHeader(line) : line))
-    .join('\n')
+export const withBareHeaders = (patch: string): string => {
+  const lines = patch.split('\n')
+  const sendable = lines.map((line) => (line.startsWith(HUNK_HEADER) ? bareHeader(line) : line))
+  return sendable.join('\n')
+}
 
 /** Where a marked line is, so Claude can match it to the snippet. */
 export const markedLine = ({ marker, newLine, oldLine }: PatchLine): MarkedLine =>

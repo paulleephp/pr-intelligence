@@ -73,6 +73,6 @@ export const outcomeForRule = (ruleId: string): Eligibility => {
 }
 
 /** Every rule's outcome, for the page. */
-export const RULE_OUTCOMES = Object.fromEntries(
-  Object.keys(RISK_RULES).map((ruleId) => [ruleId, outcomeForRule(ruleId)]),
-) as Readonly<Record<RiskRuleId, Eligibility>>
+type RuleOutcomes = Readonly<Record<RiskRuleId, Eligibility>>
+const ruleOutcomeEntries = Object.keys(RISK_RULES).map((ruleId) => [ruleId, outcomeForRule(ruleId)])
+export const RULE_OUTCOMES = Object.fromEntries(ruleOutcomeEntries) as RuleOutcomes
