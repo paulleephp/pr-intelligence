@@ -38,17 +38,22 @@ const decideFinding = (
   const { ruleId, filename } = finding
   // Secrets (R03) and rules with no line are decided by the rule alone.
   if (!mayBeSent(ruleId)) return held(outcomeForRule(ruleId))
+
   // A secrets file, a test or fixture, or a path that's never sent.
   const fileReason = fileLeftOutReason(filename, secretFiles)
   if (fileReason) return held(fileReason)
+
   // The line isn't in the patch GitHub sent.
   const excerpt = excerptOf(patches.get(filename) ?? '', finding, SNIPPET_CONTEXT)
   if (!excerpt) return held(OUTCOMES.notInPatch)
+
   const code = codeOf(excerptLines(excerpt))
   // A line too long for the secret scan to read whole.
   if (hasLongLine(code)) return held(OUTCOMES.longLine)
+
   // Anything the secret detectors match, comment lines included.
   if (detectorsMatch(code, filename)) return held(OUTCOMES.possibleSecret)
+
   return { kind: 'sendable', finding, excerpt }
 }
 
