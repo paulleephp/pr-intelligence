@@ -13,7 +13,7 @@ import {
   OTHER_FILE_CONTEXT,
 } from './constants'
 import { hasSecret, isListed } from './exclusions'
-import { HUNK_HEADER, toPatchLines } from './patch-lines'
+import { hunkHeaders, toPatchLines } from './patch-lines'
 
 const AUTH_REGEXES = [...AUTH_CHECK_PATTERNS, ...OPEN_ROUTE_PATTERNS]
 
@@ -31,7 +31,7 @@ const matchesAuth = ({ marker, text }: PatchLine): boolean =>
 // each, capped at MAX_OTHER_FILE_LINES; @@ headers kept. Null when nothing matches.
 const contextOf = (patch: string): { lines: PatchLine[]; text: string } | null => {
   const lines = toPatchLines(patch)
-  const headers = patch.split('\n').filter((line) => line.startsWith(HUNK_HEADER))
+  const headers = hunkHeaders(patch)
   const keep = new Set<number>()
   lines.forEach((line, index) => {
     if (!matchesAuth(line)) return

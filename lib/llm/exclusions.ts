@@ -1,5 +1,7 @@
 // What never reaches Claude (S7-T1): migration, `.env*` and config paths, test files, and any text
 // a secret detector matches, comment lines included, since they're sent too.
+
+import { SECRET_SCAN_LINE_LIMIT } from '@/lib/diff/constants/secret/line-filters'
 import { JS_TS_FILE_PATTERN } from '@/lib/diff/regex/file'
 import {
   ANY_CONFIG_FILE,
@@ -17,7 +19,7 @@ const matchesAny = (value: string, patterns: readonly RegExp[]): boolean =>
   patterns.some((pattern) => pattern.test(value))
 
 // Migration, `.env*` and production-config paths, with the patterns files-to-review.ts uses.
-// There is no schema path pattern yet, so schema files aren't excluded here.
+// Schema files aren't excluded (user, 2026-12-28).
 export const isExcludedPath = (filename: string): boolean => {
   const name = basename(filename).toLowerCase()
   return (
@@ -38,10 +40,16 @@ export const isListed = ({ filename }: { filename: string }): boolean =>
   !isExcludedPath(filename) &&
   !ANY_CONFIG_FILE.test(filename)
 
-/** Every line is scanned as if added, comments included, so removed and context lines count. */
+/**
+ * Every line is scanned as if added, comments included, so removed and context lines count. The
+ * scan reads only a line's first SECRET_SCAN_LINE_LIMIT characters, so a longer line counts as a
+ * possible secret rather than going out partly unscanned (banh-mi, #281).
+ */
 export const hasSecret = (lines: PatchLine[], filename: string): boolean => {
+  const code = lines.map(({ text }) => text.slice(1))
+  if (code.some((line) => line.length > SECRET_SCAN_LINE_LIMIT)) return true
   const hunks: DiffHunks = {
-    added: lines.map(({ text }) => text.slice(1)),
+    added: code,
     removed: [],
     context: [],
   }

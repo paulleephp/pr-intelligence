@@ -11,7 +11,9 @@ import { isListed, isTestCode } from './exclusions'
 /** The rule whose findings keep their whole file out. */
 export const SECRETS_RULE: RiskRuleId = 'R03'
 
-const SENT: Eligibility = { outcome: 'sent', reason: 'Sent to Claude.' }
+// The sentences are D33's (#280): they claim only what the tool does, and the visitor, not us,
+// sends the prompt.
+const SENT: Eligibility = { outcome: 'sent', reason: 'Goes in the prompt for Claude.' }
 const DETERMINISTIC: Eligibility = {
   outcome: 'deterministic',
   reason: 'Decided by the rule alone: it has no line of code to send.',
@@ -21,7 +23,7 @@ const DETERMINISTIC: Eligibility = {
 export const FINDING_ELIGIBILITY = {
   secretsFile: {
     outcome: 'excluded-file',
-    reason: 'Its file may hold a secret, so nothing from it is sent.',
+    reason: `This file has an ${SECRETS_RULE} finding, so nothing from it is sent.`,
   },
   excludedPath: {
     outcome: 'excluded-file',
@@ -33,22 +35,23 @@ export const FINDING_ELIGIBILITY = {
   },
   test: {
     outcome: 'excluded-test',
-    reason: 'Test and fixture files are never sent.',
+    reason: "Test and fixture code isn't sent to AI.",
   },
   possibleSecret: {
     outcome: 'possible-secret',
-    reason: 'The code around it may hold a secret, so it is not sent.',
+    reason:
+      'The code around this line looks like it may contain a secret, so it was left out rather than redacted.',
   },
   limit: {
     outcome: 'not-sent-limit',
-    reason: `Past the ${MAX_FINDINGS_PER_RULE} findings of this rule that are sent.`,
+    reason: `At most ${MAX_FINDINGS_PER_RULE} findings of one rule are sent, spread across files.`,
   },
   sent: SENT,
 } as const satisfies Record<string, Eligibility>
 
 const SECURITY: Eligibility = {
   outcome: 'excluded-security',
-  reason: 'Possible secrets are never sent.',
+  reason: "Anything that looks like a secret is left out, so this rule's findings aren't sent.",
 }
 
 /** Whether a rule's findings may be sent at all; every such rule has an area. */

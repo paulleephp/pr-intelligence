@@ -1,4 +1,4 @@
-import { NEW_FILE_START, OLD_FILE_START } from '@/lib/diff/regex/patch'
+import { HUNK_RANGE, NEW_FILE_START, OLD_FILE_START } from '@/lib/diff/regex/patch'
 import type { Pattern } from '@/lib/types/diff/pattern'
 import type { MarkedLine, PatchLine } from '@/lib/types/llm/message'
 
@@ -29,6 +29,24 @@ export const toPatchLines = (patch: string): PatchLine[] => {
   }
   return lines
 }
+
+// GitHub ends a hunk header with a line of code as context, often unchanged code that no rule or
+// secret scan saw, such as a top-level key. Only the line numbers are sent (banh-mi, #281).
+const bareHeader = (header: string): string => HUNK_RANGE.exec(header)?.[0] ?? HUNK_HEADER
+
+/** The patch's hunk headers, line numbers only, in order. */
+export const hunkHeaders = (patch: string): string[] =>
+  patch
+    .split('\n')
+    .filter((line) => line.startsWith(HUNK_HEADER))
+    .map(bareHeader)
+
+/** The patch as it may be sent: each hunk header cut to its line numbers. */
+export const withBareHeaders = (patch: string): string =>
+  patch
+    .split('\n')
+    .map((line) => (line.startsWith(HUNK_HEADER) ? bareHeader(line) : line))
+    .join('\n')
 
 /** Where a marked line is, so Claude can match it to the snippet. */
 export const markedLine = ({ marker, newLine, oldLine }: PatchLine): MarkedLine =>

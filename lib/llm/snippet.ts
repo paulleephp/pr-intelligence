@@ -6,7 +6,7 @@
 // ids in a gutter.
 import type { LineWindow, PatchLine, Snippet } from '@/lib/types/llm/message'
 import { IN_HUNK_REACH } from './constants'
-import { type FlaggedLine, findIndex, HUNK_HEADER, toPatchLines } from './patch-lines'
+import { type FlaggedLine, findIndex, HUNK_HEADER, hunkHeaders, toPatchLines } from './patch-lines'
 
 const hunkBounds = (lines: PatchLine[], hunk: number): [number, number] => [
   lines.findIndex((line) => line.hunk === hunk),
@@ -33,8 +33,7 @@ export const windowOf = (
     lines.length - 1,
     Math.max(Math.min(last, index + IN_HUNK_REACH), index + context),
   )
-  const headers = patch.split('\n').filter((line) => line.startsWith(HUNK_HEADER))
-  return { lines, headers, index, start, end }
+  return { lines, headers: hunkHeaders(patch), index, start, end }
 }
 
 /** The diff lines a window shows, for the secret check. */

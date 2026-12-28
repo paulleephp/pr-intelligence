@@ -5,7 +5,7 @@
 import type { MarkedFinding, PrFile, Snippet } from '@/lib/types/llm/message'
 import { WHOLE_PATCH_LIMIT } from './constants'
 import { hasSecret, isListed } from './exclusions'
-import { toPatchLines } from './patch-lines'
+import { toPatchLines, withBareHeaders } from './patch-lines'
 import { mergeWindows, wholeWindow } from './snippet'
 
 // One whole patch per file with a sent finding, in order of the files' first finding.
@@ -34,7 +34,7 @@ export const wholePatch = (
     return null
   const snippets = [
     ...flaggedPatches(sent),
-    ...others.map(({ filename, patch = '' }) => ({ file: filename, text: patch })),
+    ...others.map(({ filename, patch = '' }) => ({ file: filename, text: withBareHeaders(patch) })),
   ]
   const size = snippets.reduce((sum, { text }) => sum + text.length, 0)
   return size <= limit ? snippets : null

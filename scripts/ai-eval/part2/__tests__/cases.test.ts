@@ -122,11 +122,13 @@ describe('toEvalCases', () => {
       expect(one({ description: '' }).input.pr).not.toHaveProperty('description')
     })
 
-    // Only the first 1,000 characters are sent, so only they are checked.
+    // Only the first 1,000 characters are sent, so only they are checked. Lines stay under the
+    // secret scan's 300 characters, past which a line counts as a possible secret.
     it('cuts a description at 1,000 characters, past which a secret is never sent', () => {
-      const result = one({ description: `${'a'.repeat(1_000)}\n${SECRET}` })
+      const lines = `${'a'.repeat(99)}\n`.repeat(10)
+      const result = one({ description: `${lines}${SECRET}` })
 
-      expect(result.input.pr.description).toBe('a'.repeat(1_000))
+      expect(result.input.pr.description).toBe(lines)
       expect(result.metadata).not.toHaveProperty('descriptionDropped')
     })
 

@@ -1,7 +1,8 @@
 /**
  * lib/llm/snippet.ts (S7.2-T19): a flagged line's window reaches up to 40 lines
  * inside its own hunk and the hunks just before and after it, and ±N across hunks; windows of one file merge into one snippet, with each
- * hunk's @@ header and the flagged lines' ids in a gutter.
+ * hunk's @@ header (line numbers only: GitHub's source-line context isn't sent) and the flagged
+ * lines' ids in a gutter.
  */
 import { describe, expect, it } from 'vitest'
 import { IN_HUNK_REACH } from '@/lib/llm/constants'
@@ -49,13 +50,13 @@ describe('windowOf and mergeWindows', () => {
   it('takes in the whole hunk before, with both @@ headers and the id in the gutter', () => {
     expect(text(PATCH, 5)).toEqual([
       [
-        '    @@ -10,4 +10,5 @@ export class Resolver {',
+        '    @@ -10,4 +10,5 @@',
         '       }',
         '     ',
         '    +  @Authorize(globalClaim(Permission.RemoveClub))',
         '       @Mutation(() => Club)',
         '       async removeClub(user) {',
-        '    @@ -20,5 +21,3 @@ export class Resolver {',
+        '    @@ -20,5 +21,3 @@',
         '         const id = user.id',
         '[7] -    if (!(await user.hasAnyPermission(["remove:club"]))) {',
         '    -      throw new UnauthorizedException()',
@@ -68,13 +69,13 @@ describe('windowOf and mergeWindows', () => {
   // Case #31: at ±5 the decorator one hunk up was 2 lines out of reach.
   it('takes in the hunk before even at ±1', () => {
     expect(text(PATCH, 1)?.[0]).toEqual([
-      '    @@ -10,4 +10,5 @@ export class Resolver {',
+      '    @@ -10,4 +10,5 @@',
       '       }',
       '     ',
       '    +  @Authorize(globalClaim(Permission.RemoveClub))',
       '       @Mutation(() => Club)',
       '       async removeClub(user) {',
-      '    @@ -20,5 +21,3 @@ export class Resolver {',
+      '    @@ -20,5 +21,3 @@',
       '         const id = user.id',
       '[7] -    if (!(await user.hasAnyPermission(["remove:club"]))) {',
       '    -      throw new UnauthorizedException()',
