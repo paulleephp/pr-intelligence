@@ -129,6 +129,136 @@
           }
         }
       }
+    },
+    {
+      // S8-C6 (user, 2026-12-28): what the frontend can import mustn't import server code
+      // either, so lint catches indirect paths. Here a relative ./diff or ../diff means
+      // lib/diff, so those are blocked too. lib/schemas/rule-eval.ts imports the engine for the
+      // eval and the frontend never loads it. Repeats the scripts/ group, as above.
+      "includes": [
+        "lib/shared/**",
+        "lib/schemas/**",
+        "lib/url.ts",
+        "lib/api.ts",
+        "lib/api-constants.ts",
+        "!lib/schemas/rule-eval.ts",
+        "!**/__tests__/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@/scripts/**", "**/scripts/**"],
+                    "message": "scripts/ are dev tools, outside the build: app, lib, server and types code must not import them."
+                  },
+                  {
+                    "group": [
+                      "@/lib/github",
+                      "@/lib/github/**",
+                      "@/lib/llm",
+                      "@/lib/llm/**",
+                      "@/lib/diff",
+                      "@/lib/diff/**",
+                      "@/lib/rule-eval",
+                      "@/lib/rule-eval/**",
+                      "@/lib/rate-limit",
+                      "@/lib/visitor",
+                      "@/lib/response",
+                      "**/lib/github",
+                      "**/lib/github/**",
+                      "**/lib/llm",
+                      "**/lib/llm/**",
+                      "**/lib/diff",
+                      "**/lib/diff/**",
+                      "**/lib/rule-eval",
+                      "**/lib/rule-eval/**",
+                      "**/lib/rate-limit",
+                      "**/lib/visitor",
+                      "**/lib/response",
+                      "./github",
+                      "./github/**",
+                      "./llm",
+                      "./llm/**",
+                      "./diff",
+                      "./diff/**",
+                      "./rule-eval",
+                      "./rule-eval/**",
+                      "./rate-limit",
+                      "./visitor",
+                      "./response",
+                      "../github",
+                      "../github/**",
+                      "../llm",
+                      "../llm/**",
+                      "../diff",
+                      "../diff/**",
+                      "../rule-eval",
+                      "../rule-eval/**",
+                      "../rate-limit",
+                      "../visitor",
+                      "../response"
+                    ],
+                    "message": "Server-only code: the frontend gets it through the API response. Shared types go in lib/types, shared values in lib/shared."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      // S8-C6: the same for lib/types, but with @/ and lib/ paths only: inside lib/types a
+      // relative ./diff or ../diff means lib/types/diff, which is allowed.
+      "includes": ["lib/types/**", "!**/__tests__/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@/scripts/**", "**/scripts/**"],
+                    "message": "scripts/ are dev tools, outside the build: app, lib, server and types code must not import them."
+                  },
+                  {
+                    "group": [
+                      "@/lib/github",
+                      "@/lib/github/**",
+                      "@/lib/llm",
+                      "@/lib/llm/**",
+                      "@/lib/diff",
+                      "@/lib/diff/**",
+                      "@/lib/rule-eval",
+                      "@/lib/rule-eval/**",
+                      "@/lib/rate-limit",
+                      "@/lib/visitor",
+                      "@/lib/response",
+                      "**/lib/github",
+                      "**/lib/github/**",
+                      "**/lib/llm",
+                      "**/lib/llm/**",
+                      "**/lib/diff",
+                      "**/lib/diff/**",
+                      "**/lib/rule-eval",
+                      "**/lib/rule-eval/**",
+                      "**/lib/rate-limit",
+                      "**/lib/visitor",
+                      "**/lib/response"
+                    ],
+                    "message": "Server-only code: the frontend gets it through the API response. Shared types go in lib/types, shared values in lib/shared."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }
