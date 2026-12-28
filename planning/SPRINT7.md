@@ -119,7 +119,7 @@ Per finding, validated with Zod:
 
 ## Frontend — 2 to 4 superseded 2026-12-22 (no key field, no sending, no results); 1 and 5 stay, plus "Ask Claude"
 
-Built on the Vite frontend (S7-T15, `VITE-FRONTEND.md`), not Next.js: the AI section (S7-T4) and the CSP (S7-T14) start after S7-T15 merges. The payload builder, the Claude client and the payload route (S7-T1 to S7-T3) don't depend on how the pages are built.
+Built on the Vite frontend (S7-T15, `docs/ARCHITECTURE.md`), not Next.js: the AI section (S7-T4) and the CSP (S7-T14) start after S7-T15 merges. The payload builder, the Claude client and the payload route (S7-T1 to S7-T3) don't depend on how the pages are built.
 
 1. **"AI assessment" section**, below the deterministic results, always visible:
    - **Why it's offered:** "Optional. The rules above already ran. For N findings in this PR, a rule can tell where something changed but not whether the change is harmful. AI assessment helps judge those."
