@@ -87,7 +87,7 @@ describe.each(MODES)('Ask Claude never sends, as %s', (mode, padding) => {
 })
 
 describe('Ask Claude drops what may hold a secret', () => {
-  it('drops a finding whose window has a secret in a comment line', () => {
+  it('drops a finding whose excerpt has a secret in a comment line', () => {
     const patch = added(['window.location.href = next', `// was ${FAKE.ghp}`])
     const result = ask([file('src/redirect.ts', patch)], [SENT_FINDING])
 
@@ -95,7 +95,7 @@ describe('Ask Claude drops what may hold a secret', () => {
     expect(result).toMatchObject({ reason: 'nothing-eligible' })
   })
 
-  // A window reaches the next hunk and at least 5 diff lines across hunks; the hunk after a
+  // An excerpt reaches the next hunk and at least 5 diff lines across hunks; the hunk after a
   // 10-line one is out of reach.
   it('sends a finding whose secret is in a far-off hunk, as snippets without it', () => {
     const patch = [
@@ -116,7 +116,7 @@ describe('Ask Claude drops what may hold a secret', () => {
   it.each([
     ['a key past character 300', `const pad = '${'x'.repeat(300)}' + '${FAKE.ghp}'`],
     ['a 301-character line', `// ${'x'.repeat(298)}`],
-  ])('drops a finding with %s in its window, with its own reason', (_, longLine) => {
+  ])('drops a finding with %s in its excerpt, with its own reason', (_, longLine) => {
     expect(longLine.length).toBeGreaterThan(300)
     const patch = added(['window.location.href = next', longLine])
     const result = ask([file('src/redirect.ts', patch)], [SENT_FINDING])
@@ -125,7 +125,7 @@ describe('Ask Claude drops what may hold a secret', () => {
     expect(OUTCOMES.longLine.reason).not.toBe(OUTCOMES.possibleSecret.reason)
   })
 
-  it('sends a finding whose window has a line of exactly 300 characters', () => {
+  it('sends a finding whose excerpt has a line of exactly 300 characters', () => {
     const line = `// ${'x'.repeat(297)}`
     const result = ask(
       [file('src/redirect.ts', added(['window.location.href = next', line]))],
@@ -199,7 +199,7 @@ describe('Ask Claude drops what may hold a secret', () => {
     )
   })
 
-  it('a large PR sends no plain line from outside the windows', () => {
+  it('a large PR sends no plain line from outside the excerpts', () => {
     const lines = ['window.location.href = next', ...plain('far', 60)]
     const prompt = promptOf(ask([file('src/redirect.ts', added(lines)), BIG_FILE], [SENT_FINDING]))
 

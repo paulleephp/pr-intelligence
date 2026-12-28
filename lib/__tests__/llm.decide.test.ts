@@ -93,10 +93,10 @@ describe('decideFindings', () => {
     expect(reasonOf(decide(lines.slice(0, 2)))).toBe(OUTCOMES.possibleSecret.reason)
   })
 
-  it('passes a finding with clean code around it, with its window', () => {
+  it('passes a finding with clean code around it, with its excerpt', () => {
     const decision = decide([REDIRECT_LINE, 'const after = 1'])
 
-    expect(decision).toMatchObject({ kind: 'sendable', window: { index: 0 } })
+    expect(decision).toMatchObject({ kind: 'sendable', excerpt: { index: 0 } })
   })
 
   it('decides each finding in the findings order', () => {
