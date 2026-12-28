@@ -37,6 +37,11 @@ export const FINDING_ELIGIBILITY = {
     outcome: 'excluded-test',
     reason: "Test and fixture code isn't sent to AI.",
   },
+  // The outcome of a possible secret, but the reason claims only what the tool knows (#281).
+  longLine: {
+    outcome: 'possible-secret',
+    reason: 'A line around it is too long to check for secrets, so it was left out.',
+  },
   possibleSecret: {
     outcome: 'possible-secret',
     reason:

@@ -26,7 +26,7 @@ import {
   ruleEligibility,
   SECRETS_RULE,
 } from './eligibility'
-import { hasSecret, textHasSecret } from './exclusions'
+import { hasLongLine, hasSecret, textHasSecret } from './exclusions'
 import { markedLine } from './patch-lines'
 import { messageFor } from './prompt'
 import { buildRequest } from './request'
@@ -64,7 +64,9 @@ const toCandidate = (
   if (fileOutcome) return fileOutcome
   const window = windowOf(patches.get(filename) ?? '', finding, SNIPPET_CONTEXT)
   if (!window) return FINDING_ELIGIBILITY.notInPatch
-  if (hasSecret(windowLines(window), filename)) return FINDING_ELIGIBILITY.possibleSecret
+  const shown = windowLines(window)
+  if (hasLongLine(shown)) return FINDING_ELIGIBILITY.longLine
+  if (hasSecret(shown, filename)) return FINDING_ELIGIBILITY.possibleSecret
   const id = nextId()
   const item = { id, file: filename, line: markedLine(window.lines[window.index]) }
   return { finding, marked: { item, area: areaOf(ruleId), window, capKey: ruleId } }

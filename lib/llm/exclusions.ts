@@ -40,16 +40,19 @@ export const isListed = ({ filename }: { filename: string }): boolean =>
   !isExcludedPath(filename) &&
   !ANY_CONFIG_FILE.test(filename)
 
+/** Whether a line is too long for the secret scan to read whole. */
+export const hasLongLine = (lines: PatchLine[]): boolean =>
+  lines.some(({ text }) => text.length - 1 > SECRET_SCAN_LINE_LIMIT)
+
 /**
  * Every line is scanned as if added, comments included, so removed and context lines count. The
  * scan reads only a line's first SECRET_SCAN_LINE_LIMIT characters, so a longer line counts as a
  * possible secret rather than going out partly unscanned (banh-mi, #281).
  */
 export const hasSecret = (lines: PatchLine[], filename: string): boolean => {
-  const code = lines.map(({ text }) => text.slice(1))
-  if (code.some((line) => line.length > SECRET_SCAN_LINE_LIMIT)) return true
+  if (hasLongLine(lines)) return true
   const hunks: DiffHunks = {
-    added: code,
+    added: lines.map(({ text }) => text.slice(1)),
     removed: [],
     context: [],
   }
