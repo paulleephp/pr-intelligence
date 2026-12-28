@@ -6,6 +6,7 @@ import { usePRReport } from './_lib/use-pr-report'
 import { HowItWorks } from './landing/HowItWorks'
 import { Machines } from './landing/Machines'
 import { SampleCarousel } from './landing/SampleCarousel'
+import { WhyPRIntelligence } from './landing/WhyPRIntelligence'
 import { PRForm } from './PRForm'
 import { PRLine } from './PRLine'
 import { PRResults } from './PRResults'
@@ -80,6 +81,8 @@ export function PRAnalyzer() {
       {!loading && !report && (
         <>
           <Machines />
+          {/* D31: between the machines and the samples; "How it works" stays last. */}
+          <WhyPRIntelligence />
           <SampleCarousel />
           <HowItWorks />
         </>

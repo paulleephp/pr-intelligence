@@ -219,10 +219,12 @@ td.file .name {
   overflow-wrap: anywhere;
 }
 
-/* Changed files list (phone, D1c) and Files by type. The empty string, not "none",
-   hides the bullets: Safari drops list semantics with "list-style: none". */
+/* Changed files list (phone, D1c), Files by type, the samples and "Why PR Intelligence".
+   The empty string, not "none", hides the bullets: Safari drops list semantics with
+   "list-style: none". */
 ul.changed-files,
 ul.file-types,
-ul.sample-list {
+ul.sample-list,
+ul.why-points {
   list-style-type: "";
 }
