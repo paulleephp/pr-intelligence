@@ -10,10 +10,11 @@
 <link rel="stylesheet" href="css/paper.css">
 <link rel="stylesheet" href="css/after-submit.css">
 <link rel="stylesheet" href="css/ai.css">
+<link rel="stylesheet" href="css/ask-dialog.css">
 </head>
 <body>
 <main class="wrap ai" style="padding-block:40px 64px">
-  <p class="label">D2, D25, D33 · Ready: public repo, 6 findings can be sent (at most 3 per rule). Sits below the deterministic results. "Ask Claude" copies the prompt and opens Claude on the web with it filled in (<code class="mono">claude.ai/new?q=</code>, new tab); the link below it opens Claude Desktop instead (<code class="mono">claude://claude.ai/new?q=</code>). The answer stays in Claude.</p>
+  <p class="label">D2, D25, D33 · Ready: public repo, 6 findings can be sent (at most 3 per rule). Sits below the deterministic results. "Ask Claude" copies the prompt and opens Claude on the web with it filled in (<code class="mono">claude.ai/new?q=</code>, new tab); the link below it opens Claude Desktop instead (<code class="mono">claude://claude.ai/new?q=</code>). The answer stays in Claude. Both first open a confirmation (D33, user 2026-12-28); press one to see it, and its <a class="pr-open" href="ai-states.html">states</a>.</p>
   <section class="card ai">
     <div class="ai-head">
       <h2>AI assessment</h2>
@@ -35,8 +36,8 @@
 
       <div class="ask inset">
         <p class="ask-count">6 findings, with our instructions</p>
-        <a class="cta" href="#" target="_blank" rel="noopener">Ask Claude<img src="icons/external.svg" width="16" height="16" alt="(opens in a new tab)"></a>
-        <a class="alt-link" href="#">Use the Claude Desktop app instead</a>
+        <button class="cta" type="button" data-ask="web">Ask Claude</button>
+        <button class="alt-link" type="button" data-ask="desktop">Use the Claude Desktop app instead</button>
         <div class="hint-row"><img src="icons/lock.svg" width="14" height="14" alt=""><span>Claude opens with the prompt ready. Nothing is sent until you press send in Claude, on your own Claude plan. The prompt is also copied, in case you need to paste it.</span></div>
         <p class="hint-row own-risk">Use Claude at your own risk.</p>
         <div class="share"><p>Or copy the findings and our instructions yourself.</p><div class="share-btns"><button class="btn-secondary" type="button">Copy for Claude</button><button class="btn-secondary" type="button">Download JSON</button></div></div>
@@ -66,5 +67,21 @@
     </div>
   </section>
 </main>
+<dialog class="ask-dialog" aria-labelledby="ask-dialog-title">
+  <div class="ask-dialog-box">
+    <h2 id="ask-dialog-title">Ask Claude about this PR?</h2>
+    <p>We'll copy a prompt with 6 findings and our instructions, then open Claude with it filled in. Nothing is sent until you press send in Claude, on your own Claude plan.</p>
+    <ul>
+      <li>Included: the PR's title and description, a list of its JavaScript and TypeScript files, and code from its changes around the 6 findings.</li>
+      <li>Left out: test files, migrations, schema, <code class="mono">.env</code> and production config files, and anything that looks like a secret.</li>
+    </ul>
+    <p class="ask-dialog-risk">Use Claude at your own risk.</p>
+    <form class="ask-dialog-actions" method="dialog">
+      <button class="btn-secondary" type="submit" value="cancel" autofocus>Cancel</button>
+      <a class="cta" href="#" target="_blank" rel="noopener"><span>Open Claude</span><img src="icons/external.svg" width="16" height="16" alt="(opens in a new tab)"></a>
+    </form>
+  </div>
+</dialog>
+<script src="ask-dialog.js"></script>
 </body>
 </html>
