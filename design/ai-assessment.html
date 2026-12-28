@@ -24,9 +24,9 @@
       <div class="group">
         <h3>Will be sent <span>(3)</span></h3>
         <ul class="list inset">
-          <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Authentication check potentially removed<span class="mono muted">R002</span></div><span class="file">src/auth/session.ts:42</span><span class="reason">Was the check removed, or moved somewhere else (e.g. middleware)?</span></li>
-          <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Dangerous code execution or DOM sink introduced<span class="mono muted">R016</span></div><span class="file">src/components/Preview.tsx:18</span><span class="reason">Is the input sanitized or constant?</span></li>
-          <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Unsafe navigation: window.location assigned from a dynamic value<span class="mono muted">R015</span></div><span class="file">src/nav.ts:7</span><span class="reason">Is the value validated or constant before it reaches <code class="mono">window.location</code>?</span></li>
+          <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Authentication check potentially removed<span class="mono muted">R02</span></div><span class="file">src/auth/session.ts:42</span><span class="reason">Was the check removed, or moved somewhere else (e.g. middleware)?</span></li>
+          <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Dangerous code execution or DOM sink introduced<span class="mono muted">R10</span></div><span class="file">src/components/Preview.tsx:18</span><span class="reason">Is the input sanitized or constant?</span></li>
+          <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Unsafe navigation: window.location assigned from a dynamic value<span class="mono muted">R09</span></div><span class="file">src/nav.ts:7</span><span class="reason">Is the value validated or constant before it reaches <code class="mono">window.location</code>?</span></li>
         </ul>
       </div>
 
@@ -44,20 +44,20 @@
         <h3>Not sent, for security reasons <span>(5)</span></h3>
         <p class="note">For security reasons, we only send JavaScript/TypeScript code to AI. Secrets, database schema, production configuration, CI workflows and infrastructure files are never sent.</p>
         <ul class="list inset">
-          <li class="item"><div class="item-top"><span class="badge sev-critical">Critical</span>Private key/api key pattern detected<span class="mono muted">R007</span></div><span class="file">src/config/keys.ts</span><span class="reason">For security reasons, secrets are never sent to AI.</span></li>
+          <li class="item"><div class="item-top"><span class="badge sev-critical">Critical</span>Private key/api key pattern detected<span class="mono muted">R03</span></div><span class="file">src/config/keys.ts</span><span class="reason">For security reasons, secrets are never sent to AI.</span></li>
           <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Production configuration modified<span class="mono muted">R009</span></div><span class="file">next.config.ts</span><span class="reason">For security reasons, production configuration is never sent to AI.</span></li>
           <li class="item"><div class="item-top"><span class="badge sev-medium">Medium</span>Database migration added or modified<span class="mono muted">R003</span></div><span class="file">db/migrations/0042_refresh_tokens.sql</span><span class="reason">For security reasons, database schema is never sent to AI.</span></li>
-          <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Dangerous code execution or DOM sink introduced<span class="mono muted">R016</span></div><span class="file">src/config/keys.ts:31</span><span class="outcome">Not sent: excluded file</span><span class="reason">This file also contains a finding that's never sent to AI, so nothing from it is sent.</span></li>
-          <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Crypto algo changed<span class="mono muted">R012</span></div><span class="file">src/crypto/sign.ts:12</span><span class="outcome">Not sent: possible secret</span><span class="reason">The code around this line looks like it may contain a secret, so it was left out rather than redacted.</span></li>
+          <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Dangerous code execution or DOM sink introduced<span class="mono muted">R10</span></div><span class="file">src/config/keys.ts:31</span><span class="outcome">Not sent: excluded file</span><span class="reason">This file also contains a finding that's never sent to AI, so nothing from it is sent.</span></li>
+          <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Crypto algo changed<span class="mono muted">R06</span></div><span class="file">src/crypto/sign.ts:12</span><span class="outcome">Not sent: possible secret</span><span class="reason">The code around this line looks like it may contain a secret, so it was left out rather than redacted.</span></li>
         </ul>
       </div>
       <div class="group">
         <h3>Not sent, on purpose <span>(3)</span></h3>
         <p class="note">For these findings the rule's answer is complete, or the code is a test. AI wouldn't add anything.</p>
         <ul class="list inset">
-          <li class="item"><div class="item-top"><span class="badge sev-medium">Medium</span>Authentication files modified<span class="mono muted">R001</span></div><span class="file">src/auth/session.ts</span><span class="reason">The finding is the location itself.</span></li>
+          <li class="item"><div class="item-top"><span class="badge sev-medium">Medium</span>Authentication files modified<span class="mono muted">R01</span></div><span class="file">src/auth/session.ts</span><span class="reason">The finding is the location itself.</span></li>
           <li class="item"><div class="item-top"><span class="badge sev-low">Low</span>Dependencies added, removed or upgraded<span class="mono muted">R005</span></div><span class="file">package.json</span><span class="reason">AI knowledge of vulnerable versions is outdated and can be wrong.</span></li>
-          <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Dangerous code execution or DOM sink introduced<span class="mono muted">R016</span></div><span class="file">src/__tests__/preview.test.tsx:9</span><span class="outcome">Not sent: test code</span><span class="reason">Test and fixture code isn't sent to AI.</span></li>
+          <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Dangerous code execution or DOM sink introduced<span class="mono muted">R10</span></div><span class="file">src/__tests__/preview.test.tsx:9</span><span class="outcome">Not sent: test code</span><span class="reason">Test and fixture code isn't sent to AI.</span></li>
         </ul>
       </div>
     </div>
