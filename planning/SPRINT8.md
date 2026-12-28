@@ -18,6 +18,16 @@ User's draft, not scoped yet. Some lines predate the Claude-only decision (`docs
 - user should have option to 'flush' ai data.
 - if LLM data retrieval fails, we should show the error
 
+## "Ask Claude" in v0.8: scope decided by the user, 2026-12-28 (supersedes S7-T1, S7-T3 and S7-T4 in `SPRINT7-TASKS.md` where they disagree)
+Starts after S8-C1 (#277) merges, so everything uses the new IDs.
+- **Payload = Part 2's message with prompt 6** (`scripts/ai-eval/part2/`, S7.2-T19): one message per PR, the flagged lines marked without our rule's claim, severity or message; ±5 lines of context; the whole JS/TS patch when the PR's non-test JS/TS patches total at most 20,000 characters, otherwise merged snippets plus `changedFiles` and `otherFiles`; the PR's title and description (cut to 1,000 characters, secret-scanned). Move the shared parts from `scripts/ai-eval/part2/` into `lib/llm/` rather than copying them.
+- **At most 3 findings per rule** (user, 2026-12-28; Part 2 had 5 per area), spread across files.
+- **Eligible rules: every code rule except the secrets rule**: R02, R06, R07, R09, R10 and R11–R17. R03 (secrets) is never sent, and a file with an R03 finding sends nothing. Rules with no line to show (R01, R04, R05, R08) aren't sent. The rule that no possible key is sent stays: every snippet and the description go through the secret scan, and a match drops that finding (or the description).
+- **Still excluded:** private repositories, test and fixture files, and migration, schema, `.env*` and production-config paths.
+- **Size: over 50 KB is rejected** (user, 2026-12-28): the prompt is measured in UTF-8 bytes; over 50,000 → "too large", no Ask, copy or download. No trimming to fit. Part 2's largest message was about 35 KB, so real PRs fit. This replaces the 30 KB copy limit.
+- **Link or paste:** a prompt up to about 14,000 characters goes in the Claude link (`q=`); longer ones open Claude empty and the visitor pastes (D25). About half of Part 2's messages were over 14,000.
+- S7-T1 builds the eligibility and the message, S7-T3 serves it, S7-T4 builds D25's section; the briefs are rewritten from this note before each starts.
+
 ## S8-R1. Research: hosting options — **dropped (user, 2026-12-20): the app stays on our own server**; brief and decision in `private/HOSTING-AND-SECURITY.md` (gitignored)
 
 ## S8-C1. Renumber the rules R01 to R17 (boba, then kimchi; S–M) — **next, before the "Ask Claude" tasks (user, 2026-12-28)**: all rules are in; after v0.7.4 ships and `main` is merged into `release-0.8.0`; added by the user, 2026-12-12
