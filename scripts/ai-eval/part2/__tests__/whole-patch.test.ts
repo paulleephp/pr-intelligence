@@ -5,7 +5,7 @@
  * the snippets.
  */
 import { describe, expect, it } from 'vitest'
-import { windowOf } from '@/lib/llm/snippet'
+import { excerptOf } from '@/lib/llm/snippet'
 import type { PrFile } from '@/lib/types/llm/message'
 import { toPrBatches } from '../batches'
 import type { EvalCase } from '../cases'
@@ -19,8 +19,8 @@ const PATCH = Array.from(
 ).join('\n')
 
 const evalCase = (n: number, file: string) => {
-  const window = windowOf(PATCH, { evidence: `check ${n}`, oldLine: n }, 0)
-  if (!window) throw new Error(`check ${n} isn't in the patch`)
+  const excerpt = excerptOf(PATCH, { evidence: `check ${n}`, oldLine: n }, 0)
+  if (!excerpt) throw new Error(`check ${n} isn't in the patch`)
   return {
     id: String(n),
     input: {
@@ -31,7 +31,7 @@ const evalCase = (n: number, file: string) => {
     },
     expected: { label: 'likely-harmless' },
     metadata: { n, source: PR, pr: PR, ruleId: 'R002', context: 5, reason: 'why' },
-    window,
+    excerpt,
   } satisfies EvalCase
 }
 

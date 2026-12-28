@@ -15,7 +15,7 @@ const SECRET = 'password = "hunter2hunter2X"'
 const FLAGGED_LINE = 15
 
 /**
- * 30 added lines, `line <i>`, each in its own hunk, so ±N is what reaches them (a window covers
+ * 30 added lines, `line <i>`, each in its own hunk, so ±N is what reaches them (an excerpt covers
  * its own hunk and the hunks either side whole); `overrides` replace lines by number.
  */
 const patch = (overrides: Record<number, string> = {}) =>
@@ -74,7 +74,7 @@ describe('toEvalCases', () => {
         finding: { id: '3', file: 'src/a.ts', line: { side: 'added', number: 15 } },
         snippet: expect.any(String),
       },
-      window: expect.objectContaining({ index: 14 }),
+      excerpt: expect.objectContaining({ index: 14 }),
       expected: { label: 'confirmed' },
       metadata: {
         n: 3,

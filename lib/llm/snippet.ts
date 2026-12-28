@@ -1,10 +1,10 @@
-// The snippets (S7.2-T19; the user, 2026-12-24). Each marked line gets a window: up to
+// The snippets (S7.2-T19; the user, 2026-12-24). Each marked line gets an excerpt: up to
 // IN_HUNK_REACH diff lines either side inside its own hunk and the hunks just before and after it,
 // since a removed check's replacement is often a decorator one hunk up, and at least `context`
-// either side across hunks. A 300-line hunk is never sent whole. Windows of one file that overlap
+// either side across hunks. A 300-line hunk is never sent whole. Excerpts of one file that overlap
 // or touch are merged into one snippet, each hunk keeping its @@ header, with the marked lines'
 // ids in a gutter.
-import type { LineWindow, PatchLine, Snippet } from '@/lib/types/llm/message'
+import type { LineExcerpt, PatchLine, Snippet } from '@/lib/types/llm/message'
 import { IN_HUNK_REACH } from './constants'
 import { type FlaggedLine, findIndex, HUNK_HEADER, hunkHeaders, toPatchLines } from './patch-lines'
 
@@ -13,12 +13,12 @@ const hunkBounds = (lines: PatchLine[], hunk: number): [number, number] => [
   lines.findLastIndex((line) => line.hunk === hunk),
 ]
 
-/** The window around the marked line, or null if the patch doesn't have it. */
-export const windowOf = (
+/** The excerpt around the marked line, or null if the patch doesn't have it. */
+export const excerptOf = (
   patch: string,
   finding: FlaggedLine,
   context: number,
-): LineWindow | null => {
+): LineExcerpt | null => {
   const lines = toPatchLines(patch)
   const index = findIndex(lines, finding)
   if (index === -1) return null
@@ -36,15 +36,15 @@ export const windowOf = (
   return { lines, headers: hunkHeaders(patch), index, start, end }
 }
 
-/** The diff lines a window shows, for the secret check. */
-export const windowLines = ({ lines, start, end }: LineWindow): PatchLine[] =>
+/** The diff lines an excerpt shows, for the secret check. */
+export const excerptLines = ({ lines, start, end }: LineExcerpt): PatchLine[] =>
   lines.slice(start, end + 1)
 
-/** The same window stretched over the whole patch (whole-patch.ts). */
-export const wholeWindow = (window: LineWindow): LineWindow => ({
-  ...window,
+/** The same excerpt stretched over the whole patch (whole-patch.ts). */
+export const wholePatchExcerpt = (excerpt: LineExcerpt): LineExcerpt => ({
+  ...excerpt,
   start: 0,
-  end: window.lines.length - 1,
+  end: excerpt.lines.length - 1,
 })
 
 interface Range {
@@ -64,21 +64,21 @@ const mergeRanges = (ranges: Range[]): Range[] =>
     }, [])
 
 /**
- * One file's marked windows, merged: every line starts with a gutter as wide as the longest tag,
- * holding "[id]" on a marked line and spaces elsewhere. All windows must share one patch.
+ * One file's marked excerpts, merged: every line starts with a gutter as wide as the longest tag,
+ * holding "[id]" on a marked line and spaces elsewhere. All excerpts must share one patch.
  */
-export const mergeWindows = (
+export const mergeExcerpts = (
   file: string,
-  flagged: { id: string; window: LineWindow }[],
+  flagged: { id: string; excerpt: LineExcerpt }[],
 ): Snippet[] => {
-  const { lines, headers } = flagged[0].window
+  const { lines, headers } = flagged[0].excerpt
   const tags = new Map<number, string[]>()
-  for (const { id, window } of flagged)
-    tags.set(window.index, [...(tags.get(window.index) ?? []), id])
+  for (const { id, excerpt } of flagged)
+    tags.set(excerpt.index, [...(tags.get(excerpt.index) ?? []), id])
   const tagOf = (index: number) => `[${tags.get(index)?.join(',')}]`
   const width = Math.max(...[...tags.keys()].map((index) => tagOf(index).length)) + 1
   const gutter = (index: number) => (tags.has(index) ? tagOf(index) : '').padEnd(width)
-  return mergeRanges(flagged.map(({ window }) => window)).map(({ start, end }) => {
+  return mergeRanges(flagged.map(({ excerpt }) => excerpt)).map(({ start, end }) => {
     const text: string[] = []
     let hunk = -1
     for (let index = start; index <= end; index++) {

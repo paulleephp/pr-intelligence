@@ -1,6 +1,6 @@
 import type { Pattern } from '../diff/pattern'
 import type { Eligibility } from './ask-claude'
-import type { LineWindow } from './message'
+import type { LineExcerpt } from './message'
 
 /** A finding that stays out of the prompt, and why. */
 export interface HeldFinding {
@@ -12,7 +12,7 @@ export interface HeldFinding {
 export interface SendableFinding {
   kind: 'sendable'
   finding: Pattern
-  window: LineWindow
+  excerpt: LineExcerpt
 }
 
 /** What "Ask Claude" decides for one finding before the cap (S7-T1). */

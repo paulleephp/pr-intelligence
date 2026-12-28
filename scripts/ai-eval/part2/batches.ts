@@ -18,10 +18,10 @@ export interface PrBatch {
   omitted: EvalCase[]
 }
 
-const toMarked = ({ input, window }: EvalCase): MarkedFinding => ({
+const toMarked = ({ input, excerpt }: EvalCase): MarkedFinding => ({
   item: input.finding,
   area: input.area,
-  window,
+  excerpt,
   capKey: input.area,
 })
 

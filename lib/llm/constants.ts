@@ -16,7 +16,7 @@ export const MAX_DESCRIPTION_CHARS = 1_000
 /** Diff lines either side of a marked line, at least, across hunks (prompt 6 was run at ±5). */
 export const SNIPPET_CONTEXT = 5
 
-/** How far a window reaches inside the marked line's hunk and its neighbours (the user, 2026-12-24). */
+/** How far an excerpt reaches inside the marked line's hunk and its neighbours (the user, 2026-12-24). */
 export const IN_HUNK_REACH = 40
 
 /** A PR's listed patches up to this many characters go whole (the user, 2026-12-24). */

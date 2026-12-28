@@ -47,12 +47,12 @@ export interface FrozenCase {
   reason: string
 }
 
-/** One case as its Braintrust row shows it: the PR's text, its area, its finding and window. */
+/** One case as its Braintrust row shows it: the PR's text, its area, its finding and excerpt. */
 export interface CaseInput {
   pr: PrText
   area: string
   finding: FindingItem
-  /** The case's own window, as the merged snippet would show it alone. */
+  /** The case's own excerpt, as the merged snippet would show it alone. */
   snippet: string
 }
 

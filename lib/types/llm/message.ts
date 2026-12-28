@@ -69,7 +69,7 @@ export interface PrRequest {
   areas: AreaGroup[]
   /** Present when `snippets` holds every listed file's whole patch (whole-patch.ts). */
   wholePatch?: true
-  /** The findings' files, their windows merged, marked lines tagged "[id]" in the gutter. */
+  /** The findings' files, their excerpts merged, marked lines tagged "[id]" in the gutter. */
   snippets: Snippet[]
   /** The PR's JS/TS files with their counts; absent for a hand-written eval case. */
   changedFiles?: ChangedFileEntry[]
@@ -78,7 +78,7 @@ export interface PrRequest {
 }
 
 /** One marked line's share of its file's patch: lines[start..end], with the marked one at index. */
-export interface LineWindow {
+export interface LineExcerpt {
   lines: PatchLine[]
   headers: string[]
   index: number
@@ -86,11 +86,11 @@ export interface LineWindow {
   end: number
 }
 
-/** A finding on its way into a request: its item, its area, its window and what caps it. */
+/** A finding on its way into a request: its item, its area, its excerpt and what caps it. */
 export interface MarkedFinding {
   item: FindingItem
   area: string
-  window: LineWindow
+  excerpt: LineExcerpt
   /** The cap's group: the area in the eval, the rule in "Ask Claude". */
   capKey: string
 }

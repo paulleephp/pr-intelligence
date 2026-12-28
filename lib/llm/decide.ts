@@ -11,7 +11,7 @@ import { mayBeSent, OUTCOMES, outcomeForRule, SECRETS_RULE } from './outcomes'
 import { markedLine } from './patch-lines'
 import { isSendableFile, isTestCode } from './paths'
 import { codeOf, detectorsMatch, hasLongLine } from './secret-scan'
-import { windowLines, windowOf } from './snippet'
+import { excerptLines, excerptOf } from './snippet'
 
 const held = (eligibility: Eligibility): HeldFinding => ({ kind: 'held', eligibility })
 
@@ -42,14 +42,14 @@ const decideFinding = (
   const fileReason = fileLeftOutReason(filename, secretFiles)
   if (fileReason) return held(fileReason)
   // The line isn't in the patch GitHub sent.
-  const window = windowOf(patches.get(filename) ?? '', finding, SNIPPET_CONTEXT)
-  if (!window) return held(OUTCOMES.notInPatch)
-  const code = codeOf(windowLines(window))
+  const excerpt = excerptOf(patches.get(filename) ?? '', finding, SNIPPET_CONTEXT)
+  if (!excerpt) return held(OUTCOMES.notInPatch)
+  const code = codeOf(excerptLines(excerpt))
   // A line too long for the secret scan to read whole.
   if (hasLongLine(code)) return held(OUTCOMES.longLine)
   // Anything the secret detectors match, comment lines included.
   if (detectorsMatch(code, filename)) return held(OUTCOMES.possibleSecret)
-  return { kind: 'sendable', finding, window }
+  return { kind: 'sendable', finding, excerpt }
 }
 
 /** One decision per finding, in the findings' order. */
@@ -70,13 +70,13 @@ export const numberSendable = (decisions: Decision[]): Map<Pattern, MarkedFindin
   const marked = new Map<Pattern, MarkedFinding>()
   for (const decision of decisions) {
     if (decision.kind !== 'sendable') continue
-    const { finding, window } = decision
+    const { finding, excerpt } = decision
     const item = {
       id: String(marked.size + 1),
       file: finding.filename,
-      line: markedLine(window.lines[window.index]),
+      line: markedLine(excerpt.lines[excerpt.index]),
     }
-    marked.set(finding, { item, area: areaOf(finding.ruleId), window, capKey: finding.ruleId })
+    marked.set(finding, { item, area: areaOf(finding.ruleId), excerpt, capKey: finding.ruleId })
   }
   return marked
 }

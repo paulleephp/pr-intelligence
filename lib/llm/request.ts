@@ -2,7 +2,7 @@
 // area. Every finding needs the same care, so a cap spreads across files: the first finding of
 // each file in turn, then the second, and so on. The eval caps each area, "Ask Claude" each rule
 // (S7-T1). Findings past the cap aren't sent; their area says how many were left out. The sent
-// findings' windows are merged per file, and the PR's file list and other files' auth lines come
+// findings' excerpts are merged per file, and the PR's file list and other files' auth lines come
 // along as context. A small PR sends its whole patch instead (whole-patch.ts).
 import type {
   AreaGroup,
@@ -14,7 +14,7 @@ import type {
 } from '@/lib/types/llm/message'
 import { WHOLE_PATCH_LIMIT } from './constants'
 import { changedFileList, otherFileContext } from './other-files'
-import { mergeWindows } from './snippet'
+import { mergeExcerpts } from './snippet'
 import { wholePatch } from './whole-patch'
 
 /** The request, the findings it sends and the ones the cap left out. */
@@ -61,9 +61,9 @@ const toAreaGroup = (sent: MarkedFinding[], marked: MarkedFinding[]): AreaGroup 
 // One snippet set per file with a sent finding, in order of the files' first finding.
 const snippetsOf = (sent: MarkedFinding[]): Snippet[] =>
   groupBy(sent, (m) => m.item.file).flatMap((marked) =>
-    mergeWindows(
+    mergeExcerpts(
       marked[0].item.file,
-      marked.map((m) => ({ id: m.item.id, window: m.window })),
+      marked.map((m) => ({ id: m.item.id, excerpt: m.excerpt })),
     ),
   )
 
