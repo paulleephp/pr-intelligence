@@ -40,18 +40,25 @@ lib/__tests__/
   ├── github.client.test.ts      # lib/github/client.ts: Octokit client, PRMetadata / ChangedFile mapping (Octokit mocked)
   ├── github.errors.test.ts      # lib/github/errors.ts: toGitHubErrorResponse (pure, nothing mocked)
   ├── github.pr-metadata.test.ts # lib/github/pr-metadata/get.ts: getPRMetadata, getFullPRAnalysis (Octokit mocked)
+  ├── github.pr-metadata.ask-claude.test.ts # getFullPRAnalysis's askClaude preview
+  ├── ask-claude.security.test.ts # buildAskClaude: what never reaches the prompt (R03 files, test paths, secrets, long lines, headers)
+  ├── ask-claude.outcomes.test.ts # buildAskClaude: each outcome, the 3-per-rule cap, private repos
+  ├── ask-claude.size.test.ts    # buildAskClaude: the 50,000-byte limit (at, one over, multi-byte)
+  ├── llm.<module>.test.ts       # lib/llm pieces: llm.decide (order of checks), llm.paths, llm.secret-scan, llm.outcomes, llm.patch-lines
+  ├── shared.verbose-regex.test.ts # lib/shared/verbose-regex.ts
   ├── integration.test.ts        # URL parsing + constants working together
   ├── api.test.ts                # lib/api.ts fetch client (fetch stubbed): request, errors, failed schema parse
-  ├── schemas.<endpoint>.test.ts # one file per endpoint's response schema: schemas.pr-metadata, schemas.pr-analysis
+  ├── schemas.<endpoint>.test.ts # one file per endpoint's response schema: schemas.pr-metadata, schemas.pr-analysis, schemas.ask-claude
   ├── schemas.common.test.ts     # schemas every endpoint shares: { error } body, url query param
   ├── response.test.ts           # lib/response.ts helpers
   ├── url.test.ts                # parsePRUrl
   ├── fixtures/
   │   ├── diff.ts                # changedFile (empty patch by default), malformed, prFiles (patch inputs) for summarize-pr / analyze-diff
+  │   ├── ask-claude.ts          # buildAskClaude inputs: files, findings, PR text, BIG_FILE
   │   ├── github.ts              # Octokit response data, expected mapped PRMetadata, Octokit-shaped errors
   │   └── rules.ts               # rule-test builders (file, ruleIds, codeRuleIds, secretFindings…), FAKE tokens
   └── mocks/
-      └── octokit.ts             # vi.fn() mock of @octokit/rest (pulls.get, listFiles, paginate, serveFiles)
+      └── octokit.ts             # vi.fn() mock of @octokit/rest (pulls.get, listFiles, paginate, serveFiles({ title, body, isPrivate }))
 
 app/__tests__/
   └── fixtures.ts                # Route-level mocks (PR metadata, errors, PR URLs), used by server/__tests__

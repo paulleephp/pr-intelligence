@@ -142,7 +142,10 @@ const nodeEnvRegex = verboseRegex('i')`
 - Long class lists go in short, commented groups. Conditional classes use `cn()`'s `cond && "…"` form.
 - `tailwind-merge` doesn't know this project's custom tokens (`border-7`, `bg-inset`, `rounded-control`, …). When a list mixes custom tokens with classes that could clash, check that none is dropped (the reviewer checks too).
 
-### 15. Workflow Gotchas
+### 15. Server-only code stays out of the frontend (S8-C6, #282)
+`biome.jsonc` blocks `app/` and `src/`, and the `lib/` code the frontend loads (`lib/shared/`, `lib/types/`, `lib/schemas/` except `rule-eval.ts`, `lib/url.ts`, `lib/api*.ts`), from importing `lib/diff`, `lib/github`, `lib/llm`, `lib/rule-eval`, `lib/rate-limit`, `lib/visitor` and `lib/response`. Values both sides need go in `lib/shared/`. Not caught: a path that steps back in (`../shared/../diff`), and the root `types/` folder, which has no rule (it imports no server code today).
+
+### 16. Workflow Gotchas
 
 - Commit and stage only when asked. Delete files with plain `rm`, not `git rm --cached` (that stages the deletion); check `git diff --cached --name-only` is empty afterwards
 - For full test results run `pnpm exec vitest run --reporter=json --outputFile=<tmp>/r.json` and parse the JSON. Console output inside tests is suppressed, so a throwaway probe test must write to a file and be deleted afterwards
