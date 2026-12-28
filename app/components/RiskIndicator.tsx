@@ -1,4 +1,4 @@
-import { buildFindingId } from '@/lib/diff/util/finding-id'
+import { buildFindingId } from '@/lib/shared/finding-id'
 import type { NoFindingsProps, RiskIndicatorProps } from '@/types/ui/components'
 import { describeRuleChecks, hasCheckChanges } from './_lib/auth-checks'
 import { describeUnscannedReasons } from './_lib/file-display'

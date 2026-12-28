@@ -1,7 +1,8 @@
+import type { RiskRuleId } from '@/lib/types/diff/rule'
 import type { PatternSeverity } from '@/types/diff/pattern'
 import { Severity } from '../constants/severity'
 
-export type RiskRuleId = keyof typeof RISK_RULES
+export type { RiskRuleId }
 
 export const RISK_RULES = {
   R01: {
@@ -84,7 +85,7 @@ export const RISK_RULES = {
     condition: 'CORS open to every site with credentials',
     severity: Severity.Medium,
   },
-} as const
+} as const satisfies Record<RiskRuleId, unknown>
 
 export const SEVERITY_RANK: Record<PatternSeverity, number> = {
   low: 0,

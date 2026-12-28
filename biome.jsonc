@@ -78,6 +78,57 @@
           }
         }
       }
+    },
+    {
+      // S8-C6: the frontend never imports server-only code; it gets it through the API
+      // response. Biome can't allow type-only imports here, so shared types live in lib/types
+      // and shared values in lib/shared. This replaces the group above for app/ and src/, so
+      // it repeats the scripts/ pattern. Tests are exempt and keep the group above.
+      "includes": ["app/**", "src/**", "!**/__tests__/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@/scripts/**", "**/scripts/**"],
+                    "message": "scripts/ are dev tools, outside the build: app, lib, server and types code must not import them."
+                  },
+                  {
+                    "group": [
+                      "@/lib/github",
+                      "@/lib/github/**",
+                      "@/lib/llm",
+                      "@/lib/llm/**",
+                      "@/lib/diff",
+                      "@/lib/diff/**",
+                      "@/lib/rule-eval",
+                      "@/lib/rule-eval/**",
+                      "@/lib/rate-limit",
+                      "@/lib/visitor",
+                      "@/lib/response",
+                      "**/lib/github",
+                      "**/lib/github/**",
+                      "**/lib/llm",
+                      "**/lib/llm/**",
+                      "**/lib/diff",
+                      "**/lib/diff/**",
+                      "**/lib/rule-eval",
+                      "**/lib/rule-eval/**",
+                      "**/lib/rate-limit",
+                      "**/lib/visitor",
+                      "**/lib/response"
+                    ],
+                    "message": "Server-only code: the frontend gets it through the API response. Shared types go in lib/types, shared values in lib/shared."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

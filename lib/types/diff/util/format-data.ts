@@ -1,4 +1,4 @@
-import type { RiskRuleId } from '@/lib/diff/util/risk-scoring'
+import type { RiskRuleId } from '@/lib/types/diff/rule'
 
 interface GenericArgs {
   filename: string
