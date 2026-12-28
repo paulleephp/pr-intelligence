@@ -4,6 +4,8 @@
 import { currentRuleId } from '@/lib/diff/util/legacy-rule-ids'
 import type { RiskRuleId } from '@/lib/diff/util/risk-scoring'
 
+// R02's name is fixed: the eval's frozen cases depend on it. The newer rules are more specific
+// (user, 2026-12-28).
 const AUTH = 'authentication and authorization'
 
 /** The area of each rule whose findings may be sent (S7-T1; the user, 2026-12-28). */
@@ -13,12 +15,12 @@ export const AREAS = {
   R07: 'password hashing',
   R09: 'redirects and navigation',
   R10: 'code execution and HTML rendering',
-  R11: AUTH,
+  R11: 'OAuth login (state and nonce)',
   R12: 'database queries',
   R13: 'TLS and certificates',
-  R14: AUTH,
+  R14: 'token verification (JWT)',
   R15: 'randomness for secrets',
-  R16: AUTH,
+  R16: 'error handling around auth checks',
   R17: 'cross-origin access (CORS)',
 } as const satisfies Partial<Record<RiskRuleId, string>>
 
