@@ -1,6 +1,6 @@
-/* "Why PR Intelligence" (D31, S8-D1): four points in one band, the last section
-   of the landing page, below "How it works". Landing page only. Static text, no
-   script. Two by two from 641 px, one column on phones. */
+/* "Why PR Intelligence" (D31, S8-D1): four points in one band, below the
+   machines and above "Sample analysis" (user, 2026-12-28). Landing page only.
+   Static text, no script. Two by two from 641 px, one column on phones. */
 .why {
   max-width: 48rem; /* as wide as the form, the samples and the terminal */
   margin: 0 auto 64px;
@@ -37,6 +37,11 @@
   color: inherit;
   text-decoration: underline;
   text-underline-offset: 2px;
+  white-space: nowrap; /* keeps the new-tab icon with "See the rules" */
+}
+.why-points a img {
+  margin-left: 3px;
+  vertical-align: -2px;
 }
 
 @media (max-width: 640px) {
