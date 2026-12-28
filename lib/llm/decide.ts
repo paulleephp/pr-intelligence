@@ -45,7 +45,7 @@ const decideFinding = (
   const fileReason = fileLeftOutReason(filename, secretFiles)
   if (fileReason) return held(fileReason)
 
-  // The line isn't in the patch GitHub sent.
+  // The line couldn't be found in the patch GitHub sent.
   const excerpt = excerptOf(patches.get(filename) ?? '', finding, SNIPPET_CONTEXT)
   if (!excerpt) return held(OUTCOMES.notInPatch)
 

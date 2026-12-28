@@ -37,7 +37,7 @@ export const OUTCOMES = {
   // Its own outcome, apart from the file exclusions (the user, 2026-12-28).
   notInPatch: {
     outcome: 'line-not-found',
-    reason: "Its line isn't in the patch GitHub sent.",
+    reason: "We couldn't find its line in the patch GitHub sent.",
   },
   // A possible secret's outcome, but the reason claims only what the tool knows (#281).
   longLine: {
