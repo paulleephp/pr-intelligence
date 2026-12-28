@@ -161,3 +161,11 @@ Where PR Intelligence differs from LLM review bots. Four short points in one ban
 - **Shared layer too (user, 2026-12-28):** the same group also applies to the code the frontend loads from `lib/`: `lib/shared/` (new: values both sides use), `lib/types/`, `lib/schemas/` except `rule-eval.ts`, `lib/url.ts` and `lib/api*.ts`, with relative-path patterns, so a shared file can never pull server code into the browser.
 - Branch `release-0.8.0-s8-c6` from `origin/release-0.8.0`; PR into `release-0.8.0`. Parallel with S7-T3 (different files). **Merged (#282, 2026-12-28).**
 
+## S8-C7. Close S8-C6's gaps (takoyaki lint, kimchi test; XS–S); asked by the user, 2026-12-28 (resolve, don't just note)
+1. **Root `types/`:** the frontend loads it (e.g. `@/types/diff/pattern`) and it has no rule. Add an override for `types/**` with the same `@/lib/…` and `**/lib/…` patterns as `lib/types`.
+2. **Relative paths that step back in** (`../shared/../diff/core`): Biome globs don't normalise paths, so:
+   - **Lint (takoyaki):** in every covered folder, block relative specifiers with a `..` after their start (e.g. `./**/../**`, `../**/../**`; check Biome's matcher handles them). Nobody needs such paths.
+   - **Import-graph test (kimchi):** the real guarantee. Start from `app/` and `src/` (non-test files), resolve each value import (`@/` and relative; skip `import type`), follow every file reached, and fail if any lands in `lib/github`, `lib/llm`, `lib/diff`, `lib/rule-eval`, `lib/rate-limit`, `lib/visitor` or `lib/response`. It catches indirect paths, odd relative paths and forgotten folders, with no list of shared folders to keep. Keep it light (one pass, no bundler).
+- **Acceptance:** `pnpm run check` and the new test pass; a temporary `'../shared/../diff/core'` import in `lib/shared` and a server import in `types/` each fail (lint or the test), checked once and removed (say so to mochi, not in the PR). Then CODER.md §15's "Not caught" line goes (mochi).
+- One PR: takoyaki opens it (branch `release-0.8.0-s8-c7` from `origin/release-0.8.0`), then hands it to kimchi for the test. Parallel with S7-T3 (different files).
+
