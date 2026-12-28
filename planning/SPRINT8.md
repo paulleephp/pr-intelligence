@@ -18,15 +18,43 @@ User's draft, not scoped yet. Some lines predate the Claude-only decision (`docs
 - user should have option to 'flush' ai data.
 - if LLM data retrieval fails, we should show the error
 
-## "Ask Claude" in v0.8: scope decided by the user, 2026-12-28 (supersedes S7-T1, S7-T3 and S7-T4 in `SPRINT7-TASKS.md` where they disagree)
-Starts after S8-C1 (#277) merges, so everything uses the new IDs.
-- **Payload = Part 2's message with prompt 6** (`scripts/ai-eval/part2/`, S7.2-T19): one message per PR, the flagged lines marked without our rule's claim, severity or message; ±5 lines of context; the whole JS/TS patch when the PR's non-test JS/TS patches total at most 20,000 characters, otherwise merged snippets plus `changedFiles` and `otherFiles`; the PR's title and description (cut to 1,000 characters, secret-scanned). Move the shared parts from `scripts/ai-eval/part2/` into `lib/llm/` rather than copying them.
-- **At most 3 findings per rule** (user, 2026-12-28; Part 2 had 5 per area), spread across files.
-- **Eligible rules: every code rule except the secrets rule**: R02, R06, R07, R09, R10 and R11–R17. R03 (secrets) is never sent, and a file with an R03 finding sends nothing. Rules with no line to show (R01, R04, R05, R08) aren't sent. The rule that no possible key is sent stays: every snippet and the description go through the secret scan, and a match drops that finding (or the description).
-- **Still excluded:** private repositories, test and fixture files, and migration, schema, `.env*` and production-config paths.
-- **Size: over 50 KB is rejected** (user, 2026-12-28): the prompt is measured in UTF-8 bytes; over 50,000 → "too large", no Ask, copy or download. No trimming to fit. Part 2's largest message was about 35 KB, so real PRs fit. This replaces the 30 KB copy limit.
-- **Link or paste:** a prompt up to about 14,000 characters goes in the Claude link (`q=`); longer ones open Claude empty and the visitor pastes (D25). About half of Part 2's messages were over 14,000.
-- S7-T1 builds the eligibility and the message, S7-T3 serves it, S7-T4 builds D25's section; the briefs are rewritten from this note before each starts.
+## "Ask Claude" in v0.8: scope decided by the user, 2026-12-28
+These briefs replace S7-T1, S7-T3 and S7-T4 in `SPRINT7-TASKS.md` and the spec in `SPRINT7.md`; where they disagree, this section wins. Task IDs stay S7-T*. Rule IDs are the new ones (S8-C1).
+
+**What the visitor gets:** "Ask Claude" copies a prompt built from this PR and opens Claude (Desktop or web) with it filled in; the visitor sends it on their own Claude plan and reads the answer there. No API key, no call to Anthropic from our page or server, no verdicts in our page.
+
+**The message = AI eval Part 2's, with prompt 6** (`scripts/ai-eval/part2/`, tested on 30 PRs):
+- One message per PR: our instructions, then JSON with the PR's title and description (cut to 1,000 characters, secret-scanned, left out when empty) and the marked lines grouped by area. A marked line names its area, never our rule, condition, severity or message.
+- Snippets: ±5 diff lines around each marked line, reaching into neighbouring hunks, windows of one file merged. When the PR's non-test JS/TS patches total at most 20,000 characters, each sent file's whole patch goes instead. Plus the list of the PR's JS/TS files and, as context only, added auth-pattern lines from other files.
+- **At most 3 findings per rule** (user; Part 2 had 5 per area), spread across files.
+- **Eligible:** every code rule except secrets: R02, R06, R07, R09, R10, R11–R17. Not sent: R03 (secrets; a file with an R03 finding sends nothing), and rules with no line (R01, R04, R05, R08).
+- **Never sent:** private repositories; test and fixture files; migration, schema, `.env*` and production-config paths; anything the secret detectors match (the finding, or the description, is dropped, never redacted). Comment lines are scanned as sent.
+- **Size:** measured in UTF-8 bytes; **over 50,000 the prompt is rejected as too large** (user), with no trimming. Up to about 14,000 characters it goes in the Claude link (`q=`); longer prompts open Claude empty and the visitor pastes from the clipboard.
+- **Open for the user:** prompt 6 asks Claude to answer in JSON, which suited scoring. For a person reading in Claude, the answer should be plain text with the same four verdict words and explanations. That's a change to the answer format only (as prompt 7), not to how findings are judged.
+
+### S7-T1. Eligibility and message builder (boba, M; tests kimchi) — after S8-C1 (merged)
+- Move what Part 2 and the app share from `scripts/ai-eval/` into `lib/llm/` (eligibility, areas, snippet windows, whole patch, other files, prompt, message), and have `scripts/ai-eval/` import it from there (scripts may import lib, never the reverse). Part 2's tests keep passing; the eval keeps its own settings (5 per area, its prompt versions).
+- `lib/llm/eligibility.ts`: every rule in `RISK_RULES` → `{ outcome, reason }` for the UI, with outcomes `sent`, `excluded-security`, `deterministic`, `excluded-file`, `excluded-test`, `possible-secret`, plus `not-sent-limit` for a finding over the 3-per-rule cap. Areas for the new rules: R11, R14 and R16 authentication and authorization; R12 database queries; R13 TLS and certificates; R15 randomness for secrets; R17 cross-origin access (CORS).
+- `buildAskClaude(pr, files, findings, repoIsPrivate)`, pure: applies the rules above in order and returns `{ prompt, promptBytes, promptChars, findings: [{ id, outcome, reason }] }`, or a reason (`private-repo`, `nothing-eligible`, `too-large`).
+- **Preview in the analysis response:** `askClaude: { available, reason?, findings: [{ id, outcome, reason }], promptBytes, promptChars }`, no prompt text and no snippets. The limits (3 per rule, 50,000 bytes, 14,000 characters, 1,000-character description) live in `lib/llm/constants.ts`.
+- Private flag from `base.repo.private` in the `pulls.get` the analysis already makes.
+- **Acceptance:** a fixture per outcome; the 50,000-byte boundary (at, one over, a multi-byte case); a fourth finding of one rule is `not-sent-limit`; nothing from a file with an R03 finding or from a test file reaches the prompt; a secret in a comment line inside a window drops the finding; the preview never holds code.
+
+### S7-T3. Prompt route (boba, S; after S7-T1 merges)
+- `GET /api/pr/ask-claude?url=<PR URL>` re-fetches the PR and builds the prompt on our server with S7-T1, so every exclusion and the secret scan run before any code reaches the browser. Private, nothing eligible or over 50 KB → 400 with the reason. Otherwise `{ prompt, promptBytes, promptChars, promptVersion }`.
+- Same per-visitor limit and 300-file limit as the other routes; `Cache-Control: no-store`; added to `lib/api.ts`'s allowlist with a Zod schema.
+- **Acceptance:** private → 400 before the prompt is built; over 50 KB → 400; the response holds nothing S7-T1 dropped.
+
+### S7-T4. "Ask Claude" section (takoyaki, M; after D33 merges and S7-T3's types exist)
+Build from D33 (D25 updated). Below the deterministic results, always shown: why it's offered, the findings that will be sent and the ones not sent, each with its reason; states for a private repo, nothing eligible and too large. "Ask Claude" fetches the prompt from S7-T3, copies it, and opens `claude://claude.ai/new?q=` (Desktop) or `https://claude.ai/new?q=` (web) with it, or without `q` and a "paste it into the new chat" line when it's over about 14,000 characters. "Copy for Claude" and "Download JSON" stay (D25). Nothing AI-related is in the prerendered HTML; clipboard and links only in event handlers.
+- **Also:** "How it works" step 2 ends "No AI involved." The analysis is still all rules; propose wording to mochi only if the section makes it read wrong.
+- **Manual checks (user):** the Desktop link opens Claude with the prompt filled in and not sent; the web link fills it, or the paste path works; a prompt over 14,000 characters opens Claude empty with the paste line.
+
+### S7-T5. Tests (kimchi)
+S7-T1: every outcome, the cap, the boundaries and the exclusions above (security tests first). S7-T3: private, too large, nothing dropped leaks, the per-visitor limit. S7-T4: every state, the link choice at the 14,000-character line, copy content, and prerender without browser globals.
+
+### D33. "Ask Claude" design refresh (galbi, S; before S7-T4)
+Update `design/ai-assessment.html` and `design/ai-states.html` to this scope: today's rules (the retired R009, R003 and R005 rows go), the not-sent reasons (secrets file, test file, possible secret, over the 3-per-rule cap, a rule with no line), the "too large (over 50 KB)" state in place of 30 KB. "Copy for Claude" and "Download JSON" stay, as in D25. Copy claims only what the tool does: "anything that looks like a secret is left out", not "never".
 
 ## S8-R1. Research: hosting options — **dropped (user, 2026-12-20): the app stays on our own server**; brief and decision in `private/HOSTING-AND-SECURITY.md` (gitignored)
 
