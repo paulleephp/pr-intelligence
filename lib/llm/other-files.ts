@@ -36,11 +36,13 @@ const contextOf = (patch: string): { lines: PatchLine[]; text: string } | null =
   const keep = new Set<number>()
   lines.forEach((line, index) => {
     if (!matchesAuth(line)) return
+
     for (let i = index - OTHER_FILE_CONTEXT; i <= index + OTHER_FILE_CONTEXT; i++)
       if (lines[i]?.hunk === line.hunk) keep.add(i)
   })
   const kept = [...keep].sort((a, b) => a - b).slice(0, MAX_OTHER_FILE_LINES)
   if (kept.length === 0) return null
+
   const text: string[] = []
   kept.forEach((index, k) => {
     const previous = kept[k - 1]
@@ -61,6 +63,7 @@ export const otherFileContext = (files: PrFile[], findingFiles: Set<string>): Sn
       const context = contextOf(patch)
       // A possible secret keeps the file's context out; the rest goes on.
       if (!context || patchMayHoldSecret(context.lines, filename)) return []
+
       return [{ file: filename, text: context.text }]
     })
     .slice(0, MAX_OTHER_FILES)
