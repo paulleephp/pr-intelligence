@@ -6,7 +6,7 @@
  * and grouping per PR batches.test.ts's.
  */
 import { describe, expect, it } from 'vitest'
-import { textHasSecret } from '@/lib/llm/exclusions'
+import { textMayHoldSecret } from '@/lib/llm/secret-scan'
 import { toEvalCases } from '../cases'
 import type { FrozenCase } from '../types'
 
@@ -53,14 +53,14 @@ const lineNumbers = (snippet: string) =>
 const one = (overrides: Partial<FrozenCase> = {}, context = 5) =>
   toEvalCases([frozen(overrides)], context)[0]
 
-describe('textHasSecret', () => {
+describe('textMayHoldSecret', () => {
   it.each([
     ['a secret', SECRET, true],
     ['a secret on a later line', `Fixes the login.\n\n${SECRET}`, true],
     ['plain text', 'Fix the login button\nand its tests', false],
     ['an empty text', '', false],
   ])('finds %s: %s', (_, text, expected) => {
-    expect(textHasSecret(text, 'src/a.ts')).toBe(expected)
+    expect(textMayHoldSecret(text, 'src/a.ts')).toBe(expected)
   })
 })
 

@@ -3,8 +3,9 @@
 import { analyzeDiff } from '@/lib/diff/core'
 import { JS_TS_FILE_PATTERN } from '@/lib/diff/regex/file'
 import { RISK_RULES } from '@/lib/diff/util/risk-scoring'
-import { hasSecret, isExcludedPath, isTestCode } from '@/lib/llm/exclusions'
 import { toPatchLines } from '@/lib/llm/patch-lines'
+import { isEnvConfigOrMigration, isTestCode } from '@/lib/llm/paths'
+import { patchMayHoldSecret } from '@/lib/llm/secret-scan'
 import type { Pattern } from '@/types/diff/pattern'
 import type { PRAnalysis } from '@/types/pr/metadata'
 import { cutSnippet } from './snippet'
@@ -29,10 +30,10 @@ const toOutcome = (
   const { filename, ruleId } = finding
   if (!JS_TS_FILE_PATTERN.test(filename)) return { excluded: 'not-js-ts' }
   if (excludedFiles.has(filename)) return { excluded: 'excluded-file-rule' }
-  if (isExcludedPath(filename)) return { excluded: 'excluded-file-path' }
+  if (isEnvConfigOrMigration(filename)) return { excluded: 'excluded-file-path' }
   const snippet = cutSnippet(toPatchLines(patches.get(filename) ?? ''), finding)
   if (!snippet) return { excluded: 'unlocated' }
-  if (hasSecret(snippet, filename)) return { excluded: 'possible-secret' }
+  if (patchMayHoldSecret(snippet, filename)) return { excluded: 'possible-secret' }
   const text = snippet.map((line) => line.text).join('\n')
   const id = finding.id ?? `${ruleId}:${filename}`
   return { entry: { id, ruleId, condition: conditionOf(ruleId), filename, snippet: text } }

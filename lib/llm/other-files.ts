@@ -12,15 +12,16 @@ import {
   MAX_OTHER_FILES,
   OTHER_FILE_CONTEXT,
 } from './constants'
-import { hasSecret, isListed } from './exclusions'
 import { hunkHeaders, toPatchLines } from './patch-lines'
+import { isSendableFile } from './paths'
+import { patchMayHoldSecret } from './secret-scan'
 
 const AUTH_REGEXES = [...AUTH_CHECK_PATTERNS, ...OPEN_ROUTE_PATTERNS]
 
 /** The PR's JS/TS files with their counts, at most MAX_LISTED_FILES, in GitHub's order. */
 export const changedFileList = (files: PrFile[]): ChangedFileEntry[] =>
   files
-    .filter(isListed)
+    .filter(({ filename }) => isSendableFile(filename))
     .slice(0, MAX_LISTED_FILES)
     .map(({ filename, additions, deletions }) => ({ file: filename, additions, deletions }))
 
@@ -53,11 +54,13 @@ const contextOf = (patch: string): { lines: PatchLine[]; text: string } | null =
 /** Context from files without a sent finding: added lines matching our auth patterns. */
 export const otherFileContext = (files: PrFile[], findingFiles: Set<string>): Snippet[] =>
   files
-    .filter((file) => isListed(file) && file.patch && !findingFiles.has(file.filename))
+    .filter(
+      (file) => isSendableFile(file.filename) && file.patch && !findingFiles.has(file.filename),
+    )
     .flatMap(({ filename, patch = '' }): Snippet[] => {
       const context = contextOf(patch)
       // A possible secret keeps the file's context out; the rest goes on.
-      if (!context || hasSecret(context.lines, filename)) return []
+      if (!context || patchMayHoldSecret(context.lines, filename)) return []
       return [{ file: filename, text: context.text }]
     })
     .slice(0, MAX_OTHER_FILES)

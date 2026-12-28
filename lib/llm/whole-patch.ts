@@ -4,8 +4,9 @@
 // worst case stays bounded. Any possible secret keeps the PR on snippets.
 import type { MarkedFinding, PrFile, Snippet } from '@/lib/types/llm/message'
 import { WHOLE_PATCH_LIMIT } from './constants'
-import { hasSecret, isListed } from './exclusions'
 import { toPatchLines, withBareHeaders } from './patch-lines'
+import { isSendableFile } from './paths'
+import { patchMayHoldSecret } from './secret-scan'
 import { mergeWindows, wholeWindow } from './snippet'
 
 // One whole patch per file with a sent finding, in order of the files' first finding.
@@ -26,11 +27,11 @@ export const wholePatch = (
   limit = WHOLE_PATCH_LIMIT,
 ): Snippet[] | null => {
   const flaggedFiles = new Set(sent.map((m) => m.item.file))
-  if (sent.some((m) => hasSecret(m.window.lines, m.item.file))) return null
+  if (sent.some((m) => patchMayHoldSecret(m.window.lines, m.item.file))) return null
   const others = files.filter(
-    (file) => isListed(file) && file.patch && !flaggedFiles.has(file.filename),
+    (file) => isSendableFile(file.filename) && file.patch && !flaggedFiles.has(file.filename),
   )
-  if (others.some(({ filename, patch = '' }) => hasSecret(toPatchLines(patch), filename)))
+  if (others.some(({ filename, patch = '' }) => patchMayHoldSecret(toPatchLines(patch), filename)))
     return null
   const snippets = [
     ...flaggedPatches(sent),

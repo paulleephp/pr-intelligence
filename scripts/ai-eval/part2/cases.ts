@@ -1,8 +1,8 @@
 // Turns the frozen cases into what Claude sees, with the snippet cut at the run's width.
 import { areaOf } from '@/lib/llm/areas'
 import { MAX_DESCRIPTION_CHARS } from '@/lib/llm/constants'
-import { hasSecret, textHasSecret } from '@/lib/llm/exclusions'
 import { markedLine } from '@/lib/llm/patch-lines'
+import { patchMayHoldSecret, textMayHoldSecret } from '@/lib/llm/secret-scan'
 import { mergeWindows, windowLines, windowOf } from '@/lib/llm/snippet'
 import type { LineWindow } from '@/lib/types/llm/message'
 import { DATA_FILES_PART2, readJsonl } from '../data-files'
@@ -29,12 +29,12 @@ const toEvalCase = (frozen: FrozenCase, context: number): EvalCase => {
   const { n, source, title, ruleId, filename, reason } = frozen
   const window = windowOf(frozen.patch, frozen.finding, context)
   if (!window) throw new Error(`Case ${n}: the flagged line isn't in the patch`)
-  if (hasSecret(windowLines(window), filename)) {
+  if (patchMayHoldSecret(windowLines(window), filename)) {
     throw new Error(`Case ${n}: the ±${context} snippet may hold a secret; not sent`)
   }
-  if (textHasSecret(title, filename)) throw new Error(`Case ${n}: the title may hold a secret`)
+  if (textMayHoldSecret(title, filename)) throw new Error(`Case ${n}: the title may hold a secret`)
   const description = frozen.description?.slice(0, MAX_DESCRIPTION_CHARS)
-  const dropped = description !== undefined && textHasSecret(description, filename)
+  const dropped = description !== undefined && textMayHoldSecret(description, filename)
   return {
     id: String(n),
     input: {
