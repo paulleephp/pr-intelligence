@@ -59,12 +59,25 @@ export const rawFile = (i: number): RawFile => ({
   patch: '@@ -1 +1,2 @@\n+const x = 1;',
 })
 
+/** What the analysis reads from pulls.get besides the file count (S7-T1). */
+export interface ServedPull {
+  title?: string
+  body?: string | null
+  isPrivate?: boolean
+}
+
 /**
- * Makes GitHub answer for a PR with these files: pulls.get gives their number (all the analysis
- * reads from it), and listFiles honours page/per_page (default 30).
+ * Makes GitHub answer for a PR with these files: pulls.get gives their number and what "Ask
+ * Claude" reads (the PR's text, whether the repository is private), and listFiles honours
+ * page/per_page (default 30).
  */
-export const serveFiles = (files: RawFile[]) => {
-  mockPullsGet.mockResolvedValue({ data: { changed_files: files.length } })
+export const serveFiles = (
+  files: RawFile[],
+  { title = 'Test PR', body = null, isPrivate = false }: ServedPull = {},
+) => {
+  mockPullsGet.mockResolvedValue({
+    data: { changed_files: files.length, title, body, base: { repo: { private: isPrivate } } },
+  })
   mockListFiles.mockImplementation(
     async ({ page = 1, per_page = 30 }: { page?: number; per_page?: number }) => ({
       data: files.slice((page - 1) * per_page, page * per_page),
