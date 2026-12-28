@@ -54,10 +54,10 @@ const vite = await createServer({
 
 try {
   const { DATA_DIR, writeJsonl } = await vite.ssrLoadModule('/scripts/ai-eval/data-files.ts')
-  const { R007_FILES } = await vite.ssrLoadModule('/scripts/ai-eval/r007/sources.ts')
+  const { R03_FILES } = await vite.ssrLoadModule('/scripts/ai-eval/r007/sources.ts')
   const { isScannedTestFile } = await vite.ssrLoadModule('/scripts/ai-eval/r007/scan.ts')
   const repos: { owner: string; repo: string }[] = JSON.parse(
-    readFileSync(join(DATA_DIR, R007_FILES.repos), 'utf8'),
+    readFileSync(join(DATA_DIR, R03_FILES.repos), 'utf8'),
   )
   const records: unknown[] = []
   for (const { owner, repo } of repos) {
@@ -93,7 +93,7 @@ try {
     }
     console.log(`${owner}/${repo}: ${kept} PRs with test files`)
   }
-  writeJsonl(R007_FILES.pulls, records)
+  writeJsonl(R03_FILES.pulls, records)
   console.log(`Saved ${records.length} PRs with ${requests} GitHub requests.`)
 } finally {
   await vite.close()

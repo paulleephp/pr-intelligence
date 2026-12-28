@@ -59,7 +59,7 @@ function PRReportSections({ report }: PRReportProps) {
   const { analysis, metadata } = report
   const { aggregate } = analysis.analysis
   const unscanned = getUnscannedChangedFiles(analysis)
-  // D3: only files with a finding; R008 alone (the whole PR's size) doesn't count.
+  // D3: only files with a finding; R04 alone (the whole PR's size) doesn't count.
   const hasFileFindings = countFlaggedFiles(aggregate.fileSeverityCounts) > 0
   // With no changed files the card is empty, and an empty grid cell would add a gap on phones.
   const hasFileTypes = buildFileTypeRows(analysis).length > 0

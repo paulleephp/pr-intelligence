@@ -21,10 +21,10 @@ import type {
 } from './types'
 
 /** The rules whose findings S7-T1 sends to Claude. */
-export const SENT_RULES = ['R002', 'R012', 'R013', 'R015', 'R016']
+export const SENT_RULES = ['R02', 'R06', 'R07', 'R09', 'R10']
 
-/** A finding of one of these on a file keeps the whole file out (R003, R004 and R009 are retired). */
-const FILE_EXCLUDING_RULES = ['R003', 'R004', 'R007', 'R009']
+/** A finding of these keeps its whole file out; the rest of S7-T1's list is retired. */
+const FILE_EXCLUDING_RULES = ['R03']
 
 const SECRET_DETECTORS = [detectSecrets, detectAPIKeys, detectPasswords, detectSSHKeys]
 

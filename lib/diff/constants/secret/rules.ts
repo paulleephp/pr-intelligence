@@ -4,7 +4,7 @@ import { verboseRegex } from '../../regex/verbose'
 import { API_KEY_PATTERNS, PASSWORD_PATTERNS, SSH_PATTERNS } from '../patterns'
 import { keywordRules, namedRule, sshKeywordRules, valueRule } from './rule-builders'
 
-// How R007 finds a secret (lib/diff/secret.ts):
+// How R03 finds a secret (lib/diff/secret.ts):
 // 1. The line is cut to 300 characters and its comments are removed (line-filters.ts).
 // 2. Value rules recognise a secret by its format, whatever it's assigned to: `ghp_`, `AKIA`, a private
 //    key header, a JWT. They run first, and placeholder words such as "test" don't stop them.

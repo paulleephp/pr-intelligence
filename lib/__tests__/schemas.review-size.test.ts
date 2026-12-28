@@ -1,5 +1,5 @@
 /**
- * The S7-T26 fields in the /api/pr/analysis response: analysis.reviewSize (R008) and
+ * The S7-T26 fields in the /api/pr/analysis response: analysis.reviewSize (R04) and
  * blastRadius.largestFile. The rest of the blast radius schema: schemas.blast-radius.test.ts.
  */
 import { describe, expect, it } from 'vitest'

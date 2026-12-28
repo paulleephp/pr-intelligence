@@ -28,7 +28,7 @@ export const malformed = (files: object[]): ChangedFile[] => files as ChangedFil
  */
 export const patchLines = (...lines: string[]) => lines.join('\n')
 
-/** An added line with a hardcoded GitHub token: one critical R007 finding. */
+/** An added line with a hardcoded GitHub token: one critical R03 finding. */
 export const SECRET_LINE = `+const github_token = "${FAKE.ghp}";`
 
 export const BINARY_PATCH = 'Binary files a/assets/logo.png and b/assets/logo.png differ'
@@ -83,7 +83,7 @@ export const prFiles = {
     patch: patchLines('@@ -1 +1,2 @@', ' export const config = {};', SECRET_LINE),
   }),
 
-  /** A non-ASCII filename with a code-pattern finding (R016, eval). */
+  /** A non-ASCII filename with a code-pattern finding (R10, eval). */
   nonAsciiName: changedFile({
     filename: 'src/文件.ts',
     additions: 1,

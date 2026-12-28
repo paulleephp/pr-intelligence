@@ -15,7 +15,7 @@ import type { ChangedFile } from '@/lib/types/pr/metadata'
 import { patchLines } from './fixtures/diff'
 import { FAKE, file } from './fixtures/rules'
 
-/** One R007 finding of each kind (secret, apiKey, password, ssh) on lines 2 to 5. */
+/** One R03 finding of each kind (secret, apiKey, password, ssh) on lines 2 to 5. */
 const FOUR_SECRETS = file({
   filename: 'src/config.ts',
   patch: patchLines(
@@ -36,16 +36,16 @@ const MIXED: ChangedFile[] = [
     patch: patchLines(
       '@@ -1 +1,6 @@',
       ' x',
-      '+@Public()', // R002: an opened route
-      '+const d = md5(input);', // R012
-      '+const hash = await bcrypt.hash(pw, 10);', // R013
-      '+window.location.href = next;', // R015
-      '+eval(code);', // R016
+      '+@Public()', // R02: an opened route
+      '+const d = md5(input);', // R06
+      '+const hash = await bcrypt.hash(pw, 10);', // R07
+      '+window.location.href = next;', // R09
+      '+eval(code);', // R10
     ),
   }),
-  file({ filename: 'src/auth/session.ts' }), // R001
+  file({ filename: 'src/auth/session.ts' }), // R01
   file({
-    filename: 'src/__tests__/session.test.ts', // R010
+    filename: 'src/__tests__/session.test.ts', // R05
     status: 'removed',
     additions: 0,
     deletions: 9,
@@ -56,13 +56,13 @@ const MIXED: ChangedFile[] = [
 const idsOf = (...files: ChangedFile[]) => analyzeDiff(files).aggregate.findings.map((f) => f.id)
 
 describe('finding ids', () => {
-  // Decided 2026-11-24 (PR #21): R007 gets lines, because one file can have four R007 findings.
-  it('gives the four R007 findings in one file four different ids', () => {
+  // Decided 2026-11-24 (PR #21): R03 gets lines, because one file can have four R03 findings.
+  it('gives the four R03 findings in one file four different ids', () => {
     expect(idsOf(FOUR_SECRETS)).toEqual([
-      'R007:src/config.ts:2',
-      'R007:src/config.ts:3',
-      'R007:src/config.ts:4',
-      'R007:src/config.ts:5',
+      'R03:src/config.ts:2',
+      'R03:src/config.ts:3',
+      'R03:src/config.ts:4',
+      'R03:src/config.ts:5',
     ])
   })
 
@@ -90,7 +90,7 @@ describe('finding ids', () => {
   // Decided 2026-11-24 (PR #21): ids live on aggregate.findings only, the list the UI reads. The
   // per-file reports left the response in S7.2-T5 but still feed aggregate, built as analyzeDiff does.
   it('puts ids only on aggregate.findings; the per-file reports keep line but no id', () => {
-    // Every finding field of each report, lists included (R002's since S7.2-T15), so a field
+    // Every finding field of each report, lists included (R02's since S7.2-T15), so a field
     // added later is checked too.
     const findingFields = (report: object) =>
       Object.values(report)
@@ -109,7 +109,7 @@ describe('finding ids', () => {
 
     const rulesWithLines = new Set(perFile.filter((p) => p.line !== undefined).map((p) => p.ruleId))
 
-    expect([...rulesWithLines].sort()).toEqual(['R002', 'R007', 'R012', 'R013', 'R015', 'R016'])
+    expect([...rulesWithLines].sort()).toEqual(['R02', 'R03', 'R06', 'R07', 'R09', 'R10'])
     for (const pattern of perFile) {
       expect(pattern).not.toHaveProperty('id')
     }

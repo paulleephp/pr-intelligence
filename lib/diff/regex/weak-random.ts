@@ -1,6 +1,6 @@
 import { verboseRegex } from './verbose'
 
-// R023: Math.random() assigned to a name, so weak-random.ts can tell from the name whether the
+// R15: Math.random() assigned to a name, so weak-random.ts can tell from the name whether the
 // value is meant to be secret (CWE-338).
 
 // A name or key, then `=` or `:`, then a value with Math.random() in it, on the same line. The
@@ -9,7 +9,7 @@ import { verboseRegex } from './verbose'
 //     `{ resetCode: String(Math.random()).slice(2, 8) }` (resetCode), `this.salt = Math.random()`
 //   In `{ id: user.id, token: Math.random() }` the name is token, not id, and in
 //   `const token: string = Math.random().toString(36)` token, not string.
-//   Doesn't match: `if (token === Math.random())`, `shuffle(Math.random())`  (rules.R023.test.ts)
+//   Doesn't match: `if (token === Math.random())`, `shuffle(Math.random())`  (rules.R15.test.ts)
 export const RANDOM_ASSIGNMENT = verboseRegex`
   (?<! [\w$] )
   ['"]? ( [A-Za-z_$] [\w$]* ) ['"]?     # the name, maybe quoted

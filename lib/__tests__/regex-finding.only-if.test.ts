@@ -1,6 +1,6 @@
 /**
  * findRegexFinding's `onlyIf` (S7.2-T22): a line counts only when it also matches that regex.
- * Without it (R015, R016), every matching line counts, as before.
+ * Without it (R09, R10), every matching line counts, as before.
  */
 import { describe, expect, it } from 'vitest'
 import { parsePatch } from '@/lib/diff/util/parse-patch'
@@ -13,7 +13,7 @@ const find = (lines: string[], onlyIf?: RegExp) =>
     hunks(...lines),
     'src/a.ts',
     [/\bstate=\w+/],
-    'R019',
+    'R11',
     (f, m) => `${f}: ${m}`,
     onlyIf,
   )

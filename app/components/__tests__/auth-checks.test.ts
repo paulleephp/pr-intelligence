@@ -1,5 +1,5 @@
 /**
- * app/components/_lib/auth-checks.ts (S7.2-T15 step 3, D27): R002's findings grouped into file
+ * app/components/_lib/auth-checks.ts (S7.2-T15 step 3, D27): R02's findings grouped into file
  * blocks, each with rows of identical lines of code, and the count they show (D29: changes only,
  * the rows' signs show the kind). The D28 hints are in auth-checks.hints.test.ts.
  */
@@ -16,7 +16,7 @@ describe('hasCheckChanges', () => {
   })
 
   it('is false with no markers, as in an analysis cached before S7.2-T15, or no findings', () => {
-    const plain: Pattern = { ruleId: 'R002', severity: 'high', filename: 'a.ts', message: 'm' }
+    const plain: Pattern = { ruleId: 'R02', severity: 'high', filename: 'a.ts', message: 'm' }
 
     expect(hasCheckChanges([plain])).toBe(false)
     expect(hasCheckChanges([])).toBe(false)

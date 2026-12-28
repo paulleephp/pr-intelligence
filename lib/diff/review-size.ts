@@ -17,7 +17,7 @@ import { isTestPath } from './util/test-path'
 const HUNK_HEADER = '@@'
 
 // What counts (S7-T26, user 2026-12-12): JS/TS lines added plus deleted, without generated files,
-// tests (the R010 paths), fixtures, mocks, locale files, tool config files and stories.
+// tests (the R05 paths), fixtures, mocks, locale files, tool config files and stories.
 const isCounted = (file: ChangedFile): boolean => {
   const { filename, patch } = file
   return (

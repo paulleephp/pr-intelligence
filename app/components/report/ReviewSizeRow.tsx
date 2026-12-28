@@ -7,7 +7,7 @@ import {
 } from '../_lib/size'
 import { COUNT, INSET } from '../_lib/surfaces'
 
-/** R008 in its severity group (D20). Not tied to a file, so nothing to open. */
+/** R04 in its severity group (D20). Not tied to a file, so nothing to open. */
 export function ReviewSizeRow({ lines }: ReviewSizeRowProps) {
   return (
     <div className={`flex items-center justify-between gap-3 px-3 py-2 ${INSET}`}>

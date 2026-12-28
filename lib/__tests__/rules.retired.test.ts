@@ -43,7 +43,7 @@ describe('retired rules', () => {
     expect(analyse(changed)).toEqual({ findings: [], kinds: kind ? [kind] : [] })
   })
 
-  // R007 no longer scans CI and infrastructure files either (S7-T22).
+  // R03 no longer scans CI and infrastructure files either (S7-T22).
   it.each([
     ['.github/workflows/ci.yml', `          AWS_ACCESS_KEY_ID: ${FAKE.awsAccessKey}`],
     ['docker-compose.yml', `      AWS_ACCESS_KEY_ID: ${FAKE.awsAccessKey}`],

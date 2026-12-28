@@ -1,4 +1,4 @@
-// R002: every removed or edited permission check in a file (S7.2-T15; the user, 2026-12-24).
+// R02: every removed or edited permission check in a file (S7.2-T15; the user, 2026-12-24).
 // - A removed check gives a "removed" finding at its line in the old file.
 // - A check edited in place, a removed and an added line in the same hunk that match the same
 //   pattern, gives one "changed" finding at its line in the new file.
@@ -35,8 +35,8 @@ const authCheck = (
   text: string,
   change: AuthCheckChange,
 ): Pattern => ({
-  ruleId: 'R002',
-  severity: RISK_RULES.R002.severity,
+  ruleId: 'R02',
+  severity: RISK_RULES.R02.severity,
   filename,
   message: AUTH_CHECK_MESSAGE[change](filename, text),
   evidence: line.trim(),

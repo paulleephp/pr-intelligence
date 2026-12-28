@@ -1,6 +1,6 @@
 import type { PatternSeverity } from './pattern'
 
-// R008, review size: the counted JS/TS lines of the whole PR (S7-T26).
+// R04, review size: the counted JS/TS lines of the whole PR (S7-T26).
 export interface ReviewSize {
   lines: number
   severity: PatternSeverity | null

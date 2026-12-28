@@ -1,10 +1,10 @@
 import { pluralize } from './format'
 
-// D20 (#162): review size (R008), the first finding for the whole PR, and the largest file
+// D20 (#162): review size (R04), the first finding for the whole PR, and the largest file
 // in Blast radius. Both count the same JS/TS lines (S7-T26).
-export const REVIEW_SIZE_RULE_ID = 'R008'
+export const REVIEW_SIZE_RULE_ID = 'R04'
 
-/** In place of a count: R008 isn't tied to a file. */
+/** In place of a count: R04 isn't tied to a file. */
 export const WHOLE_PR_LABEL = 'Whole PR'
 
 export const REVIEW_SIZE_WHY =

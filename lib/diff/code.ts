@@ -40,7 +40,7 @@ const findCodeFinding = (
   return withLine(finding, addedLineNumbers?.[hit.index])
 }
 
-// R022: decode() counts only when no verify call shows in the patch, added or unchanged lines,
+// R14: decode() counts only when no verify call shows in the patch, added or unchanged lines,
 // as code often decodes a token it has verified.
 const jwtPatterns = ({ added, context }: DiffHunks): readonly RegExp[] =>
   [...added, ...context].some((line) => JWT_VERIFY_CALL.test(line))
@@ -53,35 +53,35 @@ const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePattern
     hunks,
     filename,
     PASSWORD_HASHING_PATTERNS,
-    'R013',
+    'R07',
     (f, m) => `Password hashing change detected in ${f}: "${m}"`,
   )
   const cryptoAlgoPatterns = findCodeFinding(
     hunks,
     filename,
     CRYPTO_ALGO_PATTERNS,
-    'R012',
+    'R06',
     (f, m) => `Insecure crypto algorithm detected in ${f}: "${m}"`,
   )
   const unsafeNavigation = findRegexFinding(
     hunks,
     filename,
     UNSAFE_NAVIGATION_PATTERNS,
-    'R015',
+    'R09',
     (f, m) => `Unsafe navigation: window.location assigned from a dynamic value in ${f}: "${m}"`,
   )
   const dangerousCodeCalls = findRegexFinding(
     hunks,
     filename,
     DANGEROUS_CODE_PATTERNS,
-    'R016',
+    'R10',
     (f, m) => `Dangerous code execution or DOM sink introduced in ${f}: "${m}"`,
   )
   const fixedOAuthState = findRegexFinding(
     hunks,
     filename,
     [LITERAL_STATE_OR_NONCE],
-    'R019',
+    'R11',
     (f, m) => `Hard-coded OAuth state or nonce in ${f}: "${m}"`,
     OAUTH_REQUEST_PARAM,
   )
@@ -89,21 +89,21 @@ const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePattern
     hunks,
     filename,
     TLS_CHECK_OFF_PATTERNS,
-    'R021',
+    'R13',
     (f, m) => `TLS certificate checks turned off in ${f}: "${m}"`,
   )
   const sqlFromStrings = findRegexFinding(
     hunks,
     filename,
     [SQL_FROM_STRINGS],
-    'R020',
+    'R12',
     (f, m) => `SQL built from strings in ${f}: "${m}"`,
   )
   const unverifiedJwt = findRegexFinding(
     hunks,
     filename,
     jwtPatterns(hunks),
-    'R022',
+    'R14',
     (f, m) => `JWT not verified in ${f}: "${m}"`,
   )
   const failOpenCatch = findFailOpenCatch(hunks, filename)

@@ -20,10 +20,10 @@ const closingIndex = (
 }
 
 /**
- * The added line a one-finding-per-file rule reports (R012, R013, R015, R016; the user,
+ * The added line a one-finding-per-file rule reports (R06, R07, R09, R10; the user,
  * 2026-12-24): the first match that isn't an import or require line, so the finding points at
  * where the module is used. A file whose only matches are imports still gets one, at the first
- * import: R016's `child_process` import is how `cp.exec(cmd)` is caught, as that call isn't matched.
+ * import: R10's `child_process` import is how `cp.exec(cmd)` is caught, as that call isn't matched.
  * A type-only import never runs, so it's skipped (the user, 2026-12-25): `import type`, or every
  * name with an inline `type`. One over several lines is judged whole when all its lines were
  * added one after another (`lineNumbers`, each added line's number in the new file); otherwise

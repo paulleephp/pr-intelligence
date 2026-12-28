@@ -1,6 +1,6 @@
 /**
  * RiskIndicator (S7.2-T15 step 3, D27, D28): a rule whose findings carry a removed/changed marker
- * (R002) opens to CheckFiles' file blocks; a rule without one, or an analysis cached before the
+ * (R02) opens to CheckFiles' file blocks; a rule without one, or an analysis cached before the
  * markers, keeps the plain filename and message list.
  */
 import { render, screen, within } from '@testing-library/react'
@@ -16,7 +16,7 @@ const aggregateOf = (findings: Pattern[]): PRAggregate => ({
   severityCounts: { low: 0, medium: 0, high: 1, critical: 0 },
   ruleCounts: [
     {
-      ruleId: 'R002',
+      ruleId: 'R02',
       condition: 'Authentication check removed or changed',
       severity: 'high',
       count: 1,
@@ -31,7 +31,7 @@ const aggregateOf = (findings: Pattern[]): PRAggregate => ({
 const ruleDetails = () =>
   screen.getByText('Authentication check removed or changed').closest('details') as HTMLElement
 
-describe('RiskIndicator: R002 file blocks', () => {
+describe('RiskIndicator: R02 file blocks', () => {
   it('opens to file blocks when the findings have change markers', () => {
     render(
       <RiskIndicator
@@ -82,7 +82,7 @@ describe('RiskIndicator: R002 file blocks', () => {
 
   it('keeps the filename and message list for findings without markers', () => {
     const plain: Pattern = {
-      ruleId: 'R002',
+      ruleId: 'R02',
       severity: 'high',
       filename: 'src/a.ts',
       message: 'Authentication/authorization check removed in src/a.ts: "if (!ok"',

@@ -7,7 +7,7 @@ import { RISK_RULES, type RiskRuleId } from './risk-scoring'
 
 /**
  * The rule's finding at the first added line one of `patterns` matches (see firstUse), quoting
- * the match. With `onlyIf`, a line counts only when it also matches that (R019: a line of an
+ * the match. With `onlyIf`, a line counts only when it also matches that (R11: a line of an
  * OAuth request).
  */
 export const findRegexFinding = (

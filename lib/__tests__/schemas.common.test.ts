@@ -30,12 +30,12 @@ describe('errorBodySchema', () => {
 
 // S4-T4: `line` and `id` are optional this sprint (id becomes required in Sprint 5, S5-T1).
 describe('patternSchema', () => {
-  const PATTERN = { ruleId: 'R016', severity: 'high', filename: 'src/a.ts', message: 'm' }
+  const PATTERN = { ruleId: 'R10', severity: 'high', filename: 'src/a.ts', message: 'm' }
 
   it.each([
     ['no line and no id', PATTERN],
-    ['a line and an id', { ...PATTERN, line: 52, id: 'R016:src/a.ts:52' }],
-    ['an id but no line (a path rule)', { ...PATTERN, id: 'R016:src/a.ts' }],
+    ['a line and an id', { ...PATTERN, line: 52, id: 'R10:src/a.ts:52' }],
+    ['an id but no line (a path rule)', { ...PATTERN, id: 'R10:src/a.ts' }],
     ['a line but no id (a per-file report)', { ...PATTERN, line: 1 }],
   ])('accepts a finding with %s', (_, value) => {
     expect(patternSchema.parse(value)).toEqual(value)
@@ -57,7 +57,7 @@ describe('patternSchema', () => {
       file({ filename: 'src/auth/login.ts' }),
     ]).aggregate
 
-    expect(findings.map((f) => f.id).sort()).toEqual(['R001:src/auth/login.ts', 'R016:src/a.ts:2'])
+    expect(findings.map((f) => f.id).sort()).toEqual(['R01:src/auth/login.ts', 'R10:src/a.ts:2'])
     for (const finding of findings) {
       expect(patternSchema.parse(finding)).toEqual(finding)
     }

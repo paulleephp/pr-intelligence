@@ -9,7 +9,7 @@ const REQUIRE = verboseRegex`
 `
 
 // A line that only brings a module in, or a line of an import spread over several lines.
-// R012, R013 and R016 report the line that uses it instead, when the file has one
+// R06, R07 and R10 report the line that uses it instead, when the file has one
 // (lib/diff/util/first-use.ts).
 export const IMPORT_LINE = verboseRegex`
   ^ \s*
@@ -51,7 +51,7 @@ const INLINE_TYPE_NAME = verboseRegex`
   (?: \s+ as \s+ [\w$]+ )?
 `
 
-// An import or re-export of types only, which never runs: R012, R013 and R016 ignore it, even as
+// An import or re-export of types only, which never runs: R06, R07 and R10 ignore it, even as
 // a file's only match (lib/diff/util/first-use.ts). A type alias (`export type Algo = …`) isn't one.
 // An import over several lines is tested as its lines joined with spaces.
 export const TYPE_ONLY_IMPORT = verboseRegex`

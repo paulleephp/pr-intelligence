@@ -1,5 +1,5 @@
 /**
- * Builders for the review-size tests (S7-T26): R008 (rules.R008.test.ts), the counted lines
+ * Builders for the review-size tests (S7-T26): R04 (rules.R04.test.ts), the counted lines
  * (review-size.test.ts) and the largest file in blast radius (blast-radius.largest-file.test.ts).
  */
 import type { ChangedFile } from '@/lib/types/pr/metadata'
