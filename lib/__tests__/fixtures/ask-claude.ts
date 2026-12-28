@@ -31,7 +31,7 @@ export const file = (filename: string, patch = '', additions = 1): ChangedFile =
   status: 'modified',
   additions,
   deletions: 0,
-  ...(patch && { patch }),
+  patch,
 })
 
 /** Without an id, the analysis names a finding `rule:file`; give one where a file has several. */
