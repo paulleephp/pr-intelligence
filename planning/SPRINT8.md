@@ -158,5 +158,6 @@ Where PR Intelligence differs from LLM review bots. Four short points in one ban
 - Type-only imports are allowed if Biome supports it (`allowTypeImports` or similar); otherwise move `RiskRuleId`'s source type under `lib/types`.
 - Move the two value imports out of the engine so the rule has no exceptions: `buildFindingId` (`lib/diff/util/finding-id`, used by `RiskIndicator.tsx`) and `PRFileStatus` (`lib/diff/constants/file`, used by `_lib/change-summary.ts`) go to shared code (e.g. `lib/types` or a `lib/shared/` file); the engine imports them from there. `lib/diff/` files are boba's: send boba the move for an OK before the PR.
 - **Acceptance:** `pnpm run check` passes; a temporary `import … from '@/lib/llm/ask-claude'` in an app component fails lint (checked once, then removed; say so in the message to mochi, not the PR). No behaviour change; existing tests pass (kimchi moves test imports if any break).
-- Branch `release-0.8.0-s8-c6` from `origin/release-0.8.0`; PR into `release-0.8.0`. Parallel with S7-T3 (different files).
+- **Shared layer too (user, 2026-12-28):** the same group also applies to the code the frontend loads from `lib/`: `lib/shared/` (new: values both sides use), `lib/types/`, `lib/schemas/` except `rule-eval.ts`, `lib/url.ts` and `lib/api*.ts`, with relative-path patterns, so a shared file can never pull server code into the browser.
+- Branch `release-0.8.0-s8-c6` from `origin/release-0.8.0`; PR into `release-0.8.0`. Parallel with S7-T3 (different files). In review as #282.
 
