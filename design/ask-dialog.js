@@ -11,8 +11,16 @@ document.querySelectorAll('[data-ask]').forEach((trigger) => {
   trigger.addEventListener('click', () => {
     const target = trigger.dataset.ask
     confirmLabel.textContent = LABELS[target]
-    // Desktop opens the app, not a new tab.
-    newTabIcon.hidden = target === 'desktop'
+    // Desktop opens the app (claude://), not a new tab: no target, no icon.
+    const desktop = target === 'desktop'
+    newTabIcon.hidden = desktop
+    if (desktop) {
+      confirmLink.removeAttribute('target')
+      confirmLink.removeAttribute('rel')
+    } else {
+      confirmLink.target = '_blank'
+      confirmLink.rel = 'noopener'
+    }
     dialog.showModal()
   })
 })
