@@ -47,7 +47,7 @@
     <div class="ai-cols">
       <div class="group">
         <h3>Not sent, for security reasons <span>(3)</span></h3>
-        <p class="note">Only the PR's title, description and JavaScript and TypeScript code from public repositories are sent. Migrations, schema, <code class="mono">.env</code> and production config files are left out, and so is anything that looks like a secret.</p>
+        <p class="note">Only the PR's title, description and JavaScript and TypeScript code from public repositories are sent. Migrations, <code class="mono">.env</code> and production config files are left out, and so is anything that looks like a secret.</p>
         <ul class="list inset">
           <li class="item"><div class="item-top"><span class="badge sev-critical">Critical</span>Private key/api key pattern detected<span class="mono muted">R03</span></div><span class="file">src/config/keys.ts:8</span><span class="reason">Anything that looks like a secret is left out, so this rule's findings aren't sent.</span></li>
           <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Dangerous code execution or DOM sink introduced<span class="mono muted">R10</span></div><span class="file">src/config/keys.ts:31</span><span class="outcome">Not sent: file with a possible secret</span><span class="reason">This file has an R03 finding, so nothing from it is sent.</span></li>
@@ -73,7 +73,7 @@
     <p>We'll copy a prompt with 6 findings and our instructions, then open Claude with it filled in. Nothing is sent until you press send in Claude, on your own Claude plan.</p>
     <ul>
       <li>Included: the PR's title and description, a list of its JavaScript and TypeScript files, and code from its changes around the 6 findings.</li>
-      <li>Left out: test files, migrations, schema, <code class="mono">.env</code> and production config files, and anything that looks like a secret.</li>
+      <li>Left out: test files, migrations, <code class="mono">.env</code> and production config files, and anything that looks like a secret.</li>
     </ul>
     <p class="ask-dialog-risk">Use Claude at your own risk.</p>
     <form class="ask-dialog-actions" method="dialog">
