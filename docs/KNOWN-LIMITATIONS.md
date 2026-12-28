@@ -8,13 +8,13 @@ Only JavaScript and TypeScript files are scanned. Other changed files (config, `
 
 - **Over 300 changed files:** no report and no partial analysis (`MAX_CHANGED_FILES` in `lib/github/constants.ts`).
 
-### R001, R014: path keywords
+### R01, R08: path keywords
 
 - A keyword counts at the start of a path segment, followed by a separator, a digit or a camelCase capital, so `author.ts` isn't flagged.
-- **Misses:** an all-caps acronym before a word (`SSOConfig.ts`, `AUTHProvider.ts`), `AccessControl.ts`, and for R014 only, route groups and mid-name words (`app/(security)/`, `useSecurity.ts`).
+- **Misses:** an all-caps acronym before a word (`SSOConfig.ts`, `AUTHProvider.ts`), `AccessControl.ts`, and for R08 only, route groups and mid-name words (`app/(security)/`, `useSecurity.ts`).
 - **False alarms:** camelCase names with a keyword (`sessionStorage.ts`, `loginIcon.tsx`); accepted by the user.
 
-### R002: removed permission checks
+### R02: removed permission checks
 
 - **It can't tell whether access stays the same.** Checks added elsewhere, database ACLs or config outside the diff may keep it the same; a reviewer decides.
 - **Counting:** each removed check is its own finding (a refactor removing 20 shows 20). An edit in place is one "changed" finding only within one hunk and one pattern. Added-only checks aren't flagged, except a decorator that opens a route to everyone (`@Public()`, `@AllowAnonymous()`, `@SkipAuth()`). A check moved to another file is flagged where it left.
@@ -24,7 +24,7 @@ Only JavaScript and TypeScript files are scanned. Other changed files (config, `
   - A decorator after another on the same line, and policy files (`.polar`, Casbin `.conf`/CSV).
 - **False alarms:** any removed `if (!session…)`, even a non-login session; a bare `authorize(` that fetches a token.
 
-### R007: secrets
+### R03: secrets
 
 - **By name:** a keyword counts only in a name assigned a quoted literal of 4+ characters (`const password = "hunter2xyz"`). Not flagged: calls, types, env reads, `${`-templates, unquoted numbers, public-key lines, and anything in comments.
 - **In test and fixture files** only known token formats are checked, not names. The S8-C4 eval (2026-12-26) found names there were all dummies.
@@ -35,54 +35,54 @@ Only JavaScript and TypeScript files are scanned. Other changed files (config, `
   - Paths under a `private_key` name (`privateKeyPath = "~/.ssh/id_rsa"`), a member typed as one string literal (`passwordMode: "hashed";`), the first line of a multi-line string, and rarely `case "password": label = "Password";`.
 - **Comment handling:** code after a `/* … */` on the same line and lines starting with `*` (generator methods) are skipped; lines inside a `/* */` block not starting with `*`, `//` with no space before it, and comments after a regex containing a quote are still scanned.
 
-### R008: review size and largest file
+### R04: review size and largest file
 
 - A line moved within a block, or changed only in spaces inside a string, counts 0 lines.
 - A file GitHub sends without a diff (very large changes) counts 0, so it can't be the largest file.
 
-### R012: weak hashing
+### R06: weak hashing
 
 - Every MD5 or SHA-1 call is flagged, even for ETags or cache keys.
 
-### R015: unsafe navigation
+### R09: unsafe navigation
 
 - Any dynamic value assigned to a location is flagged, even if validated elsewhere.
 - **Misses:** a bare `location = url` (only `window.`/`document.`/`self.`/`top.`/`parent.`/`globalThis.` prefixes, `location.href =` and `location.assign()`/`replace()`).
 
-### R019: hard-coded OAuth state or nonce
+### R11: hard-coded OAuth state or nonce
 
 - **It can't tell whether `state` is checked on the callback,** which is the more common flaw; that needs the callback handler, usually in another file.
 - **Misses:** `state` in an object (`{ state: 'abc' }`, `URLSearchParams({ state: 'x' })`), a URL built over several lines, a fixed value kept in a constant or config, `&amp;state=` in HTML-escaped strings, a `URLSearchParams` string without `?` or `&` before `state`, and a value with a percent-escape (`abc%20def`).
 - **False alarms:** end-to-end tests outside our test paths, such as `playwright/*.e2e.ts`, which aren't treated as test files (user, 2026-12-26).
 
-### R020: SQL built from strings
+### R12: SQL built from strings
 
 - **Misses:** SQL starting on the line after the call, SQL built into a variable first, `query({ text })`, SQL that isn't the first argument or isn't first in a concatenation, and statements starting with `WITH`, `MERGE`, `REPLACE` or `CALL`.
 - **False alarms:** a safe `${…}` (a constant table name, a generated `$1, $2…` list) and plain-English "Select …"/"Update …" text passed to `query(`.
 
-### R021: TLS certificate checks turned off
+### R13: TLS certificate checks turned off
 
 - **Only literal values:** `rejectUnauthorized: !isDev`, a variable holding `false` or an env-driven value isn't flagged; a literal off inside a dev-only branch is, on purpose.
 - **Misses:** a key and value on different lines, `checkServerIdentity: () => undefined`, `insecure: true` outside an `Agent(` call on that line (`new HttpsAgent({ insecure: true })`), and the setting in `.env` or `package.json` scripts (not JS/TS).
 
-### R022: JWT not verified
+### R14: JWT not verified
 
 - **Patch only:** a verify elsewhere in the file, outside the changed hunks, doesn't count, so `decode(` can be flagged in a file that verifies. A bare `verify(` that isn't jsonwebtoken's still counts.
 - **Misses:** `decode` imported by name (`import { decode } from 'jsonwebtoken'`), jose's `decodeJwt(`, and options or algorithm lists split over lines. Client-side `jwtDecode()` isn't flagged, on purpose.
 - **False alarms:** `algorithm: 'none'` outside JWT code, such as a compression or cache option.
 
-### R023: Math.random() used for a secret
+### R15: Math.random() used for a secret
 
 - **Misses:** `Math.random()` on a later line than the name, inside a helper (`token = randomString()`), after a ternary's `:`, and names that don't contain a secret word.
 - **False alarms:** measurements named after a secret (`sessionTimeout`, `tokenTtl`, `saltRounds`) and keys or codes after another word (`rowKey`, `itemKey`, `zipCode`, `errorCode`).
 
-### R024: auth check may fail open
+### R16: auth check may fail open
 
 - **Only the first code line of a catch counts,** so `logger.warn(err); return true` is missed, as is a one-line catch with several statements.
 - **Misses:** other fail-open forms (`return undefined`, `return { allowed: true }`, `res.send()`, `.catch(() => null)`, `res.locals.allowed = true`, a fallback role), a body emptied by removed lines, a `catch {` line outside the hunk's context, and files whose only check is a custom name.
 - **False alarms:** any empty or `return true` catch in a file whose patch has an auth check, even one not around the check.
 
-### R025: CORS open to every site with credentials
+### R17: CORS open to every site with credentials
 
 - **Misses:** options passed in a variable (`cors(corsOptions)`) or set on unchanged lines, options objects that aren't in a `cors(` call (socket.io, Fastify plugins), origin callbacks, and an Origin check on a line before the header is set.
 - **False alarms:** a reflected `Origin` already checked against an allow-list on an earlier line, and a reflected `Origin` without credentials, which is flagged too.

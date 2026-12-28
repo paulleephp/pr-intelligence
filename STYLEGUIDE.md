@@ -76,7 +76,7 @@ Text needs at least 4.5:1 on every surface it's used on, including both stripes;
 
 ### Diff rows (D27, D28; #230)
 
-R002's file blocks show the lines like a GitHub diff.
+R02's file blocks show the lines like a GitHub diff.
 
 | Row | Sign | Background | Token |
 |-----|------|------------|-------|

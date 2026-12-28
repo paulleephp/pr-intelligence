@@ -30,7 +30,7 @@ Starts after S8-C1 (#277) merges, so everything uses the new IDs.
 
 ## S8-R1. Research: hosting options — **dropped (user, 2026-12-20): the app stays on our own server**; brief and decision in `private/HOSTING-AND-SECURITY.md` (gitignored)
 
-## S8-C1. Renumber the rules R01 to R17 (boba, then kimchi; S–M) — **next, before the "Ask Claude" tasks (user, 2026-12-28)**: all rules are in; after v0.7.4 ships and `main` is merged into `release-0.8.0`; added by the user, 2026-12-12
+## S8-C1. Renumber the rules R01 to R17 (boba, then kimchi; S–M) — **merged (#277, 2026-12-28)**; docs updated; `design/` IDs in D32 (#279); added by the user, 2026-12-12
 **Why (user, 2026-12-12):** with eight IDs retired (R003, R004, R005, R006, R009, R011, R017, R018), the numbering has many gaps. Two-digit IDs start a new series, so a new ID can never be confused with an old three-digit one; this replaces "retired IDs are never reused" (`docs/DESIGN-DECISIONS.md`). **Now (user, 2026-12-28):** every planned rule is merged and R019–R025 haven't shipped, so visitors see the new IDs once; S7-T1's eligibility list is then written with the new IDs.
 **Mapping (current order kept; the user can reorder before it starts):**
 
