@@ -80,66 +80,16 @@
       }
     },
     {
-      // S8-C6: the frontend never imports server-only code; it gets it through the API
-      // response. Biome can't allow type-only imports here, so shared types live in lib/types
-      // and shared values in lib/shared. This replaces the group above for app/ and src/, so
-      // it repeats the scripts/ pattern. Tests are exempt and keep the group above.
-      "includes": ["app/**", "src/**", "!**/__tests__/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "patterns": [
-                  {
-                    "group": ["@/scripts/**", "**/scripts/**"],
-                    "message": "scripts/ are dev tools, outside the build: app, lib, server and types code must not import them."
-                  },
-                  {
-                    "group": [
-                      "@/lib/github",
-                      "@/lib/github/**",
-                      "@/lib/llm",
-                      "@/lib/llm/**",
-                      "@/lib/diff",
-                      "@/lib/diff/**",
-                      "@/lib/rule-eval",
-                      "@/lib/rule-eval/**",
-                      "@/lib/rate-limit",
-                      "@/lib/visitor",
-                      "@/lib/response",
-                      "**/lib/github",
-                      "**/lib/github/**",
-                      "**/lib/llm",
-                      "**/lib/llm/**",
-                      "**/lib/diff",
-                      "**/lib/diff/**",
-                      "**/lib/rule-eval",
-                      "**/lib/rule-eval/**",
-                      "**/lib/rate-limit",
-                      "**/lib/visitor",
-                      "**/lib/response"
-                    ],
-                    "message": "Server-only code: the frontend gets it through the API response. Shared types go in lib/types, shared values in lib/shared."
-                  },
-                  {
-                    "group": ["./**/../**", "../**/../**", "@/**/../**"],
-                    "message": "A path that steps back in (a/../b) can hide a server import from the patterns above: write it without the extra .. or with @/."
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      // S8-C6 (user, 2026-12-28): what the frontend can import mustn't import server code
-      // either, so lint catches indirect paths. Here a relative ./diff or ../diff means
-      // lib/diff, so those are blocked too. lib/schemas/rule-eval.ts imports the engine for the
-      // eval and the frontend never loads it. Repeats the scripts/ group, as above.
+      // S8-C6, S8-C7 (user, 2026-12-28): the frontend (app/, src/) never imports server-only
+      // code; it gets it through the API response. Nor does what it can import, so lint
+      // catches indirect paths. Biome can't allow type-only imports, so shared types live in
+      // lib/types and shared values in lib/shared. A relative ./diff or ../diff here means
+      // lib/diff (app/ and src/ have no folder by those names). lib/schemas/rule-eval.ts
+      // imports the engine for the eval, and the frontend never loads it. This replaces the
+      // scripts/ group above, so it repeats it; tests are exempt and keep that group.
       "includes": [
+        "app/**",
+        "src/**",
         "lib/shared/**",
         "lib/schemas/**",
         "lib/url.ts",
@@ -210,7 +160,7 @@
                   },
                   {
                     "group": ["./**/../**", "../**/../**", "@/**/../**"],
-                    "message": "A path that steps back in (a/../b) can hide a server import from the patterns above: write it without the extra .. or with @/."
+                    "message": "A path that steps back in (a/../b) can hide a server import from the patterns above: use @/ for a path outside this folder."
                   }
                 ]
               }
@@ -264,7 +214,7 @@
                   },
                   {
                     "group": ["./**/../**", "../**/../**", "@/**/../**"],
-                    "message": "A path that steps back in (a/../b) can hide a server import from the patterns above: write it without the extra .. or with @/."
+                    "message": "A path that steps back in (a/../b) can hide a server import from the patterns above: use @/ for a path outside this folder."
                   }
                 ]
               }
