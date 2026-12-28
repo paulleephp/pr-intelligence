@@ -178,6 +178,7 @@ Use `<img>` for images, except single-color icons that follow the text color: th
 - An icon that must follow the text color (`currentColor`) is drawn as a CSS mask: the `.svg` file as `mask-image` on an element with `background-color: currentColor` (`bg-current`). An `<img>` can't inherit `currentColor`.
 - An icon with a fixed color may use `<img>`.
 - Decorative icons stay hidden from screen readers (`aria-hidden="true"` on the masked element, `alt=""` on an `<img>`).
+- **Links that open a new tab** (`target="_blank" rel="noopener"`) end with the external icon as an `<img>` whose `alt` is "(opens in a new tab)", kept on the same line as the last word (`nowrap`). White `external.svg` on filled buttons, `external-dark.svg` (`--text-secondary`) on white cards (D31).
 
 **Don't store**: Secrets, dynamic uploads, files >5MB, sensitive data.
 
