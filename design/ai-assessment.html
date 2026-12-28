@@ -17,7 +17,7 @@
   <section class="card ai">
     <div class="ai-head">
       <h2>AI assessment</h2>
-      <p>Optional. The rules above already ran. For 6 findings in this PR, a rule can tell where something changed but not whether the change is harmful. Claude can help judge those.</p>
+      <p>Optional. The rules above already ran. For some findings, a rule can tell where something changed but not whether the change is harmful. Claude can help judge the 6 below.</p>
     </div>
 
     <div class="ai-grid">
@@ -38,6 +38,7 @@
         <a class="cta" href="#" target="_blank" rel="noopener">Ask Claude<img src="icons/external.svg" width="16" height="16" alt="(opens in a new tab)"></a>
         <a class="alt-link" href="#">Use the Claude Desktop app instead</a>
         <div class="hint-row"><img src="icons/lock.svg" width="14" height="14" alt=""><span>Claude opens with the prompt ready. Nothing is sent until you press send in Claude, on your own Claude plan. The prompt is also copied, in case you need to paste it.</span></div>
+        <p class="hint-row own-risk">Use Claude at your own risk.</p>
         <div class="share"><p>Or copy the findings and our instructions yourself.</p><div class="share-btns"><button class="btn-secondary" type="button">Copy for Claude</button><button class="btn-secondary" type="button">Download JSON</button></div></div>
       </div>
     </div>
@@ -45,7 +46,7 @@
     <div class="ai-cols">
       <div class="group">
         <h3>Not sent, for security reasons <span>(3)</span></h3>
-        <p class="note">We only send JavaScript and TypeScript code from public repositories. Migrations, schema, <code class="mono">.env</code> and production config files are left out, and so is anything that looks like a secret.</p>
+        <p class="note">Only the PR's title, description and JavaScript and TypeScript code from public repositories are sent. Migrations, schema, <code class="mono">.env</code> and production config files are left out, and so is anything that looks like a secret.</p>
         <ul class="list inset">
           <li class="item"><div class="item-top"><span class="badge sev-critical">Critical</span>Private key/api key pattern detected<span class="mono muted">R03</span></div><span class="file">src/config/keys.ts:8</span><span class="reason">Anything that looks like a secret is left out, so this rule's findings aren't sent.</span></li>
           <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Dangerous code execution or DOM sink introduced<span class="mono muted">R10</span></div><span class="file">src/config/keys.ts:31</span><span class="outcome">Not sent: file with a possible secret</span><span class="reason">This file has an R03 finding, so nothing from it is sent.</span></li>
@@ -54,7 +55,7 @@
       </div>
       <div class="group">
         <h3>Not sent, on purpose <span>(4)</span></h3>
-        <p class="note">The rule's answer is complete, the code is a test, or the rule already sends 3 findings.</p>
+        <p class="note">The rule names a file or the whole PR rather than a line, the code is a test, or the rule already sends 3 findings.</p>
         <ul class="list inset">
           <li class="item"><div class="item-top"><span class="badge sev-low">Low</span>Authentication files modified<span class="mono muted">R01</span></div><span class="file">src/auth/session.ts</span><span class="reason">This rule names a file, not a line. The finding is the location itself.</span></li>
           <li class="item"><div class="item-top"><span class="badge sev-medium">Medium</span>Review size: 312 lines to review<span class="mono muted">R04</span></div><span class="file">Whole PR</span><span class="reason">A count of lines, not a line of code to judge.</span></li>
