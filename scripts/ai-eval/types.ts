@@ -47,13 +47,3 @@ export interface PrResult {
   payload: PayloadEntry[]
   payloadBytes: number
 }
-
-/** A window of patch lines, with the `+`/`-`/space markers kept. */
-export interface PatchLine {
-  text: string
-  marker: string
-  newLine: number
-  /** The line in the old file, for removed and unchanged lines (S7.2-T19). */
-  oldLine?: number
-  hunk: number
-}

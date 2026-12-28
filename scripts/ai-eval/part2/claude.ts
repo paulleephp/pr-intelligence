@@ -4,10 +4,17 @@
 import { spawn } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { z } from 'zod'
+import { messageFor as libMessageFor } from '@/lib/llm/prompt'
+import type { PrRequest } from '@/lib/types/llm/message'
 import type { PrBatch } from './batches'
-import { CALL_TIMEOUT_MS, EFFORT, MODEL, NEUTRAL_SYSTEM_PROMPT } from './constants'
-import { buildPrMessage, systemPrompt } from './prompt'
-import type { Answer, CallUsage, PrRequest } from './types'
+import {
+  CALL_TIMEOUT_MS,
+  EFFORT,
+  MAX_FINDINGS_PER_AREA,
+  MODEL,
+  NEUTRAL_SYSTEM_PROMPT,
+} from './constants'
+import type { Answer, CallUsage } from './types'
 import { parseAnswers } from './verdict'
 
 /** Claude Code's flags: no tools, MCP servers, skills, CLAUDE.md or saved session. */
@@ -31,7 +38,7 @@ export const CLAUDE_ARGS = [
 
 /** The one user message for a PR: the system text, then the PR's findings as JSON. */
 export const messageFor = (request: PrRequest, context: number): string =>
-  `${systemPrompt(context)}\n\n${buildPrMessage(request)}`
+  libMessageFor(request, { context, maxPerArea: MAX_FINDINGS_PER_AREA })
 
 // The parts of Claude Code's `--output-format json` result that the run records.
 const modelUsageSchema = z.object({ outputTokens: z.number() })

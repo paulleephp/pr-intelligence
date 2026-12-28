@@ -18,7 +18,14 @@ import { SECRET_SCAN_LINE_LIMIT } from '@/lib/diff/constants/secret/line-filters
 import { GENERIC_SECRET_RULE } from '@/lib/diff/constants/secret/rule-builders'
 import { SECRET_VALUE_RULES } from '@/lib/diff/constants/secret/rules'
 import { analyzeDiff, summarizePr } from '@/lib/diff/core'
-import { AUTH_PATHS, SECURITY_PATHS, TEST_FILE_PATTERNS, TEST_PATHS } from '@/lib/diff/regex/paths'
+import { HUNK_RANGE } from '@/lib/diff/regex/patch'
+import {
+  ANY_CONFIG_FILE,
+  AUTH_PATHS,
+  SECURITY_PATHS,
+  TEST_FILE_PATTERNS,
+  TEST_PATHS,
+} from '@/lib/diff/regex/paths'
 import { ASSIGNED_NAME, ASSIGNMENT, SLACK_TOKEN_NAME } from '@/lib/diff/regex/secret/names'
 import { splitCamelCase } from '@/lib/diff/util/split-camel-case'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
@@ -126,6 +133,9 @@ describe('regex backtracking guard', () => {
       ASSIGNED_NAME,
       SLACK_TOKEN_NAME,
       GENERIC_SECRET_RULE.regex,
+      // "Ask Claude" (S7-T1) runs these on every changed file's path and hunk header.
+      ANY_CONFIG_FILE,
+      HUNK_RANGE,
     ]
     expect(expected.filter((regex) => !collected.has(regex))).toEqual([])
     const kinds = new Set(FOUND.map(({ kind }) => kind))

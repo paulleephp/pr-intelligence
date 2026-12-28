@@ -3,12 +3,12 @@
  * cases, the `claude -p` call and the file write are faked; the batching and scoring are real.
  */
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest'
+import { excerptOf } from '@/lib/llm/snippet'
 import type { PrBatch } from '../batches'
 import type { EvalCase } from '../cases'
 import type { Assessment } from '../claude'
 import { EVAL_PROMPT_VERSION } from '../prompt'
 import { runPart2 } from '../run'
-import { windowOf } from '../snippet'
 import type { RunRecord, Verdict } from '../types'
 
 const { assess, toEvalCases, writeJsonl, rmSync } = vi.hoisted(() => ({
@@ -36,11 +36,15 @@ vi.mock('../../data-files', () => ({
   writeJsonl,
 }))
 
-// A one-line window for a fixture case; the batching merges it like a real one.
-const windowFor = (n: number) => {
-  const window = windowOf(`@@ -0,0 +${n},1 @@\n+eval(code)`, { evidence: 'eval(code)', line: n }, 0)
-  if (!window) throw new Error('no window')
-  return window
+// A one-line excerpt for a fixture case; the batching merges it like a real one.
+const excerptFor = (n: number) => {
+  const excerpt = excerptOf(
+    `@@ -0,0 +${n},1 @@\n+eval(code)`,
+    { evidence: 'eval(code)', line: n },
+    0,
+  )
+  if (!excerpt) throw new Error('no excerpt')
+  return excerpt
 }
 
 /** A case; each is its own PR unless `pr` says otherwise. */
@@ -54,7 +58,7 @@ const evalCase = (n: number, label: Verdict = 'confirmed', pr = `hand-written:${
   },
   expected: { label },
   metadata: { n, source: 'hand-written', pr, ruleId: 'R016', context: 5, reason: 'why' },
-  window: windowFor(n),
+  excerpt: excerptFor(n),
 })
 
 /** One call's usage: 1,000 input, 100 cache-write, 200 cache-read, 50 output tokens, $0.01. */

@@ -1,5 +1,6 @@
 import { mockPRMetadataSuccess } from '@/app/__tests__/fixtures'
 import { analyzeDiff, summarizePr } from '@/lib/diff/core'
+import { buildAskClaude, toPreview } from '@/lib/llm/ask-claude'
 import type { ChangedFile, PRAnalysisResponse } from '@/lib/types/pr/metadata'
 import type { PRMetadata } from '@/types/pr/metdata'
 import type { PRReport } from '@/types/ui/report'
@@ -8,12 +9,19 @@ import type { PRReport } from '@/types/ui/report'
  * Build an analysis response with the REAL deterministic engine, so component tests
  * always receive the exact shape the backend produces.
  */
-export const buildAnalysis = (changedFiles: ChangedFile[]): PRAnalysisResponse => ({
-  // The response leaves the diffs out (S7.2-T6).
-  changedFiles: changedFiles.map(({ patch: _, ...file }) => file),
-  prChangeSummary: summarizePr(changedFiles),
-  analysis: analyzeDiff(changedFiles),
-})
+export const buildAnalysis = (changedFiles: ChangedFile[]): PRAnalysisResponse => {
+  const analysis = analyzeDiff(changedFiles)
+  // As getFullPRAnalysis builds it, for a public repository (S7-T1).
+  const pull = { title: mockPRMetadataSuccess.title, body: null }
+  const askClaude = buildAskClaude(pull, changedFiles, analysis.aggregate.findings, false)
+  return {
+    // The response leaves the diffs out (S7.2-T6).
+    changedFiles: changedFiles.map(({ patch: _, ...file }) => file),
+    prChangeSummary: summarizePr(changedFiles),
+    analysis,
+    askClaude: toPreview(askClaude),
+  }
+}
 
 export const buildReport = (
   changedFiles: ChangedFile[],

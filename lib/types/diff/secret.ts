@@ -15,6 +15,8 @@ export type DetectRiskyPatternsArg = {
   claimedLines?: Set<number>
   /** Only the value rules, which know a secret by its format (test and fixture files). */
   valuesOnly?: boolean
+  /** Comment lines too: "Ask Claude" scans text as it will be sent (S7-T1). */
+  withComments?: boolean
 }
 
 export interface SecretLineContext {

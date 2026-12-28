@@ -2,57 +2,22 @@
 // (SPRINT7-TASKS.md) to our own findings for one PR. No AI, no key, no app code changed.
 import { analyzeDiff } from '@/lib/diff/core'
 import { JS_TS_FILE_PATTERN } from '@/lib/diff/regex/file'
-import { CONFIG_FILE_PATTERNS, ENV_FILE_PATTERN, MIGRATION_PATHS } from '@/lib/diff/regex/paths'
-import { detectAPIKeys, detectPasswords, detectSecrets, detectSSHKeys } from '@/lib/diff/secret'
-import { basename } from '@/lib/diff/util/changed-file'
 import { RISK_RULES } from '@/lib/diff/util/risk-scoring'
-import { isTestFile, isTestPath } from '@/lib/diff/util/test-path'
-import type { DiffHunks } from '@/types/diff/hunk'
+import { toPatchLines } from '@/lib/llm/patch-lines'
+import { isEnvConfigOrMigration, isTestCode } from '@/lib/llm/paths'
+import { patchMayHoldSecret } from '@/lib/llm/secret-scan'
 import type { Pattern } from '@/types/diff/pattern'
 import type { PRAnalysis } from '@/types/pr/metadata'
-import { cutSnippet, toPatchLines } from './snippet'
-import type {
-  CandidateFinding,
-  EvalPr,
-  ExclusionReason,
-  PatchLine,
-  PayloadEntry,
-  PrResult,
-} from './types'
+import { cutSnippet } from './snippet'
+import type { CandidateFinding, EvalPr, ExclusionReason, PayloadEntry, PrResult } from './types'
 
-/** The rules whose findings S7-T1 sends to Claude. */
+/** The rules Part 1 counted as sent; "Ask Claude" sends more (lib/llm/outcomes.ts). */
 export const SENT_RULES = ['R02', 'R06', 'R07', 'R09', 'R10']
 
 /** A finding of these keeps its whole file out; the rest of S7-T1's list is retired. */
 const FILE_EXCLUDING_RULES = ['R03']
 
-const SECRET_DETECTORS = [detectSecrets, detectAPIKeys, detectPasswords, detectSSHKeys]
-
 type Outcome = { entry: PayloadEntry } | { excluded: ExclusionReason }
-
-const matchesAny = (value: string, patterns: readonly RegExp[]): boolean =>
-  patterns.some((pattern) => pattern.test(value))
-
-// Migration, `.env*` and production-config paths, with the patterns files-to-review.ts uses.
-// There is no schema path pattern yet, so schema files aren't excluded here.
-export const isExcludedPath = (filename: string): boolean => {
-  const name = basename(filename).toLowerCase()
-  return (
-    ENV_FILE_PATTERN.test(name) ||
-    matchesAny(name, CONFIG_FILE_PATTERNS) ||
-    matchesAny(`/${filename.toLowerCase()}`, MIGRATION_PATHS)
-  )
-}
-
-/** Every snippet line is scanned as if added, so removed and context lines are checked too. */
-export const hasSecret = (snippet: PatchLine[], filename: string): boolean => {
-  const hunks: DiffHunks = {
-    added: snippet.map(({ text }) => text.slice(1)),
-    removed: [],
-    context: [],
-  }
-  return SECRET_DETECTORS.some((detect) => detect(hunks, filename) !== null)
-}
 
 const conditionOf = (ruleId: string): string =>
   RISK_RULES[ruleId as keyof typeof RISK_RULES]?.condition ?? ruleId
@@ -65,10 +30,10 @@ const toOutcome = (
   const { filename, ruleId } = finding
   if (!JS_TS_FILE_PATTERN.test(filename)) return { excluded: 'not-js-ts' }
   if (excludedFiles.has(filename)) return { excluded: 'excluded-file-rule' }
-  if (isExcludedPath(filename)) return { excluded: 'excluded-file-path' }
+  if (isEnvConfigOrMigration(filename)) return { excluded: 'excluded-file-path' }
   const snippet = cutSnippet(toPatchLines(patches.get(filename) ?? ''), finding)
   if (!snippet) return { excluded: 'unlocated' }
-  if (hasSecret(snippet, filename)) return { excluded: 'possible-secret' }
+  if (patchMayHoldSecret(snippet, filename)) return { excluded: 'possible-secret' }
   const text = snippet.map((line) => line.text).join('\n')
   const id = finding.id ?? `${ruleId}:${filename}`
   return { entry: { id, ruleId, condition: conditionOf(ruleId), filename, snippet: text } }
@@ -86,7 +51,7 @@ const toCandidate = (finding: Pattern, outcome: Outcome): CandidateFinding => ({
   filename: finding.filename,
   line: finding.line ?? null,
   // S7-T1 doesn't exclude test files; counted to show how many eligible findings are in tests.
-  inTestFile: isTestPath(finding.filename) || isTestFile(finding.filename),
+  inTestFile: isTestCode(finding.filename),
   eligible: 'entry' in outcome,
   exclusion: 'excluded' in outcome ? outcome.excluded : null,
 })

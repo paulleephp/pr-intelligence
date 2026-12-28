@@ -15,6 +15,7 @@ import type { PrRecording } from '@/lib/types/github/e2e'
 const PULL = {
   number: 2,
   title: '3. JS/TS only',
+  body: 'Only JS and TS files.',
   state: 'open',
   merged: false,
   changed_files: 2,
@@ -28,7 +29,7 @@ const PULL = {
   mergeable: true,
   labels: [],
   head: { repo: { url: 'https://example.test/head' } },
-  base: { repo: { url: 'https://example.test/base' }, ref: 'main' },
+  base: { repo: { url: 'https://example.test/base', private: false }, ref: 'main' },
   html_url: 'https://github.com/Fixture-Owner/Fixtures/pull/2',
 }
 
@@ -101,7 +102,12 @@ describe('replay on (E2E_RECORDINGS=1)', () => {
 
     const metadata = await client.fetchPRMetadata('Fixture-Owner', 'Fixtures', 2)
     expect(metadata).toMatchObject({ number: 2, title: '3. JS/TS only', state: 'open' })
-    expect(await client.fetchChangedFileCount('fixture-owner', 'fixtures', 2)).toBe(2)
+    expect(await client.fetchPullForAnalysis('fixture-owner', 'fixtures', 2)).toEqual({
+      changedFiles: 2,
+      title: '3. JS/TS only',
+      body: 'Only JS and TS files.',
+      isPrivate: false,
+    })
     expect(await client.fetchChangedFiles('Fixture-Owner', 'Fixtures', 2)).toEqual([
       {
         filename: 'src/discount.ts',

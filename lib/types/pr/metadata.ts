@@ -5,6 +5,7 @@ import type { DiffHunks } from '../diff/hunk'
 import type { Pattern, PatternSeverity } from '../diff/pattern'
 import type { ReviewSize } from '../diff/review-size'
 import type { PrChangeSummary } from '../diff/summary'
+import type { AskClaudePreview, PullText } from '../llm/ask-claude'
 
 /** A changed file as the analysis response lists it: no diff (S7.2-T6). */
 export interface ChangedFileSummary {
@@ -109,6 +110,14 @@ export interface PRAnalysisResponse {
   changedFiles: ChangedFileSummary[]
   prChangeSummary: PrChangeSummary
   analysis: PRAnalysis
+  /** What "Ask Claude" would send, without the prompt or any code (S7-T1). */
+  askClaude: AskClaudePreview
+}
+
+/** What the analysis reads from the PR itself. */
+export interface PullForAnalysis extends PullText {
+  changedFiles: number
+  isPrivate: boolean
 }
 
 export interface ErrorResponse {

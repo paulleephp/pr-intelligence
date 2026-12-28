@@ -3,8 +3,9 @@
  * (±5 by default; Part 2 also runs ±15), never outside its hunk.
  */
 import { describe, expect, it } from 'vitest'
+import { toPatchLines } from '@/lib/llm/patch-lines'
 import type { Pattern } from '@/lib/types/diff/pattern'
-import { CONTEXT_LINES, cutSnippet, toPatchLines } from '../snippet'
+import { CONTEXT_LINES, cutSnippet } from '../snippet'
 
 const FINDING: Pattern = { ruleId: 'R007', severity: 'high', filename: 'a.ts', message: 'm' }
 
