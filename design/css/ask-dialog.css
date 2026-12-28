@@ -1,16 +1,9 @@
-/* "Ask Claude" confirmation (D33, user 2026-12-28): pressing "Ask Claude" or
-   the Desktop link opens this dialog first; only its "Open Claude" button
-   copies the prompt and opens Claude. A native <dialog> opened with
+/* "Ask Claude" confirmation (D33, user 2026-12-28): pressing "Ask Claude"
+   opens this dialog first; only its "Open Claude" button copies the prompt
+   and opens Claude on the web in a new tab. A native <dialog> opened with
    showModal(), so focus stays inside and Esc cancels. Styled by class, so
    ai-states.html can show a static copy. */
 .ask .cta {
-  cursor: pointer;
-}
-.ask .alt-link {
-  padding: 0;
-  border: 0;
-  background: none;
-  font-family: var(--font-body);
   cursor: pointer;
 }
 .ask-dialog {
