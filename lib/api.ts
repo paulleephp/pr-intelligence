@@ -1,14 +1,19 @@
-import type { AskClaudePromptResponse } from '@/lib/types/llm/ask-claude'
 import type { PRAnalysisResponse } from '@/lib/types/pr/metadata'
 import type { PRMetadata } from '@/types/pr/metdata'
-import type { ApiEndpoint, ApiRequestOptions, ApiResult, ResponseSchema } from '@/types/ui/api'
+import type {
+  ApiEndpoint,
+  ApiRequestOptions,
+  ApiResult,
+  AskClaudePromptResult,
+  ResponseSchema,
+} from '@/types/ui/api'
 import {
   API_ENDPOINTS,
   API_ERROR_MESSAGES,
   API_TIMEOUT_MS,
   JSON_CONTENT_TYPE,
 } from './api-constants'
-import { askClaudePromptSchema } from './schemas/ask-claude'
+import { askClaudePromptSchema, askClaudeRefusalBodySchema } from './schemas/ask-claude'
 import { errorBodySchema } from './schemas/common'
 import { prAnalysisResponseSchema } from './schemas/pr-analysis'
 import { prMetadataSchema } from './schemas/pr-metadata'
@@ -38,12 +43,14 @@ const readJson = async (response: Response): Promise<unknown> => {
   return response.json()
 }
 
-export async function fetchPrData<T>(
+// The response and its JSON body, or why the request failed.
+type Fetched = { response: Response; body: unknown } | { error: string }
+
+const requestPrData = async (
   endpoint: ApiEndpoint,
   url: string,
-  schema: ResponseSchema<T>,
-  { signal }: ApiRequestOptions = {},
-): Promise<ApiResult<T>> {
+  { signal }: ApiRequestOptions,
+): Promise<Fetched> => {
   const query = new URLSearchParams({ url })
   const requestUrl = `${endpoint}?${query}`
   const requestInit: RequestInit = {
@@ -53,16 +60,21 @@ export async function fetchPrData<T>(
     signal: buildSignal(signal),
   }
 
-  let response: Response
-  let body: unknown
   try {
-    response = await fetch(requestUrl, requestInit)
-    body = await readJson(response)
+    const response = await fetch(requestUrl, requestInit)
+    const body = await readJson(response)
+    return { response, body }
   } catch (err) {
     console.error(`Request to ${endpoint} failed:`, err)
-    return failure(toRequestError(err))
+    return { error: toRequestError(err) }
   }
+}
 
+const toResult = <T>(
+  endpoint: ApiEndpoint,
+  { response, body }: { response: Response; body: unknown },
+  schema: ResponseSchema<T>,
+): ApiResult<T> => {
   if (!response.ok) return failure(readErrorMessage(body) ?? API_ERROR_MESSAGES.UNKNOWN)
   if (body === undefined) return failure(API_ERROR_MESSAGES.NON_JSON)
   const parsed = schema.safeParse(body)
@@ -71,6 +83,18 @@ export async function fetchPrData<T>(
     return failure(API_ERROR_MESSAGES.INVALID_SHAPE)
   }
   return { data: parsed.data, error: null, ok: true }
+}
+
+export async function fetchPrData<T>(
+  endpoint: ApiEndpoint,
+  url: string,
+  schema: ResponseSchema<T>,
+  options: ApiRequestOptions = {},
+): Promise<ApiResult<T>> {
+  const fetched = await requestPrData(endpoint, url, options)
+  if ('error' in fetched) return failure(fetched.error)
+
+  return toResult(endpoint, fetched, schema)
 }
 
 export function fetchPrMetadata(
@@ -87,10 +111,22 @@ export function fetchPrAnalysis(
   return fetchPrData(API_ENDPOINTS.PR_ANALYSIS, url, prAnalysisResponseSchema, options)
 }
 
-/** The "Ask Claude" prompt, built on the server (S7-T3); never cached. */
-export function fetchAskClaudePrompt(
+/**
+ * The "Ask Claude" prompt, built on the server (S7-T3); never cached. A refusal (400) also carries
+ * its reason, for the page's own copy (S7-T4); left out when the body doesn't parse.
+ */
+export async function fetchAskClaudePrompt(
   url: string,
-  options?: ApiRequestOptions,
-): Promise<ApiResult<AskClaudePromptResponse>> {
-  return fetchPrData(API_ENDPOINTS.ASK_CLAUDE, url, askClaudePromptSchema, options)
+  options: ApiRequestOptions = {},
+): Promise<AskClaudePromptResult> {
+  const fetched = await requestPrData(API_ENDPOINTS.ASK_CLAUDE, url, options)
+  if ('error' in fetched) return failure(fetched.error)
+
+  const result = toResult(API_ENDPOINTS.ASK_CLAUDE, fetched, askClaudePromptSchema)
+  if (result.ok) return result
+
+  const refusal = askClaudeRefusalBodySchema.safeParse(fetched.body)
+  if (!refusal.success) return result
+
+  return { ...result, reason: refusal.data.reason }
 }
