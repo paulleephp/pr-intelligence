@@ -1,0 +1,53 @@
+/* "Why PR Intelligence" (D31, S8-D1): four points in one band, the last section
+   of the landing page, below "How it works". Landing page only. Static text, no
+   script. Two by two from 641 px, one column on phones. */
+.why {
+  max-width: 48rem; /* as wide as the form, the samples and the terminal */
+  margin: 0 auto 64px;
+}
+.why-title {
+  font: 600 1.3rem var(--font-display);
+}
+.why-points {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style-type: "";
+}
+/* A green rule along the top, like the tear-off edge of a printout. */
+.why-points > li {
+  padding: 20px 24px;
+  border: 1px solid var(--surface-border);
+  border-top: 3px solid var(--cta-bg);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+}
+.why-points h3 {
+  margin: 0;
+  color: var(--text-primary);
+  font: 600 1.0625rem / 1.35 var(--font-body);
+}
+.why-points p {
+  margin: 6px 0 0;
+  color: var(--text-secondary);
+}
+.why-points a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .why {
+    margin-bottom: 40px;
+  }
+  .why-points {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .why-points > li {
+    padding: 16px;
+  }
+}

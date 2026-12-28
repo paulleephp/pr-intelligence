@@ -1,5 +1,5 @@
-/* "How it works" (D8): real text on the screen of an old terminal, the last
-   section of the landing page, below the machines. Landing page only: hidden
+/* "How it works" (D8): real text on the screen of an old terminal, below the
+   samples and above "Why PR Intelligence" (D31). Landing page only: hidden
    while loading and on results. */
 .how {
   max-width: 48rem; /* as wide as the form */
