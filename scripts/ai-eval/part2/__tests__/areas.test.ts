@@ -1,9 +1,9 @@
 /**
- * scripts/ai-eval/part2/areas.ts areaOf (S8-C1): the frozen cases keep the old rule IDs, so an old
+ * lib/llm/areas.ts areaOf (S8-C1): the frozen cases keep the old rule IDs, so an old
  * ID and its new one name the same area; a rule Part 2 doesn't ask about stops the run.
  */
 import { describe, expect, it } from 'vitest'
-import { areaOf } from '../areas'
+import { areaOf } from '@/lib/llm/areas'
 
 describe('areaOf', () => {
   it.each([

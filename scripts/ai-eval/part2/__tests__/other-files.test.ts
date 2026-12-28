@@ -1,16 +1,11 @@
 /**
- * scripts/ai-eval/part2/other-files.ts (S7.2-T19): the PR's file list, and context from files
+ * lib/llm/other-files.ts (S7.2-T19): the PR's file list, and context from files
  * without a sent finding: added lines matching our auth patterns, 3 lines either side, capped.
  */
 import { describe, expect, it } from 'vitest'
-import {
-  changedFileList,
-  MAX_LISTED_FILES,
-  MAX_OTHER_FILE_LINES,
-  MAX_OTHER_FILES,
-  otherFileContext,
-  type PrFile,
-} from '../other-files'
+import { MAX_LISTED_FILES, MAX_OTHER_FILE_LINES, MAX_OTHER_FILES } from '@/lib/llm/constants'
+import { changedFileList, otherFileContext } from '@/lib/llm/other-files'
+import type { PrFile } from '@/lib/types/llm/message'
 
 const file = (filename: string, patch?: string): PrFile => ({
   filename,

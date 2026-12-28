@@ -2,40 +2,31 @@
 // most WHOLE_PATCH_LIMIT characters, the message carries every listed file's whole patch instead
 // of snippets, the findings' files with the "[id]" gutter. A bigger PR keeps the snippets, so the
 // worst case stays bounded. Any possible secret keeps the PR on snippets.
-import { hasSecret } from '../eligibility'
-import { toPatchLines } from '../snippet'
-import type { EvalCase } from './cases'
-import { isListed, type PrFile } from './other-files'
-import { type CaseWindow, mergeWindows } from './snippet'
-import type { Snippet } from './types'
-
-/** A PR's patches up to this many characters go whole (the user, 2026-12-24). */
-export const WHOLE_PATCH_LIMIT = 20_000
-
-const wholeWindow = (window: CaseWindow): CaseWindow => ({
-  ...window,
-  start: 0,
-  end: window.lines.length - 1,
-})
+import type { MarkedFinding, PrFile, Snippet } from '@/lib/types/llm/message'
+import { WHOLE_PATCH_LIMIT } from './constants'
+import { hasSecret, isListed } from './exclusions'
+import { toPatchLines } from './patch-lines'
+import { mergeWindows, wholeWindow } from './snippet'
 
 // One whole patch per file with a sent finding, in order of the files' first finding.
-const flaggedPatches = (sent: EvalCase[]): Snippet[] =>
-  [...new Set(sent.map((c) => c.input.finding.file))].flatMap((file) => {
-    const cases = sent.filter((c) => c.input.finding.file === file)
-    return mergeWindows(
+const flaggedPatches = (sent: MarkedFinding[]): Snippet[] =>
+  [...new Set(sent.map((m) => m.item.file))].flatMap((file) =>
+    mergeWindows(
       file,
-      cases.map((c) => ({ id: c.id, window: wholeWindow(c.window) })),
-    )
-  })
+      sent
+        .filter((m) => m.item.file === file)
+        .map((m) => ({ id: m.item.id, window: wholeWindow(m.window) })),
+    ),
+  )
 
 /** Every listed file's whole patch, or null when over `limit` or a secret may show. */
 export const wholePatch = (
-  sent: EvalCase[],
+  sent: MarkedFinding[],
   files: PrFile[] = [],
   limit = WHOLE_PATCH_LIMIT,
 ): Snippet[] | null => {
-  const flaggedFiles = new Set(sent.map((c) => c.input.finding.file))
-  if (sent.some((c) => hasSecret(c.window.lines, c.input.finding.file))) return null
+  const flaggedFiles = new Set(sent.map((m) => m.item.file))
+  if (sent.some((m) => hasSecret(m.window.lines, m.item.file))) return null
   const others = files.filter(
     (file) => isListed(file) && file.patch && !flaggedFiles.has(file.filename),
   )

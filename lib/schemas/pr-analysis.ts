@@ -9,6 +9,7 @@ import type {
   PRAnalysisResponse,
   UnscannedFile,
 } from '@/lib/types/pr/metadata'
+import { askClaudePreviewSchema } from './ask-claude'
 import { blastRadiusSchema } from './blast-radius'
 import { countSchema, patternSchema, severitySchema } from './common'
 import { FILE_TO_REVIEW_KINDS, FILE_TYPES, MIGRATION_CHANGES, UNSCANNED_REASONS } from './constants'
@@ -78,4 +79,5 @@ export const prAnalysisResponseSchema = z.object({
     aggregate: aggregateSchema,
     blastRadius: blastRadiusSchema,
   }),
+  askClaude: askClaudePreviewSchema,
 }) satisfies z.ZodType<PRAnalysisResponse>

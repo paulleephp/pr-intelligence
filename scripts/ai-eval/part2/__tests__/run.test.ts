@@ -3,12 +3,12 @@
  * cases, the `claude -p` call and the file write are faked; the batching and scoring are real.
  */
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest'
+import { windowOf } from '@/lib/llm/snippet'
 import type { PrBatch } from '../batches'
 import type { EvalCase } from '../cases'
 import type { Assessment } from '../claude'
 import { EVAL_PROMPT_VERSION } from '../prompt'
 import { runPart2 } from '../run'
-import { windowOf } from '../snippet'
 import type { RunRecord, Verdict } from '../types'
 
 const { assess, toEvalCases, writeJsonl, rmSync } = vi.hoisted(() => ({

@@ -6,10 +6,10 @@
  * patches fit the limit goes whole instead (whole-patch.test.ts); these tests set it to 0.
  */
 import { describe, expect, it } from 'vitest'
+import { windowOf } from '@/lib/llm/snippet'
+import type { PrFile } from '@/lib/types/llm/message'
 import { toPrBatches } from '../batches'
 import type { EvalCase } from '../cases'
-import type { PrFile } from '../other-files'
-import { windowOf } from '../snippet'
 
 const AUTH = 'authentication and authorization'
 const CODE = 'code execution and HTML rendering'

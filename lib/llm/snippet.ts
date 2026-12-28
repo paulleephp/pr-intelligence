@@ -1,37 +1,24 @@
-// Part 2's snippets (S7.2-T19; the user, 2026-12-24). Each flagged line gets a window: up to
+// The snippets (S7.2-T19; the user, 2026-12-24). Each marked line gets a window: up to
 // IN_HUNK_REACH diff lines either side inside its own hunk and the hunks just before and after it,
 // since a removed check's replacement is often a decorator one hunk up, and at least `context`
-// either side across hunks. A 300-line hunk is never sent whole. Windows of one file that overlap or touch are
-// merged into one snippet, each hunk keeping its @@ header, with the flagged lines' ids in a gutter.
-import { type FlaggedLine, findIndex, toPatchLines } from '../snippet'
-import type { PatchLine } from '../types'
-import type { Snippet } from './types'
-
-/** How far a window reaches inside the flagged line's hunk and its neighbours (the user, 2026-12-24). */
-export const IN_HUNK_REACH = 40
-
-const HUNK_HEADER = '@@'
-
-/** One flagged line's share of its file's patch: lines[start..end], with the flagged one at index. */
-export interface CaseWindow {
-  lines: PatchLine[]
-  headers: string[]
-  index: number
-  start: number
-  end: number
-}
+// either side across hunks. A 300-line hunk is never sent whole. Windows of one file that overlap
+// or touch are merged into one snippet, each hunk keeping its @@ header, with the marked lines'
+// ids in a gutter.
+import type { LineWindow, PatchLine, Snippet } from '@/lib/types/llm/message'
+import { IN_HUNK_REACH } from './constants'
+import { type FlaggedLine, findIndex, HUNK_HEADER, toPatchLines } from './patch-lines'
 
 const hunkBounds = (lines: PatchLine[], hunk: number): [number, number] => [
   lines.findIndex((line) => line.hunk === hunk),
   lines.findLastIndex((line) => line.hunk === hunk),
 ]
 
-/** The window around the flagged line, or null if the patch doesn't have it. */
+/** The window around the marked line, or null if the patch doesn't have it. */
 export const windowOf = (
   patch: string,
   finding: FlaggedLine,
   context: number,
-): CaseWindow | null => {
+): LineWindow | null => {
   const lines = toPatchLines(patch)
   const index = findIndex(lines, finding)
   if (index === -1) return null
@@ -51,8 +38,15 @@ export const windowOf = (
 }
 
 /** The diff lines a window shows, for the secret check. */
-export const windowLines = ({ lines, start, end }: CaseWindow): PatchLine[] =>
+export const windowLines = ({ lines, start, end }: LineWindow): PatchLine[] =>
   lines.slice(start, end + 1)
+
+/** The same window stretched over the whole patch (whole-patch.ts). */
+export const wholeWindow = (window: LineWindow): LineWindow => ({
+  ...window,
+  start: 0,
+  end: window.lines.length - 1,
+})
 
 interface Range {
   start: number
@@ -71,12 +65,12 @@ const mergeRanges = (ranges: Range[]): Range[] =>
     }, [])
 
 /**
- * One file's flagged windows, merged: every line starts with a gutter as wide as the longest tag,
- * holding "[id]" on a flagged line and spaces elsewhere. All windows must share one patch.
+ * One file's marked windows, merged: every line starts with a gutter as wide as the longest tag,
+ * holding "[id]" on a marked line and spaces elsewhere. All windows must share one patch.
  */
 export const mergeWindows = (
   file: string,
-  flagged: { id: string; window: CaseWindow }[],
+  flagged: { id: string; window: LineWindow }[],
 ): Snippet[] => {
   const { lines, headers } = flagged[0].window
   const tags = new Map<number, string[]>()

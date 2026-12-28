@@ -4,9 +4,9 @@
  * run.ts sent them (S7.2-T19); each case here is its own PR.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { windowOf } from '@/lib/llm/snippet'
 import type { EvalCase } from '../cases'
 import { EVAL_PROMPT_VERSION } from '../prompt'
-import { windowOf } from '../snippet'
 import type { RunRecord } from '../types'
 import { uploadPart2 } from '../upload'
 

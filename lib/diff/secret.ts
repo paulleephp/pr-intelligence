@@ -61,6 +61,12 @@ export const detectPasswords = (hunks: DiffHunks, filename: string): Pattern | n
 export const detectSSHKeys = (hunks: DiffHunks, filename: string): Pattern | null =>
   detectRiskyPatterns({ hunks, filename, type: 'ssh' })
 
+/** "Ask Claude" (S7-T1): whether any scan matches an added line, comment lines included. */
+export const hasAnySecret = (hunks: DiffHunks, filename: string): boolean =>
+  SECRET_SCAN_ORDER.some(
+    (type) => detectRiskyPatterns({ hunks, filename, type, withComments: true }) !== null,
+  )
+
 const findNameMatch = ({ code, type }: SecretLineContext): string | null => {
   const assignedNames = findAssignedNames(code)
   const rules = type === 'secret' ? SECRET_NAME_RULES : KEYWORD_RULES[type]
@@ -84,7 +90,8 @@ const findMatch = (context: SecretLineContext): string | null => {
   return LOW_RISK_LINE.test(nameLine) ? null : findNameMatch({ ...context, code: nameLine })
 }
 
-// Secrets in comments are skipped on purpose. Only JS/TS files are scanned (core.ts).
+// Secrets in comments are skipped on purpose, except in text "Ask Claude" sends. Only JS/TS files
+// are scanned (core.ts).
 const removeComments = (line: string): string =>
   BLOCK_COMMENT_LINE.test(line) ? '' : stripTrailingComment(line).trim()
 
@@ -94,6 +101,7 @@ const detectRiskyPatterns = ({
   type,
   claimedLines = new Set<number>(),
   valuesOnly,
+  withComments,
 }: DetectRiskyPatternsArg): Pattern | null => {
   const formatFn = dataFnMap[type]
 
@@ -101,7 +109,8 @@ const detectRiskyPatterns = ({
     if (claimedLines.has(index)) {
       continue
     }
-    const code = removeComments(line.slice(0, SECRET_SCAN_LINE_LIMIT))
+    const scanned = line.slice(0, SECRET_SCAN_LINE_LIMIT)
+    const code = withComments ? scanned.trim() : removeComments(scanned)
     const match = code ? findMatch({ code, type, valuesOnly }) : null
     if (match) {
       claimedLines.add(index)

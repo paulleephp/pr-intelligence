@@ -118,6 +118,17 @@ export const CONFIG_FILE_PATTERNS: readonly RegExp[] = [
   /^\.npmrc$/,
 ]
 
+// Any tool's config or rc file, which "Ask Claude" leaves out (S7.2-T19), beyond the named ones
+// CONFIG_FILE_PATTERNS knows. Runs on the path.
+//   Matches: `vite.config.ts`, `.eslintrc.js`, `.babelrc`
+//   Doesn't match: `src/config.ts`, `src/rc-slider.tsx`  (other-files.test.ts)
+export const ANY_CONFIG_FILE = verboseRegex`
+  (?: ^ | / )                   # the file name starts the path or follows a folder
+  (?: [^/]+ \.config \. [^/]+    # name.config.ext
+    | \. [^/]*rc (?: \. [^/]+ )? # .namerc, maybe with an extension
+  ) $
+`
+
 export const SECURITY_PATHS: readonly RegExp[] = [
   // R08: a security keyword starting a path segment (keywordSegment).
   //   Matches: `/src/EncryptionService.ts`  Doesn't match: `/src/securities/bond.ts`

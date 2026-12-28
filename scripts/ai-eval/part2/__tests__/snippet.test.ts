@@ -1,11 +1,12 @@
 /**
- * scripts/ai-eval/part2/snippet.ts (S7.2-T19): a flagged line's window reaches up to 40 lines
+ * lib/llm/snippet.ts (S7.2-T19): a flagged line's window reaches up to 40 lines
  * inside its own hunk and the hunks just before and after it, and ±N across hunks; windows of one file merge into one snippet, with each
  * hunk's @@ header and the flagged lines' ids in a gutter.
  */
 import { describe, expect, it } from 'vitest'
-import type { FlaggedLine } from '../../snippet'
-import { IN_HUNK_REACH, mergeWindows, windowLines, windowOf } from '../snippet'
+import { IN_HUNK_REACH } from '@/lib/llm/constants'
+import type { FlaggedLine } from '@/lib/llm/patch-lines'
+import { mergeWindows, windowLines, windowOf } from '@/lib/llm/snippet'
 
 // The motivating PR's shape: a decorator added in one hunk, the check removed in the next.
 const PATCH = [

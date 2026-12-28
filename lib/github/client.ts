@@ -2,7 +2,7 @@ import { Octokit, type RestEndpointMethodTypes } from '@octokit/rest'
 import { HTTP_STATUS } from '@/lib/constants'
 import type { GitHubRequestError } from '@/types/github/errors'
 import type { LatestRelease } from '@/types/github/repository'
-import type { ChangedFile } from '@/types/pr/metadata'
+import type { ChangedFile, PullForAnalysis } from '@/types/pr/metadata'
 import type { PRLabel, PRMetadata, PRStatus } from '@/types/pr/metdata'
 import { recordGitHubBudget } from './budget'
 import { CHANGED_FILES_PER_PAGE, GITHUB_API_VERSION, PR_STATUS_MAP } from './constants'
@@ -100,13 +100,20 @@ export async function fetchPRMetadata(
   }
 }
 
-export async function fetchChangedFileCount(
+/** What the analysis reads from `pulls.get`: the file count for the limit, and for "Ask Claude"
+ * the PR's text and whether its repository is private (S7-T1). */
+export async function fetchPullForAnalysis(
   owner: string,
   repo: string,
   prNumber: number,
-): Promise<number> {
-  const response = await githubClient.pulls.get({ owner, repo, pull_number: prNumber })
-  return response.data.changed_files
+): Promise<PullForAnalysis> {
+  const { data } = await githubClient.pulls.get({ owner, repo, pull_number: prNumber })
+  return {
+    changedFiles: data.changed_files,
+    title: data.title,
+    body: data.body,
+    isPrivate: data.base.repo.private,
+  }
 }
 
 export async function fetchChangedFiles(

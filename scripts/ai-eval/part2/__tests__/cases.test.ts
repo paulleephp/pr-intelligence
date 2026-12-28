@@ -6,7 +6,8 @@
  * and grouping per PR batches.test.ts's.
  */
 import { describe, expect, it } from 'vitest'
-import { textHasSecret, toEvalCases } from '../cases'
+import { textHasSecret } from '@/lib/llm/exclusions'
+import { toEvalCases } from '../cases'
 import type { FrozenCase } from '../types'
 
 // A secret every detector run agrees on; not a real one.

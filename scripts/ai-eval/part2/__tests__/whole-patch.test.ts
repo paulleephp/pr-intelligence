@@ -5,10 +5,10 @@
  * the snippets.
  */
 import { describe, expect, it } from 'vitest'
+import { windowOf } from '@/lib/llm/snippet'
+import type { PrFile } from '@/lib/types/llm/message'
 import { toPrBatches } from '../batches'
 import type { EvalCase } from '../cases'
-import type { PrFile } from '../other-files'
-import { windowOf } from '../snippet'
 
 const PR = 'https://github.com/o/r/pull/1'
 

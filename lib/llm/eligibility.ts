@@ -1,0 +1,74 @@
+// "Ask Claude" eligibility (S7-T1; the user, 2026-12-28): every code rule's findings may be sent
+// except secrets (R03); rules with no line are decided by the rule alone. A finding that may be
+// sent still stays out when its file is a secrets file, a test, or a path that's never sent, or
+// when its window may hold a secret. The 3-per-rule cap is applied when the message is built.
+import { RISK_RULES, type RiskRuleId } from '@/lib/diff/util/risk-scoring'
+import type { Eligibility } from '@/lib/types/llm/ask-claude'
+import { AREAS } from './areas'
+import { MAX_FINDINGS_PER_RULE } from './constants'
+import { isListed, isTestCode } from './exclusions'
+
+/** The rule whose findings keep their whole file out. */
+export const SECRETS_RULE: RiskRuleId = 'R03'
+
+const SENT: Eligibility = { outcome: 'sent', reason: 'Sent to Claude.' }
+const DETERMINISTIC: Eligibility = {
+  outcome: 'deterministic',
+  reason: 'Decided by the rule alone: it has no line of code to send.',
+}
+
+/** The sentence for each outcome a finding gets past its rule. */
+export const FINDING_ELIGIBILITY = {
+  secretsFile: {
+    outcome: 'excluded-file',
+    reason: 'Its file may hold a secret, so nothing from it is sent.',
+  },
+  excludedPath: {
+    outcome: 'excluded-file',
+    reason: 'Config, environment and migration files are never sent.',
+  },
+  notInPatch: {
+    outcome: 'excluded-file',
+    reason: "Its line isn't in the patch GitHub sent.",
+  },
+  test: {
+    outcome: 'excluded-test',
+    reason: 'Test and fixture files are never sent.',
+  },
+  possibleSecret: {
+    outcome: 'possible-secret',
+    reason: 'The code around it may hold a secret, so it is not sent.',
+  },
+  limit: {
+    outcome: 'not-sent-limit',
+    reason: `Past the ${MAX_FINDINGS_PER_RULE} findings of this rule that are sent.`,
+  },
+  sent: SENT,
+} as const satisfies Record<string, Eligibility>
+
+const SECURITY: Eligibility = {
+  outcome: 'excluded-security',
+  reason: 'Possible secrets are never sent.',
+}
+
+/** Whether a rule's findings may be sent at all; every such rule has an area. */
+export const isSentRule = (ruleId: string): ruleId is keyof typeof AREAS =>
+  Object.hasOwn(AREAS, ruleId)
+
+/** What a rule's findings get before their file and lines are looked at. */
+export const ruleEligibility = (ruleId: string): Eligibility => {
+  if (ruleId === SECRETS_RULE) return SECURITY
+  return isSentRule(ruleId) ? SENT : DETERMINISTIC
+}
+
+/** Every rule's outcome, for the page. */
+export const RULE_ELIGIBILITY = Object.fromEntries(
+  Object.keys(RISK_RULES).map((ruleId) => [ruleId, ruleEligibility(ruleId)]),
+) as Readonly<Record<RiskRuleId, Eligibility>>
+
+/** Why a sendable rule's finding stays out because of its file; null when the file may be sent. */
+export const fileEligibility = (filename: string, secretFiles: Set<string>): Eligibility | null => {
+  if (secretFiles.has(filename)) return FINDING_ELIGIBILITY.secretsFile
+  if (isTestCode(filename)) return FINDING_ELIGIBILITY.test
+  return isListed({ filename }) ? null : FINDING_ELIGIBILITY.excludedPath
+}
