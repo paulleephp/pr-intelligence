@@ -5,7 +5,7 @@ import { RISK_RULES } from './risk-scoring'
 
 export const getSecretFoundData = ({ filename, pattern }: PassArgs) => {
   return formatData({
-    ruleId: 'R007',
+    ruleId: 'R03',
     filename,
     message: SECRET_MESSAGES[pattern] ?? `Potential secret detected: ${pattern}`,
   })
@@ -13,7 +13,7 @@ export const getSecretFoundData = ({ filename, pattern }: PassArgs) => {
 
 export const getSSHFoundData = ({ filename }: SshArgs) => {
   return formatData({
-    ruleId: 'R007',
+    ruleId: 'R03',
     filename,
     message: `Potential SSH key detected`,
   })
@@ -21,7 +21,7 @@ export const getSSHFoundData = ({ filename }: SshArgs) => {
 
 export const getApiKeyFoundData = ({ filename, pattern }: ApiArgs) => {
   return formatData({
-    ruleId: 'R007',
+    ruleId: 'R03',
     filename,
     message: `Potential API key detected: ${pattern}`,
   })
@@ -29,7 +29,7 @@ export const getApiKeyFoundData = ({ filename, pattern }: ApiArgs) => {
 
 export const getPasswordFoundData = ({ filename, pattern }: PassArgs) => {
   return formatData({
-    ruleId: 'R007',
+    ruleId: 'R03',
     filename,
     message: `Potential password detected: ${pattern}`,
   })

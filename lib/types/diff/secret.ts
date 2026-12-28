@@ -43,7 +43,7 @@ export interface AssignedName {
   value: string
 }
 
-// An R007 name rule: its name, and whether an assigned name on the line is one it looks for.
+// An R03 name rule: its name, and whether an assigned name on the line is one it looks for.
 export interface NameRule {
   name: string
   matches: (assigned: AssignedName) => boolean

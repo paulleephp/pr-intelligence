@@ -100,9 +100,9 @@ export interface AffectedAreasProps {
 
 export interface RiskIndicatorProps {
   aggregate: PRAggregate
-  /** The PR on GitHub, for R002's links to each file's diff (D28). */
+  /** The PR on GitHub, for R02's links to each file's diff (D28). */
   prUrl?: string
-  /** R008's counted lines; its row comes from ruleCounts (D20). */
+  /** R04's counted lines; its row comes from ruleCounts (D20). */
   reviewSize?: ReviewSize
   /** Changed files that weren't scanned; mentioned only when there are no findings. */
   unscanned?: readonly UnscannedFile[]
@@ -237,7 +237,7 @@ export interface NotScannedNoteProps {
 }
 
 export interface CheckFilesProps {
-  /** One rule's findings, each with its removed/changed marker (R002, D27). */
+  /** One rule's findings, each with its removed/changed marker (R02, D27). */
   findings: readonly Pattern[]
   /** The PR on GitHub; each file name links to its diff there (D28). Plain names without it. */
   prUrl?: string

@@ -6,9 +6,9 @@ import { UNKNOWN_STATUS } from './file-display'
 import { severityRank } from './severity'
 
 export const AREA_BY_RULE: Readonly<Record<string, AffectedArea>> = {
-  R001: 'auth',
-  R010: 'tests',
-  R014: 'security',
+  R01: 'auth',
+  R05: 'tests',
+  R08: 'security',
 } satisfies Partial<Record<keyof typeof RISK_RULES, AffectedArea>>
 
 export const AREA_ORDER: readonly AffectedArea[] = ['auth', 'tests', 'security']

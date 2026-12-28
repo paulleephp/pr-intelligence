@@ -1,4 +1,4 @@
-// R025 (S8-C2): CORS open to every site with credentials. Flagged when an added line allows any
+// R17 (S8-C2): CORS open to every site with credentials. Flagged when an added line allows any
 // origin and credentials are on in the same cors() call's options, on that line or the added
 // lines with it up to the call's `})`; or when an added line sets Access-Control-Allow-Origin
 // from the request's Origin header without checking it against a list on that line. One finding
@@ -57,8 +57,8 @@ export const findOpenCors = (hunks: DiffHunks, filename: string): Pattern | null
     const text = openCorsAt(hunks, index)
     if (!text) continue
     const finding: Pattern = {
-      ruleId: 'R025',
-      severity: RISK_RULES.R025.severity,
+      ruleId: 'R17',
+      severity: RISK_RULES.R17.severity,
       filename,
       message: `CORS open to every site with credentials in ${filename}: "${text}"`,
       evidence: hunks.added[index].trim(),

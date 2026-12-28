@@ -1,4 +1,4 @@
-// R024 (S8-C2): a catch that fails open, in a file whose patch has an auth check that R002 knows
+// R16 (S8-C2): a catch that fails open, in a file whose patch has an auth check that R02 knows
 // (AUTH_PATTERNS, AUTH_CHECK_PATTERNS) or a JWT verify call (the user, 2026-12-26) on any line,
 // added, removed or unchanged. The catch is read in the new file's order, added and unchanged
 // lines together, so a catch whose body is changed to `return true` counts as well as a new one.
@@ -78,8 +78,8 @@ export const findFailOpenCatch = (hunks: DiffHunks, filename: string): Pattern |
     const hit = failOpenAt(lines, index)
     if (!hit) continue
     const finding: Pattern = {
-      ruleId: 'R024',
-      severity: RISK_RULES.R024.severity,
+      ruleId: 'R16',
+      severity: RISK_RULES.R16.severity,
       filename,
       message: `Auth check may fail open in ${filename}: "${hit.text}"`,
       evidence: lines.find((line) => line.number === hit.line)?.text.trim() ?? hit.text,

@@ -1,7 +1,7 @@
 import { verboseRegex } from '../regex/verbose'
 
 // A pattern that is a single word (letters, digits, `_`), so it's matched as a whole word.
-//   Matches: `md5`  Doesn't match: `pbkdf2Sync(`  (rules.R012.test.ts, rules.R013.test.ts)
+//   Matches: `md5`  Doesn't match: `pbkdf2Sync(`  (rules.R06.test.ts, rules.R07.test.ts)
 const WORD_PATTERN = /^\w+$/
 
 const lineMatches = (lowerLine: string, pattern: string): boolean => {
@@ -9,7 +9,7 @@ const lineMatches = (lowerLine: string, pattern: string): boolean => {
   if (WORD_PATTERN.test(lowerPattern)) {
     // The word as a whole word, so `des` isn't found in `description`.
     //   Matches: `des` in `createCipheriv("des-ede3-cbc", …)`
-    //   Doesn't match: `des` in `item.description`  (rules.R012.test.ts)
+    //   Doesn't match: `des` in `item.description`  (rules.R06.test.ts)
     return verboseRegex`\b ${lowerPattern} \b`.test(lowerLine)
   }
   return lowerLine.includes(lowerPattern)

@@ -58,7 +58,7 @@ export function RiskIndicator({
               </div>
               <ul className="space-y-1.5">
                 {rules.map((rule) => {
-                  // R008 counts the whole PR: no file findings to list (D20).
+                  // R04 counts the whole PR: no file findings to list (D20).
                   if (rule.ruleId === REVIEW_SIZE_RULE_ID && reviewSize) {
                     return (
                       <li key={rule.ruleId}>

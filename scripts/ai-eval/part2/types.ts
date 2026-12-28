@@ -16,7 +16,7 @@ export type NoVerdict = 'refusal' | 'invalid' | 'error'
 export interface FrozenFinding {
   /** The flagged line, trimmed. */
   evidence: string
-  /** R002 only: whether the check was removed or changed. */
+  /** R02 only: whether the check was removed or changed. */
   change?: AuthCheckChange
   /** The line in the new file, for an added line. */
   line?: number

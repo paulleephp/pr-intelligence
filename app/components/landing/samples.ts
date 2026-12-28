@@ -4,10 +4,10 @@ import type { SampleAnalysis } from '@/types/ui/report'
 // through the real analyzeDiff, so they add up: findings per level total the findings, and
 // files per level plus the Not scanned ones total the changed files. Recounted for S7-T22
 // (R003 and R005 retired; migrations and package.json aren't JS or TS, so Not scanned) and
-// S7-T25 (R001 low). No real repository, person or company.
+// S7-T25 (R01 low). No real repository, person or company.
 export const SAMPLES: readonly SampleAnalysis[] = [
   {
-    // 8 files, 3 findings: R015; R001 on two files. Not scanned: a migration, package.json.
+    // 8 files, 3 findings: R09; R01 on two files. Not scanned: a migration, package.json.
     kind: 'findings',
     title: 'Add password reset by email',
     dotLabel: 'High risk',
@@ -20,7 +20,7 @@ export const SAMPLES: readonly SampleAnalysis[] = [
     ],
   },
   {
-    // 9 files, 3 findings: R007 in a TS file; R012 and R015. Not scanned: a migration,
+    // 9 files, 3 findings: R03 in a TS file; R06 and R09. Not scanned: a migration,
     // package.json.
     kind: 'findings',
     title: 'Add checkout payments',

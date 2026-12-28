@@ -1,12 +1,12 @@
 import { verboseRegex } from './verbose'
 
-// R025: CORS that lets any site read responses sent with the user's cookies (CWE-942): any
+// R17: CORS that lets any site read responses sent with the user's cookies (CWE-942): any
 // origin allowed together with credentials, or the request's own Origin echoed back.
 
 // Any origin allowed: `origin: '*'` or `origin: true` (the cors package reflects the caller's
 //   origin for true).
 //   Matches: `origin: '*'`, `origin: true`  Doesn't match: `origin: 'https://app.example.com'`
-//   (rules.R025.test.ts)
+//   (rules.R17.test.ts)
 export const ANY_ORIGIN = verboseRegex`
   \b origin ['"]? \s* : \s*
   (?: (['"]) \* \1 | true \b )
@@ -21,7 +21,7 @@ export const CREDENTIALS_ON = verboseRegex`
 // The start of a cors() call with its options written in place, which may run over the lines
 //   below. Options passed in a variable aren't read.
 //   Matches: `app.use(cors({`, `cors({ origin: '*' })`
-//   Doesn't match: `app.use(cors(corsOptions))`  (rules.R025.test.ts)
+//   Doesn't match: `app.use(cors(corsOptions))`  (rules.R17.test.ts)
 export const CORS_CALL = verboseRegex`
   \b cors \s* \( \s* \{
 `
@@ -33,7 +33,7 @@ export const OPTIONS_END = verboseRegex`
 
 // The Origin header checked against a list on the same line, so only allowed origins are echoed.
 //   Matches: `allowed.includes(req.headers.origin) ? req.headers.origin : ''`,
-//     `ALLOWED.has(origin)`  (rules.R025.test.ts)
+//     `ALLOWED.has(origin)`  (rules.R17.test.ts)
 export const ORIGIN_CHECKED = verboseRegex`
   \. (?: includes | has | indexOf | test ) \s* \(
 `
@@ -43,7 +43,7 @@ export const ORIGIN_CHECKED = verboseRegex`
 //     `headers.set('Access-Control-Allow-Origin', request.headers.get('origin'))`,
 //     `'Access-Control-Allow-Origin': req.header('Origin')`
 //   Doesn't match: `res.setHeader('Access-Control-Allow-Origin', config.appUrl)`
-//   (rules.R025.test.ts)
+//   (rules.R17.test.ts)
 export const REFLECTED_ORIGIN = verboseRegex('i')`
   Access-Control-Allow-Origin ['"] \s* [,:] \s*
   [^;]*?                                    # then, in the same statement, the request's

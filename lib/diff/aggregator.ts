@@ -76,12 +76,12 @@ const countRules = (findings: Pattern[], perFile: Pattern[], prRules: RuleCount[
   )
 }
 
-// R008 is about the whole PR (S7-T26): it counts in the totals, the rule counts and the overall
+// R04 is about the whole PR (S7-T26): it counts in the totals, the rule counts and the overall
 // severity, but isn't in `findings` or the per-file severities, since no file carries it.
 const getPrRules = (reviewSize: AggregateArgs['reviewSize']): RuleCount[] => {
   const severity = reviewSize?.severity
   if (!severity) return []
-  return [{ ruleId: 'R008', condition: RISK_RULES.R008.condition, severity, count: 1 }]
+  return [{ ruleId: 'R04', condition: RISK_RULES.R04.condition, severity, count: 1 }]
 }
 
 export const aggregateData = ({

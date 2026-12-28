@@ -47,15 +47,15 @@ export const getCategoryReport = ({
 
 export const detectAuthChanges = ({ filename, status }: CategorizerArg): Pattern | null =>
   isChanged(status) && matchesAny(filename, AUTH_PATHS)
-    ? buildFinding('R001', filename, 'Potential auth change detected')
+    ? buildFinding('R01', filename, 'Potential auth change detected')
     : null
 
 export const detectSecurityChanges = ({ filename, status }: CategorizerArg): Pattern | null =>
   isChanged(status) && matchesAny(filename, SECURITY_PATHS)
-    ? buildFinding('R014', filename, 'Security change detected')
+    ? buildFinding('R08', filename, 'Security change detected')
     : null
 
 export const detectTestChanges = ({ filename, status }: CategorizerArg): Pattern | null =>
   DELETED_STATUSES.includes(status) && matchesAny(filename, TEST_PATHS)
-    ? buildFinding('R010', filename, 'Test removal detected')
+    ? buildFinding('R05', filename, 'Test removal detected')
     : null

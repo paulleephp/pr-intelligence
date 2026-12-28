@@ -1,6 +1,6 @@
 import { verboseRegex } from './verbose'
 
-// Path rules R001 (auth), R010 (tests) and R014 (security), the test-file check used by blast
+// Path rules R01 (auth), R05 (tests) and R08 (security), the test-file check used by blast
 // radius, and the kinds of the files-to-review list (files-to-review.ts). The path is lowercased
 // and starts with `/`, except where a pattern says it runs on the file name.
 
@@ -59,7 +59,7 @@ const directory = (names: readonly string[]): RegExp => verboseRegex`
 `
 
 export const AUTH_PATHS: readonly RegExp[] = [
-  // R001: an auth keyword starting a path segment, a route group or a camelCase word.
+  // R01: an auth keyword starting a path segment, a route group or a camelCase word.
   //   Matches: `/src/sessionStore.ts`, `/app/(sign-in)/page.tsx`, `/src/hooks/useAuth.ts`
   //   Doesn't match: `/src/Sessionless.ts`, `/src/author.ts`
   //   See KNOWN-LIMITATIONS: a keyword before an acronym (`SSOConfig.ts`) is missed.
@@ -119,7 +119,7 @@ export const CONFIG_FILE_PATTERNS: readonly RegExp[] = [
 ]
 
 export const SECURITY_PATHS: readonly RegExp[] = [
-  // R014: a security keyword starting a path segment (keywordSegment).
+  // R08: a security keyword starting a path segment (keywordSegment).
   //   Matches: `/src/EncryptionService.ts`  Doesn't match: `/src/securities/bond.ts`
   keywordSegment(['security', 'cryptography', 'crypto', 'encryption']),
 ]

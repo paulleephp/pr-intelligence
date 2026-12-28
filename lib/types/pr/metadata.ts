@@ -29,25 +29,25 @@ export interface SecretAnalysis {
 
 export interface CodeAnalysis {
   filename: string
-  /** R002: every removed or changed check in the file (S7.2-T15). */
+  /** R02: every removed or changed check in the file (S7.2-T15). */
   authPatterns: Pattern[]
   passwordHashingPatterns: Pattern | null
   cryptoAlgoPatterns: Pattern | null
   unsafeNavigation: Pattern | null
   dangerousCodeCalls: Pattern | null
-  /** R019 (S7.2-T22). */
+  /** R11 (S7.2-T22). */
   fixedOAuthState: Pattern | null
-  /** R021 (S8-C2). */
+  /** R13 (S8-C2). */
   tlsChecksOff: Pattern | null
-  /** R020 (S8-C2). */
+  /** R12 (S8-C2). */
   sqlFromStrings: Pattern | null
-  /** R022 (S8-C2). */
+  /** R14 (S8-C2). */
   unverifiedJwt: Pattern | null
-  /** R024 (S8-C2). */
+  /** R16 (S8-C2). */
   failOpenCatch: Pattern | null
-  /** R023 (S8-C2). */
+  /** R15 (S8-C2). */
   weakRandomSecret: Pattern | null
-  /** R025 (S8-C2). */
+  /** R17 (S8-C2). */
   openCors: Pattern | null
 }
 
@@ -86,7 +86,7 @@ export interface RuleCount {
   ruleId: string
   condition: string
   severity: PatternSeverity
-  /** Files the rule fired in (R008: 1, for the whole PR). */
+  /** Files the rule fired in (R04: 1, for the whole PR). */
   count: number
   /** Findings the rule has, when more than `count`: e.g. 80 removed checks in 20 files. */
   findingCount?: number
@@ -95,7 +95,7 @@ export interface RuleCount {
 export interface PRAggregate {
   /** Every finding, each removed or changed check included. */
   findings: Pattern[]
-  /** Each rule once per file, plus R008 once for the PR (S7.2-T17). */
+  /** Each rule once per file, plus R04 once for the PR (S7.2-T17). */
   totalFindings: number
   /** Counted the same way as `totalFindings`. */
   severityCounts: SeverityCounts

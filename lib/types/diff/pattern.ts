@@ -14,7 +14,7 @@ export interface Pattern {
   filename: string
   message: string
   evidence?: string
-  /** R002 only: whether the check was taken out or is still there in a changed form. */
+  /** R02 only: whether the check was taken out or is still there in a changed form. */
   change?: AuthCheckChange
   /** The line in the new file; absent for a finding on a removed line. */
   line?: number
@@ -23,7 +23,7 @@ export interface Pattern {
   id?: string
 }
 
-/** R002: a check taken out, or one still there in a changed (or new) form. */
+/** R02: a check taken out, or one still there in a changed (or new) form. */
 export type AuthCheckChange = 'removed' | 'changed'
 
 export type PatternDetail = {

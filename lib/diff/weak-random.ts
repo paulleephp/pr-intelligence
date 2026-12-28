@@ -1,4 +1,4 @@
-// R023 (S8-C2): Math.random() for a value meant to be secret. Math.random() is predictable, so a
+// R15 (S8-C2): Math.random() for a value meant to be secret. Math.random() is predictable, so a
 // token, password, salt or code made from it can be guessed. The name the value is assigned to
 // says what it's for; one finding per file (firstUse).
 import type { DiffHunks } from '@/types/diff/hunk'
@@ -53,8 +53,8 @@ export const findWeakRandomSecret = (
   const hit = firstUse(added, secretRandom, addedLineNumbers)
   if (!hit) return null
   const finding: Pattern = {
-    ruleId: 'R023',
-    severity: RISK_RULES.R023.severity,
+    ruleId: 'R15',
+    severity: RISK_RULES.R15.severity,
     filename,
     message: `Math.random() used for a secret in ${filename}: "${hit.match}"`,
     evidence: added[hit.index].trim(),

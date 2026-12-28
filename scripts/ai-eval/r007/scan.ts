@@ -1,4 +1,4 @@
-// S8-C4: what R007 finds in test and fixture files, line by line. The value half is what R007
+// S8-C4: what R03 finds in test and fixture files, line by line. The value half is what R03
 // reports there today (S7.2-T24); the name half is what it skips there, found by running the
 // same line as if the file weren't a test. Nothing here changes the rule.
 

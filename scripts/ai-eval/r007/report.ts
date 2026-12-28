@@ -1,11 +1,11 @@
-// S8-C4's numbers: for each half and rule, how many lines R007 finds in test files and how they
+// S8-C4's numbers: for each half and rule, how many lines R03 finds in test files and how they
 // were labelled. Lines with no label yet are counted as unlabelled, not left out.
 import type { LineFinding } from './scan'
 import type { LabelRecord } from './sources'
 
 type Tally = Record<string, number>
 
-export type R007Report = {
+export type R03Report = {
   scanned: { prs: number; prsWithTests: number; testFiles: number; addedLines: number }
   /** Per half, then per rule message: the label counts, `unlabelled` included. */
   halves: Record<string, Record<string, Tally>>
@@ -24,12 +24,12 @@ const bump = (tally: Tally, key: string): void => {
 }
 
 export const buildReport = (
-  scanned: R007Report['scanned'],
+  scanned: R03Report['scanned'],
   findings: readonly LineFinding[],
   labels: readonly LabelRecord[],
-): R007Report => {
+): R03Report => {
   const byKey = new Map(labels.map((label) => [label.key, label]))
-  const halves: R007Report['halves'] = {}
+  const halves: R03Report['halves'] = {}
   const labellers: Tally = {}
   for (const finding of findings) {
     halves[finding.half] ??= {}
