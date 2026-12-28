@@ -1,5 +1,5 @@
 /**
- * R012, R013 and R016 ignore type-only imports (TYPE_ONLY_IMPORT, firstUse; the user, 2026-12-24):
+ * R06, R07 and R10 ignore type-only imports (TYPE_ONLY_IMPORT, firstUse; the user, 2026-12-24):
  * they never run, so they aren't even a file's fallback finding. A value named `type` still counts.
  */
 import { describe, expect, it } from 'vitest'
@@ -19,13 +19,13 @@ describe('type-only imports', () => {
     ['a type import over several lines', TYPE_BLOCK],
     ['a type re-export', ['export type { ChildProcess } from "child_process";']],
     ['a type namespace import', ['import type * as cp from "child_process";']],
-  ])('give no R016 for %s alone', (_, lines) => {
-    expect(codeRuleIds(added(...lines))).not.toContain('R016')
+  ])('give no R10 for %s alone', (_, lines) => {
+    expect(codeRuleIds(added(...lines))).not.toContain('R10')
   })
 
   it.each([
-    ['R013', 'import type { Options } from "bcrypt";'],
-    ['R012', 'import type { Md5 } from "md5";'],
+    ['R07', 'import type { Options } from "bcrypt";'],
+    ['R06', 'import type { Md5 } from "md5";'],
   ])('give no %s for a type import alone', (ruleId, line) => {
     expect(codeRuleIds(added(line))).not.toContain(ruleId)
   })
@@ -36,7 +36,7 @@ describe('type-only imports', () => {
       'import { exec } from "child_process";',
     ]
 
-    expect(code(added(...lines)).dangerousCodeCalls).toMatchObject({ ruleId: 'R016', line: 2 })
+    expect(code(added(...lines)).dangerousCodeCalls).toMatchObject({ ruleId: 'R10', line: 2 })
   })
 
   it('leave a use after them, on line 2', () => {
@@ -67,7 +67,7 @@ describe('type-only imports', () => {
     expect(code(added(line)).dangerousCodeCalls?.line).toBe(1)
   })
 
-  it('still scan a type alias: its lines are no type import (R012 on line 2)', () => {
+  it('still scan a type alias: its lines are no type import (R06 on line 2)', () => {
     const lines = [
       'export type Opts = {',
       "  algo: { name: 'md5' }",
@@ -76,7 +76,7 @@ describe('type-only imports', () => {
       "export type Algo = 'md5' | 'sha1'",
     ]
 
-    expect(code(added(...lines)).cryptoAlgoPatterns).toMatchObject({ ruleId: 'R012', line: 2 })
+    expect(code(added(...lines)).cryptoAlgoPatterns).toMatchObject({ ruleId: 'R06', line: 2 })
   })
 
   it('stop skipping where the added lines stop, when only `import type {` changed', () => {
@@ -96,6 +96,6 @@ describe('type-only imports', () => {
       filename: 'src/a.ts',
     }).dangerousCodeCalls
 
-    expect(finding).toMatchObject({ ruleId: 'R016', line: 41, evidence: 'exec(userInput);' })
+    expect(finding).toMatchObject({ ruleId: 'R10', line: 41, evidence: 'exec(userInput);' })
   })
 })

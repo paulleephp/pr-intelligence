@@ -22,7 +22,7 @@ const BAD_COUNTS = [
 ] as const
 
 /**
- * Gives R007 and R016 findings (with evidence), a path-rule finding, every unscanned reason, and
+ * Gives R03 and R10 findings (with evidence), a path-rule finding, every unscanned reason, and
  * files to review with and without their optional fields.
  */
 const FILES = [
@@ -241,7 +241,7 @@ describe('prAnalysisResponseSchema', () => {
       ['an unknown overallSeverity', { overallSeverity: 'urgent' }],
       [
         'a finding with an unknown severity',
-        { findings: [{ ruleId: 'R007', severity: 'urgent', filename: 'a', message: 'm' }] },
+        { findings: [{ ruleId: 'R03', severity: 'urgent', filename: 'a', message: 'm' }] },
       ],
     ])('rejects %s', (_, overrides) => {
       expect(prAnalysisResponseSchema.safeParse(withAggregate(overrides)).success).toBe(false)

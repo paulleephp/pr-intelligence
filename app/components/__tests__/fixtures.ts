@@ -43,12 +43,12 @@ export const FILES = {
     deletions: 2,
   }),
   high: changed('src/hash.ts', '+const d = md5(input);', { additions: 4, deletions: 4 }),
-  // R013 (password hashing), medium since S7-T25. Was an auth path (R001) until S7-T25 made R001 low.
+  // R07 (password hashing), medium since S7-T25. Was an auth path (R01) until S7-T25 made R01 low.
   medium: changed('src/users/password.ts', '+const hash = await bcrypt.hash(pw, 10);', {
     additions: 3,
     deletions: 0,
   }),
-  // R001 (auth path), low since S7-T25. A Config file, as vite.config.ts was before.
+  // R01 (auth path), low since S7-T25. A Config file, as vite.config.ts was before.
   low: changed('auth.config.ts', '+  base: "/",', { additions: 1, deletions: 0 }),
   // Scanned (JS/TS) with no finding. Was README.md until S7-T22, when non-JS/TS files stopped
   // being scanned.
@@ -59,7 +59,7 @@ export const FILES = {
   }),
 } satisfies Record<string, ChangedFile>
 
-/** 120 clean JS/TS lines: R008 (review size, low from 100 lines) is the PR's only finding. */
+/** 120 clean JS/TS lines: R04 (review size, low from 100 lines) is the PR's only finding. */
 export const REVIEW_SIZE_ONLY = changed(
   'src/big.ts',
   Array.from({ length: 120 }, (_, i) => `+export const a${i} = ${i}`).join('\n'),
@@ -86,7 +86,7 @@ export const UNSCANNED = {
   },
   /** Not JS or TS, so not scanned (S7-T22), and on the files-to-review list as a dependency file. */
   notJsTs: changed('package.json', '+    "zod": "^3.22.0",', { additions: 1, deletions: 0 }),
-  /** No patch, but a path rule still fires (R014, low since S7-T25). Was a deleted migration (R004) before S7-T22. */
+  /** No patch, but a path rule still fires (R08, low since S7-T25). Was a deleted migration (R004) before S7-T22. */
   deletedSecurity: {
     filename: 'src/security/legacy.ts',
     status: 'removed',

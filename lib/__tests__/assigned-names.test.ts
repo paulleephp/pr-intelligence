@@ -1,7 +1,7 @@
 /**
  * Finding names assigned a hard-coded value (S7-T23, lib/diff/util/assigned-names.ts with
- * ASSIGNED_NAME): what the R007 name rules check. A type alias isn't a secret. The rules:
- * rules.R007.name-data.test.ts.
+ * ASSIGNED_NAME): what the R03 name rules check. A type alias isn't a secret. The rules:
+ * rules.R03.name-data.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { findAssignedNames } from '@/lib/diff/util/assigned-names'
@@ -66,7 +66,7 @@ describe('findAssignedNames', () => {
   })
 })
 
-describe('R007 on whole lines (S7-T23)', () => {
+describe('R03 on whole lines (S7-T23)', () => {
   const ruleNames = (line: string) =>
     secretFindings(line).map((finding) =>
       finding.message.replace('Potential secret detected: ', ''),

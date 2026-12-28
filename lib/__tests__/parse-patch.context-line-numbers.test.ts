@@ -1,6 +1,6 @@
 /**
  * parsePatch: contextLineNumbers, the line number of each unchanged line in the new version of the
- * file (S8-C2). R024 reads added and unchanged lines together in the new file's order with it.
+ * file (S8-C2). R16 reads added and unchanged lines together in the new file's order with it.
  * Context lines advance both counters, `-` only the old one, `+` only the new one.
  */
 import { describe, expect, it } from 'vitest'

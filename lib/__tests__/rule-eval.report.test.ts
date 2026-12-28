@@ -32,14 +32,14 @@ describe('formatReport', () => {
       ...EMPTY,
       caseCount: 50,
       rules: [
-        rule('R001', {
+        rule('R01', {
           truePositives: 5,
           falsePositives: 2,
           falseNegatives: 1,
           precision: 5 / 7,
           recall: 5 / 6,
         }),
-        rule('R015', {
+        rule('R09', {
           truePositives: 2,
           falseNegatives: 1,
           precision: 1,
@@ -52,17 +52,17 @@ describe('formatReport', () => {
       'Cases: 50',
       '',
       'Rule   TP  FP  FN  Precision  Recall',
-      'R001    5   2   1        71%      83%',
-      'R015    2   0   1       100%      67%',
+      'R01     5   2   1        71%      83%',
+      'R09     2   0   1       100%      67%',
     ])
   })
 
   it.each<[string, Partial<RuleScore>, string]>([
-    ['both null', {}, 'R002    0   0   0          -        -'],
-    ['precision null', { falseNegatives: 1, recall: 0 }, 'R002    0   0   1          -       0%'],
-    ['recall null', { falsePositives: 1, precision: 0 }, 'R002    0   1   0         0%        -'],
+    ['both null', {}, 'R02     0   0   0          -        -'],
+    ['precision null', { falseNegatives: 1, recall: 0 }, 'R02     0   0   1          -       0%'],
+    ['recall null', { falsePositives: 1, precision: 0 }, 'R02     0   1   0         0%        -'],
   ])("prints '-' when %s", (_, overrides, expected) => {
-    expect(lines({ ...EMPTY, rules: [rule('R002', overrides)] })).toContain(expected)
+    expect(lines({ ...EMPTY, rules: [rule('R02', overrides)] })).toContain(expected)
   })
 
   it('lists false alarms, misses and clean cases with alarms, each with its count', () => {
@@ -70,21 +70,21 @@ describe('formatReport', () => {
       ...EMPTY,
       caseCount: 3,
       falseAlarms: [
-        { caseId: 'sha1-etag', ruleId: 'R012' },
-        { caseId: 'clean-password-message', ruleId: 'R007' },
+        { caseId: 'sha1-etag', ruleId: 'R06' },
+        { caseId: 'clean-password-message', ruleId: 'R03' },
       ],
-      misses: [{ caseId: 'bare-location-assignment', ruleId: 'R015' }],
+      misses: [{ caseId: 'bare-location-assignment', ruleId: 'R09' }],
       cleanCasesWithAlarms: ['clean-password-message'],
     })
 
     expect(report).toContain(
       [
         'False alarms (flagged, not expected): 2',
-        '  R012  sha1-etag',
-        '  R007  clean-password-message',
+        '  R06  sha1-etag',
+        '  R03  clean-password-message',
         '',
         'Misses (expected, not flagged): 1',
-        '  R015  bare-location-assignment',
+        '  R09  bare-location-assignment',
         '',
         'Clean cases with any alarm: 1',
         '  clean-password-message',

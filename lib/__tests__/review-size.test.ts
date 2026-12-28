@@ -1,8 +1,8 @@
 /**
- * The counted lines behind R008 and the largest file (lib/diff/review-size.ts, S7-T26): JS/TS
+ * The counted lines behind R04 and the largest file (lib/diff/review-size.ts, S7-T26): JS/TS
  * lines added plus deleted, leaving out generated files, tests, fixtures, mocks, locale files,
  * tool config files, stories and formatting-only changes (user, 2026-12-12). The rule's bands:
- * rules.R008.test.ts.
+ * rules.R04.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { countPatchLines, countReviewLines } from '@/lib/diff/review-size'

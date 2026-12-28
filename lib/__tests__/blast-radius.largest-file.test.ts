@@ -1,5 +1,5 @@
 /**
- * The largest file in blast radius (S7-T26): the JS/TS file with the most counted lines (the R008
+ * The largest file in blast radius (S7-T26): the JS/TS file with the most counted lines (the R04
  * count), named. Up to 100 Contained, 101–400 Moderate, over 400 Wide (user, 2026-12-12); the
  * overall level is the highest of the measures. What counts: review-size.test.ts.
  */
@@ -70,7 +70,7 @@ describe('largest file', () => {
     })
   })
 
-  it('uses the same count as R008 in the full analysis', () => {
+  it('uses the same count as R04 in the full analysis', () => {
     const analysis = analyzeDiff([sized('src/a.ts', 150), sized('src/b.ts', 60)])
 
     expect(analysis.reviewSize.lines).toBe(210)

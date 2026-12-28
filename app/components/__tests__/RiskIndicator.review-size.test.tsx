@@ -1,7 +1,7 @@
 /**
- * RiskIndicator: R008, review size, as its own row in its severity group (D20, S7-T26 UI, #166).
+ * RiskIndicator: R04, review size, as its own row in its severity group (D20, S7-T26 UI, #166).
  * It counts the whole PR, so it has no files to open: no <details>, and "Whole PR" in place of
- * a count. Without reviewSize, R008 falls back to the normal rule row.
+ * a count. Without reviewSize, R04 falls back to the normal rule row.
  */
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
@@ -19,13 +19,13 @@ const renderRisk = (files: ChangedFile[], withReviewSize = true) => {
   )
 }
 
-/** The list item holding R008's row. */
-const reviewSizeItem = () => screen.getByText('R008').closest('li') as HTMLElement
+/** The list item holding R04's row. */
+const reviewSizeItem = () => screen.getByText('R04').closest('li') as HTMLElement
 
-/** The severity group (badge and rules) that holds R008. */
+/** The severity group (badge and rules) that holds R04. */
 const groupOf = (item: HTMLElement) => item.closest('ul')?.parentElement as HTMLElement
 
-describe('RiskIndicator review size (R008)', () => {
+describe('RiskIndicator review size (R04)', () => {
   it('shows the counted lines, the rule, the why and "Whole PR"', () => {
     renderRisk([linesFile('src/catalog/shelves.ts', 250)])
 
@@ -58,10 +58,10 @@ describe('RiskIndicator review size (R008)', () => {
     renderRisk([linesFile('src/catalog/shelves.ts', 250), FILES.critical])
 
     expect(reviewSizeItem().querySelector('details')).toBeNull()
-    expect(screen.getByText('R007').closest('details')).not.toBeNull()
+    expect(screen.getByText('R03').closest('details')).not.toBeNull()
   })
 
-  it('without reviewSize, shows R008 as a normal rule row', () => {
+  it('without reviewSize, shows R04 as a normal rule row', () => {
     renderRisk([linesFile('src/catalog/shelves.ts', 250)], false)
 
     expect(reviewSizeItem().querySelector('details')).not.toBeNull()
@@ -86,7 +86,7 @@ describe('RiskIndicator review size (R008)', () => {
   it('shows no review size row under 100 lines', () => {
     renderRisk([linesFile('src/catalog/shelves.ts', 99)])
 
-    expect(screen.queryByText('R008')).toBeNull()
+    expect(screen.queryByText('R04')).toBeNull()
     expect(screen.queryByText('Whole PR')).toBeNull()
   })
 })

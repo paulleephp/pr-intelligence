@@ -139,7 +139,7 @@ export const octokit = {
   },
 
   /**
-   * listFiles with one file whose patch triggers a rule (R012, md5)
+   * listFiles with one file whose patch triggers a rule (R06, md5)
    */
   listFilesWithFinding: {
     data: [

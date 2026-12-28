@@ -1,6 +1,6 @@
 /**
  * The summary counts each rule once per file (S7.2-T17, D28): totalFindings, severityCounts and
- * ruleCounts[].count. A rule with more findings than files also has `findingCount`; R008 is
+ * ruleCounts[].count. A rule with more findings than files also has `findingCount`; R04 is
  * still 1 for the PR. aggregate.findings keeps every finding, and the per-file severities are
  * unchanged.
  */
@@ -36,17 +36,17 @@ describe('aggregate: each rule once per file (S7.2-T17)', () => {
   ])
 
   it('keeps every finding in aggregate.findings', () => {
-    expect(aggregate.findings.filter((f) => f.ruleId === 'R002')).toHaveLength(8)
-    expect(aggregate.findings.filter((f) => f.ruleId === 'R016')).toHaveLength(2)
+    expect(aggregate.findings.filter((f) => f.ruleId === 'R02')).toHaveLength(8)
+    expect(aggregate.findings.filter((f) => f.ruleId === 'R10')).toHaveLength(2)
   })
 
   it('counts a rule once per file, with findingCount when it has more findings than files', () => {
-    expect(ruleCount(aggregate, 'R002')).toMatchObject({ count: 3, findingCount: 8 })
+    expect(ruleCount(aggregate, 'R02')).toMatchObject({ count: 3, findingCount: 8 })
   })
 
   it('leaves findingCount out when the rule has one finding per file', () => {
-    expect(ruleCount(aggregate, 'R016')?.count).toBe(2)
-    expect(ruleCount(aggregate, 'R016')).not.toHaveProperty('findingCount')
+    expect(ruleCount(aggregate, 'R10')?.count).toBe(2)
+    expect(ruleCount(aggregate, 'R10')).not.toHaveProperty('findingCount')
   })
 
   it('counts totalFindings and severityCounts the same way', () => {
@@ -78,23 +78,23 @@ describe('aggregate: each rule once per file (S7.2-T17)', () => {
       removedChecks('src/b/index.ts', 2),
     ])
 
-    expect(ruleCount(two, 'R002')).toMatchObject({ count: 2, findingCount: 4 })
+    expect(ruleCount(two, 'R02')).toMatchObject({ count: 2, findingCount: 4 })
   })
 })
 
-describe('aggregate: R008 alongside per-file counts', () => {
+describe('aggregate: R04 alongside per-file counts', () => {
   const { aggregate } = analyzeDiff([removedChecks('src/a.ts', 3), sized('src/big.ts', 450)])
 
-  it('counts R008 once for the PR, with no findingCount', () => {
-    expect(ruleCount(aggregate, 'R008')).toEqual({
-      ruleId: 'R008',
+  it('counts R04 once for the PR, with no findingCount', () => {
+    expect(ruleCount(aggregate, 'R04')).toEqual({
+      ruleId: 'R04',
       condition: 'Review size',
       severity: 'high',
       count: 1,
     })
   })
 
-  it('adds R008 to totalFindings and severityCounts once', () => {
+  it('adds R04 to totalFindings and severityCounts once', () => {
     expect(aggregate.totalFindings).toBe(2)
     expect(aggregate.severityCounts.high).toBe(2)
   })
@@ -105,7 +105,7 @@ describe('prAnalysisResponseSchema: ruleCounts[].findingCount', () => {
     const r = buildAnalysis([removedChecks('src/a.ts', 2)])
     return { ...r, analysis: { ...r.analysis, aggregate: { ...r.analysis.aggregate, ruleCounts } } }
   }
-  const entry = { ruleId: 'R002', condition: 'c', severity: 'high', count: 1 }
+  const entry = { ruleId: 'R02', condition: 'c', severity: 'high', count: 1 }
   const parses = (value: unknown) => prAnalysisResponseSchema.safeParse(value).success
 
   it('passes an engine response with findingCount through unchanged', () => {

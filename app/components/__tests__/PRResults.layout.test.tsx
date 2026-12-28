@@ -159,8 +159,8 @@ describe('PRResults layout', () => {
     expect(within(cardFor('Blast radius')).getByText(NO_AREAS_TEXT)).toBeInTheDocument()
   })
 
-  // D3: R008 is about the whole PR, so it brings no Files by severity.
-  it('shows Files by type once, under Line changes, when R008 is the only finding', () => {
+  // D3: R04 is about the whole PR, so it brings no Files by severity.
+  it('shows Files by type once, under Line changes, when R04 is the only finding', () => {
     render(<PRResults report={buildReport([REVIEW_SIZE_ONLY])} loading={false} />)
     const { fromLg, belowLg } = gridColumns()
 

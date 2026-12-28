@@ -29,7 +29,7 @@ describe('FilesBySeverity', () => {
     })
 
     it('counts a file once, at its highest severity, even with several findings', () => {
-      // One file with a critical (R007) and a high (R012) finding.
+      // One file with a critical (R03) and a high (R06) finding.
       const multi = { ...FILES.critical, patch: `${FILES.critical.patch}\n+const d = md5(x);` }
       render(<FilesBySeverity analysis={buildAnalysis([multi])} />)
 

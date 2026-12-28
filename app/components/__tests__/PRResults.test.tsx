@@ -31,7 +31,7 @@ describe('PRResults', () => {
     expect(screen.getByRole('heading', { name: 'Changed files (5)' })).toBeInTheDocument()
   })
 
-  // banh-mi, #131: R013 is a finding with no area, so having findings isn't having areas (D16).
+  // banh-mi, #131: R07 is a finding with no area, so having findings isn't having areas (D16).
   it('shows the no-areas text, and the other sections, with findings but no file in an area', () => {
     render(<PRResults report={buildReport([FILES.clean, FILES.medium])} loading={false} />)
 
@@ -74,11 +74,11 @@ describe('PRResults', () => {
       expect(screen.queryByText(NEW_NOTE)).not.toBeInTheDocument()
     })
 
-    // S7.2-T8 (D3): Files by severity needs a file with a finding. R008 (the PR's size) has no
+    // S7.2-T8 (D3): Files by severity needs a file with a finding. R04 (the PR's size) has no
     // file, so alone it would show Critical to Low all at 0.
     it.each([
-      ['hides', 'only R008 fired', [REVIEW_SIZE_ONLY], 1],
-      ['shows', 'R008 and a file finding fired', [REVIEW_SIZE_ONLY, FILES.low], 2],
+      ['hides', 'only R04 fired', [REVIEW_SIZE_ONLY], 1],
+      ['shows', 'R04 and a file finding fired', [REVIEW_SIZE_ONLY, FILES.low], 2],
     ])('%s Files by severity when %s', (action, _, files, totalFindings) => {
       const report = buildReport(files)
       render(<PRResults report={report} loading={false} />)

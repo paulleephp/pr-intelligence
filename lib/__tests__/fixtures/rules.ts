@@ -40,13 +40,13 @@ export const analyzedRuleIds = (filename: string, patch: string) =>
 export const code = (patch: string, filename = 'src/a.ts') =>
   getCodeReport({ hunks: parsePatch(`@@ -1 +1 @@\n${patch}`), filename })
 
-/** R002's findings for one patch: every removed check, then every changed one (S7.2-T15). */
+/** R02's findings for one patch: every removed check, then every changed one (S7.2-T15). */
 export const authChecks = (patch: string, filename?: string) => code(patch, filename).authPatterns
 
-/** R002's first finding for one patch, for a patch with a single check. */
+/** R02's first finding for one patch, for a patch with a single check. */
 export const authCheck = (patch: string, filename?: string) => authChecks(patch, filename)[0]
 
-/** Rule IDs of the line-based code findings (R002, R012, R013, R015, R016, R019–R025) for one patch. */
+/** Rule IDs of the line-based code findings (R02, R06, R07, R09, R10, R11–R17) for one patch. */
 export const codeRuleIds = (patch: string, filename?: string) => {
   const r = code(patch, filename)
   return [
@@ -71,7 +71,7 @@ export const codeRuleIds = (patch: string, filename?: string) => {
 export const js = (source: string) => source.replaceAll('#{', '${')
 
 /**
- * Token-shaped fake secrets for R007, from the reviewer's probe (rows 1-11) and follow-up list
+ * Token-shaped fake secrets for R03, from the reviewer's probe (rows 1-11) and follow-up list
  * (issues 2-4), 2026-11-22. They're assembled at runtime so GitHub push protection doesn't block
  * pushes of the test files.
  */
@@ -89,10 +89,10 @@ export const FAKE = {
   privateKey: (kind: string) => `-----BEGIN ${kind}PRIVATE` + ' KEY-----',
 }
 
-/** R007 findings through analyzeDiff for one added line. */
+/** R03 findings through analyzeDiff for one added line. */
 export const secretFindings = (line: string, filename = 'src/a.ts') =>
   analyzeDiff([file({ filename, patch: `@@ -0,0 +1 @@\n+${line}` })]).aggregate.findings.filter(
-    (p) => p.ruleId === 'R007',
+    (p) => p.ruleId === 'R03',
   )
 
 /** Fixture folders (fixture/ or fixtures/, anywhere) count as test paths (decision 2026-11-22). */
