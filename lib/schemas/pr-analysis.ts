@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { PRFileStatus } from '@/lib/diff/constants/file'
+import { PRFileStatus } from '@/lib/shared/file-status'
 import type { FileToReview } from '@/lib/types/diff/files-to-review'
 import type { ReviewSize } from '@/lib/types/diff/review-size'
 import type { PrChangeSummary } from '@/lib/types/diff/summary'

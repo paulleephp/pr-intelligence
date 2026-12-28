@@ -4,8 +4,9 @@
  * that its file really produces the rule it stands for.
  */
 import { describe, expect, it } from 'vitest'
-import { RISK_RULES, type RiskRuleId } from '@/lib/diff/util/risk-scoring'
+import { RISK_RULES } from '@/lib/diff/util/risk-scoring'
 import type { Pattern } from '@/lib/types/diff/pattern'
+import type { RiskRuleId } from '@/lib/types/diff/rule'
 import type { ChangedFile, PRAnalysisResponse } from '@/lib/types/pr/metadata'
 import { AREA_BY_RULE, buildAffectedAreas } from '../_lib/areas'
 import { UNKNOWN_STATUS } from '../_lib/file-display'

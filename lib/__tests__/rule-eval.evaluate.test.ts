@@ -3,8 +3,8 @@
  * (window.location set from a dynamic value) stands in for any rule.
  */
 import { describe, expect, it } from 'vitest'
-import { PRFileStatus } from '../diff/constants/file'
 import { evaluateCases, runRuleEval } from '../rule-eval/evaluate'
+import { PRFileStatus } from '../shared/file-status'
 import type { EvalCase } from '../types/rule-eval/score'
 
 const evalCase = (id: string, expected: string[], added: string): EvalCase => ({
