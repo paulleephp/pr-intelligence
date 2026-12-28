@@ -31,4 +31,4 @@ A small layout release, made from `staging` (user, 2026-12-27).
 **Out of scope:** other cards moving, any change below 1024 px, and new cards.
 **Acceptance:** `pnpm run check`, `pnpm exec tsc --noEmit`, the test suite and one `pnpm run e2e` run pass; `results-columns.spec.ts` passes in Chromium.
 **Manual checks (user):** on a PR with many findings (e.g. fixture #14) and one with none (#1), at 1024 and 1280 px: Files by type ends the shorter column, nothing jumps after the page has loaded, and dragging the window across 1024 px or opening a finding's details in Risk indicators moves it at most once. Tab order follows what's on screen.
-**Docs (mochi):** done with this brief (`docs/DESIGN-DECISIONS.md`, "Results grid"; `STYLEGUIDE.md`).
+**Docs (mochi):** done with this brief (`STYLEGUIDE.md`; the results grid moved there from DESIGN-DECISIONS on 2026-12-28).
