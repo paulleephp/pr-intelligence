@@ -152,3 +152,11 @@ Where PR Intelligence differs from LLM review bots. Four short points in one ban
 **Also:** "How it works" step 2 ends "No AI involved." Once "Ask Claude" ships that's still true of the analysis; S7-T4 proposes any change to it, not D31.
 **Build (takoyaki, after D31 merges):** the home page is prerendered (`scripts/prerender.mts`), so the section is static markup with no client code. **Tests (kimchi):** the section renders in the prerendered home page with its four headings.
 
+## S8-C6. Lint rule: the frontend never imports server-only code (takoyaki, XS; boba OKs the lib moves); asked by the user, 2026-12-28
+**Why:** since Next.js went (S7-T15) nothing stops `app/` or `src/` importing server code; the only `noRestrictedImports` group in `biome.jsonc` blocks `scripts/`. If the frontend imported `lib/llm`, the prompt builder and the secret patterns would ship to the browser and lint and CI would pass. A lint rule only; no folder split for now (user).
+- In `biome.jsonc`, a `noRestrictedImports` group scoped to `app/**` and `src/**` (an `overrides` entry with `includes`; test files exempt) blocking `@/lib/github`, `@/lib/llm`, `@/lib/diff`, `@/lib/rule-eval`, `@/lib/rate-limit`, `@/lib/visitor` and `@/lib/response`, with a message like "server-only code: the frontend gets it through the API response". Keep the existing `scripts/` group in force there too.
+- Type-only imports are allowed if Biome supports it (`allowTypeImports` or similar); otherwise move `RiskRuleId`'s source type under `lib/types`.
+- Move the two value imports out of the engine so the rule has no exceptions: `buildFindingId` (`lib/diff/util/finding-id`, used by `RiskIndicator.tsx`) and `PRFileStatus` (`lib/diff/constants/file`, used by `_lib/change-summary.ts`) go to shared code (e.g. `lib/types` or a `lib/shared/` file); the engine imports them from there. `lib/diff/` files are boba's: send boba the move for an OK before the PR.
+- **Acceptance:** `pnpm run check` passes; a temporary `import … from '@/lib/llm/ask-claude'` in an app component fails lint (checked once, then removed; say so in the message to mochi, not the PR). No behaviour change; existing tests pass (kimchi moves test imports if any break).
+- Branch `release-0.8.0-s8-c6` from `origin/release-0.8.0`; PR into `release-0.8.0`. Parallel with S7-T3 (different files).
+
