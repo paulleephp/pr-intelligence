@@ -73,8 +73,8 @@
   align-items: start;
 }
 
-/* Ask Claude panel (D25): one main button opens Claude on the web; a text
-   link opens the Desktop app instead. No key, no sending from our page. */
+/* Ask Claude panel (D25, D33): one button opens Claude on the web, after a
+   confirmation. No key, no sending from our page. */
 .ask {
   display: grid;
   gap: 12px;
@@ -100,13 +100,6 @@
 .cta:hover {
   background: var(--cta-bg-hover);
 }
-.alt-link {
-  justify-self: start;
-  font-size: 0.875rem;
-  color: var(--text-primary);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
 .hint-row {
   display: flex;
   gap: 8px;
@@ -120,6 +113,12 @@
 .hint-row b {
   color: var(--text-primary);
   font-weight: 600;
+}
+/* "Use Claude at your own risk." (user, 2026-12-28): its own quiet line under
+   the hint, lined up with the hint's text (14px icon + 8px gap). */
+.hint-row.own-risk {
+  margin: 0;
+  padding-left: 22px;
 }
 
 /* Copy and download (D18): outlined buttons (.btn-secondary, after-submit.css)

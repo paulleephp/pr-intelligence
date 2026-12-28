@@ -10,10 +10,11 @@
 <link rel="stylesheet" href="css/paper.css">
 <link rel="stylesheet" href="css/after-submit.css">
 <link rel="stylesheet" href="css/ai.css">
+<link rel="stylesheet" href="css/ask-dialog.css">
 </head>
 <body>
 <main class="wrap ai" style="padding-block:40px 64px">
-  <p class="label">D2, D25 · States. Each replaces the "Will be sent" list and the Ask Claude panel. The explanation and the not-sent lists stay as on the ready page.</p>
+  <p class="label">D2, D25, D33 · States. Each replaces the "Will be sent" list and the Ask Claude panel. The explanation and the not-sent lists stay as on the ready page.</p>
 
   <p class="label state-label">Private repository</p>
   <section class="card ai">
@@ -30,33 +31,70 @@
   <p class="label state-label">No eligible findings: at least one held back for security (no buttons)</p>
   <section class="card ai">
     <div class="ai-head"><h2>AI assessment</h2></div>
-    <div class="callout inset"><span class="ico muted">i</span><div><b>Nothing in this PR can be sent to AI</b><p>Its findings are either never sent for security reasons or already fully answered by the rules. The lists below show why for each one.</p></div></div>
+    <div class="callout inset"><span class="ico muted">i</span><div><b>Nothing in this PR can be sent to AI</b><p>Its findings are left out for security reasons, come from test files, or name a file or the whole PR rather than a line of code. The lists below show why for each one.</p></div></div>
   </section>
 
   <p class="label state-label">Long prompt, over about 14,000 characters: Claude opens empty and the visitor pastes</p>
   <section class="card ai">
-    <div class="ai-head"><h2>AI assessment</h2><p>Optional. The rules above already ran. For 18 findings in this PR, a rule can tell where something changed but not whether the change is harmful. Claude can help judge those.</p></div>
+    <div class="ai-head"><h2>AI assessment</h2><p>Optional. The rules above already ran. For some findings, a rule can tell where something changed but not whether the change is harmful. Claude can help judge the 18 below.</p></div>
     <div class="ask inset">
       <p class="ask-count">18 findings, with our instructions</p>
-      <a class="cta" href="#" target="_blank" rel="noopener">Ask Claude<img src="icons/external.svg" width="16" height="16" alt="(opens in a new tab)"></a>
-      <a class="alt-link" href="#">Use the Claude Desktop app instead</a>
+      <button class="cta" type="button">Ask Claude</button>
       <div class="hint-row"><img src="icons/lock.svg" width="14" height="14" alt=""><span><b>This prompt is too long to fill in for you.</b> We copy it, and Claude opens with an empty message: paste it there (⌘V or Ctrl+V), check it and press send.</span></div>
+      <p class="hint-row own-risk">Use Claude at your own risk.</p>
       <div class="share"><p>Or copy the findings and our instructions yourself.</p><div class="share-btns"><button class="btn-secondary" type="button">Copy for Claude</button><button class="btn-secondary" type="button">Download JSON</button></div></div>
     </div>
   </section>
 
-  <p class="label state-label">Too large, over 30 KB (no buttons)</p>
+  <p class="label state-label">Too large, over 50 KB (no buttons; the prompt is never trimmed)</p>
   <section class="card ai">
     <div class="ai-head"><h2>AI assessment</h2></div>
-    <div class="callout inset"><span class="ico t-medium">!</span><div><b>Too large to ask Claude or copy (over 30 KB)</b><p>48 findings come to 34 KB. The rule results above are complete.</p></div></div>
+    <div class="callout inset"><span class="ico t-medium">!</span><div><b>Too large to ask Claude or copy (over 50 KB)</b><p>The prompt for 21 findings comes to 58 KB. The rule results above are complete.</p></div></div>
   </section>
+
+  <p class="label state-label">Confirmation after "Ask Claude" (a modal dialog: focus starts on Cancel, Esc or a click outside cancels)</p>
+  <div class="ask-dialog-sample">
+    <div class="ask-dialog">
+  <div class="ask-dialog-box">
+    <h2>Ask Claude about this PR?</h2>
+    <p>We'll copy a prompt with 6 findings and our instructions, then open Claude with it filled in. The link carries the prompt to Claude; it's sent as a message only when you press send. Claude answers on your own Claude plan.</p>
+    <ul>
+      <li>Included: the PR's title and description, a list of its JavaScript and TypeScript files, and code from its changes, around the findings or in full for a small PR.</li>
+      <li>Left out: test files, migrations, <code class="mono">.env</code> and production config files, and anything that looks like a secret.</li>
+    </ul>
+    <p class="ask-dialog-risk">Use Claude at your own risk.</p>
+    <div class="ask-dialog-actions">
+      <button class="btn-secondary" type="button">Cancel</button>
+      <a class="cta" href="#" target="_blank" rel="noopener"><span>Open Claude</span><img src="icons/external.svg" width="16" height="16" alt="(opens in a new tab)"></a>
+    </div>
+  </div>
+    </div>
+  </div>
+
+  <p class="label state-label">Confirmation with a long prompt (over about 14,000 characters)</p>
+  <div class="ask-dialog-sample">
+    <div class="ask-dialog">
+  <div class="ask-dialog-box">
+    <h2>Ask Claude about this PR?</h2>
+    <p>We'll copy a prompt with 18 findings and our instructions, then open Claude with an empty message for you to paste it into. You paste the prompt into Claude; it's sent as a message only when you press send. Claude answers on your own Claude plan.</p>
+    <ul>
+      <li>Included: the PR's title and description, a list of its JavaScript and TypeScript files, and code from its changes, around the findings or in full for a small PR.</li>
+      <li>Left out: test files, migrations, <code class="mono">.env</code> and production config files, and anything that looks like a secret.</li>
+    </ul>
+    <p class="ask-dialog-risk">Use Claude at your own risk.</p>
+    <div class="ask-dialog-actions">
+      <button class="btn-secondary" type="button">Cancel</button>
+      <a class="cta" href="#" target="_blank" rel="noopener"><span>Open Claude</span><img src="icons/external.svg" width="16" height="16" alt="(opens in a new tab)"></a>
+    </div>
+  </div>
+    </div>
+  </div>
 
   <p class="label state-label">After "Ask Claude" (the line is announced and stays; the button can be pressed again)</p>
   <section class="card ai">
     <div class="ask inset">
       <p class="ask-count">3 findings, with our instructions</p>
-      <a class="cta" href="#" target="_blank" rel="noopener">Ask Claude<img src="icons/external.svg" width="16" height="16" alt="(opens in a new tab)"></a>
-      <a class="alt-link" href="#">Use the Claude Desktop app instead</a>
+      <button class="cta" type="button">Ask Claude</button>
       <p class="copied" role="status"><span class="ico">✓</span> Copied, and Claude is opening with the prompt ready. Check it there and press send. Nothing opened? Paste it into a new chat with Claude.</p>
       <div class="share"><p>Or copy the findings and our instructions yourself.</p><div class="share-btns"><button class="btn-secondary" type="button">Copy for Claude</button><button class="btn-secondary" type="button">Download JSON</button></div></div>
     </div>

@@ -10,58 +10,77 @@
 <link rel="stylesheet" href="css/paper.css">
 <link rel="stylesheet" href="css/after-submit.css">
 <link rel="stylesheet" href="css/ai.css">
+<link rel="stylesheet" href="css/ask-dialog.css">
 </head>
 <body>
 <main class="wrap ai" style="padding-block:40px 64px">
-  <p class="label">D2, D25 · Ready: public repo, 3 findings can be sent. Sits below the deterministic results. "Ask Claude" copies the prompt and opens Claude on the web with it filled in (<code class="mono">claude.ai/new?q=</code>, new tab); the link below it opens Claude Desktop instead (<code class="mono">claude://claude.ai/new?q=</code>). The answer stays in Claude.</p>
+  <p class="label">D2, D25, D33 · Ready: public repo, 6 findings can be sent (at most 3 per rule). Sits below the deterministic results. "Ask Claude" copies the prompt and opens Claude on the web with it filled in (<code class="mono">claude.ai/new?q=</code>, new tab). The answer stays in Claude. It first opens a confirmation (D33, user 2026-12-28); press it to see it, and its <a class="pr-open" href="ai-states.html">states</a>.</p>
   <section class="card ai">
     <div class="ai-head">
       <h2>AI assessment</h2>
-      <p>Optional. The rules above already ran. For 3 findings in this PR, a rule can tell where something changed but not whether the change is harmful. Claude can help judge those.</p>
+      <p>Optional. The rules above already ran. For some findings, a rule can tell where something changed but not whether the change is harmful. Claude can help judge the 6 below.</p>
     </div>
 
     <div class="ai-grid">
       <div class="group">
-        <h3>Will be sent <span>(3)</span></h3>
+        <h3>Will be sent <span>(6)</span></h3>
         <ul class="list inset">
           <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Authentication check potentially removed<span class="mono muted">R02</span></div><span class="file">src/auth/session.ts:42</span><span class="reason">Was the check removed, or moved somewhere else (e.g. middleware)?</span></li>
           <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Dangerous code execution or DOM sink introduced<span class="mono muted">R10</span></div><span class="file">src/components/Preview.tsx:18</span><span class="reason">Is the input sanitized or constant?</span></li>
-          <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Unsafe navigation: window.location assigned from a dynamic value<span class="mono muted">R09</span></div><span class="file">src/nav.ts:7</span><span class="reason">Is the value validated or constant before it reaches <code class="mono">window.location</code>?</span></li>
+          <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Dangerous code execution or DOM sink introduced<span class="mono muted">R10</span></div><span class="file">src/components/Editor.tsx:51</span><span class="reason">Is the input sanitized or constant?</span></li>
+          <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Dangerous code execution or DOM sink introduced<span class="mono muted">R10</span></div><span class="file">src/lib/markdown.ts:12</span><span class="reason">Is the input sanitized or constant?</span></li>
+          <li class="item"><div class="item-top"><span class="badge sev-high">High</span>SQL built from strings<span class="mono muted">R12</span></div><span class="file">src/db/users.ts:27</span><span class="reason">Can a visitor's input reach the query, or is every value a parameter?</span></li>
+          <li class="item"><div class="item-top"><span class="badge sev-high">High</span>JWT not verified<span class="mono muted">R14</span></div><span class="file">src/auth/jwt.ts:9</span><span class="reason">Is the token checked somewhere else before it's trusted?</span></li>
         </ul>
       </div>
 
       <div class="ask inset">
-        <p class="ask-count">3 findings, with our instructions</p>
-        <a class="cta" href="#" target="_blank" rel="noopener">Ask Claude<img src="icons/external.svg" width="16" height="16" alt="(opens in a new tab)"></a>
-        <a class="alt-link" href="#">Use the Claude Desktop app instead</a>
-        <div class="hint-row"><img src="icons/lock.svg" width="14" height="14" alt=""><span>Claude opens with the prompt ready. Nothing is sent until you press send in Claude, on your own Claude plan. The prompt is also copied, in case you need to paste it.</span></div>
+        <p class="ask-count">6 findings, with our instructions</p>
+        <button class="cta" type="button" data-ask>Ask Claude</button>
+        <div class="hint-row"><img src="icons/lock.svg" width="14" height="14" alt=""><span>Claude opens with the prompt ready. The link carries the prompt to Claude; it's sent as a message only when you press send. Claude answers on your own Claude plan. The prompt is also copied, in case you need to paste it.</span></div>
+        <p class="hint-row own-risk">Use Claude at your own risk.</p>
         <div class="share"><p>Or copy the findings and our instructions yourself.</p><div class="share-btns"><button class="btn-secondary" type="button">Copy for Claude</button><button class="btn-secondary" type="button">Download JSON</button></div></div>
       </div>
     </div>
 
     <div class="ai-cols">
       <div class="group">
-        <h3>Not sent, for security reasons <span>(5)</span></h3>
-        <p class="note">For security reasons, we only send JavaScript/TypeScript code to AI. Secrets, database schema, production configuration, CI workflows and infrastructure files are never sent.</p>
+        <h3>Not sent, for security reasons <span>(3)</span></h3>
+        <p class="note">Only the PR's title, description and JavaScript and TypeScript code from public repositories are sent. Migrations, <code class="mono">.env</code> and production config files are left out, and so is anything that looks like a secret.</p>
         <ul class="list inset">
-          <li class="item"><div class="item-top"><span class="badge sev-critical">Critical</span>Private key/api key pattern detected<span class="mono muted">R03</span></div><span class="file">src/config/keys.ts</span><span class="reason">For security reasons, secrets are never sent to AI.</span></li>
-          <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Production configuration modified<span class="mono muted">R009</span></div><span class="file">next.config.ts</span><span class="reason">For security reasons, production configuration is never sent to AI.</span></li>
-          <li class="item"><div class="item-top"><span class="badge sev-medium">Medium</span>Database migration added or modified<span class="mono muted">R003</span></div><span class="file">db/migrations/0042_refresh_tokens.sql</span><span class="reason">For security reasons, database schema is never sent to AI.</span></li>
-          <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Dangerous code execution or DOM sink introduced<span class="mono muted">R10</span></div><span class="file">src/config/keys.ts:31</span><span class="outcome">Not sent: excluded file</span><span class="reason">This file also contains a finding that's never sent to AI, so nothing from it is sent.</span></li>
+          <li class="item"><div class="item-top"><span class="badge sev-critical">Critical</span>Private key/api key pattern detected<span class="mono muted">R03</span></div><span class="file">src/config/keys.ts:8</span><span class="reason">Anything that looks like a secret is left out, so this rule's findings aren't sent.</span></li>
+          <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Dangerous code execution or DOM sink introduced<span class="mono muted">R10</span></div><span class="file">src/config/keys.ts:31</span><span class="outcome">Not sent: file with a possible secret</span><span class="reason">This file has an R03 finding, so nothing from it is sent.</span></li>
           <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Crypto algo changed<span class="mono muted">R06</span></div><span class="file">src/crypto/sign.ts:12</span><span class="outcome">Not sent: possible secret</span><span class="reason">The code around this line looks like it may contain a secret, so it was left out rather than redacted.</span></li>
         </ul>
       </div>
       <div class="group">
-        <h3>Not sent, on purpose <span>(3)</span></h3>
-        <p class="note">For these findings the rule's answer is complete, or the code is a test. AI wouldn't add anything.</p>
+        <h3>Not sent, on purpose <span>(4)</span></h3>
+        <p class="note">The rule names a file or the whole PR rather than a line, the code is a test, or the rule already sends 3 findings.</p>
         <ul class="list inset">
-          <li class="item"><div class="item-top"><span class="badge sev-medium">Medium</span>Authentication files modified<span class="mono muted">R01</span></div><span class="file">src/auth/session.ts</span><span class="reason">The finding is the location itself.</span></li>
-          <li class="item"><div class="item-top"><span class="badge sev-low">Low</span>Dependencies added, removed or upgraded<span class="mono muted">R005</span></div><span class="file">package.json</span><span class="reason">AI knowledge of vulnerable versions is outdated and can be wrong.</span></li>
+          <li class="item"><div class="item-top"><span class="badge sev-low">Low</span>Authentication files modified<span class="mono muted">R01</span></div><span class="file">src/auth/session.ts</span><span class="reason">This rule names a file, not a line. The finding is the location itself.</span></li>
+          <li class="item"><div class="item-top"><span class="badge sev-medium">Medium</span>Review size: 312 lines to review<span class="mono muted">R04</span></div><span class="file">Whole PR</span><span class="reason">A count of lines, not a line of code to judge.</span></li>
           <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Dangerous code execution or DOM sink introduced<span class="mono muted">R10</span></div><span class="file">src/__tests__/preview.test.tsx:9</span><span class="outcome">Not sent: test code</span><span class="reason">Test and fixture code isn't sent to AI.</span></li>
+          <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Dangerous code execution or DOM sink introduced<span class="mono muted">R10</span></div><span class="file">src/components/Embed.tsx:33</span><span class="outcome">Not sent: over 3 for this rule</span><span class="reason">At most 3 findings of one rule are sent, spread across files. This rule's 3 are above.</span></li>
         </ul>
       </div>
     </div>
   </section>
 </main>
+<dialog class="ask-dialog" aria-labelledby="ask-dialog-title">
+  <div class="ask-dialog-box">
+    <h2 id="ask-dialog-title">Ask Claude about this PR?</h2>
+    <p>We'll copy a prompt with 6 findings and our instructions, then open Claude with it filled in. The link carries the prompt to Claude; it's sent as a message only when you press send. Claude answers on your own Claude plan.</p>
+    <ul>
+      <li>Included: the PR's title and description, a list of its JavaScript and TypeScript files, and code from its changes, around the findings or in full for a small PR.</li>
+      <li>Left out: test files, migrations, <code class="mono">.env</code> and production config files, and anything that looks like a secret.</li>
+    </ul>
+    <p class="ask-dialog-risk">Use Claude at your own risk.</p>
+    <form class="ask-dialog-actions" method="dialog">
+      <button class="btn-secondary" type="submit" value="cancel" autofocus>Cancel</button>
+      <a class="cta" href="#" target="_blank" rel="noopener"><span>Open Claude</span><img src="icons/external.svg" width="16" height="16" alt="(opens in a new tab)"></a>
+    </form>
+  </div>
+</dialog>
+<script src="ask-dialog.js"></script>
 </body>
 </html>
