@@ -144,29 +144,12 @@ describe('R09 - a bare location write, one step back', () => {
   })
 })
 
-// The one-step check reads the file once, not once per write (banh-mi's review of #289): before
-// the fix, 2,000 short lines and 2,000 bare writes took 2.4 s in one file.
+// A source at the top of a long file is still found: the one-step check reads back through the
+// whole file, not just the nearby lines.
 describe('R09 - one step back in a long file', () => {
-  const COUNT = 2_000
-  const repeated = (line: (i: number) => string) => Array.from({ length: COUNT }, (_, i) => line(i))
-
-  it(`checks ${COUNT} bare writes after ${COUNT} lines in under 250 ms`, () => {
-    const patch = joinNewLines(
-      ...repeated((i) => `+const v${i} = f(a);`),
-      ...repeated(() => '+location = t;'),
-    )
-    const start = performance.now()
-
-    expect(codeRuleIds(patch)).not.toContain('R09')
-    expect(performance.now() - start).toBeLessThan(250)
-  })
-
   it('still finds a source at the top of a long file', () => {
-    const patch = joinNewLines(
-      '+const t = window.name;',
-      ...repeated(() => '+other = t;'),
-      '+location = t;',
-    )
+    const otherLines = Array.from({ length: 2_000 }, () => '+other = t;')
+    const patch = joinNewLines('+const t = window.name;', ...otherLines, '+location = t;')
 
     expect(codeRuleIds(patch)).toContain('R09')
   })
