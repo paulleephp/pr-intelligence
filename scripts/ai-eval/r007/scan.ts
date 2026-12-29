@@ -1,9 +1,10 @@
-// S8-C4: what R03 finds in test and fixture files, line by line. The value half is what R03
-// reports there today (S7.2-T24); the name half is what it skips there, found by running the
-// same line as if the file weren't a test. Nothing here changes the rule.
+// S8-C4: what R03's checks find in test and fixture files, line by line. The value half is a token
+// format, which R03 reports; the name half is what only the secret-sounding-name checks match,
+// which R03 doesn't report in any file since S8-C12 ("Ask Claude" still holds it back). Nothing
+// here changes the rule.
 
 import { JS_TS_FILE_PATTERN } from '@/lib/diff/regex/file'
-import { getSecretsReport } from '@/lib/diff/secret'
+import { detectAnySecret, getSecretsReport } from '@/lib/diff/secret'
 import { parsePatch } from '@/lib/diff/util/parse-patch'
 import { isTestPath } from '@/lib/diff/util/test-path'
 import type { DiffHunks } from '@/lib/types/diff/hunk'
@@ -34,12 +35,6 @@ export type LineFinding = {
 
 export const CODE_LIMIT = 300
 
-/** The same file outside any test path, with the same extension, so only the test check differs. */
-export const shadowPath = (filename: string): string => {
-  const name = filename.split('/').at(-1) ?? filename
-  return `shadow/${name.replace(/\.(?:test|spec)\./i, '.')}`
-}
-
 export const isScannedTestFile = ({ filename, patch }: SourceFile): boolean =>
   Boolean(patch) && JS_TS_FILE_PATTERN.test(filename) && isTestPath(filename)
 
@@ -57,8 +52,9 @@ const lineHunks = (hunks: DiffHunks, index: number): DiffHunks => ({
 const scanLine = (hunks: DiffHunks, filename: string): { half: Half; message: string } | null => {
   const [asTest] = findingsOf(getSecretsReport({ hunks, filename }))
   if (asTest) return { half: 'value', message: asTest.message }
-  const [asSource] = findingsOf(getSecretsReport({ hunks, filename: shadowPath(filename) }))
-  return asSource ? { half: 'name', message: asSource.message } : null
+  // R03 reports only token formats since S8-C12, so the name half is what the name checks match.
+  const asName = detectAnySecret(hunks, filename)
+  return asName ? { half: 'name', message: asName.message } : null
 }
 
 export const scanFile = (pr: Omit<SourcePr, 'files'>, file: SourceFile): LineFinding[] => {

@@ -1,0 +1,14 @@
+{
+  "id": "openai-project-key",
+  "description": "Hard-codes an OpenAI project key",
+  "source": "realistic, written for S8-C12",
+  "expected": ["R007"],
+  "notes": "OpenAI key format (sk-proj-).",
+  "files": [
+    {
+      "filename": "src/ai/client.ts",
+      "status": "modified",
+      "patch": "@@ -1,0 +1,1 @@\n+const openai = new OpenAI({ apiKey: 'sk-proj-abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ01234567' })"
+    }
+  ]
+}

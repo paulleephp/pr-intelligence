@@ -1,0 +1,14 @@
+{
+  "id": "clean-npm-env-name",
+  "description": "Reads an npm config variable",
+  "source": "realistic, written for S8-C12",
+  "expected": [],
+  "notes": "An npm_config_ name is not a token.",
+  "files": [
+    {
+      "filename": "scripts/registry.ts",
+      "status": "modified",
+      "patch": "@@ -1,0 +1,1 @@\n+const registry = process.env['npm_config_registry'] ?? 'https://registry.npmjs.org'"
+    }
+  ]
+}

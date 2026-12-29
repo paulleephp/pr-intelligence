@@ -1,12 +1,12 @@
 /**
  * scripts/ai-eval/r007/scan.ts (S8-C4): in a test file, a token format is the value half, which
- * R007 reports there today; a secret-sounding name is the name half, which it skips there. Each
+ * R03 reports; a secret-sounding name is the name half, which R03 skips in every file since S8-C12. Each
  * matching line is listed, and files outside test paths, or not JS/TS, aren't scanned.
  */
 import { describe, expect, it } from 'vitest'
 import { FAKE } from '@/lib/__tests__/fixtures/rules'
 import { buildReport, ruleName } from '../report'
-import { countScanned, isScannedTestFile, scanPrs, shadowPath } from '../scan'
+import { countScanned, isScannedTestFile, scanPrs } from '../scan'
 
 const patch = (...lines: string[]) =>
   `@@ -0,0 +1,${lines.length} @@\n${lines.map((l) => `+${l}`).join('\n')}`
@@ -18,16 +18,6 @@ const pr = (filename: string, ...lines: string[]) => ({
 })
 
 const TEST_FILE = 'src/__tests__/client.test.ts'
-
-describe('shadowPath', () => {
-  it.each([
-    ['src/__tests__/client.test.ts', 'shadow/client.ts'],
-    ['test/fixtures/keys.ts', 'shadow/keys.ts'],
-    ['e2e/login.spec.tsx', 'shadow/login.tsx'],
-  ])('moves %s out of test paths as %s', (from, to) => {
-    expect(shadowPath(from)).toBe(to)
-  })
-})
 
 describe('isScannedTestFile', () => {
   it.each([

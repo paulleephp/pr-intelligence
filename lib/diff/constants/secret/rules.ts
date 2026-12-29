@@ -59,6 +59,59 @@ export const SECRET_VALUE_RULES: readonly SecretScan[] = [
       [A-Za-z0-9]{16,}     # then 16 or more letters or digits
     `,
   ),
+  // OpenAI (S8-C12): a project, service-account or admin key, or a legacy key. OpenAI doesn't
+  //   publish a length; project keys run to about 160 characters, so 40 or more after the prefix
+  //   is a floor, and a legacy key is `sk-` and exactly 48 letters or digits. `sk-ant-` (Anthropic)
+  //   can't match: `ant` is followed by `-`.
+  //   Matches: `sk-proj-` + 40 or more  Doesn't match: `sk-button`, `sk-ant-api03-…`
+  valueRule(
+    'OPENAI_API_KEY',
+    verboseRegex`
+      \b sk-
+      (?:
+        (?: proj | svcacct | admin ) -   # sk-proj-, sk-svcacct- or sk-admin-,
+        [A-Za-z0-9_-]{40,}               #   then 40 or more letters, digits, _ or -
+        |
+        [A-Za-z0-9]{48} \b               # or a legacy key: exactly 48 letters or digits
+      )
+    `,
+  ),
+  // Anthropic (S8-C12): `sk-ant-api03-` in Anthropic's docs; an admin key is `sk-ant-admin01-`.
+  //   The length isn't published; 80 or more after the prefix is a floor below today's keys.
+  //   Matches: `sk-ant-api03-` + 80 or more  Doesn't match: `sk-ant-api03-` alone
+  valueRule(
+    'ANTHROPIC_API_KEY',
+    verboseRegex`
+      \b sk-ant- (?: api | admin ) \d{2} -   # sk-ant-api03- or sk-ant-admin01-
+      [A-Za-z0-9_-]{80,}                    # then 80 or more letters, digits, _ or -
+    `,
+  ),
+  // Google API key (S8-C12): AIza, then exactly 35 letters, digits, _ or - (39 in all).
+  //   Matches: `AIza` + 35  Doesn't match: `AIzaSy…`
+  valueRule(
+    'GOOGLE_API_KEY',
+    verboseRegex`
+      \b AIza [A-Za-z0-9_-]{35}
+      (?! [A-Za-z0-9_-] )   # and no more of them
+    `,
+  ),
+  // GitLab personal, project or group access token (S8-C12): glpat-, then 20 or more letters,
+  //   digits, _ or - (newer tokens are longer).
+  //   Matches: `glpat-` + 20  Doesn't match: `'glpat-'` alone
+  valueRule('GITLAB_TOKEN', /\bglpat-[A-Za-z0-9_-]{20,}/),
+  // npm token (S8-C12): npm_, then exactly 36 letters or digits (the last 6 a checksum).
+  //   Matches: `npm_` + 36  Doesn't match: `npm_config_registry`
+  valueRule('NPM_TOKEN', /\bnpm_[A-Za-z0-9]{36}\b/),
+  // SendGrid API key (S8-C12): always 69 characters, SG. then 22, a dot, then 43.
+  //   Matches: `SG.` + 22 + `.` + 43  Doesn't match: `SG.Central`
+  valueRule(
+    'SENDGRID_API_KEY',
+    verboseRegex`
+      \b SG \. [A-Za-z0-9_-]{22}   # SG. then 22 letters, digits, _ or -
+      \. [A-Za-z0-9_-]{43}         # a dot, then 43 more
+      (?! [A-Za-z0-9_-] )          # and no more of them
+    `,
+  ),
   valueRule(
     'JWT',
     verboseRegex`
