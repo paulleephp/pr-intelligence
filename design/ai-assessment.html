@@ -14,7 +14,7 @@
 </head>
 <body>
 <main class="wrap ai" style="padding-block:40px 64px">
-  <p class="label">D2, D25, D33 · Ready: public repo, 6 findings can be sent (at most 3 per rule). Sits below the deterministic results. "Ask Claude" copies the prompt and opens Claude on the web with it filled in (<code class="mono">claude.ai/new?q=</code>, new tab). The answer stays in Claude. It first opens a confirmation (D33, user 2026-12-28); press it to see it, and its <a class="pr-open" href="ai-states.html">states</a>.</p>
+  <p class="label">D2, D25, D33 · Ready: public repo, 6 findings can be sent (at most 3 per rule). "Not sent, line not found" is its own group (D34): neither security nor on purpose. Sits below the deterministic results. "Ask Claude" copies the prompt and opens Claude on the web with it filled in (<code class="mono">claude.ai/new?q=</code>, new tab). The answer stays in Claude. It first opens a confirmation (D33, user 2026-12-28); press it to see it, and its <a class="pr-open" href="ai-states.html">states</a>.</p>
   <section class="card ai">
     <div class="ai-head">
       <h2>AI assessment</h2>
@@ -61,6 +61,13 @@
           <li class="item"><div class="item-top"><span class="badge sev-medium">Medium</span>Review size: 312 lines to review<span class="mono muted">R04</span></div><span class="file">Whole PR</span><span class="reason">A count of lines, not a line of code to judge.</span></li>
           <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Dangerous code execution or DOM sink introduced<span class="mono muted">R10</span></div><span class="file">src/__tests__/preview.test.tsx:9</span><span class="outcome">Not sent: test code</span><span class="reason">Test and fixture code isn't sent to AI.</span></li>
           <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Dangerous code execution or DOM sink introduced<span class="mono muted">R10</span></div><span class="file">src/components/Embed.tsx:33</span><span class="outcome">Not sent: over 3 for this rule</span><span class="reason">At most 3 findings of one rule are sent, spread across files. This rule's 3 are above.</span></li>
+        </ul>
+      </div>
+      <div class="group">
+        <h3>Not sent, line not found <span>(1)</span></h3>
+        <p class="note">We couldn't find these findings' lines in the patch, so there's no code around them to send.</p>
+        <ul class="list inset">
+          <li class="item"><div class="item-top"><span class="badge sev-high">High</span>SQL built from strings<span class="mono muted">R12</span></div><span class="file">src/db/report-queries.ts:88</span><span class="outcome">Not sent: Line not found in the diff</span><span class="reason">We couldn't find its line in the patch GitHub sent.</span></li>
         </ul>
       </div>
     </div>
