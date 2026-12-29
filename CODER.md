@@ -75,6 +75,7 @@
 ### 9. No Nested Try-Catch Blocks
 
 - Flatten error handling using early returns and conditional branching
+- Leave a blank line after every `return` that isn't the function's last line: after a one-line `if (…) return …` and after an `if` block that ends in a return, the next statement starts after a blank line (the user, 2026-12-29)
 - Create wrapper functions to handle and transform errors
 
 ### 10. Export Types Alongside Interfaces
