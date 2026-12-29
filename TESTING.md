@@ -136,6 +136,8 @@ Parser edge cases: binary files are skipped (`isBinaryFile`), an empty or missin
 
 Regex timing: `lib/__tests__/regex.backtracking.test.ts` (#155) collects every `RegExp` exported from a module under `lib/diff` and times it on long inputs (`lib/__tests__/fixtures/regex-attacks.ts`), so a new exported regex is covered without a new test. The input depends on where the module is: `lib/diff/regex/secret/` and `lib/diff/constants/secret/` get the 300-character scan window, the modules listed in `PATH_MODULES` get long paths, and every other module gets 10,000-character lines. A new path module goes into `PATH_MODULES`. A piece that's only used inside a bigger regex and is slow on its own goes into `PIECES_ONLY`, with a comment saying where it's used.
 
+**No per-rule timing tests for R09 (user, 2026-12-29, #289):** its one-pass lookup is simple enough; the regex backtracking test above still covers its exported regexes. Rules don't get their own timing tests unless the user asks (R03's long-line test stays).
+
 Frontend: components show severity *groups* and must **never show raw scores**. `PRResults.test.tsx` enforces this. Keep it passing when you add new sections.
 
 ## General Rules
