@@ -232,7 +232,7 @@ Where PR Intelligence differs from LLM review bots. Four short points in one ban
 
 ## S8-C13. Rename `firstUse` to `firstNonImportMatch` (boba, kimchi for tests; XS); asked by the user, 2026-12-29 — after #289 (S8-C10) merges
 **Why:** the name doesn't say what it does: it returns the first added line a rule matches that isn't an import or `require` line (type-only imports skipped), falling back to the first import.
-- Rename the function and its file (`lib/diff/util/first-use.ts` → `first-non-import-match.ts`); update the callers (`lib/diff/code.ts`, `util/regex-finding.ts`, `weak-random.ts`, `navigation.ts` from #289) and any comment naming it (e.g. `lib/diff/regex/import.ts`). No behaviour change.
+- Rename the function and its file (`lib/diff/util/first-use.ts` → `first-non-import-match.ts`); update the callers (`lib/diff/code.ts`, `util/regex-finding.ts`, `weak-random.ts`, `navigation.ts` from #289, which already imports it as `{ firstUse as firstNonImportMatch }` (725f454; user, 2026-12-29), so there it only drops the alias) and any comment naming it (e.g. `lib/diff/regex/import.ts`). No behaviour change.
 - **Tests (kimchi):** the files that import it or name it (`first-use.test.ts`, `rules.first-use.test.ts`, `rules.type-imports.test.ts`, `type-only-import.test.ts`, `import-line.test.ts`), renamed to match where they're named after it.
 - **Acceptance:** `pnpm run check`, `pnpm exec tsc --noEmit` and the tests pass; `git grep -i 'firstUse\|first-use'` outside `planning/` finds nothing.
 - Branch `release-0.8.0-s8-c13` from `origin/release-0.8.0` once #289 is merged; PR into `release-0.8.0`. #292 (S8-C12) may touch the same callers: whichever merges later rebases.
