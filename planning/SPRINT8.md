@@ -203,3 +203,10 @@ Where PR Intelligence differs from LLM review bots. Four short points in one ban
 - **Acceptance:** `pnpm run check`, `pnpm exec tsc --noEmit` and the tests pass; rule-eval R09 recall 100% with no new false alarm.
 - **Tests (kimchi):** each source, same-line and one-step cases, the exclusions above, and prefixed writes unchanged.
 - Branch `release-0.8.0-s8-c10` from `origin/release-0.8.0`; PR into `release-0.8.0`. Parallel with S8-C9 (different files); the rule-eval results folder is shared, so name the results files by task.
+
+## S8-C11. tsconfig `@/*` matches Vite (boba, XS); found by banh-mi in #283's review, 2026-12-28; queued by the user, 2026-12-29
+**Why:** `tsconfig.json` resolves `@/*` in `./*`, `./app/*`, `./lib/*` and `./types/*`, but Vite (`vite.config.mts`) maps `@` to the repo root only. So `@/llm/ask-claude` type-checks and lints, then fails `pnpm run build`.
+- Set `"@/*": ["./*"]` in `tsconfig.json`. No import uses the extra roots today (checked 2026-12-29); if one turns up, change it to its full `@/lib/…` or `@/app/…` path.
+- Check that `vite.server.config.mts` and `vitest.config.ts` agree (root only), and say so in the message to mochi.
+- **Acceptance:** `pnpm run check`, `pnpm exec tsc --noEmit`, the tests and `pnpm run build` pass; a temporary `import … from '@/llm/ask-claude'` now fails `tsc` (checked once, then removed; say so to mochi, not in the PR).
+- Branch `release-0.8.0-s8-c11` from `origin/release-0.8.0`, after S8-C10; PR into `release-0.8.0`. No test changes expected.
