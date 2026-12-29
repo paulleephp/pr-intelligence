@@ -37,17 +37,28 @@ type SourceNames = Map<string, number>
 const sourceNames = (hunks: DiffHunks): SourceNames => {
   const names: SourceNames = new Map()
   const record = (line: string, position: number): void => {
-    for (const { groups } of line.matchAll(IDENTIFIER_ASSIGNMENT)) {
+    const assignments = line.matchAll(IDENTIFIER_ASSIGNMENT)
+    for (const { groups } of assignments) {
       if (!groups || !hasSource(groups.value)) continue
+
       const earliest = names.get(groups.name) ?? Number.POSITIVE_INFINITY
       names.set(groups.name, Math.min(earliest, position))
     }
   }
-  for (const [i, line] of hunks.context.entries()) record(line, contextPosition(hunks, i))
-  for (const [i, line] of hunks.added.entries()) record(line, addedPosition(hunks, i))
+
+  for (const [i, line] of hunks.context.entries()) {
+    record(line, contextPosition(hunks, i))
+  }
+  for (const [i, line] of hunks.added.entries()) {
+    record(line, addedPosition(hunks, i))
+  }
   return names
 }
 
+// A bare `location = …` on the added line at `index` that R09 counts: the text to quote, or null.
+// It counts when its value holds a source itself, or is an identifier that an earlier line of the
+// file assigns from a source (one step back, from getSourceNames). Any other bare write is left
+// alone, as `location` is often a local variable.
 const bareWriteMatch = (
   hunks: DiffHunks,
   index: number,
