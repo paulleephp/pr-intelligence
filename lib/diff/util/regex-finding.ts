@@ -1,7 +1,7 @@
 import type { MessageFn } from '@/lib/types/diff/finding'
 import type { DiffHunks } from '@/lib/types/diff/hunk'
 import type { Pattern } from '@/lib/types/diff/pattern'
-import { withLine } from './finding-id'
+import { withLine as addLineNumber } from './finding-id'
 import { firstUse, type LineHit } from './first-use'
 import { RISK_RULES, type RiskRuleId } from './risk-scoring'
 
@@ -20,7 +20,7 @@ export const buildFindingObject = (
     message: buildMessage(filename, hit.match.trim()),
     evidence: added[hit.index].trim(),
   }
-  return withLine(finding, addedLineNumbers?.[hit.index])
+  return addLineNumber(finding, addedLineNumbers?.[hit.index])
 }
 
 /**
