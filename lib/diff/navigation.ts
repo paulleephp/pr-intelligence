@@ -87,9 +87,9 @@ export const findUnsafeNavigation = (hunks: DiffHunks, filename: string): Patter
     names ??= sourceNames(hunks)
     return names
   }
-  const matchOf = (line: string, index: number): string | null =>
+  const unsafeNavigationIn = (line: string, index: number): string | null =>
     prefixedWriteMatch(line) ?? bareWriteMatch(hunks, index, getSourceNames)
-  const hit = firstUse(hunks.added, matchOf, hunks.addedLineNumbers)
+  const hit = firstUse(hunks.added, unsafeNavigationIn, hunks.addedLineNumbers)
   if (!hit) return null
 
   return findingAt(
