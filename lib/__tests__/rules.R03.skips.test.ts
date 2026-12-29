@@ -52,9 +52,9 @@ describe('R03 - low-risk filter and trailing comments', () => {
     expect(secretFindings('client_secret = "abcd1234" // test fixture')).toHaveLength(1)
   })
 
-  // One word: a value of two words is UI text (S8-C9, rules.R03.ui-text.test.ts).
+  // A space before // as in a comment, yet one word: a value of two words is UI text (S8-C9).
   it('does not mistake a quoted // for a comment', () => {
-    expect(secretFindings('api_key = "abc//123def" // demo')).toHaveLength(1)
+    expect(secretFindings('api_key = " //abcd1234" // demo')).toHaveLength(1)
   })
 })
 
