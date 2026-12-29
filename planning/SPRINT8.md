@@ -172,3 +172,11 @@ Where PR Intelligence differs from LLM review bots. Four short points in one ban
 - **Acceptance:** `pnpm run check` and the new test pass; a temporary `'../shared/../diff/core'` import in `lib/shared` and a server import in `types/` each fail (lint or the test), checked once and removed (say so to mochi, not in the PR). Then CODER.md §15's "Not caught" line goes (mochi).
 - One PR: takoyaki opens it (branch `release-0.8.0-s8-c7` from `origin/release-0.8.0`), then hands it to kimchi for the test. Parallel with S7-T3 (different files).
 
+
+## S8-C8. Plain names for the route handlers (boba, XS); asked by boba with the user's OK, 2026-12-29 — after #285 (S7-T3) merges
+**Why:** `server/routes/pr.ts`, `analysis.ts`, `health.ts` and `ask-claude.ts` (from #285) still export `async function GET`, the Next.js route-handler name kept when #109 (S6-T17) moved to Hono. `server/app.ts` renames each on import (`import { GET as getPR }`), so the name does nothing.
+- Give each handler a plain name (`prRoute`, `analysisRoute`, `healthRoute`, `askClaudeRoute`) and import those names in `server/app.ts`.
+- Keep the signature (`(request: Request) => Promise<Response>`; `health` takes no argument): standard web types, no Hono dependency. No behaviour change.
+- No test imports `GET` (server tests go through `app`), so no test edits are expected; if one breaks, kimchi fixes it on the branch.
+- **Acceptance:** `pnpm run check`, `pnpm exec tsc --noEmit` and the server tests pass; `git grep 'function GET\|GET as'` under `server/` finds nothing.
+- Branch `release-0.8.0-s8-c8` from `origin/release-0.8.0` once #285 is merged; PR into `release-0.8.0`. #285 stays as it is.
