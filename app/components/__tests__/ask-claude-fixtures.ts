@@ -9,7 +9,7 @@ import type { ChangedFile } from '@/lib/types/pr/metadata'
 import type { PRReport } from '@/types/ui/report'
 import { buildReport, FILES, REVIEW_SIZE_ONLY } from './fixtures'
 
-const changed = (filename: string, ...lines: string[]): ChangedFile => ({
+const getChangedFile = (filename: string, ...lines: string[]): ChangedFile => ({
   filename,
   status: 'modified',
   additions: lines.length,
@@ -26,16 +26,16 @@ export const ASK_FILES = {
    * R03 and R06 in one file: R03 excluded-security, R06 excluded-file (secrets label). A token, as
    * R03 reports token formats only since S8-C12.
    */
-  secretAndHash: changed('src/keys.ts', `const github_token = "${FAKE.ghp}";`, MD5),
+  secretAndHash: getChangedFile('src/keys.ts', `const github_token = "${FAKE.ghp}";`, MD5),
   /** R06 in a migration: excluded-file (config, environment or migration label). */
-  migration: changed('db/migrations/001_init.ts', MD5),
+  migration: getChangedFile('db/migrations/001_init.ts', MD5),
   /** R01, an auth path: deterministic. */
   authPath: FILES.low,
 } satisfies Record<string, ChangedFile>
 
 /** R06 in four files: three sent, the fourth not-sent-limit. */
 export const fourHashFiles = (): ChangedFile[] =>
-  ['a', 'b', 'c', 'd'].map((name) => changed(`src/${name}.ts`, MD5))
+  ['a', 'b', 'c', 'd'].map((name) => getChangedFile(`src/${name}.ts`, MD5))
 
 /** The report with its "Ask Claude" preview replaced. */
 export const withPreview = (report: PRReport, preview: Partial<AskClaudePreview>): PRReport => ({
