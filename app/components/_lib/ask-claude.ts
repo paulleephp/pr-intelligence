@@ -112,9 +112,11 @@ export const rowsIn = (rows: AskRow[], group: AskGroupKey): AskRow[] =>
 /** Whether a prompt this long opens Claude empty, for the visitor to paste into. */
 export const isLongPrompt = (promptChars: number): boolean => promptChars > MAX_LINK_CHARS
 
-// With no findings at all, "all deterministic" would claim something about findings that don't exist.
-const unavailableView = (rows: AskRow[]): AskView => {
-  if (rows.length === 0) return { kind: 'no-findings' }
+// With no findings at all, "all deterministic" would claim something about findings that don't
+// exist. R04 (review size) counts as a finding but isn't in the preview, so the PR's total
+// decides, not the rows: an R04-only PR is all deterministic.
+const unavailableView = (rows: AskRow[], totalFindings: number): AskView => {
+  if (totalFindings === 0) return { kind: 'no-findings' }
   const allDeterministic = rows.every((row) => row.outcome === 'deterministic')
   return allDeterministic ? { kind: 'all-deterministic' } : { kind: 'held-back' }
 }
@@ -127,7 +129,7 @@ export const chooseView = (analysis: PRAnalysisResponse, rows: AskRow[]): AskVie
   if (available) return { kind: 'ready', sentCount, longPrompt: isLongPrompt(promptChars) }
   if (reason === 'private-repo') return { kind: 'private' }
   if (reason === 'too-large') return { kind: 'too-large', sentCount, promptBytes }
-  return unavailableView(rows)
+  return unavailableView(rows, analysis.analysis.aggregate.totalFindings)
 }
 
 /** "58 KB", rounded up, so a prompt over the limit never reads as at it. */
