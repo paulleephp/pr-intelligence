@@ -229,3 +229,10 @@ Where PR Intelligence differs from LLM review bots. Four short points in one ban
 - **Acceptance:** `pnpm run check`, `pnpm exec tsc --noEmit` and the tests pass; rule-eval R03 shows no name-based false alarm; the "Ask Claude" secret-scan tests pass unchanged.
 - **Tests (kimchi):** each new format and its look-alike, no finding from a name check, `hasAnySecret` still true for a name-based secret.
 - Branch `release-0.8.0-s8-c12` from `origin/release-0.8.0`; PR into `release-0.8.0`. Touches `lib/diff/secret.ts` and `lib/diff/constants/secret/`; #291 touches `lib/llm/`, so whichever merges later rebases.
+
+## S8-C13. Rename `firstUse` to `firstNonImportMatch` (boba, kimchi for tests; XS); asked by the user, 2026-12-29 — after #289 (S8-C10) merges
+**Why:** the name doesn't say what it does: it returns the first added line a rule matches that isn't an import or `require` line (type-only imports skipped), falling back to the first import.
+- Rename the function and its file (`lib/diff/util/first-use.ts` → `first-non-import-match.ts`); update the callers (`lib/diff/code.ts`, `util/regex-finding.ts`, `weak-random.ts`, `navigation.ts` from #289) and any comment naming it (e.g. `lib/diff/regex/import.ts`). No behaviour change.
+- **Tests (kimchi):** the files that import it or name it (`first-use.test.ts`, `rules.first-use.test.ts`, `rules.type-imports.test.ts`, `type-only-import.test.ts`, `import-line.test.ts`), renamed to match where they're named after it.
+- **Acceptance:** `pnpm run check`, `pnpm exec tsc --noEmit` and the tests pass; `git grep -i 'firstUse\|first-use'` outside `planning/` finds nothing.
+- Branch `release-0.8.0-s8-c13` from `origin/release-0.8.0` once #289 is merged; PR into `release-0.8.0`. #292 (S8-C12) may touch the same callers: whichever merges later rebases.
