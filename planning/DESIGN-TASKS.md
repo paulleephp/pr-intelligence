@@ -174,6 +174,6 @@ IDs only, following `lib/diff/util/legacy-rule-ids.ts`; the three retired rows i
 ## D33. "Ask Claude" design refresh (Sprint 8, before S7-T4) (galbi, S); scope from the user, 2026-12-28 — merged (#280, 2026-12-28)
 Brief: `planning/SPRINT8.md`, "Ask Claude in v0.8", D33.
 
-## D34. "Ask Claude": a place for "Line not found in the diff" (galbi, XS; before S7-T4); asked by the user, 2026-12-28
+## D34. "Ask Claude": a place for "Line not found in the diff" (galbi, XS; before S7-T4); asked by the user, 2026-12-28 — **merged (#284, 2026-12-29)**
 A new outcome, `line-not-found`: "Ask Claude" can't locate the finding's line in the patch (a safety net for a mismatch between our two readers of the same patch; not GitHub leaving changes out, as first written here), so it can't be sent. It isn't a security exclusion and wasn't left out on purpose. Give it a place in `design/ai-assessment.html` and `design/ai-states.html`: a row label "Line not found in the diff" with the sentence "We couldn't find its line in the patch GitHub sent." (user, 2026-12-28), in an existing "Not sent" group whose heading stays true, or a group of its own; propose which in the PR. Copy claims only what the tool does. Branch `release-0.8.0-d34` from `origin/release-0.8.0`.
 
