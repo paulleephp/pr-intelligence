@@ -125,5 +125,5 @@ These are also in `docs/DESIGN-DECISIONS.md` ("Planned features").
 
 Work is split into tasks for coder, tester and reviewer agents, each with acceptance criteria (see AGENTS.md).
 
-- **Backend:** the coder builds the analysis with deterministic rule-based detection; the tester covers every detection rule and the severity aggregation with unit tests; the reviewer checks against CODER.md and GUIDE.md.
+- **Backend:** the coder builds the analysis with deterministic rule-based detection; the tester covers every detection rule and the severity aggregation with unit tests; the reviewer checks against the brief, the spec and CODER.md.
 - **Frontend:** the coder builds React + Tailwind components; the tester covers rendering logic with unit and integration tests.
