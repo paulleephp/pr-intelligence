@@ -2,10 +2,12 @@
  * Finding names assigned a hard-coded value (S7-T23, lib/diff/util/assigned-names.ts with
  * ASSIGNED_NAME): what the R03 name rules check. A type alias isn't a secret. The rules:
  * rules.R03.name-data.test.ts.
+ * Since S8-C12 a name gives no R03 finding: these checks serve only "Ask Claude"'s scan, so the
+ * tests here run them through detectAnySecret (anySecretFindings). "flags" means that scan finds it.
  */
 import { describe, expect, it } from 'vitest'
 import { findAssignedNames } from '@/lib/diff/util/assigned-names'
-import { secretFindings } from './fixtures/rules'
+import { anySecretFindings } from './fixtures/rules'
 
 const names = (line: string) => findAssignedNames(line).map(({ name }) => name)
 
@@ -68,7 +70,7 @@ describe('findAssignedNames', () => {
 
 describe('R03 on whole lines (S7-T23)', () => {
   const ruleNames = (line: string) =>
-    secretFindings(line).map((finding) =>
+    anySecretFindings(line).map((finding) =>
       finding.message.replace('Potential secret detected: ', ''),
     )
 
@@ -86,7 +88,7 @@ describe('R03 on whole lines (S7-T23)', () => {
     'type GithubToken = "abcd1234" | "efgh5678";',
     'export type Password = "hunter2xyz";',
   ])("doesn't flag a type alias: %s", (line) => {
-    expect(secretFindings(line)).toEqual([])
+    expect(anySecretFindings(line)).toEqual([])
   })
 
   it("doesn't flag slack_b.x_token as a Slack token", () => {

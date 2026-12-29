@@ -4,6 +4,7 @@
 import { getCategoryReport } from '@/lib/diff/categorize'
 import { getCodeReport } from '@/lib/diff/code'
 import { analyzeDiff } from '@/lib/diff/core'
+import { detectAnySecret } from '@/lib/diff/secret'
 import { parsePatch } from '@/lib/diff/util/parse-patch'
 import type { PRFileStatus } from '@/lib/types/diff/file'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
@@ -94,6 +95,16 @@ export const secretFindings = (line: string, filename = 'src/a.ts') =>
   analyzeDiff([file({ filename, patch: `@@ -0,0 +1 @@\n+${line}` })]).aggregate.findings.filter(
     (p) => p.ruleId === 'R03',
   )
+
+/**
+ * What the secret checks find on one added line, the secret-sounding names included: since
+ * S8-C12 not an R03 finding, but what "Ask Claude" holds back (detectAnySecret, hasAnySecret).
+ * A list, like secretFindings: empty, or the first check's match.
+ */
+export const anySecretFindings = (line: string, filename = 'src/a.ts') => {
+  const found = detectAnySecret(parsePatch(`@@ -0,0 +1 @@\n+${line}`), filename)
+  return found ? [found] : []
+}
 
 /** Fixture folders (fixture/ or fixtures/, anywhere) count as test paths (decision 2026-11-22). */
 export const FIXTURE_PATHS = [

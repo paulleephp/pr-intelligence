@@ -2,13 +2,15 @@
  * R03 - keyword names (KEYWORD_RULES in lib/diff/constants/secret/rules.ts): the cases decided
  * in P1 (PR #34, planning/POLISH-TASKS.md) and the documented limits (docs/KNOWN-LIMITATIONS.md,
  * "Passwords, API keys and SSH keys found by name"). The main cases: rules.R03.keyword-names.test.ts.
+ * Since S8-C12 a name gives no R03 finding: these checks serve only "Ask Claude"'s scan, so the
+ * tests here run them through detectAnySecret (anySecretFindings). "flags" means that scan finds it.
  */
 import { describe, expect, it } from 'vitest'
-import { secretFindings } from './fixtures/rules'
+import { anySecretFindings } from './fixtures/rules'
 
 /** [ruleId, severity, message] of each R03 finding for one added line. */
 const found = (line: string, filename = 'src/a.ts') =>
-  secretFindings(line, filename).map((p) => [p.ruleId, p.severity, p.message])
+  anySecretFindings(line, filename).map((p) => [p.ruleId, p.severity, p.message])
 
 const PASSWORD_FINDING = ['R03', 'critical', 'Potential password detected: password']
 

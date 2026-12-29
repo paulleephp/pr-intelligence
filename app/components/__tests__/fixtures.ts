@@ -1,4 +1,5 @@
 import { mockPRMetadataSuccess } from '@/app/__tests__/fixtures'
+import { FAKE } from '@/lib/__tests__/fixtures/rules'
 import { analyzeDiff, summarizePr } from '@/lib/diff/core'
 import { buildAskClaude, toPreview } from '@/lib/llm/ask-claude'
 import type { ChangedFile, PRAnalysisResponse } from '@/lib/types/pr/metadata'
@@ -46,7 +47,8 @@ const changed = (
 
 /** One file per severity level, plus one clean file. */
 export const FILES = {
-  critical: changed('src/config.ts', '+const github_token = "abcd1234";', {
+  // R03 reports token formats only since S8-C12, so the name holds a real-looking token.
+  critical: changed('src/config.ts', `+const github_token = "${FAKE.ghp}";`, {
     additions: 10,
     deletions: 2,
   }),

@@ -5,13 +5,15 @@
  * must end the name (private_key needn't), and a public key value isn't flagged. Private key
  * blocks are caught by their header (PRIVATE_KEY, rules.R03.formats.test.ts). How a keyword name
  * is matched: rules.R03.keyword-names.test.ts.
+ * Since S8-C12 a name gives no R03 finding: these checks serve only "Ask Claude"'s scan, so the
+ * tests here run them through detectAnySecret (anySecretFindings). "flags" means that scan finds it.
  */
 import { describe, expect, it } from 'vitest'
-import { secretFindings } from './fixtures/rules'
+import { anySecretFindings } from './fixtures/rules'
 
 /** [ruleId, severity, message] of each R03 finding for one added line. */
 const found = (line: string, filename = 'src/a.ts') =>
-  secretFindings(line, filename).map((p) => [p.ruleId, p.severity, p.message])
+  anySecretFindings(line, filename).map((p) => [p.ruleId, p.severity, p.message])
 
 const SSH_FINDING = ['R03', 'critical', 'Potential SSH key detected']
 

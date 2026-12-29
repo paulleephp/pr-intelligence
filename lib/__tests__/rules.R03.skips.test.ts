@@ -1,10 +1,17 @@
 /**
- * R03 - secrets: what R03 deliberately skips. Lines with a low-risk word (LOW_RISK_LINE: test,
- * mock, demo, example, todo, fixme) outside a trailing comment, and name rules in test paths
- * (isTestPath). Code: lib/diff/secret.ts. The rest of R03 is in rules.R03.*.test.ts.
+ * R03 - secrets: what the checks deliberately skip. Lines with a low-risk word (LOW_RISK_LINE:
+ * test, mock, demo, example, todo, fixme) outside a trailing comment: a filter of the name checks,
+ * which since S8-C12 serve only "Ask Claude"'s scan (detectAnySecret); token formats ignore it.
+ * And R03 in test paths. Code: lib/diff/secret.ts. The rest of R03 is in rules.R03.*.test.ts.
  */
 import { describe, expect, it } from 'vitest'
-import { codeRuleIds, FAKE, FIXTURE_PATHS, secretFindings } from './fixtures/rules'
+import {
+  anySecretFindings,
+  codeRuleIds,
+  FAKE,
+  FIXTURE_PATHS,
+  secretFindings,
+} from './fixtures/rules'
 
 describe('R03 - low-risk line filter (test / mock / demo / example / todo / fixme)', () => {
   describe('only whole words count, not substrings', () => {
@@ -14,7 +21,7 @@ describe('R03 - low-risk line filter (test / mock / demo / example / todo / fixm
       ["attestation_api_key (contains 'test')", 'attestation_api_key = "abc123def456"'],
       ["demographics_password (contains 'demo')", 'demographics_password = "hunter2"'],
     ])('still flags %s', (_, line) => {
-      expect(secretFindings(line)).toHaveLength(1)
+      expect(anySecretFindings(line)).toHaveLength(1)
     })
   })
 
@@ -26,7 +33,7 @@ describe('R03 - low-risk line filter (test / mock / demo / example / todo / fixm
       ['db_password: demo'],
       ['mock_api_key = "abc123"'],
     ])('skips %s', (line) => {
-      expect(secretFindings(line)).toEqual([])
+      expect(anySecretFindings(line)).toEqual([])
     })
   })
 
@@ -34,26 +41,26 @@ describe('R03 - low-risk line filter (test / mock / demo / example / todo / fixm
   it.each(['password = "hunter2" // TODO rotate', 'api_key = "a1b2c3d4e5f6" // FIXME move to env'])(
     'flags a real secret with a low-risk word only in a comment: %s',
     (line) => {
-      expect(secretFindings(line)).toHaveLength(1)
+      expect(anySecretFindings(line)).toHaveLength(1)
     },
   )
 })
 
 describe('R03 - low-risk filter and trailing comments', () => {
   it('still skips a line that is entirely a comment', () => {
-    expect(secretFindings('// TODO: client_secret = "abcd1234"')).toEqual([])
+    expect(anySecretFindings('// TODO: client_secret = "abcd1234"')).toEqual([])
   })
 
   it('still skips a low-risk word in the code part', () => {
-    expect(secretFindings('const mock_secret = "abcd1234"; // real one is in vault')).toEqual([])
+    expect(anySecretFindings('const mock_secret = "abcd1234"; // real one is in vault')).toEqual([])
   })
 
   it('flags a secret whose only low-risk word is in a trailing comment', () => {
-    expect(secretFindings('client_secret = "abcd1234" // test fixture')).toHaveLength(1)
+    expect(anySecretFindings('client_secret = "abcd1234" // test fixture')).toHaveLength(1)
   })
 
   it('does not mistake a quoted // for a comment', () => {
-    expect(secretFindings('api_key = "abc //123def" // demo')).toHaveLength(1)
+    expect(anySecretFindings('api_key = "abc //123def" // demo')).toHaveLength(1)
   })
 })
 
@@ -88,10 +95,12 @@ describe('R03 - test paths', () => {
     },
   )
 
-  it("still reports the same 'test fixture' line outside a test path", () => {
-    expect(
-      secretFindings('client_secret = "abcd1234" // test fixture', 'src/config.ts'),
-    ).toHaveLength(1)
+  // S8-C12: a name is no R03 finding anywhere; "Ask Claude" still holds the line back.
+  it("doesn't report the same 'test fixture' line outside a test path either", () => {
+    const line = 'client_secret = "abcd1234" // test fixture'
+
+    expect(secretFindings(line, 'src/config.ts')).toEqual([])
+    expect(anySecretFindings(line, 'src/config.ts')).toHaveLength(1)
   })
 
   // Fixtures also count as tests for file type and R05 (shared TEST_PATHS): see rules.R05.test.ts.

@@ -3,9 +3,11 @@
  * literal counts and variables, calls and type annotations don't. Code: lib/diff/secret.ts and
  * GENERIC_SECRET_RULE in lib/diff/constants/secret/rule-builders.ts. The rest of R03 is in
  * rules.R03.*.test.ts.
+ * Since S8-C12 a name gives no R03 finding: these checks serve only "Ask Claude"'s scan, so the
+ * tests here run them through detectAnySecret (anySecretFindings). "flags" means that scan finds it.
  */
 import { describe, expect, it } from 'vitest'
-import { secretFindings } from './fixtures/rules'
+import { anySecretFindings } from './fixtures/rules'
 
 describe('R03 - catch-all *_secret rule (GENERIC_SECRET)', () => {
   it.each([
@@ -15,7 +17,7 @@ describe('R03 - catch-all *_secret rule (GENERIC_SECRET)', () => {
     ["secret: 'abcd1234',"],
     ['secret = `abcd1234`'],
   ])('flags a quoted value in code: %s', (line) => {
-    const findings = secretFindings(line)
+    const findings = anySecretFindings(line)
 
     expect(findings).toHaveLength(1)
     expect(findings[0]).toMatchObject({
@@ -32,7 +34,7 @@ describe('R03 - catch-all *_secret rule (GENERIC_SECRET)', () => {
     ['src/client.ts', 'this.client_secret = client_secret;'],
     ['src/a.js', 'const secret = token;'],
   ])('does not flag a variable passed as the value in %s: %s', (filename, line) => {
-    expect(secretFindings(line, filename)).toEqual([])
+    expect(anySecretFindings(line, filename)).toEqual([])
   })
 
   // Regression: in JS/TS a `$` inside quotes is plain text (only `${...}` reads a variable), so a
@@ -42,14 +44,14 @@ describe('R03 - catch-all *_secret rule (GENERIC_SECRET)', () => {
     ['src/a.js', "const client_secret = '$uperS3cretValue';"],
     ['src/config.ts', '  client_secret: "$uperS3cretValue",'],
   ])('flags a quoted literal starting with $ in %s: %s', (filename, line) => {
-    expect(secretFindings(line, filename)).toHaveLength(1)
+    expect(anySecretFindings(line, filename)).toHaveLength(1)
   })
 
   it.each([
     ['jwt_secret', 'jwt_secret = "abcd1234"', 'JWT_SECRET'],
     ['aws_secret', 'aws_secret = "abcd1234"', 'AWS_SECRET'],
   ])('lets the specific rule name %s win over GENERIC_SECRET', (_, line, name) => {
-    expect(secretFindings(line)[0].message).toContain(name)
+    expect(anySecretFindings(line)[0].message).toContain(name)
   })
 
   // Regression (P1, PR #34): the rule now shares the keyword rules' assignment forms
@@ -59,13 +61,13 @@ describe('R03 - catch-all *_secret rule (GENERIC_SECRET)', () => {
     ['a bracket key', 'config["client_secret"] = "abcd1234";'],
     ['??=', 'opts.client_secret ??= "abcd1234";'],
   ])('flags %s: %s', (_, line) => {
-    expect(secretFindings(line).map((p) => p.message)).toEqual([
+    expect(anySecretFindings(line).map((p) => p.message)).toEqual([
       'Potential secret detected: GENERIC_SECRET',
     ])
   })
 
   it("doesn't flag an interface member typed as a union of literals", () => {
-    expect(secretFindings('  client_secret: "plain" | "hashed";')).toEqual([])
+    expect(anySecretFindings('  client_secret: "plain" | "hashed";')).toEqual([])
   })
 
   // Decided in P6 (user, PR #55): a name right after `type ` is a type alias, as for the keyword and
@@ -73,12 +75,12 @@ describe('R03 - catch-all *_secret rule (GENERIC_SECRET)', () => {
   it.each(['type aws_secret = "abcdefg"', 'type client_secret = "abcdefg"'])(
     "doesn't flag the type alias %s",
     (line) => {
-      expect(secretFindings(line)).toEqual([])
+      expect(anySecretFindings(line)).toEqual([])
     },
   )
 
   it('still flags the same name without `type`', () => {
-    expect(secretFindings('const client_secret = "abcdefg"').map((p) => p.message)).toEqual([
+    expect(anySecretFindings('const client_secret = "abcdefg"').map((p) => p.message)).toEqual([
       'Potential secret detected: GENERIC_SECRET',
     ])
   })
@@ -98,7 +100,7 @@ describe('R03 - catch-all *_secret rule (GENERIC_SECRET)', () => {
       ['a longer word starting with secret', 'secretary: "Jane Doe"'],
       ['a comparison', 'if (secret == "abcd") {}'],
     ])('%s', (_, line) => {
-      expect(secretFindings(line)).toEqual([])
+      expect(anySecretFindings(line)).toEqual([])
     })
   })
 
@@ -112,6 +114,6 @@ describe('R03 - catch-all *_secret rule (GENERIC_SECRET)', () => {
     // biome-ignore lint/suspicious/noTemplateCurlyInString: diff text containing a JS template literal.
     ['secret: `${prefix}-abcd`'],
   ])('does not flag a secret read from code: %s', (line) => {
-    expect(secretFindings(line)).toEqual([])
+    expect(anySecretFindings(line)).toEqual([])
   })
 })

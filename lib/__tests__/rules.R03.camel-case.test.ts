@@ -4,16 +4,18 @@
  * client_Secret), so the snake_case rules match them. Values aren't split. Only JS/TS files are
  * scanned (S7-T22). Code: lib/diff/util/split-camel-case.ts and lib/diff/secret.ts. The rest of
  * R03 is in rules.R03.*.test.ts.
+ * Since S8-C12 a name gives no R03 finding: these checks serve only "Ask Claude"'s scan, so the
+ * tests here run them through detectAnySecret (anySecretFindings). "flags" means that scan finds it.
  */
 import { describe, expect, it } from 'vitest'
 import { splitCamelCase } from '@/lib/diff/util/split-camel-case'
-import { secretFindings } from './fixtures/rules'
+import { anySecretFindings } from './fixtures/rules'
 
 const VALUE = '"abcd1234efgh5678"'
 
 /** [severity, message] of each R03 finding for one added line. */
 const found = (line: string, filename = 'src/a.ts') =>
-  secretFindings(line, filename).map((p) => [p.severity, p.message])
+  anySecretFindings(line, filename).map((p) => [p.severity, p.message])
 
 const secret = (name: string) => [['critical', `Potential secret detected: ${name}`]]
 

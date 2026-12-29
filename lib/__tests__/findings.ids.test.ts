@@ -56,14 +56,10 @@ const MIXED: ChangedFile[] = [
 const idsOf = (...files: ChangedFile[]) => analyzeDiff(files).aggregate.findings.map((f) => f.id)
 
 describe('finding ids', () => {
-  // Decided 2026-11-24 (PR #21): R03 gets lines, because one file can have four R03 findings.
-  it('gives the four R03 findings in one file four different ids', () => {
-    expect(idsOf(FOUR_SECRETS)).toEqual([
-      'R03:src/config.ts:2',
-      'R03:src/config.ts:3',
-      'R03:src/config.ts:4',
-      'R03:src/config.ts:5',
-    ])
+  // Decided 2026-11-24 (PR #21): R03 ids have lines. Since S8-C12 R03 runs the token formats only,
+  // so a file has one R03 finding, at the token's line; the three name-only lines give none.
+  it("gives a file's one R03 finding the line of its token", () => {
+    expect(idsOf(FOUR_SECRETS)).toEqual(['R03:src/config.ts:2'])
   })
 
   it("builds every id from the finding's rule, file and line", () => {

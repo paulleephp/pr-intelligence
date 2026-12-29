@@ -125,7 +125,7 @@ describe('every rule runs on JS/TS files only (S7-T22)', () => {
   it.each([
     ['src/a.ts', `const k = "${FAKE.ghp}";`],
     ['src/a.js', `const k = '${FAKE.awsAccessKey}';`],
-    ['src/config.mjs', 'export const DB_PASSWORD = "supersecret";'],
+    ['src/config.mjs', `export const STRIPE_KEY = "${FAKE.stripeLive}";`],
   ])('still gives R03 for %s: %s', (filename, line) => {
     expect(analysisOf(filename, `+${line}`).aggregate.findings.map((p) => p.ruleId)).toEqual([
       'R03',

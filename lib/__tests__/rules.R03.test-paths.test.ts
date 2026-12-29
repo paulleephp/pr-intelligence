@@ -1,11 +1,11 @@
 /**
- * R03 in test and fixture paths (S7.2-T24, the user, 2026-12-25): only the value rules run, which
- * know a secret by its format, with no placeholder-word skip. Names with a quoted value and the
- * apiKey, password and ssh scans report nothing there. Outside test paths nothing changes.
+ * R03 in test and fixture paths: the value rules know a secret by its format, with no
+ * placeholder-word skip, and report it there as anywhere (S7.2-T24). Since S8-C12 the name checks
+ * report nothing in any file, so a test path is no different from src/.
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
-import { FAKE, file, secretFindings } from './fixtures/rules'
+import { anySecretFindings, FAKE, file, secretFindings } from './fixtures/rules'
 
 const TEST_FILE = 'src/__tests__/client.test.ts'
 const FIXTURE_FILE = 'src/fixtures/keys.ts'
@@ -44,15 +44,17 @@ describe('R03 value rules in test paths', () => {
   })
 })
 
-describe('R03 name rules and other scans in test paths', () => {
+describe('R03 name checks in test paths and src/', () => {
+  // The name checks still match these: "Ask Claude" holds them back (detectAnySecret).
   it.each([
     ['a password', "password: 'hunter2'"],
     ['an api key', 'const apiKey = "a1b2c3d4e5f6";'],
     ['a client secret', 'client_secret = "abcd1234"'],
     ['an ssh key name', 'const ssh_key = "abcd1234";'],
-  ])('skip %s in a test file, flag it in src/', (_, line) => {
+  ])('report %s nowhere, in a test file or in src/ (S8-C12)', (_, line) => {
     expect(secretFindings(line, TEST_FILE)).toEqual([])
-    expect(secretFindings(line, 'src/config.ts')).toHaveLength(1)
+    expect(secretFindings(line, 'src/config.ts')).toEqual([])
+    expect(anySecretFindings(line, 'src/config.ts')).toHaveLength(1)
   })
 
   // "test" before a digit counts as the placeholder word, so this is skipped in src/ as well.

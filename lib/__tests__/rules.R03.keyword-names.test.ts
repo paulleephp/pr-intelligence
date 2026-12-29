@@ -4,14 +4,16 @@
  * (PR #34) a keyword counts only in a key or variable name that is assigned a literal: quoted in
  * code. Only JS/TS files are scanned (S7-T22). Decided edge cases:
  * rules.R03.keyword-decisions.test.ts.
+ * Since S8-C12 a name gives no R03 finding: these checks serve only "Ask Claude"'s scan, so the
+ * tests here run them through detectAnySecret (anySecretFindings). "flags" means that scan finds it.
  */
 import { describe, expect, it } from 'vitest'
 import { API_KEY_PATTERNS, PASSWORD_PATTERNS, SSH_PATTERNS } from '@/lib/diff/constants/patterns'
-import { secretFindings } from './fixtures/rules'
+import { anySecretFindings } from './fixtures/rules'
 
 /** [ruleId, severity, message] of each R03 finding for one added line. */
 const found = (line: string, filename = 'src/a.ts') =>
-  secretFindings(line, filename).map((p) => [p.ruleId, p.severity, p.message])
+  anySecretFindings(line, filename).map((p) => [p.ruleId, p.severity, p.message])
 
 describe('R03 - keywords count only in a name assigned a literal (P1)', () => {
   // Regression (P1, PR #34): every added line containing a keyword was reported as a critical

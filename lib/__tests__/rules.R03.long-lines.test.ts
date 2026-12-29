@@ -4,15 +4,17 @@
  * A quoted value ends at its closing quote or at the end of the cut line. Code: lib/diff/secret.ts,
  * lib/diff/constants/secret/line-filters.ts (the 300-character cut) and literals.ts (quoted
  * values). The rest of R03 is in rules.R03.*.test.ts.
+ * Since S8-C12 a name gives no R03 finding: these checks serve only "Ask Claude"'s scan, so the
+ * tests here run them through detectAnySecret (anySecretFindings). "flags" means that scan finds it.
  */
 import { describe, expect, it } from 'vitest'
-import { getSecretsReport } from '@/lib/diff/secret'
+import { detectAnySecret, getSecretsReport } from '@/lib/diff/secret'
 import { parsePatch } from '@/lib/diff/util/parse-patch'
-import { FAKE, secretFindings } from './fixtures/rules'
+import { anySecretFindings, FAKE } from './fixtures/rules'
 
 /** [ruleId, severity, message] of each R03 finding for one added line. */
 const found = (line: string, filename = 'src/a.ts') =>
-  secretFindings(line, filename).map((p) => [p.ruleId, p.severity, p.message])
+  anySecretFindings(line, filename).map((p) => [p.ruleId, p.severity, p.message])
 
 const finding = (message: string) => ['R03', 'critical', message]
 const PASSWORD = 'Potential password detected: password'
@@ -39,8 +41,11 @@ describe('R03 - long lines (P5)', () => {
     )
     const start = performance.now()
 
+    // The name rules run only in "Ask Claude"'s scan since S8-C12 (detectAnySecret).
     for (const line of lines) {
-      getSecretsReport({ hunks: parsePatch(`@@ -0,0 +1 @@\n+${line}`), filename: 'src/a.ts' })
+      const hunks = parsePatch(`@@ -0,0 +1 @@\n+${line}`)
+      getSecretsReport({ hunks, filename: 'src/a.ts' })
+      detectAnySecret(hunks, 'src/a.ts', true)
       const elapsed = performance.now() - start
       expect(elapsed, `after ${line.length} chars`).toBeLessThan(1_000)
     }
