@@ -36,6 +36,8 @@ type SourceNames = Map<string, number>
 // a file with many of them stays linear (kimchi, #289).
 const sourceNames = (hunks: DiffHunks): SourceNames => {
   const names: SourceNames = new Map()
+  // Adds each identifier the line assigns from a source to `names`, keeping the earliest position
+  // seen for it: `const target = decodeURI(h)` at line 4 records target → 4.
   const record = (line: string, position: number): void => {
     const assignments = line.matchAll(IDENTIFIER_ASSIGNMENT)
     for (const { groups } of assignments) {
