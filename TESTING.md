@@ -200,7 +200,7 @@ vi.mock("@octokit/rest", () => ({ Octokit: mockOctokit }));
 
 ## Path Alias Pitfalls
 
-`tsconfig.json` resolves `@/foo` to `./foo`, then `./app/foo`, `./lib/foo`, `./types/foo` (first match). `vitest.config.ts` resolves it to `./foo` only. So `@/types/github/errors` type-checks (tsc finds `lib/types/github/errors.ts`) but fails at runtime in Vitest. Type-only imports get erased, which hides the problem.
+`@/foo` means `./foo` from the repo root everywhere: `tsconfig.json`, Vite and `vitest.config.ts` agree (S8-C11, #290). So `@/types/…` is the root `types/` folder, and types under `lib/types/` are imported as `@/lib/types/…`; a wrong path now fails `tsc`.
 
 **In tests, always use full paths**: `@/lib/types/...`, `@/lib/github/...`. The GitHub layer has no barrel file: import from `@/lib/github/client`, `@/lib/github/errors` or `@/lib/github/pr-metadata/get`.
 

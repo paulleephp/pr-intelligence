@@ -15,7 +15,7 @@
 - Good: Extract to `types/github.ts` as `interface PRLabel { ... }` and import it
 - This includes function parameters, JSX props, and variable declarations
 - Types for `lib/<path>.ts` go in `lib/types/<path>.ts`, mirroring the folder structure (e.g. `AggregateArgs` for `lib/diff/aggregator.ts` lives in `lib/types/diff/aggregator.ts`)
-- There are two type folders: `lib/types/` and the root `types/` (holds `types/pr/metdata.ts`, misspelled, and `types/ui/report.ts`). tsconfig resolves `@/types/...` against both. Put new backend types in `lib/types/`; don't merge the folders or rename `metdata.ts` until asked, since tests import from both
+- There are two type folders: `lib/types/` and the root `types/` (holds `types/pr/metdata.ts`, misspelled, and `types/ui/report.ts`). `@/` always means the repo root (tsconfig and Vite agree since S8-C11, #290), so `@/types/...` is the root folder and `@/lib/types/...` the other. Put new backend types in `lib/types/`; don't merge the folders or rename `metdata.ts` until asked, since tests import from both
 
 ### 3. Constants - Numeric and String Values
 
