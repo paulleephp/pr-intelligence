@@ -15,7 +15,7 @@ const refusalResponse = (reason: AskClaudeReason): Response => {
   return Response.json(body, { status: HTTP_STATUS.BAD_REQUEST })
 }
 
-export async function GET(request: Request): Promise<Response> {
+export async function askClaudeRoute(request: Request): Promise<Response> {
   const parsed = getPRUrlParam(request)
   if (parsed instanceof Response) return parsed
 
