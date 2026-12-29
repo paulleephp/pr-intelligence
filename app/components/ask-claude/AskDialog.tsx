@@ -1,0 +1,116 @@
+import { useEffect, useId, useRef } from 'react'
+import type { AskDialogProps } from '@/types/ui/ask-claude'
+import { pluralize } from '../_lib/format'
+import { MaskIcon } from '../icons/MaskIcon'
+import { AI_HEADING, CTA, SECONDARY, SMALL_TEXT } from './styles'
+
+// D33: a native modal, a little narrower than a phone at most, on a dimmed page.
+const DIALOG =
+  'm-auto w-[min(32rem,calc(100vw-32px))] rounded-card border border-border bg-card p-0 text-primary shadow-float backdrop:bg-[rgb(12_53_41/45%)]'
+
+const OPEN_CLAUDE_PENDING = 'Getting the prompt…'
+
+const summaryFor = (sentCount: number, longPrompt: boolean): string => {
+  const findings = pluralize(sentCount, 'finding')
+  if (longPrompt) {
+    return `We'll copy a prompt with ${findings} and our instructions, then open Claude with an empty message for you to paste it into. You paste the prompt into Claude; it's sent as a message only when you press send. Claude answers on your own Claude plan.`
+  }
+  return `We'll copy a prompt with ${findings} and our instructions, then open Claude with it filled in. The link carries the prompt to Claude; it's sent as a message only when you press send. Claude answers on your own Claude plan.`
+}
+
+function OpenClaude({ claudeUrl, onConfirm }: Pick<AskDialogProps, 'claudeUrl' | 'onConfirm'>) {
+  if (!claudeUrl) {
+    return (
+      <button type="button" disabled className={`${CTA} cursor-not-allowed opacity-70`}>
+        {OPEN_CLAUDE_PENDING}
+      </button>
+    )
+  }
+  // A real link, so the browser opens the tab itself; the click also copies the prompt.
+  return (
+    <a
+      href={claudeUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={onConfirm}
+      className={CTA}
+    >
+      <span>Open Claude</span>
+      <MaskIcon src="/images/icons/external-dark.svg" className="size-4" />
+      <span className="sr-only">(opens in a new tab)</span>
+    </a>
+  )
+}
+
+/**
+ * "Ask Claude about this PR?" (D33): opened with showModal(), so focus stays inside and Esc
+ * cancels. Focus starts on Cancel; a click outside the box cancels too.
+ */
+export function AskDialog({
+  open,
+  sentCount,
+  longPrompt,
+  prompt,
+  claudeUrl,
+  onConfirm,
+  onClose,
+}: AskDialogProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const cancelRef = useRef<HTMLButtonElement>(null)
+  const titleId = useId()
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog) return
+    if (open && !dialog.open) {
+      dialog.showModal()
+      cancelRef.current?.focus()
+    }
+    if (!open && dialog.open) dialog.close()
+  }, [open])
+
+  // The padding is on the inner box, so a click on the dialog element itself is on the backdrop.
+  // Esc is the keyboard's way out, built into the modal.
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog) return
+    const closeOnBackdrop = (event: globalThis.MouseEvent) => {
+      if (event.target === dialog) onClose()
+    }
+    dialog.addEventListener('click', closeOnBackdrop)
+    return () => dialog.removeEventListener('click', closeOnBackdrop)
+  }, [onClose])
+
+  return (
+    <dialog ref={dialogRef} aria-labelledby={titleId} className={DIALOG} onClose={onClose}>
+      <div className="grid gap-3 p-4 min-[641px]:p-6">
+        <h2 id={titleId} className={AI_HEADING}>
+          Ask Claude about this PR?
+        </h2>
+        <p>{summaryFor(sentCount, longPrompt)}</p>
+        <ul className="grid list-disc gap-1.5 pl-5 text-secondary">
+          <li>
+            Included: the PR's title and description, a list of its JavaScript and TypeScript files,
+            and code from its changes, around the findings or in full for a small PR.
+          </li>
+          <li>
+            Left out: test files, migrations, <code className="font-mono">.env</code> and production
+            config files, and anything that looks like a secret.
+          </li>
+        </ul>
+        <p className={`text-secondary ${SMALL_TEXT}`}>Use Claude at your own risk.</p>
+        {prompt.kind === 'error' && (
+          <p role="alert" className="text-sev-critical">
+            {prompt.message}
+          </p>
+        )}
+        <div className="mt-1 flex flex-wrap justify-end gap-3 max-[640px]:*:flex-[1_1_100%]">
+          <button ref={cancelRef} type="button" onClick={onClose} className={SECONDARY}>
+            Cancel
+          </button>
+          {prompt.kind !== 'error' && <OpenClaude claudeUrl={claudeUrl} onConfirm={onConfirm} />}
+        </div>
+      </div>
+    </dialog>
+  )
+}
