@@ -1,5 +1,5 @@
-import type { ReviewLines, ReviewSize } from '@/types/diff/review-size'
-import type { ChangedFile } from '@/types/pr/metadata'
+import type { ReviewLines, ReviewSize } from '@/lib/types/diff/review-size'
+import type { ChangedFile } from '@/lib/types/pr/metadata'
 import { REVIEW_SIZE_BANDS } from './constants/review-size'
 import { JS_TS_FILE_PATTERN } from './regex/file'
 import { TRAILING_COMMA } from './regex/formatting'

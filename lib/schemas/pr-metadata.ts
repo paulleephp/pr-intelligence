@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { PR_STATUS_MAP } from '@/lib/shared/pr-status'
-import type { LatestRelease, RepositoryInfo } from '@/types/github/repository'
+import type { LatestRelease, RepositoryInfo } from '@/lib/types/github/repository'
 import type { PRMetadata } from '@/types/pr/metdata'
 import { countSchema } from './common'
 

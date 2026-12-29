@@ -1,5 +1,5 @@
 import type { Octokit } from '@octokit/rest'
-import type { RecordedResponse } from '@/types/github/e2e'
+import type { RecordedResponse } from '@/lib/types/github/e2e'
 import { readRecording, readRepoRecording } from './recordings.mjs'
 
 // With E2E_RECORDINGS=1 (local e2e runs only, S7-T30), every GitHub request is answered from

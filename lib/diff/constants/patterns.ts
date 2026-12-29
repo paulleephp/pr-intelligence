@@ -1,4 +1,4 @@
-import type { PatternSeverity } from '@/types/diff/pattern'
+import type { PatternSeverity } from '@/lib/types/diff/pattern'
 
 export const SEVERITY_SCORES: Record<PatternSeverity, number> = {
   low: 10,

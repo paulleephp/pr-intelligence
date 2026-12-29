@@ -1,4 +1,4 @@
-import type { DiffHunks } from '@/types/diff/hunk'
+import type { DiffHunks } from '@/lib/types/diff/hunk'
 import { FILE_HEADER, NEW_FILE_START, OLD_FILE_START } from '../regex/patch'
 
 const HUNK_HEADER = '@@'

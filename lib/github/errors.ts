@@ -1,6 +1,6 @@
 import { HTTP_STATUS } from '@/lib/constants'
-import type { GitHubRequestError, GitHubResponseHeaders } from '@/types/github/errors'
-import type { ErrorResponse } from '@/types/pr/metadata'
+import type { GitHubRequestError, GitHubResponseHeaders } from '@/lib/types/github/errors'
+import type { ErrorResponse } from '@/lib/types/pr/metadata'
 import { gitHubRetryAfter } from './budget'
 import {
   busyMessage,

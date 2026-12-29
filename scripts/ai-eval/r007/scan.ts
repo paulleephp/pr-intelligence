@@ -6,8 +6,8 @@ import { JS_TS_FILE_PATTERN } from '@/lib/diff/regex/file'
 import { getSecretsReport } from '@/lib/diff/secret'
 import { parsePatch } from '@/lib/diff/util/parse-patch'
 import { isTestPath } from '@/lib/diff/util/test-path'
-import type { DiffHunks } from '@/types/diff/hunk'
-import type { Pattern } from '@/types/diff/pattern'
+import type { DiffHunks } from '@/lib/types/diff/hunk'
+import type { Pattern } from '@/lib/types/diff/pattern'
 
 /** A changed file as GitHub's listFiles gives it; a file with no patch (binary, too big) is skipped. */
 export type SourceFile = { filename: string; patch?: string }

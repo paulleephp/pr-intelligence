@@ -5,9 +5,9 @@
 // - A check that is only added gives nothing, and neither does a moved line (matched by copy).
 // - The exception: an added decorator that opens a route to everyone (`@Public()`) takes the
 //   protection off it, so it's a "removed" finding, at its line in the new file.
-import type { MessageFn } from '@/types/diff/finding'
-import type { DiffHunks } from '@/types/diff/hunk'
-import type { AuthCheckChange, Pattern } from '@/types/diff/pattern'
+import type { MessageFn } from '@/lib/types/diff/finding'
+import type { DiffHunks } from '@/lib/types/diff/hunk'
+import type { AuthCheckChange, Pattern } from '@/lib/types/diff/pattern'
 import { AUTH_PATTERNS } from './change-detection'
 import {
   AUTH_CHECK_PATTERNS,
