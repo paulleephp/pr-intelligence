@@ -49,6 +49,7 @@ export function useAskClaude(report: PRReport, previewLongPrompt: boolean) {
   // A failed fetch is tried again on the next press; a fetched prompt is kept.
   const loadPrompt = useCallback((): Promise<Loaded> => {
     if (loadingRef.current) return loadingRef.current
+
     const controller = new AbortController()
     controllerRef.current = controller
     setPrompt({ kind: 'loading' })
@@ -78,6 +79,7 @@ export function useAskClaude(report: PRReport, previewLongPrompt: boolean) {
   const confirm = useCallback(() => {
     setDialogOpen(false)
     if (prompt.kind !== 'ready') return
+
     const promptIsLong = isLongPrompt(prompt.prompt.length)
     void copyText(prompt.prompt).then((copied) => {
       const blocked = promptIsLong && !copied
@@ -94,8 +96,10 @@ export function useAskClaude(report: PRReport, previewLongPrompt: boolean) {
       setStatus({ kind: 'error', message: loaded.message })
       return
     }
+
     setStatus(copied ? { kind: 'copied' } : { kind: 'copy-blocked' })
     if (!copied) return
+
     copiedTimerRef.current = setTimeout(() => setStatus({ kind: 'idle' }), COPIED_MS)
   }, [loadPrompt])
 
@@ -105,6 +109,7 @@ export function useAskClaude(report: PRReport, previewLongPrompt: boolean) {
       setStatus({ kind: 'error', message: loaded.message })
       return
     }
+
     const json = buildDownloadJson(report, loaded.prompt, loaded.promptVersion)
     downloadText(json, downloadFileName(report))
   }, [loadPrompt, report])

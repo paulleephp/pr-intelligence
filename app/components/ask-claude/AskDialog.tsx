@@ -15,6 +15,7 @@ const summaryFor = (sentCount: number, longPrompt: boolean): string => {
   if (longPrompt) {
     return `We'll copy a prompt with ${findings} and our instructions, then open Claude with an empty message for you to paste it into. You paste the prompt into Claude; it's sent as a message only when you press send. Claude answers on your own Claude plan.`
   }
+
   return `We'll copy a prompt with ${findings} and our instructions, then open Claude with it filled in. The link carries the prompt to Claude; it's sent as a message only when you press send. Claude answers on your own Claude plan.`
 }
 
@@ -26,6 +27,7 @@ function OpenClaude({ claudeUrl, onConfirm }: Pick<AskDialogProps, 'claudeUrl' |
       </button>
     )
   }
+
   // A real link, so the browser opens the tab itself; the click also copies the prompt.
   return (
     <a
@@ -62,6 +64,7 @@ export function AskDialog({
   useEffect(() => {
     const dialog = dialogRef.current
     if (!dialog) return
+
     if (open && !dialog.open) {
       dialog.showModal()
       cancelRef.current?.focus()
@@ -74,6 +77,7 @@ export function AskDialog({
   useEffect(() => {
     const dialog = dialogRef.current
     if (!dialog) return
+
     const closeOnBackdrop = (event: globalThis.MouseEvent) => {
       if (event.target === dialog) onClose()
     }

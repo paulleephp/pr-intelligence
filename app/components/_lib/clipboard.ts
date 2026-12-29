@@ -18,6 +18,7 @@ const writeLater = async (text: Promise<string>): Promise<void> => {
     await navigator.clipboard.writeText(await text)
     return
   }
+
   const item = new ClipboardItem({ [TEXT_TYPE]: toBlob(text) })
   await navigator.clipboard.write([item])
 }

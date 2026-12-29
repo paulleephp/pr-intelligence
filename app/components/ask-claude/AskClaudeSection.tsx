@@ -25,12 +25,15 @@ function AskStateCallout({ view }: { view: Exclude<AskView, { kind: 'ready' }> }
           body="The rule results above are complete. Nothing from this PR is sent to AI."
         />
       )
+
     case 'no-findings':
       return <AskCallout title="Nothing to send to Claude: the rules found nothing." />
+
     case 'all-deterministic':
       return (
         <AskCallout title="AI wouldn't add anything for this PR: all findings are deterministic" />
       )
+
     case 'held-back':
       return (
         <AskCallout
@@ -38,6 +41,7 @@ function AskStateCallout({ view }: { view: Exclude<AskView, { kind: 'ready' }> }
           body="Its findings are left out for security reasons, come from test files, name a file or the whole PR rather than a line of code, or have a line we couldn't find in the patch. The lists below show why for each one."
         />
       )
+
     case 'too-large':
       return (
         <AskCallout

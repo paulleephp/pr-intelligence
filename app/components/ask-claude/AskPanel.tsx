@@ -13,11 +13,14 @@ const HINT_ROW = `flex gap-2 text-secondary ${SMALL_TEXT}`
 // What happened after "Open Claude" (ai-states.html). Without the copy, it doesn't say "Copied".
 const openedLine = (status: AskStatus, longPrompt: boolean): string => {
   if (status.kind !== 'opened') return ''
+
   if (longPrompt) {
     return 'Copied. Claude is opening with an empty message: paste the prompt (⌘V or Ctrl+V), check it and press send.'
   }
+
   if (!status.copied)
     return 'Claude is opening with the prompt ready. Check it there and press send.'
+
   return 'Copied, and Claude is opening with the prompt ready. Check it there and press send. Nothing opened? Paste it into a new chat with Claude.'
 }
 
@@ -57,6 +60,7 @@ function AskProblem({ status }: { status: AskStatus }) {
       </div>
     )
   }
+
   if (status.kind === 'error') {
     return (
       <div role="alert">
@@ -64,6 +68,7 @@ function AskProblem({ status }: { status: AskStatus }) {
       </div>
     )
   }
+
   return null
 }
 

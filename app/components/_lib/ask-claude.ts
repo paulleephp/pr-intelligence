@@ -68,6 +68,7 @@ const labelFor = (
   secretFiles: Set<string>,
 ): string | undefined => {
   if (outcome !== 'excluded-file') return OUTCOME_LABEL[outcome]
+
   const hasSecret = filename !== undefined && secretFiles.has(filename)
   return hasSecret ? SECRETS_FILE_LABEL : NEVER_SENT_FILE_LABEL
 }
@@ -90,15 +91,19 @@ const findingsById = (findings: Pattern[]): Map<string, Pattern> => {
 // whole PR for R04.
 const describeLocation = (finding: Pattern | undefined, ruleId: string): string | undefined => {
   if (!finding) return ruleId === REVIEW_SIZE_RULE_ID ? WHOLE_PR_LABEL : undefined
+
   const { filename, line, oldLine } = finding
   if (line) return `${filename}:${line}`
+
   if (oldLine) return `${filename}, removed line ${oldLine}`
+
   return filename
 }
 
 // A sent finding shows what Claude is asked to judge (the user, 2026-12-29).
 const reasonFor = (ruleId: string, outcome: AskClaudeOutcome, reason: string): string => {
   if (outcome !== 'sent') return reason
+
   return ASK_CLAUDE_QUESTIONS[ruleId] ?? reason
 }
 
@@ -140,6 +145,7 @@ export const isLongPrompt = (promptChars: number): boolean => promptChars > MAX_
 // decides, not the rows: an R04-only PR is all deterministic.
 const unavailableView = (rows: AskRow[], totalFindings: number): AskView => {
   if (totalFindings === 0) return { kind: 'no-findings' }
+
   const allDeterministic = rows.every((row) => row.outcome === 'deterministic')
   return allDeterministic ? { kind: 'all-deterministic' } : { kind: 'held-back' }
 }
@@ -150,8 +156,11 @@ export const chooseView = (analysis: PRAnalysisResponse, rows: AskRow[]): AskVie
   const sentCount = rowsIn(rows, 'sent').length
 
   if (available) return { kind: 'ready', sentCount, longPrompt: isLongPrompt(promptChars) }
+
   if (reason === 'private-repo') return { kind: 'private' }
+
   if (reason === 'too-large') return { kind: 'too-large', sentCount, promptBytes }
+
   return unavailableView(rows, analysis.analysis.aggregate.totalFindings)
 }
 
@@ -161,6 +170,7 @@ export const formatKb = (bytes: number): string => `${Math.ceil(bytes / BYTES_PE
 /** The Claude link: the prompt in `q` up to MAX_LINK_CHARS, an empty chat above it. */
 export const buildClaudeUrl = (prompt: string): string => {
   if (isLongPrompt(prompt.length)) return CLAUDE_NEW_CHAT_URL
+
   // encodeURIComponent, not URLSearchParams: a space must arrive as %20, never as "+".
   return `${CLAUDE_NEW_CHAT_URL}?q=${encodeURIComponent(prompt)}`
 }
