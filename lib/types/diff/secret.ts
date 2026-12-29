@@ -17,12 +17,15 @@ export type DetectRiskyPatternsArg = {
   valuesOnly?: boolean
   /** Comment lines too: "Ask Claude" scans text as it will be sent (S7-T1). */
   withComments?: boolean
+  /** UI text under a secret-sounding name too: "Ask Claude" holds it back (S8-C9). */
+  withUiText?: boolean
 }
 
 export interface SecretLineContext {
   code: string
   type: SecretScanType
   valuesOnly?: boolean
+  withUiText?: boolean
 }
 
 export type SecretScanKind = 'name' | 'value'

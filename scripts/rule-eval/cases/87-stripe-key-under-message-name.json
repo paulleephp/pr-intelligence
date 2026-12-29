@@ -1,0 +1,14 @@
+{
+  "id": "stripe-key-under-message-name",
+  "description": "A live Stripe key under a name ending in a UI word",
+  "source": "realistic, written for S8-C9",
+  "expected": ["R007"],
+  "notes": "A known token format is flagged whatever name it is assigned to.",
+  "files": [
+    {
+      "filename": "src/billing/stripe.ts",
+      "status": "modified",
+      "patch": "@@ -1,0 +1,1 @@\n+const apiKeyMessage = 'sk_live_abcdefghijklmnop1234'"
+    }
+  ]
+}

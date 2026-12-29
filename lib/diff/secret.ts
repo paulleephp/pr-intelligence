@@ -23,6 +23,7 @@ import {
 import { splitCamelCase } from './util/split-camel-case'
 import { stripTrailingComment } from './util/strip-comment'
 import { isTestPath } from './util/test-path'
+import { isUiText } from './util/ui-text'
 
 const dataFnMap: Record<SecretScanType, GetHandlerFn> = {
   secret: getSecretFoundData,
@@ -61,18 +62,27 @@ export const detectPasswords = (hunks: DiffHunks, filename: string): Pattern | n
 export const detectSSHKeys = (hunks: DiffHunks, filename: string): Pattern | null =>
   detectRiskyPatterns({ hunks, filename, type: 'ssh' })
 
-/** "Ask Claude" (S7-T1): whether any scan matches an added line, comment lines included. */
+/**
+ * "Ask Claude" (S7-T1): whether any scan matches an added line, comment lines and UI text
+ * included, so it holds back everything it did before S8-C9.
+ */
 export const hasAnySecret = (hunks: DiffHunks, filename: string): boolean =>
   SECRET_SCAN_ORDER.some(
-    (type) => detectRiskyPatterns({ hunks, filename, type, withComments: true }) !== null,
+    (type) =>
+      detectRiskyPatterns({ hunks, filename, type, withComments: true, withUiText: true }) !== null,
   )
 
-const findNameMatch = ({ code, type }: SecretLineContext): string | null => {
+// UI text under a secret-sounding name isn't a secret (S8-C9, util/ui-text.ts). When every name
+// on the line holds UI text, the catch-all `*_secret` rule doesn't run either.
+const findNameMatch = ({ code, type, withUiText }: SecretLineContext): string | null => {
   const assignedNames = findAssignedNames(code)
+  const names = withUiText ? assignedNames : assignedNames.filter((name) => !isUiText(name))
   const rules = type === 'secret' ? SECRET_NAME_RULES : KEYWORD_RULES[type]
-  const rule = rules.find((nameRule) => assignedNames.some(nameRule.matches))
+  const rule = rules.find((nameRule) => names.some(nameRule.matches))
   if (rule) return rule.name
-  const isGenericSecret = type === 'secret' && GENERIC_SECRET_RULE.regex.test(code)
+
+  const onlyUiText = assignedNames.length > 0 && names.length === 0
+  const isGenericSecret = type === 'secret' && !onlyUiText && GENERIC_SECRET_RULE.regex.test(code)
   return isGenericSecret ? GENERIC_SECRET_RULE.name : null
 }
 
@@ -102,6 +112,7 @@ const detectRiskyPatterns = ({
   claimedLines = new Set<number>(),
   valuesOnly,
   withComments,
+  withUiText,
 }: DetectRiskyPatternsArg): Pattern | null => {
   const formatFn = dataFnMap[type]
 
@@ -111,7 +122,7 @@ const detectRiskyPatterns = ({
     }
     const scanned = line.slice(0, SECRET_SCAN_LINE_LIMIT)
     const code = withComments ? scanned.trim() : removeComments(scanned)
-    const match = code ? findMatch({ code, type, valuesOnly }) : null
+    const match = code ? findMatch({ code, type, valuesOnly, withUiText }) : null
     if (match) {
       claimedLines.add(index)
       return withLine(formatFn({ filename, pattern: match }), hunks.addedLineNumbers?.[index])

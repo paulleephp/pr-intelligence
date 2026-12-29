@@ -62,3 +62,8 @@ export const LITERAL_AFTER = verboseRegex`
   (?: ${QUOTED_VALUE} )    # a quoted value
   ${NOT_UNION}             # not a union of literal types
 `
+
+// Two or more words: a space between two non-space characters. R03's name rules skip such a value
+//   as UI text (S8-C9, util/ui-text.ts).
+//   Matches: `Your password`  Doesn't match: ` hunter2 `
+export const MULTI_WORD = /\S\s+\S/

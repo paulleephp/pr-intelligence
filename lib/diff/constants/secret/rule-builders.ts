@@ -27,7 +27,7 @@ export const GENERIC_SECRET_RULE: SecretScan = {
 }
 
 // In a named rule, `.` and `_` both join words: github.token is github_token.
-const withUnderscores = (name: string): string => name.replaceAll('.', '_')
+export const withUnderscores = (name: string): string => name.replaceAll('.', '_')
 
 // A rule with `parts` matches a name that contains one of them, after `.` becomes `_`:
 //   { parts: ['github_token'] } matches `config.github.token` (read as config_github_token).
