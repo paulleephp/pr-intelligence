@@ -6,7 +6,7 @@ import { firstUse, type LineHit } from './first-use'
 import { RISK_RULES, type RiskRuleId } from './risk-scoring'
 
 /** The rule's finding at an added line a rule matched (`hit`), quoting the match. */
-export const findingAt = (
+export const buildFindingObject = (
   { added, addedLineNumbers }: Pick<DiffHunks, 'added' | 'addedLineNumbers'>,
   filename: string,
   hit: LineHit,
@@ -44,5 +44,5 @@ export const findRegexFinding = (
         : (patterns.map((pattern) => pattern.exec(line)?.[0]).find(Boolean) ?? null),
     addedLineNumbers,
   )
-  return hit && findingAt({ added, addedLineNumbers }, filename, hit, ruleId, buildMessage)
+  return hit && buildFindingObject({ added, addedLineNumbers }, filename, hit, ruleId, buildMessage)
 }

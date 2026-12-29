@@ -15,7 +15,7 @@ import {
   UNSAFE_NAVIGATION_PATTERNS,
 } from './regex/navigation'
 import { firstUse } from './util/first-use'
-import { findingAt } from './util/regex-finding'
+import { buildFindingObject } from './util/regex-finding'
 
 const hasSource = (value: string): boolean =>
   ATTACKER_SOURCES.some((source) => value.includes(source)) ||
@@ -92,7 +92,7 @@ export const findUnsafeNavigation = (hunks: DiffHunks, filename: string): Patter
   const hit = firstUse(hunks.added, unsafeNavigationIn, hunks.addedLineNumbers)
   if (!hit) return null
 
-  return findingAt(
+  return buildFindingObject(
     hunks,
     filename,
     hit,
