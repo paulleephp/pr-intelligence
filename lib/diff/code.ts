@@ -6,9 +6,9 @@ import { findAuthCheckChanges } from './auth-checks'
 import { CRYPTO_ALGO_PATTERNS, PASSWORD_HASHING_PATTERNS } from './change-detection'
 import { findOpenCors } from './cors'
 import { findFailOpenCatch } from './fail-open'
+import { findUnsafeNavigation } from './navigation'
 import { DANGEROUS_CODE_PATTERNS } from './regex/dangerous-code'
 import { JWT_DECODE, JWT_UNVERIFIED_PATTERNS, JWT_VERIFY_CALL } from './regex/jwt'
-import { UNSAFE_NAVIGATION_PATTERNS } from './regex/navigation'
 import { LITERAL_STATE_OR_NONCE, OAUTH_REQUEST_PARAM } from './regex/oauth'
 import { SQL_FROM_STRINGS } from './regex/sql'
 import { TLS_CHECK_OFF_PATTERNS } from './regex/tls'
@@ -63,13 +63,7 @@ const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePattern
     'R06',
     (f, m) => `Insecure crypto algorithm detected in ${f}: "${m}"`,
   )
-  const unsafeNavigation = findRegexFinding(
-    hunks,
-    filename,
-    UNSAFE_NAVIGATION_PATTERNS,
-    'R09',
-    (f, m) => `Unsafe navigation: window.location assigned from a dynamic value in ${f}: "${m}"`,
-  )
+  const unsafeNavigation = findUnsafeNavigation(hunks, filename)
   const dangerousCodeCalls = findRegexFinding(
     hunks,
     filename,

@@ -31,7 +31,7 @@ const closingIndex = (
  */
 export const firstUse = (
   added: readonly string[],
-  matchOf: (line: string) => string | null,
+  matchOf: (line: string, index: number) => string | null,
   lineNumbers?: readonly number[],
 ): LineHit | null => {
   let firstImport: LineHit | null = null
@@ -44,7 +44,7 @@ export const firstUse = (
       index = (end ?? index) + 1
       continue
     }
-    const match = matchOf(line)
+    const match = matchOf(line, index)
     if (match !== null) {
       if (!IMPORT_LINE.test(line)) return { index, match }
       firstImport ??= { index, match }
