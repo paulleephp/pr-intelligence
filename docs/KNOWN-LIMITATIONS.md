@@ -10,6 +10,7 @@ Only JavaScript and TypeScript files are scanned. Other changed files (config, `
 
 ### R01, R08: path keywords
 
+- **R01 reads only the path, not the change (to be reimplemented; user, 2026-12-29).** Any edit to a file in an auth-named place is flagged, even a message, a redirect to `/` or a storage helper, and auth code in a file without a keyword in its path isn't flagged at all. Built for the proof of concept; R01 is to be rebuilt to judge what the change does.
 - A keyword counts at the start of a path segment, followed by a separator, a digit or a camelCase capital, so `author.ts` isn't flagged.
 - **Misses:** an all-caps acronym before a word (`SSOConfig.ts`, `AUTHProvider.ts`), `AccessControl.ts`, and for R08 only, route groups and mid-name words (`app/(security)/`, `useSecurity.ts`).
 - **False alarms:** camelCase names with a keyword (`sessionStorage.ts`, `loginIcon.tsx`); accepted by the user.
