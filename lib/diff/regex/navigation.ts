@@ -95,16 +95,16 @@ export const UNSAFE_NAVIGATION_PATTERNS: readonly RegExp[] = [
 // A bare `location = …` at the start of a statement, whose value isn't safe. It counts only when
 //   the value comes from a source an attacker controls (S8-C10, navigation.ts), so the value is
 //   captured. Not `==`, `x.location =`, `location.x =`, a key or `let location =`.
-//   Matches: `location = target` (value `target`)
+//   Matches: `location = target` (value `target`), and in `{ location = target }`
 //   Doesn't match: `let location = getCity()`, `this.location = x`, `location = "/home"`
 //   (rules.R09.test.ts)
 export const BARE_LOCATION_WRITE = verboseRegex`
-  (?: ^ | [;{}] )                # the start of the line, or after ; { or }
+  (?<= ^ | [;{}] )               # at the start of the line, or after ; { or } (not quoted)
   \s*
   location \s* = (?!=)           # location, assigned with =, not compared with ==
   ${UNSAFE_VALUE}
   \s*
-  (?<value> [^;]+ )              # the value, up to a ; (captured)
+  (?<value> [^;}]+ )             # the value, up to a ; or } (captured)
 `
 
 // The global location's parts that come from the URL, bare or with a global prefix.
@@ -138,11 +138,12 @@ export const BARE_IDENTIFIER = verboseRegex`
 
 // An identifier assigned a value, with an optional TypeScript type: what one step back looks for.
 //   Matches: `target` (value `decodeURI(h)`) in `const target: string = decodeURI(h)`
-//   Doesn't match: `target == x`, `obj.target = x`
+//   Doesn't match: `target == x`, `obj.target = x`, `target => decodeURI(x)`
 export const IDENTIFIER_ASSIGNMENT = verboseRegex('g')`
   (?<! [\w.$] )                  # the start of a name, not a property
   (?<name> [A-Za-z_$] [\w$]* )   # the identifier, captured
-  \s* (?: : [^=]+ )?             # an optional type
-  = (?!=)                        # assigned with =, not compared with ==
+  \s* (?: : [^=:]+ )?            # an optional type; it stops at the next : so a long line
+                                 #   is read once, not once per name
+  = (?! [=>] )                   # assigned with =, not == or an arrow =>
   (?<value> .* )                 # the rest of the line (captured)
 `
