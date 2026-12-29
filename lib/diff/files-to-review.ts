@@ -1,5 +1,9 @@
-import type { FileToReview, FileToReviewKind, MigrationChange } from '@/types/diff/files-to-review'
-import type { ChangedFile } from '@/types/pr/metadata'
+import type {
+  FileToReview,
+  FileToReviewKind,
+  MigrationChange,
+} from '@/lib/types/diff/files-to-review'
+import type { ChangedFile } from '@/lib/types/pr/metadata'
 import { LOCKFILES } from './constants/blast-radius'
 import { DEPENDENCY_MANIFEST_FILENAMES } from './constants/dependency'
 import {

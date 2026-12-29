@@ -1,4 +1,4 @@
-import type { ChangedFile } from '@/types/pr/metadata'
+import type { ChangedFile } from '@/lib/types/pr/metadata'
 import { ASSET_EXTENSIONS, LOCKFILES } from '../constants/blast-radius'
 import { PRFileStatus } from '../constants/file'
 import { SNAPSHOT_PATTERNS } from '../regex/blast-radius'

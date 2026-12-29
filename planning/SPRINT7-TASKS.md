@@ -199,7 +199,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 
 ## S7-T16. Due diligence: does AI assessment give meaningful insight? (boba + the user, M) — **closed: go (user, 2026-12-22)**, decided from the user's own check, without the study below; added by the user, 2026-12-06
 
-*Shipped or closed; brief trimmed (2026-12-26). Full text: `git show 99262e5:planning/SPRINT7-TASKS.md`.*
+*Shipped or closed; brief trimmed (2026-12-26). Full text: `git show 99262e5:planning/SPRINT7-TASKS.md`. Results write-up (Part 1, Part 2 prompts), deleted 2026-12-29: `git show 2c26fad:planning/AI-DUE-DILIGENCE.md`.*
 
 ## S7-T17. R015: `mailto:` and `tel:` literals are safe (boba, S) — **go (user, 2026-12-12)**; proposed by boba, 2026-12-08
 **Problem:** R015's safe targets are only relative paths, `?`, `#` and `http(s)://`, so any other string literal is flagged. `window.location.href = "mailto:support@example.com"` and `"tel:…"` are false alarms: they can't run script, and they're common.

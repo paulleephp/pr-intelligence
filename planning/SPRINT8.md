@@ -181,7 +181,7 @@ Where PR Intelligence differs from LLM review bots. Four short points in one ban
 - **Acceptance:** `pnpm run check`, `pnpm exec tsc --noEmit` and the server tests pass; `git grep 'function GET\|GET as'` under `server/` finds nothing.
 - Branch `release-0.8.0-s8-c8` from `origin/release-0.8.0` once #285 is merged; PR into `release-0.8.0`. #285 stays as it is.
 
-## S8-C9. R03: UI text under a secret-sounding name isn't a secret (boba, then kimchi; S); asked by the user, 2026-12-29
+## S8-C9. R03: UI text under a secret-sounding name isn't a secret (boba, then kimchi; S); asked by the user, 2026-12-29 — **dropped (user, 2026-12-29): #288 closed unmerged; replaced by S8-C12** (R03 findings from token formats only)
 **Why:** R03's name check flags UI text such as `PASSWORD_TOO_SHORT = 'Password must be at least 8 characters'` (rule-eval case `clean-password-message`), common in frontend code. R03 is critical, and a file with an R03 finding sends nothing to "Ask Claude". Both fixes apply to the **secret-sounding names** check only; the known token formats (private keys, `AKIA…`, `ghp_…`, JWTs, …) are unchanged.
 1. **Skip values of two or more words:** a quoted value with a space between two non-space characters (`'Your password'`, `'Password must be…'`). A single word with spaces around it still counts.
 2. **Skip names that end in a UI word:** a plain list (not a regex; `lib/diff/constants/secret/`), matched as the last word of the name in camelCase, `snake_case` or `SCREAMING_SNAKE`: `label`, `message`, `msg`, `placeholder`, `hint`, `error`, `title`, `text`, `description`, `tooltip`, `heading`, and the validation endings `too_short`, `too_long`, `required`, `invalid`, `mismatch`. `passwordLabel`, `PASSWORD_REQUIRED` and `api_key_hint` are skipped; `password`, `apiKey` and `JWT_SECRET` aren't.
@@ -203,3 +203,29 @@ Where PR Intelligence differs from LLM review bots. Four short points in one ban
 - **Acceptance:** `pnpm run check`, `pnpm exec tsc --noEmit` and the tests pass; rule-eval R09 recall 100% with no new false alarm.
 - **Tests (kimchi):** each source, same-line and one-step cases, the exclusions above, and prefixed writes unchanged.
 - Branch `release-0.8.0-s8-c10` from `origin/release-0.8.0`; PR into `release-0.8.0`. Parallel with S8-C9 (different files); the rule-eval results folder is shared, so name the results files by task.
+
+## S8-C11. tsconfig `@/*` matches Vite (boba, XS); found by banh-mi in #283's review, 2026-12-28; queued by the user, 2026-12-29
+**Why:** `tsconfig.json` resolves `@/*` in `./*`, `./app/*`, `./lib/*` and `./types/*`, but Vite (`vite.config.mts`) maps `@` to the repo root only. So `@/llm/ask-claude` type-checks and lints, then fails `pnpm run build`.
+- Set `"@/*": ["./*"]` in `tsconfig.json`. No import uses the extra roots today (checked 2026-12-29); if one turns up, change it to its full `@/lib/…` or `@/app/…` path.
+- Check that `vite.server.config.mts` and `vitest.config.ts` agree (root only), and say so in the message to mochi.
+- **Acceptance:** `pnpm run check`, `pnpm exec tsc --noEmit`, the tests and `pnpm run build` pass; a temporary `import … from '@/llm/ask-claude'` now fails `tsc` (checked once, then removed; say so to mochi, not in the PR).
+- Branch `release-0.8.0-s8-c11` from `origin/release-0.8.0`, after S8-C10; PR into `release-0.8.0`. No test changes expected.
+
+## S8-C12. R03: token formats only, and more of them (boba, then kimchi; S–M); decided by the user, 2026-12-29
+**Why:** R03's checks for secret-sounding names (named rules, the `*_secret` catch-all, the password, API key and SSH keywords) caused most of its false alarms, at critical severity; #291 itself was rated critical for the object key `'possible-secret': 'security'`. Decision in `docs/DESIGN-DECISIONS.md` ("R03 findings come from token formats only"). Replaces S8-C9 (#288, closed).
+1. **Findings:** R03 reports only the known token formats. The name checks no longer produce findings, in any file.
+2. **"Ask Claude" unchanged:** `hasAnySecret` (`lib/llm/secret-scan.ts`) keeps today's name checks as well as the token formats, so nothing more reaches Claude. Split the detectors so the name checks serve only that scan; keep them out of `detectSecrets` and the R03 path.
+3. **New token formats (user's list):** distinctive prefix and fixed or minimum length only, each with an RX comment and examples:
+   - OpenAI: `sk-proj-…` and legacy `sk-…`. **A minimum length is required** (OpenAI's real key length, e.g. `sk-` plus 40 or more characters), so `sk-button` or a short `sk-…` string never matches.
+   - Anthropic: `sk-ant-…` (check the real length; it must not also count as an OpenAI match).
+   - Google API key: `AIza` + 35 characters.
+   - GitLab personal token: `glpat-` + its length.
+   - npm token: `npm_` + 36 characters.
+   - SendGrid: `SG.` + 22 + `.` + 43 characters.
+   - Twilio: `SK…` / `AC…` + 32 hex, **held**: mochi is confirming with the user whether to include them (both are IDs, not secrets).
+   Check each length against the vendor's documented format and say in the PR where it came from (no links to other public repos' PRs or issues).
+- **Rule-eval (boba):** expected effect: R03 loses its name-based catches (`db-password-literal`, `jwt-secret-literal`, `session-with-secret`) and its name-based false alarms. Add one flagged case per new format and one clean look-alike each (`sk-button`, a short `AIza` string, …). Save before/after results.
+- **Docs (mochi, on merge):** RULES.md R03, KNOWN-LIMITATIONS (the name misses; the list of formats), DESIGN-DECISIONS' test-files line (now the same everywhere).
+- **Acceptance:** `pnpm run check`, `pnpm exec tsc --noEmit` and the tests pass; rule-eval R03 shows no name-based false alarm; the "Ask Claude" secret-scan tests pass unchanged.
+- **Tests (kimchi):** each new format and its look-alike, no finding from a name check, `hasAnySecret` still true for a name-based secret.
+- Branch `release-0.8.0-s8-c12` from `origin/release-0.8.0`; PR into `release-0.8.0`. Touches `lib/diff/secret.ts` and `lib/diff/constants/secret/`; #291 touches `lib/llm/`, so whichever merges later rebases.

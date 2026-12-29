@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import type { PrRecording, RepoRecording } from '@/types/github/e2e'
+import type { PrRecording, RepoRecording } from '@/lib/types/github/e2e'
 
 // Recorded GitHub responses for the e2e specs (S7-T30). Also imported by scripts/e2e-record.mjs,
 // so this file uses Node built-ins and type-only imports.

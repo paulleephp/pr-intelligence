@@ -1,4 +1,4 @@
-import type { NamedRuleData, NameRule, SecretScan } from '@/types/diff/secret'
+import type { NamedRuleData, NameRule, SecretScan } from '@/lib/types/diff/secret'
 import { LITERAL_AFTER } from '../../regex/secret/literals'
 import { SECRET_NAME } from '../../regex/secret/names'
 import { verboseRegex } from '../../regex/verbose'
