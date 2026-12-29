@@ -4,8 +4,8 @@
 // an attacker controls (S8-C10, the user, 2026-12-29): in the value itself, or one step back, when
 // the value is an identifier that an earlier line of the patch assigns from a source. No deeper
 // tracing. One finding per file, at the first (firstUse).
-import type { DiffHunks } from '@/types/diff/hunk'
-import type { Pattern } from '@/types/diff/pattern'
+import type { DiffHunks } from '@/lib/types/diff/hunk'
+import type { Pattern } from '@/lib/types/diff/pattern'
 import { ATTACKER_SOURCES } from './constants/navigation'
 import {
   ATTACKER_SOURCE_PATTERNS,
