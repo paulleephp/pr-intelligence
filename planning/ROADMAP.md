@@ -11,6 +11,7 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 - **v0.7.3:** the switch to pnpm (S7.3-T2) and the CI version check (S7.3-T3; `SPRINT7.3.md`, deleted 2026-12-28: `git show 8214b3b:planning/SPRINT7.3.md`). Live 2026-12-26 (`99131d7`, #258), tagged `v0.7.3`. The check's workflow commit missed #259 and reached `release-0.8.0` through #261, so it runs from the v0.8 release on.
 - **v0.7.4:** cut from `staging` (v0.7.3 plus #270) on 2026-12-27 (first named release-0.8.4; renamed by the user, 2026-12-27), on `release-0.7.4`: #270, #271 (e2e Ctrl+C) and S7.4-T1 (Files by type in the shorter results column; `SPRINT7.4.md`, deleted 2026-12-28: `git show 8214b3b:planning/SPRINT7.4.md`). Merged to `main` 2026-12-28 (#275).
 - **v0.8 (next):** on `release-0.8.0` (`main` with v0.7.4 merged in, 2026-12-28).
+- **v0.8.1:** saved demo AI results (S8-A1, S8-A2), after v0.8.0 ships (user, 2026-12-29).
 
 The Sprint 8 and 9 drafts take the next version numbers when they're scheduled. (From 2026-12-19 to 2026-12-20, sprints after 7 were numbered 7.1, 7.2, 7.3.)
 
@@ -124,5 +125,5 @@ These are also in `docs/DESIGN-DECISIONS.md` ("Planned features").
 
 Work is split into tasks for coder, tester and reviewer agents, each with acceptance criteria (see AGENTS.md).
 
-- **Backend:** the coder builds the analysis with deterministic rule-based detection; the tester covers every detection rule and the severity aggregation with unit tests; the reviewer checks against CODER.md and GUIDE.md.
+- **Backend:** the coder builds the analysis with deterministic rule-based detection; the tester covers every detection rule and the severity aggregation with unit tests; the reviewer checks against the brief, the spec and CODER.md.
 - **Frontend:** the coder builds React + Tailwind components; the tester covers rendering logic with unit and integration tests.

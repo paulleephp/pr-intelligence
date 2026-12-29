@@ -1,4 +1,4 @@
-import type { AssignedName } from '@/types/diff/secret'
+import type { AssignedName } from '@/lib/types/diff/secret'
 import { ASSIGNED_NAME } from '../regex/secret/names'
 
 // A type alias, as in `type Secret = "a" | "b"`, isn't a secret: the word before the name is

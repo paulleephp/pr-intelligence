@@ -1,4 +1,4 @@
-import type { KeywordScanType, NamedRuleData, NameRule, SecretScan } from '@/types/diff/secret'
+import type { KeywordScanType, NamedRuleData, NameRule, SecretScan } from '@/lib/types/diff/secret'
 import { SLACK_TOKEN_NAME } from '../../regex/secret/names'
 import { verboseRegex } from '../../regex/verbose'
 import { API_KEY_PATTERNS, PASSWORD_PATTERNS, SSH_PATTERNS } from '../patterns'

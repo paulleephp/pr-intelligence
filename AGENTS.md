@@ -137,7 +137,7 @@ Only `mochi` edits `.md` files (README, AGENTS.md, planning, STYLEGUIDE). Other 
 ### Backend
 - Coder: Successfully build diff analysis service with deterministic rule-based detection
 - Tester: Comprehensive unit tests covering all detection rules and severity aggregation logic
-- Reviewer: Code review against CODER.md coding standards and Guide.md best practices
+- Reviewer: Code review against the brief, the spec and CODER.md coding standards
 
 ### Frontend
 - Coder: Implement React + Tailwind components for PR summary, tables, and indicators

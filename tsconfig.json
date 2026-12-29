@@ -15,7 +15,7 @@
     "incremental": true,
     "moduleDetection": "force",
     "paths": {
-      "@/*": ["./*", "./app/*", "./lib/*", "./types/*"]
+      "@/*": ["./*"]
     }
   },
   "include": ["**/*.ts", "**/*.tsx", "**/*.mts"],

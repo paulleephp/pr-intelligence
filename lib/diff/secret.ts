@@ -1,13 +1,13 @@
-import type { DiffHunks } from '@/types/diff/hunk'
-import type { Pattern } from '@/types/diff/pattern'
+import type { DiffHunks } from '@/lib/types/diff/hunk'
+import type { Pattern } from '@/lib/types/diff/pattern'
 import type {
   DetectRiskyPatternsArg,
   GetHandlerFn,
   GetSecretReportArg,
   SecretLineContext,
   SecretScanType,
-} from '@/types/diff/secret'
-import type { SecretAnalysis } from '@/types/pr/metadata'
+} from '@/lib/types/diff/secret'
+import type { SecretAnalysis } from '@/lib/types/pr/metadata'
 import { SECRET_SCAN_LINE_LIMIT } from './constants/secret/line-filters'
 import { GENERIC_SECRET_RULE } from './constants/secret/rule-builders'
 import { KEYWORD_RULES, SECRET_NAME_RULES, SECRET_VALUE_RULES } from './constants/secret/rules'

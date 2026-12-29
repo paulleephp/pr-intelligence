@@ -1,4 +1,4 @@
-import type { ChangedFile } from '@/types/pr/metadata'
+import type { ChangedFile } from '@/lib/types/pr/metadata'
 import type { PRMetadata } from '@/types/pr/metdata'
 export interface GenericResponse<T> {
   data: T

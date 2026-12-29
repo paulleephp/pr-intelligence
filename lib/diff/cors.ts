@@ -3,8 +3,8 @@
 // lines with it up to the call's `})`; or when an added line sets Access-Control-Allow-Origin
 // from the request's Origin header without checking it against a list on that line. One finding
 // per file, at the first.
-import type { DiffHunks } from '@/types/diff/hunk'
-import type { Pattern } from '@/types/diff/pattern'
+import type { DiffHunks } from '@/lib/types/diff/hunk'
+import type { Pattern } from '@/lib/types/diff/pattern'
 import {
   ANY_ORIGIN,
   CORS_CALL,

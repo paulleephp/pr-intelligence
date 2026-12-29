@@ -1,5 +1,5 @@
+import type { PatternSeverity } from '@/lib/types/diff/pattern'
 import type { RiskRuleId } from '@/lib/types/diff/rule'
-import type { PatternSeverity } from '@/types/diff/pattern'
 import { Severity } from '../constants/severity'
 
 export type { RiskRuleId }

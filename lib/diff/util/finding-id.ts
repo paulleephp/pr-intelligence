@@ -1,5 +1,5 @@
 import { buildFindingId } from '@/lib/shared/finding-id'
-import type { Pattern } from '@/types/diff/pattern'
+import type { Pattern } from '@/lib/types/diff/pattern'
 
 // buildFindingId lives in shared code (S8-C6); the engine keeps importing it from here.
 export { buildFindingId }
