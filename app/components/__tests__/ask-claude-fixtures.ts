@@ -1,6 +1,6 @@
 /**
  * Reports for the "Ask Claude" section's tests (S7-T5), one per state. Built with the real engine
- * where it can produce the state; otherwise the preview is replaced (withPreview).
+ * where it can produce the state; otherwise the preview is replaced (replacePreview).
  */
 
 import { FAKE } from '@/lib/__tests__/fixtures/rules'
@@ -34,11 +34,11 @@ export const ASK_FILES = {
 } satisfies Record<string, ChangedFile>
 
 /** R06 in four files: three sent, the fourth not-sent-limit. */
-export const fourHashFiles = (): ChangedFile[] =>
+export const getFourHashFiles = (): ChangedFile[] =>
   ['a', 'b', 'c', 'd'].map((name) => getChangedFile(`src/${name}.ts`, MD5))
 
 /** The report with its "Ask Claude" preview replaced. */
-export const withPreview = (report: PRReport, preview: Partial<AskClaudePreview>): PRReport => ({
+export const replacePreview = (report: PRReport, preview: Partial<AskClaudePreview>): PRReport => ({
   ...report,
   analysis: {
     ...report.analysis,
@@ -47,7 +47,7 @@ export const withPreview = (report: PRReport, preview: Partial<AskClaudePreview>
 })
 
 /** The report with one finding's outcome and reason replaced, by its position in the preview. */
-export const withOutcome = (
+export const replaceOutcome = (
   report: PRReport,
   index: number,
   outcome: AskClaudeOutcome,
@@ -56,15 +56,16 @@ export const withOutcome = (
   const findings = report.analysis.askClaude.findings.map((finding, i) =>
     i === index ? { ...finding, outcome, reason } : finding,
   )
-  return withPreview(report, { findings })
+  return replacePreview(report, { findings })
 }
 
 /** One sent finding (R06), a prompt of the given length. */
-export const readyReport = (promptChars = 3_000): PRReport =>
-  withPreview(buildReport([ASK_FILES.hash]), { promptChars, promptBytes: promptChars })
+export const getReadyReport = (promptChars = 3_000): PRReport =>
+  replacePreview(buildReport([ASK_FILES.hash]), { promptChars, promptBytes: promptChars })
 
-export const privateReport = (): PRReport =>
-  withPreview(buildReport([ASK_FILES.hash]), {
+/** A private repository: nothing can be sent, so the preview has no findings. */
+export const getPrivateReport = (): PRReport =>
+  replacePreview(buildReport([ASK_FILES.hash]), {
     available: false,
     reason: 'private-repo',
     findings: [],
@@ -73,8 +74,8 @@ export const privateReport = (): PRReport =>
   })
 
 /** One sent finding, but the prompt is over the byte limit. */
-export const tooLargeReport = (promptBytes = 58_400): PRReport =>
-  withPreview(buildReport([ASK_FILES.hash]), {
+export const getTooLargeReport = (promptBytes = 58_400): PRReport =>
+  replacePreview(buildReport([ASK_FILES.hash]), {
     available: false,
     reason: 'too-large',
     promptBytes,
@@ -82,14 +83,14 @@ export const tooLargeReport = (promptBytes = 58_400): PRReport =>
   })
 
 /** A clean file: no findings, so nothing is eligible. */
-export const noFindingsReport = (): PRReport => buildReport([FILES.clean])
+export const getNoFindingsReport = (): PRReport => buildReport([FILES.clean])
 
 /** Only R04, the PR's size: a finding with no line. */
-export const reviewSizeOnlyReport = (): PRReport => buildReport([REVIEW_SIZE_ONLY])
+export const getReviewSizeOnlyReport = (): PRReport => buildReport([REVIEW_SIZE_ONLY])
 
 /** Only R01 (an auth path): every finding is deterministic. */
-export const allDeterministicReport = (): PRReport => buildReport([ASK_FILES.authPath])
+export const getAllDeterministicReport = (): PRReport => buildReport([ASK_FILES.authPath])
 
 /** R03 and the R06 beside it, an R06 in a migration and an R01: nothing can be sent. */
-export const heldBackReport = (): PRReport =>
+export const getHeldBackReport = (): PRReport =>
   buildReport([ASK_FILES.secretAndHash, ASK_FILES.migration, ASK_FILES.authPath])

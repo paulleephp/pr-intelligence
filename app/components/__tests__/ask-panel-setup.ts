@@ -8,16 +8,17 @@ import type { AskClaudePromptResult } from '@/types/ui/api'
 export const PROMPT = 'Check these findings: R06 in src/hash.ts'
 
 /** A prompt the length given: over MAX_LINK_CHARS it opens Claude empty. */
-export const promptOf = (length: number) => 'x '.repeat(length).slice(0, length)
+export const getPromptOfLength = (length: number) => 'x '.repeat(length).slice(0, length)
 
-export const promptAnswer = (prompt = PROMPT): AskClaudePromptResult => ({
+export const getPromptAnswer = (prompt = PROMPT): AskClaudePromptResult => ({
   ok: true,
   error: null,
   data: { prompt, promptVersion: '7', promptBytes: prompt.length, promptChars: prompt.length },
 })
 
-export const errorAnswer = (error: string | null = 'Too many requests.'): AskClaudePromptResult =>
-  ({ ok: false, error, data: null }) as AskClaudePromptResult
+export const getErrorAnswer = (
+  error: string | null = 'Too many requests.',
+): AskClaudePromptResult => ({ ok: false, error, data: null }) as AskClaudePromptResult
 
 /** A promise and the function that settles it, to hold an answer back. */
 export const deferred = <T>() => {

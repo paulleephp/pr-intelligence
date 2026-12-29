@@ -12,25 +12,25 @@ import type { ChangedFile } from '@/lib/types/pr/metadata'
 import { added, file, plain, promptOf } from './fixtures/ask-claude'
 
 /** Clean JS/TS lines: over 100 of them, R04 fires (low). */
-const bigFile = (lines: number) => file('src/big.ts', added(plain('big', lines)), lines)
+const getBigFile = (lines: number) => file('src/big.ts', added(plain('big', lines)), lines)
 const HASH = file('src/hash.ts', added(['const digest = md5(password)']))
 const PULL = { title: 'Tidy up', body: null }
 
 const R04_ROW = { id: 'R04', ...OUTCOMES.noLine }
 
 /** buildAskClaude as the analysis route calls it, with the whole-PR rules. */
-const askFor = (files: ChangedFile[], isPrivate = false) => {
+const getAskClaudePreview = (files: ChangedFile[], isPrivate = false) => {
   const { aggregate } = analyzeDiff(files)
   return buildAskClaude(PULL, files, aggregate.findings, isPrivate, wholePrRuleIds(aggregate))
 }
 
 describe('wholePrRuleIds', () => {
   it('finds R04 when it fired', () => {
-    expect(wholePrRuleIds(analyzeDiff([bigFile(120)]).aggregate)).toEqual(['R04'])
+    expect(wholePrRuleIds(analyzeDiff([getBigFile(120)]).aggregate)).toEqual(['R04'])
   })
 
   it('leaves out every rule with a finding', () => {
-    const { aggregate } = analyzeDiff([bigFile(120), HASH])
+    const { aggregate } = analyzeDiff([getBigFile(120), HASH])
 
     expect(aggregate.ruleCounts.map((rule) => rule.ruleId).sort()).toEqual(['R04', 'R06'])
     expect(wholePrRuleIds(aggregate)).toEqual(['R04'])
@@ -44,13 +44,16 @@ describe('wholePrRuleIds', () => {
 describe('buildAskClaude with whole-PR rules', () => {
   it('gives an R04-only PR one deterministic row, and nothing to send', () => {
     expect(OUTCOMES.noLine.outcome).toBe('deterministic')
-    expect(askFor([bigFile(120)])).toEqual({ reason: 'nothing-eligible', findings: [R04_ROW] })
+    expect(getAskClaudePreview([getBigFile(120)])).toEqual({
+      reason: 'nothing-eligible',
+      findings: [R04_ROW],
+    })
   })
 
   it("adds R04's row after the findings, and leaves the prompt as it was", () => {
-    const files = [bigFile(120), HASH]
+    const files = [getBigFile(120), HASH]
     const { findings } = analyzeDiff(files).aggregate
-    const withRow = askFor(files)
+    const withRow = getAskClaudePreview(files)
     const without = buildAskClaude(PULL, files, findings, false)
 
     expect(withRow.findings.map((row) => row.id)).toEqual([
@@ -62,14 +65,17 @@ describe('buildAskClaude with whole-PR rules', () => {
   })
 
   it('lists nothing for a private repository', () => {
-    expect(askFor([bigFile(120), HASH], true)).toEqual({ reason: 'private-repo', findings: [] })
+    expect(getAskClaudePreview([getBigFile(120), HASH], true)).toEqual({
+      reason: 'private-repo',
+      findings: [],
+    })
   })
 
   it('adds no row when R04 did not fire, or when no whole-PR rules are given', () => {
-    const files = [bigFile(120)]
+    const files = [getBigFile(120)]
     const { findings } = analyzeDiff(files).aggregate
 
-    expect(askFor([HASH]).findings.map((row) => row.id)).not.toContain('R04')
+    expect(getAskClaudePreview([HASH]).findings.map((row) => row.id)).not.toContain('R04')
     expect(buildAskClaude(PULL, files, findings, false).findings).toEqual([])
   })
 })

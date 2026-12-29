@@ -11,41 +11,41 @@ import type { AskClaudeOutcome } from '@/lib/types/llm/ask-claude'
 import type { PRReport } from '@/types/ui/report'
 import {
   ASK_FILES,
-  allDeterministicReport,
-  fourHashFiles,
-  heldBackReport,
-  noFindingsReport,
-  privateReport,
-  readyReport,
-  reviewSizeOnlyReport,
-  tooLargeReport,
-  withOutcome,
-  withPreview,
+  getAllDeterministicReport,
+  getFourHashFiles,
+  getHeldBackReport,
+  getNoFindingsReport,
+  getPrivateReport,
+  getReadyReport,
+  getReviewSizeOnlyReport,
+  getTooLargeReport,
+  replaceOutcome,
+  replacePreview,
 } from './ask-claude-fixtures'
 import { buildReport, mixedReport } from './fixtures'
 
-const rowsOf = (report: PRReport) => buildAskRows(report.analysis)
-const viewOf = (report: PRReport) => chooseView(report.analysis, rowsOf(report))
-const conditionOf = (report: PRReport, ruleId: string) =>
+const getRows = (report: PRReport) => buildAskRows(report.analysis)
+const getView = (report: PRReport) => chooseView(report.analysis, getRows(report))
+const getCondition = (report: PRReport, ruleId: string) =>
   report.analysis.analysis.aggregate.ruleCounts.find((rule) => rule.ruleId === ruleId)?.condition
 
 describe('buildAskRows', () => {
   it("lists each finding of the preview with its rule's name and the reason", () => {
     const report = mixedReport()
-    const rows = rowsOf(report)
+    const rows = getRows(report)
 
     expect(rows.map((row) => row.outcome)).toEqual(
       report.analysis.askClaude.findings.map((finding) => finding.outcome),
     )
     for (const row of rows) {
-      expect(row.condition).toBe(conditionOf(report, row.ruleId))
+      expect(row.condition).toBe(getCondition(report, row.ruleId))
       expect(row.reason).toBeTruthy()
     }
     expect(new Set(rows.map((row) => row.key)).size).toBe(rows.length)
   })
 
   it('gives no "Not sent" line to outcomes whose reason says it', () => {
-    const labels = rowsOf(mixedReport()).map((row) => [row.outcome, row.label])
+    const labels = getRows(mixedReport()).map((row) => [row.outcome, row.label])
 
     expect(labels).toEqual(
       expect.arrayContaining([
@@ -57,7 +57,7 @@ describe('buildAskRows', () => {
   })
 
   it('labels a left-out file by why it was left out', () => {
-    const rows = rowsOf(heldBackReport()).filter((row) => row.outcome === 'excluded-file')
+    const rows = getRows(getHeldBackReport()).filter((row) => row.outcome === 'excluded-file')
 
     expect(rows.map((row) => [row.location, row.label])).toEqual([
       ['src/keys.ts:2', 'Not sent: file with a possible secret'],
@@ -66,7 +66,7 @@ describe('buildAskRows', () => {
   })
 
   it('labels the fourth finding of one rule as over the limit', () => {
-    const rows = rowsOf(buildReport(fourHashFiles()))
+    const rows = getRows(buildReport(getFourHashFiles()))
 
     expect(rows.map((row) => row.label)).toEqual([
       undefined,
@@ -81,7 +81,7 @@ describe('buildAskRows', () => {
     ['possible-secret', 'Not sent: possible secret'],
     ['line-not-found', 'Not sent: Line not found in the diff'],
   ] as const)('labels %s "%s"', (outcome, label) => {
-    const [row] = rowsOf(withOutcome(readyReport(), 0, outcome))
+    const [row] = getRows(replaceOutcome(getReadyReport(), 0, outcome))
 
     expect(row.label).toBe(label)
     expect(row.reason).toBe(`Reason for ${outcome}.`)
@@ -89,7 +89,7 @@ describe('buildAskRows', () => {
 
   // The user, 2026-12-29: a sent finding shows what Claude is asked about it.
   it("gives a sent finding its rule's question, and the others the server's reason", () => {
-    const rows = rowsOf(mixedReport())
+    const rows = getRows(mixedReport())
 
     expect(rows.map((row) => [row.ruleId, row.outcome, row.reason])).toEqual([
       ['R03', 'excluded-security', expect.stringContaining('looks like a secret')],
@@ -100,7 +100,7 @@ describe('buildAskRows', () => {
   })
 
   it('shows severity and place from the finding: file and line, or just the file', () => {
-    const rows = rowsOf(mixedReport())
+    const rows = getRows(mixedReport())
 
     expect(rows.map((row) => [row.ruleId, row.severity, row.location])).toEqual([
       ['R03', 'critical', 'src/config.ts:1'],
@@ -112,7 +112,7 @@ describe('buildAskRows', () => {
 
   // R04 has no finding in the analysis, only its rule count and the review size.
   it('lists R04 for the whole PR, named by its size', () => {
-    const [row] = rowsOf(reviewSizeOnlyReport())
+    const [row] = getRows(getReviewSizeOnlyReport())
 
     expect(row).toMatchObject({
       ruleId: 'R04',
@@ -126,19 +126,19 @@ describe('buildAskRows', () => {
   })
 
   it("names a finding the analysis doesn't hold by its id's rule", () => {
-    const report = withPreview(readyReport(), {
+    const report = replacePreview(getReadyReport(), {
       findings: [
         { id: 'R06:src/gone.ts:9', outcome: 'sent', reason: 'Sent.' },
         { id: 'R99:src/x.ts:1', outcome: 'sent', reason: 'Sent.' },
       ],
     })
-    const rows = rowsOf(report)
+    const rows = getRows(report)
 
     expect(rows.map((row) => [row.ruleId, row.severity, row.location])).toEqual([
       ['R06', 'high', undefined],
       ['R99', undefined, undefined],
     ])
-    expect(rows.map((row) => row.condition)).toEqual([conditionOf(report, 'R06'), 'R99'])
+    expect(rows.map((row) => row.condition)).toEqual([getCondition(report, 'R06'), 'R99'])
     // A rule with no question keeps the server's reason.
     expect(rows.map((row) => row.reason)).toEqual([ASK_CLAUDE_QUESTIONS.R06, 'Sent.'])
   })
@@ -157,7 +157,7 @@ describe('rowsIn', () => {
   ]
 
   it.each(GROUPS)('puts %s in the %s list, and in no other', (outcome, group) => {
-    const rows = rowsOf(withOutcome(readyReport(), 0, outcome))
+    const rows = getRows(replaceOutcome(getReadyReport(), 0, outcome))
     const listsWithIt = ['sent', 'security', 'purpose', 'lineNotFound'].filter(
       (key) => rowsIn(rows, key as 'sent').length > 0,
     )
@@ -168,41 +168,41 @@ describe('rowsIn', () => {
 
 describe('chooseView', () => {
   it('is ready with the sent count when a prompt is available', () => {
-    expect(viewOf(mixedReport())).toEqual({ kind: 'ready', sentCount: 2, longPrompt: false })
+    expect(getView(mixedReport())).toEqual({ kind: 'ready', sentCount: 2, longPrompt: false })
   })
 
   it.each([
     [MAX_LINK_CHARS, false],
     [MAX_LINK_CHARS + 1, true],
   ])("takes longPrompt from the preview's %i characters: %s", (chars, longPrompt) => {
-    expect(viewOf(readyReport(chars))).toMatchObject({ kind: 'ready', longPrompt })
+    expect(getView(getReadyReport(chars))).toMatchObject({ kind: 'ready', longPrompt })
   })
 
   it.each([
-    ['private', privateReport(), { kind: 'private' }],
-    ['too-large', tooLargeReport(), { kind: 'too-large', sentCount: 1, promptBytes: 58_400 }],
-    ['no-findings', noFindingsReport(), { kind: 'no-findings' }],
-    ['all-deterministic', allDeterministicReport(), { kind: 'all-deterministic' }],
-    ['held-back', heldBackReport(), { kind: 'held-back' }],
+    ['private', getPrivateReport(), { kind: 'private' }],
+    ['too-large', getTooLargeReport(), { kind: 'too-large', sentCount: 1, promptBytes: 58_400 }],
+    ['no-findings', getNoFindingsReport(), { kind: 'no-findings' }],
+    ['all-deterministic', getAllDeterministicReport(), { kind: 'all-deterministic' }],
+    ['held-back', getHeldBackReport(), { kind: 'held-back' }],
   ])('is %s', (_, report, view) => {
-    expect(viewOf(report)).toEqual(view)
+    expect(getView(report)).toEqual(view)
   })
 
   // R04 (review size) is a finding with no row in the preview (#291 review).
   it('is all-deterministic, not no-findings, when R04 is the only finding', () => {
-    const report = reviewSizeOnlyReport()
+    const report = getReviewSizeOnlyReport()
 
     expect(report.analysis.analysis.aggregate.totalFindings).toBe(1)
-    expect(viewOf(report)).toEqual({ kind: 'all-deterministic' })
+    expect(getView(report)).toEqual({ kind: 'all-deterministic' })
     // Before the preview had R04's row (#291), the PR's total alone decided.
-    const noRows = withPreview(report, { findings: [] })
-    expect(viewOf(noRows)).toEqual({ kind: 'all-deterministic' })
+    const noRows = replacePreview(report, { findings: [] })
+    expect(getView(noRows)).toEqual({ kind: 'all-deterministic' })
   })
 
   it('is held-back, not all-deterministic, when one finding is left out for another reason', () => {
     const report = buildReport([ASK_FILES.authPath, ASK_FILES.migration])
 
-    expect(viewOf(report)).toEqual({ kind: 'held-back' })
+    expect(getView(report)).toEqual({ kind: 'held-back' })
   })
 })
 

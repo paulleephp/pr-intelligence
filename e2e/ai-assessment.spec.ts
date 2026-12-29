@@ -7,23 +7,23 @@ import { analyze, cardHeadings, changedFiles, fixturePr } from './helpers'
 
 const READY_PR = 14
 
-const section = (page: Page) =>
+const getSection = (page: Page) =>
   page
     .locator('section')
     .filter({ has: page.getByRole('heading', { level: 2, name: 'AI assessment' }) })
 
 /** The "Will be sent" list, with its heading. */
-const sentList = (page: Page) =>
-  section(page)
+const getSentList = (page: Page) =>
+  getSection(page)
     .getByRole('heading', { level: 3, name: /^Will be sent \(\d+\)$/ })
     .locator('xpath=..')
 
 /** The panel around the "Ask Claude" button. */
-const panel = (page: Page) =>
-  section(page).getByRole('button', { name: 'Ask Claude', exact: true }).locator('xpath=..')
+const getPanel = (page: Page) =>
+  getSection(page).getByRole('button', { name: 'Ask Claude', exact: true }).locator('xpath=..')
 
-/** Both boxes from one layout, so nothing reflows between the two measurements. */
-const boxes = async (page: Page, first: Locator, second: Locator) => {
+/** Both measureBoxes from one layout, so nothing reflows between the two measurements. */
+const measureBoxes = async (page: Page, first: Locator, second: Locator) => {
   const [a, b] = await Promise.all([first.elementHandle(), second.elementHandle()])
   return page.evaluate(
     (elements) => elements.map((el) => el?.getBoundingClientRect().toJSON() as DOMRect),
@@ -35,7 +35,7 @@ const boxes = async (page: Page, first: Locator, second: Locator) => {
 const show = async (page: Page, width: number) => {
   await page.setViewportSize({ width, height: 900 })
   await analyze(page, fixturePr(READY_PR))
-  await expect(panel(page)).toBeVisible()
+  await expect(getPanel(page)).toBeVisible()
   await page.evaluate(() => document.fonts.ready.then(() => undefined))
 }
 
@@ -45,7 +45,7 @@ for (const width of [375, 768, 1024, 1280]) {
   }) => {
     await show(page, width)
     const headings = await cardHeadings(page)
-    const [ai, files] = await boxes(page, section(page), changedFiles(page))
+    const [ai, files] = await measureBoxes(page, getSection(page), changedFiles(page))
 
     expect(headings.at(-1)).toBe('AI assessment')
     expect(ai.y).toBeGreaterThanOrEqual(files.y + files.height)
@@ -57,7 +57,7 @@ for (const width of [375, 768, 1024, 1280]) {
 for (const width of [1024, 1280]) {
   test(`#${READY_PR} at ${width} px puts the list and the panel side by side`, async ({ page }) => {
     await show(page, width)
-    const [list, ask] = await boxes(page, sentList(page), panel(page))
+    const [list, ask] = await measureBoxes(page, getSentList(page), getPanel(page))
 
     expect(ask.x).toBeGreaterThanOrEqual(list.x + list.width)
     expect(Math.round(ask.y)).toBe(Math.round(list.y))
@@ -69,7 +69,7 @@ for (const width of [1024, 1280]) {
 for (const width of [375, 768]) {
   test(`#${READY_PR} at ${width} px puts the panel below the list`, async ({ page }) => {
     await show(page, width)
-    const [list, ask] = await boxes(page, sentList(page), panel(page))
+    const [list, ask] = await measureBoxes(page, getSentList(page), getPanel(page))
 
     expect(ask.y).toBeGreaterThanOrEqual(list.y + list.height)
     expect(Math.round(ask.x)).toBe(Math.round(list.x))

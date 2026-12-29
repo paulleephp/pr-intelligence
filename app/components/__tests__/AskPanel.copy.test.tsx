@@ -7,15 +7,21 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { COPIED_MS } from '@/app/components/_lib/use-ask-claude'
 import { fetchAskClaudePrompt } from '@/lib/api'
 import { AskPanel } from '../ask-claude/AskPanel'
-import { readyReport } from './ask-claude-fixtures'
-import { errorAnswer, PROMPT, promptAnswer, stubClipboard, stubDialog } from './ask-panel-setup'
+import { getReadyReport } from './ask-claude-fixtures'
+import {
+  getErrorAnswer,
+  getPromptAnswer,
+  PROMPT,
+  stubClipboard,
+  stubDialog,
+} from './ask-panel-setup'
 
 vi.mock('@/lib/api', () => ({ fetchAskClaudePrompt: vi.fn() }))
 const fetchPrompt = vi.mocked(fetchAskClaudePrompt)
 
 beforeEach(() => {
   stubDialog()
-  fetchPrompt.mockResolvedValue(promptAnswer())
+  fetchPrompt.mockResolvedValue(getPromptAnswer())
 })
 afterEach(() => {
   vi.useRealTimers()
@@ -25,11 +31,11 @@ afterEach(() => {
 })
 
 const renderPanel = () =>
-  render(<AskPanel report={readyReport()} sentCount={1} longPrompt={false} />)
+  render(<AskPanel report={getReadyReport()} sentCount={1} longPrompt={false} />)
 
-const copyButton = () => screen.getByRole('button', { name: /^(Copy for Claude|Copied)$/ })
+const getCopyButton = () => screen.getByRole('button', { name: /^(Copy for Claude|Copied)$/ })
 /** The live region under the copy buttons. */
-const copyStatus = () => screen.getAllByRole('status')[1]
+const getCopyStatus = () => screen.getAllByRole('status')[1]
 
 describe('AskPanel - Copy for Claude', () => {
   it.each([
@@ -38,7 +44,7 @@ describe('AskPanel - Copy for Claude', () => {
   ])('copies the prompt through %s, without the dialog', async (_, items) => {
     const { written } = stubClipboard({ items })
     renderPanel()
-    fireEvent.click(copyButton())
+    fireEvent.click(getCopyButton())
 
     await waitFor(() => expect(written).toEqual([PROMPT]))
     expect(screen.getByRole('dialog', { hidden: true })).not.toHaveAttribute('open')
@@ -48,36 +54,36 @@ describe('AskPanel - Copy for Claude', () => {
     vi.useFakeTimers()
     stubClipboard()
     renderPanel()
-    fireEvent.click(copyButton())
+    fireEvent.click(getCopyButton())
     // The clock stands still: only the fetch and the copy settle.
     await act(() => vi.advanceTimersByTimeAsync(0))
 
-    expect(copyButton()).toHaveTextContent('Copied')
-    expect(copyStatus()).toHaveTextContent('Copied. Paste it into a new chat with Claude.')
+    expect(getCopyButton()).toHaveTextContent('Copied')
+    expect(getCopyStatus()).toHaveTextContent('Copied. Paste it into a new chat with Claude.')
 
     act(() => vi.advanceTimersByTime(COPIED_MS - 1))
-    expect(copyButton()).toHaveTextContent('Copied')
+    expect(getCopyButton()).toHaveTextContent('Copied')
     act(() => vi.advanceTimersByTime(1))
-    expect(copyButton()).toHaveTextContent('Copy for Claude')
-    expect(copyStatus()).toBeEmptyDOMElement()
+    expect(getCopyButton()).toHaveTextContent('Copy for Claude')
+    expect(getCopyStatus()).toBeEmptyDOMElement()
   })
 
   it('says the browser blocked the clipboard, and points to Download JSON', async () => {
     stubClipboard({ refuse: true })
     renderPanel()
-    fireEvent.click(copyButton())
+    fireEvent.click(getCopyButton())
 
     const alert = await screen.findByRole('alert')
     expect(alert).toHaveTextContent("Couldn't copy the prompt")
     expect(alert).toHaveTextContent('Use Download JSON below')
-    expect(copyButton()).toHaveTextContent('Copy for Claude')
+    expect(getCopyButton()).toHaveTextContent('Copy for Claude')
   })
 
   it("says it couldn't get the prompt when the fetch fails", async () => {
     stubClipboard()
-    fetchPrompt.mockResolvedValue(errorAnswer('Too many requests.'))
+    fetchPrompt.mockResolvedValue(getErrorAnswer('Too many requests.'))
     renderPanel()
-    fireEvent.click(copyButton())
+    fireEvent.click(getCopyButton())
 
     const alert = await screen.findByRole('alert')
     expect(alert).toHaveTextContent("Couldn't get the prompt")
@@ -89,7 +95,7 @@ describe('AskPanel - Copy for Claude', () => {
     renderPanel()
     fireEvent.click(screen.getByRole('button', { name: 'Ask Claude' }))
     fireEvent.click(screen.getByRole('button', { name: 'Cancel', hidden: true }))
-    fireEvent.click(copyButton())
+    fireEvent.click(getCopyButton())
 
     await waitFor(() => expect(written).toEqual([PROMPT]))
     expect(fetchPrompt).toHaveBeenCalledTimes(1)
@@ -127,7 +133,7 @@ describe('AskPanel - Download JSON', () => {
 
   it('saves nothing and says why when the fetch fails', async () => {
     const { click } = stubDownload()
-    fetchPrompt.mockResolvedValue(errorAnswer('Too many requests.'))
+    fetchPrompt.mockResolvedValue(getErrorAnswer('Too many requests.'))
     renderPanel()
     fireEvent.click(screen.getByRole('button', { name: 'Download JSON' }))
 

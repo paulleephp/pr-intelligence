@@ -22,10 +22,10 @@ describe('isLongPrompt', () => {
 })
 
 describe('buildClaudeUrl', () => {
-  const sized = (length: number) => 'a b'.repeat(length).slice(0, length)
+  const getTextOfLength = (length: number) => 'a b'.repeat(length).slice(0, length)
 
   it(`puts a prompt of ${MAX_LINK_CHARS} characters in q, with spaces as %20`, () => {
-    const prompt = sized(MAX_LINK_CHARS)
+    const prompt = getTextOfLength(MAX_LINK_CHARS)
     const url = buildClaudeUrl(prompt)
 
     expect(url.startsWith(`${CLAUDE_NEW_CHAT_URL}?q=`)).toBe(true)
@@ -35,7 +35,7 @@ describe('buildClaudeUrl', () => {
   })
 
   it('opens an empty chat for a prompt one character longer', () => {
-    expect(buildClaudeUrl(sized(MAX_LINK_CHARS + 1))).toBe('https://claude.ai/new')
+    expect(buildClaudeUrl(getTextOfLength(MAX_LINK_CHARS + 1))).toBe('https://claude.ai/new')
   })
 
   it('encodes characters that would end or change the query', () => {

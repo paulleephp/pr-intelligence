@@ -8,12 +8,12 @@
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import {
-  allDeterministicReport,
-  heldBackReport,
-  noFindingsReport,
-  privateReport,
-  readyReport,
-  tooLargeReport,
+  getAllDeterministicReport,
+  getHeldBackReport,
+  getNoFindingsReport,
+  getPrivateReport,
+  getReadyReport,
+  getTooLargeReport,
 } from '@/app/components/__tests__/ask-claude-fixtures'
 import { AskClaudeSection } from '@/app/components/ask-claude/AskClaudeSection'
 import { PAGES, render } from '../entry-server'
@@ -26,13 +26,13 @@ describe('"Ask Claude" without browser globals', () => {
   })
 
   it.each([
-    ['ready', readyReport()],
-    ['long prompt', readyReport(14_001)],
-    ['private', privateReport()],
-    ['no findings', noFindingsReport()],
-    ['all deterministic', allDeterministicReport()],
-    ['held back', heldBackReport()],
-    ['too large', tooLargeReport()],
+    ['ready', getReadyReport()],
+    ['long prompt', getReadyReport(14_001)],
+    ['private', getPrivateReport()],
+    ['no findings', getNoFindingsReport()],
+    ['all deterministic', getAllDeterministicReport()],
+    ['held back', getHeldBackReport()],
+    ['too large', getTooLargeReport()],
   ])('renders the %s state to HTML', (_, report) => {
     const html = renderToString(<AskClaudeSection report={report} />)
 
@@ -41,7 +41,7 @@ describe('"Ask Claude" without browser globals', () => {
 
   // The link exists only once the prompt arrives, after a click.
   it('renders the dialog closed, with no prompt and no Claude link', () => {
-    const html = renderToString(<AskClaudeSection report={readyReport()} />)
+    const html = renderToString(<AskClaudeSection report={getReadyReport()} />)
 
     expect(html).toMatch(/<dialog(?![^>]*\sopen)[^>]*>/)
     expect(html).not.toContain('claude.ai')
