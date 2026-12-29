@@ -38,7 +38,7 @@ export const CLAUDE_ARGS = [
 
 /** The one user message for a PR: the system text, then the PR's findings as JSON. */
 export const messageFor = (request: PrRequest, context: number): string =>
-  libMessageFor(request, { context, maxPerArea: MAX_FINDINGS_PER_AREA })
+  libMessageFor(request, { answerFormat: 'json', context, maxPerArea: MAX_FINDINGS_PER_AREA })
 
 // The parts of Claude Code's `--output-format json` result that the run records.
 const modelUsageSchema = z.object({ outputTokens: z.number() })

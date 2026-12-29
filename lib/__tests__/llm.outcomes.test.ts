@@ -62,6 +62,16 @@ describe('RULE_OUTCOMES', () => {
   })
 })
 
+describe('OUTCOMES.notInPatch', () => {
+  // Its own outcome, apart from the file exclusions (the user, 2026-12-28).
+  it("gives a line it can't find its own outcome", () => {
+    const others = Object.entries(OUTCOMES).filter(([key]) => key !== 'notInPatch')
+
+    expect(OUTCOMES.notInPatch.outcome).toBe('line-not-found')
+    expect(others.map(([, { outcome }]) => outcome)).not.toContain('line-not-found')
+  })
+})
+
 describe('areas', () => {
   it('names an area for every sent rule, and no other', () => {
     expect(Object.keys(AREAS).sort()).toEqual([...SENT].sort())

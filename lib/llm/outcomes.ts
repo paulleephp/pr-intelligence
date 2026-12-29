@@ -34,9 +34,10 @@ export const OUTCOMES = {
     reason: 'Config, environment and migration files are never sent.',
   },
   // By the code around the finding's line.
+  // Its own outcome, apart from the file exclusions (the user, 2026-12-28).
   notInPatch: {
-    outcome: 'excluded-file',
-    reason: "Its line isn't in the patch GitHub sent.",
+    outcome: 'line-not-found',
+    reason: "We couldn't find its line in the patch GitHub sent.",
   },
   // A possible secret's outcome, but the reason claims only what the tool knows (#281).
   longLine: {

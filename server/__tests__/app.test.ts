@@ -8,22 +8,29 @@ import { mockPRAnalysisSuccess, mockPRMetadataSuccess, mockPRUrls } from '@/app/
 import { app } from '../app'
 import { createMockRequest } from './test-utils'
 
-const { mockGetPRMetadata, mockGetFullPRAnalysis } = vi.hoisted(() => ({
+const { mockGetPRMetadata, mockGetFullPRAnalysis, mockGetAskClaudePrompt } = vi.hoisted(() => ({
   mockGetPRMetadata: vi.fn(),
   mockGetFullPRAnalysis: vi.fn(),
+  mockGetAskClaudePrompt: vi.fn(),
 }))
 
 vi.mock('@/lib/github/pr-metadata/get', () => ({
   getPRMetadata: mockGetPRMetadata,
   getFullPRAnalysis: mockGetFullPRAnalysis,
 }))
+vi.mock('@/lib/github/pr-metadata/ask-claude', () => ({
+  getAskClaudePrompt: mockGetAskClaudePrompt,
+}))
+
+const ASK_CLAUDE_PROMPT = { prompt: 'p', promptBytes: 1, promptChars: 1, promptVersion: '7' }
 
 const PR_QUERY = `?url=${encodeURIComponent(mockPRUrls.validPR)}`
-const PATHS = ['/api/pr', '/api/pr/analysis', '/health']
+const PATHS = ['/api/pr', '/api/pr/analysis', '/api/pr/ask-claude', '/health']
 
 beforeEach(() => {
   mockGetPRMetadata.mockResolvedValue(mockPRMetadataSuccess)
   mockGetFullPRAnalysis.mockResolvedValue(mockPRAnalysisSuccess)
+  mockGetAskClaudePrompt.mockResolvedValue(ASK_CLAUDE_PROMPT)
 })
 
 afterEach(() => {
@@ -52,6 +59,7 @@ describe('API server', () => {
     expect(await response.json()).toEqual({ error: expect.stringMatching(/\S/) })
     expect(mockGetPRMetadata).not.toHaveBeenCalled()
     expect(mockGetFullPRAnalysis).not.toHaveBeenCalled()
+    expect(mockGetAskClaudePrompt).not.toHaveBeenCalled()
   })
 
   it.each([
@@ -68,6 +76,7 @@ describe('API server', () => {
   it.each([
     ['/api/pr', mockGetPRMetadata],
     ['/api/pr/analysis', mockGetFullPRAnalysis],
+    ['/api/pr/ask-claude', mockGetAskClaudePrompt],
   ])(
     'answers an unexpected error in %s with a 500, and only logs the details',
     async (path, mock) => {

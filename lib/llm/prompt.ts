@@ -1,14 +1,22 @@
-// The instructions, in one place for the eval and "Ask Claude" (S7-T1): prompt 6 (S7.2-T19, the
-// user, 2026-12-26). The message points at lines and names their area but doesn't say what PR
-// Intelligence thinks is wrong (no rule, condition or severity), so each verdict is Claude's own
-// reading of the change.
+// The instructions, in one place for the eval and "Ask Claude" (S7-T1). The message points at
+// lines and names their area but doesn't say what PR Intelligence thinks is wrong (no rule,
+// condition or severity), so each verdict is Claude's own reading of the change. The two differ
+// only in how Claude answers: the eval asks for JSON to score (prompt 6, S7.2-T19), "Ask Claude"
+// for plain text, since a person reads it (prompt 7; the user, 2026-12-28).
 import type { PrRequest } from '@/lib/types/llm/message'
 import { IN_HUNK_REACH } from './constants'
 
-/** Changes whenever the instructions change; the eval records it with each answer. */
-export const PROMPT_VERSION = '6'
+/** How Claude is asked to answer: JSON for the eval's scoring, plain text for a person. */
+export type AnswerFormat = 'json' | 'plain-text'
+
+/** Each answer format's prompt version; it changes whenever the instructions change. */
+export const PROMPT_VERSIONS: Readonly<Record<AnswerFormat, string>> = {
+  json: '6',
+  'plain-text': '7',
+}
 
 export interface PromptOptions {
+  answerFormat: AnswerFormat
   /** The snippets' width: at least this many diff lines either side across changes. */
   context: number
   /** The eval's cap, which the instructions name; "Ask Claude" caps each rule, which they don't. */
@@ -22,14 +30,18 @@ const VERDICT_INSTRUCTIONS = `For each finding, decide whether the code at its m
 - "worse-than-rule": the snippets show a more serious problem than the marked change alone, for example a hard-coded key or secret beside it, or user input reaching a shell command.
 - "unclear-from-diff": the snippets don't show enough to decide whether the result is safe, even when the change itself adds no new risk. Prefer this over guessing.`
 
-// How to answer. JSON suits the eval's scoring; whether a person reading the answer in Claude
-// gets plain text instead is open with the user (S7-T1), and would be prompt 7.
-const ANSWER_FORMAT = `Answer with JSON only, no Markdown and no other text, in this shape, with one entry for every finding id:
+// How to answer, by format.
+const ANSWER_FORMATS: Readonly<Record<AnswerFormat, string>> = {
+  json: `Answer with JSON only, no Markdown and no other text, in this shape, with one entry for every finding id:
 {"findings": [{"id": "<id>", "verdict": "<one of the four words above>", "explanation": "<at most 80 words, in plain language, referring to lines by their content>"}]}
-Don't rate severity.`
+Don't rate severity.`,
+  'plain-text': `Answer in plain text, one short section per finding, in order of id. Start each with the finding's id, file and line, then its verdict in plain words (confirmed, likely harmless, worse than the rule, or unclear from the diff), then why, in at most 80 words of plain language, referring to lines by their content.
+Don't rate severity.`,
+}
 
 /** The instructions for a message whose snippets have up to `context` diff lines either side. */
 export const systemPrompt = ({
+  answerFormat,
   context,
   maxPerArea,
 }: PromptOptions): string => `You are helping a code reviewer look at lines of a pull request. PR Intelligence, a tool with fixed, deterministic rules, marked each line for a closer look in the area its group names. It doesn't say what, if anything, is wrong: that is for you to judge, line by line. Every marked line deserves the same care, however many there are.
@@ -38,7 +50,7 @@ The pull request comes as JSON after these instructions. "pr" holds its title an
 
 ${VERDICT_INSTRUCTIONS}
 
-${ANSWER_FORMAT}`
+${ANSWER_FORMATS[answerFormat]}`
 
 /** The PR's findings as Claude reads them: the request as indented JSON. */
 export const buildPrMessage = (request: PrRequest): string => JSON.stringify(request, null, 2)

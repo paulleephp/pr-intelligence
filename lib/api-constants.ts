@@ -1,6 +1,7 @@
 export const API_ENDPOINTS = {
   PR_METADATA: '/api/pr',
   PR_ANALYSIS: '/api/pr/analysis',
+  ASK_CLAUDE: '/api/pr/ask-claude',
 } as const
 
 export const API_TIMEOUT_MS = 20_000
