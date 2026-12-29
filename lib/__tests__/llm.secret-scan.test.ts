@@ -15,7 +15,7 @@ import {
   textMayHoldSecret,
 } from '@/lib/llm/secret-scan'
 import type { PatchLine } from '@/lib/types/llm/message'
-import { FAKE } from './fixtures/rules'
+import { FAKE, secretFindings } from './fixtures/rules'
 
 const patchLine = (text: string): PatchLine => ({ text, marker: text[0], newLine: 1, hunk: 0 })
 
@@ -110,6 +110,16 @@ describe('hasAnySecret', () => {
     ['a password', `const password = 'hunter2-is-not-safe'`],
     ['a private key', FAKE.privateKey('RSA ')],
   ])('matches %s, as the rules do', (_, code) => {
+    expect(hasAnySecret(added([code]), 'src/a.ts')).toBe(true)
+  })
+
+  // R03 skips UI text under a secret-sounding name (S8-C9); "Ask Claude" still holds it back.
+  it.each([
+    ['a sentence', "PASSWORD_TOO_SHORT = 'Password must be at least 8 characters'"],
+    ['a UI name and a sentence', "passwordLabel: 'Your password'"],
+    ['a UI name', "api_key_hint = 'abcd1234'"],
+  ])('matches UI text that R03 skips: %s', (_, code) => {
+    expect(secretFindings(code)).toEqual([])
     expect(hasAnySecret(added([code]), 'src/a.ts')).toBe(true)
   })
 
