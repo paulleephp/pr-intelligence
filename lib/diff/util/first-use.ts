@@ -5,7 +5,7 @@ export type LineHit = { index: number; match: string }
 
 // Where an import opened over several lines closes: the index of the added line with its `}`,
 // when the added lines run on one after another to it in the new file; null otherwise.
-const multiLineImportEnd = (
+const getMultiLineImportEnd = (
   added: readonly string[],
   lineNumbers: readonly number[] | undefined,
   start: number,
@@ -38,7 +38,7 @@ export const firstUse = (
   let index = 0
   while (index < added.length) {
     const line = added[index]
-    const end = multiLineImportEnd(added, lineNumbers, index)
+    const end = getMultiLineImportEnd(added, lineNumbers, index)
     const whole = end === null ? line : added.slice(index, end + 1).join(' ')
     if (TYPE_ONLY_IMPORT.test(whole)) {
       index = (end ?? index) + 1
