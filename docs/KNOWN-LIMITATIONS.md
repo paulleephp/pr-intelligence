@@ -10,7 +10,13 @@ Only JavaScript and TypeScript files are scanned. Other changed files (config, `
 
 ### R01, R08: path keywords
 
-- **R01 reads only the path, not the change (to be reimplemented; user, 2026-12-29).** Any edit to a file in an auth-named place is flagged, even a message, a redirect to `/` or a storage helper, and auth code in a file without a keyword in its path isn't flagged at all. Built for the proof of concept; R01 is to be rebuilt to judge what the change does.
+- **R01 is to be reimplemented (user, 2026-12-29).** It was built for the proof of concept and judges a file by its path, not by what the change does. The rework should fix:
+  - **Any edit in an auth-named file is flagged,** however harmless: a validation message in `sign-up/messages.ts`, a redirect to `/` in `LogoutButton.tsx`, a `?next=` redirect in `sign-in/redirect.ts` that R09 already reports (rule-eval cases `clean-password-message`, `clean-relative-redirect`, `redirect-from-query`).
+  - **Auth code outside an auth-named file isn't flagged at all,** e.g. a session or token check added to `middleware.ts` or an API handler.
+  - **camelCase names that only contain a keyword are flagged:** `sessionStorage.ts` (rule-eval case `clean-session-storage-helper`), `loginIcon.tsx`.
+  - **Keywords it can't see are missed:** an all-caps acronym before a word (`SSOConfig.ts`, `AUTHProvider.ts`) and `AccessControl.ts`.
+  - **It doesn't say what changed:** one finding per file with no line, so the reviewer has to find the auth part themselves.
+  - **It repeats the code rules:** a file already flagged for what it does (R02, R09, R11, R14, R16) gets an R01 finding too.
 - A keyword counts at the start of a path segment, followed by a separator, a digit or a camelCase capital, so `author.ts` isn't flagged.
 - **Misses:** an all-caps acronym before a word (`SSOConfig.ts`, `AUTHProvider.ts`), `AccessControl.ts`, and for R08 only, route groups and mid-name words (`app/(security)/`, `useSecurity.ts`).
 - **False alarms:** camelCase names with a keyword (`sessionStorage.ts`, `loginIcon.tsx`); accepted by the user.
