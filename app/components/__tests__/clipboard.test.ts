@@ -41,14 +41,20 @@ describe('copyText', () => {
     expect(written).toEqual(['later'])
   })
 
+  // The texts are made inside the test: a rejected promise built in the table would have no
+  // handler until the test ran, and Vitest would report it as unhandled.
   it.each([
-    ['refuses', () => stubClipboard({ refuse: true }), Promise.resolve('x')],
-    ['refuses a string', () => stubClipboard({ refuse: true }), 'x'],
-    ['gets a text that fails', () => stubClipboard({ items: true }), Promise.reject(new Error())],
+    ['refuses', () => stubClipboard({ refuse: true }), () => Promise.resolve('x')],
+    ['refuses a string', () => stubClipboard({ refuse: true }), () => 'x'],
+    [
+      'gets a text that fails',
+      () => stubClipboard({ items: true }),
+      () => Promise.reject(new Error()),
+    ],
   ])('returns false and logs when the clipboard %s', async (_, stub, text) => {
     stub()
 
-    expect(await copyText(text)).toBe(false)
+    expect(await copyText(text())).toBe(false)
     expect(console.error).toHaveBeenCalledWith('Copy to the clipboard failed:', expect.anything())
   })
 })
