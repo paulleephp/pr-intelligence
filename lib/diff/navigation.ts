@@ -21,28 +21,38 @@ const hasSource = (value: string): boolean =>
   ATTACKER_SOURCES.some((source) => value.includes(source)) ||
   ATTACKER_SOURCE_PATTERNS.some((pattern) => pattern.test(value))
 
-// The added and unchanged lines before the added line at `index` in the new file. Without line
-// numbers, every unchanged line and the added lines before it.
-const earlierLines = (hunks: DiffHunks, index: number): string[] => {
-  const writeLine = hunks.addedLineNumbers?.[index]
-  if (writeLine === undefined) return [...hunks.context, ...hunks.added.slice(0, index)]
+// Where each line sits in the new file, so "earlier" can be compared. Without line numbers, every
+// unchanged line comes first and the added lines follow in their order.
+const addedPosition = (hunks: DiffHunks, index: number): number =>
+  hunks.addedLineNumbers ? (hunks.addedLineNumbers[index] ?? 0) : index
 
-  const before = (lines: readonly string[], numbers?: readonly number[]): string[] =>
-    lines.filter((_, i) => (numbers?.[i] ?? 0) < writeLine)
-  return [
-    ...before(hunks.context, hunks.contextLineNumbers),
-    ...before(hunks.added, hunks.addedLineNumbers),
-  ]
+const contextPosition = (hunks: DiffHunks, index: number): number =>
+  hunks.addedLineNumbers ? (hunks.contextLineNumbers?.[index] ?? 0) : -1
+
+/** Each name assigned from a source, with the earliest position that assigns it. */
+type SourceNames = Map<string, number>
+
+// One pass over the file's added and unchanged lines (S8-C10), so each bare write is a lookup and
+// a file with many of them stays linear (kimchi, #289).
+const sourceNames = (hunks: DiffHunks): SourceNames => {
+  const names: SourceNames = new Map()
+  const record = (line: string, position: number): void => {
+    for (const { groups } of line.matchAll(IDENTIFIER_ASSIGNMENT)) {
+      if (!groups || !hasSource(groups.value)) continue
+      const earliest = names.get(groups.name) ?? Number.POSITIVE_INFINITY
+      names.set(groups.name, Math.min(earliest, position))
+    }
+  }
+  for (const [i, line] of hunks.context.entries()) record(line, contextPosition(hunks, i))
+  for (const [i, line] of hunks.added.entries()) record(line, addedPosition(hunks, i))
+  return names
 }
 
-const assignedFromSource = (lines: readonly string[], name: string): boolean =>
-  lines.some((line) =>
-    Array.from(line.matchAll(IDENTIFIER_ASSIGNMENT)).some(
-      ({ groups }) => groups?.name === name && hasSource(groups.value),
-    ),
-  )
-
-const bareWriteMatch = (hunks: DiffHunks, index: number): string | null => {
+const bareWriteMatch = (
+  hunks: DiffHunks,
+  index: number,
+  getSourceNames: () => SourceNames,
+): string | null => {
   const write = BARE_LOCATION_WRITE.exec(hunks.added[index])
   if (!write?.groups) return null
 
@@ -50,7 +60,10 @@ const bareWriteMatch = (hunks: DiffHunks, index: number): string | null => {
   if (hasSource(value)) return write[0]
 
   const name = BARE_IDENTIFIER.exec(value)?.groups?.name
-  const fromSource = name !== undefined && assignedFromSource(earlierLines(hunks, index), name)
+  if (name === undefined) return null
+
+  const assignedAt = getSourceNames().get(name)
+  const fromSource = assignedAt !== undefined && assignedAt < addedPosition(hunks, index)
   return fromSource ? write[0] : null
 }
 
@@ -58,8 +71,13 @@ const prefixedWriteMatch = (line: string): string | null =>
   UNSAFE_NAVIGATION_PATTERNS.map((pattern) => pattern.exec(line)?.[0]).find(Boolean) ?? null
 
 export const findUnsafeNavigation = (hunks: DiffHunks, filename: string): Pattern | null => {
+  let names: SourceNames | undefined
+  const getSourceNames = (): SourceNames => {
+    names ??= sourceNames(hunks)
+    return names
+  }
   const matchOf = (line: string, index: number): string | null =>
-    prefixedWriteMatch(line) ?? bareWriteMatch(hunks, index)
+    prefixedWriteMatch(line) ?? bareWriteMatch(hunks, index, getSourceNames)
   const hit = firstUse(hunks.added, matchOf, hunks.addedLineNumbers)
   if (!hit) return null
 
