@@ -43,6 +43,7 @@ export const stubDialog = () => {
     this: HTMLDialogElement,
   ) {
     if (!this.hasAttribute('open')) return
+
     this.removeAttribute('open')
     this.dispatchEvent(new Event('close'))
   })
@@ -55,11 +56,13 @@ export const stubClipboard = ({ refuse = false, items = false } = {}) => {
   const fail = () => Promise.reject(new DOMException('Denied', 'NotAllowedError'))
   const writeText = vi.fn((text: string) => {
     if (refuse) return fail()
+
     written.push(text)
     return Promise.resolve()
   })
   const write = vi.fn(async (clipboardItems: { blob: Promise<Blob> }[]) => {
     if (refuse) return fail()
+
     written.push(await (await clipboardItems[0].blob).text())
   })
   Object.defineProperty(navigator, 'clipboard', {
