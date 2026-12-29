@@ -4,6 +4,9 @@
 const TEXT_TYPE = 'text/plain'
 const JSON_TYPE = 'application/json'
 
+// Long enough for the browser to start the download before its URL is revoked.
+const REVOKE_DELAY_MS = 1000
+
 const toBlob = async (text: Promise<string>): Promise<Blob> =>
   new Blob([await text], { type: TEXT_TYPE })
 
@@ -39,5 +42,6 @@ export const downloadText = (text: string, fileName: string): void => {
   link.href = url
   link.download = fileName
   link.click()
-  URL.revokeObjectURL(url)
+  // Safari and Firefox can cancel the download if the URL goes during the click.
+  setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS)
 }

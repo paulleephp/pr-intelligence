@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { fetchAskClaudePrompt } from '@/lib/api'
 import type { AskStatus, PromptState } from '@/types/ui/ask-claude'
 import type { PRReport } from '@/types/ui/report'
-import { buildDownloadJson, downloadFileName } from './ask-claude'
+import { buildDownloadJson, downloadFileName, isLongPrompt } from './ask-claude'
 import { copyText, downloadText } from './clipboard'
 
 /** How long "Copy for Claude" says "Copied" (D18). */
@@ -26,8 +26,10 @@ const promptText = async (loading: Promise<Loaded>): Promise<string> => {
 /**
  * The "Ask Claude" panel's actions (S7-T4). The prompt is fetched once, when the dialog opens or a
  * button needs it, so "Open Claude" can copy it and open the link during its own click (D33).
+ * Whether it's too long for the link comes from the preview until the prompt arrives, then from
+ * the prompt itself: the route fetches the PR again, and the PR may have changed in between.
  */
-export function useAskClaude(report: PRReport, longPrompt: boolean) {
+export function useAskClaude(report: PRReport, previewLongPrompt: boolean) {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [prompt, setPrompt] = useState<PromptState>({ kind: 'idle' })
   const [status, setStatus] = useState<AskStatus>({ kind: 'idle' })
@@ -76,11 +78,12 @@ export function useAskClaude(report: PRReport, longPrompt: boolean) {
   const confirm = useCallback(() => {
     setDialogOpen(false)
     if (prompt.kind !== 'ready') return
+    const promptIsLong = isLongPrompt(prompt.prompt.length)
     void copyText(prompt.prompt).then((copied) => {
-      const blocked = longPrompt && !copied
+      const blocked = promptIsLong && !copied
       setStatus(blocked ? { kind: 'copy-blocked' } : { kind: 'opened', copied })
     })
-  }, [prompt, longPrompt])
+  }, [prompt])
 
   const copyForClaude = useCallback(async () => {
     clearTimeout(copiedTimerRef.current)
@@ -106,7 +109,11 @@ export function useAskClaude(report: PRReport, longPrompt: boolean) {
     downloadText(json, downloadFileName(report))
   }, [loadPrompt, report])
 
+  const longPrompt =
+    prompt.kind === 'ready' ? isLongPrompt(prompt.prompt.length) : previewLongPrompt
+
   return {
+    longPrompt,
     dialogOpen,
     prompt,
     status,

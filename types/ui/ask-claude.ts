@@ -32,7 +32,6 @@ export type AskStatus =
   | { kind: 'opened'; copied: boolean }
   | { kind: 'copy-blocked' }
   | { kind: 'copied' }
-  | { kind: 'downloaded' }
   | { kind: 'error'; message: string }
 
 /** The prompt route's answer as the panel holds it, while the dialog is open. */

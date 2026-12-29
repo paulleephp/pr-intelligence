@@ -68,9 +68,9 @@ function AskProblem({ status }: { status: AskStatus }) {
 }
 
 /** The "Ask Claude" panel (D25, D33): one button, after a confirmation, then copy and download. */
-export function AskPanel({ report, sentCount, longPrompt }: AskPanelProps) {
-  const ask = useAskClaude(report, longPrompt)
-  const { status, prompt } = ask
+export function AskPanel({ report, sentCount, longPrompt: previewLongPrompt }: AskPanelProps) {
+  const ask = useAskClaude(report, previewLongPrompt)
+  const { status, prompt, longPrompt } = ask
   const claudeUrl = prompt.kind === 'ready' ? buildClaudeUrl(prompt.prompt) : null
   const opened = openedLine(status, longPrompt)
   const copied = status.kind === 'copied'
