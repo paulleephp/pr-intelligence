@@ -3,7 +3,7 @@
 // `location = …` is often a local variable, so it counts only when its value comes from a source
 // an attacker controls (S8-C10, the user, 2026-12-29): in the value itself, or one step back, when
 // the value is an identifier that an earlier line of the patch assigns from a source. No deeper
-// tracing. One finding per file, at the first (firstUse).
+// tracing. One finding per file, at the first (firstNonImportMatch).
 import type { DiffHunks } from '@/lib/types/diff/hunk'
 import type { Pattern } from '@/lib/types/diff/pattern'
 import { ATTACKER_SOURCES } from './constants/navigation'
@@ -14,7 +14,7 @@ import {
   IDENTIFIER_ASSIGNMENT,
   UNSAFE_NAVIGATION_PATTERNS,
 } from './regex/navigation'
-import { firstUse } from './util/first-use'
+import { firstUse as firstNonImportMatch } from './util/first-use'
 import { buildFindingObject } from './util/regex-finding'
 
 const hasSource = (value: string): boolean =>
@@ -89,7 +89,7 @@ export const findUnsafeNavigation = (hunks: DiffHunks, filename: string): Patter
   }
   const unsafeNavigationIn = (line: string, index: number): string | null =>
     prefixedWriteMatch(line) ?? bareWriteMatch(hunks, index, getSourceNames)
-  const hit = firstUse(hunks.added, unsafeNavigationIn, hunks.addedLineNumbers)
+  const hit = firstNonImportMatch(hunks.added, unsafeNavigationIn, hunks.addedLineNumbers)
   if (!hit) return null
 
   return buildFindingObject(
