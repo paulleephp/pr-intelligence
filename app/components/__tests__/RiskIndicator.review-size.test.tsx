@@ -77,10 +77,12 @@ describe('RiskIndicator review size (R04)', () => {
       />,
     )
 
-    expect(within(reviewSizeItem()).getByText('Whole PR')).toBeInTheDocument()
-    expect(
-      screen.getByText('Review size: 250 lines to review', { exact: false }),
-    ).toBeInTheDocument()
+    // R04 is also listed under "AI assessment" (S7-T4), so look in Risk indicators only.
+    const risk = screen.getByRole('heading', { level: 2, name: 'Risk indicators' })
+    const card = within(risk.closest('section') as HTMLElement)
+    const item = card.getByText('R04').closest('li') as HTMLElement
+    expect(within(item).getByText('Whole PR')).toBeInTheDocument()
+    expect(card.getByText('Review size: 250 lines to review', { exact: false })).toBeInTheDocument()
   })
 
   it('shows no review size row under 100 lines', () => {
