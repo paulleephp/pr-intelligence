@@ -1,4 +1,4 @@
-import type { Pattern } from '@/lib/types/diff/pattern'
+import type { PatternSeverity } from '@/lib/types/diff/pattern'
 import type { AskClaudeOutcome } from '@/lib/types/llm/ask-claude'
 import type { PRReport } from './report'
 
@@ -8,7 +8,10 @@ export type AskGroupKey = 'sent' | 'security' | 'purpose' | 'lineNotFound'
 /** One finding as the section lists it: the analysis's finding with its "Ask Claude" outcome. */
 export interface AskRow {
   key: string
-  finding: Pattern | undefined
+  ruleId: string
+  severity?: PatternSeverity
+  /** The file and line, or "Whole PR" for R04. */
+  location?: string
   outcome: AskClaudeOutcome
   /** The short "Not sent: …" line, for outcomes that need one beside the reason. */
   label?: string

@@ -2,12 +2,14 @@
 // state the section is in, and the Claude link. Pure, so it renders the same on the server.
 
 import { MAX_FINDINGS_PER_RULE, MAX_LINK_CHARS } from '@/lib/shared/ask-claude-limits'
+import { ASK_CLAUDE_QUESTIONS } from '@/lib/shared/ask-claude-questions'
 import { buildFindingId } from '@/lib/shared/finding-id'
 import type { Pattern } from '@/lib/types/diff/pattern'
 import type { AskClaudeOutcome } from '@/lib/types/llm/ask-claude'
 import type { PRAnalysisResponse } from '@/lib/types/pr/metadata'
 import type { AskGroupKey, AskRow, AskView } from '@/types/ui/ask-claude'
 import type { PRReport } from '@/types/ui/report'
+import { describeReviewSize, REVIEW_SIZE_RULE_ID, WHOLE_PR_LABEL } from './size'
 
 /** Claude on the web: a new chat, with the prompt filled in by `q` up to MAX_LINK_CHARS. */
 export const CLAUDE_NEW_CHAT_URL = 'https://claude.ai/new'
@@ -34,7 +36,7 @@ export const ASK_GROUPS: { key: Exclude<AskGroupKey, 'sent'>; title: string; not
   {
     key: 'security',
     title: 'Not sent, for security reasons',
-    note: "Only the PR's title, description and JavaScript and TypeScript code from public repositories are sent. Migrations, .env and production config files are left out, and so is anything that looks like a secret.",
+    note: "Only the PR's title and description, the names of its JavaScript and TypeScript files and code from them, from public repositories, are sent. Migrations, .env and production config files are left out, and so is anything that looks like a secret.",
   },
   {
     key: 'purpose',
@@ -84,23 +86,44 @@ const findingsById = (findings: Pattern[]): Map<string, Pattern> => {
   return new Map(entries.reverse())
 }
 
+// Where the finding is: the file and its line, the old file's line for a removed one, or the
+// whole PR for R04.
+const describeLocation = (finding: Pattern | undefined, ruleId: string): string | undefined => {
+  if (!finding) return ruleId === REVIEW_SIZE_RULE_ID ? WHOLE_PR_LABEL : undefined
+  const { filename, line, oldLine } = finding
+  if (line) return `${filename}:${line}`
+  if (oldLine) return `${filename}, removed line ${oldLine}`
+  return filename
+}
+
+// A sent finding shows what Claude is asked to judge (the user, 2026-12-29).
+const reasonFor = (ruleId: string, outcome: AskClaudeOutcome, reason: string): string => {
+  if (outcome !== 'sent') return reason
+  return ASK_CLAUDE_QUESTIONS[ruleId] ?? reason
+}
+
 /** Each finding of the preview, with what the page lists beside it. */
 export const buildAskRows = (analysis: PRAnalysisResponse): AskRow[] => {
-  const { findings, ruleCounts } = analysis.analysis.aggregate
-  const byId = findingsById(findings)
-  const secretFiles = secretFilesOf(findings)
-  const conditions = new Map(ruleCounts.map((rule) => [rule.ruleId, rule.condition]))
+  const { aggregate, reviewSize } = analysis.analysis
+  const byId = findingsById(aggregate.findings)
+  const secretFiles = secretFilesOf(aggregate.findings)
+  const rules = new Map(aggregate.ruleCounts.map((rule) => [rule.ruleId, rule]))
 
   return analysis.askClaude.findings.map(({ id, outcome, reason }, index) => {
     const finding = byId.get(id)
+    // R04 has no finding in the analysis, only its rule count (D20).
     const ruleId = finding?.ruleId ?? id.split(':')[0]
+    const rule = rules.get(ruleId)
+    const isReviewSize = ruleId === REVIEW_SIZE_RULE_ID && reviewSize
     return {
       key: `${index}:${id}`,
-      finding,
+      ruleId,
+      severity: finding?.severity ?? rule?.severity,
+      location: describeLocation(finding, ruleId),
       outcome,
       label: labelFor(outcome, finding?.filename, secretFiles),
-      reason,
-      condition: conditions.get(ruleId) ?? ruleId,
+      reason: reasonFor(ruleId, outcome, reason),
+      condition: isReviewSize ? describeReviewSize(reviewSize.lines) : (rule?.condition ?? ruleId),
     }
   })
 }

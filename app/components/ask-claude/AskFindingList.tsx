@@ -1,30 +1,21 @@
-import type { Pattern } from '@/lib/types/diff/pattern'
 import type { AskFindingListProps, AskRow } from '@/types/ui/ask-claude'
 import { INSET } from '../_lib/surfaces'
 import { SeverityBadge } from '../severity/SeverityBadge'
 import { AI_NOTE, SMALL_TEXT } from './styles'
 
-// Where the finding is: the file and its line, or the old file's line for a removed one.
-const describeLocation = ({ filename, line, oldLine }: Pattern): string => {
-  if (line) return `${filename}:${line}`
-  if (oldLine) return `${filename}, removed line ${oldLine}`
-  return filename
-}
-
 function AskFindingItem({ row }: { row: AskRow }) {
-  const { finding, condition, label, reason } = row
-  const ruleId = finding?.ruleId
+  const { ruleId, severity, location, condition, label, reason } = row
 
   return (
     <li className="grid gap-1 px-3 py-2.5">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-        {finding && <SeverityBadge severity={finding.severity} />}
+        {severity && <SeverityBadge severity={severity} />}
         {condition}
-        {ruleId && <span className="font-mono text-faint text-xs">{ruleId}</span>}
+        <span className="font-mono text-faint text-xs">{ruleId}</span>
       </div>
-      {finding && (
+      {location && (
         <span className="font-mono text-secondary text-xs [overflow-wrap:anywhere]">
-          {describeLocation(finding)}
+          {location}
         </span>
       )}
       {label && <span className="font-medium text-secondary text-xs">{label}</span>}

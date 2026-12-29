@@ -26,7 +26,7 @@ function AskStateCallout({ view }: { view: Exclude<AskView, { kind: 'ready' }> }
         />
       )
     case 'no-findings':
-      return <AskCallout title="AI wouldn't add anything for this PR: the rules found nothing" />
+      return <AskCallout title="Nothing to send to Claude: the rules found nothing." />
     case 'all-deterministic':
       return (
         <AskCallout title="AI wouldn't add anything for this PR: all findings are deterministic" />
