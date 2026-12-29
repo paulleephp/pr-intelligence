@@ -74,7 +74,8 @@ describe('R09 - unsafe navigation', () => {
     expect(codeRuleIds('+window.location.href += x;')).not.toContain('R09')
   })
 
-  // Decided 2026-11-23: a bare `location = …` is left out, because `location` is often a local variable.
+  // Decided 2026-11-23: a bare `location = …` is often a local variable. Since S8-C10 it counts
+  // only with a value from a source an attacker controls (rules.R09.bare-location.test.ts).
   it('does not flag an assignment to a bare location', () => {
     expect(codeRuleIds('+location = next;')).not.toContain('R09')
   })

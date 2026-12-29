@@ -61,7 +61,7 @@ const UNSAFE_VALUE = verboseRegex`
 //   `location.href`, whose value isn't safe.
 //   Matches: `window.location.href = params.get("next");`
 //   Doesn't match: `window.location.href = "/login";`  (rules.R09.test.ts)
-//   See KNOWN-LIMITATIONS: a bare `location = url` isn't flagged.
+//   A bare `location = url` is BARE_LOCATION_WRITE.
 const LOCATION_ASSIGNMENT = verboseRegex`
   ${NOT_A_PROPERTY}
   (?:
@@ -91,3 +91,59 @@ export const UNSAFE_NAVIGATION_PATTERNS: readonly RegExp[] = [
   LOCATION_ASSIGNMENT,
   LOCATION_NAVIGATE_CALL,
 ]
+
+// A bare `location = …` at the start of a statement, whose value isn't safe. It counts only when
+//   the value comes from a source an attacker controls (S8-C10, navigation.ts), so the value is
+//   captured. Not `==`, `x.location =`, `location.x =`, a key or `let location =`.
+//   Matches: `location = target` (value `target`), and in `{ location = target }`
+//   Doesn't match: `let location = getCity()`, `this.location = x`, `location = "/home"`
+//   (rules.R09.test.ts)
+export const BARE_LOCATION_WRITE = verboseRegex`
+  (?<= ^ | [;{}] )               # at the start of the line, or after ; { or } (not quoted)
+  \s*
+  location \s* = (?!=)           # location, assigned with =, not compared with ==
+  ${UNSAFE_VALUE}
+  \s*
+  (?<value> [^;}]+ )             # the value, up to a ; or } (captured)
+`
+
+// The global location's parts that come from the URL, bare or with a global prefix.
+//   Matches: `location.search`, `window.location.hash`
+//   Doesn't match: `store.location.search`, `location.pathname`  (rules.R09.test.ts)
+const LOCATION_SOURCE = verboseRegex`
+  ${NOT_A_PROPERTY}
+  (?: ${LOCATION_OBJECT} | location )
+  \. (?: hash | search | href ) \b
+`
+
+// A query parameter read from a new URLSearchParams.
+//   Matches: `new URLSearchParams(location.search).get(`
+//   Doesn't match: `new URLSearchParams(params).toString()`  (rules.R09.test.ts)
+const URL_SEARCH_PARAMS_GET = verboseRegex`
+  new \s+ URLSearchParams \s* \( .*? \)   # new URLSearchParams(…)
+  \s* \. get \s* \(                      # then .get(
+`
+
+// The source patterns that need a regex; the plain ones are ATTACKER_SOURCES (constants).
+export const ATTACKER_SOURCE_PATTERNS: readonly RegExp[] = [LOCATION_SOURCE, URL_SEARCH_PARAMS_GET]
+
+// A value that is one identifier, with an optional ; or // comment after it.
+//   Matches: `target` in `target;`  Doesn't match: `target.url`, `getTarget()`
+export const BARE_IDENTIFIER = verboseRegex`
+  ^ \s*
+  (?<name> [A-Za-z_$] [\w$]* )   # the identifier, captured
+  \s* (?: ; \s* )?               # an optional ; (one run of spaces each side, so no backtracking)
+  (?: //.* )? $
+`
+
+// An identifier assigned a value, with an optional TypeScript type: what one step back looks for.
+//   Matches: `target` (value `decodeURI(h)`) in `const target: string = decodeURI(h)`
+//   Doesn't match: `target == x`, `obj.target = x`, `target => decodeURI(x)`
+export const IDENTIFIER_ASSIGNMENT = verboseRegex('g')`
+  (?<! [\w.$] )                  # the start of a name, not a property
+  (?<name> [A-Za-z_$] [\w$]* )   # the identifier, captured
+  \s* (?: : [^=:]+ )?            # an optional type; it stops at the next : so a long line
+                                 #   is read once, not once per name
+  = (?! [=>] )                   # assigned with =, not == or an arrow =>
+  (?<value> .* )                 # the rest of the line (captured)
+`

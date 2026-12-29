@@ -1,9 +1,27 @@
 import type { MessageFn } from '@/lib/types/diff/finding'
 import type { DiffHunks } from '@/lib/types/diff/hunk'
 import type { Pattern } from '@/lib/types/diff/pattern'
-import { withLine } from './finding-id'
-import { firstUse } from './first-use'
+import { withLine as addLineNumber } from './finding-id'
+import { firstUse, type LineHit } from './first-use'
 import { RISK_RULES, type RiskRuleId } from './risk-scoring'
+
+/** The rule's finding at an added line a rule matched (`hit`), quoting the match. */
+export const buildFindingObject = (
+  { added, addedLineNumbers }: Pick<DiffHunks, 'added' | 'addedLineNumbers'>,
+  filename: string,
+  hit: LineHit,
+  ruleId: RiskRuleId,
+  buildMessage: MessageFn,
+): Pattern => {
+  const finding: Pattern = {
+    ruleId,
+    severity: RISK_RULES[ruleId].severity,
+    filename,
+    message: buildMessage(filename, hit.match.trim()),
+    evidence: added[hit.index].trim(),
+  }
+  return addLineNumber(finding, addedLineNumbers?.[hit.index])
+}
 
 /**
  * The rule's finding at the first added line one of `patterns` matches (see firstUse), quoting
@@ -26,13 +44,5 @@ export const findRegexFinding = (
         : (patterns.map((pattern) => pattern.exec(line)?.[0]).find(Boolean) ?? null),
     addedLineNumbers,
   )
-  if (!hit) return null
-  const finding: Pattern = {
-    ruleId,
-    severity: RISK_RULES[ruleId].severity,
-    filename,
-    message: buildMessage(filename, hit.match.trim()),
-    evidence: added[hit.index].trim(),
-  }
-  return withLine(finding, addedLineNumbers?.[hit.index])
+  return hit && buildFindingObject({ added, addedLineNumbers }, filename, hit, ruleId, buildMessage)
 }
