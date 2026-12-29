@@ -49,7 +49,7 @@ Only JavaScript and TypeScript files are scanned. Other changed files (config, `
 
 ### R06: weak hashing
 
-- Every MD5 or SHA-1 call is flagged, even for ETags or cache keys.
+- Every MD5 or SHA-1 call is flagged, even for ETags, cache keys or checksums. The rule can't tell what a hash is for, and names don't reliably say, so this is accepted with no fix planned (user, 2026-12-29).
 
 ### R09: unsafe navigation
 
