@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 import { findAssignedNames } from '@/lib/diff/util/assigned-names'
 import { anySecretFindings } from './fixtures/rules'
 
-const names = (line: string) => findAssignedNames(line).map(({ name }) => name)
+const getVarNames = (line: string) => findAssignedNames(line).map(({ name }) => name)
 
 describe('findAssignedNames', () => {
   it('finds the name, lowercased, and the value with its opening quote', () => {
@@ -27,15 +27,18 @@ describe('findAssignedNames', () => {
     ['opts.secret ??= "abcd1234"', ['opts.secret']],
     ['{ "client_secret": "abcd1234" }', ['client_secret']],
   ])('finds the assigned name in %s', (line, expected) => {
-    expect(names(line)).toEqual(expected)
+    expect(getVarNames(line)).toEqual(expected)
   })
 
   it('finds every pair on a line', () => {
-    expect(names('const a_key = "abcd1234", b_secret = "efgh5678";')).toEqual(['a_key', 'b_secret'])
+    expect(getVarNames('const a_key = "abcd1234", b_secret = "efgh5678";')).toEqual([
+      'a_key',
+      'b_secret',
+    ])
   })
 
   it('finds a name written inside a value too', () => {
-    expect(names(`const note = "set password = 'hunter2xyz' later";`)).toContain('password')
+    expect(getVarNames(`const note = "set password = 'hunter2xyz' later";`)).toContain('password')
   })
 
   it.each([
@@ -45,7 +48,7 @@ describe('findAssignedNames', () => {
     'const password = "abc";',
     'if (password == "hunter2xyz") {',
   ])('finds nothing without a hard-coded value: %s', (line) => {
-    expect(names(line)).toEqual([])
+    expect(getVarNames(line)).toEqual([])
   })
 
   describe('type aliases', () => {
@@ -55,7 +58,7 @@ describe('findAssignedNames', () => {
       'type  Token = "abcd1234";',
       'TYPE Password = "hunter2xyz";',
     ])('skips %s', (line) => {
-      expect(names(line)).toEqual([])
+      expect(getVarNames(line)).toEqual([])
     })
 
     it.each([
@@ -63,7 +66,7 @@ describe('findAssignedNames', () => {
       ['const typed_password = "hunter2xyz";', 'typed_password'],
       ['mytype password = "hunter2xyz";', 'password'],
     ])('still finds a name that only looks like one: %s', (line, name) => {
-      expect(names(line)).toEqual([name])
+      expect(getVarNames(line)).toEqual([name])
     })
   })
 })
