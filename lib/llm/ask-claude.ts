@@ -41,6 +41,7 @@ const outcomeOf = (
   sent: MarkedFinding[],
 ): Eligibility => {
   if (decision.kind === 'held') return decision.eligibility
+
   return marked && sent.includes(marked) ? OUTCOMES.sent : OUTCOMES.limit
 }
 
@@ -75,6 +76,7 @@ const promptOrTooLarge = (request: PrRequest, findings: FindingEligibility[]): A
   const prompt = messageFor(request, { answerFormat: ANSWER_FORMAT, context: SNIPPET_CONTEXT })
   const size = { promptBytes: utf8.encode(prompt).length, promptChars: prompt.length }
   if (size.promptBytes > MAX_PROMPT_BYTES) return { reason: 'too-large', ...size, findings }
+
   return { prompt, ...size, findings }
 }
 
@@ -87,6 +89,7 @@ export const buildAskClaude = (
   wholePrRules: readonly string[] = [],
 ): AskClaude => {
   if (repoIsPrivate) return { reason: 'private-repo', findings: [] }
+
   const secretFiles = filesWithSecretFindings(findings)
   const decisions = decideFindings(findings, files, secretFiles)
   const marked = numberSendable(decisions)
@@ -101,5 +104,6 @@ export const buildAskClaude = (
     ...wholePrOutcomes(wholePrRules),
   ]
   if (sent.length === 0) return { reason: 'nothing-eligible', findings: outcomes }
+
   return promptOrTooLarge(request, outcomes)
 }
