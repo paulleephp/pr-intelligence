@@ -19,7 +19,7 @@ const quoted = (patch: string) => {
   return message === undefined ? null : message.slice(`${MESSAGE_START}: "`.length, -1)
 }
 
-const lines = (...patchLines: string[]) => patchLines.join('\n')
+const joinNewLines = (...lines: string[]) => lines.join('\n')
 
 describe('R09 - a bare location write from a source, on the same line', () => {
   // Each plain source, inside a call so it sits in a longer value.
@@ -73,19 +73,25 @@ describe('R09 - a bare location write, one step back', () => {
   it.each([
     [
       'an added line',
-      lines('+const target = decodeURIComponent(hash.slice(1));', '+location = target;'),
+      joinNewLines('+const target = decodeURIComponent(hash.slice(1));', '+location = target;'),
     ],
-    ['a context line', lines(' const target = document.referrer;', '+location = target;')],
-    ['a typed declaration', lines('+const target: string = decodeURI(h);', '+location = target;')],
-    ['a plain assignment', lines('+target = window.name;', '+location = target;')],
-    ['a write with a comment after it', lines('+const t = window.name;', '+location = t; // go')],
+    ['a context line', joinNewLines(' const target = document.referrer;', '+location = target;')],
+    [
+      'a typed declaration',
+      joinNewLines('+const target: string = decodeURI(h);', '+location = target;'),
+    ],
+    ['a plain assignment', joinNewLines('+target = window.name;', '+location = target;')],
+    [
+      'a write with a comment after it',
+      joinNewLines('+const t = window.name;', '+location = t; // go'),
+    ],
   ])('flags a value assigned from a source on %s', (_, patch) => {
     expect(quoted(patch)).toMatch(/^location = t/)
   })
 
   // banh-mi's review of #289 (f01eae8).
   it('flags a write inside braces and quotes only the write', () => {
-    const patch = lines('+const target = window.name;', '+if (x) { location = target }')
+    const patch = joinNewLines('+const target = window.name;', '+if (x) { location = target }')
 
     expect(quoted(patch)).toBe('location = target')
   })
@@ -93,31 +99,37 @@ describe('R09 - a bare location write, one step back', () => {
   it.each([
     [
       'a source assigned after the write',
-      lines('+location = target;', '+const target = window.name;'),
+      joinNewLines('+location = target;', '+const target = window.name;'),
     ],
     [
       'a context line after the write',
-      lines('+location = target;', ' const target = window.name;'),
+      joinNewLines('+location = target;', ' const target = window.name;'),
     ],
-    ['a removed line', lines('-const target = window.name;', '+location = target;')],
-    ['an arrow parameter', lines('+const f = target => decodeURI(x);', '+location = target;')],
-    ['a comparison', lines('+if (target == document.referrer) {}', '+location = target;')],
-    ['a property', lines('+obj.target = document.referrer;', '+location = target;')],
-    ['another name', lines('+const other = window.name;', '+location = target;')],
-    ['a function call', lines('+const target = getTarget();', '+location = target;')],
-    ['two steps back', lines('+const a = document.referrer;', '+const b = a;', '+location = b;')],
+    ['a removed line', joinNewLines('-const target = window.name;', '+location = target;')],
+    [
+      'an arrow parameter',
+      joinNewLines('+const f = target => decodeURI(x);', '+location = target;'),
+    ],
+    ['a comparison', joinNewLines('+if (target == document.referrer) {}', '+location = target;')],
+    ['a property', joinNewLines('+obj.target = document.referrer;', '+location = target;')],
+    ['another name', joinNewLines('+const other = window.name;', '+location = target;')],
+    ['a function call', joinNewLines('+const target = getTarget();', '+location = target;')],
+    [
+      'two steps back',
+      joinNewLines('+const a = document.referrer;', '+const b = a;', '+location = b;'),
+    ],
   ])('does not flag %s', (_, patch) => {
     expect(codeRuleIds(patch)).not.toContain('R09')
   })
 
   it('does not trace a value that is more than one identifier', () => {
-    const patch = lines('+const target = window.name;', '+location = target.url;')
+    const patch = joinNewLines('+const target = window.name;', '+location = target.url;')
 
     expect(codeRuleIds(patch)).not.toContain('R09')
   })
 
   it("doesn't flag the brief's local variable named location", () => {
-    const patch = lines('+let location = getCity();', '+location = nearestStore(location);')
+    const patch = joinNewLines('+let location = getCity();', '+location = nearestStore(location);')
 
     expect(codeRuleIds(patch)).not.toContain('R09')
   })
@@ -139,7 +151,7 @@ describe('R09 - one step back in a long file', () => {
   const repeated = (line: (i: number) => string) => Array.from({ length: COUNT }, (_, i) => line(i))
 
   it(`checks ${COUNT} bare writes after ${COUNT} lines in under 250 ms`, () => {
-    const patch = lines(
+    const patch = joinNewLines(
       ...repeated((i) => `+const v${i} = f(a);`),
       ...repeated(() => '+location = t;'),
     )
@@ -150,7 +162,7 @@ describe('R09 - one step back in a long file', () => {
   })
 
   it('still finds a source at the top of a long file', () => {
-    const patch = lines(
+    const patch = joinNewLines(
       '+const t = window.name;',
       ...repeated(() => '+other = t;'),
       '+location = t;',
@@ -210,7 +222,7 @@ describe('IDENTIFIER_ASSIGNMENT', () => {
     ['one colon, then words', `a: ${'b '.repeat(25_000)}`],
     ['many colons', 'a:b '.repeat(12_500)],
   ])('reads a 50,000-character line quickly: %s', (_, line) => {
-    const patch = lines(`+${line}`, '+location = a;')
+    const patch = joinNewLines(`+${line}`, '+location = a;')
     const start = performance.now()
 
     expect(codeRuleIds(patch)).not.toContain('R09')
