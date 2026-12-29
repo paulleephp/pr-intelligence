@@ -1,5 +1,5 @@
 import type { RestEndpointMethodTypes } from '@octokit/rest'
-import type { LatestRelease, RepositoryInfo } from '@/types/github/repository'
+import type { LatestRelease, RepositoryInfo } from '@/lib/types/github/repository'
 import { WEBSITE_PROTOCOLS } from './constants'
 
 type RepoData = RestEndpointMethodTypes['repos']['get']['response']['data']

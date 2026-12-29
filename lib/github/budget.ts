@@ -1,5 +1,5 @@
-import type { GitHubBudget } from '@/types/github/budget'
-import type { GitHubResponseHeaders } from '@/types/github/errors'
+import type { GitHubBudget } from '@/lib/types/github/budget'
+import type { GitHubResponseHeaders } from '@/lib/types/github/errors'
 import {
   GITHUB_BUDGET_RESERVE,
   GITHUB_RATE_LIMIT_REMAINING_HEADER,

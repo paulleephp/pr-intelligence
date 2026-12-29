@@ -1,6 +1,6 @@
 import { HTTP_STATUS } from '@/lib/constants'
-import type { AnalyzePRResult, OctokitErrorShape, PRFetchError } from '@/types/github/octokit'
-import type { ChangedFile } from '@/types/pr/metadata'
+import type { AnalyzePRResult, OctokitErrorShape, PRFetchError } from '@/lib/types/github/octokit'
+import type { ChangedFile } from '@/lib/types/pr/metadata'
 import { fetchChangedFiles, fetchPRMetadata } from './client'
 import { GITHUB_ERROR_MESSAGES } from './constants'
 

@@ -1,5 +1,5 @@
+import type { AuthCheckChange } from '@/lib/types/diff/pattern'
 import type { FindingItem, PrText } from '@/lib/types/llm/message'
-import type { AuthCheckChange } from '@/types/diff/pattern'
 
 /** The four verdicts, as the labels in the case file spell them. */
 export const VERDICTS = [

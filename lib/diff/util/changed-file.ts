@@ -1,4 +1,4 @@
-import type { ChangedFile } from '@/types/pr/metadata'
+import type { ChangedFile } from '@/lib/types/pr/metadata'
 
 export const basename = (filename: string): string => filename.slice(filename.lastIndexOf('/') + 1)
 
