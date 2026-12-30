@@ -40,7 +40,7 @@ describe('R03 value rules in test paths', () => {
     ['mock', `const mockToken = "${MOCK_SECRETS.ghp}";`],
     ['test', `const token = "${MOCK_SECRETS.ghp}"; const test = 1;`],
     ['example', `const exampleKey = "${MOCK_SECRETS.awsAccessKey}";`],
-  ])('report a real format on a line with "%s"', (_, line) => {
+  ])(`report a real format on a line with "%s"`, (_, line) => {
     expect(getSecretFindings(line, FIXTURE_FILE)).toHaveLength(1)
   })
 
@@ -52,10 +52,10 @@ describe('R03 value rules in test paths', () => {
 describe('R03 name checks in test paths and src/', () => {
   // The name checks still match these: "Ask Claude" holds them back (detectAnySecret).
   it.each([
-    ['a password', "password: 'hunter2'"],
-    ['an api key', 'const apiKey = "a1b2c3d4e5f6";'],
-    ['a client secret', 'client_secret = "abcd1234"'],
-    ['an ssh key name', 'const ssh_key = "abcd1234";'],
+    ['a password', `password: 'hunter2'`],
+    ['an api key', `const apiKey = "a1b2c3d4e5f6";`],
+    ['a client secret', `client_secret = "abcd1234"`],
+    ['an ssh key name', `const ssh_key = "abcd1234";`],
   ])('report %s nowhere, in a test file or in src/ (S8-C12)', (_, line) => {
     expect(getSecretFindings(line, TEST_FILE)).toEqual([])
     expect(getSecretFindings(line, 'src/config.ts')).toEqual([])
@@ -63,17 +63,17 @@ describe('R03 name checks in test paths and src/', () => {
   })
 
   // "test" before a digit counts as the placeholder word, so this is skipped in src/ as well.
-  it("skip password: 'test1234' in a test file and in src/", () => {
-    expect(getSecretFindings("password: 'test1234'", TEST_FILE)).toEqual([])
-    expect(getSecretFindings("password: 'test1234'", 'src/config.ts')).toEqual([])
+  it(`skip password: 'test1234' in a test file and in src/`, () => {
+    expect(getSecretFindings(`password: 'test1234'`, TEST_FILE)).toEqual([])
+    expect(getSecretFindings(`password: 'test1234'`, 'src/config.ts')).toEqual([])
   })
 
   it('give no findings at all for a dummy-filled test file', () => {
     const patch = [
       '@@ -0,0 +1,3 @@',
-      "+const password = 'hunter2';",
-      '+const api_key = "a1b2c3d4e5f6";',
-      '+const ssh_private_key = "abcd1234";',
+      `+const password = 'hunter2';`,
+      `+const api_key = "a1b2c3d4e5f6";`,
+      `+const ssh_private_key = "abcd1234";`,
     ].join('\n')
 
     expect(analyzeDiff([file({ filename: TEST_FILE, patch })]).aggregate.findings).toEqual([])

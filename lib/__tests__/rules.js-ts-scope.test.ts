@@ -32,8 +32,8 @@ describe('code-pattern rules run on JS/TS files only', () => {
     '+await bcrypt.hash(pw, 10);', // R07
     '+window.location.href = next;', // R09
     '+eval(x);', // R10
-    "+const url = '/a?client_id=x&state=one';", // R11
-    "+db.query('DELETE FROM t WHERE id = ' + id);", // R12
+    `+const url = '/a?client_id=x&state=one';`, // R11
+    `+db.query('DELETE FROM t WHERE id = ' + id);`, // R12
     '+opts.rejectUnauthorized = false;', // R13
     '+const claims = jwt.decode(token);', // R14
     '+const token = Math.random().toString(36);', // R15
@@ -111,8 +111,8 @@ describe('every rule runs on JS/TS files only (S7-T22)', () => {
     ['config/app.yml', `access_token: "${MOCK_SECRETS.jwt}"`],
     ['.github/workflows/ci.yml', `          GITHUB_TOKEN: ${MOCK_SECRETS.ghp}`],
     ['k8s/app.yaml', `        value: ${MOCK_SECRETS.awsAccessKey}`],
-    ['deploy.sh', 'export DB_PASSWORD="hunter2xyz"'],
-    ['config/app.json', '  "client_secret": "abcd1234",'],
+    ['deploy.sh', `export DB_PASSWORD="hunter2xyz"`],
+    ['config/app.json', `  "client_secret": "abcd1234",`],
     ['config/app.ini', 'password = hunter2xyz'],
     ['Dockerfile', `ENV AWS_ACCESS_KEY_ID=${MOCK_SECRETS.awsAccessKey}`],
     ['README.md', `* token: ${MOCK_SECRETS.ghp}`],

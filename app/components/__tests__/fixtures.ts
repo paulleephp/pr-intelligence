@@ -59,7 +59,7 @@ export const FILES = {
     deletions: 0,
   }),
   // R01 (auth path), low since S7-T25. A Config file, as vite.config.ts was before.
-  low: changed('auth.config.ts', '+  base: "/",', { additions: 1, deletions: 0 }),
+  low: changed('auth.config.ts', `+  base: "/",`, { additions: 1, deletions: 0 }),
   // Scanned (JS/TS) with no finding. Was README.md until S7-T22, when non-JS/TS files stopped
   // being scanned.
   clean: changed('docs/example.ts', '+export const a = 1', {
@@ -95,7 +95,7 @@ export const UNSCANNED = {
     patch: '',
   },
   /** Not JS or TS, so not scanned (S7-T22), and on the files-to-review list as a dependency file. */
-  notJsTs: changed('package.json', '+    "zod": "^3.22.0",', { additions: 1, deletions: 0 }),
+  notJsTs: changed('package.json', `+    "zod": "^3.22.0",`, { additions: 1, deletions: 0 }),
   /** No patch, but a path rule still fires (R08, low since S7-T25). Was a deleted migration (R004) before S7-T22. */
   deletedSecurity: {
     filename: 'src/security/legacy.ts',

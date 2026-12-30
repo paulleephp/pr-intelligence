@@ -117,7 +117,7 @@ describe('hasAnySecret', () => {
   // R03 reports token formats only since S8-C12; "Ask Claude" keeps the name checks.
   it.each([
     ['a password', `const password = 'hunter2-is-not-safe'`],
-    ["the brief's example", "password: 'pr0d-Db-Winter2026!'"],
+    [`the brief's example`, `password: 'pr0d-Db-Winter2026!'`],
   ])('matches %s, which R03 no longer reports', (_, code) => {
     expect(detectSecrets(added([code]), 'src/a.ts')).toBeNull()
     expect(hasAnySecret(added([code]), 'src/a.ts')).toBe(true)

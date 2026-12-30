@@ -19,12 +19,12 @@ const FILES = ['src/config.ts', 'src/__tests__/client.test.ts', 'src/fixtures/ke
 
 // One line for each kind of name check, with a value that is no known token format.
 const NAME_ONLY: [string, string][] = [
-  ['a named rule', 'const github_token = "abcd1234efgh";'],
-  ['a named rule in camelCase', 'const stripeSecretKey = "abcd1234efgh";'],
-  ['the *_secret catch-all', 'client_secret = "abcd1234"'],
-  ['the password keyword', "password: 'pr0d-Db-Winter2026!'"],
-  ['the API key keyword', 'const apiKey = "a1b2c3d4e5f6";'],
-  ['the SSH keyword', 'const ssh_private_key = "abcd1234efgh5678";'],
+  ['a named rule', `const github_token = "abcd1234efgh";`],
+  ['a named rule in camelCase', `const stripeSecretKey = "abcd1234efgh";`],
+  ['the *_secret catch-all', `client_secret = "abcd1234"`],
+  ['the password keyword', `password: 'pr0d-Db-Winter2026!'`],
+  ['the API key keyword', `const apiKey = "a1b2c3d4e5f6";`],
+  ['the SSH keyword', `const ssh_private_key = "abcd1234efgh5678";`],
   ['a 40-character AWS secret value', `AWS_SECRET_ACCESS_KEY = "${MOCK_SECRETS.awsSecret}"`],
 ]
 
@@ -36,19 +36,19 @@ describe('R03 - no finding from a name check (S8-C12)', () => {
       expect(getSecretFindings(line, filename)).toEqual([])
     })
 
-    it.each(NAME_ONLY)('still holds back %s from "Ask Claude"', (_, line) => {
+    it.each(NAME_ONLY)(`still holds back %s from "Ask Claude"`, (_, line) => {
       expect(getSecretsOutsideComments(line, filename)).toHaveLength(1)
       expect(hasAnySecret(added(line), filename)).toBe(true)
     })
   })
 
   // The brief's example, through the whole analysis.
-  it("gives a PR whose only secret is password: 'pr0d-Db-Winter2026!' no finding at all", () => {
-    const patch = "@@ -0,0 +1 @@\n+const db = { password: 'pr0d-Db-Winter2026!' }"
+  it(`gives a PR whose only secret is password: 'pr0d-Db-Winter2026!' no finding at all`, () => {
+    const patch = `@@ -0,0 +1 @@\n+const db = { password: 'pr0d-Db-Winter2026!' }`
     const { aggregate } = analyzeDiff([file({ filename: 'src/db.ts', patch })])
 
     expect(aggregate.findings).toEqual([])
-    expect(hasAnySecret(added("password: 'pr0d-Db-Winter2026!'"), 'src/db.ts')).toBe(true)
+    expect(hasAnySecret(added(`password: 'pr0d-Db-Winter2026!'`), 'src/db.ts')).toBe(true)
   })
 
   it('leaves the name-check fields of the report empty', () => {

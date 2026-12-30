@@ -19,15 +19,14 @@ const found = (line: string, filename = 'src/a.ts') =>
 const finding = (message: string) => ['R03', 'critical', message]
 const PASSWORD = 'Potential password detected: password'
 const API_KEY = 'Potential API key detected: api_key'
-const JWT =
-  "JWT found: check whether it's a secret. Public keys, such as a Supabase anon key, are fine."
+const JWT = `JWT found: check whether it's a secret. Public keys, such as a Supabase anon key, are fine.`
 
 /** 300 characters of code, so whatever comes after it starts past character 300. */
 const PADDING = `const banner = "${'y'.repeat(282)}";`
 
 /** A line of `length` characters ending in `password = "abcd`, the shortest value that counts. */
 const passwordEndingAt = (length: number) => {
-  const tail = '; const password = "abcd'
+  const tail = `; const password = "abcd`
   return `const banner = "${'y'.repeat(length - tail.length - 17)}"${tail}`
 }
 
@@ -88,10 +87,10 @@ describe('R03 - long lines (P5)', () => {
       'Potential secret detected: AWS_ACCESS_KEY',
     ],
     ['a JWT', `const t = "${MOCK_SECRETS.jwt}";`, JWT],
-    ['a password', 'const password = "hunter2xyz";', PASSWORD],
+    ['a password', `const password = "hunter2xyz";`, PASSWORD],
   ]
 
-  it.each(SECRETS)("doesn't flag %s that starts after character 300: %s", (_, secret) => {
+  it.each(SECRETS)(`doesn't flag %s that starts after character 300: %s`, (_, secret) => {
     expect(found(`${PADDING} ${secret}`)).toEqual([])
   })
 
@@ -112,12 +111,12 @@ describe('R03 - long lines (P5)', () => {
 describe('R03 - a quoted value may end at the end of the line (P5)', () => {
   // Accepted by the user ("human review finds it easily"): e.g. the first line of a multi-line
   // template literal.
-  it('flags an unclosed quote: const password = "abcdefg', () => {
-    expect(found('const password = "abcdefg')).toEqual([finding(PASSWORD)])
+  it(`flags an unclosed quote: const password = "abcdefg`, () => {
+    expect(found(`const password = "abcdefg`)).toEqual([finding(PASSWORD)])
   })
 
-  it.each([['{ email: "", password: "" }'], ['const password = "abc']])(
-    "doesn't flag %s, a value under 4 characters",
+  it.each([[`{ email: "", password: "" }`], [`const password = "abc`]])(
+    `doesn't flag %s, a value under 4 characters`,
     (line) => {
       expect(found(line)).toEqual([])
     },

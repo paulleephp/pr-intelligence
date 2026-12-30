@@ -30,7 +30,7 @@ describe('R03 - one finding per file', () => {
   })
 
   it('reports nothing for secret-sounding names alone', () => {
-    const r = report('+const github_token = "abcd1234";\n+const db_password = "hunter2xyz";')
+    const r = report(`+const github_token = "abcd1234";\n+const db_password = "hunter2xyz";`)
 
     expect([r.secret, r.apiKey, r.password, r.ssh]).toEqual([null, null, null, null])
   })
@@ -72,16 +72,16 @@ describe('R03 - secret formats', () => {
       ],
       [
         'AWS_ACCESS_KEY_ID with a 19-character value',
-        'const AWS_ACCESS_KEY_ID = "AKIAIOSFODNN7XAMPL3"',
+        `const AWS_ACCESS_KEY_ID = "AKIAIOSFODNN7XAMPL3"`,
         'AWS_ACCESS_KEY',
       ],
-      ['JWT_SECRET_KEY', 'const JWT_SECRET_KEY = "s3cr3tvalue"', 'JWT_SECRET'],
+      ['JWT_SECRET_KEY', `const JWT_SECRET_KEY = "s3cr3tvalue"`, 'JWT_SECRET'],
       [
         'github_token inside an object literal',
-        "const latestToken = { github_token: 'ghp_abc' }",
+        `const latestToken = { github_token: 'ghp_abc' }`,
         'GITHUB_TOKEN',
       ],
-    ])("doesn't flag %s, which only its name gives away", (_, line, name) => {
+    ])(`doesn't flag %s, which only its name gives away`, (_, line, name) => {
       expect(getSecretFindings(line, 'src/config.ts')).toEqual([])
       expect(getSecretsOutsideComments(line, 'src/config.ts')[0]?.message).toContain(name)
     })
@@ -103,7 +103,7 @@ describe('R03 - secret formats', () => {
     })
 
     it('does not flag an AKIA string that is too short to be an AWS key', () => {
-      expect(getSecretFindings('const k = "AKIAIOSFODNN7XAMPL3";')).toEqual([])
+      expect(getSecretFindings(`const k = "AKIAIOSFODNN7XAMPL3";`)).toEqual([])
     })
 
     it('flags a token value even on a line with a low-risk word', () => {
@@ -117,7 +117,7 @@ describe('R03 - secret formats', () => {
   describe('JWTs (P5)', () => {
     const JWT = [
       'critical',
-      "JWT found: check whether it's a secret. Public keys, such as a Supabase anon key, are fine.",
+      `JWT found: check whether it's a secret. Public keys, such as a Supabase anon key, are fine.`,
     ]
     const found = (line: string, filename = 'src/a.ts') =>
       getSecretFindings(line, filename).map((p) => [p.severity, p.message])
@@ -131,9 +131,9 @@ describe('R03 - secret formats', () => {
     })
 
     it.each([
-      ['a header with no payload', 'const header = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9";'],
-      ['a payload under 10 characters after eyJ', 'const t = "eyJhbGciOiJIUzI1.eyJzdWIi";'],
-    ])("doesn't flag %s: %s", (_, line) => {
+      ['a header with no payload', `const header = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9";`],
+      ['a payload under 10 characters after eyJ', `const t = "eyJhbGciOiJIUzI1.eyJzdWIi";`],
+    ])(`doesn't flag %s: %s`, (_, line) => {
       expect(found(line)).toEqual([])
     })
   })

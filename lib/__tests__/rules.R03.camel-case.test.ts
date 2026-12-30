@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest'
 import { splitCamelCase } from '@/lib/diff/util/split-camel-case'
 import { getSecretsOutsideComments } from './fixtures/rules'
 
-const VALUE = '"abcd1234efgh5678"'
+const VALUE = `"abcd1234efgh5678"`
 
 /** [severity, message] of each R03 finding for one added line. */
 const found = (line: string, filename = 'src/a.ts') =>
@@ -34,7 +34,7 @@ describe('R03 - camelCase secret names (P9)', () => {
   // Decided in P9 (user, via boba): a quoted string followed by `:` or `=` is a key, not a value.
   it.each([
     ['src/a.ts', `const cfg = { "clientSecret": ${VALUE} };`, 'GENERIC_SECRET'],
-    ['src/a.ts', "const cfg = { 'githubToken': 'abcd1234efgh5678' };", 'GITHUB_TOKEN'],
+    ['src/a.ts', `const cfg = { 'githubToken': 'abcd1234efgh5678' };`, 'GITHUB_TOKEN'],
     ['src/a.ts', `headers["stripeSecretKey"] = ${VALUE};`, 'STRIPE_SECRET'],
   ])('flags a camelCase name in a quoted key in %s: %s', (filename, line, rule) => {
     expect(found(line, filename)).toEqual(secret(rule))
@@ -56,28 +56,28 @@ describe('R03 - camelCase secret names (P9)', () => {
   })
 
   it.each([
-    'type PasswordMode = "hashed";',
-    '  passwordMode: "plain" | "hashed";',
+    `type PasswordMode = "hashed";`,
+    `  passwordMode: "plain" | "hashed";`,
     'const passwordHash = await bcrypt.hash(input, 10);',
     `const secretary = ${VALUE};`,
     `const secretsManager = ${VALUE};`,
-  ])("still doesn't flag %s", (line) => {
+  ])(`still doesn't flag %s`, (line) => {
     expect(found(line)).toEqual([])
   })
 
   // Accepted in the P9 brief: the same result as the snake_case name gives.
   it.each([
-    ['const secretName = "db-credentials";', 'const secret_name = "db-credentials";'],
-    ['const isSecret = "true";', 'const is_secret = "true";'],
+    [`const secretName = "db-credentials";`, `const secret_name = "db-credentials";`],
+    [`const isSecret = "true";`, `const is_secret = "true";`],
   ])('flags %s, like %s', (camel, snake) => {
     expect(found(camel)).toEqual(secret('GENERIC_SECRET'))
     expect(found(snake)).toEqual(found(camel))
   })
 
-  describe("values aren't split", () => {
+  describe(`values aren't split`, () => {
     // Split, "abC" would become "ab_C" and pass the 4-character minimum.
-    it.each(['const password = "abC";', 'const clientSecret = "abC";'])(
-      "doesn't flag a value under 4 characters: %s",
+    it.each([`const password = "abC";`, `const clientSecret = "abC";`])(
+      `doesn't flag a value under 4 characters: %s`,
       (line) => {
         expect(found(line)).toEqual([])
       },
@@ -89,15 +89,15 @@ describe('splitCamelCase', () => {
   it.each([
     [
       'splits a name, not its quoted value',
-      'const clientSecret = "abC";',
-      'const client_Secret = "abC";',
+      `const clientSecret = "abC";`,
+      `const client_Secret = "abC";`,
     ],
     [
       'splits a quoted key',
-      'headers["stripeSecretKey"] = "aBc";',
-      'headers["stripe_Secret_Key"] = "aBc";',
+      `headers["stripeSecretKey"] = "aBc";`,
+      `headers["stripe_Secret_Key"] = "aBc";`,
     ],
-    ["doesn't split a run of capitals (SSOConfig)", 'const SSOConfig = 1;', 'const SSOConfig = 1;'],
+    [`doesn't split a run of capitals (SSOConfig)`, 'const SSOConfig = 1;', 'const SSOConfig = 1;'],
   ] as const)('%s', (_, line, expected) => {
     expect(splitCamelCase(line)).toBe(expected)
   })

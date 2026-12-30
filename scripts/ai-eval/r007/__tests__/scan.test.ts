@@ -41,7 +41,7 @@ describe('scanPrs', () => {
   })
 
   it('lists a secret-sounding name as the name half', () => {
-    const [finding] = scanPrs([pr(TEST_FILE, 'const github_token = "abcd1234";')])
+    const [finding] = scanPrs([pr(TEST_FILE, `const github_token = "abcd1234";`)])
     expect(finding).toMatchObject({ half: 'name' })
     expect(ruleName(finding.message)).toBe('GITHUB_TOKEN')
   })
@@ -62,7 +62,7 @@ describe('scanPrs', () => {
 })
 
 describe('buildReport', () => {
-  const prs = [pr(TEST_FILE, `a = "${MOCK_SECRETS.ghp}";`, 'const github_token = "abcd1234";')]
+  const prs = [pr(TEST_FILE, `a = "${MOCK_SECRETS.ghp}";`, `const github_token = "abcd1234";`)]
   const findings = scanPrs(prs)
 
   it('counts each half and rule by label, unlabelled included', () => {

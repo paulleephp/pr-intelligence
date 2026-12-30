@@ -19,21 +19,21 @@ describe('R03 - keywords count only in a name assigned a literal (P1)', () => {
   // Regression (P1, PR #34): every added line containing a keyword was reported as a critical
   // secret, e.g. this type definition in PR #26.
   it.each([
-    ['src/lib/types.ts', '  | "passwordHashingPatterns"'],
-    ['src/lib/types.ts', 'type Keys = "password" | "apiKey";'],
+    ['src/lib/types.ts', `  | "passwordHashingPatterns"`],
+    ['src/lib/types.ts', `type Keys = "password" | "apiKey";`],
     ['src/a.ts', 'const passwordHash = await bcrypt.hash(input, 10);'],
     ['src/a.ts', 'const password = process.env.DB_PASSWORD;'],
-    ['src/a.ts', 'import { sshConfig } from "./ssh";'],
+    ['src/a.ts', `import { sshConfig } from "./ssh";`],
     ['src/a.ts', 'if (!user.password) return;'],
-    ['src/LoginForm.tsx', '<input type="password" />'],
-  ])("doesn't flag %s: %s", (filename, line) => {
+    ['src/LoginForm.tsx', `<input type="password" />`],
+  ])(`doesn't flag %s: %s`, (filename, line) => {
     expect(found(line, filename)).toEqual([])
   })
 
   it.each([
-    ['src/a.ts', 'const password = "hunter2xyz";', 'password'],
-    ['src/config.ts', '  password: "s3cr3t-value",', 'password'],
-    ['src/a.ts', 'apiKey = "abcd1234efgh5678"', 'API key'],
+    ['src/a.ts', `const password = "hunter2xyz";`, 'password'],
+    ['src/config.ts', `  password: "s3cr3t-value",`, 'password'],
+    ['src/a.ts', `apiKey = "abcd1234efgh5678"`, 'API key'],
   ])('flags %s: %s as a critical %s', (filename, line, kind) => {
     expect(found(line, filename)).toEqual([
       ['R03', 'critical', expect.stringContaining(`Potential ${kind} detected`)],
@@ -41,15 +41,15 @@ describe('R03 - keywords count only in a name assigned a literal (P1)', () => {
   })
 
   it.each([
-    'const dbPassword = "hunter2xyz";',
-    'export const DB_PASSWORD = "hunter2xyz";',
-    'user.password = "hunter2xyz";',
-    'const opts = { password: "hunter2xyz" };',
-    'const cfg = { "password": "hunter2xyz" };',
-    "const password = 'hunter2xyz';",
+    `const dbPassword = "hunter2xyz";`,
+    `export const DB_PASSWORD = "hunter2xyz";`,
+    `user.password = "hunter2xyz";`,
+    `const opts = { password: "hunter2xyz" };`,
+    `const cfg = { "password": "hunter2xyz" };`,
+    `const password = 'hunter2xyz';`,
     'const password = `hunter2xyz`;',
-    'config.api.key = "abcd1234efgh5678";',
-    'const private_key = "abcd1234efgh5678";',
+    `config.api.key = "abcd1234efgh5678";`,
+    `const private_key = "abcd1234efgh5678";`,
   ])('flags the keyword anywhere in the name, in any case: %s', (line) => {
     expect(found(line)).toEqual([['R03', 'critical', expect.any(String)]])
   })
@@ -68,18 +68,18 @@ describe('R03 - keyword names assigned something other than a literal (P1)', () 
     ['src/a.ts', 'const password = getPassword();'],
     ['src/a.ts', 'const password = input.value;'],
     ['src/a.ts', 'const password = otherPassword;'],
-    ['src/a.ts', 'const password = await vault.read("db");'],
+    ['src/a.ts', `const password = await vault.read("db");`],
     // biome-ignore lint/suspicious/noTemplateCurlyInString: diff text containing a JS template literal.
     ['src/a.ts', 'const password = `${prefix}-${suffix}`;'],
     ['src/a.ts', '  password: settings.db.password,'],
     ['src/a.ts', '  password: null,'],
     ['src/a.ts', '  password: true,'],
-  ])("doesn't flag %s: %s", (filename, line) => {
+  ])(`doesn't flag %s: %s`, (filename, line) => {
     expect(found(line, filename)).toEqual([])
   })
 
   // Code needs a quoted value.
-  it("doesn't flag an unquoted value in code", () => {
+  it(`doesn't flag an unquoted value in code`, () => {
     expect(found('password = hunter2xyz')).toEqual([])
   })
 })

@@ -20,11 +20,11 @@ const FOUR_SECRETS = file({
   filename: 'src/config.ts',
   patch: patchLines(
     '@@ -1,2 +1,6 @@',
-    " import { env } from './env';",
+    ` import { env } from './env';`,
     `+const github_token = "${MOCK_SECRETS.ghp}";`,
-    '+const api_key = "abcd1234efgh5678";',
-    '+const db_password = "hunter2";',
-    '+const ssh_private_key = "abcd1234efgh5678";',
+    `+const api_key = "abcd1234efgh5678";`,
+    `+const db_password = "hunter2";`,
+    `+const ssh_private_key = "abcd1234efgh5678";`,
     ' export {};',
   ),
 })
@@ -58,11 +58,11 @@ const idsOf = (...files: ChangedFile[]) => analyzeDiff(files).aggregate.findings
 describe('finding ids', () => {
   // Decided 2026-11-24 (PR #21): R03 ids have lines. Since S8-C12 R03 runs the token formats only,
   // so a file has one R03 finding, at the token's line; the three name-only lines give none.
-  it("gives a file's one R03 finding the line of its token", () => {
+  it(`gives a file's one R03 finding the line of its token`, () => {
     expect(idsOf(FOUR_SECRETS)).toEqual(['R03:src/config.ts:2'])
   })
 
-  it("builds every id from the finding's rule, file and line", () => {
+  it(`builds every id from the finding's rule, file and line`, () => {
     const { findings } = analyzeDiff(MIXED).aggregate
 
     expect(findings.length).toBeGreaterThan(8)

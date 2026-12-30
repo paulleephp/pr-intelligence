@@ -68,7 +68,7 @@ describe('R03 - new token formats (S8-C12)', () => {
     expect(namesIn(`const fake = '${key}'`, 'src/__tests__/client.test.ts')).toEqual([name])
   })
 
-  it.each(LOOK_ALIKES)("doesn't report %s: %s", (_, value) => {
+  it.each(LOOK_ALIKES)(`doesn't report %s: %s`, (_, value) => {
     expect(getSecretFindings(`const value = '${value}'`)).toEqual([])
   })
 
@@ -77,7 +77,7 @@ describe('R03 - new token formats (S8-C12)', () => {
   })
 
   // R03 skips comments; "Ask Claude" scans them, so a key in a comment still isn't sent.
-  it.each(KEYS)('leaves %s (%s) in a comment to "Ask Claude"', (_, __, key) => {
+  it.each(KEYS)(`leaves %s (%s) in a comment to "Ask Claude"`, (_, __, key) => {
     const comment = `// old key: ${key}`
     const hunks = { added: [comment], removed: [], context: [] }
 

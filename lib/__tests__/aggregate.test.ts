@@ -107,7 +107,7 @@ describe('detector rule IDs', () => {
 
   it('does not flag substrings of words as weak crypto', () => {
     const { aggregate } = analyzeDiff([
-      file('src/a.ts', "@@ -1,2 +1,2 @@\n+describe('product design', () => {});"),
+      file('src/a.ts', `@@ -1,2 +1,2 @@\n+describe('product design', () => {});`),
     ])
 
     expect(aggregate.findings).toEqual([])
@@ -127,7 +127,7 @@ describe('detector rule IDs', () => {
 
 describe('isBinaryFile', () => {
   it('treats multi-line text patches with tabs and unicode as text', () => {
-    expect(isBinaryFile('@@ -1,2 +1,2 @@\n-\tconst a = 1;\n+\tconst a = "héllo ✓";')).toBe(false)
+    expect(isBinaryFile(`@@ -1,2 +1,2 @@\n-\tconst a = 1;\n+\tconst a = "héllo ✓";`)).toBe(false)
   })
 
   it('treats missing patches, git binary markers and null bytes as binary', () => {
