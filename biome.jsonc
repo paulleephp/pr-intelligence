@@ -81,15 +81,65 @@
     },
     {
       // S8-C6, S8-C7 (user, 2026-12-28): the frontend (app/, src/) never imports server-only
-      // code; it gets it through the API response. Nor does what it can import, so lint
-      // catches indirect paths. Biome can't allow type-only imports, so shared types live in
-      // lib/types and shared values in lib/shared. A relative ./diff or ../diff here means
-      // lib/diff (app/ and src/ have no folder by those names). lib/schemas/rule-eval.ts
-      // imports the engine for the eval, and the frontend never loads it. This replaces the
-      // scripts/ group above, so it repeats it; tests are exempt and keep that group.
+      // code; it gets it through the API response, and lint checks what it can import too
+      // (below). Biome can't allow type-only imports, so shared types live in lib/types and
+      // shared values in lib/shared. @/ and lib/ paths only: a relative ./llm in app/ is
+      // app/components/llm (S8-C16). This repeats the scripts/ group above; tests keep that one.
+      "includes": ["app/**", "src/**", "!**/__tests__/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@/scripts/**", "**/scripts/**"],
+                    "message": "scripts/ are dev tools, outside the build: app, lib, server and types code must not import them."
+                  },
+                  {
+                    "group": [
+                      "@/lib/github",
+                      "@/lib/github/**",
+                      "@/lib/llm",
+                      "@/lib/llm/**",
+                      "@/lib/diff",
+                      "@/lib/diff/**",
+                      "@/lib/rule-eval",
+                      "@/lib/rule-eval/**",
+                      "@/lib/rate-limit",
+                      "@/lib/visitor",
+                      "@/lib/response",
+                      "**/lib/github",
+                      "**/lib/github/**",
+                      "**/lib/llm",
+                      "**/lib/llm/**",
+                      "**/lib/diff",
+                      "**/lib/diff/**",
+                      "**/lib/rule-eval",
+                      "**/lib/rule-eval/**",
+                      "**/lib/rate-limit",
+                      "**/lib/visitor",
+                      "**/lib/response"
+                    ],
+                    "message": "Server-only code: the frontend gets it through the API response. Shared types go in lib/types, shared values in lib/shared."
+                  },
+                  {
+                    "group": ["./**/../**", "../**/../**", "@/**/../**"],
+                    "message": "A path that steps back in (a/../b) can hide a server import from the patterns above: use @/ for a path outside this folder."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      // S8-C6, S8-C16: the same for the lib/ files the frontend imports, plus relative paths:
+      // there ./llm or ../diff is the server's folder. Options don't merge across overrides, so
+      // this repeats the list. lib/schemas/rule-eval.ts is the eval's; the frontend never loads it.
       "includes": [
-        "app/**",
-        "src/**",
         "lib/shared/**",
         "lib/schemas/**",
         "lib/url.ts",
