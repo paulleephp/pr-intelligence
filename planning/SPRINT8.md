@@ -230,7 +230,7 @@ Where PR Intelligence differs from LLM review bots. Four short points in one ban
 - **Tests (kimchi):** each new format and its look-alike, no finding from a name check, `hasAnySecret` still true for a name-based secret.
 - Branch `release-0.8.0-s8-c12` from `origin/release-0.8.0`; PR into `release-0.8.0`. Touches `lib/diff/secret.ts` and `lib/diff/constants/secret/`; #291 touches `lib/llm/`, so whichever merges later rebases.
 
-## S8-C13. Renames: `firstUse` → `firstNonImportMatch`, `withLine` → `addLineNumber`, `withOldLine` → `addOldLineNumber` (boba, kimchi for tests; XS); asked by the user, 2026-12-29 — after #289 (S8-C10) merges
+## S8-C13. Renames: `firstUse` → `firstNonImportMatch`, `withLine` → `addLineNumber`, `withOldLine` → `addOldLineNumber` (boba, kimchi for tests; XS); asked by the user, 2026-12-29 — **merged (#293, 2026-12-30)**
 **Why:** the name doesn't say what it does: it returns the first added line a rule matches that isn't an import or `require` line (type-only imports skipped), falling back to the first import.
 - Rename the function and its file (`lib/diff/util/first-use.ts` → `first-non-import-match.ts`); update the callers (`lib/diff/code.ts`, `util/regex-finding.ts`, `weak-random.ts`, `navigation.ts` from #289, which already imports it as `{ firstUse as firstNonImportMatch }` (725f454; user, 2026-12-29), so there it only drops the alias) and any comment naming it (e.g. `lib/diff/regex/import.ts`). No behaviour change.
 - **Tests (kimchi):** the files that import it or name it (`first-use.test.ts`, `rules.first-use.test.ts`, `rules.type-imports.test.ts`, `type-only-import.test.ts`, `import-line.test.ts`), renamed to match where they're named after it.
@@ -248,6 +248,7 @@ Where PR Intelligence differs from LLM review bots. Four short points in one ban
   - `app/components/ask-claude/` → `app/components/llm/`
   - `AskClaudeSection` (+ `Props`) → `LlmSection` (+ `Props`)
   - `app/components/_lib/ask-claude.ts` → `_lib/llm.ts`
+  - Then "chat" → "prompt" (the user, 2026-12-30: "there are no chat features"): `_lib/chat-link.ts` → `prompt-link.ts`, `buildPromptUrl`, `promptUrl`, `OpenPromptLink`, `OPEN_PROMPT_PENDING`; `CLAUDE_NEW_CHAT_URL` stays (claude.ai's real page). The names below are as first briefed.
   - `_lib/use-ask-claude.ts` → `_lib/use-llm-prompt.ts`, `useAskClaude` → `useLlmPrompt`
   - `types/ui/ask-claude.ts` → `types/ui/llm.ts`
   - `buildClaudeUrl` → `buildChatUrl`, `claudeUrl` → `chatUrl`, `OpenClaude` → `OpenChatLink`, `OPEN_CLAUDE_PENDING` → `OPEN_CHAT_PENDING`, `copyForClaude` → `copyPrompt`
