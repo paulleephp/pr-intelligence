@@ -4,7 +4,7 @@
  * matching line is listed, and files outside test paths, or not JS/TS, aren't scanned.
  */
 import { describe, expect, it } from 'vitest'
-import { FAKE } from '@/lib/__tests__/fixtures/rules'
+import { FAKE as FAKE_SECRETS } from '@/lib/__tests__/fixtures/rules'
 import { buildReport, ruleName } from '../report'
 import { countScanned, isScannedTestFile, scanPrs } from '../scan'
 
@@ -35,7 +35,7 @@ describe('isScannedTestFile', () => {
 
 describe('scanPrs', () => {
   it('lists a token format as the value half', () => {
-    const [finding] = scanPrs([pr(TEST_FILE, `const key = "${FAKE.awsAccessKey}";`)])
+    const [finding] = scanPrs([pr(TEST_FILE, `const key = "${FAKE_SECRETS.awsAccessKey}";`)])
     expect(finding).toMatchObject({ half: 'value', line: 1, key: `o/r#1#${TEST_FILE}:1` })
     expect(ruleName(finding.message)).toBe('AWS_ACCESS_KEY')
   })
@@ -47,12 +47,12 @@ describe('scanPrs', () => {
   })
 
   it('lists every matching line, not only the first', () => {
-    const lines = [`a = "${FAKE.ghp}";`, 'x = 1;', `b = "${FAKE.jwt}";`]
+    const lines = [`a = "${FAKE_SECRETS.ghp}";`, 'x = 1;', `b = "${FAKE_SECRETS.jwt}";`]
     expect(scanPrs([pr(TEST_FILE, ...lines)]).map((f) => f.line)).toEqual([1, 3])
   })
 
   it('does not scan files outside test paths', () => {
-    expect(scanPrs([pr('src/client.ts', `const t = "${FAKE.ghp}";`)])).toEqual([])
+    expect(scanPrs([pr('src/client.ts', `const t = "${FAKE_SECRETS.ghp}";`)])).toEqual([])
   })
 
   it('counts the scanned test files and their added lines', () => {
@@ -62,7 +62,7 @@ describe('scanPrs', () => {
 })
 
 describe('buildReport', () => {
-  const prs = [pr(TEST_FILE, `a = "${FAKE.ghp}";`, 'const github_token = "abcd1234";')]
+  const prs = [pr(TEST_FILE, `a = "${FAKE_SECRETS.ghp}";`, 'const github_token = "abcd1234";')]
   const findings = scanPrs(prs)
 
   it('counts each half and rule by label, unlabelled included', () => {
