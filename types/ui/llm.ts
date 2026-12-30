@@ -1,5 +1,9 @@
 import type { PatternSeverity } from '@/lib/types/diff/pattern'
-import type { AskClaudeOutcome } from '@/lib/types/llm/ask-claude'
+import type {
+  AskClaudeOutcome,
+  NotIncludedFile,
+  NotIncludedReason,
+} from '@/lib/types/llm/ask-claude'
 import type { PRReport } from './report'
 
 /** The lists of the LLM section (D33, D34), in page order. */
@@ -20,14 +24,27 @@ export interface AskRow {
   condition: string
 }
 
+/** A general review (S8-C18): whether findings were held back, and the files left out. */
+export interface GeneralReview {
+  heldBack: boolean
+  notIncluded: NotIncludedFile[]
+}
+
+/** The files left out for one reason, with the line that names them. */
+export interface NotIncludedGroup {
+  reason: NotIncludedReason
+  line: string
+  files: string[]
+}
+
 /** What the section shows in place of the "Will be sent" list and the panel (ai-states.html). */
 export type AskView =
-  | { kind: 'ready'; sentCount: number; longPrompt: boolean }
+  | { kind: 'ready'; sentCount: number; longPrompt: boolean; general?: GeneralReview }
   | { kind: 'private' }
   | { kind: 'no-findings' }
   | { kind: 'all-deterministic' }
   | { kind: 'held-back' }
-  | { kind: 'too-large'; sentCount: number; promptBytes?: number }
+  | { kind: 'too-large'; sentCount: number; promptBytes?: number; general: boolean }
 
 /** The panel's last action and how it went; the lines under the buttons follow it. */
 export type AskStatus =
@@ -56,18 +73,23 @@ export interface AskFindingListProps {
 
 export interface AskPanelProps {
   report: PRReport
-  sentCount: number
+  /** What the prompt carries: "3 findings", or the PR's changes for a general review. */
+  contents: string
   longPrompt: boolean
 }
 
 export interface AskDialogProps {
   open: boolean
-  sentCount: number
+  contents: string
   longPrompt: boolean
   prompt: PromptState
   promptUrl: string | null
   onConfirm: () => void
   onClose: () => void
+}
+
+export interface GeneralReviewListProps {
+  general: GeneralReview
 }
 
 export interface AskHintProps {

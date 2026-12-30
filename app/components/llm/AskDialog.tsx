@@ -1,6 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
 import type { AskDialogProps } from '@/types/ui/llm'
-import { pluralize } from '../_lib/format'
 import { MaskIcon } from '../icons/MaskIcon'
 import { AI_HEADING, CTA, SECONDARY, SMALL_TEXT } from './styles'
 
@@ -10,13 +9,12 @@ const DIALOG =
 
 const OPEN_PROMPT_PENDING = 'Getting the prompt…'
 
-const summaryFor = (sentCount: number, longPrompt: boolean): string => {
-  const findings = pluralize(sentCount, 'finding')
+const summaryFor = (contents: string, longPrompt: boolean): string => {
   if (longPrompt) {
-    return `We'll copy a prompt with ${findings} and our instructions, then open Claude with an empty message for you to paste it into. You paste the prompt into Claude; it's sent as a message only when you press send. Claude answers on your own Claude plan.`
+    return `We'll copy a prompt with ${contents} and our instructions, then open Claude with an empty message for you to paste it into. You paste the prompt into Claude; it's sent as a message only when you press send. Claude answers on your own Claude plan.`
   }
 
-  return `We'll copy a prompt with ${findings} and our instructions, then open Claude with it filled in. The link carries the prompt to Claude; it's sent as a message only when you press send. Claude answers on your own Claude plan.`
+  return `We'll copy a prompt with ${contents} and our instructions, then open Claude with it filled in. The link carries the prompt to Claude; it's sent as a message only when you press send. Claude answers on your own Claude plan.`
 }
 
 function OpenPromptLink({ promptUrl, onConfirm }: Pick<AskDialogProps, 'promptUrl' | 'onConfirm'>) {
@@ -50,7 +48,7 @@ function OpenPromptLink({ promptUrl, onConfirm }: Pick<AskDialogProps, 'promptUr
  */
 export function AskDialog({
   open,
-  sentCount,
+  contents,
   longPrompt,
   prompt,
   promptUrl,
@@ -91,7 +89,7 @@ export function AskDialog({
         <h2 id={titleId} className={AI_HEADING}>
           Ask Claude about this PR?
         </h2>
-        <p>{summaryFor(sentCount, longPrompt)}</p>
+        <p>{summaryFor(contents, longPrompt)}</p>
         <ul className="grid list-disc gap-1.5 pl-5 text-secondary">
           <li>
             Included: the PR's title and description, a list of its JavaScript and TypeScript files,
