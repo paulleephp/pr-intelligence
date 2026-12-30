@@ -1,0 +1,109 @@
+import { MAX_PROMPT_BYTES } from '@/lib/shared/ask-claude-limits'
+import type { AskClaudeSectionProps, AskRow, AskView } from '@/types/ui/ask-claude'
+import { ASK_GROUPS, buildAskRows, chooseView, formatKb, rowsIn } from '../_lib/ask-claude'
+import { pluralize } from '../_lib/format'
+import { CARD, INSET } from '../_lib/surfaces'
+import { AskCallout } from './AskCallout'
+import { AskFindingList } from './AskFindingList'
+import { AskPanel } from './AskPanel'
+import { AI_HEADING, AI_NOTE } from './styles'
+
+const TITLE = 'AI assessment'
+
+const tooLargeBody = (sentCount: number, promptBytes: number | undefined): string => {
+  const size = promptBytes === undefined ? '' : ` comes to ${formatKb(promptBytes)}`
+  return `The prompt for ${pluralize(sentCount, 'finding')}${size}. The rule results above are complete.`
+}
+
+// The states that replace the "Will be sent" list and the panel (design/ai-states.html).
+function AskStateCallout({ view }: { view: Exclude<AskView, { kind: 'ready' }> }) {
+  switch (view.kind) {
+    case 'private':
+      return (
+        <AskCallout
+          title="AI assessment isn't available for private repositories"
+          body="The rule results above are complete. Nothing from this PR is sent to AI."
+        />
+      )
+
+    case 'no-findings':
+      return <AskCallout title="Nothing to send to Claude: the rules found nothing." />
+
+    case 'all-deterministic':
+      return (
+        <AskCallout title="AI wouldn't add anything for this PR: all findings are deterministic" />
+      )
+
+    case 'held-back':
+      return (
+        <AskCallout
+          title="Nothing in this PR can be sent to AI"
+          body="Its findings are left out for security reasons, come from test files, name a file or the whole PR rather than a line of code, or have a line we couldn't find in the patch. The lists below show why for each one."
+        />
+      )
+
+    case 'too-large':
+      return (
+        <AskCallout
+          warning
+          title={`Too large to ask Claude or copy (over ${formatKb(MAX_PROMPT_BYTES)})`}
+          body={tooLargeBody(view.sentCount, view.promptBytes)}
+        />
+      )
+  }
+}
+
+function NotSentLists({ rows }: { rows: AskRow[] }) {
+  const groups = ASK_GROUPS.map((group) => ({ ...group, rows: rowsIn(rows, group.key) }))
+  const shown = groups.filter((group) => group.rows.length > 0)
+  if (shown.length === 0) return null
+
+  return (
+    <div className="grid items-start gap-6 lg:grid-cols-2">
+      {shown.map((group) => (
+        <AskFindingList key={group.key} title={group.title} note={group.note} rows={group.rows} />
+      ))}
+    </div>
+  )
+}
+
+/**
+ * "AI assessment" (S7-T4; D25, D33, D34): below the rule results, always shown. Which findings
+ * "Ask Claude" would send and which it leaves out, each with its reason, and the button. It only
+ * exists after a submit, so nothing AI-related is in the prerendered page.
+ */
+export function AskClaudeSection({ report }: AskClaudeSectionProps) {
+  const { analysis } = report
+  const rows = buildAskRows(analysis)
+  const view = chooseView(analysis, rows)
+
+  if (view.kind !== 'ready') {
+    return (
+      <section className={`grid gap-6 ${CARD}`}>
+        <h2 className={AI_HEADING}>{TITLE}</h2>
+        <div className={`px-4 py-3.5 ${INSET}`}>
+          <AskStateCallout view={view} />
+        </div>
+        <NotSentLists rows={rows} />
+      </section>
+    )
+  }
+
+  return (
+    <section className={`grid gap-6 ${CARD}`}>
+      <div className="grid gap-2">
+        <h2 className={AI_HEADING}>{TITLE}</h2>
+        <p className={AI_NOTE}>
+          Optional. The rules above already ran. For some findings, a rule can tell where something
+          changed but not whether the change is harmful. Claude can help judge the {view.sentCount}{' '}
+          below.
+        </p>
+      </div>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <AskFindingList title="Will be sent" rows={rowsIn(rows, 'sent')} />
+        <AskPanel report={report} sentCount={view.sentCount} longPrompt={view.longPrompt} />
+      </div>
+      <NotSentLists rows={rows} />
+    </section>
+  )
+}

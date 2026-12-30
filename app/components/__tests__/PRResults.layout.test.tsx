@@ -72,6 +72,7 @@ describe('PRResults layout', () => {
       'Files by type',
       'Blast radius',
       'Changed files (5)',
+      'AI assessment',
     ])
   })
 
@@ -148,6 +149,7 @@ describe('PRResults layout', () => {
       'Files by type',
       'Blast radius',
       'Changed files (1)',
+      'AI assessment',
     ])
     const { fromLg, belowLg } = gridColumns()
     expect(fromLg).toEqual([

@@ -1,7 +1,7 @@
 import { mockPRMetadataSuccess } from '@/app/__tests__/fixtures'
 import { FAKE as MOCK_SECRETS } from '@/lib/__tests__/fixtures/rules'
 import { analyzeDiff, summarizePr } from '@/lib/diff/core'
-import { buildAskClaude, toPreview } from '@/lib/llm/ask-claude'
+import { buildAskClaude, toPreview, wholePrRuleIds } from '@/lib/llm/ask-claude'
 import type { ChangedFile, PRAnalysisResponse } from '@/lib/types/pr/metadata'
 import type { PRMetadata } from '@/types/pr/metdata'
 import type { PRReport } from '@/types/ui/report'
@@ -14,7 +14,9 @@ export const buildAnalysis = (changedFiles: ChangedFile[]): PRAnalysisResponse =
   const analysis = analyzeDiff(changedFiles)
   // As getFullPRAnalysis builds it, for a public repository (S7-T1).
   const pull = { title: mockPRMetadataSuccess.title, body: null }
-  const askClaude = buildAskClaude(pull, changedFiles, analysis.aggregate.findings, false)
+  const { aggregate } = analysis
+  const wholePrRules = wholePrRuleIds(aggregate)
+  const askClaude = buildAskClaude(pull, changedFiles, aggregate.findings, false, wholePrRules)
   return {
     // The response leaves the diffs out (S7.2-T6).
     changedFiles: changedFiles.map(({ patch: _, ...file }) => file),

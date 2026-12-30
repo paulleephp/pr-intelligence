@@ -200,7 +200,8 @@ describe('PRAnalyzer (integration)', () => {
 
       release()
       expect(await screen.findByRole('heading', { name: 'Test PR' })).toBeInTheDocument()
-      expect(screen.getByRole('status')).toBe(status)
+      // The same region, first on the page; the "Ask Claude" panel adds two of its own (S7-T4).
+      expect(screen.getAllByRole('status')[0]).toBe(status)
       expect(status).toBeEmptyDOMElement()
       await waitFor(() => expect(screen.queryByText(ANALYZING)).not.toBeInTheDocument())
     })

@@ -10,6 +10,7 @@ import {
   RESULTS_GRID,
 } from './_lib/surfaces'
 import { MOVING_CARD_ATTR, useShorterColumn } from './_lib/use-shorter-column'
+import { AskClaudeSection } from './ask-claude/AskClaudeSection'
 import { BlastRadiusSection } from './BlastRadius'
 import { ChangedFilesTable } from './ChangedFilesTable'
 import { FilesBySeverity } from './FilesBySeverity'
@@ -113,6 +114,8 @@ function PRReportSections({ report }: PRReportProps) {
           Not scanned. */}
       <FilesToLookAt filesToReview={analysis.analysis.filesToReview} />
       <ChangedFilesTable analysis={analysis} />
+      {/* S7-T4: below the rule results. Keyed by the PR, so a new report starts afresh. */}
+      <AskClaudeSection key={metadata.html_url} report={report} />
     </div>
   )
 }

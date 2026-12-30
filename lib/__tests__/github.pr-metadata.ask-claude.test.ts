@@ -73,6 +73,18 @@ describe('getFullPRAnalysis: Ask Claude', () => {
     })
   })
 
+  // R04 is the PR's only finding: the route passes the whole-PR rules (#291).
+  it("lists R04's row for a PR whose only finding is its size", async () => {
+    const lines = Array.from({ length: 120 }, (_, i) => `+export const a${i} = ${i}`)
+    serveFiles([{ ...HASH, additions: 120, patch: `@@ -0,0 +1,120 @@\n${lines.join('\n')}` }])
+
+    expect((await analyze()).askClaude).toMatchObject({
+      available: false,
+      reason: 'nothing-eligible',
+      findings: [{ id: 'R04', outcome: 'deterministic' }],
+    })
+  })
+
   it('sends neither code nor the PR text to the browser', async () => {
     serveFiles([HASH], { title: 'Hash passwords', body: 'Switch the digest' })
 
