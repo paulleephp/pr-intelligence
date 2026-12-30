@@ -9,13 +9,13 @@ import { describe, expect, it } from 'vitest'
 import { ATTACKER_SOURCES } from '@/lib/diff/constants/navigation'
 import { findUnsafeNavigation } from '@/lib/diff/navigation'
 import { IDENTIFIER_ASSIGNMENT } from '@/lib/diff/regex/navigation'
-import { code, codeRuleIds } from './fixtures/rules'
+import { codeRuleIds, getCodeReportForPatch } from './fixtures/rules'
 
 const MESSAGE_START = 'Unsafe navigation: window.location assigned from a dynamic value in src/a.ts'
 
 /** The text R09 quotes in its message for a patch, or null when it finds nothing. */
 const quoted = (patch: string) => {
-  const message = code(patch).unsafeNavigation?.message
+  const message = getCodeReportForPatch(patch).unsafeNavigation?.message
   return message === undefined ? null : message.slice(`${MESSAGE_START}: "`.length, -1)
 }
 
@@ -26,7 +26,10 @@ describe('R09 - a bare location write from a source, on the same line', () => {
   it.each(ATTACKER_SOURCES)('flags a value with %s', (source) => {
     const patch = `+location = wrap(${source}x);`
 
-    expect(code(patch).unsafeNavigation).toMatchObject({ ruleId: 'R09', severity: 'high' })
+    expect(getCodeReportForPatch(patch).unsafeNavigation).toMatchObject({
+      ruleId: 'R09',
+      severity: 'high',
+    })
   })
 
   it.each([
@@ -47,7 +50,7 @@ describe('R09 - a bare location write from a source, on the same line', () => {
   })
 
   it('quotes the write and keeps the whole line as evidence', () => {
-    const finding = code(
+    const finding = getCodeReportForPatch(
       '+  location = decodeURIComponent(location.hash.slice(1));',
     ).unsafeNavigation
 

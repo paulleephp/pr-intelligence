@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
-import { code, codeRuleIds, file } from './fixtures/rules'
+import { codeRuleIds, file, getCodeReportForPatch } from './fixtures/rules'
 
 // Scope decision (2026-11-23, SPRINT3-TASKS T4): R09 used to flag every fetch/axios/HTTP call and
 // document.createElement. Whether those are safe depends on guards a diff can't show, so R09 now
@@ -34,7 +34,10 @@ describe('R09 - unsafe navigation', () => {
     '+window.location.href = "/x" + q;',
     '+window.location.href = "https://example.com/" + path;',
   ])('flags: %s', (patch) => {
-    expect(code(patch).unsafeNavigation).toMatchObject({ ruleId: 'R09', severity: 'high' })
+    expect(getCodeReportForPatch(patch).unsafeNavigation).toMatchObject({
+      ruleId: 'R09',
+      severity: 'high',
+    })
   })
 
   it.each([
@@ -100,7 +103,9 @@ describe('R09 - unsafe navigation', () => {
   })
 
   it('puts the matched write in the message and the full line in evidence', () => {
-    const finding = code('+  window.location.href = params.get("next");').unsafeNavigation
+    const finding = getCodeReportForPatch(
+      '+  window.location.href = params.get("next");',
+    ).unsafeNavigation
 
     expect(finding?.message).toBe(
       'Unsafe navigation: window.location assigned from a dynamic value in src/a.ts: "window.location.href ="',

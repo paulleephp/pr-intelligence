@@ -9,7 +9,9 @@ import { analyzeDiff } from '@/lib/diff/core'
 import { getSecretsReport } from '@/lib/diff/secret'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
 import { patchLines } from './fixtures/diff'
-import { FAKE, file } from './fixtures/rules'
+import { file, MOCK_SECRETS } from './fixtures/rules'
+
+const { ghp } = MOCK_SECRETS
 
 const findingsOf = (...files: ChangedFile[]) => analyzeDiff(files).aggregate.findings
 const ruleFindings = (ruleId: string, ...files: ChangedFile[]) =>
@@ -27,7 +29,7 @@ const AUTH_CHECK = "  if (!user.hasPermission('admin')) return res.status(403);"
 describe('finding lines', () => {
   it.each([
     ['R02', 'src/a.ts', '@Public()'],
-    ['R03', 'src/a.ts', `const github_token = "${FAKE.ghp}";`],
+    ['R03', 'src/a.ts', `const github_token = "${ghp}";`],
     ['R06', 'src/a.ts', 'const d = md5(input);'],
     ['R07', 'src/a.ts', 'const hash = await bcrypt.hash(password, 10);'],
     ['R09', 'src/a.ts', 'window.location.href = next;'],
@@ -122,7 +124,7 @@ describe('finding lines', () => {
         'R03',
         () =>
           getSecretsReport({
-            hunks: hunks(`const github_token = "${FAKE.ghp}";`),
+            hunks: hunks(`const github_token = "${ghp}";`),
             filename: 'src/a.ts',
           }).secret,
       ],

@@ -1,5 +1,5 @@
 import { mockPRMetadataSuccess } from '@/app/__tests__/fixtures'
-import { FAKE as MOCK_SECRETS } from '@/lib/__tests__/fixtures/rules'
+import { MOCK_SECRETS } from '@/lib/__tests__/fixtures/rules'
 import { analyzeDiff, summarizePr } from '@/lib/diff/core'
 import { buildAskClaude, toPreview, wholePrRuleIds } from '@/lib/llm/ask-claude'
 import type { ChangedFile, PRAnalysisResponse } from '@/lib/types/pr/metadata'

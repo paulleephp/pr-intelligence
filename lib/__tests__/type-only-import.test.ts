@@ -1,7 +1,7 @@
 /**
  * TYPE_ONLY_IMPORT (lib/diff/regex/import.ts; the user, 2026-12-24 and 2026-12-25): an import or
  * re-export of types only, inline `type` on every name included, which never runs. OPEN_BRACES_IMPORT:
- * an import whose braces close on a later line, joined up before the test. firstUse skips it, even as a file's only match (first-use.test.ts,
+ * an import whose braces close on a later line, joined up before the test. firstNonImportMatch skips it, even as a file's only match (first-non-import-match.test.ts,
  * rules.type-imports.test.ts).
  */
 import { describe, expect, it } from 'vitest'

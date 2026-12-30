@@ -10,7 +10,7 @@
 import { describe, expect, it } from 'vitest'
 import { findFirstTokenOrNameSecret, getSecretsReport } from '@/lib/diff/secret'
 import { parsePatch } from '@/lib/diff/util/parse-patch'
-import { getSecretsOutsideComments, FAKE as MOCK_SECRETS } from './fixtures/rules'
+import { getSecretsOutsideComments, MOCK_SECRETS } from './fixtures/rules'
 
 const { awsAccessKey, ghp, jwt, privateKey } = MOCK_SECRETS
 

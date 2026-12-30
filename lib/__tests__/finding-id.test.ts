@@ -1,11 +1,11 @@
 /**
- * lib/diff/util/finding-id.ts (S4-T4): withLine puts a line on a finding, buildFindingId and
+ * lib/diff/util/finding-id.ts (S4-T4): addLineNumber puts a line on a finding, buildFindingId and
  * withFindingId give it an id: <ruleId>:<filename>:<line>, or <ruleId>:<filename> without a line.
  * buildFindingId lives in lib/shared/finding-id.ts, for the frontend too (S8-C6).
  * How the engine uses them is in findings.lines.test.ts and findings.ids.test.ts.
  */
 import { describe, expect, it } from 'vitest'
-import { withFindingId, withLine } from '@/lib/diff/util/finding-id'
+import { addLineNumber, withFindingId } from '@/lib/diff/util/finding-id'
 import { buildFindingId } from '@/lib/shared/finding-id'
 import type { Pattern } from '@/lib/types/diff/pattern'
 
@@ -58,17 +58,17 @@ describe('withFindingId', () => {
   })
 })
 
-describe('withLine', () => {
+describe('addLineNumber', () => {
   it('adds the line', () => {
-    expect(withLine(PATTERN, 7)).toEqual({ ...PATTERN, line: 7 })
+    expect(addLineNumber(PATTERN, 7)).toEqual({ ...PATTERN, line: 7 })
   })
 
   it('adds no line key when there is no line', () => {
-    expect(withLine(PATTERN, undefined)).not.toHaveProperty('line')
+    expect(addLineNumber(PATTERN, undefined)).not.toHaveProperty('line')
   })
 
   // The schema only accepts positive lines (lib/schemas/common.ts).
   it('never records line 0', () => {
-    expect(withLine(PATTERN, 0)).not.toHaveProperty('line')
+    expect(addLineNumber(PATTERN, 0)).not.toHaveProperty('line')
   })
 })

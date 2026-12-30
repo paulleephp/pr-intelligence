@@ -1,8 +1,8 @@
 /**
  * IMPORT_LINE (lib/diff/regex/import.ts): a line that only brings a module in, or a line of an
  * import over several lines (a lone name, or `} from "…"`). R06, R07, R09 and R10 skip such
- * lines when the file has a matching line that uses the module (first-use.test.ts,
- * rules.first-use.test.ts).
+ * lines when the file has a matching line that uses the module (first-non-import-match.test.ts,
+ * rules.first-non-import-match.test.ts).
  */
 import { describe, expect, it } from 'vitest'
 import { IMPORT_LINE } from '@/lib/diff/regex/import'

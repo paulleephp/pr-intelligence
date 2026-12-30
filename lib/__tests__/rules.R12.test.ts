@@ -6,10 +6,10 @@
 // biome-ignore-all lint/suspicious/noTemplateCurlyInString: the strings are diff text with JS template literals.
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
-import { analyzedRuleIds, code, codeRuleIds, file } from './fixtures/rules'
+import { analyzedRuleIds, codeRuleIds, file, getCodeReportForPatch } from './fixtures/rules'
 
 const added = (...lines: string[]) => lines.map((line) => `+${line}`).join('\n')
-const sql = (patch: string) => code(patch).sqlFromStrings
+const sql = (patch: string) => getCodeReportForPatch(patch).sqlFromStrings
 
 describe('R12 - SQL built from strings', () => {
   it.each([

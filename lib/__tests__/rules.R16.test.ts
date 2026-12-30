@@ -5,14 +5,14 @@
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
-import { analyzedRuleIds, code, codeRuleIds, file } from './fixtures/rules'
+import { analyzedRuleIds, codeRuleIds, file, getCodeReportForPatch } from './fixtures/rules'
 
 // An unchanged auth check R02 knows, so the gate is open. It is line 1 of the new file.
 const AUTH = " const ok = await user.hasPermission('admin')"
 
 const added = (...lines: string[]) => lines.map((line) => `+${line}`).join('\n')
 const withAuth = (patch: string) => `${AUTH}\n${patch}`
-const failOpen = (patch: string) => code(withAuth(patch)).failOpenCatch
+const failOpen = (patch: string) => getCodeReportForPatch(withAuth(patch)).failOpenCatch
 const flags = (patch: string) => codeRuleIds(withAuth(patch)).includes('R16')
 
 describe('R16 - a catch that fails open', () => {

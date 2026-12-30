@@ -6,7 +6,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getFullPRAnalysis } from '@/lib/github/pr-metadata/get'
 import type { PRAnalysisResponse } from '@/lib/types/pr/metadata'
-import { FAKE } from './fixtures/rules'
+import { MOCK_SECRETS } from './fixtures/rules'
 
 const { mockOctokit, mockPullsGet, mockListFiles, serveFiles } = await vi.hoisted(
   () => import('./mocks/octokit'),
@@ -100,7 +100,7 @@ describe('getFullPRAnalysis: Ask Claude', () => {
   it('measures the prompt without a description that may hold a secret', async () => {
     serveFiles([HASH], { body: 'Short note' })
     const withNote = (await analyze()).askClaude.promptBytes ?? 0
-    serveFiles([HASH], { body: `Short note ${FAKE.ghp}` })
+    serveFiles([HASH], { body: `Short note ${MOCK_SECRETS.ghp}` })
     const withSecret = (await analyze()).askClaude.promptBytes ?? 0
     serveFiles([HASH])
     const without = (await analyze()).askClaude.promptBytes ?? 0

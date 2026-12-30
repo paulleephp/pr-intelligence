@@ -2,7 +2,9 @@
  * Builders and inputs shared by summarize-pr.test.ts, parse-patch.test.ts and analyze-diff.test.ts.
  */
 import type { ChangedFile } from '@/lib/types/pr/metadata'
-import { FAKE } from './rules'
+import { MOCK_SECRETS } from './rules'
+
+const { ghp } = MOCK_SECRETS
 
 /**
  * A ChangedFile with defaults: modified, no lines changed, empty patch. Unlike file() in
@@ -29,7 +31,7 @@ export const malformed = (files: object[]): ChangedFile[] => files as ChangedFil
 export const patchLines = (...lines: string[]) => lines.join('\n')
 
 /** An added line with a hardcoded GitHub token: one critical R03 finding. */
-export const SECRET_LINE = `+const github_token = "${FAKE.ghp}";`
+export const SECRET_LINE = `+const github_token = "${ghp}";`
 
 export const BINARY_PATCH = 'Binary files a/assets/logo.png and b/assets/logo.png differ'
 
@@ -71,7 +73,7 @@ export const prFiles = {
     deletions: 1,
     patch: patchLines(
       '@@ -1 +1 @@',
-      `-const k = "${FAKE.ghp}";`,
+      `-const k = "${ghp}";`,
       '+const k = await vault.read("github");',
     ),
   }),

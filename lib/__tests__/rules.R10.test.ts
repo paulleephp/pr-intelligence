@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
-import { analyzedRuleIds, code, codeRuleIds, file } from './fixtures/rules'
+import { analyzedRuleIds, codeRuleIds, file, getCodeReportForPatch } from './fixtures/rules'
 
 describe('R10 - dangerous code execution / DOM sinks', () => {
   it.each([
@@ -22,7 +22,10 @@ describe('R10 - dangerous code execution / DOM sinks', () => {
     '+const out = execSync(cmd);',
     "+spawn('sh', ['-c', cmd]);",
   ])('flags: %s', (patch) => {
-    expect(code(patch).dangerousCodeCalls).toMatchObject({ ruleId: 'R10', severity: 'high' })
+    expect(getCodeReportForPatch(patch).dangerousCodeCalls).toMatchObject({
+      ruleId: 'R10',
+      severity: 'high',
+    })
   })
 
   it.each([

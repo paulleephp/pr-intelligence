@@ -1,12 +1,12 @@
 /**
- * R06, R07 and R10 ignore type-only imports (TYPE_ONLY_IMPORT, firstUse; the user, 2026-12-24):
+ * R06, R07 and R10 ignore type-only imports (TYPE_ONLY_IMPORT, firstNonImportMatch; the user, 2026-12-24):
  * they never run, so they aren't even a file's fallback finding. A value named `type` still counts.
  */
 import { describe, expect, it } from 'vitest'
 import { getCodeReport } from '@/lib/diff/code'
 import { parsePatch } from '@/lib/diff/util/parse-patch'
 import { patchLines } from './fixtures/diff'
-import { code, codeRuleIds } from './fixtures/rules'
+import { codeRuleIds, getCodeReportForPatch } from './fixtures/rules'
 
 /** The added lines as one patch, numbered from line 1. */
 const added = (...lines: string[]) => lines.map((line) => `+${line}`).join('\n')
@@ -36,13 +36,16 @@ describe('type-only imports', () => {
       'import { exec } from "child_process";',
     ]
 
-    expect(code(added(...lines)).dangerousCodeCalls).toMatchObject({ ruleId: 'R10', line: 2 })
+    expect(getCodeReportForPatch(added(...lines)).dangerousCodeCalls).toMatchObject({
+      ruleId: 'R10',
+      line: 2,
+    })
   })
 
   it('leave a use after them, on line 2', () => {
     const lines = ["import type { ChildProcess } from 'child_process'", 'exec(cmd);']
 
-    expect(code(added(...lines)).dangerousCodeCalls).toMatchObject({
+    expect(getCodeReportForPatch(added(...lines)).dangerousCodeCalls).toMatchObject({
       line: 2,
       evidence: 'exec(cmd);',
     })
@@ -51,20 +54,22 @@ describe('type-only imports', () => {
   it('skip the whole block over several lines for the use on line 5', () => {
     const lines = [...TYPE_BLOCK, 'const x = 1;', 'execSync(cmd);']
 
-    expect(code(added(...lines)).dangerousCodeCalls).toMatchObject({
+    expect(getCodeReportForPatch(added(...lines)).dangerousCodeCalls).toMatchObject({
       line: 5,
       evidence: 'execSync(cmd);',
     })
   })
 
   it('still flag a value named type, on line 1', () => {
-    expect(code(added('import type from "child_process";')).dangerousCodeCalls?.line).toBe(1)
+    expect(
+      getCodeReportForPatch(added('import type from "child_process";')).dangerousCodeCalls?.line,
+    ).toBe(1)
   })
 
   it('still flag an import with an inline type beside a value, on line 1', () => {
     const line = 'import { type ChildProcess, exec } from "child_process";'
 
-    expect(code(added(line)).dangerousCodeCalls?.line).toBe(1)
+    expect(getCodeReportForPatch(added(line)).dangerousCodeCalls?.line).toBe(1)
   })
 
   it('still scan a type alias: its lines are no type import (R06 on line 2)', () => {
@@ -76,7 +81,10 @@ describe('type-only imports', () => {
       "export type Algo = 'md5' | 'sha1'",
     ]
 
-    expect(code(added(...lines)).cryptoAlgoPatterns).toMatchObject({ ruleId: 'R06', line: 2 })
+    expect(getCodeReportForPatch(added(...lines)).cryptoAlgoPatterns).toMatchObject({
+      ruleId: 'R06',
+      line: 2,
+    })
   })
 
   it('stop skipping where the added lines stop, when only `import type {` changed', () => {

@@ -5,10 +5,10 @@
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
-import { analyzedRuleIds, code, codeRuleIds, file } from './fixtures/rules'
+import { analyzedRuleIds, codeRuleIds, file, getCodeReportForPatch } from './fixtures/rules'
 
 const added = (...lines: string[]) => lines.map((line) => `+${line}`).join('\n')
-const jwt = (patch: string) => code(patch).unverifiedJwt
+const jwt = (patch: string) => getCodeReportForPatch(patch).unverifiedJwt
 const flags = (patch: string) => codeRuleIds(patch).includes('R14')
 
 const DECODE = '+const claims = jwt.decode(token)'

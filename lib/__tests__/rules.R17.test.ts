@@ -6,10 +6,10 @@
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
-import { analyzedRuleIds, code, codeRuleIds, file } from './fixtures/rules'
+import { analyzedRuleIds, codeRuleIds, file, getCodeReportForPatch } from './fixtures/rules'
 
 const added = (...lines: string[]) => lines.map((line) => `+${line}`).join('\n')
-const cors = (patch: string) => code(patch).openCors
+const cors = (patch: string) => getCodeReportForPatch(patch).openCors
 const flags = (patch: string) => codeRuleIds(patch).includes('R17')
 
 /** A multi-line cors() call with `filler` option lines between origin and credentials. */

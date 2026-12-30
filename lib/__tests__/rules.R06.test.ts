@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
-import { analyzedRuleIds, code, codeRuleIds, file } from './fixtures/rules'
+import { analyzedRuleIds, codeRuleIds, file, getCodeReportForPatch } from './fixtures/rules'
 
 describe('R06 - insecure crypto algorithm', () => {
   it.each([
@@ -18,7 +18,7 @@ describe('R06 - insecure crypto algorithm', () => {
     ['+const h = CryptoJS.SHA1(message);', 'sha1'],
     ["+const MD5 = require('md5');", 'md5'],
   ])('flags %s', (patch, algorithm) => {
-    expect(code(patch).cryptoAlgoPatterns).toMatchObject({
+    expect(getCodeReportForPatch(patch).cryptoAlgoPatterns).toMatchObject({
       ruleId: 'R06',
       severity: 'high',
       filename: 'src/a.ts',
@@ -45,7 +45,9 @@ describe('R06 - insecure crypto algorithm', () => {
   })
 
   it('reports one finding per file, with the first matching line as evidence', () => {
-    const finding = code('+const a = sha1(x);\n+const b = md5(y);').cryptoAlgoPatterns
+    const finding = getCodeReportForPatch(
+      '+const a = sha1(x);\n+const b = md5(y);',
+    ).cryptoAlgoPatterns
 
     expect(finding).toMatchObject({
       evidence: 'const a = sha1(x);',

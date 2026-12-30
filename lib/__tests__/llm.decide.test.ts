@@ -13,7 +13,7 @@ import {
 import { OUTCOMES } from '@/lib/llm/outcomes'
 import type { Decision } from '@/lib/types/llm/decide'
 import { added, file, finding } from './fixtures/ask-claude'
-import { FAKE } from './fixtures/rules'
+import { MOCK_SECRETS } from './fixtures/rules'
 
 const NONE = new Set<string>()
 const REDIRECT_LINE = 'window.location.href = next'
@@ -87,7 +87,7 @@ describe('decideFindings', () => {
 
   // Both hold it back; the long line's reason claims only what the tool knows.
   it('gives a long line its reason before a detector match', () => {
-    const lines = [REDIRECT_LINE, `// ${FAKE.ghp}`, `// ${'x'.repeat(300)}`]
+    const lines = [REDIRECT_LINE, `// ${MOCK_SECRETS.ghp}`, `// ${'x'.repeat(300)}`]
 
     expect(reasonOf(decide(lines))).toBe(OUTCOMES.longLine.reason)
     expect(reasonOf(decide(lines.slice(0, 2)))).toBe(OUTCOMES.possibleSecret.reason)

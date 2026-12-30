@@ -8,7 +8,9 @@ import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
 import { RISK_RULES } from '@/lib/diff/util/risk-scoring'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
-import { FAKE, file } from './fixtures/rules'
+import { file, MOCK_SECRETS } from './fixtures/rules'
+
+const { awsAccessKey } = MOCK_SECRETS
 
 const RETIRED = ['R003', 'R004', 'R005', 'R006', 'R009', 'R011', 'R017', 'R018']
 
@@ -45,10 +47,10 @@ describe('retired rules', () => {
 
   // R03 no longer scans CI and infrastructure files either (S7-T22).
   it.each([
-    ['.github/workflows/ci.yml', `          AWS_ACCESS_KEY_ID: ${FAKE.awsAccessKey}`],
-    ['docker-compose.yml', `      AWS_ACCESS_KEY_ID: ${FAKE.awsAccessKey}`],
-    ['infra/prod.tfvars', `access_key = "${FAKE.awsAccessKey}"`],
-    ['Dockerfile', `ENV AWS_ACCESS_KEY_ID=${FAKE.awsAccessKey}`],
+    ['.github/workflows/ci.yml', `          AWS_ACCESS_KEY_ID: ${awsAccessKey}`],
+    ['docker-compose.yml', `      AWS_ACCESS_KEY_ID: ${awsAccessKey}`],
+    ['infra/prod.tfvars', `access_key = "${awsAccessKey}"`],
+    ['Dockerfile', `ENV AWS_ACCESS_KEY_ID=${awsAccessKey}`],
   ])('gives an AWS key added to %s no finding', (filename, line) => {
     expect(analyse(added(filename, line)).findings).toEqual([])
   })

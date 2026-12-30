@@ -8,10 +8,10 @@
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
 import { isSecretName } from '@/lib/diff/weak-random'
-import { analyzedRuleIds, code, codeRuleIds, file } from './fixtures/rules'
+import { analyzedRuleIds, codeRuleIds, file, getCodeReportForPatch } from './fixtures/rules'
 
 const added = (...lines: string[]) => lines.map((line) => `+${line}`).join('\n')
-const weak = (patch: string) => code(patch).weakRandomSecret
+const weak = (patch: string) => getCodeReportForPatch(patch).weakRandomSecret
 const flags = (line: string) => codeRuleIds(added(line)).includes('R15')
 
 describe('R15 - Math.random() for a secret', () => {

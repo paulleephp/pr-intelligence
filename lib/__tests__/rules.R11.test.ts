@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
-import { analyzedRuleIds, code, codeRuleIds, file, js } from './fixtures/rules'
+import { analyzedRuleIds, codeRuleIds, file, getCodeReportForPatch, js } from './fixtures/rules'
 
 const added = (...lines: string[]) => lines.map((line) => `+${line}`).join('\n')
 
@@ -15,7 +15,7 @@ const BRIEF_URL = js(
 
 describe('R11 - hard-coded OAuth state or nonce', () => {
   it('flags the brief case, quoting the state', () => {
-    expect(code(added(BRIEF_URL)).fixedOAuthState).toMatchObject({
+    expect(getCodeReportForPatch(added(BRIEF_URL)).fixedOAuthState).toMatchObject({
       ruleId: 'R11',
       severity: 'medium',
       line: 1,
@@ -36,7 +36,7 @@ describe('R11 - hard-coded OAuth state or nonce', () => {
       '&state=fixed',
     ],
   ])('flags %s', (_, line, match) => {
-    expect(code(added(line)).fixedOAuthState?.message).toBe(
+    expect(getCodeReportForPatch(added(line)).fixedOAuthState?.message).toBe(
       `Hard-coded OAuth state or nonce in src/a.ts: "${match}"`,
     )
   })
@@ -60,7 +60,10 @@ describe('R11 - hard-coded OAuth state or nonce', () => {
   it('gives one finding per file, at the first matching line', () => {
     const lines = ["'/a?client_id=x&state=one'", "'/b?client_id=x&state=two'"]
 
-    expect(code(added(...lines)).fixedOAuthState).toMatchObject({ line: 1, evidence: lines[0] })
+    expect(getCodeReportForPatch(added(...lines)).fixedOAuthState).toMatchObject({
+      line: 1,
+      evidence: lines[0],
+    })
   })
 
   it('ignores removed and context lines', () => {
