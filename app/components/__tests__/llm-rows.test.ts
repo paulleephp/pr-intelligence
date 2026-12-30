@@ -1,31 +1,24 @@
 /**
- * "Ask Claude" (S7-T4): which list each finding goes in, the line beside it, the section's state,
- * the Claude link and the download (app/components/_lib/ask-claude.ts). Pure, so it renders the
- * same in the prerender as in the browser.
+ * "Ask Claude" (S7-T4): which list each finding goes in and the line beside it
+ * (app/components/_lib/llm-rows.ts). Pure, so it renders the same in the prerender as in the
+ * browser. The section's state: llm-view.test.ts.
  */
 import { describe, expect, it } from 'vitest'
-import { buildAskRows, chooseView, formatKb, rowsIn } from '@/app/components/_lib/ask-claude'
-import { MAX_LINK_CHARS } from '@/lib/shared/ask-claude-limits'
-import { ASK_CLAUDE_QUESTIONS } from '@/lib/shared/ask-claude-questions'
+import { buildAskRows, rowsIn } from '@/app/components/_lib/llm-rows'
+import { LLM_QUESTIONS } from '@/lib/shared/llm-questions'
 import type { AskClaudeOutcome } from '@/lib/types/llm/ask-claude'
 import type { PRReport } from '@/types/ui/report'
+import { buildReport, mixedReport } from './fixtures'
 import {
-  ASK_FILES,
-  getAllDeterministicReport,
   getFourHashFiles,
   getHeldBackReport,
-  getNoFindingsReport,
-  getPrivateReport,
   getReadyReport,
   getReviewSizeOnlyReport,
-  getTooLargeReport,
   replaceOutcome,
   replacePreview,
-} from './ask-claude-fixtures'
-import { buildReport, mixedReport } from './fixtures'
+} from './llm-fixtures'
 
 const getRows = (report: PRReport) => buildAskRows(report.analysis)
-const getView = (report: PRReport) => chooseView(report.analysis, getRows(report))
 const getCondition = (report: PRReport, ruleId: string) =>
   report.analysis.analysis.aggregate.ruleCounts.find((rule) => rule.ruleId === ruleId)?.condition
 
@@ -94,8 +87,8 @@ describe('buildAskRows', () => {
     expect(rows.map((row) => [row.ruleId, row.outcome, row.reason])).toEqual([
       ['R03', 'excluded-security', expect.stringContaining('looks like a secret')],
       ['R01', 'deterministic', 'Decided by the rule alone: it has no line of code to send.'],
-      ['R07', 'sent', ASK_CLAUDE_QUESTIONS.R07],
-      ['R06', 'sent', ASK_CLAUDE_QUESTIONS.R06],
+      ['R07', 'sent', LLM_QUESTIONS.R07],
+      ['R06', 'sent', LLM_QUESTIONS.R06],
     ])
   })
 
@@ -140,7 +133,7 @@ describe('buildAskRows', () => {
     ])
     expect(rows.map((row) => row.condition)).toEqual([getCondition(report, 'R06'), 'R99'])
     // A rule with no question keeps the server's reason.
-    expect(rows.map((row) => row.reason)).toEqual([ASK_CLAUDE_QUESTIONS.R06, 'Sent.'])
+    expect(rows.map((row) => row.reason)).toEqual([LLM_QUESTIONS.R06, 'Sent.'])
   })
 })
 
@@ -163,56 +156,5 @@ describe('rowsIn', () => {
     )
 
     expect(listsWithIt).toEqual([group])
-  })
-})
-
-describe('chooseView', () => {
-  it('is ready with the sent count when a prompt is available', () => {
-    expect(getView(mixedReport())).toEqual({ kind: 'ready', sentCount: 2, longPrompt: false })
-  })
-
-  it.each([
-    [MAX_LINK_CHARS, false],
-    [MAX_LINK_CHARS + 1, true],
-  ])("takes longPrompt from the preview's %i characters: %s", (chars, longPrompt) => {
-    expect(getView(getReadyReport(chars))).toMatchObject({ kind: 'ready', longPrompt })
-  })
-
-  it.each([
-    ['private', getPrivateReport(), { kind: 'private' }],
-    ['too-large', getTooLargeReport(), { kind: 'too-large', sentCount: 1, promptBytes: 58_400 }],
-    ['no-findings', getNoFindingsReport(), { kind: 'no-findings' }],
-    ['all-deterministic', getAllDeterministicReport(), { kind: 'all-deterministic' }],
-    ['held-back', getHeldBackReport(), { kind: 'held-back' }],
-  ])('is %s', (_, report, view) => {
-    expect(getView(report)).toEqual(view)
-  })
-
-  // R04 (review size) is a finding with no row in the preview (#291 review).
-  it('is all-deterministic, not no-findings, when R04 is the only finding', () => {
-    const report = getReviewSizeOnlyReport()
-
-    expect(report.analysis.analysis.aggregate.totalFindings).toBe(1)
-    expect(getView(report)).toEqual({ kind: 'all-deterministic' })
-    // Before the preview had R04's row (#291), the PR's total alone decided.
-    const noRows = replacePreview(report, { findings: [] })
-    expect(getView(noRows)).toEqual({ kind: 'all-deterministic' })
-  })
-
-  it('is held-back, not all-deterministic, when one finding is left out for another reason', () => {
-    const report = buildReport([ASK_FILES.authPath, ASK_FILES.migration])
-
-    expect(getView(report)).toEqual({ kind: 'held-back' })
-  })
-})
-
-describe('formatKb', () => {
-  it.each([
-    [1, '1 KB'],
-    [50_000, '50 KB'],
-    [50_001, '51 KB'],
-    [58_400, '59 KB'],
-  ])('shows %i bytes as %s, rounded up', (bytes, text) => {
-    expect(formatKb(bytes)).toBe(text)
   })
 })

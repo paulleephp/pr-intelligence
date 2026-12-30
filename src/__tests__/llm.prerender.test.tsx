@@ -14,8 +14,8 @@ import {
   getPrivateReport,
   getReadyReport,
   getTooLargeReport,
-} from '@/app/components/__tests__/ask-claude-fixtures'
-import { AskClaudeSection } from '@/app/components/ask-claude/AskClaudeSection'
+} from '@/app/components/__tests__/llm-fixtures'
+import { LlmSection } from '@/app/components/llm/LlmSection'
 import { PAGES, render } from '../entry-server'
 
 describe('"Ask Claude" without browser globals', () => {
@@ -34,14 +34,14 @@ describe('"Ask Claude" without browser globals', () => {
     ['held back', getHeldBackReport()],
     ['too large', getTooLargeReport()],
   ])('renders the %s state to HTML', (_, report) => {
-    const html = renderToString(<AskClaudeSection report={report} />)
+    const html = renderToString(<LlmSection report={report} />)
 
     expect(html).toContain('AI assessment')
   })
 
   // The link exists only once the prompt arrives, after a click.
   it('renders the dialog closed, with no prompt and no Claude link', () => {
-    const html = renderToString(<AskClaudeSection report={getReadyReport()} />)
+    const html = renderToString(<LlmSection report={getReadyReport()} />)
 
     expect(html).toMatch(/<dialog(?![^>]*\sopen)[^>]*>/)
     expect(html).not.toContain('claude.ai')

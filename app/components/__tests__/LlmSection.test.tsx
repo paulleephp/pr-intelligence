@@ -4,7 +4,8 @@
  */
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { AskClaudeSection } from '../ask-claude/AskClaudeSection'
+import { LlmSection } from '@/app/components/llm/LlmSection'
+import { mixedReport } from './fixtures'
 import {
   getAllDeterministicReport,
   getHeldBackReport,
@@ -14,8 +15,7 @@ import {
   getReviewSizeOnlyReport,
   getTooLargeReport,
   replaceOutcome,
-} from './ask-claude-fixtures'
-import { mixedReport } from './fixtures'
+} from './llm-fixtures'
 
 const ASK = { name: 'Ask Claude' }
 const RESULTS_COMPLETE = 'The rule results above are complete.'
@@ -29,9 +29,9 @@ const getListItems = (title: string) => {
   return within(heading.parentElement as HTMLElement).getAllByRole('listitem')
 }
 
-describe('AskClaudeSection - ready', () => {
+describe('LlmSection - ready', () => {
   it('offers Claude for the findings it will send, and lists those not sent', () => {
-    render(<AskClaudeSection report={mixedReport()} />)
+    render(<LlmSection report={mixedReport()} />)
 
     expect(screen.getByRole('heading', { level: 2, name: 'AI assessment' })).toBeInTheDocument()
     expect(screen.getByText(/Claude can help judge the 2 below\./)).toBeInTheDocument()
@@ -47,7 +47,7 @@ describe('AskClaudeSection - ready', () => {
   })
 
   it('shows each finding with its severity, rule, place and reason', () => {
-    render(<AskClaudeSection report={mixedReport()} />)
+    render(<LlmSection report={mixedReport()} />)
     const [first] = getListItems('Will be sent')
 
     expect(first).toHaveTextContent('R07')
@@ -57,14 +57,14 @@ describe('AskClaudeSection - ready', () => {
   })
 
   it('says the prompt is filled in for a short prompt', () => {
-    render(<AskClaudeSection report={getReadyReport(14_000)} />)
+    render(<LlmSection report={getReadyReport(14_000)} />)
 
     expect(screen.getByText(/Claude opens with the prompt ready\./)).toBeInTheDocument()
     expect(screen.queryByText(/too long to fill in/)).toBeNull()
   })
 
   it('says the visitor pastes a long prompt', () => {
-    render(<AskClaudeSection report={getReadyReport(14_001)} />)
+    render(<LlmSection report={getReadyReport(14_001)} />)
 
     expect(screen.getByText('This prompt is too long to fill in for you.')).toBeInTheDocument()
     expect(screen.queryByText(/Claude opens with the prompt ready\./)).toBeNull()
@@ -73,7 +73,7 @@ describe('AskClaudeSection - ready', () => {
   // D34: in the page's order, each with its note.
   it('lists line-not-found findings last, under their own heading', () => {
     const report = replaceOutcome(mixedReport(), 2, 'line-not-found')
-    render(<AskClaudeSection report={report} />)
+    render(<LlmSection report={report} />)
 
     expect(getListTitles().at(-1)).toBe('Not sent, line not found (1)')
     expect(screen.getByText(/couldn't find these findings' lines in the patch/)).toBeInTheDocument()
@@ -83,9 +83,9 @@ describe('AskClaudeSection - ready', () => {
   })
 })
 
-describe('AskClaudeSection - states with no button', () => {
+describe('LlmSection - states with no button', () => {
   it('says AI is not available for a private repository', () => {
-    render(<AskClaudeSection report={getPrivateReport()} />)
+    render(<LlmSection report={getPrivateReport()} />)
 
     expect(
       screen.getByText("AI assessment isn't available for private repositories"),
@@ -98,7 +98,7 @@ describe('AskClaudeSection - states with no button', () => {
   })
 
   it('says the rules found nothing when there are no findings', () => {
-    render(<AskClaudeSection report={getNoFindingsReport()} />)
+    render(<LlmSection report={getNoFindingsReport()} />)
 
     expect(
       screen.getByText('Nothing to send to Claude: the rules found nothing.'),
@@ -109,7 +109,7 @@ describe('AskClaudeSection - states with no button', () => {
 
   // The page counts R04 as a finding, so "the rules found nothing" would be false (#291 review).
   it("doesn't say the rules found nothing when R04 is the only finding", () => {
-    render(<AskClaudeSection report={getReviewSizeOnlyReport()} />)
+    render(<LlmSection report={getReviewSizeOnlyReport()} />)
 
     expect(
       screen.getByText("AI wouldn't add anything for this PR: all findings are deterministic"),
@@ -122,7 +122,7 @@ describe('AskClaudeSection - states with no button', () => {
   })
 
   it('says every finding is deterministic, and lists them', () => {
-    render(<AskClaudeSection report={getAllDeterministicReport()} />)
+    render(<LlmSection report={getAllDeterministicReport()} />)
 
     expect(
       screen.getByText("AI wouldn't add anything for this PR: all findings are deterministic"),
@@ -132,7 +132,7 @@ describe('AskClaudeSection - states with no button', () => {
   })
 
   it('says nothing can be sent, and lists why for each finding', () => {
-    render(<AskClaudeSection report={getHeldBackReport()} />)
+    render(<LlmSection report={getHeldBackReport()} />)
 
     expect(screen.getByText('Nothing in this PR can be sent to AI')).toBeInTheDocument()
     expect(screen.getByText(/The lists below show why for each one\./)).toBeInTheDocument()
@@ -156,7 +156,7 @@ describe('AskClaudeSection - states with no button', () => {
   })
 
   it('says a prompt over the limit is too large, with its size rounded up', () => {
-    render(<AskClaudeSection report={getTooLargeReport(58_400)} />)
+    render(<LlmSection report={getTooLargeReport(58_400)} />)
 
     expect(screen.getByText('Too large to ask Claude or copy (over 50 KB)')).toBeInTheDocument()
     expect(
@@ -167,7 +167,7 @@ describe('AskClaudeSection - states with no button', () => {
   })
 
   it('reads one byte over the limit as 51 KB, never as at it', () => {
-    render(<AskClaudeSection report={getTooLargeReport(50_001)} />)
+    render(<LlmSection report={getTooLargeReport(50_001)} />)
 
     expect(screen.getByText(/comes to 51 KB\./)).toBeInTheDocument()
   })
