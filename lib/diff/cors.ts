@@ -28,6 +28,7 @@ const callLines = (
 ): string[] => {
   const lines = [added[start]]
   if (OPTIONS_END.test(added[start])) return lines
+
   const last = Math.min(added.length, start + MAX_OPTION_LINES + 1)
   for (let index = start + 1; index < last; index++) {
     const follows = lineNumbers?.[index] === (lineNumbers?.[index - 1] ?? Number.NaN) + 1
@@ -43,9 +44,12 @@ const openCorsAt = ({ added, addedLineNumbers }: DiffHunks, index: number): stri
   const line = added[index]
   const reflected = REFLECTED_ORIGIN.exec(line)
   if (reflected && !ORIGIN_CHECKED.test(line)) return reflected[0]
+
   const anyOrigin = ANY_ORIGIN.exec(line)
   if (anyOrigin && CREDENTIALS_ON.test(line)) return line.trim()
+
   if (!CORS_CALL.test(line)) return null
+
   const options = callLines(added, addedLineNumbers, index)
   const origin = options.map((option) => ANY_ORIGIN.exec(option)?.[0]).find(Boolean)
   const credentials = options.map((option) => CREDENTIALS_ON.exec(option)?.[0]).find(Boolean)

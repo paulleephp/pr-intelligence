@@ -52,6 +52,7 @@ export const findWeakRandomSecret = (
 ): Pattern | null => {
   const hit = firstNonImportMatch(added, secretRandom, addedLineNumbers)
   if (!hit) return null
+
   const finding: Pattern = {
     ruleId: 'R15',
     severity: RISK_RULES.R15.severity,
