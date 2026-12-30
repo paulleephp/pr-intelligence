@@ -277,3 +277,16 @@ Where PR Intelligence differs from LLM review bots. Four short points in one ban
 - `PRResults` may go back to a relative import, with the workaround comment removed.
 - **Acceptance:** `pnpm run check` passes; a temporary `import … from '../lib/llm/…'` in an app/ file and a `./llm/…` import in `lib/api.ts` still fail; `./llm/LlmSection` from `app/components/` passes (checked once, then removed; say so to mochi, not in the PR). No test files change.
 - Branch `release-0.8.0-s8-c16` from `origin/release-0.8.0` once #295 is merged; PR into `release-0.8.0`.
+
+## S8-C17. "Download prompt": the file holds the prompt as sent (takoyaki, kimchi for tests, galbi syncs `design/`; XS); asked by the user, 2026-12-30 — after #295 (S8-C14) merges
+**Why:** "Copy for Claude" and "Open Claude" already give the exact prompt text, but "Download JSON" wraps it in `{ promptVersion, pr: { url }, prompt }`, so the file isn't what Claude gets (line breaks show as `\n`). The user wants both to be the text actually sent.
+- **Download:** the button becomes **"Download prompt"** and saves the prompt text exactly as copied, as `prrev-<owner>-<repo>-<number>.md` (the user, 2026-12-30), type `text/markdown`. `buildDownloadJson` goes; `downloadFileName` gives `.md`; `downloadJson` in `use-llm-prompt.ts` becomes `downloadPrompt`. The file's bytes equal the copied text.
+- **Copy:** unchanged; it already copies the prompt text. Check it and the download read the same string.
+- Copy that names the JSON file goes too (button label, comments naming "Download JSON", D25 references in code). Layout unchanged.
+- The prompt version and PR URL that only the JSON wrapper held are dropped; prompt v8 (on hold) would put the URL in the prompt itself.
+- **Design (galbi, after takoyaki's PR merges):** "Download JSON" → "Download prompt" in `design/ai-assessment.html` and `design/ai-states.html`; no other change (the user: takoyaki builds directly, galbi syncs after).
+- **Docs (mochi, on merge):** DESIGN-DECISIONS' D25 line, FEATURES if it names the JSON download.
+- **Tests (kimchi):** the file name ends `.md`; the downloaded text equals the copied text and the prompt from the route; no JSON wrapper; the button's label.
+- **Manual check (user):** "Download prompt" saves `prrev-<owner>-<repo>-<number>.md`, and its contents match what "Copy for Claude" pastes.
+- **Acceptance:** `pnpm run check`, `pnpm exec tsc --noEmit`, the tests and `pnpm run build` pass; `git grep -i "download json\|buildDownloadJson"` outside `planning/` and `design/` finds nothing.
+- Branch `release-0.8.0-s8-c17` from `origin/release-0.8.0` once #295 is merged; PR into `release-0.8.0`. S8-C16 touches `biome.jsonc` and `PRResults`, so the two can run in parallel.
