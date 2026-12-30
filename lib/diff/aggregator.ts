@@ -19,7 +19,7 @@ const higherSeverity = (a: PatternSeverity | null, b: PatternSeverity): PatternS
   a && SEVERITY_RANK[a] >= SEVERITY_RANK[b] ? a : b
 
 const flattenSecretPatterns = (reports: SecretAnalysis[]): Pattern[] =>
-  reports.flatMap((r) => [r.secret, r.apiKey, r.password, r.ssh].filter(isPattern))
+  reports.map((r) => r.secret).filter(isPattern)
 
 const flattenCategoryPatterns = (reports: CategoryAnalysis[]): Pattern[] =>
   reports.flatMap((r) => r.category)
