@@ -23,23 +23,23 @@ const {
   stripeLive,
 } = MOCK_SECRETS
 
-// S8-C12: R03 runs the token formats only, so a file has at most one R03 finding and the
-// name-check fields of the report stay empty. Before, each kind of check could add one.
+// S8-C12: R03 runs the token formats only, so a file has at most one R03 finding. Before, each
+// kind of check could add one; S8-C15 dropped the report's empty apiKey, password and ssh slots.
 describe('R03 - one finding per file', () => {
   const report = (patch: string) =>
     getSecretsReport({ hunks: parsePatch(`@@ -1 +1 @@\n${patch}`), filename: 'src/a.ts' })
 
-  it('reports the first token, and leaves the name-check fields empty', () => {
+  it('reports the first token, and only a secret slot', () => {
     const r = report(`+const db_password = "hunter2xyz";\n+const t = "${ghp}";`)
 
     expect(r.secret).toMatchObject({ ruleId: 'R03', severity: 'critical', line: 2 })
-    expect([r.apiKey, r.password, r.ssh]).toEqual([null, null, null])
+    expect(Object.keys(r)).toEqual(['filename', 'secret'])
   })
 
   it('reports nothing for secret-sounding names alone', () => {
     const r = report(`+const github_token = "abcd1234";\n+const db_password = "hunter2xyz";`)
 
-    expect([r.secret, r.apiKey, r.password, r.ssh]).toEqual([null, null, null, null])
+    expect(r).toEqual({ filename: 'src/a.ts', secret: null })
   })
 
   it('counts one finding for one token line in the aggregate', () => {

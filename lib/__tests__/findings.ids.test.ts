@@ -15,8 +15,8 @@ import type { ChangedFile } from '@/lib/types/pr/metadata'
 import { patchLines } from './fixtures/diff'
 import { file, MOCK_SECRETS } from './fixtures/rules'
 
-/** One R03 finding of each kind (secret, apiKey, password, ssh) on lines 2 to 5. */
-const FOUR_SECRETS = file({
+/** A token on line 2, then three secret-sounding names: one R03 finding, the token's (S8-C12). */
+const TOKEN_AND_NAMES = file({
   filename: 'src/config.ts',
   patch: patchLines(
     '@@ -1,2 +1,6 @@',
@@ -30,7 +30,7 @@ const FOUR_SECRETS = file({
 })
 
 const MIXED: ChangedFile[] = [
-  FOUR_SECRETS,
+  TOKEN_AND_NAMES,
   file({
     filename: 'src/api.ts',
     patch: patchLines(
@@ -59,7 +59,7 @@ describe('finding ids', () => {
   // Decided 2026-11-24 (PR #21): R03 ids have lines. Since S8-C12 R03 runs the token formats only,
   // so a file has one R03 finding, at the token's line; the three name-only lines give none.
   it(`gives a file's one R03 finding the line of its token`, () => {
-    expect(idsOf(FOUR_SECRETS)).toEqual(['R03:src/config.ts:2'])
+    expect(idsOf(TOKEN_AND_NAMES)).toEqual(['R03:src/config.ts:2'])
   })
 
   it(`builds every id from the finding's rule, file and line`, () => {

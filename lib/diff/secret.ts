@@ -35,14 +35,11 @@ const SECRET_SCAN_ORDER: readonly SecretScanType[] = ['secret', 'apiKey', 'passw
 /**
  * R03's finding for a file: a known token format only (the value rules), in any file (S8-C12,
  * the user, 2026-12-29). The secret-sounding-name checks gave most of R03's false alarms, so
- * they serve only "Ask Claude"'s scan (hasAnySecret). The name-check fields stay null.
+ * they serve only "Ask Claude"'s scan (hasAnySecret).
  */
 export const getSecretsReport = ({ hunks, filename }: GetSecretReportArg): SecretAnalysis => ({
   filename,
   secret: detectSecrets(hunks, filename),
-  apiKey: null,
-  password: null,
-  ssh: null,
 })
 
 /** The token formats on the added lines, outside comments: R03's check. */

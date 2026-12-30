@@ -4,19 +4,22 @@ import { verboseRegex } from '../../regex/verbose'
 import { API_KEY_PATTERNS, PASSWORD_PATTERNS, SSH_PATTERNS } from '../patterns'
 import { keywordRules, namedRule, sshKeywordRules, valueRule } from './rule-builders'
 
-// How R03 finds a secret (lib/diff/secret.ts):
+// How a secret is found (lib/diff/secret.ts):
 // 1. The line is cut to 300 characters and its comments are removed (line-filters.ts).
-// 2. Value rules recognise a secret by its format, whatever it's assigned to: `ghp_`, `AKIA`, a private
-//    key header, a JWT. They run first, and placeholder words such as "test" don't stop them.
-// 3. camelCase names are split (camel-case.ts), and a line with a placeholder word is skipped.
-// 4. Name rules recognise a secret by the name it's assigned to: the named rules, the catch-all
-//    `*_secret` rule and the keyword rules. ASSIGNED_NAME (regex/secret/names.ts) finds each name
-//    assigned a hard-coded value (literals.ts); the rules below are plain data checked against
-//    those names (rule-builders.ts).
+// 2. Value rules recognise a secret by its format, whatever it's assigned to: `ghp_`, `AKIA`, a
+//    private key header, a JWT. They're R03's whole check since S8-C12, and placeholder words
+//    such as "test" don't stop them.
+// 3. The name rules serve only findFirstTokenOrNameSecret, which "Ask Claude" uses to hold back
+//    lines (hasAnySecret); they never make an R03 finding. camelCase names are split
+//    (camel-case.ts) and a line with a placeholder word is skipped. Then the named rules, the
+//    catch-all `*_secret` rule and the keyword rules recognise a secret by the name it's assigned
+//    to. ASSIGNED_NAME (regex/secret/names.ts) finds each name assigned a hard-coded value
+//    (literals.ts); the rules below are plain data checked against those names
+//    (rule-builders.ts).
 
 // The message for a rule that needs its own. The others use the rule's name.
 export const SECRET_MESSAGES: Readonly<Record<string, string>> = {
-  JWT: "JWT found: check whether it's a secret. Public keys, such as a Supabase anon key, are fine.",
+  JWT: `JWT found: check whether it's a secret. Public keys, such as a Supabase anon key, are fine.`,
 }
 
 export const SECRET_VALUE_RULES: readonly SecretScan[] = [

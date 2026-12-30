@@ -23,9 +23,6 @@ export interface ChangedFile extends ChangedFileSummary {
 export interface SecretAnalysis {
   filename: string
   secret: Pattern | null
-  apiKey: Pattern | null
-  password: Pattern | null
-  ssh: Pattern | null
 }
 
 export interface CodeAnalysis {

@@ -48,7 +48,7 @@ describe('R03 - no finding from a name check (S8-C12)', () => {
     expect(hasAnySecret(added(`password: 'pr0d-Db-Winter2026!'`), 'src/db.ts')).toBe(true)
   })
 
-  it('leaves the name-check fields of the report empty', () => {
+  it('gives a report with no secret for name-only lines', () => {
     const header = `@@ -0,0 +1,${NAME_ONLY.length} @@`
     const addedLines = NAME_ONLY.map(([, line]) => `+${line}`)
     const hunks = parsePatch([header, ...addedLines].join('\n'))
@@ -56,9 +56,6 @@ describe('R03 - no finding from a name check (S8-C12)', () => {
     expect(getSecretsReport({ hunks, filename: 'src/config.ts' })).toEqual({
       filename: 'src/config.ts',
       secret: null,
-      apiKey: null,
-      password: null,
-      ssh: null,
     })
   })
 

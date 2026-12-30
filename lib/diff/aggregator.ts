@@ -19,7 +19,7 @@ const higherSeverity = (a: PatternSeverity | null, b: PatternSeverity): PatternS
   a && SEVERITY_RANK[a] >= SEVERITY_RANK[b] ? a : b
 
 const flattenSecretPatterns = (reports: SecretAnalysis[]): Pattern[] =>
-  reports.flatMap((r) => [r.secret, r.apiKey, r.password, r.ssh].filter(isPattern))
+  reports.map((r) => r.secret).filter(isPattern)
 
 const flattenCategoryPatterns = (reports: CategoryAnalysis[]): Pattern[] =>
   reports.flatMap((r) => r.category)
@@ -49,6 +49,7 @@ const firstPerRuleAndFile = (findings: Pattern[]): Pattern[] => {
   return findings.filter(({ ruleId, filename }) => {
     const key = `${ruleId}:${filename}`
     if (seen.has(key)) return false
+
     seen.add(key)
     return true
   })
@@ -81,6 +82,7 @@ const countRules = (findings: Pattern[], perFile: Pattern[], prRules: RuleCount[
 const getPrRules = (reviewSize: AggregateArgs['reviewSize']): RuleCount[] => {
   const severity = reviewSize?.severity
   if (!severity) return []
+
   return [{ ruleId: 'R04', condition: RISK_RULES.R04.condition, severity, count: 1 }]
 }
 
