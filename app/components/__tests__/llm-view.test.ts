@@ -1,5 +1,5 @@
 /**
- * "Ask Claude" (S7-T4): the section's state, whether the prompt is too long for the chat link, and
+ * "Ask Claude" (S7-T4): the section's state, whether the prompt is too long for the prompt link, and
  * the size shown in KB (app/components/_lib/llm-view.ts). The lists: llm-rows.test.ts.
  */
 import { describe, expect, it } from 'vitest'

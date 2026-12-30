@@ -39,7 +39,7 @@ const renderPanel = (longPrompt = false) =>
   render(<AskPanel report={getReadyReport()} sentCount={1} longPrompt={longPrompt} />)
 
 const getDialog = () => screen.getByRole('dialog', { hidden: true }) as HTMLDialogElement
-const findOpenChatLink = () => within(getDialog()).findByRole('link', { name: /Open Claude/ })
+const findOpenPromptLink = () => within(getDialog()).findByRole('link', { name: /Open Claude/ })
 const clickAskButton = () => fireEvent.click(screen.getByRole('button', { name: 'Ask Claude' }))
 
 describe('AskPanel - the dialog', () => {
@@ -53,7 +53,7 @@ describe('AskPanel - the dialog', () => {
     expect(within(getDialog()).getByRole('button', { name: 'Cancel' })).toHaveFocus()
     expect(within(getDialog()).getByText('Ask Claude about this PR?')).toBeInTheDocument()
     expect(fetchPrompt).toHaveBeenCalledWith(PR_URL, { signal: expect.any(AbortSignal) })
-    await findOpenChatLink()
+    await findOpenPromptLink()
 
     fireEvent.click(within(getDialog()).getByRole('button', { name: 'Cancel' }))
     clickAskButton()
@@ -69,14 +69,14 @@ describe('AskPanel - the dialog', () => {
 
     expect(within(getDialog()).getByRole('button', { name: 'Getting the prompt…' })).toBeDisabled()
     await act(async () => answer.resolve(getPromptAnswer()))
-    expect(await findOpenChatLink()).toBeInTheDocument()
+    expect(await findOpenPromptLink()).toBeInTheDocument()
   })
 
   it('closes on a click on the backdrop, not on one inside the box', async () => {
     stubDialog()
     renderPanel()
     clickAskButton()
-    await findOpenChatLink()
+    await findOpenPromptLink()
 
     fireEvent.click(within(getDialog()).getByText('Ask Claude about this PR?'))
     expect(getDialog()).toHaveAttribute('open')
@@ -96,7 +96,7 @@ describe('AskPanel - the dialog', () => {
 
     fireEvent.click(within(getDialog()).getByRole('button', { name: 'Cancel' }))
     clickAskButton()
-    expect(await findOpenChatLink()).toBeInTheDocument()
+    expect(await findOpenPromptLink()).toBeInTheDocument()
     expect(fetchPrompt).toHaveBeenCalledTimes(2)
   })
 
@@ -119,7 +119,7 @@ describe('AskPanel - only Open Claude copies and opens', () => {
     renderPanel()
 
     clickAskButton()
-    await findOpenChatLink()
+    await findOpenPromptLink()
     fireEvent.click(within(getDialog()).getByRole('button', { name: 'Cancel' }))
     clickAskButton()
     fireEvent.click(getDialog())
@@ -136,7 +136,7 @@ describe('AskPanel - only Open Claude copies and opens', () => {
     const { written } = stubClipboard()
     renderPanel()
     clickAskButton()
-    const link = await findOpenChatLink()
+    const link = await findOpenPromptLink()
 
     expect(link).toHaveAttribute('href', `https://claude.ai/new?q=${encodeURIComponent(PROMPT)}`)
     expect(link).toHaveAttribute('target', '_blank')
@@ -156,7 +156,7 @@ describe('AskPanel - only Open Claude copies and opens', () => {
     stubClipboard({ refuse: true })
     renderPanel()
     clickAskButton()
-    fireEvent.click(await findOpenChatLink())
+    fireEvent.click(await findOpenPromptLink())
 
     await waitFor(() =>
       expect(screen.getAllByRole('status')[0]).toHaveTextContent(
@@ -178,7 +178,7 @@ describe('AskPanel - a prompt too long for the link', () => {
     expect(screen.queryByText('This prompt is too long to fill in for you.')).toBeNull()
     clickAskButton()
 
-    expect(await findOpenChatLink()).toHaveAttribute('href', 'https://claude.ai/new')
+    expect(await findOpenPromptLink()).toHaveAttribute('href', 'https://claude.ai/new')
     expect(within(getDialog()).getByText(/open Claude with an empty message/)).toBeInTheDocument()
     expect(screen.getByText('This prompt is too long to fill in for you.')).toBeInTheDocument()
   })
@@ -189,7 +189,7 @@ describe('AskPanel - a prompt too long for the link', () => {
     renderPanel(true)
     clickAskButton()
 
-    expect((await findOpenChatLink()).getAttribute('href')).toMatch(
+    expect((await findOpenPromptLink()).getAttribute('href')).toMatch(
       /^https:\/\/claude\.ai\/new\?q=x%20/,
     )
     expect(screen.queryByText('This prompt is too long to fill in for you.')).toBeNull()
@@ -201,7 +201,7 @@ describe('AskPanel - a prompt too long for the link', () => {
     fetchPrompt.mockResolvedValue(getPromptAnswer(LONG))
     renderPanel(true)
     clickAskButton()
-    fireEvent.click(await findOpenChatLink())
+    fireEvent.click(await findOpenPromptLink())
 
     await waitFor(() => expect(written).toEqual([LONG]))
     expect(screen.getAllByRole('status')[0]).toHaveTextContent(
@@ -215,7 +215,7 @@ describe('AskPanel - a prompt too long for the link', () => {
     fetchPrompt.mockResolvedValue(getPromptAnswer(LONG))
     renderPanel(true)
     clickAskButton()
-    fireEvent.click(await findOpenChatLink())
+    fireEvent.click(await findOpenPromptLink())
 
     expect(await screen.findByRole('alert')).toHaveTextContent(`Couldn't copy the prompt`)
     expect(screen.getAllByRole('status')[0]).toBeEmptyDOMElement()
