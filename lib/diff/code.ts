@@ -12,8 +12,8 @@ import { JWT_DECODE, JWT_UNVERIFIED_PATTERNS, JWT_VERIFY_CALL } from './regex/jw
 import { LITERAL_STATE_OR_NONCE, OAUTH_REQUEST_PARAM } from './regex/oauth'
 import { SQL_FROM_STRINGS } from './regex/sql'
 import { TLS_CHECK_OFF_PATTERNS } from './regex/tls'
-import { withLine } from './util/finding-id'
-import { firstUse } from './util/first-use'
+import { addLineNumber } from './util/finding-id'
+import { firstNonImportMatch } from './util/first-non-import-match'
 import { findMatch } from './util/line-match'
 import { findRegexFinding } from './util/regex-finding'
 import { RISK_RULES, type RiskRuleId } from './util/risk-scoring'
@@ -28,8 +28,10 @@ const findCodeFinding = (
   buildMessage: MessageFn,
   regexes: readonly RegExp[] = [],
 ): Pattern | null => {
-  const hit = firstUse(added, (line) => findMatch(line, patterns, regexes), addedLineNumbers)
+  const ruleMatchFn = (line: string) => findMatch(line, patterns, regexes)
+  const hit = firstNonImportMatch(added, ruleMatchFn, addedLineNumbers)
   if (!hit) return null
+
   const finding: Pattern = {
     ruleId,
     severity: RISK_RULES[ruleId].severity,
@@ -37,7 +39,7 @@ const findCodeFinding = (
     message: buildMessage(filename, hit.match),
     evidence: added[hit.index].trim(),
   }
-  return withLine(finding, addedLineNumbers?.[hit.index])
+  return addLineNumber(finding, addedLineNumbers?.[hit.index])
 }
 
 // R14: decode() counts only when no verify call shows in the patch, added or unchanged lines,

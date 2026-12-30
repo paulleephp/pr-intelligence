@@ -16,7 +16,7 @@ import {
   PROMISE_CATCH_FAIL_OPEN,
 } from './regex/fail-open'
 import { JWT_VERIFY_CALL } from './regex/jwt'
-import { withLine } from './util/finding-id'
+import { addLineNumber } from './util/finding-id'
 import { matchLine } from './util/line-match'
 import { RISK_RULES } from './util/risk-scoring'
 
@@ -84,7 +84,7 @@ export const findFailOpenCatch = (hunks: DiffHunks, filename: string): Pattern |
       message: `Auth check may fail open in ${filename}: "${hit.text}"`,
       evidence: lines.find((line) => line.number === hit.line)?.text.trim() ?? hit.text,
     }
-    return withLine(finding, hit.line)
+    return addLineNumber(finding, hit.line)
   }
   return null
 }

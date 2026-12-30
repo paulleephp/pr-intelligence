@@ -13,7 +13,7 @@ import {
   ORIGIN_CHECKED,
   REFLECTED_ORIGIN,
 } from './regex/cors'
-import { withLine } from './util/finding-id'
+import { addLineNumber } from './util/finding-id'
 import { RISK_RULES } from './util/risk-scoring'
 
 /** How many lines below a cors( call its options may run. */
@@ -63,7 +63,7 @@ export const findOpenCors = (hunks: DiffHunks, filename: string): Pattern | null
       message: `CORS open to every site with credentials in ${filename}: "${text}"`,
       evidence: hunks.added[index].trim(),
     }
-    return withLine(finding, hunks.addedLineNumbers?.[index])
+    return addLineNumber(finding, hunks.addedLineNumbers?.[index])
   }
   return null
 }

@@ -1,11 +1,11 @@
 // R15 (S8-C2): Math.random() for a value meant to be secret. Math.random() is predictable, so a
 // token, password, salt or code made from it can be guessed. The name the value is assigned to
-// says what it's for; one finding per file (firstUse).
+// says what it's for; one finding per file (firstNonImportMatch).
 import type { DiffHunks } from '@/lib/types/diff/hunk'
 import type { Pattern } from '@/lib/types/diff/pattern'
 import { NAME_WORD_BREAK, RANDOM_ASSIGNMENT } from './regex/weak-random'
-import { withLine } from './util/finding-id'
-import { firstUse } from './util/first-use'
+import { addLineNumber } from './util/finding-id'
+import { firstNonImportMatch } from './util/first-non-import-match'
 import { RISK_RULES } from './util/risk-scoring'
 
 // Words in a name that mark a secret. `key` and `code` count only after another word (apiKey,
@@ -50,7 +50,7 @@ export const findWeakRandomSecret = (
   { added, addedLineNumbers }: DiffHunks,
   filename: string,
 ): Pattern | null => {
-  const hit = firstUse(added, secretRandom, addedLineNumbers)
+  const hit = firstNonImportMatch(added, secretRandom, addedLineNumbers)
   if (!hit) return null
   const finding: Pattern = {
     ruleId: 'R15',
@@ -59,5 +59,5 @@ export const findWeakRandomSecret = (
     message: `Math.random() used for a secret in ${filename}: "${hit.match}"`,
     evidence: added[hit.index].trim(),
   }
-  return withLine(finding, addedLineNumbers?.[hit.index])
+  return addLineNumber(finding, addedLineNumbers?.[hit.index])
 }

@@ -14,7 +14,7 @@ import {
   OPEN_ROUTE_PATTERNS,
   REMOVED_AUTH_CHECK_PATTERNS,
 } from './regex/auth-check'
-import { withLine, withOldLine } from './util/finding-id'
+import { addLineNumber, addOldLineNumber } from './util/finding-id'
 import { type LineMatch, matchLine } from './util/line-match'
 import { RISK_RULES } from './util/risk-scoring'
 
@@ -112,15 +112,17 @@ const findRemovedOrEditedChecks = (hunks: DiffHunks, filename: string): Pattern[
       if (edit) {
         const addedLine = hunks.added[edit.index]
         const changed = authCheck(filename, addedLine, edit.match.text, 'changed')
-        findings.push(withLine(changed, hunks.addedLineNumbers?.[edit.index]))
+        findings.push(addLineNumber(changed, hunks.addedLineNumbers?.[edit.index]))
         return
       }
-      findings.push(withOldLine(authCheck(filename, line, check.text, 'removed'), oldLine))
+      findings.push(addOldLineNumber(authCheck(filename, line, check.text, 'removed'), oldLine))
       return
     }
     const throwMatch = matchLine(line, [], throwPatterns)
     if (throwMatch && position - lastCheck > MAX_LINES_FROM_CHECK_TO_THROW) {
-      findings.push(withOldLine(authCheck(filename, line, throwMatch.text, 'removed'), oldLine))
+      findings.push(
+        addOldLineNumber(authCheck(filename, line, throwMatch.text, 'removed'), oldLine),
+      )
     }
   })
   return findings
@@ -138,7 +140,7 @@ const findOpenedRoutes = (hunks: DiffHunks, filename: string): Pattern[] => {
       ...authCheck(filename, line, match.text, 'removed'),
       message: openRouteMessage(filename, match.text),
     }
-    return [withLine(opened, hunks.addedLineNumbers?.[index])]
+    return [addLineNumber(opened, hunks.addedLineNumbers?.[index])]
   })
 }
 

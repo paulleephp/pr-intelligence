@@ -4,7 +4,7 @@
  * matching line is listed, and files outside test paths, or not JS/TS, aren't scanned.
  */
 import { describe, expect, it } from 'vitest'
-import { FAKE as MOCK_SECRETS } from '@/lib/__tests__/fixtures/rules'
+import { MOCK_SECRETS } from '@/lib/__tests__/fixtures/rules'
 import { buildReport, ruleName } from '../report'
 import { countScanned, isScannedTestFile, scanPrs } from '../scan'
 
