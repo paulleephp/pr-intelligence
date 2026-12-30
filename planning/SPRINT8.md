@@ -260,3 +260,12 @@ Where PR Intelligence differs from LLM review bots. Four short points in one ban
 - **Tests (kimchi):** update and rename to match: `AskClaudeSection.test.tsx`, `ask-claude.test.ts`, `ask-claude.link.test.ts`, `AskPanel.*.test.tsx`, `ask-panel-setup.ts`, `ask-claude-fixtures.ts`, `lib/__tests__/ask-claude-questions.test.ts`, `src/__tests__/ask-claude.prerender.test.tsx`. Same branch, after takoyaki's hand-off.
 - **Acceptance:** `pnpm run check`, `pnpm exec tsc --noEmit`, the tests and `pnpm run build` pass; `git grep -i claude -- app types/ui lib/shared/llm-questions.ts` finds only visible copy, `CLAUDE_NEW_CHAT_URL` and imports of the unchanged backend names.
 - Branch `release-0.8.0-s8-c14` from `origin/release-0.8.0` once #291 is merged; PR into `release-0.8.0`. `app/components/llm/` sits beside the backend's `lib/llm/`; import paths keep them apart (`@/app/components/…` vs `@/lib/llm/…`).
+
+## S8-C15. Drop R03's always-empty `apiKey`, `password` and `ssh` slots (boba, kimchi for tests; XS–S); asked by the user, 2026-12-30 — after #292 (S8-C12) merges
+**Why:** since S8-C12, only `secret` can hold an R03 finding; `getSecretsReport` always sets `apiKey`, `password` and `ssh` to `null`. No behaviour change.
+- Remove the three from `SecretAnalysis` (`lib/types/pr/metadata.ts`) and from what fills or reads them: `lib/diff/secret.ts` (the empty report, `SECRET_SCAN_ORDER` and the per-type lookup), `lib/diff/aggregator.ts`'s `[r.secret, r.apiKey, r.password, r.ssh]`, and any helper only they used (e.g. the matching `get…FoundData` in `util/format-data.ts`). Check `lib/diff/core.ts` too.
+- **Keep** the name rule sets in `lib/diff/constants/secret/rules.ts` (`apiKey`, `password`, `ssh`): `findFirstTokenOrNameSecret` (was `detectAnySecret`, renamed on #292) and Ask Claude's `hasAnySecret` still use them.
+- **API response unchanged:** `lib/schemas/` doesn't expose those keys (checked on #292's branch, 2026-12-30). If one turns out to reach the response, stop and tell mochi.
+- **Tests (kimchi):** fixtures and assertions that build or read the three slots.
+- **Acceptance:** `pnpm run check`, `pnpm exec tsc --noEmit` and the tests pass; `analyzeDiff` output for the rule-eval cases is unchanged before and after.
+- Branch `release-0.8.0-s8-c15` from `origin/release-0.8.0` once #292 is merged; PR into `release-0.8.0`. Touches `lib/types/pr/metadata.ts` (conflict-prone); S8-C13 touches `secret.ts` too, so whichever merges later rebases.
