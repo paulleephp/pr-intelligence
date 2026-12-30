@@ -18,7 +18,7 @@ import {
 import { LlmSection } from '@/app/components/llm/LlmSection'
 import { PAGES, render } from '../entry-server'
 
-describe('"Ask Claude" without browser globals', () => {
+describe(`"Ask Claude" without browser globals`, () => {
   it('runs with no window, document, navigator or clipboard', () => {
     expect(typeof window).toBe('undefined')
     expect(typeof document).toBe('undefined')

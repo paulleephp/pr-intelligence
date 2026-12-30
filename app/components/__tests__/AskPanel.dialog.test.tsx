@@ -100,14 +100,14 @@ describe('AskPanel - the dialog', () => {
     expect(fetchPrompt).toHaveBeenCalledTimes(2)
   })
 
-  it('says "Please try again" when the error has no message', async () => {
+  it(`says "Please try again" when the error has no message`, async () => {
     stubDialog()
     fetchPrompt.mockResolvedValueOnce(getErrorAnswer(null))
     renderPanel()
     clickAskButton()
 
     expect(await within(getDialog()).findByRole('alert')).toHaveTextContent(
-      "Couldn't get the prompt. Please try again.",
+      `Couldn't get the prompt. Please try again.`,
     )
   })
 })
@@ -151,7 +151,7 @@ describe('AskPanel - only Open Claude copies and opens', () => {
     )
   })
 
-  it("doesn't say Copied when a short prompt's copy fails: the link still carries it", async () => {
+  it(`doesn't say Copied when a short prompt's copy fails: the link still carries it`, async () => {
     stubDialog()
     stubClipboard({ refuse: true })
     renderPanel()
@@ -209,7 +209,7 @@ describe('AskPanel - a prompt too long for the link', () => {
     )
   })
 
-  it("says it couldn't copy when the clipboard refuses", async () => {
+  it(`says it couldn't copy when the clipboard refuses`, async () => {
     stubDialog()
     stubClipboard({ refuse: true })
     fetchPrompt.mockResolvedValue(getPromptAnswer(LONG))
@@ -217,7 +217,7 @@ describe('AskPanel - a prompt too long for the link', () => {
     clickAskButton()
     fireEvent.click(await findOpenChatLink())
 
-    expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't copy the prompt")
+    expect(await screen.findByRole('alert')).toHaveTextContent(`Couldn't copy the prompt`)
     expect(screen.getAllByRole('status')[0]).toBeEmptyDOMElement()
   })
 })

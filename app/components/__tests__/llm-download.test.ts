@@ -20,6 +20,6 @@ describe('download', () => {
       prompt: 'The prompt',
     })
     expect(Object.keys(JSON.parse(json))).toEqual(['promptVersion', 'pr', 'prompt'])
-    expect(json).toContain('\n  "pr": {\n    "url"')
+    expect(json).toContain(`\n  "pr": {\n    "url"`)
   })
 })

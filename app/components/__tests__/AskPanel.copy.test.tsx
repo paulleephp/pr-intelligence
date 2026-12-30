@@ -74,19 +74,19 @@ describe('AskPanel - Copy for Claude', () => {
     fireEvent.click(getCopyButton())
 
     const alert = await screen.findByRole('alert')
-    expect(alert).toHaveTextContent("Couldn't copy the prompt")
+    expect(alert).toHaveTextContent(`Couldn't copy the prompt`)
     expect(alert).toHaveTextContent('Use Download JSON below')
     expect(getCopyButton()).toHaveTextContent('Copy for Claude')
   })
 
-  it("says it couldn't get the prompt when the fetch fails", async () => {
+  it(`says it couldn't get the prompt when the fetch fails`, async () => {
     stubClipboard()
     fetchPrompt.mockResolvedValue(getErrorAnswer('Too many requests.'))
     renderPanel()
     fireEvent.click(getCopyButton())
 
     const alert = await screen.findByRole('alert')
-    expect(alert).toHaveTextContent("Couldn't get the prompt")
+    expect(alert).toHaveTextContent(`Couldn't get the prompt`)
     expect(alert).toHaveTextContent('Too many requests.')
   })
 

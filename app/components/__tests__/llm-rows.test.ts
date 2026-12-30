@@ -23,7 +23,7 @@ const getCondition = (report: PRReport, ruleId: string) =>
   report.analysis.analysis.aggregate.ruleCounts.find((rule) => rule.ruleId === ruleId)?.condition
 
 describe('buildAskRows', () => {
-  it("lists each finding of the preview with its rule's name and the reason", () => {
+  it(`lists each finding of the preview with its rule's name and the reason`, () => {
     const report = mixedReport()
     const rows = getRows(report)
 
@@ -37,7 +37,7 @@ describe('buildAskRows', () => {
     expect(new Set(rows.map((row) => row.key)).size).toBe(rows.length)
   })
 
-  it('gives no "Not sent" line to outcomes whose reason says it', () => {
+  it(`gives no "Not sent" line to outcomes whose reason says it`, () => {
     const labels = getRows(mixedReport()).map((row) => [row.outcome, row.label])
 
     expect(labels).toEqual(
@@ -73,7 +73,7 @@ describe('buildAskRows', () => {
     ['excluded-test', 'Not sent: test code'],
     ['possible-secret', 'Not sent: possible secret'],
     ['line-not-found', 'Not sent: Line not found in the diff'],
-  ] as const)('labels %s "%s"', (outcome, label) => {
+  ] as const)(`labels %s "%s"`, (outcome, label) => {
     const [row] = getRows(replaceOutcome(getReadyReport(), 0, outcome))
 
     expect(row.label).toBe(label)
@@ -81,7 +81,7 @@ describe('buildAskRows', () => {
   })
 
   // The user, 2026-12-29: a sent finding shows what Claude is asked about it.
-  it("gives a sent finding its rule's question, and the others the server's reason", () => {
+  it(`gives a sent finding its rule's question, and the others the server's reason`, () => {
     const rows = getRows(mixedReport())
 
     expect(rows.map((row) => [row.ruleId, row.outcome, row.reason])).toEqual([
@@ -118,7 +118,7 @@ describe('buildAskRows', () => {
     })
   })
 
-  it("names a finding the analysis doesn't hold by its id's rule", () => {
+  it(`names a finding the analysis doesn't hold by its id's rule`, () => {
     const report = replacePreview(getReadyReport(), {
       findings: [
         { id: 'R06:src/gone.ts:9', outcome: 'sent', reason: 'Sent.' },

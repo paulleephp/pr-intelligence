@@ -30,7 +30,7 @@ describe('chooseView', () => {
   it.each([
     [MAX_LINK_CHARS, false],
     [MAX_LINK_CHARS + 1, true],
-  ])("takes longPrompt from the preview's %i characters: %s", (chars, longPrompt) => {
+  ])(`takes longPrompt from the preview's %i characters: %s`, (chars, longPrompt) => {
     expect(getView(getReadyReport(chars))).toMatchObject({ kind: 'ready', longPrompt })
   })
 

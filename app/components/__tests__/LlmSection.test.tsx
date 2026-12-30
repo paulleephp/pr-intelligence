@@ -88,7 +88,7 @@ describe('LlmSection - states with no button', () => {
     render(<LlmSection report={getPrivateReport()} />)
 
     expect(
-      screen.getByText("AI assessment isn't available for private repositories"),
+      screen.getByText(`AI assessment isn't available for private repositories`),
     ).toBeInTheDocument()
     expect(
       screen.getByText(`${RESULTS_COMPLETE} Nothing from this PR is sent to AI.`),
@@ -108,11 +108,11 @@ describe('LlmSection - states with no button', () => {
   })
 
   // The page counts R04 as a finding, so "the rules found nothing" would be false (#291 review).
-  it("doesn't say the rules found nothing when R04 is the only finding", () => {
+  it(`doesn't say the rules found nothing when R04 is the only finding`, () => {
     render(<LlmSection report={getReviewSizeOnlyReport()} />)
 
     expect(
-      screen.getByText("AI wouldn't add anything for this PR: all findings are deterministic"),
+      screen.getByText(`AI wouldn't add anything for this PR: all findings are deterministic`),
     ).toBeInTheDocument()
     expect(screen.queryByText(/the rules found nothing/)).toBeNull()
     expect(getListTitles()).toEqual(['Not sent, on purpose (1)'])
@@ -125,7 +125,7 @@ describe('LlmSection - states with no button', () => {
     render(<LlmSection report={getAllDeterministicReport()} />)
 
     expect(
-      screen.getByText("AI wouldn't add anything for this PR: all findings are deterministic"),
+      screen.getByText(`AI wouldn't add anything for this PR: all findings are deterministic`),
     ).toBeInTheDocument()
     expect(getListTitles()).toEqual(['Not sent, on purpose (1)'])
     expect(screen.queryByRole('button')).toBeNull()

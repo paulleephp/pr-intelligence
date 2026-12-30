@@ -24,7 +24,7 @@ describe('buildChatUrl', () => {
   })
 
   it('encodes characters that would end or change the query', () => {
-    const prompt = 'a+b & c=d #e\n"f" 100% ✓'
+    const prompt = `a+b & c=d #e\n"f" 100% ✓`
     const url = new URL(buildChatUrl(prompt))
 
     expect(url.search).not.toMatch(/[ &#+\n"]/)
