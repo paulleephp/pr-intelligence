@@ -35,21 +35,26 @@ export const analyzedRuleIds = (filename: string, patch: string) =>
   analyzeDiff([file({ filename, patch })]).aggregate.findings.map((p) => p.ruleId)
 
 /**
- * getCodeReport for one patch. It calls the report directly, so the JS/TS-only gate in analyzeDiff
- * doesn't apply (see rules.js-ts-scope.test.ts for that).
+ * getCodeReport for one hunk's lines, without its "@@" header. It calls the report directly, so
+ * the JS/TS-only gate in analyzeDiff doesn't apply (see rules.js-ts-scope.test.ts for that).
  */
-export const code = (patch: string, filename = 'src/a.ts') =>
-  getCodeReport({ hunks: parsePatch(`@@ -1 +1 @@\n${patch}`), filename })
+export const getCodeReportForPatch = (hunkLines: string, filename = 'src/a.ts') => {
+  const patch = `@@ -1 +1 @@\n${hunkLines}`
+  const hunks = parsePatch(patch)
+
+  return getCodeReport({ hunks, filename })
+}
 
 /** R02's findings for one patch: every removed check, then every changed one (S7.2-T15). */
-export const authChecks = (patch: string, filename?: string) => code(patch, filename).authPatterns
+export const authChecks = (patch: string, filename?: string) =>
+  getCodeReportForPatch(patch, filename).authPatterns
 
 /** R02's first finding for one patch, for a patch with a single check. */
 export const authCheck = (patch: string, filename?: string) => authChecks(patch, filename)[0]
 
 /** Rule IDs of the line-based code findings (R02, R06, R07, R09, R10, R11–R17) for one patch. */
 export const codeRuleIds = (patch: string, filename?: string) => {
-  const r = code(patch, filename)
+  const r = getCodeReportForPatch(patch, filename)
   return [
     ...r.authPatterns,
     r.passwordHashingPatterns,
@@ -76,7 +81,7 @@ export const js = (source: string) => source.replaceAll('#{', '${')
  * (issues 2-4), 2026-11-22. They're assembled at runtime so GitHub push protection doesn't block
  * pushes of the test files.
  */
-export const FAKE = {
+export const MOCK_SECRETS = {
   awsAccessKey: 'AKIA' + 'Z7Q2M4N8P3R6T1W5', // AKIA + 16 chars (20 total)
   awsSessionKey: 'ASIA' + 'Z7Q2M4N8P3R6T1W5',
   awsSecret: 'wJalrXUtnFEMI/K7MDENG/' + 'bPxRfiCYzzzzKEY',

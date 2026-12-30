@@ -13,7 +13,7 @@ import {
 import { OUTCOMES } from '@/lib/llm/outcomes'
 import type { Decision } from '@/lib/types/llm/decide'
 import { added, file, finding } from './fixtures/ask-claude'
-import { FAKE } from './fixtures/rules'
+import { MOCK_SECRETS } from './fixtures/rules'
 
 const NONE = new Set<string>()
 const REDIRECT_LINE = 'window.location.href = next'
@@ -79,7 +79,7 @@ describe('decideFindings', () => {
     expect(reasonOf(decide([], 'src/a.test.ts'))).toBe(OUTCOMES.test.reason)
   })
 
-  it("holds back a finding whose line isn't in the patch", () => {
+  it(`holds back a finding whose line isn't in the patch`, () => {
     const decision = decideFindings([finding('R09', 'src/a.ts', 9)], [file('src/a.ts')], NONE)[0]
 
     expect(reasonOf(decision)).toBe(OUTCOMES.notInPatch.reason)
@@ -87,7 +87,7 @@ describe('decideFindings', () => {
 
   // Both hold it back; the long line's reason claims only what the tool knows.
   it('gives a long line its reason before a detector match', () => {
-    const lines = [REDIRECT_LINE, `// ${FAKE.ghp}`, `// ${'x'.repeat(300)}`]
+    const lines = [REDIRECT_LINE, `// ${MOCK_SECRETS.ghp}`, `// ${'x'.repeat(300)}`]
 
     expect(reasonOf(decide(lines))).toBe(OUTCOMES.longLine.reason)
     expect(reasonOf(decide(lines.slice(0, 2)))).toBe(OUTCOMES.possibleSecret.reason)

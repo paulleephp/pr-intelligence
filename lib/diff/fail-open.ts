@@ -16,7 +16,7 @@ import {
   PROMISE_CATCH_FAIL_OPEN,
 } from './regex/fail-open'
 import { JWT_VERIFY_CALL } from './regex/jwt'
-import { withLine } from './util/finding-id'
+import { addLineNumber } from './util/finding-id'
 import { matchLine } from './util/line-match'
 import { RISK_RULES } from './util/risk-scoring'
 
@@ -51,6 +51,7 @@ const newFileLines = (hunks: DiffHunks): NewLine[] => {
 const nextCodeLine = (lines: readonly NewLine[], index: number): NewLine | null => {
   for (let next = index + 1; next < lines.length; next++) {
     if (lines[next].number !== lines[next - 1].number + 1) return null
+
     if (!NO_CODE_LINE.test(lines[next].text)) return lines[next]
   }
   return null
@@ -63,16 +64,21 @@ const failOpenAt = (lines: readonly NewLine[], index: number): Hit | null => {
   const { text, number, added } = lines[index]
   const oneLine = CATCH_FAIL_OPEN_LINE.exec(text) ?? PROMISE_CATCH_FAIL_OPEN.exec(text)
   if (oneLine) return added ? { line: number, text: oneLine[0] } : null
+
   if (!CATCH_OPEN.test(text)) return null
+
   const body = nextCodeLine(lines, index)
   if (!body || !(FAIL_OPEN_LINE.test(body.text) || CATCH_CLOSE.test(body.text))) return null
+
   const reported = added ? lines[index] : body
   if (!reported.added) return null
+
   return { line: reported.number, text: `${text.trim()} ${body.text.trim()}` }
 }
 
 export const findFailOpenCatch = (hunks: DiffHunks, filename: string): Pattern | null => {
   if (!hasAuthCheck(hunks)) return null
+
   const lines = newFileLines(hunks)
   for (const index of lines.keys()) {
     const hit = failOpenAt(lines, index)
@@ -84,7 +90,7 @@ export const findFailOpenCatch = (hunks: DiffHunks, filename: string): Pattern |
       message: `Auth check may fail open in ${filename}: "${hit.text}"`,
       evidence: lines.find((line) => line.number === hit.line)?.text.trim() ?? hit.text,
     }
-    return withLine(finding, hit.line)
+    return addLineNumber(finding, hit.line)
   }
   return null
 }

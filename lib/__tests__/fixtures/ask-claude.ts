@@ -7,10 +7,10 @@ import type { Pattern } from '@/lib/types/diff/pattern'
 import type { AskClaude } from '@/lib/types/llm/ask-claude'
 import type { PrRequest } from '@/lib/types/llm/message'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
-import { FAKE } from './rules'
+import { MOCK_SECRETS } from './rules'
 
 /** A line every secret detector knows by its format, whatever it's called. */
-export const SECRET_LINE = `const id = '${FAKE.awsAccessKey}'`
+export const SECRET_LINE = `const id = '${MOCK_SECRETS.awsAccessKey}'`
 
 /** An added line other-files.ts shows as context: it looks like an access check. */
 export const AUTH_LINE = '  @Authorize(globalClaim(Edit))'
@@ -100,7 +100,7 @@ export const requestOf = (result: AskClaude): PrRequest => {
   // "Ask Claude" asks for a plain-text answer (prompt 7, S7-T3).
   const instructions = systemPrompt({ answerFormat: 'plain-text', context: SNIPPET_CONTEXT })
   if (!prompt.startsWith(instructions))
-    throw new Error("the prompt doesn't start with the instructions")
+    throw new Error(`the prompt doesn't start with the instructions`)
 
   const json = prompt.slice(instructions.length)
   return JSON.parse(json)

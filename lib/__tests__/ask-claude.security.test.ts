@@ -19,7 +19,9 @@ import {
   requestOf,
   SECRET_LINE,
 } from './fixtures/ask-claude'
-import { FAKE } from './fixtures/rules'
+import { MOCK_SECRETS } from './fixtures/rules'
+
+const { awsAccessKey, ghp, stripeLive } = MOCK_SECRETS
 
 const REDIRECT = file('src/redirect.ts', added(['window.location.href = next']))
 const SENT_FINDING = finding('R09', 'src/redirect.ts', 1)
@@ -54,7 +56,7 @@ describe.each(MODES)('Ask Claude never sends, as %s', (mode, padding) => {
     })
     expect(result.findings[2].reason).toBe(OUTCOMES.secretsFile.reason)
     expect(prompt).not.toContain('keys.ts')
-    expect(prompt).not.toContain(FAKE.awsAccessKey)
+    expect(prompt).not.toContain(awsAccessKey)
     expect(prompt).not.toContain('window.location = to')
     expect(prompt).not.toContain('Authorize')
   })
@@ -73,8 +75,8 @@ describe.each(MODES)('Ask Claude never sends, as %s', (mode, padding) => {
     },
   )
 
-  it("the source line GitHub puts after a hunk header's line numbers", () => {
-    const marker = "const KEY = 'header-context-marker'"
+  it(`the source line GitHub puts after a hunk header's line numbers`, () => {
+    const marker = `const KEY = 'header-context-marker'`
     const flagged = file('src/redirect.ts', added(['window.location.href = next'], marker))
     const other = file('src/policy.ts', added([AUTH_LINE], marker))
     const request = requestOf(ask([flagged, other, ...padding], [SENT_FINDING]))
@@ -88,7 +90,7 @@ describe.each(MODES)('Ask Claude never sends, as %s', (mode, padding) => {
 
 describe('Ask Claude drops what may hold a secret', () => {
   it('drops a finding whose excerpt has a secret in a comment line', () => {
-    const patch = added(['window.location.href = next', `// was ${FAKE.ghp}`])
+    const patch = added(['window.location.href = next', `// was ${ghp}`])
     const result = ask([file('src/redirect.ts', patch)], [SENT_FINDING])
 
     expect(result.findings[0]).toMatchObject(OUTCOMES.possibleSecret)
@@ -103,18 +105,18 @@ describe('Ask Claude drops what may hold a secret', () => {
       `@@ -100,0 +100,10 @@\n${plain('gap', 10)
         .map((l) => `+${l}`)
         .join('\n')}`,
-      `@@ -200,0 +300,1 @@\n+// ${FAKE.ghp}`,
+      `@@ -200,0 +300,1 @@\n+// ${ghp}`,
     ].join('\n')
     const result = ask([file('src/redirect.ts', patch)], [SENT_FINDING])
 
     expect(outcomes(result)['R09:src/redirect.ts']).toBe('sent')
     expect(requestOf(result).wholePatch).toBeUndefined()
     expect(promptOf(result)).toContain('gap9')
-    expect(promptOf(result)).not.toContain(FAKE.ghp)
+    expect(promptOf(result)).not.toContain(ghp)
   })
 
   it.each([
-    ['a key past character 300', `const pad = '${'x'.repeat(300)}' + '${FAKE.ghp}'`],
+    ['a key past character 300', `const pad = '${'x'.repeat(300)}' + '${ghp}'`],
     ['a 301-character line', `// ${'x'.repeat(298)}`],
   ])('drops a finding with %s in its excerpt, with its own reason', (_, longLine) => {
     expect(longLine.length).toBeGreaterThan(300)
@@ -144,32 +146,32 @@ describe('Ask Claude drops what may hold a secret', () => {
     expect(promptOf(result)).not.toContain('y'.repeat(320))
   })
 
-  it("leaves out another file's context when it has a secret, and keeps the rest", () => {
+  it(`leaves out another file's context when it has a secret, and keeps the rest`, () => {
     const leaky = file('src/leaky.ts', added([AUTH_LINE, SECRET_LINE]))
     const clean = file('src/policy.ts', added([AUTH_LINE]))
     const result = ask([REDIRECT, leaky, clean, BIG_FILE], [SENT_FINDING])
     const { otherFiles = [] } = requestOf(result)
 
     expect(otherFiles.map((o) => o.file)).toEqual(['src/policy.ts'])
-    expect(promptOf(result)).not.toContain(FAKE.awsAccessKey)
+    expect(promptOf(result)).not.toContain(awsAccessKey)
   })
 
   it('drops a description that may hold a secret, and keeps the title', () => {
-    const result = ask([REDIRECT], [SENT_FINDING], { body: `Rotated ${FAKE.stripeLive} today` })
+    const result = ask([REDIRECT], [SENT_FINDING], { body: `Rotated ${stripeLive} today` })
 
     expect(requestOf(result).pr).toEqual({ title: 'Tidy up redirects' })
-    expect(promptOf(result)).not.toContain(FAKE.stripeLive)
+    expect(promptOf(result)).not.toContain(stripeLive)
   })
 
   it('drops a title that may hold a secret, and keeps the description', () => {
-    const result = ask([REDIRECT], [SENT_FINDING], { title: `Use ${FAKE.ghp}`, body: 'Why' })
+    const result = ask([REDIRECT], [SENT_FINDING], { title: `Use ${ghp}`, body: 'Why' })
 
     expect(requestOf(result).pr).toEqual({ description: 'Why' })
   })
 
   it('cuts the description to 1,000 characters before scanning it', () => {
     const lines = `${'d'.repeat(49)}\n`.repeat(20)
-    const { pr } = requestOf(ask([REDIRECT], [SENT_FINDING], { body: `${lines}${FAKE.ghp}` }))
+    const { pr } = requestOf(ask([REDIRECT], [SENT_FINDING], { body: `${lines}${ghp}` }))
 
     expect(lines).toHaveLength(1_000)
     expect(pr.description).toBe(lines)
@@ -188,7 +190,7 @@ describe('Ask Claude drops what may hold a secret', () => {
     })
   })
 
-  it("never names the rule, its message or the finding's severity", () => {
+  it(`never names the rule, its message or the finding's severity`, () => {
     const prompt = promptOf(ask([REDIRECT], [SENT_FINDING]))
 
     expect(prompt).not.toContain('R09')

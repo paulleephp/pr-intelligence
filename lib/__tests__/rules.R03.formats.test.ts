@@ -9,12 +9,7 @@ import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
 import { getSecretsReport } from '@/lib/diff/secret'
 import { parsePatch } from '@/lib/diff/util/parse-patch'
-import {
-  file,
-  getSecretFindings,
-  getSecretsOutsideComments,
-  FAKE as MOCK_SECRETS,
-} from './fixtures/rules'
+import { file, getSecretFindings, getSecretsOutsideComments, MOCK_SECRETS } from './fixtures/rules'
 
 const {
   awsAccessKey,

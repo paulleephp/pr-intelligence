@@ -13,7 +13,7 @@ import { parsePatch } from '@/lib/diff/util/parse-patch'
 import type { Pattern } from '@/lib/types/diff/pattern'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
 import { patchLines } from './fixtures/diff'
-import { file, FAKE as MOCK_SECRETS } from './fixtures/rules'
+import { file, MOCK_SECRETS } from './fixtures/rules'
 
 /** A token on line 2, then three secret-sounding names: one R03 finding, the token's (S8-C12). */
 const TOKEN_AND_NAMES = file({
