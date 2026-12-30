@@ -5,6 +5,8 @@ import { isBinaryFile } from '@/lib/diff/util/is-binary'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
 import { FAKE as MOCK_SECRETS } from './fixtures/rules'
 
+const { ghp } = MOCK_SECRETS
+
 const file = (filename: string, patch: string, status: ChangedFile['status'] = 'modified') => ({
   filename,
   status,
@@ -54,7 +56,7 @@ describe('aggregateData', () => {
     const { aggregate } = analyzeDiff([
       file('src/auth/login.ts', '@@ -1 +1 @@\n+const k = sha1(pw);'),
       file('src/auth/session.ts', '@@ -1 +1 @@\n+export const maxAgeSeconds = 3600;'),
-      file('src/config.ts', `@@ -1 +1 @@\n+const github_token = "${MOCK_SECRETS.ghp}";`),
+      file('src/config.ts', `@@ -1 +1 @@\n+const github_token = "${ghp}";`),
     ])
 
     expect(aggregate.fileSeverity).toEqual({
@@ -115,10 +117,7 @@ describe('detector rule IDs', () => {
 
   it('scans remaining lines after a low-risk line for secrets', () => {
     const { aggregate } = analyzeDiff([
-      file(
-        'src/a.ts',
-        `@@ -1,2 +1,2 @@\n+// TODO cleanup\n+const github_token = "${MOCK_SECRETS.ghp}";`,
-      ),
+      file('src/a.ts', `@@ -1,2 +1,2 @@\n+// TODO cleanup\n+const github_token = "${ghp}";`),
     ])
 
     expect(aggregate.findings.map((p) => p.ruleId)).toContain('R03')

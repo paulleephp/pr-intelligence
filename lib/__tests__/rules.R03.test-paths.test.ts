@@ -12,19 +12,22 @@ import {
   FAKE as MOCK_SECRETS,
 } from './fixtures/rules'
 
+const { awsAccessKey, awsSessionKey, ghp, githubPat, jwt, privateKey, slackBot, stripeLive } =
+  MOCK_SECRETS
+
 const TEST_FILE = 'src/__tests__/client.test.ts'
 const FIXTURE_FILE = 'src/fixtures/keys.ts'
 
 const VALUES: [string, string][] = [
-  ['a private key header', `const k = "${MOCK_SECRETS.privateKey('RSA ')}";`],
-  ['an AKIA access key', `const k = "${MOCK_SECRETS.awsAccessKey}";`],
-  ['an ASIA session key', `const k = "${MOCK_SECRETS.awsSessionKey}";`],
-  ['a ghp_ token', `const t = "${MOCK_SECRETS.ghp}";`],
-  ['a github_pat_ token', `const t = "${MOCK_SECRETS.githubPat}";`],
-  ['a Slack token', `const t = "${MOCK_SECRETS.slackBot}";`],
-  ['a live Stripe key', `const k = "${MOCK_SECRETS.stripeLive}";`],
+  ['a private key header', `const k = "${privateKey('RSA ')}";`],
+  ['an AKIA access key', `const k = "${awsAccessKey}";`],
+  ['an ASIA session key', `const k = "${awsSessionKey}";`],
+  ['a ghp_ token', `const t = "${ghp}";`],
+  ['a github_pat_ token', `const t = "${githubPat}";`],
+  ['a Slack token', `const t = "${slackBot}";`],
+  ['a live Stripe key', `const k = "${stripeLive}";`],
   ['a live Stripe restricted key', `const k = "${'rk_' + 'live_'}abcdefghijklmnop1234";`],
-  ['a JWT', `const t = "${MOCK_SECRETS.jwt}";`],
+  ['a JWT', `const t = "${jwt}";`],
 ]
 
 describe('R03 value rules in test paths', () => {
@@ -37,15 +40,15 @@ describe('R03 value rules in test paths', () => {
   })
 
   it.each([
-    ['mock', `const mockToken = "${MOCK_SECRETS.ghp}";`],
-    ['test', `const token = "${MOCK_SECRETS.ghp}"; const test = 1;`],
-    ['example', `const exampleKey = "${MOCK_SECRETS.awsAccessKey}";`],
+    ['mock', `const mockToken = "${ghp}";`],
+    ['test', `const token = "${ghp}"; const test = 1;`],
+    ['example', `const exampleKey = "${awsAccessKey}";`],
   ])(`report a real format on a line with "%s"`, (_, line) => {
     expect(getSecretFindings(line, FIXTURE_FILE)).toHaveLength(1)
   })
 
   it('report nothing for a token inside a comment', () => {
-    expect(getSecretFindings(`// const t = "${MOCK_SECRETS.ghp}";`, TEST_FILE)).toEqual([])
+    expect(getSecretFindings(`// const t = "${ghp}";`, TEST_FILE)).toEqual([])
   })
 })
 

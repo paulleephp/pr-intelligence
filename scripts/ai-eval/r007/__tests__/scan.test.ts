@@ -8,6 +8,8 @@ import { FAKE as MOCK_SECRETS } from '@/lib/__tests__/fixtures/rules'
 import { buildReport, ruleName } from '../report'
 import { countScanned, isScannedTestFile, scanPrs } from '../scan'
 
+const { awsAccessKey, ghp, jwt } = MOCK_SECRETS
+
 const patch = (...lines: string[]) =>
   `@@ -0,0 +1,${lines.length} @@\n${lines.map((l) => `+${l}`).join('\n')}`
 
@@ -35,7 +37,7 @@ describe('isScannedTestFile', () => {
 
 describe('scanPrs', () => {
   it('lists a token format as the value half', () => {
-    const [finding] = scanPrs([pr(TEST_FILE, `const key = "${MOCK_SECRETS.awsAccessKey}";`)])
+    const [finding] = scanPrs([pr(TEST_FILE, `const key = "${awsAccessKey}";`)])
     expect(finding).toMatchObject({ half: 'value', line: 1, key: `o/r#1#${TEST_FILE}:1` })
     expect(ruleName(finding.message)).toBe('AWS_ACCESS_KEY')
   })
@@ -47,12 +49,12 @@ describe('scanPrs', () => {
   })
 
   it('lists every matching line, not only the first', () => {
-    const lines = [`a = "${MOCK_SECRETS.ghp}";`, 'x = 1;', `b = "${MOCK_SECRETS.jwt}";`]
+    const lines = [`a = "${ghp}";`, 'x = 1;', `b = "${jwt}";`]
     expect(scanPrs([pr(TEST_FILE, ...lines)]).map((f) => f.line)).toEqual([1, 3])
   })
 
   it('does not scan files outside test paths', () => {
-    expect(scanPrs([pr('src/client.ts', `const t = "${MOCK_SECRETS.ghp}";`)])).toEqual([])
+    expect(scanPrs([pr('src/client.ts', `const t = "${ghp}";`)])).toEqual([])
   })
 
   it('counts the scanned test files and their added lines', () => {
@@ -62,7 +64,7 @@ describe('scanPrs', () => {
 })
 
 describe('buildReport', () => {
-  const prs = [pr(TEST_FILE, `a = "${MOCK_SECRETS.ghp}";`, `const github_token = "abcd1234";`)]
+  const prs = [pr(TEST_FILE, `a = "${ghp}";`, `const github_token = "abcd1234";`)]
   const findings = scanPrs(prs)
 
   it('counts each half and rule by label, unlabelled included', () => {

@@ -12,6 +12,8 @@ import { detectAnySecret, getSecretsReport } from '@/lib/diff/secret'
 import { parsePatch } from '@/lib/diff/util/parse-patch'
 import { getSecretsOutsideComments, FAKE as MOCK_SECRETS } from './fixtures/rules'
 
+const { awsAccessKey, ghp, jwt, privateKey } = MOCK_SECRETS
+
 /** [ruleId, severity, message] of each R03 finding for one added line. */
 const found = (line: string, filename = 'src/a.ts') =>
   getSecretsOutsideComments(line, filename).map((p) => [p.ruleId, p.severity, p.message])
@@ -51,8 +53,8 @@ describe('R03 - long lines (P5)', () => {
   })
 
   describe('still flags a secret near the start of a line over 300 characters', () => {
-    const serviceAccount = `{"type": "service_account", "project_id": "acme-prod", "private_key": "${MOCK_SECRETS.privateKey('')}\\nMIIEv${'A'.repeat(1_600)}\\n", "client_email": "deploy@acme-prod.iam.gserviceaccount.com"}`
-    const longJwt = MOCK_SECRETS.jwt + 'x'.repeat(400)
+    const serviceAccount = `{"type": "service_account", "project_id": "acme-prod", "private_key": "${privateKey('')}\\nMIIEv${'A'.repeat(1_600)}\\n", "client_email": "deploy@acme-prod.iam.gserviceaccount.com"}`
+    const longJwt = jwt + 'x'.repeat(400)
 
     it.each([
       [
@@ -76,17 +78,9 @@ describe('R03 - long lines (P5)', () => {
   })
 
   const SECRETS = [
-    [
-      'a GitHub token',
-      `const t = "${MOCK_SECRETS.ghp}";`,
-      'Potential secret detected: GITHUB_TOKEN',
-    ],
-    [
-      'an AWS key',
-      `const k = "${MOCK_SECRETS.awsAccessKey}";`,
-      'Potential secret detected: AWS_ACCESS_KEY',
-    ],
-    ['a JWT', `const t = "${MOCK_SECRETS.jwt}";`, JWT],
+    ['a GitHub token', `const t = "${ghp}";`, 'Potential secret detected: GITHUB_TOKEN'],
+    ['an AWS key', `const k = "${awsAccessKey}";`, 'Potential secret detected: AWS_ACCESS_KEY'],
+    ['a JWT', `const t = "${jwt}";`, JWT],
     ['a password', `const password = "hunter2xyz";`, PASSWORD],
   ]
 

@@ -15,6 +15,8 @@ import {
   FAKE as MOCK_SECRETS,
 } from './fixtures/rules'
 
+const { awsSecret, ghp } = MOCK_SECRETS
+
 const FILES = ['src/config.ts', 'src/__tests__/client.test.ts', 'src/fixtures/keys.ts']
 
 // One line for each kind of name check, with a value that is no known token format.
@@ -25,7 +27,7 @@ const NAME_ONLY: [string, string][] = [
   ['the password keyword', `password: 'pr0d-Db-Winter2026!'`],
   ['the API key keyword', `const apiKey = "a1b2c3d4e5f6";`],
   ['the SSH keyword', `const ssh_private_key = "abcd1234efgh5678";`],
-  ['a 40-character AWS secret value', `AWS_SECRET_ACCESS_KEY = "${MOCK_SECRETS.awsSecret}"`],
+  ['a 40-character AWS secret value', `AWS_SECRET_ACCESS_KEY = "${awsSecret}"`],
 ]
 
 const added = (line: string) => ({ added: [line], removed: [], context: [] })
@@ -66,6 +68,6 @@ describe('R03 - no finding from a name check (S8-C12)', () => {
   })
 
   it('still reports a token under a secret-sounding name', () => {
-    expect(getSecretFindings(`const github_token = "${MOCK_SECRETS.ghp}";`)).toHaveLength(1)
+    expect(getSecretFindings(`const github_token = "${ghp}";`)).toHaveLength(1)
   })
 })

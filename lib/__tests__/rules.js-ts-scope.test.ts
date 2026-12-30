@@ -8,6 +8,8 @@ import type { ChangedFile } from '@/lib/types/pr/metadata'
 import { BINARY_PATCH } from './fixtures/diff'
 import { analyzedRuleIds, file, FAKE as MOCK_SECRETS } from './fixtures/rules'
 
+const { awsAccessKey, awsSecret, ghp, jwt, privateKey, stripeLive } = MOCK_SECRETS
+
 // Scope decision (2026-11-22): the code-pattern rules are written for JS/TS syntax, so analyzeDiff
 // only runs them on JS/TS files. The gate is in analyzeDiff, so these go through it.
 describe('code-pattern rules run on JS/TS files only', () => {
@@ -105,27 +107,27 @@ describe('every rule runs on JS/TS files only (S7-T22)', () => {
   // R03 lines that were flagged before S7-T22.
   it.each([
     ['.env', 'DB_PASSWORD=supersecret'],
-    ['.env.production', `AWS_SECRET_ACCESS_KEY=${MOCK_SECRETS.awsSecret}`],
-    ['.env', `AUTH_TOKEN=${MOCK_SECRETS.jwt}`],
+    ['.env.production', `AWS_SECRET_ACCESS_KEY=${awsSecret}`],
+    ['.env', `AUTH_TOKEN=${jwt}`],
     ['config/app.yml', '  password: hunter2xyz'],
-    ['config/app.yml', `access_token: "${MOCK_SECRETS.jwt}"`],
-    ['.github/workflows/ci.yml', `          GITHUB_TOKEN: ${MOCK_SECRETS.ghp}`],
-    ['k8s/app.yaml', `        value: ${MOCK_SECRETS.awsAccessKey}`],
+    ['config/app.yml', `access_token: "${jwt}"`],
+    ['.github/workflows/ci.yml', `          GITHUB_TOKEN: ${ghp}`],
+    ['k8s/app.yaml', `        value: ${awsAccessKey}`],
     ['deploy.sh', `export DB_PASSWORD="hunter2xyz"`],
     ['config/app.json', `  "client_secret": "abcd1234",`],
     ['config/app.ini', 'password = hunter2xyz'],
-    ['Dockerfile', `ENV AWS_ACCESS_KEY_ID=${MOCK_SECRETS.awsAccessKey}`],
-    ['README.md', `* token: ${MOCK_SECRETS.ghp}`],
-    ['keys/id.pem', MOCK_SECRETS.privateKey('RSA ')],
+    ['Dockerfile', `ENV AWS_ACCESS_KEY_ID=${awsAccessKey}`],
+    ['README.md', `* token: ${ghp}`],
+    ['keys/id.pem', privateKey('RSA ')],
   ])('gives no R03 for %s: %s', (filename, line) => {
     expect(analysisOf(filename, `+${line}`).aggregate.findings).toEqual([])
   })
 
   // Token formats and quoted secrets are still found in JS/TS (rules.R03.formats.test.ts).
   it.each([
-    ['src/a.ts', `const k = "${MOCK_SECRETS.ghp}";`],
-    ['src/a.js', `const k = '${MOCK_SECRETS.awsAccessKey}';`],
-    ['src/config.mjs', `export const STRIPE_KEY = "${MOCK_SECRETS.stripeLive}";`],
+    ['src/a.ts', `const k = "${ghp}";`],
+    ['src/a.js', `const k = '${awsAccessKey}';`],
+    ['src/config.mjs', `export const STRIPE_KEY = "${stripeLive}";`],
   ])('still gives R03 for %s: %s', (filename, line) => {
     expect(analysisOf(filename, `+${line}`).aggregate.findings.map((p) => p.ruleId)).toEqual([
       'R03',

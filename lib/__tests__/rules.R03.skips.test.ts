@@ -13,6 +13,8 @@ import {
   FAKE as MOCK_SECRETS,
 } from './fixtures/rules'
 
+const { ghp } = MOCK_SECRETS
+
 describe('R03 - low-risk line filter (test / mock / demo / example / todo / fixme)', () => {
   describe('only whole words count, not substrings', () => {
     it.each([
@@ -82,7 +84,7 @@ const TEST_PATHS = [
 
 describe('R03 - test paths', () => {
   it.each(TEST_PATHS)('reports a token format in %s', (filename) => {
-    expect(getSecretFindings(`const t = "${MOCK_SECRETS.ghp}";`, filename)).toHaveLength(1)
+    expect(getSecretFindings(`const t = "${ghp}";`, filename)).toHaveLength(1)
   })
 
   it.each(TEST_PATHS)('skips a name with a quoted value in %s', (filename) => {
@@ -113,7 +115,7 @@ describe('R03 - test paths', () => {
     'src/attestation/keys.ts',
     'src/testimonials.ts',
   ])(`still reports secrets in a non-test path that contains 'test': %s`, (filename) => {
-    expect(getSecretFindings(`const t = "${MOCK_SECRETS.ghp}";`, filename)).toHaveLength(1)
+    expect(getSecretFindings(`const t = "${ghp}";`, filename)).toHaveLength(1)
   })
 
   it('applies no other code rule in test files (S7.2-T24), but does elsewhere', () => {
