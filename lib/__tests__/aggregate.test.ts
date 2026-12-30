@@ -3,7 +3,7 @@ import { getCategoryReport } from '@/lib/diff/categorize'
 import { analyzeDiff } from '@/lib/diff/core'
 import { isBinaryFile } from '@/lib/diff/util/is-binary'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
-import { FAKE as FAKE_SECRETS } from './fixtures/rules'
+import { FAKE as MOCK_SECRETS } from './fixtures/rules'
 
 const file = (filename: string, patch: string, status: ChangedFile['status'] = 'modified') => ({
   filename,
@@ -54,7 +54,7 @@ describe('aggregateData', () => {
     const { aggregate } = analyzeDiff([
       file('src/auth/login.ts', '@@ -1 +1 @@\n+const k = sha1(pw);'),
       file('src/auth/session.ts', '@@ -1 +1 @@\n+export const maxAgeSeconds = 3600;'),
-      file('src/config.ts', `@@ -1 +1 @@\n+const github_token = "${FAKE_SECRETS.ghp}";`),
+      file('src/config.ts', `@@ -1 +1 @@\n+const github_token = "${MOCK_SECRETS.ghp}";`),
     ])
 
     expect(aggregate.fileSeverity).toEqual({
@@ -117,7 +117,7 @@ describe('detector rule IDs', () => {
     const { aggregate } = analyzeDiff([
       file(
         'src/a.ts',
-        `@@ -1,2 +1,2 @@\n+// TODO cleanup\n+const github_token = "${FAKE_SECRETS.ghp}";`,
+        `@@ -1,2 +1,2 @@\n+// TODO cleanup\n+const github_token = "${MOCK_SECRETS.ghp}";`,
       ),
     ])
 

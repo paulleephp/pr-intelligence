@@ -9,10 +9,10 @@ import { analyzeDiff } from '@/lib/diff/core'
 import { getSecretsReport, hasAnySecret } from '@/lib/diff/secret'
 import { parsePatch } from '@/lib/diff/util/parse-patch'
 import {
-  FAKE as FAKE_SECRETS,
   file,
   getSecretFindings,
   getTokenOrNameSecrets,
+  FAKE as MOCK_SECRETS,
 } from './fixtures/rules'
 
 const FILES = ['src/config.ts', 'src/__tests__/client.test.ts', 'src/fixtures/keys.ts']
@@ -25,7 +25,7 @@ const NAME_ONLY: [string, string][] = [
   ['the password keyword', "password: 'pr0d-Db-Winter2026!'"],
   ['the API key keyword', 'const apiKey = "a1b2c3d4e5f6";'],
   ['the SSH keyword', 'const ssh_private_key = "abcd1234efgh5678";'],
-  ['a 40-character AWS secret value', `AWS_SECRET_ACCESS_KEY = "${FAKE_SECRETS.awsSecret}"`],
+  ['a 40-character AWS secret value', `AWS_SECRET_ACCESS_KEY = "${MOCK_SECRETS.awsSecret}"`],
 ]
 
 const added = (line: string) => ({ added: [line], removed: [], context: [] })
@@ -66,6 +66,6 @@ describe('R03 - no finding from a name check (S8-C12)', () => {
   })
 
   it('still reports a token under a secret-sounding name', () => {
-    expect(getSecretFindings(`const github_token = "${FAKE_SECRETS.ghp}";`)).toHaveLength(1)
+    expect(getSecretFindings(`const github_token = "${MOCK_SECRETS.ghp}";`)).toHaveLength(1)
   })
 })

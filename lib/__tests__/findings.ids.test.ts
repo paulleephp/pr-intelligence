@@ -13,7 +13,7 @@ import { parsePatch } from '@/lib/diff/util/parse-patch'
 import type { Pattern } from '@/lib/types/diff/pattern'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
 import { patchLines } from './fixtures/diff'
-import { FAKE as FAKE_SECRETS, file } from './fixtures/rules'
+import { file, FAKE as MOCK_SECRETS } from './fixtures/rules'
 
 /** One R03 finding of each kind (secret, apiKey, password, ssh) on lines 2 to 5. */
 const FOUR_SECRETS = file({
@@ -21,7 +21,7 @@ const FOUR_SECRETS = file({
   patch: patchLines(
     '@@ -1,2 +1,6 @@',
     " import { env } from './env';",
-    `+const github_token = "${FAKE_SECRETS.ghp}";`,
+    `+const github_token = "${MOCK_SECRETS.ghp}";`,
     '+const api_key = "abcd1234efgh5678";',
     '+const db_password = "hunter2";',
     '+const ssh_private_key = "abcd1234efgh5678";',
