@@ -92,7 +92,7 @@
   export { FileStatus }
   ```
 - Use `import type` when importing type
-- **A string literal that contains `'` or `"` uses backticks where that reads better** (the user, 2026-12-30), so the quotes inside need no escaping and stand out less: UI text such as `` `Can't find "main"` ``, or a test's `` `+const token = "abcd1234";` ``. Not for strings that contain a backtick or `${` meant as text, import paths, type literals or JSX attributes. Biome's `noUnusedTemplateLiteral` allows it. Older files change only when they're touched.
+- **A string literal that contains `'` or `"` uses backticks where that reads better** (the user, 2026-12-30), so the quotes inside need no escaping and stand out less: UI text such as `` `Can't find "main"` ``, or a test's `` `+const token = "abcd1234";` ``. Not for strings that contain a backtick or `${` meant as text, import paths, type literals or JSX attributes. Biome's `noUnusedTemplateLiteral` allows it. It applies to the strings a PR writes or changes; a PR doesn't convert the other strings in the files it touches (the user, 2026-12-30).
 
 ### 12. Use optional chaining
 
