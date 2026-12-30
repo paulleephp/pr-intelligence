@@ -130,8 +130,13 @@ describe('no prompt', () => {
     })
   })
 
-  it('says nothing-eligible for a PR with no findings', () => {
-    expect(ask([redirect('src/a.ts')], [])).toEqual({ reason: 'nothing-eligible', findings: [] })
+  // With JS/TS code to send, a PR with no findings gets a general review instead (S8-C18;
+  // ask-claude.general-review.test.ts).
+  it('says nothing-eligible for a PR with no findings and only tests to send', () => {
+    expect(ask([redirect('src/a.test.ts')], [])).toEqual({
+      reason: 'nothing-eligible',
+      findings: [],
+    })
   })
 })
 
@@ -147,6 +152,7 @@ describe('toPreview', () => {
       findings: sent.findings,
       promptBytes: new TextEncoder().encode(prompt).length,
       promptChars: prompt.length,
+      mode: 'findings',
     })
   })
 

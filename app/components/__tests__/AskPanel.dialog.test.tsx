@@ -36,7 +36,7 @@ afterEach(() => {
 })
 
 const renderPanel = (longPrompt = false) =>
-  render(<AskPanel report={getReadyReport()} sentCount={1} longPrompt={longPrompt} />)
+  render(<AskPanel report={getReadyReport()} contents="1 finding" longPrompt={longPrompt} />)
 
 const getDialog = () => screen.getByRole('dialog', { hidden: true }) as HTMLDialogElement
 const findOpenPromptLink = () => within(getDialog()).findByRole('link', { name: /Open Claude/ })

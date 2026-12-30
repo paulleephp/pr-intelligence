@@ -11,10 +11,13 @@ import { buildReport, mixedReport } from './fixtures'
 import {
   ASK_FILES,
   getAllDeterministicReport,
+  getGeneralReviewReport,
+  getHeldBackGeneralReport,
   getHeldBackReport,
   getNoFindingsReport,
   getPrivateReport,
   getReadyReport,
+  getReviewSizeNothingSentReport,
   getReviewSizeOnlyReport,
   getTooLargeReport,
   replacePreview,
@@ -36,7 +39,11 @@ describe('chooseView', () => {
 
   it.each([
     ['private', getPrivateReport(), { kind: 'private' }],
-    ['too-large', getTooLargeReport(), { kind: 'too-large', sentCount: 1, promptBytes: 58_400 }],
+    [
+      'too-large',
+      getTooLargeReport(),
+      { kind: 'too-large', sentCount: 1, promptBytes: 58_400, general: false },
+    ],
     ['no-findings', getNoFindingsReport(), { kind: 'no-findings' }],
     ['all-deterministic', getAllDeterministicReport(), { kind: 'all-deterministic' }],
     ['held-back', getHeldBackReport(), { kind: 'held-back' }],
@@ -45,8 +52,8 @@ describe('chooseView', () => {
   })
 
   // R04 (review size) is a finding with no row in the preview (#291 review).
-  it('is all-deterministic, not no-findings, when R04 is the only finding', () => {
-    const report = getReviewSizeOnlyReport()
+  it('is all-deterministic, not no-findings, when R04 is the only finding and nothing is sent', () => {
+    const report = getReviewSizeNothingSentReport()
 
     expect(report.analysis.analysis.aggregate.totalFindings).toBe(1)
     expect(getView(report)).toEqual({ kind: 'all-deterministic' })
@@ -59,6 +66,52 @@ describe('chooseView', () => {
     const report = buildReport([ASK_FILES.authPath, ASK_FILES.migration])
 
     expect(getView(report)).toEqual({ kind: 'held-back' })
+  })
+})
+
+describe('chooseView for a general review (S8-C18)', () => {
+  const LEFT_OUT = [{ file: 'src/huge.ts', reason: 'too large to fit' as const }]
+
+  it('is ready, with nothing held back, for a PR with no findings', () => {
+    expect(getView(getGeneralReviewReport(LEFT_OUT))).toMatchObject({
+      kind: 'ready',
+      sentCount: 0,
+      general: { heldBack: false, notIncluded: LEFT_OUT },
+    })
+  })
+
+  // R04 is a whole-PR row, not a flagged line.
+  it('is ready, with nothing held back, when R04 is the only finding', () => {
+    expect(getView(getReviewSizeOnlyReport())).toMatchObject({
+      kind: 'ready',
+      general: { heldBack: false, notIncluded: [] },
+    })
+  })
+
+  it('says findings were held back when a line finding could not be sent', () => {
+    expect(getView(getHeldBackGeneralReport())).toMatchObject({
+      kind: 'ready',
+      general: { heldBack: true },
+    })
+  })
+
+  it('has no general review for the findings prompt', () => {
+    expect(getView(mixedReport())).toMatchObject({ kind: 'ready', general: undefined })
+  })
+
+  it('marks a general review that is too large', () => {
+    const report = replacePreview(getGeneralReviewReport(), {
+      available: false,
+      reason: 'too-large',
+      promptBytes: 60_000,
+    })
+
+    expect(getView(report)).toEqual({
+      kind: 'too-large',
+      sentCount: 0,
+      promptBytes: 60_000,
+      general: true,
+    })
   })
 })
 

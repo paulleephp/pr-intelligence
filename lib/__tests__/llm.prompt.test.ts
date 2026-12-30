@@ -22,8 +22,8 @@ const JSON_ANSWER = systemPrompt({ answerFormat: 'json', context: SNIPPET_CONTEX
 const beforeAnswer = (prompt: string): string => prompt.slice(0, prompt.lastIndexOf('\n\n'))
 
 describe('PROMPT_VERSIONS', () => {
-  it('gives the eval prompt 6 and "Ask Claude" prompt 7', () => {
-    expect(PROMPT_VERSIONS).toEqual({ json: '6', 'plain-text': '7' })
+  it(`gives the eval prompt 6, "Ask Claude" prompt 7 and the general review 1`, () => {
+    expect(PROMPT_VERSIONS).toEqual({ json: '6', 'plain-text': '7', 'general-review': '1' })
     expect(ASK_CLAUDE_PROMPT_VERSION).toBe('7')
   })
 })

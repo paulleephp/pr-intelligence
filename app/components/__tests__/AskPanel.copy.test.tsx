@@ -31,7 +31,7 @@ afterEach(() => {
 })
 
 const renderPanel = () =>
-  render(<AskPanel report={getReadyReport()} sentCount={1} longPrompt={false} />)
+  render(<AskPanel report={getReadyReport()} contents="1 finding" longPrompt={false} />)
 
 const getCopyButton = () => screen.getByRole('button', { name: /^(Copy for Claude|Copied)$/ })
 /** The live region under the copy buttons. */
