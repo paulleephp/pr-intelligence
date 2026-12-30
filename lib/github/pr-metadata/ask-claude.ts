@@ -2,7 +2,7 @@
 // server, so every exclusion and the secret scan run before any code reaches the browser.
 import { HTTP_STATUS } from '@/lib/constants'
 import { analyzeDiff } from '@/lib/diff/core'
-import { ASK_CLAUDE_PROMPT_VERSION, buildAskClaude } from '@/lib/llm/ask-claude'
+import { buildAskClaude, promptVersionOf } from '@/lib/llm/ask-claude'
 import type {
   AskClaudePromptResponse,
   AskClaudeReason,
@@ -35,8 +35,9 @@ export async function getAskClaudePrompt(
     const askClaude = buildAskClaude(pull, changedFiles, aggregate.findings, pull.isPrivate)
     if (!('prompt' in askClaude)) return refusal(askClaude.reason)
 
-    const { prompt, promptBytes, promptChars } = askClaude
-    return { prompt, promptBytes, promptChars, promptVersion: ASK_CLAUDE_PROMPT_VERSION }
+    const { prompt, promptBytes, promptChars, mode } = askClaude
+
+    return { prompt, promptBytes, promptChars, promptVersion: promptVersionOf(mode) }
   } catch (error) {
     return toGitHubErrorResponse(error)
   }

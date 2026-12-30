@@ -9,10 +9,14 @@ import { IN_HUNK_REACH } from './constants'
 /** How Claude is asked to answer: JSON for the eval's scoring, plain text for a person. */
 export type AnswerFormat = 'json' | 'plain-text'
 
-/** Each answer format's prompt version; it changes whenever the instructions change. */
-export const PROMPT_VERSIONS: Readonly<Record<AnswerFormat, string>> = {
+/** A prompt's kind: the findings prompt in one of its answer formats, or the general review. */
+export type PromptKind = AnswerFormat | 'general-review'
+
+/** Each prompt's version; it changes whenever its instructions change. */
+export const PROMPT_VERSIONS: Readonly<Record<PromptKind, string>> = {
   json: '6',
   'plain-text': '7',
+  'general-review': '1',
 }
 
 export interface PromptOptions {
