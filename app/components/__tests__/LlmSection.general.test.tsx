@@ -9,12 +9,15 @@ import { LlmSection } from '@/app/components/llm/LlmSection'
 import {
   getGeneralReviewReport,
   getHeldBackGeneralReport,
+  getReadyReport,
   getReviewSizeOnlyReport,
   replacePreview,
 } from './llm-fixtures'
 
 const CONTENTS = `the PR's JavaScript and TypeScript changes, without tests`
 const NO_LINES = /^No lines were flagged, so Claude gets/
+const INCLUDED_GENERAL = `Included: the PR's title and description, a list of its JavaScript and TypeScript files without tests, and each file's full changes, as many files as fit.`
+const COMPLETE = 'The rule results above are complete.'
 
 /** The <details> whose summary starts with `line`. */
 const getGroup = (line: RegExp) => screen.getByText(line).closest('details') as HTMLElement
@@ -79,19 +82,35 @@ describe('LlmSection - general review', () => {
     expect(screen.queryByText(/no diff from GitHub/)).toBeNull()
   })
 
-  it('says not even one file fits when the general review is too large', () => {
-    const report = replacePreview(getGeneralReviewReport(), {
-      available: false,
-      reason: 'too-large',
-      promptBytes: 60_000,
-    })
-    render(<LlmSection report={report} />)
+  it(`says in the dialog's "Included" bullet that whole changes go in, as many as fit`, () => {
+    render(<LlmSection report={getGeneralReviewReport()} />)
 
-    expect(
-      screen.getByText(
-        `Not even one file's changes fit: the smallest prompt comes to 60 KB. The rule results above are complete.`,
-      ),
-    ).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Ask Claude' })).toBeNull()
+    expect(screen.getByText(INCLUDED_GENERAL)).toBeInTheDocument()
+    expect(screen.queryByText(/around the findings/)).toBeNull()
   })
+
+  it(`keeps the findings "Included" bullet when findings are sent`, () => {
+    render(<LlmSection report={getReadyReport()} />)
+
+    expect(screen.getByText(/^Included: .* around the findings or in full/)).toBeInTheDocument()
+    expect(screen.queryByText(INCLUDED_GENERAL)).toBeNull()
+  })
+
+  it.each([
+    [60_000, `Not even one file's changes fit: the smallest prompt comes to 60 KB. ${COMPLETE}`],
+    [undefined, `Not even one file's changes fit. ${COMPLETE}`],
+  ])(
+    'says not even one file fits when the general review is too large (%s bytes)',
+    (promptBytes, body) => {
+      const report = replacePreview(getGeneralReviewReport(), {
+        available: false,
+        reason: 'too-large',
+        promptBytes,
+      })
+      render(<LlmSection report={report} />)
+
+      expect(screen.getByText(body)).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Ask Claude' })).toBeNull()
+    },
+  )
 })
