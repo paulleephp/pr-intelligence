@@ -52,6 +52,7 @@ const lineHunks = (hunks: DiffHunks, index: number): DiffHunks => ({
 const scanLine = (hunks: DiffHunks, filename: string): { half: Half; message: string } | null => {
   const [asTest] = findingsOf(getSecretsReport({ hunks, filename }))
   if (asTest) return { half: 'value', message: asTest.message }
+
   // R03 reports only token formats since S8-C12, so the name half is what the name checks match.
   const asName = detectAnySecret(hunks, filename)
   return asName ? { half: 'name', message: asName.message } : null
@@ -59,6 +60,7 @@ const scanLine = (hunks: DiffHunks, filename: string): { half: Half; message: st
 
 export const scanFile = (pr: Omit<SourcePr, 'files'>, file: SourceFile): LineFinding[] => {
   if (!isScannedTestFile(file)) return []
+
   const hunks = parsePatch(file.patch ?? '')
   const findings: LineFinding[] = []
   for (const index of hunks.added.keys()) {

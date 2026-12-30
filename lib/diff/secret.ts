@@ -80,6 +80,7 @@ const findNameMatch = ({ code, type }: SecretLineContext): string | null => {
   const rules = type === 'secret' ? SECRET_NAME_RULES : KEYWORD_RULES[type]
   const rule = rules.find((nameRule) => assignedNames.some(nameRule.matches))
   if (rule) return rule.name
+
   const isGenericSecret = type === 'secret' && GENERIC_SECRET_RULE.regex.test(code)
   return isGenericSecret ? GENERIC_SECRET_RULE.name : null
 }
@@ -94,6 +95,7 @@ const findMatch = (context: SecretLineContext): string | null => {
   if (valueMatch || context.valuesOnly) {
     return valueMatch
   }
+
   const nameLine = splitCamelCase(context.code)
   return LOW_RISK_LINE.test(nameLine) ? null : findNameMatch({ ...context, code: nameLine })
 }
