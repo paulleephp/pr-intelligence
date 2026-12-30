@@ -1,23 +1,17 @@
-// "Ask Claude" (S7-T4; D25, D33, D34): which list each finding goes in, the line beside it, which
-// state the section is in, and the Claude link. Pure, so it renders the same on the server.
+// The LLM section's rows (S7-T4; D33, D34): which list each finding goes in, and what the page
+// shows beside it. Pure, so it renders the same on the server.
 
-import { MAX_FINDINGS_PER_RULE, MAX_LINK_CHARS } from '@/lib/shared/ask-claude-limits'
-import { ASK_CLAUDE_QUESTIONS } from '@/lib/shared/ask-claude-questions'
+import { MAX_FINDINGS_PER_RULE } from '@/lib/shared/ask-claude-limits'
 import { buildFindingId } from '@/lib/shared/finding-id'
+import { LLM_QUESTIONS } from '@/lib/shared/llm-questions'
 import type { Pattern } from '@/lib/types/diff/pattern'
 import type { AskClaudeOutcome } from '@/lib/types/llm/ask-claude'
 import type { PRAnalysisResponse } from '@/lib/types/pr/metadata'
-import type { AskGroupKey, AskRow, AskView } from '@/types/ui/ask-claude'
-import type { PRReport } from '@/types/ui/report'
+import type { AskGroupKey, AskRow } from '@/types/ui/llm'
 import { describeReviewSize, REVIEW_SIZE_RULE_ID, WHOLE_PR_LABEL } from './size'
-
-/** Claude on the web: a new chat, with the prompt filled in by `q` up to MAX_LINK_CHARS. */
-export const CLAUDE_NEW_CHAT_URL = 'https://claude.ai/new'
 
 // The secrets rule: a file with one of its findings sends nothing (S7-T1).
 const SECRETS_RULE_ID = 'R03'
-
-const BYTES_PER_KB = 1000
 
 /** The list each outcome goes in (D33; D34: a line not found is neither security nor on purpose). */
 const OUTCOME_GROUP: Record<AskClaudeOutcome, AskGroupKey> = {
@@ -36,7 +30,7 @@ export const ASK_GROUPS: { key: Exclude<AskGroupKey, 'sent'>; title: string; not
   {
     key: 'security',
     title: 'Not sent, for security reasons',
-    note: "Only the PR's title and description, the names of its JavaScript and TypeScript files and code from them, from public repositories, are sent. Migrations, .env and production config files are left out, and so is anything that looks like a secret.",
+    note: `Only the PR's title and description, the names of its JavaScript and TypeScript files and code from them, from public repositories, are sent. Migrations, .env and production config files are left out, and so is anything that looks like a secret.`,
   },
   {
     key: 'purpose',
@@ -46,7 +40,7 @@ export const ASK_GROUPS: { key: Exclude<AskGroupKey, 'sent'>; title: string; not
   {
     key: 'lineNotFound',
     title: 'Not sent, line not found',
-    note: "We couldn't find these findings' lines in the patch, so there's no code around them to send.",
+    note: `We couldn't find these findings' lines in the patch, so there's no code around them to send.`,
   },
 ]
 
@@ -100,11 +94,11 @@ const describeLocation = (finding: Pattern | undefined, ruleId: string): string 
   return filename
 }
 
-// A sent finding shows what Claude is asked to judge (the user, 2026-12-29).
+// A sent finding shows what the LLM is asked to judge (the user, 2026-12-29).
 const reasonFor = (ruleId: string, outcome: AskClaudeOutcome, reason: string): string => {
   if (outcome !== 'sent') return reason
 
-  return ASK_CLAUDE_QUESTIONS[ruleId] ?? reason
+  return LLM_QUESTIONS[ruleId] ?? reason
 }
 
 /** Each finding of the preview, with what the page lists beside it. */
@@ -136,57 +130,3 @@ export const buildAskRows = (analysis: PRAnalysisResponse): AskRow[] => {
 /** The rows of one list. */
 export const rowsIn = (rows: AskRow[], group: AskGroupKey): AskRow[] =>
   rows.filter((row) => OUTCOME_GROUP[row.outcome] === group)
-
-/** Whether a prompt this long opens Claude empty, for the visitor to paste into. */
-export const isLongPrompt = (promptChars: number): boolean => promptChars > MAX_LINK_CHARS
-
-// With no findings at all, "all deterministic" would claim something about findings that don't
-// exist. R04 (review size) counts as a finding but isn't in the preview, so the PR's total
-// decides, not the rows: an R04-only PR is all deterministic.
-const unavailableView = (rows: AskRow[], totalFindings: number): AskView => {
-  if (totalFindings === 0) return { kind: 'no-findings' }
-
-  const allDeterministic = rows.every((row) => row.outcome === 'deterministic')
-  return allDeterministic ? { kind: 'all-deterministic' } : { kind: 'held-back' }
-}
-
-/** What the section shows in place of the "Will be sent" list and the panel. */
-export const chooseView = (analysis: PRAnalysisResponse, rows: AskRow[]): AskView => {
-  const { available, reason, promptBytes, promptChars = 0 } = analysis.askClaude
-  const sentCount = rowsIn(rows, 'sent').length
-
-  if (available) return { kind: 'ready', sentCount, longPrompt: isLongPrompt(promptChars) }
-
-  if (reason === 'private-repo') return { kind: 'private' }
-
-  if (reason === 'too-large') return { kind: 'too-large', sentCount, promptBytes }
-
-  return unavailableView(rows, analysis.analysis.aggregate.totalFindings)
-}
-
-/** "58 KB", rounded up, so a prompt over the limit never reads as at it. */
-export const formatKb = (bytes: number): string => `${Math.ceil(bytes / BYTES_PER_KB)} KB`
-
-/** The Claude link: the prompt in `q` up to MAX_LINK_CHARS, an empty chat above it. */
-export const buildClaudeUrl = (prompt: string): string => {
-  if (isLongPrompt(prompt.length)) return CLAUDE_NEW_CHAT_URL
-
-  // encodeURIComponent, not URLSearchParams: a space must arrive as %20, never as "+".
-  return `${CLAUDE_NEW_CHAT_URL}?q=${encodeURIComponent(prompt)}`
-}
-
-/** "prrev-<owner>-<repo>-<number>.json" (D25). */
-export const downloadFileName = ({ metadata }: PRReport): string => {
-  const repo = metadata.repository.fullName.replace('/', '-')
-  return `prrev-${repo}-${metadata.number}.json`
-}
-
-/** Download JSON's document: the prompt as Claude gets it, its version and the PR. */
-export const buildDownloadJson = (
-  { metadata }: PRReport,
-  prompt: string,
-  promptVersion: string,
-): string => {
-  const document = { promptVersion, pr: { url: metadata.html_url }, prompt }
-  return JSON.stringify(document, null, 2)
-}

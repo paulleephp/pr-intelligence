@@ -1,4 +1,4 @@
-import type { AskFindingListProps, AskRow } from '@/types/ui/ask-claude'
+import type { AskFindingListProps, AskRow } from '@/types/ui/llm'
 import { INSET } from '../_lib/surfaces'
 import { SeverityBadge } from '../severity/SeverityBadge'
 import { AI_NOTE, SMALL_TEXT } from './styles'

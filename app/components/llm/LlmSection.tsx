@@ -1,7 +1,8 @@
 import { MAX_PROMPT_BYTES } from '@/lib/shared/ask-claude-limits'
-import type { AskClaudeSectionProps, AskRow, AskView } from '@/types/ui/ask-claude'
-import { ASK_GROUPS, buildAskRows, chooseView, formatKb, rowsIn } from '../_lib/ask-claude'
+import type { AskRow, AskView, LlmSectionProps } from '@/types/ui/llm'
 import { pluralize } from '../_lib/format'
+import { ASK_GROUPS, buildAskRows, rowsIn } from '../_lib/llm-rows'
+import { chooseView, formatKb } from '../_lib/llm-view'
 import { CARD, INSET } from '../_lib/surfaces'
 import { AskCallout } from './AskCallout'
 import { AskFindingList } from './AskFindingList'
@@ -72,7 +73,7 @@ function NotSentLists({ rows }: { rows: AskRow[] }) {
  * "Ask Claude" would send and which it leaves out, each with its reason, and the button. It only
  * exists after a submit, so nothing AI-related is in the prerendered page.
  */
-export function AskClaudeSection({ report }: AskClaudeSectionProps) {
+export function LlmSection({ report }: LlmSectionProps) {
   const { analysis } = report
   const rows = buildAskRows(analysis)
   const view = chooseView(analysis, rows)

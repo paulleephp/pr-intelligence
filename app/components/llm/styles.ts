@@ -6,6 +6,9 @@ export const AI_NOTE = 'max-w-[70ch] text-secondary'
 
 export const SMALL_TEXT = 'text-[0.8125rem]'
 
+// .hint-row: a quiet line beside the button, with room for an icon.
+export const HINT_ROW = `flex gap-2 text-secondary ${SMALL_TEXT}`
+
 // .cta: the filled button, "Ask Claude" and "Open Claude".
 export const CTA =
   'inline-flex cursor-pointer items-center justify-center gap-2 rounded-control bg-cta px-4 py-2.5 font-medium text-base text-cta-text leading-[normal] no-underline transition-colors hover:bg-cta-hover'

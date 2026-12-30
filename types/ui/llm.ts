@@ -2,10 +2,10 @@ import type { PatternSeverity } from '@/lib/types/diff/pattern'
 import type { AskClaudeOutcome } from '@/lib/types/llm/ask-claude'
 import type { PRReport } from './report'
 
-/** The lists of the "Ask Claude" section (D33, D34), in page order. */
+/** The lists of the LLM section (D33, D34), in page order. */
 export type AskGroupKey = 'sent' | 'security' | 'purpose' | 'lineNotFound'
 
-/** One finding as the section lists it: the analysis's finding with its "Ask Claude" outcome. */
+/** One finding as the section lists it: the analysis's finding with its outcome for the LLM. */
 export interface AskRow {
   key: string
   ruleId: string
@@ -44,7 +44,7 @@ export type PromptState =
   | { kind: 'ready'; prompt: string; promptVersion: string }
   | { kind: 'error'; message: string }
 
-export interface AskClaudeSectionProps {
+export interface LlmSectionProps {
   report: PRReport
 }
 
@@ -65,9 +65,28 @@ export interface AskDialogProps {
   sentCount: number
   longPrompt: boolean
   prompt: PromptState
-  claudeUrl: string | null
+  promptUrl: string | null
   onConfirm: () => void
   onClose: () => void
+}
+
+export interface AskHintProps {
+  longPrompt: boolean
+}
+
+export interface OpenedLineProps {
+  status: AskStatus
+  longPrompt: boolean
+}
+
+export interface AskProblemProps {
+  status: AskStatus
+}
+
+export interface ShareButtonsProps {
+  status: AskStatus
+  onCopy: () => void
+  onDownload: () => void
 }
 
 export interface AskCalloutProps {

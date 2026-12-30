@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
-import type { AskDialogProps } from '@/types/ui/ask-claude'
+import type { AskDialogProps } from '@/types/ui/llm'
 import { pluralize } from '../_lib/format'
 import { MaskIcon } from '../icons/MaskIcon'
 import { AI_HEADING, CTA, SECONDARY, SMALL_TEXT } from './styles'
@@ -8,7 +8,7 @@ import { AI_HEADING, CTA, SECONDARY, SMALL_TEXT } from './styles'
 const DIALOG =
   'm-auto w-[min(32rem,calc(100vw-32px))] rounded-card border border-border bg-card p-0 text-primary shadow-float backdrop:bg-[rgb(12_53_41/45%)]'
 
-const OPEN_CLAUDE_PENDING = 'Getting the prompt…'
+const OPEN_PROMPT_PENDING = 'Getting the prompt…'
 
 const summaryFor = (sentCount: number, longPrompt: boolean): string => {
   const findings = pluralize(sentCount, 'finding')
@@ -19,11 +19,11 @@ const summaryFor = (sentCount: number, longPrompt: boolean): string => {
   return `We'll copy a prompt with ${findings} and our instructions, then open Claude with it filled in. The link carries the prompt to Claude; it's sent as a message only when you press send. Claude answers on your own Claude plan.`
 }
 
-function OpenClaude({ claudeUrl, onConfirm }: Pick<AskDialogProps, 'claudeUrl' | 'onConfirm'>) {
-  if (!claudeUrl) {
+function OpenPromptLink({ promptUrl, onConfirm }: Pick<AskDialogProps, 'promptUrl' | 'onConfirm'>) {
+  if (!promptUrl) {
     return (
       <button type="button" disabled className={`${CTA} cursor-not-allowed opacity-70`}>
-        {OPEN_CLAUDE_PENDING}
+        {OPEN_PROMPT_PENDING}
       </button>
     )
   }
@@ -31,7 +31,7 @@ function OpenClaude({ claudeUrl, onConfirm }: Pick<AskDialogProps, 'claudeUrl' |
   // A real link, so the browser opens the tab itself; the click also copies the prompt.
   return (
     <a
-      href={claudeUrl}
+      href={promptUrl}
       target="_blank"
       rel="noopener noreferrer"
       onClick={onConfirm}
@@ -53,7 +53,7 @@ export function AskDialog({
   sentCount,
   longPrompt,
   prompt,
-  claudeUrl,
+  promptUrl,
   onConfirm,
   onClose,
 }: AskDialogProps) {
@@ -112,7 +112,9 @@ export function AskDialog({
           <button ref={cancelRef} type="button" onClick={onClose} className={SECONDARY}>
             Cancel
           </button>
-          {prompt.kind !== 'error' && <OpenClaude claudeUrl={claudeUrl} onConfirm={onConfirm} />}
+          {prompt.kind !== 'error' && (
+            <OpenPromptLink promptUrl={promptUrl} onConfirm={onConfirm} />
+          )}
         </div>
       </div>
     </dialog>

@@ -1,4 +1,4 @@
-import type { AskCalloutProps } from '@/types/ui/ask-claude'
+import type { AskCalloutProps } from '@/types/ui/llm'
 import { RING_ICON } from './styles'
 
 /** A state message (design/css/ai.css .callout): "i" for information, "!" for a problem. */

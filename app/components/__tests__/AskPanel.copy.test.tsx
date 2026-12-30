@@ -4,10 +4,9 @@
  */
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { COPIED_MS } from '@/app/components/_lib/use-ask-claude'
+import { COPIED_MS } from '@/app/components/_lib/use-llm-prompt'
+import { AskPanel } from '@/app/components/llm/AskPanel'
 import { fetchAskClaudePrompt } from '@/lib/api'
-import { AskPanel } from '../ask-claude/AskPanel'
-import { getReadyReport } from './ask-claude-fixtures'
 import {
   getErrorAnswer,
   getPromptAnswer,
@@ -15,6 +14,7 @@ import {
   stubClipboard,
   stubDialog,
 } from './ask-panel-setup'
+import { getReadyReport } from './llm-fixtures'
 
 vi.mock('@/lib/api', () => ({ fetchAskClaudePrompt: vi.fn() }))
 const fetchPrompt = vi.mocked(fetchAskClaudePrompt)
@@ -74,19 +74,19 @@ describe('AskPanel - Copy for Claude', () => {
     fireEvent.click(getCopyButton())
 
     const alert = await screen.findByRole('alert')
-    expect(alert).toHaveTextContent("Couldn't copy the prompt")
+    expect(alert).toHaveTextContent(`Couldn't copy the prompt`)
     expect(alert).toHaveTextContent('Use Download JSON below')
     expect(getCopyButton()).toHaveTextContent('Copy for Claude')
   })
 
-  it("says it couldn't get the prompt when the fetch fails", async () => {
+  it(`says it couldn't get the prompt when the fetch fails`, async () => {
     stubClipboard()
     fetchPrompt.mockResolvedValue(getErrorAnswer('Too many requests.'))
     renderPanel()
     fireEvent.click(getCopyButton())
 
     const alert = await screen.findByRole('alert')
-    expect(alert).toHaveTextContent("Couldn't get the prompt")
+    expect(alert).toHaveTextContent(`Couldn't get the prompt`)
     expect(alert).toHaveTextContent('Too many requests.')
   })
 

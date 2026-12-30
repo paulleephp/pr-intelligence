@@ -1,4 +1,6 @@
 import { useCallback, useState } from 'react'
+// By its full path: lint reads a relative ./llm as the server's lib/llm (S8-C6).
+import { LlmSection } from '@/app/components/llm/LlmSection'
 import type { PRReportProps, PRResultsProps } from '@/types/ui/components'
 import { getUnscannedChangedFiles } from './_lib/change-summary'
 import { buildFileTypeRows } from './_lib/file-types'
@@ -10,7 +12,6 @@ import {
   RESULTS_GRID,
 } from './_lib/surfaces'
 import { MOVING_CARD_ATTR, useShorterColumn } from './_lib/use-shorter-column'
-import { AskClaudeSection } from './ask-claude/AskClaudeSection'
 import { BlastRadiusSection } from './BlastRadius'
 import { ChangedFilesTable } from './ChangedFilesTable'
 import { FilesBySeverity } from './FilesBySeverity'
@@ -115,7 +116,7 @@ function PRReportSections({ report }: PRReportProps) {
       <FilesToLookAt filesToReview={analysis.analysis.filesToReview} />
       <ChangedFilesTable analysis={analysis} />
       {/* S7-T4: below the rule results. Keyed by the PR, so a new report starts afresh. */}
-      <AskClaudeSection key={metadata.html_url} report={report} />
+      <LlmSection key={metadata.html_url} report={report} />
     </div>
   )
 }
