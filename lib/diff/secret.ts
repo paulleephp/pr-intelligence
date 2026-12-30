@@ -54,7 +54,7 @@ export const detectSecrets = (hunks: DiffHunks, filename: string): Pattern | nul
  * S8-C12. Not an R03 finding: "Ask Claude" holds back what it matches (hasAnySecret), and the
  * r007 eval lists it (scripts/ai-eval/r007). With `withComments`, comment lines count too.
  */
-export const detectAnySecret = (
+export const findFirstTokenOrNameSecret = (
   hunks: DiffHunks,
   filename: string,
   withComments = false,
@@ -73,7 +73,7 @@ export const detectAnySecret = (
  * R03, it keeps the secret-sounding-name checks (S8-C12), so nothing more reaches Claude.
  */
 export const hasAnySecret = (hunks: DiffHunks, filename: string): boolean =>
-  detectAnySecret(hunks, filename, true) !== null
+  findFirstTokenOrNameSecret(hunks, filename, true) !== null
 
 const findNameMatch = ({ code, type }: SecretLineContext): string | null => {
   const assignedNames = findAssignedNames(code)
