@@ -269,3 +269,10 @@ Where PR Intelligence differs from LLM review bots. Four short points in one ban
 - **Tests (kimchi):** fixtures and assertions that build or read the three slots.
 - **Acceptance:** `pnpm run check`, `pnpm exec tsc --noEmit` and the tests pass; `analyzeDiff` output for the rule-eval cases is unchanged before and after.
 - Branch `release-0.8.0-s8-c15` from `origin/release-0.8.0` once #292 is merged; PR into `release-0.8.0`. Touches `lib/types/pr/metadata.ts` (conflict-prone); S8-C13 touches `secret.ts` too, so whichever merges later rebases.
+
+## S8-C16. Server-only lint: relative `./llm` only for the lib/ files (takoyaki, XS); found by banh-mi in #295's review, 2026-12-30 — after #295 (S8-C14) merges
+**Why:** `biome.jsonc`'s S8-C6 group blocks `./llm` and `../llm` everywhere it applies, on the grounds that "app/ and src/ have no folder by those names". S8-C14 added `app/components/llm/`, so a relative import of it from `app/components/` is wrongly blocked; #295's `PRResults` imports it by full path to get around that.
+- Move the relative `./…` and `../…` patterns into an override for the lib/ files in that group only (`lib/shared/**`, `lib/schemas/**`, `lib/url.ts`, `lib/api.ts`, `lib/api-constants.ts`), where they really mean `lib/llm`. app/ and src/ stay covered by `@/lib/llm` and `**/lib/llm`. Correct the comment.
+- `PRResults` may go back to a relative import, with the workaround comment removed.
+- **Acceptance:** `pnpm run check` passes; a temporary `import … from '../lib/llm/…'` in an app/ file and a `./llm/…` import in `lib/api.ts` still fail; `./llm/LlmSection` from `app/components/` passes (checked once, then removed; say so to mochi, not in the PR). No test files change.
+- Branch `release-0.8.0-s8-c16` from `origin/release-0.8.0` once #295 is merged; PR into `release-0.8.0`.
