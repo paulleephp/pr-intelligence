@@ -58,8 +58,9 @@ export function useLlmPrompt(report: PRReport, previewLongPrompt: boolean) {
 
     const loading = fetchAskClaudePrompt(prUrl, { signal: controller.signal }).then(
       (result): Loaded => {
+        // Only the prompt: its version and sizes have no use on the page.
         const loaded: Loaded = result.data
-          ? { kind: 'ready', ...result.data }
+          ? { kind: 'ready', prompt: result.data.prompt }
           : toError(result.error)
         if (loaded.kind === 'error') loadingRef.current = null
         setPrompt(loaded)

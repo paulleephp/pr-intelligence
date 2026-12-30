@@ -2,7 +2,8 @@
 // while rendering, so the prerendered page touches no browser global.
 
 const TEXT_TYPE = 'text/plain'
-const MARKDOWN_TYPE = 'text/markdown'
+// With the charset, a browser that shows the file in place (iOS Safari) reads it as UTF-8.
+const MARKDOWN_TYPE = 'text/markdown;charset=utf-8'
 
 // Long enough for the browser to start the download before its URL is revoked.
 const REVOKE_DELAY_MS = 1000
