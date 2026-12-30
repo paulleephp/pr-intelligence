@@ -1,12 +1,12 @@
 /**
  * R03 - SSH keys found by name (SSH_PATTERNS in lib/diff/constants/patterns.ts). Since P2 (PR #41)
- * a name counts only with ssh_key or ssh_passphrase (also joined, as in sshKey), or private_key. The
- * plain words ssh and openssh and public key prefixes don't count. Since P10 (#70) an SSH keyword
- * must end the name (private_key needn't), and a public key value isn't flagged. Private key
- * blocks are caught by their header (PRIVATE_KEY, rules.R03.formats.test.ts). How a keyword name
- * is matched: rules.R03.keyword-names.test.ts.
- * Since S8-C12 a name gives no R03 finding: these checks serve only "Ask Claude"'s scan, so the
- * tests here run them through detectAnySecret (getSecretsOutsideComments). "flags" means that scan finds it.
+ * a name counts only with ssh_key or ssh_passphrase (also joined, as in sshKey), or private_key.
+ * The plain words ssh and openssh and public key prefixes don't count. Since P10 (#70) an SSH
+ * keyword must end the name (private_key needn't), and a public key value isn't flagged. Private
+ * key blocks are caught by their header (PRIVATE_KEY, rules.R03.formats.test.ts). How a keyword
+ * name is matched: rules.R03.keyword-names.test.ts. Since S8-C12 a name gives no R03 finding: these
+ * checks serve only "Ask Claude"'s scan, so the tests here run them through
+ * findFirstTokenOrNameSecret (getSecretsOutsideComments). "flags" means that scan finds it.
  */
 import { describe, expect, it } from 'vitest'
 import { getSecretsOutsideComments } from './fixtures/rules'

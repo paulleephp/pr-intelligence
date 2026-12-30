@@ -4,7 +4,7 @@
 import { getCategoryReport } from '@/lib/diff/categorize'
 import { getCodeReport } from '@/lib/diff/code'
 import { analyzeDiff } from '@/lib/diff/core'
-import { detectAnySecret } from '@/lib/diff/secret'
+import { findFirstTokenOrNameSecret } from '@/lib/diff/secret'
 import { parsePatch } from '@/lib/diff/util/parse-patch'
 import type { PRFileStatus } from '@/lib/types/diff/file'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
@@ -98,12 +98,12 @@ export const getSecretFindings = (line: string, filename = 'src/a.ts') =>
 
 /**
  * What every secret check finds on one added line: a token format, as R03 reports, or a
- * secret-sounding name, which since S8-C12 is no R03 finding (detectAnySecret). Comment lines are
- * skipped; "Ask Claude"'s own scan (hasAnySecret) reads them too. A list, like getSecretFindings:
- * empty, or the first check's match.
+ * secret-sounding name, which since S8-C12 is no R03 finding (findFirstTokenOrNameSecret). Comment
+ * lines are skipped; "Ask Claude"'s own scan (hasAnySecret) reads them too. A list, like
+ * getSecretFindings: empty, or the first check's match.
  */
 export const getSecretsOutsideComments = (line: string, filename = 'src/a.ts') => {
-  const found = detectAnySecret(parsePatch(`@@ -0,0 +1 @@\n+${line}`), filename)
+  const found = findFirstTokenOrNameSecret(parsePatch(`@@ -0,0 +1 @@\n+${line}`), filename)
   return found ? [found] : []
 }
 

@@ -2,9 +2,9 @@
  * R03 - secrets: the catch-all *_secret rule (GENERIC_SECRET) in JS/TS code, where only a quoted
  * literal counts and variables, calls and type annotations don't. Code: lib/diff/secret.ts and
  * GENERIC_SECRET_RULE in lib/diff/constants/secret/rule-builders.ts. The rest of R03 is in
- * rules.R03.*.test.ts.
- * Since S8-C12 a name gives no R03 finding: these checks serve only "Ask Claude"'s scan, so the
- * tests here run them through detectAnySecret (getSecretsOutsideComments). "flags" means that scan finds it.
+ * rules.R03.*.test.ts. Since S8-C12 a name gives no R03 finding: these checks serve only "Ask
+ * Claude"'s scan, so the tests here run them through findFirstTokenOrNameSecret
+ * (getSecretsOutsideComments). "flags" means that scan finds it.
  */
 import { describe, expect, it } from 'vitest'
 import { getSecretsOutsideComments } from './fixtures/rules'

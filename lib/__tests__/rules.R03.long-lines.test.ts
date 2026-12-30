@@ -3,12 +3,12 @@
  * added line, so a secret that starts after character 300 isn't found (docs/KNOWN-LIMITATIONS.md).
  * A quoted value ends at its closing quote or at the end of the cut line. Code: lib/diff/secret.ts,
  * lib/diff/constants/secret/line-filters.ts (the 300-character cut) and literals.ts (quoted
- * values). The rest of R03 is in rules.R03.*.test.ts.
- * Since S8-C12 a name gives no R03 finding: these checks serve only "Ask Claude"'s scan, so the
- * tests here run them through detectAnySecret (getSecretsOutsideComments). "flags" means that scan finds it.
+ * values). The rest of R03 is in rules.R03.*.test.ts. Since S8-C12 a name gives no R03 finding:
+ * these checks serve only "Ask Claude"'s scan, so the tests here run them through
+ * findFirstTokenOrNameSecret (getSecretsOutsideComments). "flags" means that scan finds it.
  */
 import { describe, expect, it } from 'vitest'
-import { detectAnySecret, getSecretsReport } from '@/lib/diff/secret'
+import { findFirstTokenOrNameSecret, getSecretsReport } from '@/lib/diff/secret'
 import { parsePatch } from '@/lib/diff/util/parse-patch'
 import { getSecretsOutsideComments, FAKE as MOCK_SECRETS } from './fixtures/rules'
 
@@ -42,11 +42,11 @@ describe('R03 - long lines (P5)', () => {
     )
     const start = performance.now()
 
-    // The name rules run only in "Ask Claude"'s scan since S8-C12 (detectAnySecret).
+    // The name rules run only in "Ask Claude"'s scan since S8-C12 (findFirstTokenOrNameSecret).
     for (const line of lines) {
       const hunks = parsePatch(`@@ -0,0 +1 @@\n+${line}`)
       getSecretsReport({ hunks, filename: 'src/a.ts' })
-      detectAnySecret(hunks, 'src/a.ts', true)
+      findFirstTokenOrNameSecret(hunks, 'src/a.ts', true)
       const elapsed = performance.now() - start
       expect(elapsed, `after ${line.length} chars`).toBeLessThan(1_000)
     }

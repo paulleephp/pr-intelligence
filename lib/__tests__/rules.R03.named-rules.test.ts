@@ -3,9 +3,9 @@
  * AWS_SECRET, AWS_ACCESS_KEY, ENCRYPTION_KEY, OAUTH_TOKEN, STRIPE_SECRET, SLACK_TOKEN, JWT_SECRET).
  * Since P6 (PR #55) a name counts only with an assigned literal of 4+ characters, as for the
  * keyword rules (rules.R03.keyword-decisions.test.ts) and the generic *_secret rule. The rest of
- * R03 is in rules.R03.*.test.ts.
- * Since S8-C12 a name gives no R03 finding: these checks serve only "Ask Claude"'s scan, so the
- * tests here run them through detectAnySecret (getSecretsOutsideComments). "flags" means that scan finds it.
+ * R03 is in rules.R03.*.test.ts. Since S8-C12 a name gives no R03 finding: these checks serve only
+ * "Ask Claude"'s scan, so the tests here run them through findFirstTokenOrNameSecret
+ * (getSecretsOutsideComments). "flags" means that scan finds it.
  */
 import { describe, expect, it } from 'vitest'
 import { getSecretsOutsideComments, FAKE as MOCK_SECRETS } from './fixtures/rules'

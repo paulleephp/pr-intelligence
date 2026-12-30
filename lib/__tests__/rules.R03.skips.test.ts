@@ -1,8 +1,9 @@
 /**
  * R03 - secrets: what the checks deliberately skip. Lines with a low-risk word (LOW_RISK_LINE:
  * test, mock, demo, example, todo, fixme) outside a trailing comment: a filter of the name checks,
- * which since S8-C12 serve only "Ask Claude"'s scan (detectAnySecret); token formats ignore it.
- * And R03 in test paths. Code: lib/diff/secret.ts. The rest of R03 is in rules.R03.*.test.ts.
+ * which since S8-C12 serve only "Ask Claude"'s scan (findFirstTokenOrNameSecret); token formats
+ * ignore it. And R03 in test paths. Code: lib/diff/secret.ts. The rest of R03 is in
+ * rules.R03.*.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import {

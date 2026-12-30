@@ -53,7 +53,7 @@ describe('R03 value rules in test paths', () => {
 })
 
 describe('R03 name checks in test paths and src/', () => {
-  // The name checks still match these: "Ask Claude" holds them back (detectAnySecret).
+  // The name checks still match these: "Ask Claude" holds them back (findFirstTokenOrNameSecret).
   it.each([
     ['a password', `password: 'hunter2'`],
     ['an api key', `const apiKey = "a1b2c3d4e5f6";`],

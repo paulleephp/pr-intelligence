@@ -2,10 +2,10 @@
  * R03 - secret names written in camelCase (P9, #62). Before the name rules and the placeholder
  * filter run, the line's names are split at each camelCase boundary (clientSecret becomes
  * client_Secret), so the snake_case rules match them. Values aren't split. Only JS/TS files are
- * scanned (S7-T22). Code: lib/diff/util/split-camel-case.ts and lib/diff/secret.ts. The rest of
- * R03 is in rules.R03.*.test.ts.
- * Since S8-C12 a name gives no R03 finding: these checks serve only "Ask Claude"'s scan, so the
- * tests here run them through detectAnySecret (getSecretsOutsideComments). "flags" means that scan finds it.
+ * scanned (S7-T22). Code: lib/diff/util/split-camel-case.ts and lib/diff/secret.ts. The rest of R03
+ * is in rules.R03.*.test.ts. Since S8-C12 a name gives no R03 finding: these checks serve only "Ask
+ * Claude"'s scan, so the tests here run them through findFirstTokenOrNameSecret
+ * (getSecretsOutsideComments). "flags" means that scan finds it.
  */
 import { describe, expect, it } from 'vitest'
 import { splitCamelCase } from '@/lib/diff/util/split-camel-case'

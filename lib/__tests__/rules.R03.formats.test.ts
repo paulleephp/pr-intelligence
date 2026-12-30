@@ -1,7 +1,7 @@
 /**
  * R03 - secrets: what counts as a secret (token values, private key headers) and the one finding
  * per file. Since S8-C12 only a token format is an R03 finding; a well-known name with another
- * value is caught by the name checks "Ask Claude" keeps (detectAnySecret). Code:
+ * value is caught by the name checks "Ask Claude" keeps (findFirstTokenOrNameSecret). Code:
  * lib/diff/secret.ts and lib/diff/constants/secret/rules.ts. The rest of R03 is in
  * rules.R03.*.test.ts; the formats added in S8-C12 in rules.R03.new-formats.test.ts.
  */

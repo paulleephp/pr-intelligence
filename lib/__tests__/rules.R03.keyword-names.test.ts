@@ -1,11 +1,11 @@
 /**
  * R03 - passwords, API keys and SSH keys found by name (KEYWORD_RULES in
- * lib/diff/constants/secret/rules.ts, keywords in lib/diff/constants/patterns.ts). Since P1
- * (PR #34) a keyword counts only in a key or variable name that is assigned a literal: quoted in
- * code. Only JS/TS files are scanned (S7-T22). Decided edge cases:
- * rules.R03.keyword-decisions.test.ts.
+ * lib/diff/constants/secret/rules.ts, keywords in lib/diff/constants/patterns.ts). Since P1 (PR
+ * #34) a keyword counts only in a key or variable name that is assigned a literal: quoted in code.
+ * Only JS/TS files are scanned (S7-T22). Decided edge cases: rules.R03.keyword-decisions.test.ts.
  * Since S8-C12 a name gives no R03 finding: these checks serve only "Ask Claude"'s scan, so the
- * tests here run them through detectAnySecret (getSecretsOutsideComments). "flags" means that scan finds it.
+ * tests here run them through findFirstTokenOrNameSecret (getSecretsOutsideComments). "flags" means
+ * that scan finds it.
  */
 import { describe, expect, it } from 'vitest'
 import { API_KEY_PATTERNS, PASSWORD_PATTERNS, SSH_PATTERNS } from '@/lib/diff/constants/patterns'

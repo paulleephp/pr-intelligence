@@ -1,9 +1,10 @@
 /**
- * R03 - keyword names (KEYWORD_RULES in lib/diff/constants/secret/rules.ts): the cases decided
- * in P1 (PR #34, planning/POLISH-TASKS.md) and the documented limits (docs/KNOWN-LIMITATIONS.md,
- * "Passwords, API keys and SSH keys found by name"). The main cases: rules.R03.keyword-names.test.ts.
- * Since S8-C12 a name gives no R03 finding: these checks serve only "Ask Claude"'s scan, so the
- * tests here run them through detectAnySecret (getSecretsOutsideComments). "flags" means that scan finds it.
+ * R03 - keyword names (KEYWORD_RULES in lib/diff/constants/secret/rules.ts): the cases decided in
+ * P1 (PR #34, planning/POLISH-TASKS.md) and the documented limits (docs/KNOWN-LIMITATIONS.md,
+ * "Passwords, API keys and SSH keys found by name"). The main cases:
+ * rules.R03.keyword-names.test.ts. Since S8-C12 a name gives no R03 finding: these checks serve
+ * only "Ask Claude"'s scan, so the tests here run them through findFirstTokenOrNameSecret
+ * (getSecretsOutsideComments). "flags" means that scan finds it.
  */
 import { describe, expect, it } from 'vitest'
 import { getSecretsOutsideComments } from './fixtures/rules'
