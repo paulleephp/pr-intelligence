@@ -3,7 +3,7 @@ import { getCategoryReport } from '@/lib/diff/categorize'
 import { analyzeDiff } from '@/lib/diff/core'
 import { isBinaryFile } from '@/lib/diff/util/is-binary'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
-import { FAKE as MOCK_SECRETS } from './fixtures/rules'
+import { MOCK_SECRETS } from './fixtures/rules'
 
 const { ghp } = MOCK_SECRETS
 

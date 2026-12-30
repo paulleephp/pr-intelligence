@@ -9,13 +9,13 @@ import { describe, expect, it } from 'vitest'
 import { ATTACKER_SOURCES } from '@/lib/diff/constants/navigation'
 import { findUnsafeNavigation } from '@/lib/diff/navigation'
 import { IDENTIFIER_ASSIGNMENT } from '@/lib/diff/regex/navigation'
-import { code, codeRuleIds } from './fixtures/rules'
+import { codeRuleIds, getCodeReportForPatch } from './fixtures/rules'
 
 const MESSAGE_START = 'Unsafe navigation: window.location assigned from a dynamic value in src/a.ts'
 
 /** The text R09 quotes in its message for a patch, or null when it finds nothing. */
 const quoted = (patch: string) => {
-  const message = code(patch).unsafeNavigation?.message
+  const message = getCodeReportForPatch(patch).unsafeNavigation?.message
   return message === undefined ? null : message.slice(`${MESSAGE_START}: "`.length, -1)
 }
 
@@ -26,28 +26,31 @@ describe('R09 - a bare location write from a source, on the same line', () => {
   it.each(ATTACKER_SOURCES)('flags a value with %s', (source) => {
     const patch = `+location = wrap(${source}x);`
 
-    expect(code(patch).unsafeNavigation).toMatchObject({ ruleId: 'R09', severity: 'high' })
+    expect(getCodeReportForPatch(patch).unsafeNavigation).toMatchObject({
+      ruleId: 'R09',
+      severity: 'high',
+    })
   })
 
   it.each([
     ['location.hash', '+location = location.hash.slice(1);'],
     ['location.search', '+location = location.search;'],
-    ['location.href', '+location = location.href + "#x";'],
+    ['location.href', `+location = location.href + "#x";`],
     ['window.location.hash', '+location = window.location.hash.slice(1);'],
     ['document.location.search', '+location = document.location.search;'],
     [
       'new URLSearchParams(…).get(',
-      "+location = new URLSearchParams(location.search).get('next');",
+      `+location = new URLSearchParams(location.search).get('next');`,
     ],
     ['an indented line', '+    location = document.referrer;'],
     ['no spaces around =', '+location=document.referrer;'],
-    ['a javascript: URL built from a source', '+location = "javascript:" + window.name;'],
+    ['a javascript: URL built from a source', `+location = "javascript:" + window.name;`],
   ])('flags %s', (_, patch) => {
     expect(codeRuleIds(patch)).toContain('R09')
   })
 
   it('quotes the write and keeps the whole line as evidence', () => {
-    const finding = code(
+    const finding = getCodeReportForPatch(
       '+  location = decodeURIComponent(location.hash.slice(1));',
     ).unsafeNavigation
 
@@ -59,7 +62,7 @@ describe('R09 - a bare location write from a source, on the same line', () => {
 
   // Sources are matched as written.
   it.each([
-    ["another object's location", '+location = store.location.search;'],
+    [`another object's location`, '+location = store.location.search;'],
     ['a part not from the URL', '+location = location.pathname;'],
     ['URLSearchParams without .get(', '+location = new URLSearchParams(params).toString();'],
     ['other letter case', '+location = Document.Referrer;'],
@@ -128,7 +131,7 @@ describe('R09 - a bare location write, one step back', () => {
     expect(codeRuleIds(patch)).not.toContain('R09')
   })
 
-  it("doesn't flag the brief's local variable named location", () => {
+  it(`doesn't flag the brief's local variable named location`, () => {
     const patch = joinNewLines('+let location = getCity();', '+location = nearestStore(location);')
 
     expect(codeRuleIds(patch)).not.toContain('R09')
@@ -159,21 +162,21 @@ describe('R09 - what a bare location write is not', () => {
   it.each([
     ['a comparison', '+if (location == document.referrer) {}'],
     ['a strict comparison', '+if (location === document.referrer) {}'],
-    ["another object's location", '+x.location = document.referrer;'],
+    [`another object's location`, '+x.location = document.referrer;'],
     ['a property of location', '+location.x = document.referrer;'],
     ['an object key', '+const o = { location: document.referrer };'],
     ['a let declaration', '+let location = decodeURI(x);'],
     ['a var declaration', '+var location = decodeURI(x);'],
     ['a const declaration', '+const location = decodeURI(x);'],
     ['+=', '+location += document.referrer;'],
-    ['a safe target', '+location = "/home";'],
+    ['a safe target', `+location = "/home";`],
     ['a removed line', '-location = document.referrer;'],
   ])('does not flag %s', (_, patch) => {
     expect(codeRuleIds(patch)).not.toContain('R09')
   })
 
   // Decided 2026-11-23 and kept by S8-C10: without a source, a bare location is a local variable.
-  it.each(['+location = next;', '+location = "/home" + path;'])(
+  it.each(['+location = next;', `+location = "/home" + path;`])(
     'does not flag a bare write without a source: %s',
     (patch) => {
       expect(codeRuleIds(patch)).not.toContain('R09')

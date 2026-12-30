@@ -3,7 +3,7 @@
  * where it can produce the state; otherwise the preview is replaced (replacePreview).
  */
 
-import { FAKE } from '@/lib/__tests__/fixtures/rules'
+import { MOCK_SECRETS } from '@/lib/__tests__/fixtures/rules'
 import type { AskClaudeOutcome, AskClaudePreview } from '@/lib/types/llm/ask-claude'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
 import type { PRReport } from '@/types/ui/report'
@@ -26,7 +26,7 @@ export const ASK_FILES = {
    * R03 and R06 in one file: R03 excluded-security, R06 excluded-file (secrets label). A token, as
    * R03 reports token formats only since S8-C12.
    */
-  secretAndHash: getChangedFile('src/keys.ts', `const github_token = "${FAKE.ghp}";`, MD5),
+  secretAndHash: getChangedFile('src/keys.ts', `const github_token = "${MOCK_SECRETS.ghp}";`, MD5),
   /** R06 in a migration: excluded-file (config, environment or migration label). */
   migration: getChangedFile('db/migrations/001_init.ts', MD5),
   /** R01, an auth path: deterministic. */

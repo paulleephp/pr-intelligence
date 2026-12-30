@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
 import { BINARY_PATCH } from './fixtures/diff'
-import { analyzedRuleIds, file, FAKE as MOCK_SECRETS } from './fixtures/rules'
+import { analyzedRuleIds, file, MOCK_SECRETS } from './fixtures/rules'
 
 const { awsAccessKey, awsSecret, ghp, jwt, privateKey, stripeLive } = MOCK_SECRETS
 

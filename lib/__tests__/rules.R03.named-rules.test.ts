@@ -8,7 +8,7 @@
  * (getSecretsOutsideComments). "flags" means that scan finds it.
  */
 import { describe, expect, it } from 'vitest'
-import { getSecretsOutsideComments, FAKE as MOCK_SECRETS } from './fixtures/rules'
+import { getSecretsOutsideComments, MOCK_SECRETS } from './fixtures/rules'
 
 /** [ruleId, severity, message] of each R03 finding for one added line. */
 const found = (line: string, filename = 'src/a.ts') =>

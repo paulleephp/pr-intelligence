@@ -11,9 +11,11 @@ const getMultiLineImportEnd = (
   start: number,
 ): number | null => {
   if (!OPEN_BRACES_IMPORT.test(added[start])) return null
+
   for (let index = start + 1; index < added.length; index++) {
     const follows = lineNumbers?.[index] === (lineNumbers?.[index - 1] ?? Number.NaN) + 1
     if (!follows) return null
+
     if (added[index].includes('}')) return index
   }
   return null
@@ -29,7 +31,7 @@ const getMultiLineImportEnd = (
  * added one after another (`lineNumbers`, each added line's number in the new file); otherwise
  * only its first line can be judged, and `import type {` alone is skipped.
  */
-export const firstUse = (
+export const firstNonImportMatch = (
   added: readonly string[],
   ruleMatchFn: (line: string, index: number) => string | null,
   lineNumbers?: readonly number[],
@@ -47,6 +49,7 @@ export const firstUse = (
     const match = ruleMatchFn(line, index)
     if (match !== null) {
       if (!IMPORT_LINE.test(line)) return { index, match }
+
       firstImport ??= { index, match }
     }
     index++

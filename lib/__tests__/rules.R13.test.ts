@@ -5,20 +5,20 @@
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
-import { analyzedRuleIds, code, codeRuleIds, file } from './fixtures/rules'
+import { analyzedRuleIds, codeRuleIds, file, getCodeReportForPatch } from './fixtures/rules'
 
 const added = (...lines: string[]) => lines.map((line) => `+${line}`).join('\n')
-const tls = (patch: string) => code(patch).tlsChecksOff
+const tls = (patch: string) => getCodeReportForPatch(patch).tlsChecksOff
 
 describe('R13 - TLS certificate checks turned off', () => {
   it.each([
     'const agent = new https.Agent({ rejectUnauthorized: false })',
     'opts.rejectUnauthorized = false',
-    "const o = { 'rejectUnauthorized': false }",
-    'const o = { "rejectUnauthorized" : false }',
-    "process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0'",
-    'process.env[\'NODE_TLS_REJECT_UNAUTHORIZED\'] = "0"',
-    "env: { NODE_TLS_REJECT_UNAUTHORIZED: '0' }",
+    `const o = { 'rejectUnauthorized': false }`,
+    `const o = { "rejectUnauthorized" : false }`,
+    `process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0'`,
+    `process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = "0"`,
+    `env: { NODE_TLS_REJECT_UNAUTHORIZED: '0' }`,
     'process.env.NODE_TLS_REJECT_UNAUTHORIZED = 0',
     'request({ url, strictSSL: false })',
     'config.strictSSL = false',
@@ -31,12 +31,12 @@ describe('R13 - TLS certificate checks turned off', () => {
   it.each([
     'new https.Agent({ rejectUnauthorized: true })',
     'new https.Agent({ rejectUnauthorized: !isDev })',
-    "new https.Agent({ rejectUnauthorized: process.env.NODE_ENV === 'production' })",
+    `new https.Agent({ rejectUnauthorized: process.env.NODE_ENV === 'production' })`,
     'opts.rejectUnauthorized = falsey',
-    "if (process.env.NODE_TLS_REJECT_UNAUTHORIZED === '0') warn()",
-    "if (process.env.NODE_TLS_REJECT_UNAUTHORIZED !== '0') ok()",
-    "process.env.NODE_TLS_REJECT_UNAUTHORIZED = '1'",
-    "process.env.NODE_TLS_REJECT_UNAUTHORIZED = '01'",
+    `if (process.env.NODE_TLS_REJECT_UNAUTHORIZED === '0') warn()`,
+    `if (process.env.NODE_TLS_REJECT_UNAUTHORIZED !== '0') ok()`,
+    `process.env.NODE_TLS_REJECT_UNAUTHORIZED = '1'`,
+    `process.env.NODE_TLS_REJECT_UNAUTHORIZED = '01'`,
     'request({ url, strictSSL: true })',
     'const flags = { insecure: true }',
     'new https.Agent({ insecure: false })',
@@ -49,14 +49,14 @@ describe('R13 - TLS certificate checks turned off', () => {
     expect(
       tls(added('const agent = new https.Agent({ rejectUnauthorized: false });')),
     ).toMatchObject({
-      message: 'TLS certificate checks turned off in src/a.ts: "rejectUnauthorized: false"',
+      message: `TLS certificate checks turned off in src/a.ts: "rejectUnauthorized: false"`,
       evidence: 'const agent = new https.Agent({ rejectUnauthorized: false });',
     })
   })
 
   it('quotes an insecure Agent from the Agent on', () => {
     expect(tls(added('new https.Agent({ keepAlive: true, insecure: true })'))?.message).toBe(
-      'TLS certificate checks turned off in src/a.ts: "Agent({ keepAlive: true, insecure: true"',
+      `TLS certificate checks turned off in src/a.ts: "Agent({ keepAlive: true, insecure: true"`,
     )
   })
 

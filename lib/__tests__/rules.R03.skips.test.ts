@@ -11,7 +11,7 @@ import {
   FIXTURE_PATHS,
   getSecretFindings,
   getSecretsOutsideComments,
-  FAKE as MOCK_SECRETS,
+  MOCK_SECRETS,
 } from './fixtures/rules'
 
 const { ghp } = MOCK_SECRETS

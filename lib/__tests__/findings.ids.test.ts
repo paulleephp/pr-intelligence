@@ -13,7 +13,7 @@ import { parsePatch } from '@/lib/diff/util/parse-patch'
 import type { Pattern } from '@/lib/types/diff/pattern'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
 import { patchLines } from './fixtures/diff'
-import { file, FAKE as MOCK_SECRETS } from './fixtures/rules'
+import { file, MOCK_SECRETS } from './fixtures/rules'
 
 /** One R03 finding of each kind (secret, apiKey, password, ssh) on lines 2 to 5. */
 const FOUR_SECRETS = file({

@@ -9,7 +9,9 @@ import { analyzeDiff } from '@/lib/diff/core'
 import { getSecretsReport } from '@/lib/diff/secret'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
 import { patchLines } from './fixtures/diff'
-import { FAKE, file } from './fixtures/rules'
+import { file, MOCK_SECRETS } from './fixtures/rules'
+
+const { ghp } = MOCK_SECRETS
 
 const findingsOf = (...files: ChangedFile[]) => analyzeDiff(files).aggregate.findings
 const ruleFindings = (ruleId: string, ...files: ChangedFile[]) =>
@@ -22,17 +24,17 @@ const flaggedAt52 = (flagged: string) =>
     patchLines('@@ -40,4 +50,5 @@', ' e', '-f', '-g', '+h', `+${flagged}`, ' i'),
   )
 
-const AUTH_CHECK = "  if (!user.hasPermission('admin')) return res.status(403);"
+const AUTH_CHECK = `  if (!user.hasPermission('admin')) return res.status(403);`
 
 describe('finding lines', () => {
   it.each([
     ['R02', 'src/a.ts', '@Public()'],
-    ['R03', 'src/a.ts', `const github_token = "${FAKE.ghp}";`],
+    ['R03', 'src/a.ts', `const github_token = "${ghp}";`],
     ['R06', 'src/a.ts', 'const d = md5(input);'],
     ['R07', 'src/a.ts', 'const hash = await bcrypt.hash(password, 10);'],
     ['R09', 'src/a.ts', 'window.location.href = next;'],
     ['R10', 'src/a.ts', 'eval(code);'],
-    ['R11', 'src/a.ts', "const url = '/authorize?client_id=x&state=fixed';"],
+    ['R11', 'src/a.ts', `const url = '/authorize?client_id=x&state=fixed';`],
   ])('records the new-file line of the flagged added line for %s', (ruleId, filename, flagged) => {
     const withLines = ruleFindings(ruleId, file({ filename, patch: flaggedAt52(flagged) })).filter(
       (f) => f.line !== undefined,
@@ -63,7 +65,7 @@ describe('finding lines', () => {
         '@@ -10,3 +10,3 @@',
         ' const a = 1;',
         `-${AUTH_CHECK}`,
-        "+  if (!user.hasPermission('owner')) return res.status(403);",
+        `+  if (!user.hasPermission('owner')) return res.status(403);`,
         ' const b = 2;',
       )
       const findings = ruleFindings('R02', file({ filename: 'src/a.ts', patch }))
@@ -122,7 +124,7 @@ describe('finding lines', () => {
         'R03',
         () =>
           getSecretsReport({
-            hunks: hunks(`const github_token = "${FAKE.ghp}";`),
+            hunks: hunks(`const github_token = "${ghp}";`),
             filename: 'src/a.ts',
           }).secret,
       ],

@@ -11,7 +11,7 @@
  * (llm.secret-scan.test.ts).
  */
 import { describe, expect, it } from 'vitest'
-import { getSecretsOutsideComments, FAKE as MOCK_SECRETS } from './fixtures/rules'
+import { getSecretsOutsideComments, MOCK_SECRETS } from './fixtures/rules'
 
 const { ghp, privateKey, stripeLive } = MOCK_SECRETS
 

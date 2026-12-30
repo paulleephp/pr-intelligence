@@ -15,7 +15,7 @@ import {
   textMayHoldSecret,
 } from '@/lib/llm/secret-scan'
 import type { PatchLine } from '@/lib/types/llm/message'
-import { FAKE as MOCK_SECRETS } from './fixtures/rules'
+import { MOCK_SECRETS } from './fixtures/rules'
 
 const { awsAccessKey, ghp, privateKey, slackBot, stripeLive } = MOCK_SECRETS
 

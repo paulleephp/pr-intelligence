@@ -6,12 +6,12 @@ export { buildFindingId }
 
 // The finding with the line number it was found on. With no line number (or 0), the finding is
 // returned as it is, with no `line` key.
-export const withLine = (pattern: Pattern, line: number | undefined): Pattern =>
+export const addLineNumber = (pattern: Pattern, line: number | undefined): Pattern =>
   line ? { ...pattern, line } : pattern
 
 // The finding with the line number it was found on in the old file, for a removed line; with no
 // line number (or 0), the finding is returned as it is.
-export const withOldLine = (pattern: Pattern, oldLine: number | undefined): Pattern =>
+export const addOldLineNumber = (pattern: Pattern, oldLine: number | undefined): Pattern =>
   oldLine ? { ...pattern, oldLine } : pattern
 
 // A copy of the finding with its id (from buildFindingId) added.
