@@ -79,7 +79,7 @@ describe('decideFindings', () => {
     expect(reasonOf(decide([], 'src/a.test.ts'))).toBe(OUTCOMES.test.reason)
   })
 
-  it("holds back a finding whose line isn't in the patch", () => {
+  it(`holds back a finding whose line isn't in the patch`, () => {
     const decision = decideFindings([finding('R09', 'src/a.ts', 9)], [file('src/a.ts')], NONE)[0]
 
     expect(reasonOf(decision)).toBe(OUTCOMES.notInPatch.reason)

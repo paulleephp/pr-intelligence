@@ -13,7 +13,7 @@ const PATTERN: Pattern = {
   ruleId: 'R10',
   severity: 'high',
   filename: 'src/a.ts',
-  message: 'Dangerous code execution or DOM sink introduced in src/a.ts: "eval("',
+  message: `Dangerous code execution or DOM sink introduced in src/a.ts: "eval("`,
   evidence: 'eval(x);',
 }
 

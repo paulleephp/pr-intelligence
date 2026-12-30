@@ -8,7 +8,7 @@ import { analyzeDiff } from '@/lib/diff/core'
 import { analyzedRuleIds, codeRuleIds, file, getCodeReportForPatch } from './fixtures/rules'
 
 // An unchanged auth check R02 knows, so the gate is open. It is line 1 of the new file.
-const AUTH = " const ok = await user.hasPermission('admin')"
+const AUTH = ` const ok = await user.hasPermission('admin')`
 
 const added = (...lines: string[]) => lines.map((line) => `+${line}`).join('\n')
 const withAuth = (patch: string) => `${AUTH}\n${patch}`
@@ -63,8 +63,8 @@ describe('R16 - the auth check gate', () => {
   })
 
   it.each([
-    ['an added', "+if (!user.hasPermission('admin')) return deny()"],
-    ['a removed', "-if (!user.hasPermission('admin')) return deny()"],
+    ['an added', `+if (!user.hasPermission('admin')) return deny()`],
+    ['a removed', `-if (!user.hasPermission('admin')) return deny()`],
     ['an unchanged R02 check pattern', ' @UseGuards(AuthGuard)'],
   ])('opens on %s auth check line', (_, line) => {
     expect(codeRuleIds(`${line}\n${CATCH}`)).toContain('R16')
@@ -106,7 +106,7 @@ describe('R16 - unchanged catches', () => {
 
     expect(failOpen(patch)).toMatchObject({
       line: 3,
-      message: 'Auth check may fail open in src/a.ts: "} catch (err) { return true"',
+      message: `Auth check may fail open in src/a.ts: "} catch (err) { return true"`,
       evidence: 'return true',
     })
   })
@@ -128,14 +128,14 @@ describe('R16 - findings', () => {
   it('reports an added catch at its own line, quoting the catch and its body', () => {
     expect(failOpen(added('} catch (err) {', '  // ignore', '  next();'))).toMatchObject({
       line: 2,
-      message: 'Auth check may fail open in src/a.ts: "} catch (err) { next();"',
+      message: `Auth check may fail open in src/a.ts: "} catch (err) { next();"`,
       evidence: '} catch (err) {',
     })
   })
 
   it('quotes a one-line catch from catch on', () => {
     expect(failOpen(added('  } catch (e) { return true }'))?.message).toBe(
-      'Auth check may fail open in src/a.ts: "catch (e) { return true }"',
+      `Auth check may fail open in src/a.ts: "catch (e) { return true }"`,
     )
   })
 

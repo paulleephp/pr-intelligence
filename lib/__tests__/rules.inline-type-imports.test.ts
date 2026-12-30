@@ -17,38 +17,38 @@ const TYPE_BLOCK = [
   'import {',
   '  type ChildProcess,',
   '  type SpawnOptions,',
-  '} from "child_process";',
+  `} from "child_process";`,
 ]
 
 describe('inline type imports', () => {
   it.each([
-    ['one inline type', ["import { type ChildProcess } from 'child_process'"]],
-    ['inline types, one renamed', ['import { type A, type B as C } from "child_process";']],
+    ['one inline type', [`import { type ChildProcess } from 'child_process'`]],
+    ['inline types, one renamed', [`import { type A, type B as C } from "child_process";`]],
     ['inline types over several lines', TYPE_BLOCK],
-    ['an inline type re-export', ['export { type ChildProcess } from "child_process";']],
+    ['an inline type re-export', [`export { type ChildProcess } from "child_process";`]],
     [
       'an inline type re-export over several lines',
-      ['export {', '  type ChildProcess,', '} from "child_process";'],
+      ['export {', '  type ChildProcess,', `} from "child_process";`],
     ],
   ])('give no R10 for %s', (_, lines) => {
     expect(r016(...lines)).toBeNull()
   })
 
   it.each([
-    ['a value beside a type', ["import { type ChildProcess, exec } from 'child_process'"], 1],
-    ['a default name beside a type', ['import cp, { type ChildProcess } from "child_process";'], 1],
+    ['a value beside a type', [`import { type ChildProcess, exec } from 'child_process'`], 1],
+    ['a default name beside a type', [`import cp, { type ChildProcess } from "child_process";`], 1],
     [
       'a value beside a type over several lines',
-      ['import {', '  type ChildProcess,', '  exec,', '} from "child_process";'],
+      ['import {', '  type ChildProcess,', '  exec,', `} from "child_process";`],
       4,
     ],
     [
       'a value re-export beside a type',
-      ['export { type ChildProcess, exec } from "child_process";'],
+      [`export { type ChildProcess, exec } from "child_process";`],
       1,
     ],
-    ['a value re-export over several lines', ['export {', '  exec,', '} from "child_process";'], 3],
-    ['a value named type', ['import { type } from "child_process";'], 1],
+    ['a value re-export over several lines', ['export {', '  exec,', `} from "child_process";`], 3],
+    ['a value named type', [`import { type } from "child_process";`], 1],
   ])('flag %s as the fallback, on line %i', (_, lines, line) => {
     expect(r016(...lines)).toMatchObject({ ruleId: 'R10', line })
   })
@@ -63,11 +63,11 @@ describe('inline type imports', () => {
   it('test the first line alone when the block has a gap', () => {
     const patch = patchLines(
       '@@ -1,4 +1,4 @@',
-      '-import { type ChildProcess } from "child_process";',
+      `-import { type ChildProcess } from "child_process";`,
       '+import {',
       '+  type ChildProcess,',
       '   type SpawnOptions,',
-      '+} from "child_process";',
+      `+} from "child_process";`,
     )
     const finding = getCodeReport({ hunks: parsePatch(patch), filename: 'src/a.ts' })
 
@@ -75,7 +75,7 @@ describe('inline type imports', () => {
   })
 
   it('still scan an exported object, whose `{` opens like an import (R06 on line 2)', () => {
-    const lines = ['export const opts = {', "  algo: 'md5',", '}']
+    const lines = ['export const opts = {', `  algo: 'md5',`, '}']
 
     expect(getCodeReportForPatch(added(...lines)).cryptoAlgoPatterns).toMatchObject({
       ruleId: 'R06',
@@ -90,7 +90,7 @@ describe('inline type imports', () => {
       '-  OldName,',
       '+import type {',
       '+  ChildProcess,',
-      ' } from "child_process";',
+      ` } from "child_process";`,
       '@@ -40,1 +40,2 @@',
       ' const b = 2;',
       '+exec(userInput);',

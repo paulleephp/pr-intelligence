@@ -9,18 +9,18 @@ import { analyzedRuleIds, codeRuleIds, file, getCodeReportForPatch } from './fix
 describe('R10 - dangerous code execution / DOM sinks', () => {
   it.each([
     '+eval(userInput);',
-    "+const fn = new Function('a', body);",
+    `+const fn = new Function('a', body);`,
     '+el.innerHTML = html;',
     '+el.innerHTML += row;',
     '+el.outerHTML = html;',
     '+<div dangerouslySetInnerHTML={{ __html: html }} />',
     '+document.write(markup);',
     '+document.writeln(markup);',
-    "+import { exec } from 'child_process';",
+    `+import { exec } from 'child_process';`,
     // biome-ignore lint/suspicious/noTemplateCurlyInString: diff text containing a JS template literal.
     '+exec(`rm -rf ${dir}`);',
     '+const out = execSync(cmd);',
-    "+spawn('sh', ['-c', cmd]);",
+    `+spawn('sh', ['-c', cmd]);`,
   ])('flags: %s', (patch) => {
     expect(getCodeReportForPatch(patch).dangerousCodeCalls).toMatchObject({
       ruleId: 'R10',
@@ -32,7 +32,7 @@ describe('R10 - dangerous code execution / DOM sinks', () => {
     '+const m = regex.exec(str);', // RegExp.prototype.exec
     '+const html = el.innerHTML;', // read, not write
     '+const result = evaluate(expr);',
-    "+const era = 'medieval(ish)';",
+    `+const era = 'medieval(ish)';`,
     '+const fn = new function () {};', // lowercase - not the Function constructor
     '-eval(userInput);', // removed line
   ])('does not flag: %s', (patch) => {
@@ -59,7 +59,7 @@ describe('R10 - dangerous code execution / DOM sinks', () => {
     expect(aggregate.overallSeverity).toBe('high')
   })
 
-  it.each(['+if (el.innerHTML === "") {', '+if (el.outerHTML == prev) {'])(
+  it.each([`+if (el.innerHTML === "") {`, '+if (el.outerHTML == prev) {'])(
     'does not flag an innerHTML/outerHTML comparison: %s',
     (patch) => {
       expect(codeRuleIds(patch)).not.toContain('R10')
@@ -82,9 +82,9 @@ describe('R10 - HTML injection in Vue / Svelte files', () => {
 
   // KNOWN GAP: each framework's own "set innerHTML" syntax. Needs new patterns as well as the gate change.
   it.fails.each([
-    ['src/components/Card.vue', '+  <div v-html="body"></div>'],
+    ['src/components/Card.vue', `+  <div v-html="body"></div>`],
     ['src/lib/Card.svelte', '+  <div>{@html body}</div>'],
-  ])("flags the framework's raw-HTML syntax in %s: %s", (filename, patch) => {
+  ])(`flags the framework's raw-HTML syntax in %s: %s`, (filename, patch) => {
     expect(analyzedRuleIds(filename, `@@ -1 +1 @@\n${patch}`)).toContain('R10')
   })
 })

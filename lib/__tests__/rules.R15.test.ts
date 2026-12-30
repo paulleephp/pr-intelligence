@@ -22,7 +22,7 @@ describe('R15 - Math.random() for a secret', () => {
     'this.salt = Math.random()',
     'const otp = Math.floor(100000 + Math.random() * 900000)',
     'const sessionId = `${Date.now()}-${Math.random()}`',
-    "const o = { 'apiKey': Math.random().toString(36) }",
+    `const o = { 'apiKey': Math.random().toString(36) }`,
     'let inviteToken = generate(len, Math.random())',
     'const PIN = Math.floor(Math.random() * 10000)',
     'const signingKey = Math.random().toString(36)',
@@ -64,8 +64,8 @@ describe('R15 - Math.random() for a secret', () => {
   })
 
   // KNOWN GAP (KNOWN-LIMITATIONS): the value stops at a `:`, so a ternary's last branch is missed.
-  it.fails("flags token = isDev ? 'x' : Math.random()", () => {
-    expect(flags("const token = isDev ? 'x' : Math.random().toString(36)")).toBe(true)
+  it.fails(`flags token = isDev ? 'x' : Math.random()`, () => {
+    expect(flags(`const token = isDev ? 'x' : Math.random().toString(36)`)).toBe(true)
   })
 })
 
@@ -100,7 +100,7 @@ describe('isSecretName', () => {
 describe('R15 - findings', () => {
   it('quotes the assignment through the Math.random() call', () => {
     expect(weak(added('  const token = Math.random().toString(36);'))).toMatchObject({
-      message: 'Math.random() used for a secret in src/a.ts: "token = Math.random()"',
+      message: `Math.random() used for a secret in src/a.ts: "token = Math.random()"`,
       evidence: 'const token = Math.random().toString(36);',
     })
   })

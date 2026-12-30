@@ -39,7 +39,7 @@ afterEach(() => {
 })
 
 describe('getFullPRAnalysis: Ask Claude', () => {
-  it("previews a public PR's prompt: each finding's outcome and the sizes", async () => {
+  it(`previews a public PR's prompt: each finding's outcome and the sizes`, async () => {
     serveFiles([HASH])
 
     const { askClaude, analysis } = await analyze()
@@ -74,7 +74,7 @@ describe('getFullPRAnalysis: Ask Claude', () => {
   })
 
   // R04 is the PR's only finding: the route passes the whole-PR rules (#291).
-  it("lists R04's row for a PR whose only finding is its size", async () => {
+  it(`lists R04's row for a PR whose only finding is its size`, async () => {
     const lines = Array.from({ length: 120 }, (_, i) => `+export const a${i} = ${i}`)
     serveFiles([{ ...HASH, additions: 120, patch: `@@ -0,0 +1,120 @@\n${lines.join('\n')}` }])
 

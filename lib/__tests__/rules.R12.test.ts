@@ -14,14 +14,14 @@ const sql = (patch: string) => getCodeReportForPatch(patch).sqlFromStrings
 describe('R12 - SQL built from strings', () => {
   it.each([
     ['a template in db.query', 'db.query(`SELECT * FROM users WHERE id = ${id}`)'],
-    ['a string + value in pool.query', 'pool.query("DELETE FROM users WHERE id = " + id)'],
-    ['a single-quoted string + value in conn.execute', "conn.execute('UPDATE t SET a = ' + x)"],
+    ['a string + value in pool.query', `pool.query("DELETE FROM users WHERE id = " + id)`],
+    ['a single-quoted string + value in conn.execute', `conn.execute('UPDATE t SET a = ' + x)`],
     ['prisma.$queryRawUnsafe', 'await prisma.$queryRawUnsafe(`select * from t where e = ${e}`)'],
     ['prisma.$executeRawUnsafe', 'prisma.$executeRawUnsafe(`DELETE FROM t WHERE id = ${id}`)'],
     ['knex.raw', 'knex.raw(`INSERT INTO t VALUES (${v})`)'],
     ['sql.unsafe', 'sql.unsafe(`DELETE FROM ${table}`)'],
     ['a bare query(', 'const rows = await query(`SELECT * FROM t WHERE id = ${id}`)'],
-    ['lower-case SQL', "db.query('select * from t where id = ' + id)"],
+    ['lower-case SQL', `db.query('select * from t where id = ' + id)`],
     ['spaces before the parenthesis and the SQL', 'db.query (  `SELECT * FROM t WHERE a = ${a}`)'],
     ['the value later in the template', 'db.query(`SELECT * FROM t WHERE a = 1 AND b = ${b}`)'],
   ])('flags %s', (_, line) => {
@@ -38,10 +38,10 @@ describe('R12 - SQL built from strings', () => {
       'prisma.$queryRaw`…`, tagged with no parenthesis',
       'prisma.$queryRaw`SELECT * FROM t WHERE id = ${id}`',
     ],
-    ['a ? placeholder', "db.query('SELECT * FROM t WHERE id = ?', [id])"],
+    ['a ? placeholder', `db.query('SELECT * FROM t WHERE id = ?', [id])`],
     ['a $1 placeholder', 'db.query(`SELECT * FROM t WHERE id = $1`, [id])'],
     ['a template with no value', 'db.query(`SELECT 1`)'],
-    ['a string with no value added', 'db.query("SELECT * FROM t")'],
+    ['a string with no value added', `db.query("SELECT * FROM t")`],
     ['useQuery(', 'useQuery(`SELECT * FROM t WHERE id = ${x}`)'],
     ['rawData(', 'rawData(`SELECT * FROM t WHERE id = ${x}`)'],
     ['a bare template, not passed to a call', 'const q = `SELECT * FROM t WHERE id = ${id}`'],
@@ -56,23 +56,23 @@ describe('R12 - SQL built from strings', () => {
     expect(
       sql(added('const r = await db.query(`SELECT * FROM t WHERE id = ${id}`, [])')),
     ).toMatchObject({
-      message: 'SQL built from strings in src/a.ts: "query(`SELECT * FROM t WHERE id = ${id}`"',
+      message: `SQL built from strings in src/a.ts: "query(\`SELECT * FROM t WHERE id = \${id}\`"`,
       evidence: 'const r = await db.query(`SELECT * FROM t WHERE id = ${id}`, [])',
     })
   })
 
-  it("quotes the string and the value's name", () => {
+  it(`quotes the string and the value's name`, () => {
     expect(
-      sql(added('pool.query("DELETE FROM t WHERE id = " + req.params.id + ";")'))?.message,
+      sql(added(`pool.query("DELETE FROM t WHERE id = " + req.params.id + ";")`))?.message,
     ).toBe(
-      'SQL built from strings in src/a.ts: "query("DELETE FROM t WHERE id = " + req.params.id"',
+      `SQL built from strings in src/a.ts: "query("DELETE FROM t WHERE id = " + req.params.id"`,
     )
   })
 
   it('gives one finding per file, at the first matching line', () => {
     const patch = added(
       'x()',
-      "db.query('DELETE FROM a WHERE id = ' + a)",
+      `db.query('DELETE FROM a WHERE id = ' + a)`,
       'db.query(`SELECT ${b}`)',
     )
 
@@ -81,14 +81,13 @@ describe('R12 - SQL built from strings', () => {
   })
 
   it('ignores removed and context lines', () => {
-    const patch =
-      "-db.query('DELETE FROM a WHERE id = ' + a)\n db.query('DELETE FROM b WHERE id = ' + b)"
+    const patch = `-db.query('DELETE FROM a WHERE id = ' + a)\n db.query('DELETE FROM b WHERE id = ' + b)`
 
     expect(codeRuleIds(patch)).not.toContain('R12')
   })
 
   it('scans JS/TS files only', () => {
-    const patch = "@@ -1 +1 @@\n+db.query('DELETE FROM t WHERE id = ' + id)"
+    const patch = `@@ -1 +1 @@\n+db.query('DELETE FROM t WHERE id = ' + id)`
 
     expect(analyzedRuleIds('src/a.js', patch)).toContain('R12')
     expect(analyzedRuleIds('db/queries.py', patch)).not.toContain('R12')
@@ -99,8 +98,7 @@ describe('R12 - SQL built from strings', () => {
     const { aggregate } = analyzeDiff([
       file({
         filename: 'src/a.ts',
-        patch:
-          "@@ -1 +1,2 @@\n+db.query('DELETE FROM a WHERE id = ' + a)\n+db.query('DELETE FROM b WHERE id = ' + b)",
+        patch: `@@ -1 +1,2 @@\n+db.query('DELETE FROM a WHERE id = ' + a)\n+db.query('DELETE FROM b WHERE id = ' + b)`,
       }),
     ])
 

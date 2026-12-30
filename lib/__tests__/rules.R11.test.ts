@@ -20,19 +20,19 @@ describe('R11 - hard-coded OAuth state or nonce', () => {
       severity: 'medium',
       line: 1,
       evidence: BRIEF_URL.trim(),
-      message: 'Hard-coded OAuth state or nonce in src/a.ts: "&state=fj8o3n7bdy1op5"',
+      message: `Hard-coded OAuth state or nonce in src/a.ts: "&state=fj8o3n7bdy1op5"`,
     })
   })
 
   it.each([
     [
       'a fixed nonce in a concatenation',
-      '"?response_type=code&nonce=abc&client_id=" + id',
+      `"?response_type=code&nonce=abc&client_id=" + id`,
       '&nonce=abc',
     ],
     [
       'a fixed state at the end of the string',
-      "'/authorize?redirect_uri=x&state=fixed'",
+      `'/authorize?redirect_uri=x&state=fixed'`,
       '&state=fixed',
     ],
   ])('flags %s', (_, line, match) => {
@@ -51,14 +51,14 @@ describe('R11 - hard-coded OAuth state or nonce', () => {
       js('fetch(`https://api.github.com/repos/#{repo}/issues?state=open&per_page=100`)'),
     ],
     ['a literal then an interpolation', js('`/auth?client_id=#{id}&state=abc#{suffix}`')],
-    ['a concatenated state', "'/auth?client_id=' + id + '&state=' + state"],
-    ['a fixed state with no OAuth parameter on the line', "const url = '/list?state=closed';"],
+    ['a concatenated state', `'/auth?client_id=' + id + '&state=' + state`],
+    ['a fixed state with no OAuth parameter on the line', `const url = '/list?state=closed';`],
   ])('does not flag %s', (_, line) => {
     expect(codeRuleIds(added(line))).not.toContain('R11')
   })
 
   it('gives one finding per file, at the first matching line', () => {
-    const lines = ["'/a?client_id=x&state=one'", "'/b?client_id=x&state=two'"]
+    const lines = [`'/a?client_id=x&state=one'`, `'/b?client_id=x&state=two'`]
 
     expect(getCodeReportForPatch(added(...lines)).fixedOAuthState).toMatchObject({
       line: 1,
@@ -67,13 +67,13 @@ describe('R11 - hard-coded OAuth state or nonce', () => {
   })
 
   it('ignores removed and context lines', () => {
-    const patch = "-'/a?client_id=x&state=one'\n '/b?client_id=x&state=two'"
+    const patch = `-'/a?client_id=x&state=one'\n '/b?client_id=x&state=two'`
 
     expect(codeRuleIds(patch)).not.toContain('R11')
   })
 
   it('scans JS/TS files only', () => {
-    const patch = `@@ -1 +1 @@\n+${"'/a?client_id=x&state=one'"}`
+    const patch = `@@ -1 +1 @@\n+${`'/a?client_id=x&state=one'`}`
 
     expect(analyzedRuleIds('src/a.ts', patch)).toContain('R11')
     expect(analyzedRuleIds('docs/oauth.md', patch)).not.toContain('R11')
@@ -98,7 +98,7 @@ describe('R11 - hard-coded OAuth state or nonce', () => {
 
   // KNOWN GAP: the OAuth parameter and the fixed state must be on one line.
   it.fails('flags a fixed state on a line after the client_id', () => {
-    const lines = ["const url = '/authorize?client_id=' + id +", "  '&state=fixed'"]
+    const lines = [`const url = '/authorize?client_id=' + id +`, `  '&state=fixed'`]
 
     expect(codeRuleIds(added(...lines))).toContain('R11')
   })

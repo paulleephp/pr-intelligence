@@ -100,7 +100,7 @@ export const requestOf = (result: AskClaude): PrRequest => {
   // "Ask Claude" asks for a plain-text answer (prompt 7, S7-T3).
   const instructions = systemPrompt({ answerFormat: 'plain-text', context: SNIPPET_CONTEXT })
   if (!prompt.startsWith(instructions))
-    throw new Error("the prompt doesn't start with the instructions")
+    throw new Error(`the prompt doesn't start with the instructions`)
 
   const json = prompt.slice(instructions.length)
   return JSON.parse(json)

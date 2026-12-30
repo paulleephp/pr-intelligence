@@ -18,11 +18,11 @@ describe('R14 - JWT not verified', () => {
     'const claims = jwt.decode(token)',
     'const { payload } = jsonwebtoken.decode(token, { complete: true })',
     'const c = jwt.decode (token)',
-    "jwt.verify(token, key, { algorithms: ['HS256', 'none'] })",
-    'jwt.verify(token, key, { algorithms: ["none"] })',
-    "jwt.sign(claims, '', { algorithm: 'none' })",
-    "jwt.sign(claims, '', { algorithm: 'NONE' })",
-    "const opts = { 'algorithm': 'None' }",
+    `jwt.verify(token, key, { algorithms: ['HS256', 'none'] })`,
+    `jwt.verify(token, key, { algorithms: ["none"] })`,
+    `jwt.sign(claims, '', { algorithm: 'none' })`,
+    `jwt.sign(claims, '', { algorithm: 'NONE' })`,
+    `const opts = { 'algorithm': 'None' }`,
     'jwt.verify(token, key, { ignoreExpiration: true })',
   ])('flags %s', (line) => {
     expect(jwt(added(line))).toMatchObject({ ruleId: 'R14', severity: 'high', line: 1 })
@@ -31,9 +31,9 @@ describe('R14 - JWT not verified', () => {
   it.each([
     'const claims = jwtDecode(token)',
     'const s = base64.decode(s)',
-    "jwt.verify(token, key, { algorithms: ['RS256'] })",
+    `jwt.verify(token, key, { algorithms: ['RS256'] })`,
     'jwt.verify(token, key, { ignoreExpiration: false })',
-    "jwt.sign(claims, key, { algorithm: 'HS256', mode: 'none' })",
+    `jwt.sign(claims, key, { algorithm: 'HS256', mode: 'none' })`,
   ])('does not flag %s', (line) => {
     expect(flags(added(line))).toBe(false)
   })
@@ -73,7 +73,7 @@ describe('R14 - a verify call in the patch clears decode()', () => {
   })
 
   it('does not clear the none algorithm or ignoreExpiration', () => {
-    expect(flags(added("jwt.verify(token, key, { algorithms: ['none'] })"))).toBe(true)
+    expect(flags(added(`jwt.verify(token, key, { algorithms: ['none'] })`))).toBe(true)
     expect(flags(added('jwt.verify(token, key)', 'const o = { ignoreExpiration: true }'))).toBe(
       true,
     )
@@ -83,11 +83,11 @@ describe('R14 - a verify call in the patch clears decode()', () => {
 describe('R14 - findings', () => {
   it('quotes the match in the message', () => {
     expect(jwt(DECODE)).toMatchObject({
-      message: 'JWT not verified in src/a.ts: "jwt.decode("',
+      message: `JWT not verified in src/a.ts: "jwt.decode("`,
       evidence: 'const claims = jwt.decode(token)',
     })
     expect(jwt(added('jwt.verify(t, k, { ignoreExpiration: true })'))?.message).toBe(
-      'JWT not verified in src/a.ts: "ignoreExpiration: true"',
+      `JWT not verified in src/a.ts: "ignoreExpiration: true"`,
     )
   })
 

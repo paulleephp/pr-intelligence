@@ -24,10 +24,10 @@ const multiLine = (filler: number) =>
 
 describe('R17 - any origin with credentials', () => {
   it.each([
-    "app.use(cors({ origin: '*', credentials: true }))",
+    `app.use(cors({ origin: '*', credentials: true }))`,
     'app.use(cors({ origin: true, credentials: true }))',
-    'cors({ "origin": "*", "credentials": true })',
-    "const corsOptions = { origin: '*', credentials: true }",
+    `cors({ "origin": "*", "credentials": true })`,
+    `const corsOptions = { origin: '*', credentials: true }`,
   ])('flags one line: %s', (line) => {
     expect(cors(added(line))).toMatchObject({ ruleId: 'R17', severity: 'medium', line: 1 })
   })
@@ -35,8 +35,7 @@ describe('R17 - any origin with credentials', () => {
   it('flags a cors() call over several lines, at the cors( line', () => {
     expect(cors(`+x()\n${multiLine(0)}`)).toMatchObject({
       line: 2,
-      message:
-        'CORS open to every site with credentials in src/a.ts: "cors({ origin: true, credentials: true })"',
+      message: `CORS open to every site with credentials in src/a.ts: "cors({ origin: true, credentials: true })"`,
       evidence: 'app.use(cors({',
     })
   })
@@ -47,11 +46,11 @@ describe('R17 - any origin with credentials', () => {
   })
 
   it.each([
-    ["origin '*' without credentials", "app.use(cors({ origin: '*' }))"],
-    ['a fixed origin', "app.use(cors({ origin: 'https://app.example.com', credentials: true }))"],
+    [`origin '*' without credentials`, `app.use(cors({ origin: '*' }))`],
+    ['a fixed origin', `app.use(cors({ origin: 'https://app.example.com', credentials: true }))`],
     ['an allow-list', 'app.use(cors({ origin: allowedOrigins, credentials: true }))'],
-    ['credentials false', "app.use(cors({ origin: '*', credentials: false }))"],
-    ["credentials 'include'", "app.use(cors({ origin: '*', credentials: 'include' }))"],
+    ['credentials false', `app.use(cors({ origin: '*', credentials: false }))`],
+    [`credentials 'include'`, `app.use(cors({ origin: '*', credentials: 'include' }))`],
     ['a name that starts with true', 'app.use(cors({ origin: trueOrigin, credentials: true }))'],
   ])('does not flag %s', (_, line) => {
     expect(flags(added(line))).toBe(false)
@@ -94,7 +93,7 @@ describe('R17 - any origin with credentials', () => {
   // KNOWN GAP (KNOWN-LIMITATIONS): the options are read on only when `{` opens on the cors( line.
   it.fails('flags cors( with its `{` on the next line', () => {
     expect(
-      flags(added('app.use(cors(', '  {', "    origin: '*',", '    credentials: true,', '  }))')),
+      flags(added('app.use(cors(', '  {', `    origin: '*',`, '    credentials: true,', '  }))')),
     ).toBe(true)
   })
 
@@ -102,35 +101,35 @@ describe('R17 - any origin with credentials', () => {
   // call whose credentials: true is unchanged is missed.
   it.fails('flags an origin changed to * beside unchanged credentials', () => {
     expect(
-      flags(['+app.use(cors({', "+  origin: '*',", '   credentials: true,', ' }))'].join('\n')),
+      flags(['+app.use(cors({', `+  origin: '*',`, '   credentials: true,', ' }))'].join('\n')),
     ).toBe(true)
   })
 })
 
 describe('R17 - the request Origin echoed back', () => {
   it.each([
-    "res.setHeader('Access-Control-Allow-Origin', req.headers.origin)",
-    "res.setHeader('access-control-allow-origin', req.headers['origin'])",
-    "res.setHeader('Access-Control-Allow-Origin', req.headers?.origin)",
-    "headers.set('Access-Control-Allow-Origin', request.headers.get('origin') ?? '*')",
-    "res.set({ 'Access-Control-Allow-Origin': req.header('Origin') })",
+    `res.setHeader('Access-Control-Allow-Origin', req.headers.origin)`,
+    `res.setHeader('access-control-allow-origin', req.headers['origin'])`,
+    `res.setHeader('Access-Control-Allow-Origin', req.headers?.origin)`,
+    `headers.set('Access-Control-Allow-Origin', request.headers.get('origin') ?? '*')`,
+    `res.set({ 'Access-Control-Allow-Origin': req.header('Origin') })`,
   ])('flags %s', (line) => {
     expect(cors(added(line))).toMatchObject({ ruleId: 'R17', line: 1 })
   })
 
   it.each([
-    "res.setHeader('Access-Control-Allow-Origin', config.appUrl)",
-    "res.setHeader('Access-Control-Allow-Origin', '*')",
-    "res.setHeader('Access-Control-Allow-Origin', origin); log(req.headers.origin)",
+    `res.setHeader('Access-Control-Allow-Origin', config.appUrl)`,
+    `res.setHeader('Access-Control-Allow-Origin', '*')`,
+    `res.setHeader('Access-Control-Allow-Origin', origin); log(req.headers.origin)`,
   ])('does not flag %s', (line) => {
     expect(flags(added(line))).toBe(false)
   })
 
   it.each([
-    "res.setHeader('Access-Control-Allow-Origin', allowed.includes(req.headers.origin) ? req.headers.origin : '')",
-    "if (ALLOWED.has(req.headers.origin)) res.setHeader('Access-Control-Allow-Origin', req.headers.origin)",
-    "res.setHeader('Access-Control-Allow-Origin', list.indexOf(req.headers.origin) >= 0 ? req.headers.origin : '')",
-    "if (/\\.example\\.com$/.test(req.headers.origin)) res.setHeader('Access-Control-Allow-Origin', req.headers.origin)",
+    `res.setHeader('Access-Control-Allow-Origin', allowed.includes(req.headers.origin) ? req.headers.origin : '')`,
+    `if (ALLOWED.has(req.headers.origin)) res.setHeader('Access-Control-Allow-Origin', req.headers.origin)`,
+    `res.setHeader('Access-Control-Allow-Origin', list.indexOf(req.headers.origin) >= 0 ? req.headers.origin : '')`,
+    `if (/\\.example\\.com$/.test(req.headers.origin)) res.setHeader('Access-Control-Allow-Origin', req.headers.origin)`,
   ])('does not flag an Origin checked against a list on the same line: %s', (line) => {
     expect(flags(added(line))).toBe(false)
   })
@@ -139,7 +138,7 @@ describe('R17 - the request Origin echoed back', () => {
   it.fails('does not flag an Origin checked on the line before', () => {
     const patch = added(
       'if (!ALLOWED.has(req.headers.origin)) return',
-      "res.setHeader('Access-Control-Allow-Origin', req.headers.origin)",
+      `res.setHeader('Access-Control-Allow-Origin', req.headers.origin)`,
     )
 
     expect(flags(patch)).toBe(false)
@@ -148,17 +147,16 @@ describe('R17 - the request Origin echoed back', () => {
   // KNOWN GAP (KNOWN-LIMITATIONS): any .includes( / .has( / .indexOf( / .test( on the line counts
   // as a check, even one that isn't on the Origin.
   it.fails('flags an echo beside an unrelated .includes(', () => {
-    const line =
-      "res.setHeader('Access-Control-Allow-Origin', req.headers.origin); if (path.includes('/api')) next()"
+    const line = `res.setHeader('Access-Control-Allow-Origin', req.headers.origin); if (path.includes('/api')) next()`
 
     expect(flags(added(line))).toBe(true)
   })
 
   it('quotes the header through the Origin read', () => {
     expect(
-      cors(added("res.setHeader('Access-Control-Allow-Origin', req.headers.origin);"))?.message,
+      cors(added(`res.setHeader('Access-Control-Allow-Origin', req.headers.origin);`))?.message,
     ).toBe(
-      'CORS open to every site with credentials in src/a.ts: "Access-Control-Allow-Origin\', req.headers.origin"',
+      `CORS open to every site with credentials in src/a.ts: "Access-Control-Allow-Origin', req.headers.origin"`,
     )
   })
 })
@@ -167,8 +165,8 @@ describe('R17 - findings', () => {
   it('gives one finding per file, at the first', () => {
     const patch = added(
       'x()',
-      "res.setHeader('Access-Control-Allow-Origin', req.headers.origin)",
-      "app.use(cors({ origin: '*', credentials: true }))",
+      `res.setHeader('Access-Control-Allow-Origin', req.headers.origin)`,
+      `app.use(cors({ origin: '*', credentials: true }))`,
     )
 
     expect(cors(patch)?.line).toBe(2)
@@ -176,14 +174,13 @@ describe('R17 - findings', () => {
   })
 
   it('ignores removed and context lines', () => {
-    const patch =
-      "-app.use(cors({ origin: '*', credentials: true }))\n res.setHeader('Access-Control-Allow-Origin', req.headers.origin)"
+    const patch = `-app.use(cors({ origin: '*', credentials: true }))\n res.setHeader('Access-Control-Allow-Origin', req.headers.origin)`
 
     expect(flags(patch)).toBe(false)
   })
 
   it('scans JS/TS files only', () => {
-    const patch = "@@ -1 +1 @@\n+app.use(cors({ origin: '*', credentials: true }))"
+    const patch = `@@ -1 +1 @@\n+app.use(cors({ origin: '*', credentials: true }))`
 
     expect(analyzedRuleIds('src/server.ts', patch)).toContain('R17')
     expect(analyzedRuleIds('app/server.py', patch)).not.toContain('R17')
@@ -193,8 +190,7 @@ describe('R17 - findings', () => {
     const { aggregate } = analyzeDiff([
       file({
         filename: 'src/a.ts',
-        patch:
-          "@@ -1 +1,2 @@\n+cors({ origin: '*', credentials: true })\n+cors({ origin: true, credentials: true })",
+        patch: `@@ -1 +1,2 @@\n+cors({ origin: '*', credentials: true })\n+cors({ origin: true, credentials: true })`,
       }),
     ])
 

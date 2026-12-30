@@ -5,10 +5,10 @@ import { codeRuleIds, getCodeReportForPatch } from './fixtures/rules'
 describe('R07 - password hashing changes', () => {
   it.each([
     '+const hash = await bcrypt.hash(password, 10);',
-    "+import bcrypt from 'bcryptjs';",
+    `+import bcrypt from 'bcryptjs';`,
     '+const digest = await argon2.hash(pw);',
     '+const key = crypto.scryptSync(pw, salt, 64);',
-    "+const key = crypto.pbkdf2Sync(pw, salt, 1000, 64, 'sha512');",
+    `+const key = crypto.pbkdf2Sync(pw, salt, 1000, 64, 'sha512');`,
     '+const h = bcrypt.hashSync(pw, 4);',
   ])('flags: %s', (patch) => {
     expect(getCodeReportForPatch(patch).passwordHashingPatterns).toMatchObject({
@@ -31,8 +31,8 @@ describe('R07 - password hashing changes', () => {
     )
   })
 
-  it("does not flag general-purpose hashing like createHash('sha256')", () => {
-    expect(codeRuleIds("+const h = crypto.createHash('sha256');")).not.toContain('R07')
+  it(`does not flag general-purpose hashing like createHash('sha256')`, () => {
+    expect(codeRuleIds(`+const h = crypto.createHash('sha256');`)).not.toContain('R07')
   })
 
   it('does not flag unrelated .hash() methods', () => {

@@ -34,11 +34,11 @@ describe('retired rules', () => {
   it.each([
     ['R003', file({ filename: 'db/migrations/001_init.sql', status: 'added' }), 'migration'],
     ['R004', file({ filename: 'db/migrations/001_init.sql', status: 'removed' }), 'migration'],
-    ['R005', added('package.json', '    "zod": "^3.22.0",'), 'dependencies'],
+    ['R005', added('package.json', `    "zod": "^3.22.0",`), 'dependencies'],
     ['R006', added('.github/workflows/ci.yml', '      - run: npm test'), 'ci'],
     ['R009', added('Dockerfile', 'ENV NODE_ENV=production'), 'config'],
     ['R009', added('config/app.yml', 'NODE_ENV: production'), null],
-    ['R011', added('main.tf', 'resource "aws_s3_bucket" "logs" {}'), 'infrastructure'],
+    ['R011', added('main.tf', `resource "aws_s3_bucket" "logs" {}`), 'infrastructure'],
     ['R011', added('k8s/app.yaml', '  replicas: 2'), 'infrastructure'],
     ['R018', file({ filename: 'scripts/deploy.sh', ...noContent }), 'script'],
   ] as const)('gives no finding for a change %s flagged, only a note', (_, changed, kind) => {

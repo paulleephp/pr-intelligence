@@ -43,8 +43,8 @@ export const prFiles = {
     additions: 1,
     patch: patchLines(
       '@@ -1,4 +1,5 @@',
-      " import React from 'react';",
-      '+const styles = { backgroundColor: "blue" };',
+      ` import React from 'react';`,
+      `+const styles = { backgroundColor: "blue" };`,
       ' ',
       ' export default function Button() {',
       '   return <button style={styles}>Click</button>;',
@@ -74,7 +74,7 @@ export const prFiles = {
     patch: patchLines(
       '@@ -1 +1 @@',
       `-const k = "${ghp}";`,
-      '+const k = await vault.read("github");',
+      `+const k = await vault.read("github");`,
     ),
   }),
 

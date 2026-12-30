@@ -75,8 +75,8 @@ describe.each(MODES)('Ask Claude never sends, as %s', (mode, padding) => {
     },
   )
 
-  it("the source line GitHub puts after a hunk header's line numbers", () => {
-    const marker = "const KEY = 'header-context-marker'"
+  it(`the source line GitHub puts after a hunk header's line numbers`, () => {
+    const marker = `const KEY = 'header-context-marker'`
     const flagged = file('src/redirect.ts', added(['window.location.href = next'], marker))
     const other = file('src/policy.ts', added([AUTH_LINE], marker))
     const request = requestOf(ask([flagged, other, ...padding], [SENT_FINDING]))
@@ -146,7 +146,7 @@ describe('Ask Claude drops what may hold a secret', () => {
     expect(promptOf(result)).not.toContain('y'.repeat(320))
   })
 
-  it("leaves out another file's context when it has a secret, and keeps the rest", () => {
+  it(`leaves out another file's context when it has a secret, and keeps the rest`, () => {
     const leaky = file('src/leaky.ts', added([AUTH_LINE, SECRET_LINE]))
     const clean = file('src/policy.ts', added([AUTH_LINE]))
     const result = ask([REDIRECT, leaky, clean, BIG_FILE], [SENT_FINDING])
@@ -190,7 +190,7 @@ describe('Ask Claude drops what may hold a secret', () => {
     })
   })
 
-  it("never names the rule, its message or the finding's severity", () => {
+  it(`never names the rule, its message or the finding's severity`, () => {
     const prompt = promptOf(ask([REDIRECT], [SENT_FINDING]))
 
     expect(prompt).not.toContain('R09')
