@@ -5,15 +5,15 @@
  * code. Only JS/TS files are scanned (S7-T22). Decided edge cases:
  * rules.R03.keyword-decisions.test.ts.
  * Since S8-C12 a name gives no R03 finding: these checks serve only "Ask Claude"'s scan, so the
- * tests here run them through detectAnySecret (anySecretFindings). "flags" means that scan finds it.
+ * tests here run them through detectAnySecret (getLeftOutSecrets). "flags" means that scan finds it.
  */
 import { describe, expect, it } from 'vitest'
 import { API_KEY_PATTERNS, PASSWORD_PATTERNS, SSH_PATTERNS } from '@/lib/diff/constants/patterns'
-import { anySecretFindings } from './fixtures/rules'
+import { getLeftOutSecrets } from './fixtures/rules'
 
 /** [ruleId, severity, message] of each R03 finding for one added line. */
 const found = (line: string, filename = 'src/a.ts') =>
-  anySecretFindings(line, filename).map((p) => [p.ruleId, p.severity, p.message])
+  getLeftOutSecrets(line, filename).map((p) => [p.ruleId, p.severity, p.message])
 
 describe('R03 - keywords count only in a name assigned a literal (P1)', () => {
   // Regression (P1, PR #34): every added line containing a keyword was reported as a critical

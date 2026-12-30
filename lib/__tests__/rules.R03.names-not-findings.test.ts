@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
 import { getSecretsReport, hasAnySecret } from '@/lib/diff/secret'
 import { parsePatch } from '@/lib/diff/util/parse-patch'
-import { anySecretFindings, FAKE as FAKE_SECRETS, file, secretFindings } from './fixtures/rules'
+import { FAKE as FAKE_SECRETS, file, getLeftOutSecrets, getSecretFindings } from './fixtures/rules'
 
 const FILES = ['src/config.ts', 'src/__tests__/client.test.ts', 'src/fixtures/keys.ts']
 
@@ -28,11 +28,11 @@ const added = (line: string) => ({ added: [line], removed: [], context: [] })
 describe('R03 - no finding from a name check (S8-C12)', () => {
   describe.each(FILES)('in %s', (filename) => {
     it.each(NAME_ONLY)('gives no R03 finding for %s: %s', (_, line) => {
-      expect(secretFindings(line, filename)).toEqual([])
+      expect(getSecretFindings(line, filename)).toEqual([])
     })
 
     it.each(NAME_ONLY)('still holds back %s from "Ask Claude"', (_, line) => {
-      expect(anySecretFindings(line, filename)).toHaveLength(1)
+      expect(getLeftOutSecrets(line, filename)).toHaveLength(1)
       expect(hasAnySecret(added(line), filename)).toBe(true)
     })
   })
@@ -61,6 +61,6 @@ describe('R03 - no finding from a name check (S8-C12)', () => {
   })
 
   it('still reports a token under a secret-sounding name', () => {
-    expect(secretFindings(`const github_token = "${FAKE_SECRETS.ghp}";`)).toHaveLength(1)
+    expect(getSecretFindings(`const github_token = "${FAKE_SECRETS.ghp}";`)).toHaveLength(1)
   })
 })

@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
-import { anySecretFindings, FAKE as FAKE_SECRETS, file, secretFindings } from './fixtures/rules'
+import { FAKE as FAKE_SECRETS, file, getLeftOutSecrets, getSecretFindings } from './fixtures/rules'
 
 const TEST_FILE = 'src/__tests__/client.test.ts'
 const FIXTURE_FILE = 'src/fixtures/keys.ts'
@@ -24,11 +24,11 @@ const VALUES: [string, string][] = [
 
 describe('R03 value rules in test paths', () => {
   it.each(VALUES)('report %s in a test file', (_, line) => {
-    expect(secretFindings(line, TEST_FILE)).toHaveLength(1)
+    expect(getSecretFindings(line, TEST_FILE)).toHaveLength(1)
   })
 
   it.each(VALUES)('report %s in a fixture file', (_, line) => {
-    expect(secretFindings(line, FIXTURE_FILE)).toHaveLength(1)
+    expect(getSecretFindings(line, FIXTURE_FILE)).toHaveLength(1)
   })
 
   it.each([
@@ -36,11 +36,11 @@ describe('R03 value rules in test paths', () => {
     ['test', `const token = "${FAKE_SECRETS.ghp}"; const test = 1;`],
     ['example', `const exampleKey = "${FAKE_SECRETS.awsAccessKey}";`],
   ])('report a real format on a line with "%s"', (_, line) => {
-    expect(secretFindings(line, FIXTURE_FILE)).toHaveLength(1)
+    expect(getSecretFindings(line, FIXTURE_FILE)).toHaveLength(1)
   })
 
   it('report nothing for a token inside a comment', () => {
-    expect(secretFindings(`// const t = "${FAKE_SECRETS.ghp}";`, TEST_FILE)).toEqual([])
+    expect(getSecretFindings(`// const t = "${FAKE_SECRETS.ghp}";`, TEST_FILE)).toEqual([])
   })
 })
 
@@ -52,15 +52,15 @@ describe('R03 name checks in test paths and src/', () => {
     ['a client secret', 'client_secret = "abcd1234"'],
     ['an ssh key name', 'const ssh_key = "abcd1234";'],
   ])('report %s nowhere, in a test file or in src/ (S8-C12)', (_, line) => {
-    expect(secretFindings(line, TEST_FILE)).toEqual([])
-    expect(secretFindings(line, 'src/config.ts')).toEqual([])
-    expect(anySecretFindings(line, 'src/config.ts')).toHaveLength(1)
+    expect(getSecretFindings(line, TEST_FILE)).toEqual([])
+    expect(getSecretFindings(line, 'src/config.ts')).toEqual([])
+    expect(getLeftOutSecrets(line, 'src/config.ts')).toHaveLength(1)
   })
 
   // "test" before a digit counts as the placeholder word, so this is skipped in src/ as well.
   it("skip password: 'test1234' in a test file and in src/", () => {
-    expect(secretFindings("password: 'test1234'", TEST_FILE)).toEqual([])
-    expect(secretFindings("password: 'test1234'", 'src/config.ts')).toEqual([])
+    expect(getSecretFindings("password: 'test1234'", TEST_FILE)).toEqual([])
+    expect(getSecretFindings("password: 'test1234'", 'src/config.ts')).toEqual([])
   })
 
   it('give no findings at all for a dummy-filled test file', () => {

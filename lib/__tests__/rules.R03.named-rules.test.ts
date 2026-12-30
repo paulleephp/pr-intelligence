@@ -5,14 +5,14 @@
  * keyword rules (rules.R03.keyword-decisions.test.ts) and the generic *_secret rule. The rest of
  * R03 is in rules.R03.*.test.ts.
  * Since S8-C12 a name gives no R03 finding: these checks serve only "Ask Claude"'s scan, so the
- * tests here run them through detectAnySecret (anySecretFindings). "flags" means that scan finds it.
+ * tests here run them through detectAnySecret (getLeftOutSecrets). "flags" means that scan finds it.
  */
 import { describe, expect, it } from 'vitest'
-import { anySecretFindings, FAKE as FAKE_SECRETS } from './fixtures/rules'
+import { FAKE as FAKE_SECRETS, getLeftOutSecrets } from './fixtures/rules'
 
 /** [ruleId, severity, message] of each R03 finding for one added line. */
 const found = (line: string, filename = 'src/a.ts') =>
-  anySecretFindings(line, filename).map((p) => [p.ruleId, p.severity, p.message])
+  getLeftOutSecrets(line, filename).map((p) => [p.ruleId, p.severity, p.message])
 
 const finding = (name: string) => ['R03', 'critical', `Potential secret detected: ${name}`]
 

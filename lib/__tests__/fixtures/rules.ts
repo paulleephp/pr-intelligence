@@ -91,17 +91,17 @@ export const FAKE = {
 }
 
 /** R03 findings through analyzeDiff for one added line. */
-export const secretFindings = (line: string, filename = 'src/a.ts') =>
+export const getSecretFindings = (line: string, filename = 'src/a.ts') =>
   analyzeDiff([file({ filename, patch: `@@ -0,0 +1 @@\n+${line}` })]).aggregate.findings.filter(
     (p) => p.ruleId === 'R03',
   )
 
 /**
  * What the secret checks find on one added line, the secret-sounding names included: since
- * S8-C12 not an R03 finding, but what "Ask Claude" holds back (detectAnySecret, hasAnySecret).
- * A list, like secretFindings: empty, or the first check's match.
+ * S8-C12 not an R03 finding, but what "Ask Claude" leaves out of its prompt (detectAnySecret,
+ * hasAnySecret). A list, like getSecretFindings: empty, or the first check's match.
  */
-export const anySecretFindings = (line: string, filename = 'src/a.ts') => {
+export const getLeftOutSecrets = (line: string, filename = 'src/a.ts') => {
   const found = detectAnySecret(parsePatch(`@@ -0,0 +1 @@\n+${line}`), filename)
   return found ? [found] : []
 }

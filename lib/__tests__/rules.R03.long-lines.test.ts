@@ -5,16 +5,16 @@
  * lib/diff/constants/secret/line-filters.ts (the 300-character cut) and literals.ts (quoted
  * values). The rest of R03 is in rules.R03.*.test.ts.
  * Since S8-C12 a name gives no R03 finding: these checks serve only "Ask Claude"'s scan, so the
- * tests here run them through detectAnySecret (anySecretFindings). "flags" means that scan finds it.
+ * tests here run them through detectAnySecret (getLeftOutSecrets). "flags" means that scan finds it.
  */
 import { describe, expect, it } from 'vitest'
 import { detectAnySecret, getSecretsReport } from '@/lib/diff/secret'
 import { parsePatch } from '@/lib/diff/util/parse-patch'
-import { anySecretFindings, FAKE as FAKE_SECRETS } from './fixtures/rules'
+import { FAKE as FAKE_SECRETS, getLeftOutSecrets } from './fixtures/rules'
 
 /** [ruleId, severity, message] of each R03 finding for one added line. */
 const found = (line: string, filename = 'src/a.ts') =>
-  anySecretFindings(line, filename).map((p) => [p.ruleId, p.severity, p.message])
+  getLeftOutSecrets(line, filename).map((p) => [p.ruleId, p.severity, p.message])
 
 const finding = (message: string) => ['R03', 'critical', message]
 const PASSWORD = 'Potential password detected: password'

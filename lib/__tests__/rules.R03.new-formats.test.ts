@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { hasAnySecret } from '@/lib/diff/secret'
-import { secretFindings } from './fixtures/rules'
+import { getSecretFindings } from './fixtures/rules'
 
 /** `length` letters and digits, never a word boundary inside. */
 const chars = (length: number) =>
@@ -17,7 +17,7 @@ const ANTHROPIC = `${OPENAI}ant-`
 
 /** The rule names R03 reports for one line, in a source file or a test file. */
 const namesIn = (line: string, filename = 'src/client.ts') =>
-  secretFindings(line, filename).map((finding) => finding.message.split(': ').at(-1))
+  getSecretFindings(line, filename).map((finding) => finding.message.split(': ').at(-1))
 
 const KEYS: [string, string, string][] = [
   ['OPENAI_API_KEY', 'a project key', `${OPENAI}proj-${chars(40)}`],
@@ -56,7 +56,7 @@ const LOOK_ALIKES: [string, string][] = [
 
 describe('R03 - new token formats (S8-C12)', () => {
   it.each(KEYS)('reports %s for %s', (name, _, key) => {
-    const findings = secretFindings(`const key = '${key}'`)
+    const findings = getSecretFindings(`const key = '${key}'`)
 
     expect(namesIn(`const key = '${key}'`)).toEqual([name])
     expect(findings[0]).toMatchObject({ ruleId: 'R03', severity: 'critical', line: 1 })
@@ -69,7 +69,7 @@ describe('R03 - new token formats (S8-C12)', () => {
   })
 
   it.each(LOOK_ALIKES)("doesn't report %s: %s", (_, value) => {
-    expect(secretFindings(`const value = '${value}'`)).toEqual([])
+    expect(getSecretFindings(`const value = '${value}'`)).toEqual([])
   })
 
   it('reports an Anthropic key as Anthropic, never as OpenAI', () => {
@@ -81,7 +81,7 @@ describe('R03 - new token formats (S8-C12)', () => {
     const comment = `// old key: ${key}`
     const hunks = { added: [comment], removed: [], context: [] }
 
-    expect(secretFindings(comment)).toEqual([])
+    expect(getSecretFindings(comment)).toEqual([])
     expect(hasAnySecret(hunks, 'src/client.ts')).toBe(true)
   })
 })

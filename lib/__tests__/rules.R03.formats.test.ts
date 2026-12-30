@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
 import { getSecretsReport } from '@/lib/diff/secret'
 import { parsePatch } from '@/lib/diff/util/parse-patch'
-import { anySecretFindings, FAKE as FAKE_SECRETS, file, secretFindings } from './fixtures/rules'
+import { FAKE as FAKE_SECRETS, file, getLeftOutSecrets, getSecretFindings } from './fixtures/rules'
 
 // S8-C12: R03 runs the token formats only, so a file has at most one R03 finding and the
 // name-check fields of the report stay empty. Before, each kind of check could add one.
@@ -49,7 +49,7 @@ describe('R03 - secret formats', () => {
         'STRIPE_SECRET',
       ],
     ])('flags %s holding a token', (_, line, name) => {
-      const findings = secretFindings(line, 'src/config.ts')
+      const findings = getSecretFindings(line, 'src/config.ts')
 
       expect(findings).toHaveLength(1)
       expect(findings[0]).toMatchObject({
@@ -77,8 +77,8 @@ describe('R03 - secret formats', () => {
         'GITHUB_TOKEN',
       ],
     ])("doesn't flag %s, which only its name gives away", (_, line, name) => {
-      expect(secretFindings(line, 'src/config.ts')).toEqual([])
-      expect(anySecretFindings(line, 'src/config.ts')[0]?.message).toContain(name)
+      expect(getSecretFindings(line, 'src/config.ts')).toEqual([])
+      expect(getLeftOutSecrets(line, 'src/config.ts')[0]?.message).toContain(name)
     })
   })
 
@@ -91,18 +91,18 @@ describe('R03 - secret formats', () => {
       ['Slack bot token (xoxb-)', FAKE_SECRETS.slackBot, 'SLACK_TOKEN'],
       ['Stripe live key (sk_live_)', FAKE_SECRETS.stripeLive, 'STRIPE_SECRET'],
     ])('flags a bare %s', (_, value, name) => {
-      const findings = secretFindings(`const k = "${value}";`)
+      const findings = getSecretFindings(`const k = "${value}";`)
 
       expect(findings).toHaveLength(1)
       expect(findings[0].message).toContain(name)
     })
 
     it('does not flag an AKIA string that is too short to be an AWS key', () => {
-      expect(secretFindings('const k = "AKIAIOSFODNN7XAMPL3";')).toEqual([])
+      expect(getSecretFindings('const k = "AKIAIOSFODNN7XAMPL3";')).toEqual([])
     })
 
     it('flags a token value even on a line with a low-risk word', () => {
-      expect(secretFindings(`const testToken = "${FAKE_SECRETS.ghp}"; // test`)).toHaveLength(1)
+      expect(getSecretFindings(`const testToken = "${FAKE_SECRETS.ghp}"; // test`)).toHaveLength(1)
     })
   })
 
@@ -115,7 +115,7 @@ describe('R03 - secret formats', () => {
       "JWT found: check whether it's a secret. Public keys, such as a Supabase anon key, are fine.",
     ]
     const found = (line: string, filename = 'src/a.ts') =>
-      secretFindings(line, filename).map((p) => [p.severity, p.message])
+      getSecretFindings(line, filename).map((p) => [p.severity, p.message])
 
     it.each([
       ['src/a.ts', `token = "${FAKE_SECRETS.jwt}";`],
@@ -138,7 +138,7 @@ describe('R03 - secret formats', () => {
       'flags -----BEGIN %sPRIVATE KEY-----',
       (kind) => {
         // The header line inside a template literal, as in a key pasted into a JS/TS file.
-        const findings = secretFindings(
+        const findings = getSecretFindings(
           `const key = \`${FAKE_SECRETS.privateKey(kind)}`,
           'src/key.ts',
         )
@@ -149,7 +149,7 @@ describe('R03 - secret formats', () => {
     )
 
     it('does not flag a public key header', () => {
-      expect(secretFindings('const key = `-----BEGIN PUBLIC KEY-----', 'src/key.ts')).toEqual([])
+      expect(getSecretFindings('const key = `-----BEGIN PUBLIC KEY-----', 'src/key.ts')).toEqual([])
     })
   })
 })
