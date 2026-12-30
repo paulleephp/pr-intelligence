@@ -77,7 +77,7 @@ export function useLlmPrompt(report: PRReport, previewLongPrompt: boolean) {
 
   const closeDialog = useCallback(() => setDialogOpen(false), [])
 
-  // The link itself opens the chat; this copies the prompt in the same click and closes the dialog.
+  // The link itself opens Claude; this copies the prompt in the same click and closes the dialog.
   const confirm = useCallback(() => {
     setDialogOpen(false)
     if (prompt.kind !== 'ready') return

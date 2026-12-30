@@ -1,6 +1,6 @@
 import type { AskPanelProps } from '@/types/ui/llm'
-import { buildChatUrl } from '../_lib/chat-link'
 import { pluralize } from '../_lib/format'
+import { buildPromptUrl } from '../_lib/prompt-link'
 import { INSET } from '../_lib/surfaces'
 import { useLlmPrompt } from '../_lib/use-llm-prompt'
 import { AskDialog } from './AskDialog'
@@ -13,7 +13,7 @@ import { CTA, HINT_ROW, SMALL_TEXT } from './styles'
 export function AskPanel({ report, sentCount, longPrompt: previewLongPrompt }: AskPanelProps) {
   const ask = useLlmPrompt(report, previewLongPrompt)
   const { status, prompt, longPrompt } = ask
-  const chatUrl = prompt.kind === 'ready' ? buildChatUrl(prompt.prompt) : null
+  const promptUrl = prompt.kind === 'ready' ? buildPromptUrl(prompt.prompt) : null
 
   return (
     <div className={`grid gap-3 p-4 ${INSET}`}>
@@ -33,7 +33,7 @@ export function AskPanel({ report, sentCount, longPrompt: previewLongPrompt }: A
         sentCount={sentCount}
         longPrompt={longPrompt}
         prompt={prompt}
-        chatUrl={chatUrl}
+        promptUrl={promptUrl}
         onConfirm={ask.confirm}
         onClose={ask.closeDialog}
       />

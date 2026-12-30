@@ -65,7 +65,7 @@ export interface AskDialogProps {
   sentCount: number
   longPrompt: boolean
   prompt: PromptState
-  chatUrl: string | null
+  promptUrl: string | null
   onConfirm: () => void
   onClose: () => void
 }

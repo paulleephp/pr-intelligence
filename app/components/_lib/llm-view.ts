@@ -8,7 +8,7 @@ import { rowsIn } from './llm-rows'
 
 const BYTES_PER_KB = 1000
 
-/** Whether a prompt this long opens the chat empty, for the visitor to paste into. */
+/** Whether a prompt this long opens Claude empty, for the visitor to paste into. */
 export const isLongPrompt = (promptChars: number): boolean => promptChars > MAX_LINK_CHARS
 
 // With no findings at all, "all deterministic" would claim something about findings that don't

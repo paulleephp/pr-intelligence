@@ -8,7 +8,7 @@ import { AI_HEADING, CTA, SECONDARY, SMALL_TEXT } from './styles'
 const DIALOG =
   'm-auto w-[min(32rem,calc(100vw-32px))] rounded-card border border-border bg-card p-0 text-primary shadow-float backdrop:bg-[rgb(12_53_41/45%)]'
 
-const OPEN_CHAT_PENDING = 'Getting the prompt…'
+const OPEN_PROMPT_PENDING = 'Getting the prompt…'
 
 const summaryFor = (sentCount: number, longPrompt: boolean): string => {
   const findings = pluralize(sentCount, 'finding')
@@ -19,18 +19,24 @@ const summaryFor = (sentCount: number, longPrompt: boolean): string => {
   return `We'll copy a prompt with ${findings} and our instructions, then open Claude with it filled in. The link carries the prompt to Claude; it's sent as a message only when you press send. Claude answers on your own Claude plan.`
 }
 
-function OpenChatLink({ chatUrl, onConfirm }: Pick<AskDialogProps, 'chatUrl' | 'onConfirm'>) {
-  if (!chatUrl) {
+function OpenPromptLink({ promptUrl, onConfirm }: Pick<AskDialogProps, 'promptUrl' | 'onConfirm'>) {
+  if (!promptUrl) {
     return (
       <button type="button" disabled className={`${CTA} cursor-not-allowed opacity-70`}>
-        {OPEN_CHAT_PENDING}
+        {OPEN_PROMPT_PENDING}
       </button>
     )
   }
 
   // A real link, so the browser opens the tab itself; the click also copies the prompt.
   return (
-    <a href={chatUrl} target="_blank" rel="noopener noreferrer" onClick={onConfirm} className={CTA}>
+    <a
+      href={promptUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={onConfirm}
+      className={CTA}
+    >
       <span>Open Claude</span>
       <MaskIcon src="/images/icons/external-dark.svg" className="size-4" />
       <span className="sr-only">(opens in a new tab)</span>
@@ -47,7 +53,7 @@ export function AskDialog({
   sentCount,
   longPrompt,
   prompt,
-  chatUrl,
+  promptUrl,
   onConfirm,
   onClose,
 }: AskDialogProps) {
@@ -106,7 +112,9 @@ export function AskDialog({
           <button ref={cancelRef} type="button" onClick={onClose} className={SECONDARY}>
             Cancel
           </button>
-          {prompt.kind !== 'error' && <OpenChatLink chatUrl={chatUrl} onConfirm={onConfirm} />}
+          {prompt.kind !== 'error' && (
+            <OpenPromptLink promptUrl={promptUrl} onConfirm={onConfirm} />
+          )}
         </div>
       </div>
     </dialog>

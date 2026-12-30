@@ -2,7 +2,7 @@ import type { AskHintProps } from '@/types/ui/llm'
 import { MaskIcon } from '../icons/MaskIcon'
 import { HINT_ROW } from './styles'
 
-/** What "Ask Claude" will do (ai-assessment.html, ai-states.html): fill the chat in, or paste. */
+/** What "Ask Claude" will do (ai-assessment.html, ai-states.html): fill the prompt in, or paste. */
 export function AskHint({ longPrompt }: AskHintProps) {
   return (
     <div className={HINT_ROW}>
