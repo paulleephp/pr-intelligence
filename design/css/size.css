@@ -1,13 +1,18 @@
-/* D20: review size (R04, the first finding for the whole PR) and the largest
-   file in Blast radius. Neutral text; the finding's color comes from its
-   severity group, as for every other rule. */
-.size-why,
+/* D20: the largest file in Blast radius. Review size is a summary tile
+   (S8-C19), not a finding, so it has no severity color. */
 .size-hint {
   display: block;
   margin-top: 2px;
   font-size: 0.75rem;
   color: var(--text-faint);
 }
-.rule.size .count {
-  white-space: nowrap;
+/* Prototype only: the tile states at about one summary tile's width at 1024 px. */
+.size-states {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 10.75rem);
+  gap: 16px;
+}
+.size-states .state-note {
+  min-height: 2.5em;
+  margin-bottom: 4px;
 }
