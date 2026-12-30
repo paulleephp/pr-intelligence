@@ -41,7 +41,7 @@ export type AskStatus =
 export type PromptState =
   | { kind: 'idle' }
   | { kind: 'loading' }
-  | { kind: 'ready'; prompt: string; promptVersion: string }
+  | { kind: 'ready'; prompt: string }
   | { kind: 'error'; message: string }
 
 export interface LlmSectionProps {

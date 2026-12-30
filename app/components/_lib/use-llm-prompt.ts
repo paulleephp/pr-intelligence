@@ -3,7 +3,7 @@ import { fetchAskClaudePrompt } from '@/lib/api'
 import type { AskStatus, PromptState } from '@/types/ui/llm'
 import type { PRReport } from '@/types/ui/report'
 import { copyText, downloadText } from './clipboard'
-import { buildDownloadJson, downloadFileName } from './llm-download'
+import { downloadFileName } from './llm-download'
 import { isLongPrompt } from './llm-view'
 
 /** How long "Copy for Claude" says "Copied" (D18). */
@@ -105,15 +105,15 @@ export function useLlmPrompt(report: PRReport, previewLongPrompt: boolean) {
     copiedTimerRef.current = setTimeout(() => setStatus({ kind: 'idle' }), COPIED_MS)
   }, [loadPrompt])
 
-  const downloadJson = useCallback(async () => {
+  // The same text "Copy for Claude" copies, byte for byte (S8-C17).
+  const downloadPrompt = useCallback(async () => {
     const loaded = await loadPrompt()
     if (loaded.kind === 'error') {
       setStatus({ kind: 'error', message: loaded.message })
       return
     }
 
-    const json = buildDownloadJson(report, loaded.prompt, loaded.promptVersion)
-    downloadText(json, downloadFileName(report))
+    downloadText(loaded.prompt, downloadFileName(report))
   }, [loadPrompt, report])
 
   const longPrompt =
@@ -128,6 +128,6 @@ export function useLlmPrompt(report: PRReport, previewLongPrompt: boolean) {
     closeDialog,
     confirm,
     copyPrompt,
-    downloadJson,
+    downloadPrompt,
   }
 }

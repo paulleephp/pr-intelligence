@@ -27,7 +27,7 @@ export function AskPanel({ report, sentCount, longPrompt: previewLongPrompt }: A
       {status.kind !== 'opened' && <AskHint longPrompt={longPrompt} />}
       <p className={`${HINT_ROW} pl-[22px]`}>Use Claude at your own risk.</p>
       <AskProblem status={status} />
-      <ShareButtons status={status} onCopy={ask.copyPrompt} onDownload={ask.downloadJson} />
+      <ShareButtons status={status} onCopy={ask.copyPrompt} onDownload={ask.downloadPrompt} />
       <AskDialog
         open={ask.dialogOpen}
         sentCount={sentCount}
