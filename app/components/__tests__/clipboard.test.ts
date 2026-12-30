@@ -66,14 +66,14 @@ describe('downloadText', () => {
     const revoke = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
 
-    downloadText('{"a":1}', 'prrev-o-r-1.json')
+    downloadText('# Prompt\n\nText', 'prrev-o-r-1.md')
 
     const link = click.mock.contexts[0] as HTMLAnchorElement
-    expect(link.download).toBe('prrev-o-r-1.json')
+    expect(link.download).toBe('prrev-o-r-1.md')
     expect(link.href).toBe('blob:x')
     const blob = createObjectURL.mock.calls[0][0] as Blob
-    expect(blob.type).toBe('application/json')
-    expect(await blob.text()).toBe('{"a":1}')
+    expect(blob.type).toBe('text/markdown;charset=utf-8')
+    expect(await blob.text()).toBe('# Prompt\n\nText')
 
     vi.advanceTimersByTime(999)
     expect(revoke).not.toHaveBeenCalled()

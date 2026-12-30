@@ -1,6 +1,6 @@
 /**
- * "Ask Claude" (S7-T4, D18, D25): "Copy for Claude" and "Download JSON" below the button, which
- * copy or save the prompt without opening Claude. The dialog and the link: AskPanel.dialog.test.tsx.
+ * "Ask Claude" (S7-T4, D18, D25; S8-C17): "Copy for Claude" and "Download prompt" below the
+ * button, which copy or save the prompt without opening Claude. The dialog and the link: AskPanel.dialog.test.tsx.
  */
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -32,6 +32,9 @@ afterEach(() => {
 
 const renderPanel = () =>
   render(<AskPanel report={getReadyReport()} sentCount={1} longPrompt={false} />)
+
+/** A prompt with headings and line breaks, which a JSON wrapper would have shown as \n. */
+const MULTI_LINE_PROMPT = `# Findings\n\n- R06 in src/hash.ts: "md5("\n- R09 in src/nav.ts\n`
 
 const getCopyButton = () => screen.getByRole('button', { name: /^(Copy for Claude|Copied)$/ })
 /** The live region under the copy buttons. */
@@ -68,14 +71,14 @@ describe('AskPanel - Copy for Claude', () => {
     expect(getCopyStatus()).toBeEmptyDOMElement()
   })
 
-  it('says the browser blocked the clipboard, and points to Download JSON', async () => {
+  it('says the browser blocked the clipboard, and points to Download prompt', async () => {
     stubClipboard({ refuse: true })
     renderPanel()
     fireEvent.click(getCopyButton())
 
     const alert = await screen.findByRole('alert')
     expect(alert).toHaveTextContent(`Couldn't copy the prompt`)
-    expect(alert).toHaveTextContent('Use Download JSON below')
+    expect(alert).toHaveTextContent('Use Download prompt below')
     expect(getCopyButton()).toHaveTextContent('Copy for Claude')
   })
 
@@ -102,7 +105,7 @@ describe('AskPanel - Copy for Claude', () => {
   })
 })
 
-describe('AskPanel - Download JSON', () => {
+describe('AskPanel - Download prompt', () => {
   const stubDownload = () => {
     const blobs: Blob[] = []
     vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
@@ -114,28 +117,42 @@ describe('AskPanel - Download JSON', () => {
     return { blobs, click }
   }
 
-  it('saves the prompt, its version and the PR as prrev-<owner>-<repo>-<number>.json', async () => {
+  const getDownloadButton = () => screen.getByRole('button', { name: 'Download prompt' })
+
+  it('saves the prompt from the route as prrev-<owner>-<repo>-<number>.md', async () => {
     const { blobs, click } = stubDownload()
     renderPanel()
-    fireEvent.click(screen.getByRole('button', { name: 'Download JSON' }))
+    fireEvent.click(getDownloadButton())
 
     await waitFor(() => expect(click).toHaveBeenCalledTimes(1))
     const link = click.mock.contexts[0] as HTMLAnchorElement
-    expect(link.download).toBe('prrev-owner-repo-123.json')
+    expect(link.download).toBe('prrev-owner-repo-123.md')
     expect(link.href).toBe('blob:prompt')
-    expect(blobs[0].type).toBe('application/json')
-    expect(JSON.parse(await blobs[0].text())).toEqual({
-      promptVersion: '7',
-      pr: { url: 'https://github.com/owner/repo/pull/123' },
-      prompt: PROMPT,
-    })
+    expect(blobs[0].type).toBe('text/markdown;charset=utf-8')
+    // The text alone: no JSON wrapper with the prompt version or the PR link.
+    expect(await blobs[0].text()).toBe(PROMPT)
+  })
+
+  it('saves the same text Copy for Claude copies, line breaks and all', async () => {
+    fetchPrompt.mockResolvedValue(getPromptAnswer(MULTI_LINE_PROMPT))
+    const { written } = stubClipboard()
+    const { blobs, click } = stubDownload()
+    renderPanel()
+    fireEvent.click(getCopyButton())
+    await waitFor(() => expect(written).toHaveLength(1))
+    fireEvent.click(getDownloadButton())
+    await waitFor(() => expect(click).toHaveBeenCalledTimes(1))
+
+    const downloaded = await blobs[0].text()
+    expect(downloaded).toBe(MULTI_LINE_PROMPT)
+    expect(downloaded).toBe(written[0])
   })
 
   it('saves nothing and says why when the fetch fails', async () => {
     const { click } = stubDownload()
     fetchPrompt.mockResolvedValue(getErrorAnswer('Too many requests.'))
     renderPanel()
-    fireEvent.click(screen.getByRole('button', { name: 'Download JSON' }))
+    fireEvent.click(getDownloadButton())
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Too many requests.')
     expect(click).not.toHaveBeenCalled()
