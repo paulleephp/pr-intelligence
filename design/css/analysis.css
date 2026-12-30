@@ -445,7 +445,8 @@ tbody td:nth-child(2) {
   .grid-5 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .grid-5 > .tile {
+  .grid-5 > .tile,
+  .grid-5 > .tile:nth-child(n + 4) {
     grid-column: auto;
   }
   .grid-5 > .tile:nth-child(5) {
