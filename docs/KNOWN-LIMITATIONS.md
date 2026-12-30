@@ -33,13 +33,10 @@ Only JavaScript and TypeScript files are scanned. Other changed files (config, `
 
 ### R03: secrets
 
-- **By name:** a keyword counts only in a name assigned a quoted literal of 4+ characters (`const password = "hunter2xyz"`). Not flagged: calls, types, env reads, `${`-templates, unquoted numbers, public-key lines, and anything in comments.
-- **In test and fixture files** only known token formats are checked, not names. The S8-C4 eval (2026-12-26) found names there were all dummies.
-- **Misses:** anything after a line's first 300 characters, a union-typed annotation (`const password: string | undefined = "…"`), SSH secrets under other names (`deploy_ssh`).
-- **False alarms:**
-  - Every JWT, including public ones such as a Supabase anon key.
-  - UI text under a keyword name (`PASSWORD_TOO_SHORT = "Password must be…"`, `passwordLabel: "Your password"`), common in frontend code.
-  - Paths under a `private_key` name (`privateKeyPath = "~/.ssh/id_rsa"`), a member typed as one string literal (`passwordMode: "hashed";`), the first line of a multi-line string, and rarely `case "password": label = "Password";`.
+- **Token formats only (S8-C12):** a hard-coded secret with no known format is missed, whatever its name: `const password = "hunter2xyz"`, `JWT_SECRET = "…"`, a database password, any vendor's key not in the list (RULES.md R03). Twilio IDs aren't checked (held, 2026-12-29).
+- **Minimum lengths:** OpenAI and Anthropic don't publish key lengths, so R03 uses floors (40 and 80 characters after the prefix); a shorter real key would be missed.
+- **Misses:** anything after a line's first 300 characters.
+- **False alarms:** every JWT, including public ones such as a Supabase anon key.
 - **Comment handling:** code after a `/* … */` on the same line and lines starting with `*` (generator methods) are skipped; lines inside a `/* */` block not starting with `*`, `//` with no space before it, and comments after a regex containing a quote are still scanned.
 
 ### R04: review size and largest file
@@ -53,8 +50,8 @@ Only JavaScript and TypeScript files are scanned. Other changed files (config, `
 
 ### R09: unsafe navigation
 
-- Any dynamic value assigned to a location is flagged, even if validated elsewhere.
-- **Misses:** a bare `location = url` (only `window.`/`document.`/`self.`/`top.`/`parent.`/`globalThis.` prefixes, `location.href =` and `location.assign()`/`replace()`).
+- Any dynamic value assigned to a prefixed location (`window.location =`, `location.href =`, `.assign()`, `.replace()`) is flagged, even if validated elsewhere.
+- **Misses:** a bare `location = url` whose value doesn't come from a listed source, or comes from one more than one step back (`const a = decodeURIComponent(h); const b = a; location = b`) (S8-C10).
 
 ### R11: hard-coded OAuth state or nonce
 

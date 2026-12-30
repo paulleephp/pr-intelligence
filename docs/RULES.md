@@ -14,7 +14,7 @@ Rules run on **JavaScript and TypeScript files only**: `.js`, `.jsx`, `.mjs`, `.
 
 Other changed files, such as config, `.env`, migrations, dependency manifests, CI workflows, infrastructure and scripts, aren't scanned. They're listed as **files to review**, with their kind and no severity, as a reminder to look at them yourself.
 
-**Test and fixture files** (`__tests__/`, `test/`, `tests/`, `e2e/`, `fixture/`, `fixtures/`, `*.test.*`, `*.spec.*`) get no code rules (user, 2026-12-25, S7.2-T24): their checks, decorators and crypto calls are test data. Only R03's known token formats are checked there, since a real token in a test is still leaked. Path rules (R01, R05, R08) and R04 work as before.
+**Test and fixture files** (`__tests__/`, `test/`, `tests/`, `e2e/`, `fixture/`, `fixtures/`, `*.test.*`, `*.spec.*`) get no code rules (user, 2026-12-25, S7.2-T24): their checks, decorators and crypto calls are test data. R03 still runs there, since a real token in a test is still leaked; it checks only token formats everywhere (S8-C12). Path rules (R01, R05, R08) and R04 work as before.
 
 ## Rules in use
 
@@ -22,7 +22,7 @@ Other changed files, such as config, `.env`, migrations, dependency manifests, C
 |------|-------|----------|----------|-------------------|-----|
 | R01 | Authentication files modified | low | Path | A07 (points at code to review) | — |
 | R02 | Authentication check potentially removed | high | Code | A01 Broken Access Control | CWE-862, CWE-285 |
-| R03 | Private key, API key or password | critical | Code | A07 Authentication Failures; A04 for keys | CWE-798, CWE-321 |
+| R03 | Private key or API token | critical | Code | A07 Authentication Failures; A04 for keys | CWE-798, CWE-321 |
 | R04 | Review size: a large PR | low, medium or high | Whole PR | — | — |
 | R05 | Test files removed | medium | Path | — | — |
 | R06 | Insecure crypto algorithm | high | Code | A04 Cryptographic Failures | CWE-327, CWE-328 |
@@ -49,10 +49,10 @@ A changed file whose path has an auth keyword at the start of a folder or file n
 A permission check such as `if (!user.hasPermission(…))` or `if (user.isAdmin…)` that the PR removes. Since December 2026 (S7-T39) this includes checks with optional chaining (`if (!user?.isAdmin)`) and login checks (`if (!session?.user)`, `if (!this.isLoggedIn())`). If the check is only changed, the finding says so instead. Since December 2026 (S7.2-T14) this also covers calls to permission, role and access checks by common names (`hasAnyPermission`, `hasRole`, `isAllowed`, `isAbleToAccess`, `canAccess`, `checkPermissions`, `requireAuth`, a bare `authorize(…)`, Oso's `oso.authorize`, CASL's `ability.can`, Casbin's `enforcer.enforce` and similar), route decorators that guard a handler or open it to everyone (`@UseGuards`, `@Roles`, `@Authorize`, `@Public`), and removing a `throw new UnauthorizedException(…)` or `ForbiddenException` (or `…Error`) when the file has fewer of them afterwards. Adding such a throw isn't flagged. Since S7.2-T15 each removed check is its own finding, with its line in the old file; a check edited in place is one "changed" finding at its new line; checks that are only added aren't flagged, except a decorator that opens a route to everyone (`@Public()` and the like), reported as "route made public".
 
 ### R03: secrets
-- **Known token formats:** private key headers (`-----BEGIN … PRIVATE KEY-----`), AWS access keys (`AKIA…`), GitHub tokens (`ghp_…`, `github_pat_…`), Slack tokens (`xox…`), live Stripe keys (`sk_live_…`) and JWTs (`eyJ….eyJ…`).
-- **Secret-sounding names given a hard-coded value:** a password, API key, SSH key, `*_secret` or a named credential such as `GITHUB_TOKEN` or `JWT_SECRET`, assigned a quoted literal: `const password = "hunter2xyz";`. A name alone isn't flagged, and neither is a value read from elsewhere (`process.env.X`, a variable, a call).
+- **Known token formats only (S8-C12):** private key headers (`-----BEGIN … PRIVATE KEY-----`), AWS access keys (`AKIA…`), GitHub tokens (`ghp_…`, `github_pat_…`), Slack tokens (`xox…`), live Stripe keys (`sk_live_…`), JWTs (`eyJ….eyJ…`), OpenAI keys (`sk-proj-…` and other `sk-` keys with 40 or more characters after the prefix, or a legacy `sk-` + 48), Anthropic keys (`sk-ant-…` with 80 or more after the prefix), Google API keys (`AIza` + 35), GitLab access tokens (`glpat-` + 20 or more), npm tokens (`npm_` + 36) and SendGrid keys (`SG.` + 22 + `.` + 43).
+- **Names don't count:** a secret-sounding name given a hard-coded value (`const password = "hunter2xyz";`) gives no finding; those checks caused most of R03's false alarms. "Ask Claude" still uses them to keep such lines out of its prompt.
 - Comments are skipped.
-- **In test and fixture files** only the known token formats are checked; secret-sounding names are skipped there, since tests are full of `password: 'x'` (S7.2-T24).
+- The same in every file, test and fixture files included.
 
 ### R04: review size
 JS/TS lines added plus deleted across the whole PR: 100–199 is low, 200–400 medium, over 400 high, and under 100 gives no finding. Tests, fixtures, mocks, locale files, config files, Storybook stories and formatting-only changes don't count. It's the only finding about the whole PR rather than a file, so it counts in the PR's totals and overall severity but in no file's severity. The same counting gives blast radius its third measure, the largest file.
@@ -70,7 +70,7 @@ An added line that uses a password-hashing library or function: bcrypt, argon2, 
 A changed file whose path has a security keyword at the start of a folder or file name, such as `security/`, `crypto/`, `cryptography/` or `encryption/`.
 
 ### R09: unsafe navigation
-A write to `window.location` (`=`, `.href =`, `.assign()`, `.replace()`) whose value isn't a plain relative or `http(s)` string, because a `javascript:` URL can run script in the visitor's browser.
+A write to `window.location` (`=`, `.href =`, `.assign()`, `.replace()`) whose value isn't a plain relative or `http(s)` string, because a `javascript:` URL can run script in the visitor's browser. A bare `location = value` (S8-C10) is flagged only when the value comes from a source an attacker controls: `decodeURIComponent(`, `decodeURI(`, `location.hash`, `.search` or `.href`, `new URLSearchParams(…).get(` or `searchParams.get(`, `document.referrer`, `document.URL` or `window.name`, on the same line or one step back (a variable assigned from one earlier in the file's patch).
 
 ### R10: dangerous code execution or DOM sink
 New `eval(…)`, `new Function(…)`, `innerHTML`/`outerHTML` writes, `document.write(…)`, or a shell command run with `exec`/`execSync` from `child_process`. One finding per file, at the first matching line that isn't an import, re-export or `require` line; if every match is one, the finding stays on the first. Type-only imports and re-exports (`import type …`, or every name marked `type`) are ignored. So a `child_process` import alone still flags the file.
