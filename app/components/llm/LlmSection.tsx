@@ -13,14 +13,21 @@ import { AI_HEADING, AI_NOTE } from './styles'
 
 const TITLE = 'AI assessment'
 
+const COMPLETE = 'The rule results above are complete.'
+
+// A general review that's too large: not even one file's patch fits (S8-C18).
+const generalTooLarge = (promptBytes: number | undefined): string => {
+  if (promptBytes === undefined) return `Not even one file's changes fit. ${COMPLETE}`
+
+  return `Not even one file's changes fit: the smallest prompt comes to ${formatKb(promptBytes)}. ${COMPLETE}`
+}
+
 const tooLargeBody = (view: Extract<AskView, { kind: 'too-large' }>): string => {
   const { sentCount, promptBytes, general } = view
-  const size = promptBytes === undefined ? '' : ` comes to ${formatKb(promptBytes)}`
-  if (general) {
-    return `Not even one file's changes fit: the smallest prompt${size}. The rule results above are complete.`
-  }
+  if (general) return generalTooLarge(promptBytes)
 
-  return `The prompt for ${pluralize(sentCount, 'finding')}${size}. The rule results above are complete.`
+  const size = promptBytes === undefined ? '' : ` comes to ${formatKb(promptBytes)}`
+  return `The prompt for ${pluralize(sentCount, 'finding')}${size}. ${COMPLETE}`
 }
 
 // The states that replace the "Will be sent" list and the panel (design/ai-states.html).
@@ -123,6 +130,7 @@ export function LlmSection({ report }: LlmSectionProps) {
         <AskPanel
           report={report}
           contents={promptContents(sentCount, general !== undefined)}
+          general={general !== undefined}
           longPrompt={longPrompt}
         />
       </div>

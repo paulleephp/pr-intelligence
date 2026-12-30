@@ -9,6 +9,13 @@ const DIALOG =
 
 const OPEN_PROMPT_PENDING = 'Getting the prompt…'
 
+// What the prompt holds besides our instructions: code around the findings, or for a general
+// review (S8-C18) whole patches, file by file, until the prompt is full.
+const INCLUDED = {
+  findings: `Included: the PR's title and description, a list of its JavaScript and TypeScript files, and code from its changes, around the findings or in full for a small PR.`,
+  general: `Included: the PR's title and description, a list of its JavaScript and TypeScript files without tests, and each file's full changes, as many files as fit.`,
+} as const
+
 const summaryFor = (contents: string, longPrompt: boolean): string => {
   if (longPrompt) {
     return `We'll copy a prompt with ${contents} and our instructions, then open Claude with an empty message for you to paste it into. You paste the prompt into Claude; it's sent as a message only when you press send. Claude answers on your own Claude plan.`
@@ -49,6 +56,7 @@ function OpenPromptLink({ promptUrl, onConfirm }: Pick<AskDialogProps, 'promptUr
 export function AskDialog({
   open,
   contents,
+  general,
   longPrompt,
   prompt,
   promptUrl,
@@ -91,10 +99,7 @@ export function AskDialog({
         </h2>
         <p>{summaryFor(contents, longPrompt)}</p>
         <ul className="grid list-disc gap-1.5 pl-5 text-secondary">
-          <li>
-            Included: the PR's title and description, a list of its JavaScript and TypeScript files,
-            and code from its changes, around the findings or in full for a small PR.
-          </li>
+          <li>{general ? INCLUDED.general : INCLUDED.findings}</li>
           <li>
             Left out: test files, migrations, <code className="font-mono">.env</code> and production
             config files, and anything that looks like a secret.

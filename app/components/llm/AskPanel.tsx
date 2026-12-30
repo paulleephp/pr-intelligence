@@ -9,7 +9,12 @@ import { ShareButtons } from './ShareButtons'
 import { CTA, HINT_ROW, SMALL_TEXT } from './styles'
 
 /** The "Ask Claude" panel (D25, D33): one button, after a confirmation, then copy and download. */
-export function AskPanel({ report, contents, longPrompt: previewLongPrompt }: AskPanelProps) {
+export function AskPanel({
+  report,
+  contents,
+  general = false,
+  longPrompt: previewLongPrompt,
+}: AskPanelProps) {
   const ask = useLlmPrompt(report, previewLongPrompt)
   const { status, prompt, longPrompt } = ask
   const promptUrl = prompt.kind === 'ready' ? buildPromptUrl(prompt.prompt) : null
@@ -30,6 +35,7 @@ export function AskPanel({ report, contents, longPrompt: previewLongPrompt }: As
       <AskDialog
         open={ask.dialogOpen}
         contents={contents}
+        general={general}
         longPrompt={longPrompt}
         prompt={prompt}
         promptUrl={promptUrl}

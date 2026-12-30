@@ -75,12 +75,15 @@ export interface AskPanelProps {
   report: PRReport
   /** What the prompt carries: "3 findings", or the PR's changes for a general review. */
   contents: string
+  /** A general review (S8-C18): the dialog says whole patches go in, as many as fit. */
+  general?: boolean
   longPrompt: boolean
 }
 
 export interface AskDialogProps {
   open: boolean
   contents: string
+  general: boolean
   longPrompt: boolean
   prompt: PromptState
   promptUrl: string | null
