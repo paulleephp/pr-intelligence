@@ -9,7 +9,7 @@ import { hasAnySecret } from '@/lib/diff/secret'
 import { getSecretFindings } from './fixtures/rules'
 
 /** `length` letters and digits, never a word boundary inside. */
-const chars = (length: number) =>
+const generateChars = (length: number) =>
   'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.repeat(4).slice(0, length)
 
 const OPENAI = 'sk-'
@@ -20,38 +20,38 @@ const namesIn = (line: string, filename = 'src/client.ts') =>
   getSecretFindings(line, filename).map((finding) => finding.message.split(': ').at(-1))
 
 const KEYS: [string, string, string][] = [
-  ['OPENAI_API_KEY', 'a project key', `${OPENAI}proj-${chars(40)}`],
-  ['OPENAI_API_KEY', 'a long project key with _ and -', `${OPENAI}proj-${chars(80)}_x-y`],
-  ['OPENAI_API_KEY', 'a service-account key', `${OPENAI}svcacct-${chars(48)}`],
-  ['OPENAI_API_KEY', 'an admin key', `${OPENAI}admin-${chars(48)}`],
-  ['OPENAI_API_KEY', 'a legacy key of 48', `${OPENAI}${chars(48)}`],
-  ['ANTHROPIC_API_KEY', 'an API key', `${ANTHROPIC}api03-${chars(80)}`],
-  ['ANTHROPIC_API_KEY', 'an admin key', `${ANTHROPIC}admin01-${chars(95)}`],
-  ['GOOGLE_API_KEY', 'a key of 35 after AIza', `AIza${chars(35)}`],
-  ['GITLAB_TOKEN', 'a token of 20', `glpat-${chars(20)}`],
-  ['GITLAB_TOKEN', 'a longer token', `glpat-${chars(40)}`],
-  ['NPM_TOKEN', 'a token of 36', `npm_${chars(36)}`],
-  ['SENDGRID_API_KEY', 'a key of 22 and 43', `SG.${chars(22)}.${chars(43)}`],
+  ['OPENAI_API_KEY', 'a project key', `${OPENAI}proj-${generateChars(40)}`],
+  ['OPENAI_API_KEY', 'a long project key with _ and -', `${OPENAI}proj-${generateChars(80)}_x-y`],
+  ['OPENAI_API_KEY', 'a service-account key', `${OPENAI}svcacct-${generateChars(48)}`],
+  ['OPENAI_API_KEY', 'an admin key', `${OPENAI}admin-${generateChars(48)}`],
+  ['OPENAI_API_KEY', 'a legacy key of 48', `${OPENAI}${generateChars(48)}`],
+  ['ANTHROPIC_API_KEY', 'an API key', `${ANTHROPIC}api03-${generateChars(80)}`],
+  ['ANTHROPIC_API_KEY', 'an admin key', `${ANTHROPIC}admin01-${generateChars(95)}`],
+  ['GOOGLE_API_KEY', 'a key of 35 after AIza', `AIza${generateChars(35)}`],
+  ['GITLAB_TOKEN', 'a token of 20', `glpat-${generateChars(20)}`],
+  ['GITLAB_TOKEN', 'a longer token', `glpat-${generateChars(40)}`],
+  ['NPM_TOKEN', 'a token of 36', `npm_${generateChars(36)}`],
+  ['SENDGRID_API_KEY', 'a key of 22 and 43', `SG.${generateChars(22)}.${generateChars(43)}`],
 ]
 
 const LOOK_ALIKES: [string, string][] = [
   ['skeleton classes', 'sk-button sk-card sk-avatar'],
-  ['an OpenAI project key one short', `${OPENAI}proj-${chars(39)}`],
-  ['a legacy OpenAI key one short', `${OPENAI}${chars(47)}`],
-  ['a legacy OpenAI key one long', `${OPENAI}${chars(49)}`],
+  ['an OpenAI project key one short', `${OPENAI}proj-${generateChars(39)}`],
+  ['a legacy OpenAI key one short', `${OPENAI}${generateChars(47)}`],
+  ['a legacy OpenAI key one long', `${OPENAI}${generateChars(49)}`],
   ['the Anthropic prefix alone', `${ANTHROPIC}api03-`],
-  ['an Anthropic key one short', `${ANTHROPIC}api03-${chars(79)}`],
+  ['an Anthropic key one short', `${ANTHROPIC}api03-${generateChars(79)}`],
   ['a cut-off Google key hint', 'AIzaSy…'],
-  ['a Google key one short', `AIza${chars(34)}`],
-  ['a Google key one long', `AIza${chars(36)}`],
+  ['a Google key one short', `AIza${generateChars(34)}`],
+  ['a Google key one long', `AIza${generateChars(36)}`],
   ['the GitLab prefix alone', 'glpat-'],
-  ['a GitLab token one short', `glpat-${chars(19)}`],
+  ['a GitLab token one short', `glpat-${generateChars(19)}`],
   ['an npm config variable', 'npm_config_registry'],
-  ['an npm token one short', `npm_${chars(35)}`],
-  ['an npm token one long', `npm_${chars(37)}`],
+  ['an npm token one short', `npm_${generateChars(35)}`],
+  ['an npm token one long', `npm_${generateChars(37)}`],
   ['a place name', 'SG.Central'],
-  ['a SendGrid key with a short first part', `SG.${chars(21)}.${chars(43)}`],
-  ['a SendGrid key one long', `SG.${chars(22)}.${chars(44)}`],
+  ['a SendGrid key with a short first part', `SG.${generateChars(21)}.${generateChars(43)}`],
+  ['a SendGrid key one long', `SG.${generateChars(22)}.${generateChars(44)}`],
 ]
 
 describe('R03 - new token formats (S8-C12)', () => {
@@ -73,7 +73,9 @@ describe('R03 - new token formats (S8-C12)', () => {
   })
 
   it('reports an Anthropic key as Anthropic, never as OpenAI', () => {
-    expect(namesIn(`const key = '${ANTHROPIC}api03-${chars(80)}'`)).toEqual(['ANTHROPIC_API_KEY'])
+    expect(namesIn(`const key = '${ANTHROPIC}api03-${generateChars(80)}'`)).toEqual([
+      'ANTHROPIC_API_KEY',
+    ])
   })
 
   // R03 skips comments; "Ask Claude" scans them, so a key in a comment still isn't sent.
