@@ -9,7 +9,7 @@
  * tests here run them through detectAnySecret (anySecretFindings). "flags" means that scan finds it.
  */
 import { describe, expect, it } from 'vitest'
-import { anySecretFindings, FAKE } from './fixtures/rules'
+import { anySecretFindings, FAKE as FAKE_SECRETS } from './fixtures/rules'
 
 /** Messages of the R03 findings for one added line. */
 const found = (line: string, filename = 'src/a.ts') =>
@@ -19,15 +19,15 @@ describe('R03 - comments (P12)', () => {
   it.each([
     ['src/a.ts', '// password = "hunter2xyz"'],
     ['src/a.ts', 'const a = 1; // password = "hunter2xyz"'],
-    ['src/a.ts', `// const t = "${FAKE.ghp}";`],
-    ['src/a.ts', `  // ${FAKE.privateKey('RSA ')}`],
+    ['src/a.ts', `// const t = "${FAKE_SECRETS.ghp}";`],
+    ['src/a.ts', `  // ${FAKE_SECRETS.privateKey('RSA ')}`],
     ['src/a.ts', '/* password = "hunter2xyz" */'],
     ['src/a.ts', '   * password: hunter2xyz'],
-    ['src/a.tsx', `   * @example api_key = "${FAKE.stripeLive}"`],
-    ['src/a.ts', `   * ${FAKE.privateKey('RSA ')}`],
+    ['src/a.tsx', `   * @example api_key = "${FAKE_SECRETS.stripeLive}"`],
+    ['src/a.ts', `   * ${FAKE_SECRETS.privateKey('RSA ')}`],
     // Regression (#71 review): a JSX comment starts with `{/*` and used to be flagged.
     ['src/Page.tsx', '        {/* password = "hunter2xyz" */}'],
-    ['src/Page.tsx', `      {/* const t = "${FAKE.ghp}" */}`],
+    ['src/Page.tsx', `      {/* const t = "${FAKE_SECRETS.ghp}" */}`],
   ])("doesn't flag a secret in a comment in %s: %s", (filename, line) => {
     expect(found(line, filename)).toEqual([])
   })
@@ -38,7 +38,7 @@ describe('R03 - comments (P12)', () => {
     ['src/a.ts', 'const password = "hunter2xyz"; // TODO', 'password'],
     // A `//` inside quotes is part of the string, not a comment.
     ['src/a.ts', 'const url = "https://x.io"; const api_key = "abcd1234efgh5678";', 'API key'],
-    ['src/a.ts', `const url = "https://x.io"; const t = "${FAKE.ghp}";`, 'secret'],
+    ['src/a.ts', `const url = "https://x.io"; const t = "${FAKE_SECRETS.ghp}";`, 'secret'],
   ])('still flags the code before a comment in %s: %s', (filename, line, kind) => {
     expect(found(line, filename)).toEqual([expect.stringContaining(`Potential ${kind} detected`)])
   })

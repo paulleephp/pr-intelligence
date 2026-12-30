@@ -10,7 +10,7 @@
 import { describe, expect, it } from 'vitest'
 import { detectAnySecret, getSecretsReport } from '@/lib/diff/secret'
 import { parsePatch } from '@/lib/diff/util/parse-patch'
-import { anySecretFindings, FAKE } from './fixtures/rules'
+import { anySecretFindings, FAKE as FAKE_SECRETS } from './fixtures/rules'
 
 /** [ruleId, severity, message] of each R03 finding for one added line. */
 const found = (line: string, filename = 'src/a.ts') =>
@@ -52,8 +52,8 @@ describe('R03 - long lines (P5)', () => {
   })
 
   describe('still flags a secret near the start of a line over 300 characters', () => {
-    const serviceAccount = `{"type": "service_account", "project_id": "acme-prod", "private_key": "${FAKE.privateKey('')}\\nMIIEv${'A'.repeat(1_600)}\\n", "client_email": "deploy@acme-prod.iam.gserviceaccount.com"}`
-    const longJwt = FAKE.jwt + 'x'.repeat(400)
+    const serviceAccount = `{"type": "service_account", "project_id": "acme-prod", "private_key": "${FAKE_SECRETS.privateKey('')}\\nMIIEv${'A'.repeat(1_600)}\\n", "client_email": "deploy@acme-prod.iam.gserviceaccount.com"}`
+    const longJwt = FAKE_SECRETS.jwt + 'x'.repeat(400)
 
     it.each([
       [
@@ -77,13 +77,17 @@ describe('R03 - long lines (P5)', () => {
   })
 
   const SECRETS = [
-    ['a GitHub token', `const t = "${FAKE.ghp}";`, 'Potential secret detected: GITHUB_TOKEN'],
+    [
+      'a GitHub token',
+      `const t = "${FAKE_SECRETS.ghp}";`,
+      'Potential secret detected: GITHUB_TOKEN',
+    ],
     [
       'an AWS key',
-      `const k = "${FAKE.awsAccessKey}";`,
+      `const k = "${FAKE_SECRETS.awsAccessKey}";`,
       'Potential secret detected: AWS_ACCESS_KEY',
     ],
-    ['a JWT', `const t = "${FAKE.jwt}";`, JWT],
+    ['a JWT', `const t = "${FAKE_SECRETS.jwt}";`, JWT],
     ['a password', 'const password = "hunter2xyz";', PASSWORD],
   ]
 

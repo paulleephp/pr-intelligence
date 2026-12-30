@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 import {
   anySecretFindings,
   codeRuleIds,
-  FAKE,
+  FAKE as FAKE_SECRETS,
   FIXTURE_PATHS,
   secretFindings,
 } from './fixtures/rules'
@@ -80,7 +80,7 @@ const TEST_PATHS = [
 
 describe('R03 - test paths', () => {
   it.each(TEST_PATHS)('reports a token format in %s', (filename) => {
-    expect(secretFindings(`const t = "${FAKE.ghp}";`, filename)).toHaveLength(1)
+    expect(secretFindings(`const t = "${FAKE_SECRETS.ghp}";`, filename)).toHaveLength(1)
   })
 
   it.each(TEST_PATHS)('skips a name with a quoted value in %s', (filename) => {
@@ -111,7 +111,7 @@ describe('R03 - test paths', () => {
     'src/attestation/keys.ts',
     'src/testimonials.ts',
   ])("still reports secrets in a non-test path that contains 'test': %s", (filename) => {
-    expect(secretFindings(`const t = "${FAKE.ghp}";`, filename)).toHaveLength(1)
+    expect(secretFindings(`const t = "${FAKE_SECRETS.ghp}";`, filename)).toHaveLength(1)
   })
 
   it('applies no other code rule in test files (S7.2-T24), but does elsewhere', () => {

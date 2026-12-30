@@ -8,7 +8,7 @@
  * tests here run them through detectAnySecret (anySecretFindings). "flags" means that scan finds it.
  */
 import { describe, expect, it } from 'vitest'
-import { anySecretFindings, FAKE } from './fixtures/rules'
+import { anySecretFindings, FAKE as FAKE_SECRETS } from './fixtures/rules'
 
 /** [ruleId, severity, message] of each R03 finding for one added line. */
 const found = (line: string, filename = 'src/a.ts') =>
@@ -45,7 +45,7 @@ describe('R03 - named rules check the value (P6)', () => {
 
   // A real token is still caught by its value, whatever the line looks like.
   it('flags a GitHub token passed to a call', () => {
-    const token = FAKE.ghp.replace('ghp_', 'ghs_')
+    const token = FAKE_SECRETS.ghp.replace('ghp_', 'ghs_')
 
     expect(found(`new Octokit({ auth: '${token}' })`)).toEqual([finding('GITHUB_TOKEN')])
   })

@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
 import { getSecretsReport } from '@/lib/diff/secret'
 import { parsePatch } from '@/lib/diff/util/parse-patch'
-import { anySecretFindings, FAKE, file, secretFindings } from './fixtures/rules'
+import { anySecretFindings, FAKE as FAKE_SECRETS, file, secretFindings } from './fixtures/rules'
 
 // S8-C12: R03 runs the token formats only, so a file has at most one R03 finding and the
 // name-check fields of the report stay empty. Before, each kind of check could add one.
@@ -18,7 +18,7 @@ describe('R03 - one finding per file', () => {
     getSecretsReport({ hunks: parsePatch(`@@ -1 +1 @@\n${patch}`), filename: 'src/a.ts' })
 
   it('reports the first token, and leaves the name-check fields empty', () => {
-    const r = report(`+const db_password = "hunter2xyz";\n+const t = "${FAKE.ghp}";`)
+    const r = report(`+const db_password = "hunter2xyz";\n+const t = "${FAKE_SECRETS.ghp}";`)
 
     expect(r.secret).toMatchObject({ ruleId: 'R03', severity: 'critical', line: 2 })
     expect([r.apiKey, r.password, r.ssh]).toEqual([null, null, null])
@@ -31,7 +31,7 @@ describe('R03 - one finding per file', () => {
   })
 
   it('counts one finding for one token line in the aggregate', () => {
-    const patch = `@@ -1 +1 @@\n+const github_token = "${FAKE.ghp}";`
+    const patch = `@@ -1 +1 @@\n+const github_token = "${FAKE_SECRETS.ghp}";`
     const { aggregate } = analyzeDiff([file({ filename: 'src/config.ts', patch })])
 
     expect(aggregate.totalFindings).toBe(1)
@@ -42,8 +42,12 @@ describe('R03 - one finding per file', () => {
 describe('R03 - secret formats', () => {
   describe('well-known variable names', () => {
     it.each([
-      ['SLACK_BOT_TOKEN', `const SLACK_BOT_TOKEN = "${FAKE.slackBot}"`, 'SLACK_TOKEN'],
-      ['STRIPE_SECRET_KEY', `const STRIPE_SECRET_KEY = "${FAKE.stripeLive}"`, 'STRIPE_SECRET'],
+      ['SLACK_BOT_TOKEN', `const SLACK_BOT_TOKEN = "${FAKE_SECRETS.slackBot}"`, 'SLACK_TOKEN'],
+      [
+        'STRIPE_SECRET_KEY',
+        `const STRIPE_SECRET_KEY = "${FAKE_SECRETS.stripeLive}"`,
+        'STRIPE_SECRET',
+      ],
     ])('flags %s holding a token', (_, line, name) => {
       const findings = secretFindings(line, 'src/config.ts')
 
@@ -56,7 +60,11 @@ describe('R03 - secret formats', () => {
 
     // Only the name says these are secrets: no R03 finding, but "Ask Claude" holds them back.
     it.each([
-      ['AWS_SECRET_ACCESS_KEY', `const AWS_SECRET_ACCESS_KEY = "${FAKE.awsSecret}"`, 'AWS_SECRET'],
+      [
+        'AWS_SECRET_ACCESS_KEY',
+        `const AWS_SECRET_ACCESS_KEY = "${FAKE_SECRETS.awsSecret}"`,
+        'AWS_SECRET',
+      ],
       [
         'AWS_ACCESS_KEY_ID with a 19-character value',
         'const AWS_ACCESS_KEY_ID = "AKIAIOSFODNN7XAMPL3"',
@@ -76,12 +84,12 @@ describe('R03 - secret formats', () => {
 
   describe('token values with no telltale variable name', () => {
     it.each([
-      ['AWS access key (AKIA)', FAKE.awsAccessKey, 'AWS_ACCESS_KEY'],
-      ['AWS temporary key (ASIA)', FAKE.awsSessionKey, 'AWS_ACCESS_KEY'],
-      ['GitHub classic token (ghp_)', FAKE.ghp, 'GITHUB_TOKEN'],
-      ['GitHub fine-grained token (github_pat_)', FAKE.githubPat, 'GITHUB_TOKEN'],
-      ['Slack bot token (xoxb-)', FAKE.slackBot, 'SLACK_TOKEN'],
-      ['Stripe live key (sk_live_)', FAKE.stripeLive, 'STRIPE_SECRET'],
+      ['AWS access key (AKIA)', FAKE_SECRETS.awsAccessKey, 'AWS_ACCESS_KEY'],
+      ['AWS temporary key (ASIA)', FAKE_SECRETS.awsSessionKey, 'AWS_ACCESS_KEY'],
+      ['GitHub classic token (ghp_)', FAKE_SECRETS.ghp, 'GITHUB_TOKEN'],
+      ['GitHub fine-grained token (github_pat_)', FAKE_SECRETS.githubPat, 'GITHUB_TOKEN'],
+      ['Slack bot token (xoxb-)', FAKE_SECRETS.slackBot, 'SLACK_TOKEN'],
+      ['Stripe live key (sk_live_)', FAKE_SECRETS.stripeLive, 'STRIPE_SECRET'],
     ])('flags a bare %s', (_, value, name) => {
       const findings = secretFindings(`const k = "${value}";`)
 
@@ -94,7 +102,7 @@ describe('R03 - secret formats', () => {
     })
 
     it('flags a token value even on a line with a low-risk word', () => {
-      expect(secretFindings(`const testToken = "${FAKE.ghp}"; // test`)).toHaveLength(1)
+      expect(secretFindings(`const testToken = "${FAKE_SECRETS.ghp}"; // test`)).toHaveLength(1)
     })
   })
 
@@ -110,9 +118,9 @@ describe('R03 - secret formats', () => {
       secretFindings(line, filename).map((p) => [p.severity, p.message])
 
     it.each([
-      ['src/a.ts', `token = "${FAKE.jwt}";`],
-      ['src/a.ts', `const csrfToken = "${FAKE.jwt}";`],
-      ['src/config.js', `  access_token: '${FAKE.jwt}',`],
+      ['src/a.ts', `token = "${FAKE_SECRETS.jwt}";`],
+      ['src/a.ts', `const csrfToken = "${FAKE_SECRETS.jwt}";`],
+      ['src/config.js', `  access_token: '${FAKE_SECRETS.jwt}',`],
     ])('flags a JWT under any name in %s: %s', (filename, line) => {
       expect(found(line, filename)).toEqual([JWT])
     })
@@ -130,7 +138,10 @@ describe('R03 - secret formats', () => {
       'flags -----BEGIN %sPRIVATE KEY-----',
       (kind) => {
         // The header line inside a template literal, as in a key pasted into a JS/TS file.
-        const findings = secretFindings(`const key = \`${FAKE.privateKey(kind)}`, 'src/key.ts')
+        const findings = secretFindings(
+          `const key = \`${FAKE_SECRETS.privateKey(kind)}`,
+          'src/key.ts',
+        )
 
         expect(findings).toHaveLength(1)
         expect(findings[0].message).toContain('PRIVATE_KEY')

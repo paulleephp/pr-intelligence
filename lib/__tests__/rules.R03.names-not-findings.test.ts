@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
 import { getSecretsReport, hasAnySecret } from '@/lib/diff/secret'
 import { parsePatch } from '@/lib/diff/util/parse-patch'
-import { anySecretFindings, FAKE, file, secretFindings } from './fixtures/rules'
+import { anySecretFindings, FAKE as FAKE_SECRETS, file, secretFindings } from './fixtures/rules'
 
 const FILES = ['src/config.ts', 'src/__tests__/client.test.ts', 'src/fixtures/keys.ts']
 
@@ -20,7 +20,7 @@ const NAME_ONLY: [string, string][] = [
   ['the password keyword', "password: 'pr0d-Db-Winter2026!'"],
   ['the API key keyword', 'const apiKey = "a1b2c3d4e5f6";'],
   ['the SSH keyword', 'const ssh_private_key = "abcd1234efgh5678";'],
-  ['a 40-character AWS secret value', `AWS_SECRET_ACCESS_KEY = "${FAKE.awsSecret}"`],
+  ['a 40-character AWS secret value', `AWS_SECRET_ACCESS_KEY = "${FAKE_SECRETS.awsSecret}"`],
 ]
 
 const added = (line: string) => ({ added: [line], removed: [], context: [] })
@@ -61,6 +61,6 @@ describe('R03 - no finding from a name check (S8-C12)', () => {
   })
 
   it('still reports a token under a secret-sounding name', () => {
-    expect(secretFindings(`const github_token = "${FAKE.ghp}";`)).toHaveLength(1)
+    expect(secretFindings(`const github_token = "${FAKE_SECRETS.ghp}";`)).toHaveLength(1)
   })
 })

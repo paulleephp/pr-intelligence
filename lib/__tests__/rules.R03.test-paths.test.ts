@@ -5,21 +5,21 @@
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
-import { anySecretFindings, FAKE, file, secretFindings } from './fixtures/rules'
+import { anySecretFindings, FAKE as FAKE_SECRETS, file, secretFindings } from './fixtures/rules'
 
 const TEST_FILE = 'src/__tests__/client.test.ts'
 const FIXTURE_FILE = 'src/fixtures/keys.ts'
 
 const VALUES: [string, string][] = [
-  ['a private key header', `const k = "${FAKE.privateKey('RSA ')}";`],
-  ['an AKIA access key', `const k = "${FAKE.awsAccessKey}";`],
-  ['an ASIA session key', `const k = "${FAKE.awsSessionKey}";`],
-  ['a ghp_ token', `const t = "${FAKE.ghp}";`],
-  ['a github_pat_ token', `const t = "${FAKE.githubPat}";`],
-  ['a Slack token', `const t = "${FAKE.slackBot}";`],
-  ['a live Stripe key', `const k = "${FAKE.stripeLive}";`],
+  ['a private key header', `const k = "${FAKE_SECRETS.privateKey('RSA ')}";`],
+  ['an AKIA access key', `const k = "${FAKE_SECRETS.awsAccessKey}";`],
+  ['an ASIA session key', `const k = "${FAKE_SECRETS.awsSessionKey}";`],
+  ['a ghp_ token', `const t = "${FAKE_SECRETS.ghp}";`],
+  ['a github_pat_ token', `const t = "${FAKE_SECRETS.githubPat}";`],
+  ['a Slack token', `const t = "${FAKE_SECRETS.slackBot}";`],
+  ['a live Stripe key', `const k = "${FAKE_SECRETS.stripeLive}";`],
   ['a live Stripe restricted key', `const k = "${'rk_' + 'live_'}abcdefghijklmnop1234";`],
-  ['a JWT', `const t = "${FAKE.jwt}";`],
+  ['a JWT', `const t = "${FAKE_SECRETS.jwt}";`],
 ]
 
 describe('R03 value rules in test paths', () => {
@@ -32,15 +32,15 @@ describe('R03 value rules in test paths', () => {
   })
 
   it.each([
-    ['mock', `const mockToken = "${FAKE.ghp}";`],
-    ['test', `const token = "${FAKE.ghp}"; const test = 1;`],
-    ['example', `const exampleKey = "${FAKE.awsAccessKey}";`],
+    ['mock', `const mockToken = "${FAKE_SECRETS.ghp}";`],
+    ['test', `const token = "${FAKE_SECRETS.ghp}"; const test = 1;`],
+    ['example', `const exampleKey = "${FAKE_SECRETS.awsAccessKey}";`],
   ])('report a real format on a line with "%s"', (_, line) => {
     expect(secretFindings(line, FIXTURE_FILE)).toHaveLength(1)
   })
 
   it('report nothing for a token inside a comment', () => {
-    expect(secretFindings(`// const t = "${FAKE.ghp}";`, TEST_FILE)).toEqual([])
+    expect(secretFindings(`// const t = "${FAKE_SECRETS.ghp}";`, TEST_FILE)).toEqual([])
   })
 })
 
