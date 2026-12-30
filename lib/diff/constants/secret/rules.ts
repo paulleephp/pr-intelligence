@@ -19,7 +19,7 @@ import { keywordRules, namedRule, sshKeywordRules, valueRule } from './rule-buil
 
 // The message for a rule that needs its own. The others use the rule's name.
 export const SECRET_MESSAGES: Readonly<Record<string, string>> = {
-  JWT: "JWT found: check whether it's a secret. Public keys, such as a Supabase anon key, are fine.",
+  JWT: `JWT found: check whether it's a secret. Public keys, such as a Supabase anon key, are fine.`,
 }
 
 export const SECRET_VALUE_RULES: readonly SecretScan[] = [
