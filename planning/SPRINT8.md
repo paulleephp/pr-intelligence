@@ -242,7 +242,7 @@ Where PR Intelligence differs from LLM review bots. Four short points in one ban
 - **Blank lines after early returns (CODER.md; user, 2026-12-29):** add the 4 missing ones in `first-use.ts` (lines 13, 16, 49 on `release-0.8.0`) and `code.ts` (line 32), found by banh-mi after #289 had merged.
 - **Name for `firstUse`:** `firstNonImportMatch` (user, 2026-12-29; its comment covers the import fallback). #289 already renamed its internals (`matchOf` → `ruleMatchFn`, `closingIndex` → `getMultiLineImportEnd`, 63e272f and 56fed0c).
 
-## S8-C14. Frontend code names: "llm" instead of "Claude" (takoyaki, kimchi for tests; S–M); asked by the user, 2026-12-29 — after #291 (S7-T4) merges
+## S8-C14. Frontend code names: "llm" instead of "Claude" (takoyaki, kimchi for tests; S–M); asked by the user, 2026-12-29 — **merged (#295, 2026-12-30)**
 **Why:** code names should say what the code does (prompt an LLM), not name one product. The user's choices (2026-12-29): **frontend only**, a follow-up after #291 (#291 stays as it is), and the word **"llm"**. No behaviour or copy change.
 - **Renames:**
   - `app/components/ask-claude/` → `app/components/llm/`
