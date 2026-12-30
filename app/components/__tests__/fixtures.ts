@@ -1,4 +1,5 @@
 import { mockPRMetadataSuccess } from '@/app/__tests__/fixtures'
+import { FAKE as MOCK_SECRETS } from '@/lib/__tests__/fixtures/rules'
 import { analyzeDiff, summarizePr } from '@/lib/diff/core'
 import { buildAskClaude, toPreview } from '@/lib/llm/ask-claude'
 import type { ChangedFile, PRAnalysisResponse } from '@/lib/types/pr/metadata'
@@ -46,7 +47,8 @@ const changed = (
 
 /** One file per severity level, plus one clean file. */
 export const FILES = {
-  critical: changed('src/config.ts', '+const github_token = "abcd1234";', {
+  // R03 reports token formats only since S8-C12, so the name holds a real-looking token.
+  critical: changed('src/config.ts', `+const github_token = "${MOCK_SECRETS.ghp}";`, {
     additions: 10,
     deletions: 2,
   }),
@@ -57,7 +59,7 @@ export const FILES = {
     deletions: 0,
   }),
   // R01 (auth path), low since S7-T25. A Config file, as vite.config.ts was before.
-  low: changed('auth.config.ts', '+  base: "/",', { additions: 1, deletions: 0 }),
+  low: changed('auth.config.ts', `+  base: "/",`, { additions: 1, deletions: 0 }),
   // Scanned (JS/TS) with no finding. Was README.md until S7-T22, when non-JS/TS files stopped
   // being scanned.
   clean: changed('docs/example.ts', '+export const a = 1', {
@@ -93,7 +95,7 @@ export const UNSCANNED = {
     patch: '',
   },
   /** Not JS or TS, so not scanned (S7-T22), and on the files-to-review list as a dependency file. */
-  notJsTs: changed('package.json', '+    "zod": "^3.22.0",', { additions: 1, deletions: 0 }),
+  notJsTs: changed('package.json', `+    "zod": "^3.22.0",`, { additions: 1, deletions: 0 }),
   /** No patch, but a path rule still fires (R08, low since S7-T25). Was a deleted migration (R004) before S7-T22. */
   deletedSecurity: {
     filename: 'src/security/legacy.ts',

@@ -1,13 +1,13 @@
-// S8-C4: what R03 finds in test and fixture files, line by line. The value half is what R03
-// reports there today (S7.2-T24); the name half is what it skips there, found by running the
-// same line as if the file weren't a test. Nothing here changes the rule.
+// S8-C4: what R03's checks find in test and fixture files, line by line. The value half is a token
+// format, which R03 reports; the name half is what only the secret-sounding-name checks match,
+// which R03 doesn't report in any file since S8-C12 ("Ask Claude" still holds it back). Nothing
+// here changes the rule.
 
 import { JS_TS_FILE_PATTERN } from '@/lib/diff/regex/file'
-import { getSecretsReport } from '@/lib/diff/secret'
+import { findFirstTokenOrNameSecret, getSecretsReport } from '@/lib/diff/secret'
 import { parsePatch } from '@/lib/diff/util/parse-patch'
 import { isTestPath } from '@/lib/diff/util/test-path'
 import type { DiffHunks } from '@/lib/types/diff/hunk'
-import type { Pattern } from '@/lib/types/diff/pattern'
 
 /** A changed file as GitHub's listFiles gives it; a file with no patch (binary, too big) is skipped. */
 export type SourceFile = { filename: string; patch?: string }
@@ -34,17 +34,8 @@ export type LineFinding = {
 
 export const CODE_LIMIT = 300
 
-/** The same file outside any test path, with the same extension, so only the test check differs. */
-export const shadowPath = (filename: string): string => {
-  const name = filename.split('/').at(-1) ?? filename
-  return `shadow/${name.replace(/\.(?:test|spec)\./i, '.')}`
-}
-
 export const isScannedTestFile = ({ filename, patch }: SourceFile): boolean =>
   Boolean(patch) && JS_TS_FILE_PATTERN.test(filename) && isTestPath(filename)
-
-const findingsOf = (report: ReturnType<typeof getSecretsReport>): Pattern[] =>
-  [report.secret, report.apiKey, report.password, report.ssh].filter((p): p is Pattern => !!p)
 
 // One added line at a time, so each line that matches is listed, not only a file's first.
 const lineHunks = (hunks: DiffHunks, index: number): DiffHunks => ({
@@ -55,14 +46,17 @@ const lineHunks = (hunks: DiffHunks, index: number): DiffHunks => ({
 })
 
 const scanLine = (hunks: DiffHunks, filename: string): { half: Half; message: string } | null => {
-  const [asTest] = findingsOf(getSecretsReport({ hunks, filename }))
-  if (asTest) return { half: 'value', message: asTest.message }
-  const [asSource] = findingsOf(getSecretsReport({ hunks, filename: shadowPath(filename) }))
-  return asSource ? { half: 'name', message: asSource.message } : null
+  const tokenSecret = getSecretsReport({ hunks, filename }).secret
+  if (tokenSecret) return { half: 'value', message: tokenSecret.message }
+
+  // R03 reports only token formats since S8-C12, so the name half is what the name checks match.
+  const nameSecret = findFirstTokenOrNameSecret(hunks, filename)
+  return nameSecret ? { half: 'name', message: nameSecret.message } : null
 }
 
 export const scanFile = (pr: Omit<SourcePr, 'files'>, file: SourceFile): LineFinding[] => {
   if (!isScannedTestFile(file)) return []
+
   const hunks = parsePatch(file.patch ?? '')
   const findings: LineFinding[] = []
   for (const index of hunks.added.keys()) {

@@ -1,0 +1,14 @@
+{
+  "id": "clean-openai-lookalike",
+  "description": "Adds skeleton class names that start with sk-",
+  "source": "realistic, written for S8-C12",
+  "expected": [],
+  "notes": "Short sk- strings are not OpenAI keys.",
+  "files": [
+    {
+      "filename": "src/ui/skeleton.ts",
+      "status": "modified",
+      "patch": "@@ -1,0 +1,1 @@\n+export const SKELETON = 'sk-button sk-card sk-avatar'"
+    }
+  ]
+}

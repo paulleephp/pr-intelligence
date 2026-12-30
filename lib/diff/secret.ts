@@ -22,7 +22,6 @@ import {
 } from './util/format-data'
 import { splitCamelCase } from './util/split-camel-case'
 import { stripTrailingComment } from './util/strip-comment'
-import { isTestPath } from './util/test-path'
 
 const dataFnMap: Record<SecretScanType, GetHandlerFn> = {
   secret: getSecretFoundData,
@@ -33,45 +32,55 @@ const dataFnMap: Record<SecretScanType, GetHandlerFn> = {
 
 const SECRET_SCAN_ORDER: readonly SecretScanType[] = ['secret', 'apiKey', 'password', 'ssh']
 
-// In a test or fixture file, a secret-sounding name with a quoted value is almost always a dummy,
-// so only the value rules run there: a real token's format, such as `ghp_` or a private key
-// header, is worth flagging wherever it's committed (S7.2-T24, the user, 2026-12-25).
-export const getSecretsReport = ({ hunks, filename }: GetSecretReportArg): SecretAnalysis => {
-  const claimedLines = new Set<number>()
-  const valuesOnly = isTestPath(filename)
-  const results = {} as Record<SecretScanType, Pattern | null>
+/**
+ * R03's finding for a file: a known token format only (the value rules), in any file (S8-C12,
+ * the user, 2026-12-29). The secret-sounding-name checks gave most of R03's false alarms, so
+ * they serve only "Ask Claude"'s scan (hasAnySecret). The name-check fields stay null.
+ */
+export const getSecretsReport = ({ hunks, filename }: GetSecretReportArg): SecretAnalysis => ({
+  filename,
+  secret: detectSecrets(hunks, filename),
+  apiKey: null,
+  password: null,
+  ssh: null,
+})
+
+/** The token formats on the added lines, outside comments: R03's check. */
+export const detectSecrets = (hunks: DiffHunks, filename: string): Pattern | null =>
+  detectRiskyPatterns({ hunks, filename, type: 'secret', valuesOnly: true })
+
+/**
+ * The first match of every check, the secret-sounding names included, as R03 found secrets before
+ * S8-C12. Not an R03 finding: "Ask Claude" holds back what it matches (hasAnySecret), and the
+ * r007 eval lists it (scripts/ai-eval/r007). With `withComments`, comment lines count too.
+ */
+export const findFirstTokenOrNameSecret = (
+  hunks: DiffHunks,
+  filename: string,
+  withComments = false,
+): Pattern | null => {
   for (const type of SECRET_SCAN_ORDER) {
-    const scans = !valuesOnly || type === 'secret'
-    results[type] = scans
-      ? detectRiskyPatterns({ hunks, filename, type, claimedLines, valuesOnly })
-      : null
+    const found = detectRiskyPatterns({ hunks, filename, type, withComments })
+    if (found) {
+      return found
+    }
   }
-  return { filename, ...results }
+  return null
 }
 
-export const detectSecrets = (hunks: DiffHunks, filename: string): Pattern | null =>
-  detectRiskyPatterns({ hunks, filename, type: 'secret' })
-
-export const detectAPIKeys = (hunks: DiffHunks, filename: string): Pattern | null =>
-  detectRiskyPatterns({ hunks, filename, type: 'apiKey' })
-
-export const detectPasswords = (hunks: DiffHunks, filename: string): Pattern | null =>
-  detectRiskyPatterns({ hunks, filename, type: 'password' })
-
-export const detectSSHKeys = (hunks: DiffHunks, filename: string): Pattern | null =>
-  detectRiskyPatterns({ hunks, filename, type: 'ssh' })
-
-/** "Ask Claude" (S7-T1): whether any scan matches an added line, comment lines included. */
+/**
+ * "Ask Claude" (S7-T1): whether any check matches an added line, comment lines included. Unlike
+ * R03, it keeps the secret-sounding-name checks (S8-C12), so nothing more reaches Claude.
+ */
 export const hasAnySecret = (hunks: DiffHunks, filename: string): boolean =>
-  SECRET_SCAN_ORDER.some(
-    (type) => detectRiskyPatterns({ hunks, filename, type, withComments: true }) !== null,
-  )
+  findFirstTokenOrNameSecret(hunks, filename, true) !== null
 
 const findNameMatch = ({ code, type }: SecretLineContext): string | null => {
   const assignedNames = findAssignedNames(code)
   const rules = type === 'secret' ? SECRET_NAME_RULES : KEYWORD_RULES[type]
   const rule = rules.find((nameRule) => assignedNames.some(nameRule.matches))
   if (rule) return rule.name
+
   const isGenericSecret = type === 'secret' && GENERIC_SECRET_RULE.regex.test(code)
   return isGenericSecret ? GENERIC_SECRET_RULE.name : null
 }
@@ -86,6 +95,7 @@ const findMatch = (context: SecretLineContext): string | null => {
   if (valueMatch || context.valuesOnly) {
     return valueMatch
   }
+
   const nameLine = splitCamelCase(context.code)
   return LOW_RISK_LINE.test(nameLine) ? null : findNameMatch({ ...context, code: nameLine })
 }

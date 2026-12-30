@@ -6,7 +6,9 @@ import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
 import { BINARY_PATCH } from './fixtures/diff'
-import { analyzedRuleIds, FAKE, file } from './fixtures/rules'
+import { analyzedRuleIds, file, FAKE as MOCK_SECRETS } from './fixtures/rules'
+
+const { awsAccessKey, awsSecret, ghp, jwt, privateKey, stripeLive } = MOCK_SECRETS
 
 // Scope decision (2026-11-22): the code-pattern rules are written for JS/TS syntax, so analyzeDiff
 // only runs them on JS/TS files. The gate is in analyzeDiff, so these go through it.
@@ -32,8 +34,8 @@ describe('code-pattern rules run on JS/TS files only', () => {
     '+await bcrypt.hash(pw, 10);', // R07
     '+window.location.href = next;', // R09
     '+eval(x);', // R10
-    "+const url = '/a?client_id=x&state=one';", // R11
-    "+db.query('DELETE FROM t WHERE id = ' + id);", // R12
+    `+const url = '/a?client_id=x&state=one';`, // R11
+    `+db.query('DELETE FROM t WHERE id = ' + id);`, // R12
     '+opts.rejectUnauthorized = false;', // R13
     '+const claims = jwt.decode(token);', // R14
     '+const token = Math.random().toString(36);', // R15
@@ -105,27 +107,27 @@ describe('every rule runs on JS/TS files only (S7-T22)', () => {
   // R03 lines that were flagged before S7-T22.
   it.each([
     ['.env', 'DB_PASSWORD=supersecret'],
-    ['.env.production', `AWS_SECRET_ACCESS_KEY=${FAKE.awsSecret}`],
-    ['.env', `AUTH_TOKEN=${FAKE.jwt}`],
+    ['.env.production', `AWS_SECRET_ACCESS_KEY=${awsSecret}`],
+    ['.env', `AUTH_TOKEN=${jwt}`],
     ['config/app.yml', '  password: hunter2xyz'],
-    ['config/app.yml', `access_token: "${FAKE.jwt}"`],
-    ['.github/workflows/ci.yml', `          GITHUB_TOKEN: ${FAKE.ghp}`],
-    ['k8s/app.yaml', `        value: ${FAKE.awsAccessKey}`],
-    ['deploy.sh', 'export DB_PASSWORD="hunter2xyz"'],
-    ['config/app.json', '  "client_secret": "abcd1234",'],
+    ['config/app.yml', `access_token: "${jwt}"`],
+    ['.github/workflows/ci.yml', `          GITHUB_TOKEN: ${ghp}`],
+    ['k8s/app.yaml', `        value: ${awsAccessKey}`],
+    ['deploy.sh', `export DB_PASSWORD="hunter2xyz"`],
+    ['config/app.json', `  "client_secret": "abcd1234",`],
     ['config/app.ini', 'password = hunter2xyz'],
-    ['Dockerfile', `ENV AWS_ACCESS_KEY_ID=${FAKE.awsAccessKey}`],
-    ['README.md', `* token: ${FAKE.ghp}`],
-    ['keys/id.pem', FAKE.privateKey('RSA ')],
+    ['Dockerfile', `ENV AWS_ACCESS_KEY_ID=${awsAccessKey}`],
+    ['README.md', `* token: ${ghp}`],
+    ['keys/id.pem', privateKey('RSA ')],
   ])('gives no R03 for %s: %s', (filename, line) => {
     expect(analysisOf(filename, `+${line}`).aggregate.findings).toEqual([])
   })
 
   // Token formats and quoted secrets are still found in JS/TS (rules.R03.formats.test.ts).
   it.each([
-    ['src/a.ts', `const k = "${FAKE.ghp}";`],
-    ['src/a.js', `const k = '${FAKE.awsAccessKey}';`],
-    ['src/config.mjs', 'export const DB_PASSWORD = "supersecret";'],
+    ['src/a.ts', `const k = "${ghp}";`],
+    ['src/a.js', `const k = '${awsAccessKey}';`],
+    ['src/config.mjs', `export const STRIPE_KEY = "${stripeLive}";`],
   ])('still gives R03 for %s: %s', (filename, line) => {
     expect(analysisOf(filename, `+${line}`).aggregate.findings.map((p) => p.ruleId)).toEqual([
       'R03',

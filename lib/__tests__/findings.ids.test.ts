@@ -13,18 +13,18 @@ import { parsePatch } from '@/lib/diff/util/parse-patch'
 import type { Pattern } from '@/lib/types/diff/pattern'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
 import { patchLines } from './fixtures/diff'
-import { FAKE, file } from './fixtures/rules'
+import { file, FAKE as MOCK_SECRETS } from './fixtures/rules'
 
 /** One R03 finding of each kind (secret, apiKey, password, ssh) on lines 2 to 5. */
 const FOUR_SECRETS = file({
   filename: 'src/config.ts',
   patch: patchLines(
     '@@ -1,2 +1,6 @@',
-    " import { env } from './env';",
-    `+const github_token = "${FAKE.ghp}";`,
-    '+const api_key = "abcd1234efgh5678";',
-    '+const db_password = "hunter2";',
-    '+const ssh_private_key = "abcd1234efgh5678";',
+    ` import { env } from './env';`,
+    `+const github_token = "${MOCK_SECRETS.ghp}";`,
+    `+const api_key = "abcd1234efgh5678";`,
+    `+const db_password = "hunter2";`,
+    `+const ssh_private_key = "abcd1234efgh5678";`,
     ' export {};',
   ),
 })
@@ -56,17 +56,13 @@ const MIXED: ChangedFile[] = [
 const idsOf = (...files: ChangedFile[]) => analyzeDiff(files).aggregate.findings.map((f) => f.id)
 
 describe('finding ids', () => {
-  // Decided 2026-11-24 (PR #21): R03 gets lines, because one file can have four R03 findings.
-  it('gives the four R03 findings in one file four different ids', () => {
-    expect(idsOf(FOUR_SECRETS)).toEqual([
-      'R03:src/config.ts:2',
-      'R03:src/config.ts:3',
-      'R03:src/config.ts:4',
-      'R03:src/config.ts:5',
-    ])
+  // Decided 2026-11-24 (PR #21): R03 ids have lines. Since S8-C12 R03 runs the token formats only,
+  // so a file has one R03 finding, at the token's line; the three name-only lines give none.
+  it(`gives a file's one R03 finding the line of its token`, () => {
+    expect(idsOf(FOUR_SECRETS)).toEqual(['R03:src/config.ts:2'])
   })
 
-  it("builds every id from the finding's rule, file and line", () => {
+  it(`builds every id from the finding's rule, file and line`, () => {
     const { findings } = analyzeDiff(MIXED).aggregate
 
     expect(findings.length).toBeGreaterThan(8)
@@ -99,6 +95,7 @@ describe('finding ids', () => {
     const perFile = MIXED.flatMap(({ filename, status, patch }) => {
       const category = getCategoryReport({ filename, status }).category
       if (!patch) return category
+
       const hunks = parsePatch(patch)
       return [
         ...category,

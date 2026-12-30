@@ -3,29 +3,32 @@
  * added line, so a secret that starts after character 300 isn't found (docs/KNOWN-LIMITATIONS.md).
  * A quoted value ends at its closing quote or at the end of the cut line. Code: lib/diff/secret.ts,
  * lib/diff/constants/secret/line-filters.ts (the 300-character cut) and literals.ts (quoted
- * values). The rest of R03 is in rules.R03.*.test.ts.
+ * values). The rest of R03 is in rules.R03.*.test.ts. Since S8-C12 a name gives no R03 finding:
+ * these checks serve only "Ask Claude"'s scan, so the tests here run them through
+ * findFirstTokenOrNameSecret (getSecretsOutsideComments). "flags" means that scan finds it.
  */
 import { describe, expect, it } from 'vitest'
-import { getSecretsReport } from '@/lib/diff/secret'
+import { findFirstTokenOrNameSecret, getSecretsReport } from '@/lib/diff/secret'
 import { parsePatch } from '@/lib/diff/util/parse-patch'
-import { FAKE, secretFindings } from './fixtures/rules'
+import { getSecretsOutsideComments, FAKE as MOCK_SECRETS } from './fixtures/rules'
+
+const { awsAccessKey, ghp, jwt, privateKey } = MOCK_SECRETS
 
 /** [ruleId, severity, message] of each R03 finding for one added line. */
 const found = (line: string, filename = 'src/a.ts') =>
-  secretFindings(line, filename).map((p) => [p.ruleId, p.severity, p.message])
+  getSecretsOutsideComments(line, filename).map((p) => [p.ruleId, p.severity, p.message])
 
 const finding = (message: string) => ['R03', 'critical', message]
 const PASSWORD = 'Potential password detected: password'
 const API_KEY = 'Potential API key detected: api_key'
-const JWT =
-  "JWT found: check whether it's a secret. Public keys, such as a Supabase anon key, are fine."
+const JWT = `JWT found: check whether it's a secret. Public keys, such as a Supabase anon key, are fine.`
 
 /** 300 characters of code, so whatever comes after it starts past character 300. */
 const PADDING = `const banner = "${'y'.repeat(282)}";`
 
 /** A line of `length` characters ending in `password = "abcd`, the shortest value that counts. */
 const passwordEndingAt = (length: number) => {
-  const tail = '; const password = "abcd'
+  const tail = `; const password = "abcd`
   return `const banner = "${'y'.repeat(length - tail.length - 17)}"${tail}`
 }
 
@@ -39,16 +42,19 @@ describe('R03 - long lines (P5)', () => {
     )
     const start = performance.now()
 
+    // The name rules run only in "Ask Claude"'s scan since S8-C12 (findFirstTokenOrNameSecret).
     for (const line of lines) {
-      getSecretsReport({ hunks: parsePatch(`@@ -0,0 +1 @@\n+${line}`), filename: 'src/a.ts' })
+      const hunks = parsePatch(`@@ -0,0 +1 @@\n+${line}`)
+      getSecretsReport({ hunks, filename: 'src/a.ts' })
+      findFirstTokenOrNameSecret(hunks, 'src/a.ts', true)
       const elapsed = performance.now() - start
       expect(elapsed, `after ${line.length} chars`).toBeLessThan(1_000)
     }
   })
 
   describe('still flags a secret near the start of a line over 300 characters', () => {
-    const serviceAccount = `{"type": "service_account", "project_id": "acme-prod", "private_key": "${FAKE.privateKey('')}\\nMIIEv${'A'.repeat(1_600)}\\n", "client_email": "deploy@acme-prod.iam.gserviceaccount.com"}`
-    const longJwt = FAKE.jwt + 'x'.repeat(400)
+    const serviceAccount = `{"type": "service_account", "project_id": "acme-prod", "private_key": "${privateKey('')}\\nMIIEv${'A'.repeat(1_600)}\\n", "client_email": "deploy@acme-prod.iam.gserviceaccount.com"}`
+    const longJwt = jwt + 'x'.repeat(400)
 
     it.each([
       [
@@ -72,17 +78,13 @@ describe('R03 - long lines (P5)', () => {
   })
 
   const SECRETS = [
-    ['a GitHub token', `const t = "${FAKE.ghp}";`, 'Potential secret detected: GITHUB_TOKEN'],
-    [
-      'an AWS key',
-      `const k = "${FAKE.awsAccessKey}";`,
-      'Potential secret detected: AWS_ACCESS_KEY',
-    ],
-    ['a JWT', `const t = "${FAKE.jwt}";`, JWT],
-    ['a password', 'const password = "hunter2xyz";', PASSWORD],
+    ['a GitHub token', `const t = "${ghp}";`, 'Potential secret detected: GITHUB_TOKEN'],
+    ['an AWS key', `const k = "${awsAccessKey}";`, 'Potential secret detected: AWS_ACCESS_KEY'],
+    ['a JWT', `const t = "${jwt}";`, JWT],
+    ['a password', `const password = "hunter2xyz";`, PASSWORD],
   ]
 
-  it.each(SECRETS)("doesn't flag %s that starts after character 300: %s", (_, secret) => {
+  it.each(SECRETS)(`doesn't flag %s that starts after character 300: %s`, (_, secret) => {
     expect(found(`${PADDING} ${secret}`)).toEqual([])
   })
 
@@ -103,12 +105,12 @@ describe('R03 - long lines (P5)', () => {
 describe('R03 - a quoted value may end at the end of the line (P5)', () => {
   // Accepted by the user ("human review finds it easily"): e.g. the first line of a multi-line
   // template literal.
-  it('flags an unclosed quote: const password = "abcdefg', () => {
-    expect(found('const password = "abcdefg')).toEqual([finding(PASSWORD)])
+  it(`flags an unclosed quote: const password = "abcdefg`, () => {
+    expect(found(`const password = "abcdefg`)).toEqual([finding(PASSWORD)])
   })
 
-  it.each([['{ email: "", password: "" }'], ['const password = "abc']])(
-    "doesn't flag %s, a value under 4 characters",
+  it.each([[`{ email: "", password: "" }`], [`const password = "abc`]])(
+    `doesn't flag %s, a value under 4 characters`,
     (line) => {
       expect(found(line)).toEqual([])
     },
