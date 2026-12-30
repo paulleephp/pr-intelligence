@@ -14,7 +14,7 @@ import {
   IDENTIFIER_ASSIGNMENT,
   UNSAFE_NAVIGATION_PATTERNS,
 } from './regex/navigation'
-import { firstUse as firstNonImportMatch } from './util/first-use'
+import { firstNonImportMatch } from './util/first-non-import-match'
 import { buildFindingObject } from './util/regex-finding'
 
 const hasSource = (value: string): boolean =>

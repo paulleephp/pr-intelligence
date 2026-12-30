@@ -5,12 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
-import {
-  file,
-  getSecretFindings,
-  getSecretsOutsideComments,
-  FAKE as MOCK_SECRETS,
-} from './fixtures/rules'
+import { file, getSecretFindings, getSecretsOutsideComments, MOCK_SECRETS } from './fixtures/rules'
 
 const { awsAccessKey, awsSessionKey, ghp, githubPat, jwt, privateKey, slackBot, stripeLive } =
   MOCK_SECRETS

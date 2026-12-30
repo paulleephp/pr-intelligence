@@ -4,16 +4,16 @@
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
-import { code, codeRuleIds, file } from './fixtures/rules'
+import { codeRuleIds, file, getCodeReportForPatch } from './fixtures/rules'
 
 // Scope decision (2026-11-23, SPRINT3-TASKS T4): R09 used to flag every fetch/axios/HTTP call and
 // document.createElement. Whether those are safe depends on guards a diff can't show, so R09 now
 // only flags writes to location, where a javascript: URL runs code in the user's browser.
 describe('R09 - unsafe navigation', () => {
   it.each([
-    '+window.location.href = params.get("next");',
+    `+window.location.href = params.get("next");`,
     '+location.assign(url);',
-    '+window.location = "javascript:alert(1)";',
+    `+window.location = "javascript:alert(1)";`,
     // biome-ignore lint/suspicious/noTemplateCurlyInString: diff text containing a JS template literal.
     '+window.location.href = `/users/${id}`;',
     '+window.location = nextUrl;',
@@ -29,30 +29,33 @@ describe('R09 - unsafe navigation', () => {
     '+parent.location.href = next;',
     '+globalThis.location.href = next;',
     '+window.parent.location.assign(next);',
-    '+window.location.href = "//evil.com";', // protocol-relative: goes to another site
+    `+window.location.href = "//evil.com";`, // protocol-relative: goes to another site
     String.raw`+window.location.href = "/\\evil.com";`, // browsers read /\ as // too
-    '+window.location.href = "/x" + q;',
-    '+window.location.href = "https://example.com/" + path;',
+    `+window.location.href = "/x" + q;`,
+    `+window.location.href = "https://example.com/" + path;`,
   ])('flags: %s', (patch) => {
-    expect(code(patch).unsafeNavigation).toMatchObject({ ruleId: 'R09', severity: 'high' })
+    expect(getCodeReportForPatch(patch).unsafeNavigation).toMatchObject({
+      ruleId: 'R09',
+      severity: 'high',
+    })
   })
 
   it.each([
-    '+window.location.href = "/login";',
-    '+location.href = "/login";',
-    '+window.location.href = "/login"; // after sign-out',
+    `+window.location.href = "/login";`,
+    `+location.href = "/login";`,
+    `+window.location.href = "/login"; // after sign-out`,
     '+window.location.href = `/static`;',
-    '+window.location.href = "./next";',
-    '+window.location.href = "../up";',
-    '+window.location.href = "?page=2";',
-    '+window.location.href = "#top";',
-    '+window.location.assign("https://example.com");',
+    `+window.location.href = "./next";`,
+    `+window.location.href = "../up";`,
+    `+window.location.href = "?page=2";`,
+    `+window.location.href = "#top";`,
+    `+window.location.assign("https://example.com");`,
   ])('does not flag a fixed relative or http(s) target: %s', (patch) => {
     expect(codeRuleIds(patch)).not.toContain('R09')
   })
 
   it.each([
-    '+if (window.location.pathname === "/") {',
+    `+if (window.location.pathname === "/") {`,
     '+if (window.location.href == prev) {',
     '+if (window.location !== prev) {',
     '+const { search } = window.location;',
@@ -66,7 +69,7 @@ describe('R09 - unsafe navigation', () => {
     '+this.location.assign(x);',
     '+router.location.href = x;',
     '+foo.parent.location = x;',
-  ])("does not flag another object's location: %s", (patch) => {
+  ])(`does not flag another object's location: %s`, (patch) => {
     expect(codeRuleIds(patch)).not.toContain('R09')
   })
 
@@ -86,7 +89,7 @@ describe('R09 - unsafe navigation', () => {
     '+const { data } = await axios.get(url);',
     '+https.get(url, cb);',
     '+const r = request(options);',
-    '+const el = document.createElement("div");',
+    `+const el = document.createElement("div");`,
   ])('no longer flags network calls or createElement: %s', (patch) => {
     expect(codeRuleIds(patch)).not.toContain('R09')
   })
@@ -100,12 +103,14 @@ describe('R09 - unsafe navigation', () => {
   })
 
   it('puts the matched write in the message and the full line in evidence', () => {
-    const finding = code('+  window.location.href = params.get("next");').unsafeNavigation
+    const finding = getCodeReportForPatch(
+      `+  window.location.href = params.get("next");`,
+    ).unsafeNavigation
 
     expect(finding?.message).toBe(
-      'Unsafe navigation: window.location assigned from a dynamic value in src/a.ts: "window.location.href ="',
+      `Unsafe navigation: window.location assigned from a dynamic value in src/a.ts: "window.location.href ="`,
     )
-    expect(finding?.evidence).toBe('window.location.href = params.get("next");')
+    expect(finding?.evidence).toBe(`window.location.href = params.get("next");`)
   })
 
   it('is reported through analyzeDiff into the aggregate as high', () => {

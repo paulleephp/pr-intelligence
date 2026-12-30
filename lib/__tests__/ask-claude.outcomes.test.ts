@@ -8,7 +8,7 @@ import { toPreview } from '@/lib/llm/ask-claude'
 import { OUTCOMES, RULE_OUTCOMES } from '@/lib/llm/outcomes'
 import { ASK_CLAUDE_OUTCOMES } from '@/lib/types/llm/ask-claude'
 import { added, ask, file, finding, outcomes, promptOf, requestOf } from './fixtures/ask-claude'
-import { FAKE } from './fixtures/rules'
+import { MOCK_SECRETS } from './fixtures/rules'
 
 const redirect = (name: string, lines = 1) =>
   file(name, added(Array.from({ length: lines }, (_, i) => `window.location.href = next${i}`)))
@@ -55,7 +55,7 @@ describe('buildAskClaude outcomes', () => {
   // The one outcome left: a secret in a comment by the line (more in the security tests).
   it('has a fixture for every outcome', () => {
     const withSecret = ask(
-      [file('src/a.ts', added(['window.location.href = next', `// ${FAKE.ghp}`]))],
+      [file('src/a.ts', added(['window.location.href = next', `// ${MOCK_SECRETS.ghp}`]))],
       [finding('R09', 'src/a.ts', 1)],
     )
     const seen = new Set([
