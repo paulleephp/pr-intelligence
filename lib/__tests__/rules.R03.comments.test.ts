@@ -5,15 +5,17 @@
  * scanned (S7-T22): a comment starts with `//`, and a line starting with `/*` or `*` is a block
  * comment. Code: removeComments in lib/diff/secret.ts and lib/diff/util/strip-comment.ts. How
  * a trailing comment affects the low-risk filter: rules.R03.skips.test.ts.
- * Since S8-C12 a name gives no R03 finding: these checks serve only "Ask Claude"'s scan, so the
- * tests here run them through detectAnySecret (getLeftOutSecrets). "flags" means that scan finds it.
+ * Since S8-C12 a name gives no R03 finding, so the name tests here run every check through
+ * detectAnySecret (getTokenOrNameSecrets), which skips comments the same way. "Ask Claude" doesn't:
+ * its scan (hasAnySecret) reads comment lines too and leaves out a secret found there
+ * (llm.secret-scan.test.ts).
  */
 import { describe, expect, it } from 'vitest'
-import { FAKE as FAKE_SECRETS, getLeftOutSecrets } from './fixtures/rules'
+import { FAKE as FAKE_SECRETS, getTokenOrNameSecrets } from './fixtures/rules'
 
 /** Messages of the R03 findings for one added line. */
 const found = (line: string, filename = 'src/a.ts') =>
-  getLeftOutSecrets(line, filename).map((p) => p.message)
+  getTokenOrNameSecrets(line, filename).map((p) => p.message)
 
 describe('R03 - comments (P12)', () => {
   it.each([

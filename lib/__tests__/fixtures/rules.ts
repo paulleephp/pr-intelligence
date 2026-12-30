@@ -97,11 +97,12 @@ export const getSecretFindings = (line: string, filename = 'src/a.ts') =>
   )
 
 /**
- * What the secret checks find on one added line, the secret-sounding names included: since
- * S8-C12 not an R03 finding, but what "Ask Claude" leaves out of its prompt (detectAnySecret,
- * hasAnySecret). A list, like getSecretFindings: empty, or the first check's match.
+ * What every secret check finds on one added line: a token format, as R03 reports, or a
+ * secret-sounding name, which since S8-C12 is no R03 finding (detectAnySecret). Comment lines are
+ * skipped; "Ask Claude"'s own scan (hasAnySecret) reads them too. A list, like getSecretFindings:
+ * empty, or the first check's match.
  */
-export const getLeftOutSecrets = (line: string, filename = 'src/a.ts') => {
+export const getTokenOrNameSecrets = (line: string, filename = 'src/a.ts') => {
   const found = detectAnySecret(parsePatch(`@@ -0,0 +1 @@\n+${line}`), filename)
   return found ? [found] : []
 }

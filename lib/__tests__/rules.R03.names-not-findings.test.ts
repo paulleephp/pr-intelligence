@@ -8,7 +8,12 @@ import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
 import { getSecretsReport, hasAnySecret } from '@/lib/diff/secret'
 import { parsePatch } from '@/lib/diff/util/parse-patch'
-import { FAKE as FAKE_SECRETS, file, getLeftOutSecrets, getSecretFindings } from './fixtures/rules'
+import {
+  FAKE as FAKE_SECRETS,
+  file,
+  getSecretFindings,
+  getTokenOrNameSecrets,
+} from './fixtures/rules'
 
 const FILES = ['src/config.ts', 'src/__tests__/client.test.ts', 'src/fixtures/keys.ts']
 
@@ -32,7 +37,7 @@ describe('R03 - no finding from a name check (S8-C12)', () => {
     })
 
     it.each(NAME_ONLY)('still holds back %s from "Ask Claude"', (_, line) => {
-      expect(getLeftOutSecrets(line, filename)).toHaveLength(1)
+      expect(getTokenOrNameSecrets(line, filename)).toHaveLength(1)
       expect(hasAnySecret(added(line), filename)).toBe(true)
     })
   })

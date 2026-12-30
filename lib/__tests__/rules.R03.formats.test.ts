@@ -9,7 +9,12 @@ import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
 import { getSecretsReport } from '@/lib/diff/secret'
 import { parsePatch } from '@/lib/diff/util/parse-patch'
-import { FAKE as FAKE_SECRETS, file, getLeftOutSecrets, getSecretFindings } from './fixtures/rules'
+import {
+  FAKE as FAKE_SECRETS,
+  file,
+  getSecretFindings,
+  getTokenOrNameSecrets,
+} from './fixtures/rules'
 
 // S8-C12: R03 runs the token formats only, so a file has at most one R03 finding and the
 // name-check fields of the report stay empty. Before, each kind of check could add one.
@@ -78,7 +83,7 @@ describe('R03 - secret formats', () => {
       ],
     ])("doesn't flag %s, which only its name gives away", (_, line, name) => {
       expect(getSecretFindings(line, 'src/config.ts')).toEqual([])
-      expect(getLeftOutSecrets(line, 'src/config.ts')[0]?.message).toContain(name)
+      expect(getTokenOrNameSecrets(line, 'src/config.ts')[0]?.message).toContain(name)
     })
   })
 

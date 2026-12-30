@@ -9,8 +9,8 @@ import {
   codeRuleIds,
   FAKE as FAKE_SECRETS,
   FIXTURE_PATHS,
-  getLeftOutSecrets,
   getSecretFindings,
+  getTokenOrNameSecrets,
 } from './fixtures/rules'
 
 describe('R03 - low-risk line filter (test / mock / demo / example / todo / fixme)', () => {
@@ -21,7 +21,7 @@ describe('R03 - low-risk line filter (test / mock / demo / example / todo / fixm
       ["attestation_api_key (contains 'test')", 'attestation_api_key = "abc123def456"'],
       ["demographics_password (contains 'demo')", 'demographics_password = "hunter2"'],
     ])('still flags %s', (_, line) => {
-      expect(getLeftOutSecrets(line)).toHaveLength(1)
+      expect(getTokenOrNameSecrets(line)).toHaveLength(1)
     })
   })
 
@@ -33,7 +33,7 @@ describe('R03 - low-risk line filter (test / mock / demo / example / todo / fixm
       ['db_password: demo'],
       ['mock_api_key = "abc123"'],
     ])('skips %s', (line) => {
-      expect(getLeftOutSecrets(line)).toEqual([])
+      expect(getTokenOrNameSecrets(line)).toEqual([])
     })
   })
 
@@ -41,26 +41,28 @@ describe('R03 - low-risk line filter (test / mock / demo / example / todo / fixm
   it.each(['password = "hunter2" // TODO rotate', 'api_key = "a1b2c3d4e5f6" // FIXME move to env'])(
     'flags a real secret with a low-risk word only in a comment: %s',
     (line) => {
-      expect(getLeftOutSecrets(line)).toHaveLength(1)
+      expect(getTokenOrNameSecrets(line)).toHaveLength(1)
     },
   )
 })
 
 describe('R03 - low-risk filter and trailing comments', () => {
   it('still skips a line that is entirely a comment', () => {
-    expect(getLeftOutSecrets('// TODO: client_secret = "abcd1234"')).toEqual([])
+    expect(getTokenOrNameSecrets('// TODO: client_secret = "abcd1234"')).toEqual([])
   })
 
   it('still skips a low-risk word in the code part', () => {
-    expect(getLeftOutSecrets('const mock_secret = "abcd1234"; // real one is in vault')).toEqual([])
+    expect(
+      getTokenOrNameSecrets('const mock_secret = "abcd1234"; // real one is in vault'),
+    ).toEqual([])
   })
 
   it('flags a secret whose only low-risk word is in a trailing comment', () => {
-    expect(getLeftOutSecrets('client_secret = "abcd1234" // test fixture')).toHaveLength(1)
+    expect(getTokenOrNameSecrets('client_secret = "abcd1234" // test fixture')).toHaveLength(1)
   })
 
   it('does not mistake a quoted // for a comment', () => {
-    expect(getLeftOutSecrets('api_key = "abc //123def" // demo')).toHaveLength(1)
+    expect(getTokenOrNameSecrets('api_key = "abc //123def" // demo')).toHaveLength(1)
   })
 })
 
@@ -100,7 +102,7 @@ describe('R03 - test paths', () => {
     const line = 'client_secret = "abcd1234" // test fixture'
 
     expect(getSecretFindings(line, 'src/config.ts')).toEqual([])
-    expect(getLeftOutSecrets(line, 'src/config.ts')).toHaveLength(1)
+    expect(getTokenOrNameSecrets(line, 'src/config.ts')).toHaveLength(1)
   })
 
   // Fixtures also count as tests for file type and R05 (shared TEST_PATHS): see rules.R05.test.ts.

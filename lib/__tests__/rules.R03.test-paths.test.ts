@@ -5,7 +5,12 @@
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
-import { FAKE as FAKE_SECRETS, file, getLeftOutSecrets, getSecretFindings } from './fixtures/rules'
+import {
+  FAKE as FAKE_SECRETS,
+  file,
+  getSecretFindings,
+  getTokenOrNameSecrets,
+} from './fixtures/rules'
 
 const TEST_FILE = 'src/__tests__/client.test.ts'
 const FIXTURE_FILE = 'src/fixtures/keys.ts'
@@ -54,7 +59,7 @@ describe('R03 name checks in test paths and src/', () => {
   ])('report %s nowhere, in a test file or in src/ (S8-C12)', (_, line) => {
     expect(getSecretFindings(line, TEST_FILE)).toEqual([])
     expect(getSecretFindings(line, 'src/config.ts')).toEqual([])
-    expect(getLeftOutSecrets(line, 'src/config.ts')).toHaveLength(1)
+    expect(getTokenOrNameSecrets(line, 'src/config.ts')).toHaveLength(1)
   })
 
   // "test" before a digit counts as the placeholder word, so this is skipped in src/ as well.
