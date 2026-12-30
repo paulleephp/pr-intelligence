@@ -15,7 +15,7 @@ import {
   textMayHoldSecret,
 } from '@/lib/llm/secret-scan'
 import type { PatchLine } from '@/lib/types/llm/message'
-import { FAKE } from './fixtures/rules'
+import { FAKE as FAKE_SECRETS } from './fixtures/rules'
 
 const patchLine = (text: string): PatchLine => ({ text, marker: text[0], newLine: 1, hunk: 0 })
 
@@ -40,16 +40,16 @@ describe('codeOf', () => {
 
 describe('detectorsMatch', () => {
   it.each([
-    ['a token', `const id = '${FAKE.awsAccessKey}'`],
-    ['a line comment', `// old key ${FAKE.ghp}`],
-    ['a block comment line', ` * ${FAKE.slackBot}`],
+    ['a token', `const id = '${FAKE_SECRETS.awsAccessKey}'`],
+    ['a line comment', `// old key ${FAKE_SECRETS.ghp}`],
+    ['a block comment line', ` * ${FAKE_SECRETS.slackBot}`],
   ])('matches %s', (_, code) => {
     expect(detectorsMatch(['const a = 1', code], 'src/a.ts')).toBe(true)
   })
 
   // The detectors read 300 characters: past them, only the length check catches a key.
   it('misses a key past the scan limit, which mayHoldSecret still holds back', () => {
-    const lines = [`const pad = '${LONGEST_SCANNED}${FAKE.ghp}'`]
+    const lines = [`const pad = '${LONGEST_SCANNED}${FAKE_SECRETS.ghp}'`]
 
     expect(detectorsMatch(lines, 'src/a.ts')).toBe(false)
     expect(mayHoldSecret(lines, 'src/a.ts')).toBe(true)
@@ -62,7 +62,7 @@ describe('detectorsMatch', () => {
 
 describe('mayHoldSecret', () => {
   it('holds back a line a detector matches, or one too long to check', () => {
-    expect(mayHoldSecret([`const t = '${FAKE.ghp}'`], 'src/a.ts')).toBe(true)
+    expect(mayHoldSecret([`const t = '${FAKE_SECRETS.ghp}'`], 'src/a.ts')).toBe(true)
     expect(mayHoldSecret([TOO_LONG], 'src/a.ts')).toBe(true)
     expect(mayHoldSecret(['const a = 1', LONGEST_SCANNED], 'src/a.ts')).toBe(false)
   })
@@ -70,9 +70,9 @@ describe('mayHoldSecret', () => {
 
 describe('patchMayHoldSecret', () => {
   it.each([
-    ['an added line', `+const id = '${FAKE.awsAccessKey}'`],
-    ['a removed line', `-const token = '${FAKE.ghp}'`],
-    ['a context line', ` const key = '${FAKE.stripeLive}'`],
+    ['an added line', `+const id = '${FAKE_SECRETS.awsAccessKey}'`],
+    ['a removed line', `-const token = '${FAKE_SECRETS.ghp}'`],
+    ['a context line', ` const key = '${FAKE_SECRETS.stripeLive}'`],
     ['a 301-character line', `+${TOO_LONG}`],
   ])('holds back %s', (_, text) => {
     expect(patchMayHoldSecret([patchLine(' const a = 1'), patchLine(text)], 'src/a.ts')).toBe(true)
@@ -86,7 +86,9 @@ describe('patchMayHoldSecret', () => {
 
 describe('textMayHoldSecret', () => {
   it('scans every line of a text', () => {
-    expect(textMayHoldSecret(`Fixes the login\n\nUses ${FAKE.ghp} now`, 'pr.txt')).toBe(true)
+    expect(textMayHoldSecret(`Fixes the login\n\nUses ${FAKE_SECRETS.ghp} now`, 'pr.txt')).toBe(
+      true,
+    )
     expect(textMayHoldSecret('Fixes the login\n\nNo keys here', 'pr.txt')).toBe(false)
   })
 
@@ -99,15 +101,15 @@ describe('hasAnySecret', () => {
   const added = (lines: string[]) => ({ added: lines, removed: [], context: [] })
 
   it('matches a secret in a comment, which the rules skip on purpose', () => {
-    const comment = added([`// ${FAKE.ghp}`])
+    const comment = added([`// ${FAKE_SECRETS.ghp}`])
 
     expect(detectSecrets(comment, 'src/a.ts')).toBeNull()
     expect(hasAnySecret(comment, 'src/a.ts')).toBe(true)
   })
 
   it.each([
-    ['a token', `const t = '${FAKE.ghp}'`],
-    ['a private key', FAKE.privateKey('RSA ')],
+    ['a token', `const t = '${FAKE_SECRETS.ghp}'`],
+    ['a private key', FAKE_SECRETS.privateKey('RSA ')],
   ])('matches %s, as R03 does', (_, code) => {
     expect(hasAnySecret(added([code]), 'src/a.ts')).toBe(true)
   })
@@ -122,7 +124,7 @@ describe('hasAnySecret', () => {
   })
 
   it('reads only added lines', () => {
-    const removed = { added: [], removed: [`const t = '${FAKE.ghp}'`], context: [] }
+    const removed = { added: [], removed: [`const t = '${FAKE_SECRETS.ghp}'`], context: [] }
 
     expect(hasAnySecret(removed, 'src/a.ts')).toBe(false)
   })
