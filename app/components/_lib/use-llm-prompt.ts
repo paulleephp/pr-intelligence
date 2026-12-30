@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { fetchAskClaudePrompt } from '@/lib/api'
-import type { AskStatus, PromptState } from '@/types/ui/ask-claude'
+import type { AskStatus, PromptState } from '@/types/ui/llm'
 import type { PRReport } from '@/types/ui/report'
-import { buildDownloadJson, downloadFileName, isLongPrompt } from './ask-claude'
 import { copyText, downloadText } from './clipboard'
+import { buildDownloadJson, downloadFileName } from './llm-download'
+import { isLongPrompt } from './llm-view'
 
 /** How long "Copy for Claude" says "Copied" (D18). */
 export const COPIED_MS = 3000
 
-const FALLBACK_ERROR = "Couldn't get the prompt. Please try again."
+const FALLBACK_ERROR = `Couldn't get the prompt. Please try again.`
 
 type Loaded = Extract<PromptState, { kind: 'ready' | 'error' }>
 
@@ -20,16 +21,17 @@ const toError = (message: string | null): Loaded => ({
 const promptText = async (loading: Promise<Loaded>): Promise<string> => {
   const loaded = await loading
   if (loaded.kind === 'error') throw new Error(loaded.message)
+
   return loaded.prompt
 }
 
 /**
- * The "Ask Claude" panel's actions (S7-T4). The prompt is fetched once, when the dialog opens or a
+ * The LLM panel's actions (S7-T4). The prompt is fetched once, when the dialog opens or a
  * button needs it, so "Open Claude" can copy it and open the link during its own click (D33).
  * Whether it's too long for the link comes from the preview until the prompt arrives, then from
  * the prompt itself: the route fetches the PR again, and the PR may have changed in between.
  */
-export function useAskClaude(report: PRReport, previewLongPrompt: boolean) {
+export function useLlmPrompt(report: PRReport, previewLongPrompt: boolean) {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [prompt, setPrompt] = useState<PromptState>({ kind: 'idle' })
   const [status, setStatus] = useState<AskStatus>({ kind: 'idle' })
@@ -75,7 +77,7 @@ export function useAskClaude(report: PRReport, previewLongPrompt: boolean) {
 
   const closeDialog = useCallback(() => setDialogOpen(false), [])
 
-  // The link itself opens Claude; this copies the prompt in the same click and closes the dialog.
+  // The link itself opens the chat; this copies the prompt in the same click and closes the dialog.
   const confirm = useCallback(() => {
     setDialogOpen(false)
     if (prompt.kind !== 'ready') return
@@ -87,7 +89,7 @@ export function useAskClaude(report: PRReport, previewLongPrompt: boolean) {
     })
   }, [prompt])
 
-  const copyForClaude = useCallback(async () => {
+  const copyPrompt = useCallback(async () => {
     clearTimeout(copiedTimerRef.current)
     const loading = loadPrompt()
     const copied = await copyText(promptText(loading))
@@ -125,7 +127,7 @@ export function useAskClaude(report: PRReport, previewLongPrompt: boolean) {
     openDialog,
     closeDialog,
     confirm,
-    copyForClaude,
+    copyPrompt,
     downloadJson,
   }
 }
