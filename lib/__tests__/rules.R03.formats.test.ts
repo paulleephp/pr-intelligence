@@ -12,7 +12,7 @@ import { parsePatch } from '@/lib/diff/util/parse-patch'
 import {
   file,
   getSecretFindings,
-  getTokenOrNameSecrets,
+  getSecretsOutsideComments,
   FAKE as MOCK_SECRETS,
 } from './fixtures/rules'
 
@@ -83,7 +83,7 @@ describe('R03 - secret formats', () => {
       ],
     ])("doesn't flag %s, which only its name gives away", (_, line, name) => {
       expect(getSecretFindings(line, 'src/config.ts')).toEqual([])
-      expect(getTokenOrNameSecrets(line, 'src/config.ts')[0]?.message).toContain(name)
+      expect(getSecretsOutsideComments(line, 'src/config.ts')[0]?.message).toContain(name)
     })
   })
 

@@ -3,11 +3,11 @@
  * ASSIGNED_NAME): what the R03 name rules check. A type alias isn't a secret. The rules:
  * rules.R03.name-data.test.ts.
  * Since S8-C12 a name gives no R03 finding: these checks serve only "Ask Claude"'s scan, so the
- * tests here run them through detectAnySecret (getTokenOrNameSecrets). "flags" means that scan finds it.
+ * tests here run them through detectAnySecret (getSecretsOutsideComments). "flags" means that scan finds it.
  */
 import { describe, expect, it } from 'vitest'
 import { findAssignedNames } from '@/lib/diff/util/assigned-names'
-import { getTokenOrNameSecrets } from './fixtures/rules'
+import { getSecretsOutsideComments } from './fixtures/rules'
 
 const getVarNames = (line: string) => findAssignedNames(line).map(({ name }) => name)
 
@@ -73,7 +73,7 @@ describe('findAssignedNames', () => {
 
 describe('R03 on whole lines (S7-T23)', () => {
   const ruleNames = (line: string) =>
-    getTokenOrNameSecrets(line).map((finding) =>
+    getSecretsOutsideComments(line).map((finding) =>
       finding.message.replace('Potential secret detected: ', ''),
     )
 
@@ -91,7 +91,7 @@ describe('R03 on whole lines (S7-T23)', () => {
     'type GithubToken = "abcd1234" | "efgh5678";',
     'export type Password = "hunter2xyz";',
   ])("doesn't flag a type alias: %s", (line) => {
-    expect(getTokenOrNameSecrets(line)).toEqual([])
+    expect(getSecretsOutsideComments(line)).toEqual([])
   })
 
   it("doesn't flag slack_b.x_token as a Slack token", () => {

@@ -8,7 +8,7 @@ import { analyzeDiff } from '@/lib/diff/core'
 import {
   file,
   getSecretFindings,
-  getTokenOrNameSecrets,
+  getSecretsOutsideComments,
   FAKE as MOCK_SECRETS,
 } from './fixtures/rules'
 
@@ -59,7 +59,7 @@ describe('R03 name checks in test paths and src/', () => {
   ])('report %s nowhere, in a test file or in src/ (S8-C12)', (_, line) => {
     expect(getSecretFindings(line, TEST_FILE)).toEqual([])
     expect(getSecretFindings(line, 'src/config.ts')).toEqual([])
-    expect(getTokenOrNameSecrets(line, 'src/config.ts')).toHaveLength(1)
+    expect(getSecretsOutsideComments(line, 'src/config.ts')).toHaveLength(1)
   })
 
   // "test" before a digit counts as the placeholder word, so this is skipped in src/ as well.

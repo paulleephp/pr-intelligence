@@ -6,14 +6,14 @@
  * blocks are caught by their header (PRIVATE_KEY, rules.R03.formats.test.ts). How a keyword name
  * is matched: rules.R03.keyword-names.test.ts.
  * Since S8-C12 a name gives no R03 finding: these checks serve only "Ask Claude"'s scan, so the
- * tests here run them through detectAnySecret (getTokenOrNameSecrets). "flags" means that scan finds it.
+ * tests here run them through detectAnySecret (getSecretsOutsideComments). "flags" means that scan finds it.
  */
 import { describe, expect, it } from 'vitest'
-import { getTokenOrNameSecrets } from './fixtures/rules'
+import { getSecretsOutsideComments } from './fixtures/rules'
 
 /** [ruleId, severity, message] of each R03 finding for one added line. */
 const found = (line: string, filename = 'src/a.ts') =>
-  getTokenOrNameSecrets(line, filename).map((p) => [p.ruleId, p.severity, p.message])
+  getSecretsOutsideComments(line, filename).map((p) => [p.ruleId, p.severity, p.message])
 
 const SSH_FINDING = ['R03', 'critical', 'Potential SSH key detected']
 

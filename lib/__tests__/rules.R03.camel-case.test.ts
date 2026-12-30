@@ -5,17 +5,17 @@
  * scanned (S7-T22). Code: lib/diff/util/split-camel-case.ts and lib/diff/secret.ts. The rest of
  * R03 is in rules.R03.*.test.ts.
  * Since S8-C12 a name gives no R03 finding: these checks serve only "Ask Claude"'s scan, so the
- * tests here run them through detectAnySecret (getTokenOrNameSecrets). "flags" means that scan finds it.
+ * tests here run them through detectAnySecret (getSecretsOutsideComments). "flags" means that scan finds it.
  */
 import { describe, expect, it } from 'vitest'
 import { splitCamelCase } from '@/lib/diff/util/split-camel-case'
-import { getTokenOrNameSecrets } from './fixtures/rules'
+import { getSecretsOutsideComments } from './fixtures/rules'
 
 const VALUE = '"abcd1234efgh5678"'
 
 /** [severity, message] of each R03 finding for one added line. */
 const found = (line: string, filename = 'src/a.ts') =>
-  getTokenOrNameSecrets(line, filename).map((p) => [p.severity, p.message])
+  getSecretsOutsideComments(line, filename).map((p) => [p.severity, p.message])
 
 const secret = (name: string) => [['critical', `Potential secret detected: ${name}`]]
 

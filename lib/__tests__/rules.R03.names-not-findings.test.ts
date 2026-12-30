@@ -11,7 +11,7 @@ import { parsePatch } from '@/lib/diff/util/parse-patch'
 import {
   file,
   getSecretFindings,
-  getTokenOrNameSecrets,
+  getSecretsOutsideComments,
   FAKE as MOCK_SECRETS,
 } from './fixtures/rules'
 
@@ -37,7 +37,7 @@ describe('R03 - no finding from a name check (S8-C12)', () => {
     })
 
     it.each(NAME_ONLY)('still holds back %s from "Ask Claude"', (_, line) => {
-      expect(getTokenOrNameSecrets(line, filename)).toHaveLength(1)
+      expect(getSecretsOutsideComments(line, filename)).toHaveLength(1)
       expect(hasAnySecret(added(line), filename)).toBe(true)
     })
   })

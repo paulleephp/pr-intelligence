@@ -102,7 +102,7 @@ export const getSecretFindings = (line: string, filename = 'src/a.ts') =>
  * skipped; "Ask Claude"'s own scan (hasAnySecret) reads them too. A list, like getSecretFindings:
  * empty, or the first check's match.
  */
-export const getTokenOrNameSecrets = (line: string, filename = 'src/a.ts') => {
+export const getSecretsOutsideComments = (line: string, filename = 'src/a.ts') => {
   const found = detectAnySecret(parsePatch(`@@ -0,0 +1 @@\n+${line}`), filename)
   return found ? [found] : []
 }
