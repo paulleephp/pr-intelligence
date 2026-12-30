@@ -23,7 +23,11 @@ export const ASK_CLAUDE_MODES = ['findings', 'general-review'] as const
 export type AskClaudeMode = (typeof ASK_CLAUDE_MODES)[number]
 
 /** Why a general review leaves a file's patch out; the prompt says it in these words. */
-export const NOT_INCLUDED_REASONS = ['too large to fit', 'may hold a secret'] as const
+export const NOT_INCLUDED_REASONS = [
+  'too large to fit',
+  'may hold a secret',
+  'no patch from GitHub',
+] as const
 export type NotIncludedReason = (typeof NOT_INCLUDED_REASONS)[number]
 
 /** A file whose patch a general review left out, and why. */

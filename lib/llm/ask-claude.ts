@@ -92,10 +92,11 @@ const promptOrTooLarge = (request: PrRequest, findings: FindingEligibility[]): A
 const generalReviewOr = (
   pr: PrText,
   files: ChangedFile[],
+  secretFiles: Set<string>,
   findings: FindingEligibility[],
   heldBack: boolean,
 ): AskClaude => {
-  const review = buildGeneralReview(pr, files, heldBack)
+  const review = buildGeneralReview(pr, files, secretFiles, heldBack)
   if (!review) return { reason: 'nothing-eligible', findings }
 
   return { ...review, findings }
@@ -123,7 +124,9 @@ export const buildAskClaude = (
     ...outcomesOf(findings, decisions, marked, sent),
     ...wholePrOutcomes(wholePrRules),
   ]
-  if (sent.length === 0) return generalReviewOr(pr, sendableFiles, outcomes, findings.length > 0)
+  if (sent.length === 0) {
+    return generalReviewOr(pr, files, secretFiles, outcomes, findings.length > 0)
+  }
 
   return promptOrTooLarge(request, outcomes)
 }

@@ -1,8 +1,15 @@
 // "Ask Claude" for a PR with no finding that can be sent (S8-C18; the user, 2026-12-30): Claude
-// gets the PR's JS/TS files' whole patches for a general review. A patch that may hold a secret is
-// never sent. Over MAX_PROMPT_BYTES the prompt is filled up to the limit with whole patches, in
-// the PR's order, and a later smaller one may still fit. The prompt names every file left out.
-import type { NotIncludedFile, PromptMode, PromptSize } from '@/lib/types/llm/ask-claude'
+// gets the PR's JS/TS files' whole patches for a general review. A file with a secret finding, or
+// whose patch may hold one, is never sent. Over MAX_PROMPT_BYTES the prompt is filled up to the
+// limit with whole patches, in the PR's order, and a later smaller one may still fit. The prompt
+// names every file left out, and why: only the name of a file that may hold a secret (mochi,
+// 2026-12-30).
+import type {
+  NotIncludedFile,
+  NotIncludedReason,
+  PromptMode,
+  PromptSize,
+} from '@/lib/types/llm/ask-claude'
 import type { GeneralReviewRequest, PrFile, PrText, Snippet } from '@/lib/types/llm/message'
 import { MAX_PROMPT_BYTES } from './constants'
 import { changedFileList } from './other-files'
@@ -20,12 +27,17 @@ const MODE = 'general-review'
 
 const utf8 = new TextEncoder()
 
-// The files a general review may read: sendable JS/TS files with a patch, in the PR's order.
-const readableFiles = (files: PrFile[]): PrFile[] =>
-  files.filter(({ filename, patch }) => isSendableFile(filename) && Boolean(patch))
+// Why a sendable file can't be sent at all, or null when its patch may go in.
+const whyNotSendable = (
+  { filename, patch }: PrFile,
+  secretFiles: Set<string>,
+): NotIncludedReason | null => {
+  if (secretFiles.has(filename)) return 'may hold a secret'
 
-const fileMayHoldSecret = ({ filename, patch = '' }: PrFile): boolean =>
-  patchMayHoldSecret(toPatchLines(patch), filename)
+  if (!patch) return 'no patch from GitHub'
+
+  return patchMayHoldSecret(toPatchLines(patch), filename) ? 'may hold a secret' : null
+}
 
 const toPatch = ({ filename, patch = '' }: PrFile): Snippet => ({
   file: filename,
@@ -50,28 +62,28 @@ const smallestTrySize = (
 
 /**
  * The general-review prompt for a PR, or null when it has no patch that can be sent.
- * `heldBack`: the PR had findings, but none could be sent.
+ * `secretFiles`: the files with a secret finding. `heldBack`: the PR had findings, but none
+ * could be sent.
  */
 export const buildGeneralReview = (
   pr: PrText,
   files: PrFile[],
+  secretFiles: Set<string>,
   heldBack: boolean,
 ): GeneralReview | null => {
-  const readable = readableFiles(files)
-  const secretFiles = new Set(readable.filter(fileMayHoldSecret))
-  const candidates = readable.filter((file) => !secretFiles.has(file))
+  const sendable = files.filter(({ filename }) => isSendableFile(filename))
+  const unsendable = new Map(sendable.map((file) => [file, whyNotSendable(file, secretFiles)]))
+  const candidates = sendable.filter((file) => unsendable.get(file) === null)
   if (candidates.length === 0) return null
 
-  const changedFiles = changedFileList(files)
+  // A file with a secret finding isn't in the file list, as in the findings prompt.
+  const changedFiles = changedFileList(files.filter(({ filename }) => !secretFiles.has(filename)))
 
-  // Every readable file that isn't included is listed, in the PR's order, with why.
+  // Every sendable file that isn't included is listed, in the PR's order, with why.
   const notIncludedOf = (included: Set<PrFile>): NotIncludedFile[] =>
-    readable
+    sendable
       .filter((file) => !included.has(file))
-      .map((file) => ({
-        file: file.filename,
-        reason: secretFiles.has(file) ? 'may hold a secret' : 'too large to fit',
-      }))
+      .map((file) => ({ file: file.filename, reason: unsendable.get(file) ?? 'too large to fit' }))
 
   const promptFor = (included: Set<PrFile>): string => {
     const notIncluded = notIncludedOf(included)

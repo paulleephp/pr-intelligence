@@ -14,5 +14,6 @@ export const toPreview = (askClaude: AskClaude): AskClaudePreview => {
       ...(notIncluded && { notIncluded }),
     }
   }
+
   return { available: false, ...askClaude }
 }
