@@ -1,4 +1,5 @@
 import type { StatTileProps } from '@/types/ui/components'
+import { cn } from '../_lib/cn'
 import { INSET, LABEL } from '../_lib/surfaces'
 
 // Inline: on phones, label and value share a line, so the tile is shorter (D9).
@@ -11,10 +12,10 @@ export function StatTile({
   tone = 'text-primary',
   hint,
   inline,
-  className = '',
+  className,
 }: StatTileProps) {
   return (
-    <div className={`${inline ? INLINE_TILE : 'p-4'} ${INSET} ${className}`}>
+    <div className={cn(inline ? INLINE_TILE : 'p-4', INSET, className)}>
       <p className={LABEL}>{label}</p>
       <p
         className={`font-bold leading-[normal] tabular-nums ${inline ? INLINE_VALUE : 'mt-1 text-2xl'} ${tone}`}
