@@ -1,6 +1,7 @@
 /**
- * lib/rate-limit.ts (S6-T12, #91): the limit's value, how many visitors are counted, and which clock
- * is used. How the limit works is tested through the routes: app/__tests__/api-rate-limit.test.ts.
+ * server/lib/rate-limit.ts (S6-T12, #91): the limit's value, how many visitors are counted, and
+ * which clock is used. How the limit works is tested through the routes:
+ * server/__tests__/api-rate-limit.test.ts.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { RATE_LIMIT } from '@/lib/constants'
@@ -8,7 +9,7 @@ import { RATE_LIMIT } from '@/lib/constants'
 const MAX_VISITORS = 10_000
 
 // A fresh module per test: it keeps the counts.
-let countRequest: typeof import('@/lib/rate-limit').countRequest
+let countRequest: typeof import('@/server/lib/rate-limit').countRequest
 
 const useUp = (visitor: string) => {
   for (let i = 0; i < RATE_LIMIT.MAX_REQUESTS; i++) {
@@ -20,7 +21,7 @@ const useUp = (visitor: string) => {
 beforeEach(async () => {
   vi.useFakeTimers()
   vi.resetModules()
-  ;({ countRequest } = await import('@/lib/rate-limit'))
+  ;({ countRequest } = await import('@/server/lib/rate-limit'))
 })
 
 afterEach(() => {

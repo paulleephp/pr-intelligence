@@ -1,9 +1,9 @@
 /**
  * Schemas every endpoint shares: the { error } body of a failed response (lib/schemas/common.ts),
- * which lib/api.ts reads the message from, the finding shape (patternSchema, same file), and the
- * `url` query param (lib/schemas/request.ts), which the route handlers validate. Rules carried
- * over from the old hand-written guards (lib/api-guards.ts, replaced 2026-11-23) are marked
- * "(guard rule)". Per-endpoint response schemas are in schemas.<endpoint>.test.ts.
+ * which app/components/_lib/api.ts reads the message from, the finding shape (patternSchema, same
+ * file), and the `url` query param (lib/schemas/request.ts), which the route handlers validate.
+ * Rules carried over from the old hand-written guards (lib/api-guards.ts, replaced 2026-11-23) are
+ * marked "(guard rule)". Per-endpoint response schemas are in schemas.<endpoint>.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'

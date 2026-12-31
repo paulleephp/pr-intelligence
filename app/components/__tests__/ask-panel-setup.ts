@@ -1,6 +1,7 @@
 /**
  * Stubs for the "Ask Claude" panel's tests (S7-T5): the native dialog, the clipboard, the new tab
- * and the prompt route's answers. Each test file mocks '@/lib/api' itself (vi.mock is per file).
+ * and the prompt route's answers. Each test file mocks '@/app/components/_lib/api' itself (vi.mock
+ * is per file).
  */
 import { vi } from 'vitest'
 import type { AskClaudePromptResult } from '@/types/ui/api'

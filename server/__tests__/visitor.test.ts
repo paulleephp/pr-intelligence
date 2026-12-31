@@ -3,7 +3,7 @@
  * Caddy sets. Two requests with the same key share one limit.
  */
 import { describe, expect, it } from 'vitest'
-import { getVisitorKey } from '@/lib/visitor'
+import { getVisitorKey } from '@/server/lib/visitor'
 
 describe('getVisitorKey', () => {
   it('uses the whole IPv4 address', () => {

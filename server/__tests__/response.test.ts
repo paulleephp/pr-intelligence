@@ -8,7 +8,7 @@ import {
   rateLimitResponse,
   serverErrorResponse,
   successResponse,
-} from '@/lib/response'
+} from '@/server/lib/response'
 
 describe('Response Helpers', () => {
   describe('successResponse', () => {

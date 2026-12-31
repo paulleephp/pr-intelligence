@@ -1,8 +1,8 @@
 /**
  * GET /api/pr/analysis response: prAnalysisResponseSchema (lib/schemas/pr-analysis.ts), which
- * lib/api.ts validates the response with. Rules carried over from the old hand-written guards
- * (lib/api-guards.ts, replaced 2026-11-23) are marked "(guard rule)". How a failed parse reaches the
- * UI is in api.test.ts. The analysis, filesToReview and aggregate fields:
+ * app/components/_lib/api.ts validates the response with. Rules carried over from the old
+ * hand-written guards (lib/api-guards.ts, replaced 2026-11-23) are marked "(guard rule)". How a
+ * failed parse reaches the UI is in api.test.ts. The analysis, filesToReview and aggregate fields:
  * schemas.pr-analysis.analysis.test.ts.
  */
 import { describe, expect, it, vi } from 'vitest'
@@ -69,9 +69,10 @@ describe('prAnalysisResponseSchema', () => {
     expect(prAnalysisResponseSchema.safeParse(r).success).toBe(true)
   })
 
-  // lib/api.ts hands the UI parsed.data, and z.object drops keys it doesn't define: a field added to
-  // the route's output but not to the schema would never reach the UI. The input is exactly what
-  // the route sends: getFullPRAnalysis over ANALYSIS_FILES, with only Octokit mocked.
+  // app/components/_lib/api.ts hands the UI parsed.data, and z.object drops keys it doesn't define:
+  // a field added to the route's output but not to the schema would never reach the UI. The input
+  // is exactly what the route sends: getFullPRAnalysis over ANALYSIS_FILES, with only Octokit
+  // mocked.
   it('passes every field of a real /api/pr/analysis response through unchanged', async () => {
     serveFiles(ANALYSIS_FILES)
     const real = await getFullPRAnalysis('owner', 'repo', 1)
