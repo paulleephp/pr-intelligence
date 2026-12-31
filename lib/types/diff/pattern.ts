@@ -1,13 +1,5 @@
 export type PatternSeverity = 'low' | 'medium' | 'high' | 'critical'
 
-export type PatternCriteria =
-  | 'AUTHENTICATION'
-  | 'AUTHORIZATION'
-  | 'DATABASE'
-  | 'SECURITY'
-  | 'CONFIGURATION'
-  | 'DEPENDENCIES'
-
 export interface Pattern {
   ruleId: string
   severity: PatternSeverity
@@ -25,10 +17,3 @@ export interface Pattern {
 
 /** R02: a check taken out, or one still there in a changed (or new) form. */
 export type AuthCheckChange = 'removed' | 'changed'
-
-export type PatternDetail = {
-  pattern: string
-  ruleId: string
-  severity: PatternSeverity
-  description: string
-}

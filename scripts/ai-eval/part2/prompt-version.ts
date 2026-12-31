@@ -4,7 +4,7 @@ import { EVAL_PROMPT_VERSION } from './prompt'
 import type { RunRecord } from './types'
 
 /** Records written before run.ts recorded the version (run 1, 2026-12-25) were all prompt 5. */
-export const UNRECORDED_PROMPT_VERSION = '5'
+const UNRECORDED_PROMPT_VERSION = '5'
 
 const versionOf = ({ promptVersion }: RunRecord): string =>
   promptVersion ?? UNRECORDED_PROMPT_VERSION

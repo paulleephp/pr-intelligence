@@ -3,7 +3,7 @@ import { badRequestResponse } from '@/lib/response'
 import { prUrlParamSchema } from '@/lib/schemas/request'
 import { type ParsedPRUrl, parsePRUrl } from '@/lib/url'
 
-export const PR_URL_QUERY_PARAM = 'url'
+const PR_URL_QUERY_PARAM = 'url'
 
 export const getPRUrlParam = (request: Request): ParsedPRUrl | Response => {
   const { searchParams } = new URL(request.url)

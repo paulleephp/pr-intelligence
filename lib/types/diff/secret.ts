@@ -1,8 +1,4 @@
 import type { DiffHunks } from './hunk'
-import type { Pattern } from './pattern'
-
-type Arg = { filename: string; pattern: string }
-export type GetHandlerFn = ({ filename, pattern }: Arg) => Pattern
 
 export type SecretScanType = 'secret' | 'apiKey' | 'password' | 'ssh'
 
@@ -25,7 +21,7 @@ export interface SecretLineContext {
   valuesOnly?: boolean
 }
 
-export type SecretScanKind = 'name' | 'value'
+type SecretScanKind = 'name' | 'value'
 
 export interface SecretScan {
   name: string
