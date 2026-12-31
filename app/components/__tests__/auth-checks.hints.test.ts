@@ -10,7 +10,7 @@ import {
   describeChecksNote,
   describeRuleChecks,
 } from '../_lib/auth-checks'
-import { authFinding as f } from './check-fixtures'
+import { authFinding } from './check-fixtures'
 
 const r002 = (count: number, findingCount?: number): RuleCount => ({
   ruleId: 'R02',
@@ -80,10 +80,10 @@ describe('describeChecksNote', () => {
 describe('countAuthChecks', () => {
   it("counts one file's R02 findings only", () => {
     const findings = [
-      f('a.ts', 'removed', 1),
-      f('a.ts', 'changed', 2),
-      f('b.ts', 'removed', 1),
-      { ...f('a.ts', 'removed', 3), ruleId: 'R10' },
+      authFinding('a.ts', 'removed', 1),
+      authFinding('a.ts', 'changed', 2),
+      authFinding('b.ts', 'removed', 1),
+      { ...authFinding('a.ts', 'removed', 3), ruleId: 'R10' },
     ]
 
     expect(countAuthChecks(findings, 'a.ts')).toBe(2)

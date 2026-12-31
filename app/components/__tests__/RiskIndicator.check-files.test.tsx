@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 import type { Pattern } from '@/lib/types/diff/pattern'
 import type { PRAggregate } from '@/lib/types/pr/metadata'
 import { RiskIndicator } from '../RiskIndicator'
-import { authFinding as f } from './check-fixtures'
+import { authFinding } from './check-fixtures'
 
 const aggregateOf = (findings: Pattern[]): PRAggregate => ({
   findings,
@@ -36,9 +36,9 @@ describe('RiskIndicator: R02 file blocks', () => {
     render(
       <RiskIndicator
         aggregate={aggregateOf([
-          f('src/a.ts', 'removed', 14, 'if (!ok) {'),
-          f('src/a.ts', 'removed', 31, 'if (!ok) {'),
-          f('src/a.ts', 'changed', 52, 'if (!ok2) {'),
+          authFinding('src/a.ts', 'removed', 14, 'if (!ok) {'),
+          authFinding('src/a.ts', 'removed', 31, 'if (!ok) {'),
+          authFinding('src/a.ts', 'changed', 52, 'if (!ok2) {'),
         ])}
       />,
     )
@@ -55,20 +55,23 @@ describe('RiskIndicator: R02 file blocks', () => {
   it('names the checks under the rule from findingCount, and not without it', () => {
     const { unmount } = render(
       <RiskIndicator
-        aggregate={aggregateOf([f('src/a.ts', 'removed', 1), f('src/a.ts', 'removed', 2)])}
+        aggregate={aggregateOf([
+          authFinding('src/a.ts', 'removed', 1),
+          authFinding('src/a.ts', 'removed', 2),
+        ])}
       />,
     )
     expect(screen.getByText('2 auth checks')).toBeInTheDocument()
     unmount()
 
-    render(<RiskIndicator aggregate={aggregateOf([f('src/a.ts', 'removed', 1)])} />)
+    render(<RiskIndicator aggregate={aggregateOf([authFinding('src/a.ts', 'removed', 1)])} />)
     expect(screen.queryByText(/auth check/)).not.toBeInTheDocument()
   })
 
   it('passes prUrl on, so the file names link to the diff', async () => {
     render(
       <RiskIndicator
-        aggregate={aggregateOf([f('src/a.ts', 'removed', 1)])}
+        aggregate={aggregateOf([authFinding('src/a.ts', 'removed', 1)])}
         prUrl="https://github.com/o/r/pull/7"
       />,
     )
