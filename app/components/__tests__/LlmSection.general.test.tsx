@@ -38,7 +38,9 @@ describe('LlmSection - general review', () => {
 
     expect(screen.getByText(`${CONTENTS}, with our instructions`)).toBeInTheDocument()
     expect(
-      screen.getByText(new RegExp(`^We'll copy a prompt with ${CONTENTS} and our instructions`)),
+      screen.getByText(
+        new RegExp(`^We'll copy a prompt with our instructions and ${CONTENTS}, then open Claude`),
+      ),
     ).toBeInTheDocument()
   })
 
