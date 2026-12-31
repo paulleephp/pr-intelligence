@@ -20,7 +20,7 @@ export const buildSecretFinding = (type: SecretScanType, filename: string, patte
     message: SECRET_FOUND_MESSAGES[type](pattern),
   })
 
-export const formatData = ({ ruleId, filename, message }: FormatDataArgs): Pattern => {
+const formatData = ({ ruleId, filename, message }: FormatDataArgs): Pattern => {
   return {
     ruleId,
     severity: RISK_RULES[ruleId].severity,
