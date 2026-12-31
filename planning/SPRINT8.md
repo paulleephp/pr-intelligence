@@ -326,3 +326,31 @@ Where PR Intelligence differs from LLM review bots. Four short points in one ban
 - **How:** reading code only; no heavy commands (no full-suite runs, no builds). Tools like `git grep` and `pnpm exec tsc --noEmit` once are fine. Reviews of open PRs take priority over the audit.
 - **Output (to mochi by message, mochi writes it to `planning/CODE-SMELLS.md`):** a ranked list, worst first. Each item: `file:line`, the smell in one line, why it matters, the suggested fix, and its size (XS/S/M). Then the items grouped into proposed fix tasks (one per area or kind, each fitting one PR, with its owner: boba, takoyaki or kimchi), marked "worth it now" or "later". No changes to code.
 - **Then:** the user picks which groups become S8 tasks; mochi writes the briefs.
+
+## S8-C21. Code smells A: dead code and copied finding builders (boba, kimchi for tests; S); from S8-C20, queued by the user, 2026-12-31
+Items 2, 4 and 5 of `planning/CODE-SMELLS.md`. No behaviour change.
+- **Dead code (item 2):** delete `lib/github/analyze-pr.ts`, `lib/types/diff/diff-analyzer.ts` and `lib/types/github/octokit.ts` (check nothing else imports it once `analyze-pr.ts` goes), and the unused types, functions and constants the item lists, in `lib/`, `server/`, `types/` and `scripts/ai-eval/`. Re-check each with `git grep -w` before deleting; anything used by a test only stays. Drop `export` where a name is used only in its own file (`PR_URL_QUERY_PARAM`). `types/pr/metdata.ts`'s dead `ChangedFile` goes; the file's rename is group E, later.
+- **R03 builders (item 4):** the four functions in `lib/diff/util/format-data.ts` become one builder plus a message table keyed by `SecretScanType`. The messages stay word for word.
+- **`findCodeFinding` (item 5):** `lib/diff/code.ts:23` calls `buildFindingObject` instead of rebuilding the `Pattern`. Keep its untrimmed match: check whether trimming changes any finding; if it would, add a `trim` option or leave a one-line comment, and tell mochi.
+- Fix missing blank lines after early returns in the files you change (CODER.md).
+- **Tests (kimchi):** existing tests cover the behaviour. Update any that import deleted names; add one check that each R03 message is unchanged if none exists.
+- **Acceptance:** `pnpm run check`, `pnpm exec tsc --noEmit`, the tests and `pnpm run build` pass; analysis output for the rule-eval cases is unchanged.
+- Branch `release-0.8.0-s8-c21` from `origin/release-0.8.0`. #299 (S8-C18) touches `lib/llm/`; whichever merges second merges the release branch in.
+
+## S8-C22. Code smells B: named rule IDs and magic numbers (boba, takoyaki, kimchi for tests; S); from S8-C20, queued by the user, 2026-12-31 — after S8-C19's code merges
+Items 3 and 11 of `planning/CODE-SMELLS.md`. No behaviour change.
+- **Rule IDs (item 3):** a `lib/shared/rule-ids.ts` with named IDs (the frontend may import `lib/shared`). Replace the literals in `app/components/_lib/auth-checks.ts`, `llm-rows.ts`, `lib/llm/outcomes.ts` (`SECRETS_RULE`), `lib/diff/util/format-data.ts` and `scripts/ai-eval/eligibility.ts`. R04's go with S8-C19, so wait for it. `RISK_RULES` keys stay as they are; derive the type from them if that reads simply.
+- **Magic numbers (item 11):** `MS_PER_SECOND` for the `1000`s in `lib/github/budget.ts` and `lib/rate-limit.ts`; `MAX_EXPLANATION_WORDS` (80) shared by `lib/llm/prompt.ts` and `prompt-general.ts`. The prompt text must come out byte for byte the same, so prompt versions don't change. `size.ts`'s "200 changed lines" is S8-C19's.
+- boba does `lib/`, `server/` and `scripts/`; takoyaki does `app/`, on the same branch after boba's part passes review.
+- **Tests (kimchi):** prompt text unchanged (snapshot or equality with the old string); existing tests pass.
+- **Acceptance:** `pnpm run check`, `pnpm exec tsc --noEmit`, the tests and `pnpm run build` pass; `git grep -n -E "'R[0-9]{2}'" -- app lib server scripts` outside tests and `RISK_RULES` finds nothing.
+- Branch `release-0.8.0-s8-c22` from `origin/release-0.8.0` after S8-C19's code PR merges.
+
+## S8-C23. Code smells H: test timing, near-limit test files, one-letter aliases (kimchi; S); from S8-C20, queued by the user, 2026-12-31
+Items T1, T2 and T4 of `planning/CODE-SMELLS.md`. Tests only.
+- **T1:** `CheckFiles.links.test.tsx:42,50` and `use-diff-anchors.test.ts:28,36,48` assert nothing happened after `setTimeout(20)`. Wait on the actual promise or spy, or use fake timers and flush, then assert. Each test must still fail if the effect does fire; check that once by reasoning or one local break, not a series of runs.
+- **T2:** split `scripts/ai-eval/part2/__tests__/run.test.ts` (9.9 KB) and `lib/__tests__/schemas.pr-analysis.test.ts` (9.7 KB) by topic, each well under 10 KB. `scripts/ai-eval` tests are boba's area (user, 2026-12-24); kimchi may do this split, since it moves tests without changing them. Tell boba.
+- **T4:** replace one-letter import aliases (`authFinding as f` and the like) with the real names in the files the item lists.
+- Fix missing blank lines after early returns in the files you change.
+- **Acceptance:** `pnpm run check`, `pnpm exec tsc --noEmit` and the changed test files pass; the total test count is unchanged (splits move tests, they don't drop them).
+- Branch `release-0.8.0-s8-c23` from `origin/release-0.8.0`. No code changes, so banh-mi reviews it directly.
