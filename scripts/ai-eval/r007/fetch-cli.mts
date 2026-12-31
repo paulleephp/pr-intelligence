@@ -70,7 +70,7 @@ try {
       per_page: CANDIDATES_PER_REPO,
     })
     let kept = 0
-    for (const pull of (closed as PullSummary[]).filter(isHumanMerge)) {
+    for (const pull of closed.filter(isHumanMerge)) {
       if (kept === PRS_PER_REPO) break
       const files = await octokit.paginate(octokit.pulls.listFiles, {
         owner,

@@ -31,7 +31,13 @@ const toBatch = (
   wholePatchLimit: number,
 ): PrBatch => {
   const marked = new Map(cases.map((c) => [toMarked(c), c]))
-  const caseOf = (m: MarkedFinding) => marked.get(m) as EvalCase
+  const caseOf = (m: MarkedFinding): EvalCase => {
+    const evalCase = marked.get(m)
+    if (!evalCase) throw new Error(`No eval case for the finding ${m.item.id}`)
+
+    return evalCase
+  }
+
   const built = buildRequest(
     cases[0].input.pr,
     [...marked.keys()],
