@@ -1,5 +1,7 @@
 // What "Ask Claude" decides for each finding before the cap (S7-T1). The checks run in order,
 // and the order is the security story: a finding reaches the prompt only past every one.
+
+import { isTestOrFixture } from '@/lib/diff/util/file-kind'
 import type { Pattern } from '@/lib/types/diff/pattern'
 import type { Eligibility } from '@/lib/types/llm/ask-claude'
 import type { Decision, HeldFinding } from '@/lib/types/llm/decide'
@@ -9,7 +11,7 @@ import { areaOf } from './areas'
 import { SNIPPET_CONTEXT } from './constants'
 import { mayBeSent, OUTCOMES, outcomeForRule, SECRETS_RULE } from './outcomes'
 import { markedLine } from './patch-lines'
-import { isSendableFile, isTestCode } from './paths'
+import { isSendableFile } from './paths'
 import { codeOf, detectorsMatch, hasLongLine } from './secret-scan'
 import { excerptLines, excerptOf } from './snippet'
 
@@ -27,8 +29,11 @@ export const fileLeftOutReason = (
   secretFiles: Set<string>,
 ): Eligibility | undefined => {
   if (secretFiles.has(filename)) return OUTCOMES.secretsFile
-  if (isTestCode(filename)) return OUTCOMES.test
+
+  if (isTestOrFixture(filename)) return OUTCOMES.test
+
   if (!isSendableFile(filename)) return OUTCOMES.neverSentPath
+
   return undefined
 }
 

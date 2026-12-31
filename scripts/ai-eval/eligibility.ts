@@ -2,9 +2,10 @@
 // (SPRINT7-TASKS.md) to our own findings for one PR. No AI, no key, no app code changed.
 import { analyzeDiff } from '@/lib/diff/core'
 import { JS_TS_FILE_PATTERN } from '@/lib/diff/regex/file'
+import { isTestOrFixture } from '@/lib/diff/util/file-kind'
 import { RISK_RULES } from '@/lib/diff/util/risk-scoring'
 import { toPatchLines } from '@/lib/llm/patch-lines'
-import { isEnvConfigOrMigration, isTestCode } from '@/lib/llm/paths'
+import { isEnvConfigOrMigration } from '@/lib/llm/paths'
 import { patchMayHoldSecret } from '@/lib/llm/secret-scan'
 import { RULE_IDS } from '@/lib/shared/rule-ids'
 import type { Pattern } from '@/lib/types/diff/pattern'
@@ -63,7 +64,7 @@ const toCandidate = (finding: Pattern, outcome: Outcome): CandidateFinding => ({
   filename: finding.filename,
   line: finding.line ?? null,
   // S7-T1 doesn't exclude test files; counted to show how many eligible findings are in tests.
-  inTestFile: isTestCode(finding.filename),
+  inTestFile: isTestOrFixture(finding.filename),
   eligible: 'entry' in outcome,
   exclusion: 'excluded' in outcome ? outcome.excluded : null,
 })

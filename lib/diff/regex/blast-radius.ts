@@ -16,11 +16,3 @@ export const SNAPSHOT_PATTERNS: readonly RegExp[] = [
 
 // Docs: a `.md` or `.mdx` file, or anything under a top-level `docs/` (any case).
 export const DOCS_PATTERNS: readonly RegExp[] = [/\.mdx?$/i, /^docs\//i]
-
-// A `fixture` or `fixtures` folder at the start of the path or after a `/` (any case).
-//   Matches: `lib/__tests__/fixtures/rules.ts`, `src/fixture/keys.ts` (no test)
-//   Doesn't match: `src/fixtures.ts` (no test)  (blast-radius.*.test.ts)
-export const FIXTURE_PATTERN = verboseRegex('i')`
-  (?: ^ | / )          # start of the path, or after a /
-  fixtures? /          # fixture or fixtures, as a folder
-`

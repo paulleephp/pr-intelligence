@@ -13,11 +13,11 @@ import { JWT_DECODE, JWT_UNVERIFIED_PATTERNS, JWT_VERIFY_CALL } from './regex/jw
 import { LITERAL_STATE_OR_NONCE, OAUTH_REQUEST_PARAM } from './regex/oauth'
 import { SQL_FROM_STRINGS } from './regex/sql'
 import { TLS_CHECK_OFF_PATTERNS } from './regex/tls'
+import { isSkipped } from './util/file-kind'
 import { firstNonImportMatch } from './util/first-non-import-match'
 import { findMatch } from './util/line-match'
 import { buildFindingObject, findRegexFinding } from './util/regex-finding'
 import type { RiskRuleId } from './util/risk-scoring'
-import { isTestPath } from './util/test-path'
 import { findWeakRandomSecret } from './weak-random'
 
 const findCodeFinding = (
@@ -131,8 +131,8 @@ const NO_CODE_FINDINGS: CodePatternFindings = {
   openCors: null,
 }
 
-// Runs on JS/TS files only (core.ts), and not on test or fixture files.
+// Runs on JS/TS files only (core.ts), and not on test, fixture or tool config files (S8-C25).
 export const getCodeReport = ({ hunks, filename }: CodeReportArg): CodeAnalysis => ({
   filename,
-  ...(isTestPath(filename) ? NO_CODE_FINDINGS : getCodePatternFindings(hunks, filename)),
+  ...(isSkipped(filename) ? NO_CODE_FINDINGS : getCodePatternFindings(hunks, filename)),
 })

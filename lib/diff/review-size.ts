@@ -4,30 +4,24 @@ import { REVIEW_SIZE_BANDS } from './constants/review-size'
 import { JS_TS_FILE_PATTERN } from './regex/file'
 import { TRAILING_COMMA } from './regex/formatting'
 import { FILE_HEADER } from './regex/patch'
-import {
-  CONFIG_FILE,
-  FIXTURE_OR_MOCK_FOLDER,
-  LOCALE_FOLDER,
-  STORIES_FILE,
-} from './regex/review-size'
-import { basename } from './util/changed-file'
+import { LOCALE_FOLDER, MOCK_FOLDER, STORIES_FILE } from './regex/review-size'
 import { isExcludedFromCount } from './util/counted-file'
-import { isTestPath } from './util/test-path'
+import { isSkipped } from './util/file-kind'
 
 const HUNK_HEADER = '@@'
 
-// What counts (S7-T26, user 2026-12-12): JS/TS lines added plus deleted, without generated files,
-// tests (the R05 paths), fixtures, mocks, locale files, tool config files and stories.
+// What counts (S7-T26, user 2026-12-12): JS/TS lines added plus deleted, without the files every
+// feature skips (tests, fixtures, tool config; S8-C25), and without generated files, mocks,
+// locale files and stories.
 const isCounted = (file: ChangedFile): boolean => {
   const { filename, patch } = file
   return (
     Boolean(patch) &&
     JS_TS_FILE_PATTERN.test(filename) &&
     !isExcludedFromCount(file) &&
-    !isTestPath(filename) &&
-    !FIXTURE_OR_MOCK_FOLDER.test(filename) &&
+    !isSkipped(filename) &&
+    !MOCK_FOLDER.test(filename) &&
     !LOCALE_FOLDER.test(filename) &&
-    !CONFIG_FILE.test(basename(filename)) &&
     !STORIES_FILE.test(filename)
   )
 }
