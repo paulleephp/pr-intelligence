@@ -9,7 +9,7 @@ export interface HeldFinding {
 }
 
 /** A finding past every check: it goes in the prompt unless its rule's cap is full. */
-export interface SendableFinding {
+interface SendableFinding {
   kind: 'sendable'
   finding: Pattern
   excerpt: LineExcerpt

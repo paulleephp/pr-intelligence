@@ -16,7 +16,7 @@ export type SourceFile = { filename: string; patch?: string }
 export type SourcePr = { source: string; pr: string; files: SourceFile[] }
 
 /** value: reported in test files today. name: skipped there, reported elsewhere. */
-export type Half = 'value' | 'name'
+type Half = 'value' | 'name'
 
 export type LineFinding = {
   /** Stable across reruns: the PR, the file and the line. */
@@ -32,7 +32,7 @@ export type LineFinding = {
   code: string
 }
 
-export const CODE_LIMIT = 300
+const CODE_LIMIT = 300
 
 export const isScannedTestFile = ({ filename, patch }: SourceFile): boolean =>
   Boolean(patch) && JS_TS_FILE_PATTERN.test(filename) && isTestPath(filename)
@@ -54,7 +54,7 @@ const scanLine = (hunks: DiffHunks, filename: string): { half: Half; message: st
   return nameSecret ? { half: 'name', message: nameSecret.message } : null
 }
 
-export const scanFile = (pr: Omit<SourcePr, 'files'>, file: SourceFile): LineFinding[] => {
+const scanFile = (pr: Omit<SourcePr, 'files'>, file: SourceFile): LineFinding[] => {
   if (!isScannedTestFile(file)) return []
 
   const hunks = parsePatch(file.patch ?? '')

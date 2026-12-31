@@ -2,7 +2,6 @@ import type { DiffHunks } from '@/lib/types/diff/hunk'
 import type { Pattern } from '@/lib/types/diff/pattern'
 import type {
   DetectRiskyPatternsArg,
-  GetHandlerFn,
   GetSecretReportArg,
   SecretLineContext,
   SecretScanType,
@@ -14,21 +13,9 @@ import { KEYWORD_RULES, SECRET_NAME_RULES, SECRET_VALUE_RULES } from './constant
 import { BLOCK_COMMENT_LINE, LOW_RISK_LINE } from './regex/secret/line-filters'
 import { findAssignedNames } from './util/assigned-names'
 import { addLineNumber } from './util/finding-id'
-import {
-  getApiKeyFoundData,
-  getPasswordFoundData,
-  getSecretFoundData,
-  getSSHFoundData,
-} from './util/format-data'
+import { buildSecretFinding } from './util/format-data'
 import { splitCamelCase } from './util/split-camel-case'
 import { stripTrailingComment } from './util/strip-comment'
-
-const dataFnMap: Record<SecretScanType, GetHandlerFn> = {
-  secret: getSecretFoundData,
-  ssh: getSSHFoundData,
-  password: getPasswordFoundData,
-  apiKey: getApiKeyFoundData,
-}
 
 const SECRET_SCAN_ORDER: readonly SecretScanType[] = ['secret', 'apiKey', 'password', 'ssh']
 
@@ -110,8 +97,6 @@ const detectRiskyPatterns = ({
   valuesOnly,
   withComments,
 }: DetectRiskyPatternsArg): Pattern | null => {
-  const formatFn = dataFnMap[type]
-
   for (const [index, line] of hunks.added.entries()) {
     if (claimedLines.has(index)) {
       continue
@@ -121,7 +106,8 @@ const detectRiskyPatterns = ({
     const match = code ? findMatch({ code, type, valuesOnly }) : null
     if (match) {
       claimedLines.add(index)
-      return addLineNumber(formatFn({ filename, pattern: match }), hunks.addedLineNumbers?.[index])
+      const finding = buildSecretFinding(type, filename, match)
+      return addLineNumber(finding, hunks.addedLineNumbers?.[index])
     }
   }
 

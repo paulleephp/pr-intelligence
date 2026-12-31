@@ -57,7 +57,7 @@ ${VERDICT_INSTRUCTIONS}
 ${ANSWER_FORMATS[answerFormat]}`
 
 /** The PR's findings as Claude reads them: the request as indented JSON. */
-export const buildPrMessage = (request: PrRequest): string => JSON.stringify(request, null, 2)
+const buildPrMessage = (request: PrRequest): string => JSON.stringify(request, null, 2)
 
 /** The one user message for a PR: the instructions, then the PR's findings as JSON. */
 export const messageFor = (request: PrRequest, options: PromptOptions): string =>

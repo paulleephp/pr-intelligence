@@ -18,7 +18,7 @@ import { mergeExcerpts } from './snippet'
 import { wholePatch } from './whole-patch'
 
 /** The request, the findings it sends and the ones the cap left out. */
-export interface BuiltRequest {
+interface BuiltRequest {
   request: PrRequest
   /** Whether the request carries the PR's whole patch instead of snippets. */
   wholePatch: boolean
@@ -26,7 +26,7 @@ export interface BuiltRequest {
   omitted: MarkedFinding[]
 }
 
-export interface RequestOptions {
+interface RequestOptions {
   /** At most this many findings per `capKey`. */
   cap: number
   wholePatchLimit?: number

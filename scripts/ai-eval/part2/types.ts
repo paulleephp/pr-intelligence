@@ -11,10 +11,10 @@ export const VERDICTS = [
 export type Verdict = (typeof VERDICTS)[number]
 
 /** What the run records when there is no verdict: declined, unreadable, or the call failed. */
-export type NoVerdict = 'refusal' | 'invalid' | 'error'
+type NoVerdict = 'refusal' | 'invalid' | 'error'
 
 /** Where the flagged line is (S7.2-T19): only what locates it; the rule and file are the case's. */
-export interface FrozenFinding {
+interface FrozenFinding {
   /** The flagged line, trimmed. */
   evidence: string
   /** R02 only: whether the check was removed or changed. */
@@ -106,7 +106,7 @@ export interface CallUsage {
 }
 
 /** The record for a case whose request failed: no answer, so no tokens or timing. */
-export interface FailedCase {
+interface FailedCase {
   verdict: 'error'
   explanation: string
 }

@@ -1,12 +1,5 @@
 import type { RepositoryInfo } from '@/lib/types/github/repository'
 
-export interface ChangedFile {
-  filename: string
-  status: string
-  additions: number
-  deletions: number
-}
-
 export type PRStatus = 'open' | 'closed' | 'merged'
 
 export interface GitHubUser {

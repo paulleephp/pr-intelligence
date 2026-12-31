@@ -12,7 +12,7 @@ import { cutSnippet } from './snippet'
 import type { CandidateFinding, EvalPr, ExclusionReason, PayloadEntry, PrResult } from './types'
 
 /** The rules Part 1 counted as sent; "Ask Claude" sends more (lib/llm/outcomes.ts). */
-export const SENT_RULES = ['R02', 'R06', 'R07', 'R09', 'R10']
+const SENT_RULES = ['R02', 'R06', 'R07', 'R09', 'R10']
 
 /** A finding of these keeps its whole file out; the rest of S7-T1's list is retired. */
 const FILE_EXCLUDING_RULES = ['R03']
@@ -29,11 +29,16 @@ const toOutcome = (
 ): Outcome => {
   const { filename, ruleId } = finding
   if (!JS_TS_FILE_PATTERN.test(filename)) return { excluded: 'not-js-ts' }
+
   if (excludedFiles.has(filename)) return { excluded: 'excluded-file-rule' }
+
   if (isEnvConfigOrMigration(filename)) return { excluded: 'excluded-file-path' }
+
   const snippet = cutSnippet(toPatchLines(patches.get(filename) ?? ''), finding)
   if (!snippet) return { excluded: 'unlocated' }
+
   if (patchMayHoldSecret(snippet, filename)) return { excluded: 'possible-secret' }
+
   const text = snippet.map((line) => line.text).join('\n')
   const id = finding.id ?? `${ruleId}:${filename}`
   return { entry: { id, ruleId, condition: conditionOf(ruleId), filename, snippet: text } }
