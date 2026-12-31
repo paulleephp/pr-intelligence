@@ -9,7 +9,7 @@ Don't hard-code test counts or coverage figures in this file, because they go st
 ```bash
 pnpm test                       # All tests, watch mode
 pnpm test --run              # All tests, run once (CI / before commit)
-pnpm run test:frontend          # Frontend project only (components, hook, lib/api client)
+pnpm run test:frontend          # Frontend project only (components, hook, the api client)
 pnpm run test:backend           # Backend project only (diff engine, GitHub client, API routes)
 pnpm run test:backend --run  # Any script + `--run` = single run; add a path to narrow further
 pnpm exec tsc --noEmit               # Type-check src AND tests (Vitest does not type-check)
@@ -47,10 +47,8 @@ lib/__tests__/
   ├── llm.<module>.test.ts       # lib/llm pieces: llm.decide (order of checks), llm.paths, llm.secret-scan, llm.outcomes, llm.patch-lines
   ├── shared.verbose-regex.test.ts # lib/shared/verbose-regex.ts
   ├── integration.test.ts        # URL parsing + constants working together
-  ├── api.test.ts                # lib/api.ts fetch client (fetch stubbed): request, errors, failed schema parse
   ├── schemas.<endpoint>.test.ts # one file per endpoint's response schema: schemas.pr-metadata, schemas.pr-analysis, schemas.ask-claude
   ├── schemas.common.test.ts     # schemas every endpoint shares: { error } body, url query param
-  ├── response.test.ts           # lib/response.ts helpers
   ├── url.test.ts                # parsePRUrl
   ├── fixtures/
   │   ├── diff.ts                # changedFile (empty patch by default), malformed, prFiles (patch inputs) for summarize-pr / analyze-diff
@@ -66,6 +64,9 @@ app/__tests__/
 server/__tests__/
   ├── api-pr.test.ts             # GET /api/pr and GET /api/pr/analysis routes
   ├── api-rate-limit.test.ts     # limit per visitor, shared by both routes
+  ├── rate-limit.test.ts         # server/lib/rate-limit.ts counting
+  ├── response.test.ts           # server/lib/response.ts helpers
+  ├── visitor.test.ts            # server/lib/visitor.ts
   ├── app.test.ts                # the Hono app: HEAD, 405s, JSON 404, 500
   ├── health.test.ts             # GET /health
   └── test-utils.ts              # createMockRequest() → standard Request
@@ -160,8 +161,8 @@ Tools: `@testing-library/react`, `@testing-library/user-event` and `@testing-lib
 4. **Build fixtures with the real engine.** Use `buildReport([...FILES])` or `buildAnalysis([...])` from `app/components/__tests__/fixtures.ts`. Don't hand-write `PRAnalysisResponse` objects: they drift from the backend.
 5. **Mock at the right layer:**
    - Presentational components: no mocks, pass fixtures as props.
-   - Hooks (`usePRReport`): `vi.mock("@/lib/api")` and use `renderHook`.
-   - Integration (`PRAnalyzer`) and `lib/api.ts`: stub only the network with `vi.stubGlobal("fetch", mockFetch)`, and return real `Response` objects with a JSON `content-type`.
+   - Hooks (`usePRReport`): `vi.mock` of the api client module and use `renderHook`.
+   - Integration (`PRAnalyzer`) and `app/components/_lib/api.ts`: stub only the network with `vi.stubGlobal("fetch", mockFetch)`, and return real `Response` objects with a JSON `content-type`.
 6. **Silence expected `console.error` calls** with `vi.spyOn(console, "error").mockImplementation(() => {})` in `beforeEach`, and restore them in `afterEach`.
 7. **Async state:** use `findBy*` or `waitFor` for things that appear after a fetch. To observe in-flight state, return a hand-resolved `deferred()` promise (see `use-pr-report.test.ts`).
 
@@ -249,14 +250,14 @@ A pilot covering #163 (S7-T30 and S7-T31, user, 2026-12-16). Specs run in Chromi
 
 | Project | Environment | Includes |
 |---|---|---|
-| `frontend` | `happy-dom` + `test/setup.ts` | `app/components/**/*.test.{ts,tsx}`, `src/**/*.test.tsx` (the Vite entry and prerender, S7-T15), `lib/__tests__/api.test.ts` |
+| `frontend` | `happy-dom` + `test/setup.ts` | `app/components/**/*.test.{ts,tsx}`, `src/**/*.test.tsx` (the Vite entry and prerender, S7-T15); the api client's tests (`api.test.ts`, `api.ask-claude.test.ts`) are in `app/components/__tests__/` since S8-C28 |
 | `backend` | `node` (no DOM) | `lib/**/*.test.ts`, `app/**/*.test.ts`, `scripts/ai-eval/**/*.test.ts` (the AI eval's offline helpers, in `__tests__/` beside the code; S7-T16), minus the frontend files |
 
 The tab-icon test checks `public/icon.svg` (moved from `app/icon.svg` in S7-T15).
 
 **Entry scripts and modules:** an entry `.mts` must not share a name with a `.ts` module in the same folder (e.g. `report.mts` and `report.ts`): Vite resolves `.mts` first, so a test importing `report` would run the entry script. Name entry scripts `*-cli.mts` (S7-T16, #217).
 
-**When adding a test file**, put it somewhere a project already includes. If it belongs to the frontend but lives outside `app/components/` (like `lib/api.ts`), add it to `FRONTEND_TESTS` in `vitest.config.ts`. Otherwise it silently runs in the wrong environment.
+**When adding a test file**, put it somewhere a project already includes. If it belongs to the frontend but lives outside `app/components/` and `src/`, add it to `FRONTEND_TESTS` in `vitest.config.ts`. Otherwise it silently runs in the wrong environment.
 
 ## Known Issues (as of 2026-11-23)
 

@@ -15,7 +15,7 @@
 - Good: Extract to `types/github.ts` as `interface PRLabel { ... }` and import it
 - This includes function parameters, JSX props, and variable declarations
 - Types for `lib/<path>.ts` go in `lib/types/<path>.ts`, mirroring the folder structure (e.g. `AggregateArgs` for `lib/diff/aggregator.ts` lives in `lib/types/diff/aggregator.ts`)
-- There are two type folders: `lib/types/` and the root `types/` (holds `types/pr/metdata.ts`, misspelled, and `types/ui/report.ts`). `@/` always means the repo root (tsconfig and Vite agree since S8-C11, #290), so `@/types/...` is the root folder and `@/lib/types/...` the other. Put new backend types in `lib/types/`; don't merge the folders or rename `metdata.ts` until asked, since tests import from both
+- There are two type folders: `lib/types/` and the root `types/` (holds `types/pr/metadata.ts` and `types/ui/report.ts`). `@/` always means the repo root (tsconfig and Vite agree since S8-C11, #290), so `@/types/...` is the root folder and `@/lib/types/...` the other. Put new backend types in `lib/types/`; don't merge the folders or rename `metdata.ts` until asked, since tests import from both
 
 ### 3. Constants - Numeric and String Values
 
@@ -36,7 +36,7 @@
 
 ### 5. Helper Functions for Repeated Calls
 
-- Centralize repeated response patterns in `lib/response.ts`
+- Centralize repeated response patterns in `server/lib/response.ts`
 - Create a helper function instead of duplicating `Response.json()` calls
 - Examples: `successResponse()`, `errorResponse()`, `badRequestResponse()`, etc.
 
@@ -145,7 +145,7 @@ const nodeEnvRegex = verboseRegex('i')`
 - `tailwind-merge` doesn't know this project's custom tokens (`border-7`, `bg-inset`, `rounded-control`, …). When a list mixes custom tokens with classes that could clash, check that none is dropped (the reviewer checks too).
 
 ### 15. Server-only code stays out of the frontend (S8-C6, #282)
-`biome.jsonc` blocks `app/` and `src/`, and the `lib/` code the frontend loads (`lib/shared/`, `lib/types/`, `lib/schemas/` except `rule-eval.ts`, `lib/url.ts`, `lib/api*.ts`), from importing `lib/diff`, `lib/github`, `lib/llm`, `lib/rule-eval`, `lib/rate-limit`, `lib/visitor` and `lib/response`. Values both sides need go in `lib/shared/`. Not caught: a path that steps back in (`../shared/../diff`), and the root `types/` folder, which has no rule (it imports no server code today).
+`biome.jsonc` blocks `app/` and `src/`, and the `lib/` code the frontend loads (`lib/shared/`, `lib/types/`, `lib/schemas/` except `rule-eval.ts`, `lib/url.ts`, `lib/api-constants.ts`), from importing `lib/diff`, `lib/github`, `lib/llm` and `lib/rule-eval`. `lib/` itself (outside its tests) imports neither `server/`, `app/` nor `scripts/` (S8-C28): it's the engine plus shared code; the browser client is `app/components/_lib/api.ts`, and the server-only helpers (rate limit, visitor, response) are in `server/lib/`. Values both sides need go in `lib/shared/`. Not caught: a path that steps back in (`../shared/../diff`), and the root `types/` folder, which has no rule (it imports no server code today).
 
 ### 16. Workflow Gotchas
 
