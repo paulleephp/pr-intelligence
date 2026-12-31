@@ -5,18 +5,18 @@
 import { describe, expect, it } from 'vitest'
 import { parsePatch } from '@/lib/diff/util/parse-patch'
 import { findRegexFinding } from '@/lib/diff/util/regex-finding'
+import { RULE_IDS } from '@/lib/shared/rule-ids'
 
-const hunks = (...lines: string[]) =>
+const getHunks = (lines: string[]) =>
   parsePatch(['@@ -1 +1 @@', ...lines.map((line) => `+${line}`)].join('\n'))
+
 const find = (lines: string[], onlyIf?: RegExp) =>
-  findRegexFinding(
-    hunks(...lines),
-    'src/a.ts',
-    [/\bstate=\w+/],
-    'R11',
-    (f, m) => `${f}: ${m}`,
+  findRegexFinding(getHunks(lines), 'src/a.ts', {
+    ruleId: RULE_IDS.OAUTH_STATE,
+    patterns: [/\bstate=\w+/],
+    buildMessage: (filename, match) => `${filename}: ${match}`,
     onlyIf,
-  )
+  })
 
 describe('findRegexFinding onlyIf', () => {
   it('without onlyIf, takes the first matching line', () => {
