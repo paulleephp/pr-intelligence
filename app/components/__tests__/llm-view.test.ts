@@ -20,7 +20,7 @@ import {
   getReviewSizeNothingSentReport,
   getReviewSizeOnlyReport,
   getTooLargeReport,
-  replacePreview,
+  overridePreview,
 } from './llm-fixtures'
 
 const getView = (report: PRReport) => chooseView(report.analysis, buildAskRows(report.analysis))
@@ -96,7 +96,7 @@ describe('chooseView for a general review (S8-C18)', () => {
   })
 
   it('marks a general review that is too large', () => {
-    const report = replacePreview(getGeneralReviewReport(), {
+    const report = overridePreview(getGeneralReviewReport(), {
       available: false,
       reason: 'too-large',
       promptBytes: 60_000,

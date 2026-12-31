@@ -14,8 +14,8 @@ import {
   getHeldBackReport,
   getReadyReport,
   getReviewSizeOnlyReport,
-  replaceOutcome,
-  replacePreview,
+  overrideOutcome,
+  overridePreview,
 } from './llm-fixtures'
 
 const getRows = (report: PRReport) => buildAskRows(report.analysis)
@@ -74,7 +74,7 @@ describe('buildAskRows', () => {
     ['possible-secret', 'Not sent: possible secret'],
     ['line-not-found', 'Not sent: Line not found in the diff'],
   ] as const)(`labels %s "%s"`, (outcome, label) => {
-    const [row] = getRows(replaceOutcome(getReadyReport(), 0, outcome))
+    const [row] = getRows(overrideOutcome(getReadyReport(), 0, outcome))
 
     expect(row.label).toBe(label)
     expect(row.reason).toBe(`Reason for ${outcome}.`)
@@ -109,7 +109,7 @@ describe('buildAskRows', () => {
   })
 
   it(`names a finding the analysis doesn't hold by its id's rule`, () => {
-    const report = replacePreview(getReadyReport(), {
+    const report = overridePreview(getReadyReport(), {
       findings: [
         { id: 'R06:src/gone.ts:9', outcome: 'sent', reason: 'Sent.' },
         { id: 'R99:src/x.ts:1', outcome: 'sent', reason: 'Sent.' },
@@ -140,7 +140,7 @@ describe('rowsIn', () => {
   ]
 
   it.each(GROUPS)('puts %s in the %s list, and in no other', (outcome, group) => {
-    const rows = getRows(replaceOutcome(getReadyReport(), 0, outcome))
+    const rows = getRows(overrideOutcome(getReadyReport(), 0, outcome))
     const listsWithIt = ['sent', 'security', 'purpose', 'lineNotFound'].filter(
       (key) => rowsIn(rows, key as 'sent').length > 0,
     )
