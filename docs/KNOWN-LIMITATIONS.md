@@ -6,6 +6,8 @@ Only JavaScript and TypeScript files are scanned. Other changed files (config, `
 
 ### Whole PR
 
+- **Tool config is a fixed list of tools (S8-C25):** a `name.config.ts` from a tool not on the list in RULES.md (drizzle, sentry, metro and so on) counts as app code: it's scanned, counted in review size and can go to Claude. A file called `auth.config.ts` shows as Backend.
+- **`.envrc` is listed as Config, not Env:** it can hold secrets like a `.env` file, but it's grouped with the rc files.
 - **Over 300 changed files:** no report and no partial analysis (`MAX_CHANGED_FILES` in `lib/github/constants.ts`).
 
 ### R01, R08: path keywords

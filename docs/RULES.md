@@ -14,7 +14,7 @@ Rules run on **JavaScript and TypeScript files only**: `.js`, `.jsx`, `.mjs`, `.
 
 Other changed files, such as config, `.env`, migrations, dependency manifests, CI workflows, infrastructure and scripts, aren't scanned. They're listed as **files to review**, with their kind and no severity, as a reminder to look at them yourself.
 
-**Test and fixture files** (`__tests__/`, `test/`, `tests/`, `e2e/`, `fixture/`, `fixtures/`, `*.test.*`, `*.spec.*`) get no code rules (user, 2026-12-25, S7.2-T24): their checks, decorators and crypto calls are test data. R03 still runs there, since a real token in a test is still leaked; it checks only token formats everywhere (S8-C12). Path rules (R01, R05, R08) and R04 work as before.
+**Test, fixture and tool config files** get no code rules (user, 2026-12-25, S7.2-T24; config added 2026-12-31, S8-C25). Tests and fixtures are `__tests__/`, `test/`, `tests/`, `e2e/`, `fixture/`, `fixtures/`, `__fixtures__/`, `*.test.*` and `*.spec.*`: their checks, decorators and crypto calls are test data. Tool config is a known tool's `<tool>.config.<ext>` (astro, babel, commitlint, cypress, esbuild, eslint, jest, karma, lint-staged, next, nuxt, playwright, postcss, prettier, remix, rollup, storybook, stylelint, svelte, tailwind, tsup, vite, vitest, vue, webpack), `.*rc` files, `tsconfig*.json` and `Dockerfile`; any other `name.config.ts`, such as `src/app.config.ts`, is app code and is scanned. R03 still runs in all of them, since a real token there is still leaked; it checks only token formats everywhere (S8-C12). Path rules (R01, R05, R08) work as before. Review size, blast radius and Ask Claude skip the same files (one definition, `lib/diff/util/file-kind.ts`).
 
 ## Rules in use
 

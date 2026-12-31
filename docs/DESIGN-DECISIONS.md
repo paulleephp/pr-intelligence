@@ -31,6 +31,7 @@ Each rule, what it flags and its known gaps: [RULES.md](RULES.md).
 - **Rule scoring.** A labelled set of PR diffs and `pnpm run rule-eval` print each rule's precision and recall; results are saved under `scripts/rule-eval/results/` before and after each rule change. Labels are written from the diff before any run and follow product scope: non-JS/TS files expect no finding. Known, accepted false alarms (a Supabase anon key, `sessionStorage.ts`) are still labelled as no finding, so precision shows what they cost. A permission check that's changed but not removed counts as R02.
 - **Rules are numbered R01–R17 without gaps.** Saved data from before the renumbering (rule-eval cases, AI-eval runs and ratings, the private dataset) keeps the old three-digit IDs; scripts map old → new through one table in code (`lib/diff/util/legacy-rule-ids.ts`), and RULES.md lists both. Old IDs of retired rules are never reused.
 - **Review size is shown, not scored (the user, 2026-12-30; S8-C19, #298, #303).** Size alone made a 950-line PR with no findings "High risk". It's now a summary tile with a band (Small, Medium, Large, Very large; "Medium" rather than "Moderate", which Blast radius uses), and R04 is retired.
+- **One definition of test, fixture and tool config files (the user, 2026-12-31; S8-C25, #310).** Review size, blast radius, the code rules and Ask Claude skip the same files. Tool config means known tools only, so app code named `name.config.ts` is still read; Files to look at lists every tool config. R03 and R05 still look at these files.
 
 ## API and limits
 
