@@ -5,6 +5,8 @@
 // - A check that is only added gives nothing, and neither does a moved line (matched by copy).
 // - The exception: an added decorator that opens a route to everyone (`@Public()`) takes the
 //   protection off it, so it's a "removed" finding, at its line in the new file.
+
+import { RULE_IDS } from '@/lib/shared/rule-ids'
 import type { MessageFn } from '@/lib/types/diff/finding'
 import type { DiffHunks } from '@/lib/types/diff/hunk'
 import type { AuthCheckChange, Pattern } from '@/lib/types/diff/pattern'
@@ -35,7 +37,7 @@ const authCheck = (
   text: string,
   change: AuthCheckChange,
 ): Pattern => ({
-  ruleId: 'R02',
+  ruleId: RULE_IDS.AUTH_CHECK,
   severity: RISK_RULES.R02.severity,
   filename,
   message: AUTH_CHECK_MESSAGE[change](filename, text),

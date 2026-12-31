@@ -4,7 +4,7 @@
 // only in how Claude answers: the eval asks for JSON to score (prompt 6, S7.2-T19), "Ask Claude"
 // for plain text, since a person reads it (prompt 7; the user, 2026-12-28).
 import type { PrRequest } from '@/lib/types/llm/message'
-import { IN_HUNK_REACH } from './constants'
+import { IN_HUNK_REACH, MAX_EXPLANATION_WORDS } from './constants'
 
 /** How Claude is asked to answer: JSON for the eval's scoring, plain text for a person. */
 export type AnswerFormat = 'json' | 'plain-text'
@@ -37,9 +37,9 @@ const VERDICT_INSTRUCTIONS = `For each finding, decide whether the code at its m
 // How to answer, by format.
 const ANSWER_FORMATS: Readonly<Record<AnswerFormat, string>> = {
   json: `Answer with JSON only, no Markdown and no other text, in this shape, with one entry for every finding id:
-{"findings": [{"id": "<id>", "verdict": "<one of the four words above>", "explanation": "<at most 80 words, in plain language, referring to lines by their content>"}]}
+{"findings": [{"id": "<id>", "verdict": "<one of the four words above>", "explanation": "<at most ${MAX_EXPLANATION_WORDS} words, in plain language, referring to lines by their content>"}]}
 Don't rate severity.`,
-  'plain-text': `Answer in plain text, one short section per finding, in order of id. Start each with the finding's id, file and line, then its verdict in plain words (confirmed, likely harmless, worse than the rule, or unclear from the diff), then why, in at most 80 words of plain language, referring to lines by their content.
+  'plain-text': `Answer in plain text, one short section per finding, in order of id. Start each with the finding's id, file and line, then its verdict in plain words (confirmed, likely harmless, worse than the rule, or unclear from the diff), then why, in at most ${MAX_EXPLANATION_WORDS} words of plain language, referring to lines by their content.
 Don't rate severity.`,
 }
 

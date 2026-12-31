@@ -3,6 +3,8 @@
 // lines with it up to the call's `})`; or when an added line sets Access-Control-Allow-Origin
 // from the request's Origin header without checking it against a list on that line. One finding
 // per file, at the first.
+
+import { RULE_IDS } from '@/lib/shared/rule-ids'
 import type { DiffHunks } from '@/lib/types/diff/hunk'
 import type { Pattern } from '@/lib/types/diff/pattern'
 import {
@@ -61,7 +63,7 @@ export const findOpenCors = (hunks: DiffHunks, filename: string): Pattern | null
     const text = openCorsAt(hunks, index)
     if (!text) continue
     const finding: Pattern = {
-      ruleId: 'R17',
+      ruleId: RULE_IDS.OPEN_CORS,
       severity: RISK_RULES.R17.severity,
       filename,
       message: `CORS open to every site with credentials in ${filename}: "${text}"`,
@@ -69,5 +71,6 @@ export const findOpenCors = (hunks: DiffHunks, filename: string): Pattern | null
     }
     return addLineNumber(finding, hunks.addedLineNumbers?.[index])
   }
+
   return null
 }

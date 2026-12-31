@@ -1,3 +1,4 @@
+import { RULE_IDS } from '@/lib/shared/rule-ids'
 import type { CategorizerArg } from '@/lib/types/diff/categorize'
 import type { Pattern } from '@/lib/types/diff/pattern'
 import type { CategoryAnalysis } from '@/lib/types/pr/metadata'
@@ -26,6 +27,7 @@ export const getCategoryReport = ({
   if (!JS_TS_FILE_PATTERN.test(rawFilename)) {
     return { filename: rawFilename, category: [] }
   }
+
   const filename = `/${rawFilename.toLowerCase()}`
   const casedPath = `/${rawFilename}`
 
@@ -47,15 +49,15 @@ export const getCategoryReport = ({
 
 export const detectAuthChanges = ({ filename, status }: CategorizerArg): Pattern | null =>
   isChanged(status) && matchesAny(filename, AUTH_PATHS)
-    ? buildFinding('R01', filename, 'Potential auth change detected')
+    ? buildFinding(RULE_IDS.AUTH_FILES, filename, 'Potential auth change detected')
     : null
 
 export const detectSecurityChanges = ({ filename, status }: CategorizerArg): Pattern | null =>
   isChanged(status) && matchesAny(filename, SECURITY_PATHS)
-    ? buildFinding('R08', filename, 'Security change detected')
+    ? buildFinding(RULE_IDS.SECURITY_PATH, filename, 'Security change detected')
     : null
 
 export const detectTestChanges = ({ filename, status }: CategorizerArg): Pattern | null =>
   DELETED_STATUSES.includes(status) && matchesAny(filename, TEST_PATHS)
-    ? buildFinding('R05', filename, 'Test removal detected')
+    ? buildFinding(RULE_IDS.TESTS_REMOVED, filename, 'Test removal detected')
     : null
