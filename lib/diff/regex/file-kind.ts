@@ -31,11 +31,12 @@ export const FIXTURE_FOLDER = verboseRegex('i')`
 // A known tool's config file (`vite.config.ts`, `eslint.config.mjs`), a `.namerc` file (maybe with
 // an extension), a `tsconfig` JSON file or a Dockerfile. An unknown `name.config.*` isn't one.
 //   Matches: `vite.config.ts`, `.eslintrc.js`, `.babelrc`, `tsconfig.build.json`, `Dockerfile`
-//   Doesn't match: `src/app.config.ts`, `src/config.ts`, `src/rc-slider.tsx`  (file-kind.test.ts)
+//   Doesn't match: `src/app.config.ts`, `next.config.helper.ts`, `src/rc-slider.tsx`
+//   (file-kind.test.ts)
 export const TOOL_CONFIG_FILE = verboseRegex('i')`
   (?: ^ | / )                                   # the name starts the path or follows a /
   (?: (?: ${TOOL_CONFIG_NAMES.join('|')} )      # a known tool's name
-      \. config \. [^/]+                        #   then .config.ext
+      \. config \. [^./]+                       #   then .config and one extension
     | \. [^/]*rc (?: \. [^/]+ )?                # .namerc, maybe with an extension
     | tsconfig (?: \. [\w-]+ )? \.json          # tsconfig.json, maybe tsconfig.build.json
     | dockerfile (?: \. [\w-]+ )?               # Dockerfile, maybe Dockerfile.dev
