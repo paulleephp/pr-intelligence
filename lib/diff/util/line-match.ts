@@ -35,9 +35,6 @@ export const matchLine = (
   return null
 }
 
-// The text to quote for the first match in the line, as matchLine finds it.
-export const findMatch = (
-  line: string,
-  patterns: readonly string[],
-  regexes: readonly RegExp[],
-): string | null => matchLine(line, patterns, regexes)?.text ?? null
+// The text to quote for the first plain pattern found in the line, as matchLine finds it.
+export const findMatch = (line: string, patterns: readonly string[]): string | null =>
+  matchLine(line, patterns, [])?.text ?? null

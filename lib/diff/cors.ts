@@ -64,7 +64,7 @@ export const findOpenCors = (hunks: DiffHunks, filename: string): Pattern | null
     if (!text) continue
     const finding: Pattern = {
       ruleId: RULE_IDS.OPEN_CORS,
-      severity: RISK_RULES.R17.severity,
+      severity: RISK_RULES[RULE_IDS.OPEN_CORS].severity,
       filename,
       message: `CORS open to every site with credentials in ${filename}: "${text}"`,
       evidence: hunks.added[index].trim(),

@@ -38,7 +38,7 @@ const authCheck = (
   change: AuthCheckChange,
 ): Pattern => ({
   ruleId: RULE_IDS.AUTH_CHECK,
-  severity: RISK_RULES.R02.severity,
+  severity: RISK_RULES[RULE_IDS.AUTH_CHECK].severity,
   filename,
   message: AUTH_CHECK_MESSAGE[change](filename, text),
   evidence: line.trim(),
