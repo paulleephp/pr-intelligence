@@ -4,13 +4,11 @@
 import { MAX_FINDINGS_PER_RULE } from '@/lib/shared/ask-claude-limits'
 import { buildFindingId } from '@/lib/shared/finding-id'
 import { LLM_QUESTIONS } from '@/lib/shared/llm-questions'
+import { RULE_IDS } from '@/lib/shared/rule-ids'
 import type { Pattern } from '@/lib/types/diff/pattern'
 import type { AskClaudeOutcome } from '@/lib/types/llm/ask-claude'
 import type { PRAnalysisResponse } from '@/lib/types/pr/metadata'
 import type { AskGroupKey, AskRow } from '@/types/ui/llm'
-
-// The secrets rule: a file with one of its findings sends nothing (S7-T1).
-const SECRETS_RULE_ID = 'R03'
 
 /** The list each outcome goes in (D33; D34: a line not found is neither security nor on purpose). */
 const OUTCOME_GROUP: Record<AskClaudeOutcome, AskGroupKey> = {
@@ -66,8 +64,9 @@ const labelFor = (
   return hasSecret ? SECRETS_FILE_LABEL : NEVER_SENT_FILE_LABEL
 }
 
+// A file with a secrets finding sends nothing (S7-T1).
 const secretFilesOf = (findings: Pattern[]): Set<string> => {
-  const secretFindings = findings.filter((finding) => finding.ruleId === SECRETS_RULE_ID)
+  const secretFindings = findings.filter((finding) => finding.ruleId === RULE_IDS.SECRET)
   return new Set(secretFindings.map((finding) => finding.filename))
 }
 
