@@ -2,13 +2,12 @@ import type { FileType } from '@/lib/types/diff/file'
 import {
   CONFIG_BASENAMES,
   CONFIG_EXTENSIONS,
-  CONFIG_NAME_MARKERS,
   DOC_EXTENSIONS,
   DOC_PATHS,
   FRONTEND_EXTENSIONS,
   FRONTEND_PATHS,
 } from './constants/file-type'
-import { isTestOrFixture } from './util/file-kind'
+import { isTestOrFixture, isToolConfig } from './util/file-kind'
 
 const getExtension = (basename: string): string => {
   const dot = basename.lastIndexOf('.')
@@ -31,7 +30,7 @@ export const getFileType = (rawFilename: string): FileType => {
   if (
     CONFIG_EXTENSIONS.includes(extension) ||
     CONFIG_BASENAMES.includes(basename) ||
-    CONFIG_NAME_MARKERS.some((m) => basename.includes(m)) ||
+    isToolConfig(rawFilename) ||
     basename.startsWith('.env')
   ) {
     return 'config'

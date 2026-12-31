@@ -25,7 +25,6 @@ export const CONFIG_BASENAMES = [
   '.gitignore',
   '.editorconfig',
 ]
-export const CONFIG_NAME_MARKERS = ['.config.', 'rc.', '.env.']
 
 export const FRONTEND_EXTENSIONS = [
   '.tsx',
