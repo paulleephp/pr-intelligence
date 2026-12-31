@@ -1,4 +1,4 @@
-import { verboseRegex } from './diff/regex/verbose'
+import { verboseRegex } from './shared/verbose-regex'
 
 export interface ParsedPRUrl {
   owner: string

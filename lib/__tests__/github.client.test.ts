@@ -17,6 +17,7 @@ afterEach(() => {
   mockPullsGet.mockReset()
   mockListFiles.mockReset()
   mockPaginate.mockClear() // keeps the page-walking implementation, drops recorded calls
+  vi.restoreAllMocks() // the console.warn spy, even when a test fails
 })
 
 describe('client', () => {
@@ -123,6 +124,22 @@ describe('client', () => {
       const [file] = await fetchChangedFiles('owner', 'repo', 123)
 
       expect(file).toMatchObject({ additions: 0, deletions: 0, patch: '' })
+    })
+
+    // S8-C26: a status GitHub may add later still gets the PR analyzed, as a modified file.
+    it('reads an unknown status as modified, with a warning naming it, and keeps known ones', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      mockListFiles.mockResolvedValueOnce({
+        data: [
+          { filename: 'src/a.ts', status: 'archived', additions: 1, deletions: 0 },
+          { filename: 'src/b.ts', status: 'removed', additions: 0, deletions: 1 },
+        ],
+      })
+
+      const files = await fetchChangedFiles('owner', 'repo', 123)
+
+      expect(files.map(({ status }) => status)).toEqual(['modified', 'removed'])
+      expect(warn.mock.calls).toEqual([[`Unknown GitHub file status "archived", read as modified`]])
     })
 
     it("fetches the files through paginate, 100 per page (GitHub's maximum)", async () => {

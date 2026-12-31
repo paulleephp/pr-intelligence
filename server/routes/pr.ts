@@ -4,7 +4,7 @@ import { toRouteResponse } from '../lib/github/response'
 import { checkRateLimit } from '../lib/rate-limit'
 import { getPRUrlParam } from '../lib/request'
 
-export async function GET(request: Request) {
+export async function prRoute(request: Request) {
   const parsed = getPRUrlParam(request)
   if (parsed instanceof Response) {
     return parsed

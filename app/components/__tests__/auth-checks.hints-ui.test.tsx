@@ -25,7 +25,7 @@ const removedChecks = (filename: string, checks: number): ChangedFile => ({
   patch: [`@@ -1,${checks} +0,0 @@`, ...Array.from({ length: checks }, () => CHECK)].join('\n'),
 })
 
-describe('PRSummary with R002 findingCount', () => {
+describe('PRSummary with R02 findingCount', () => {
   it('shows the tile hint, the note and the longer bar label', () => {
     render(
       <PRSummary

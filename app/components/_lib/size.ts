@@ -1,20 +1,26 @@
-import { pluralize } from './format'
+import type { ReviewSizeBand } from '@/lib/types/diff/review-size'
+import { formatCount, pluralize } from './format'
 
-// D20 (#162): review size (R008), the first finding for the whole PR, and the largest file
-// in Blast radius. Both count the same JS/TS lines (S7-T26).
-export const REVIEW_SIZE_RULE_ID = 'R008'
+// Review size (S8-C19, D35): the PR's counted JS/TS lines, a summary tile of its own and not a
+// risk. The largest file in Blast radius counts the same lines (D20, S7-T26).
 
-/** In place of a count: R008 isn't tied to a file. */
-export const WHOLE_PR_LABEL = 'Whole PR'
+/** Shown in place of a count when no JS/TS lines were counted. */
+export const NO_COUNTED_LINES_LABEL = 'No JS/TS lines to count'
 
-export const REVIEW_SIZE_WHY =
-  'Reviewers catch fewer bugs past 200 changed lines. Counts JS/TS lines, not tests, config, fixtures, mocks, locales, stories or formatting.'
+/** The band's name on the tile's neutral badge (the user, 2026-12-30). */
+export const REVIEW_SIZE_BAND_LABELS: Record<ReviewSizeBand, string> = {
+  small: 'Small',
+  medium: 'Medium',
+  large: 'Large',
+  'very-large': 'Very large',
+}
 
-export const NO_LARGEST_FILE_LABEL = 'No JS/TS lines to count'
+/** "1,284 JS/TS lines, not counting tests, fixtures, config or generated files". */
+export const describeReviewSizeLines = (lines: number): string => {
+  const counted = `${formatCount(lines)} JS/TS ${lines === 1 ? 'line' : 'lines'}`
 
-/** "Review size: 391 lines to review". */
-export const describeReviewSize = (lines: number): string =>
-  `Review size: ${pluralize(lines, 'line')} to review`
+  return `${counted}, not counting tests, fixtures, config or generated files`
+}
 
 /** "142 lines, not counting tests, config or formatting". */
 export const describeLargestFileLines = (lines: number): string =>

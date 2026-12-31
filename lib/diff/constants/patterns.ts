@@ -1,4 +1,4 @@
-import type { PatternSeverity } from '@/types/diff/pattern'
+import type { PatternSeverity } from '@/lib/types/diff/pattern'
 
 export const SEVERITY_SCORES: Record<PatternSeverity, number> = {
   low: 10,
@@ -9,7 +9,7 @@ export const SEVERITY_SCORES: Record<PatternSeverity, number> = {
 
 // The keyword lists below are plain words, not regexes. rule-builders.ts (in secret/) turns each one
 // into a name rule, where case doesn't matter, `.` is a real dot and camelCase names are already split
-// with `_`. Examples: rules.R007.keyword-names.test.ts and rules.R007.ssh-keywords.test.ts.
+// with `_`. Examples: rules.R03.keyword-names.test.ts and rules.R03.ssh-keywords.test.ts.
 
 // Names that hold an API key or token.
 //   Matches: `api_key` in `config.api_key`  Doesn't match: `api_url` (no test)

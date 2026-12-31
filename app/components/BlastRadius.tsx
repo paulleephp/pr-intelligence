@@ -8,7 +8,7 @@ import {
   WARNING_TEXT_STYLE,
 } from './_lib/blast-radius'
 import { cn } from './_lib/cn'
-import { describeLargestFileLines, NO_LARGEST_FILE_LABEL } from './_lib/size'
+import { describeLargestFileLines, NO_COUNTED_LINES_LABEL } from './_lib/size'
 import { CARD, CARD_TITLE, INSET, LABEL } from './_lib/surfaces'
 import { useHelpPopup } from './_lib/use-help-popup'
 import { AffectedAreas } from './AffectedAreas'
@@ -75,7 +75,7 @@ export function BlastRadiusDetails({ blastRadius }: BlastRadiusDetailsProps) {
               </p>
             </>
           ) : (
-            <p>{NO_LARGEST_FILE_LABEL}</p>
+            <p>{NO_COUNTED_LINES_LABEL}</p>
           )}
         </MetricRow>
         <MetricRow label="Tests">

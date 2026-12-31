@@ -1,7 +1,8 @@
 import { mappedRepository } from '@/lib/__tests__/fixtures/github-repository'
 import { analyzeDiff, summarizePr } from '@/lib/diff/core'
+import { buildAskClaude, toPreview } from '@/lib/llm/ask-claude'
 import type { ChangedFile, PRAnalysisResponse } from '@/lib/types/pr/metadata'
-import type { PRMetadata } from '@/types/pr/metdata'
+import type { PRMetadata } from '@/types/pr/metadata'
 
 /**
  * Mock PR metadata for successful PR analysis
@@ -45,11 +46,17 @@ export const mockChangedFilesSuccess: ChangedFile[] = [
  * Full analysis response, as returned by getFullPRAnalysis().
  * Built with the real deterministic engine so the shape can never drift from production.
  */
-const buildAnalysis = (changedFiles: ChangedFile[]): PRAnalysisResponse => ({
-  changedFiles,
-  prChangeSummary: summarizePr(changedFiles),
-  analysis: analyzeDiff(changedFiles),
-})
+const buildAnalysis = (changedFiles: ChangedFile[]): PRAnalysisResponse => {
+  const analysis = analyzeDiff(changedFiles)
+  const pull = { title: 'Test PR', body: null }
+  const askClaude = buildAskClaude(pull, changedFiles, analysis.aggregate.findings, false)
+  return {
+    changedFiles,
+    prChangeSummary: summarizePr(changedFiles),
+    analysis,
+    askClaude: toPreview(askClaude),
+  }
+}
 
 export const mockPRAnalysisSuccess = buildAnalysis(mockChangedFilesSuccess)
 export const mockPRAnalysisNoChanges = buildAnalysis([])

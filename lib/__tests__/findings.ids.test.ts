@@ -13,39 +13,39 @@ import { parsePatch } from '@/lib/diff/util/parse-patch'
 import type { Pattern } from '@/lib/types/diff/pattern'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
 import { patchLines } from './fixtures/diff'
-import { FAKE, file } from './fixtures/rules'
+import { file, MOCK_SECRETS } from './fixtures/rules'
 
-/** One R007 finding of each kind (secret, apiKey, password, ssh) on lines 2 to 5. */
-const FOUR_SECRETS = file({
+/** A token on line 2, then three secret-sounding names: one R03 finding, the token's (S8-C12). */
+const TOKEN_AND_NAMES = file({
   filename: 'src/config.ts',
   patch: patchLines(
     '@@ -1,2 +1,6 @@',
-    " import { env } from './env';",
-    `+const github_token = "${FAKE.ghp}";`,
-    '+const api_key = "abcd1234efgh5678";',
-    '+const db_password = "hunter2";',
-    '+const ssh_private_key = "abcd1234efgh5678";',
+    ` import { env } from './env';`,
+    `+const github_token = "${MOCK_SECRETS.ghp}";`,
+    `+const api_key = "abcd1234efgh5678";`,
+    `+const db_password = "hunter2";`,
+    `+const ssh_private_key = "abcd1234efgh5678";`,
     ' export {};',
   ),
 })
 
 const MIXED: ChangedFile[] = [
-  FOUR_SECRETS,
+  TOKEN_AND_NAMES,
   file({
     filename: 'src/api.ts',
     patch: patchLines(
       '@@ -1 +1,6 @@',
       ' x',
-      '+@Public()', // R002: an opened route
-      '+const d = md5(input);', // R012
-      '+const hash = await bcrypt.hash(pw, 10);', // R013
-      '+window.location.href = next;', // R015
-      '+eval(code);', // R016
+      '+@Public()', // R02: an opened route
+      '+const d = md5(input);', // R06
+      '+const hash = await bcrypt.hash(pw, 10);', // R07
+      '+window.location.href = next;', // R09
+      '+eval(code);', // R10
     ),
   }),
-  file({ filename: 'src/auth/session.ts' }), // R001
+  file({ filename: 'src/auth/session.ts' }), // R01
   file({
-    filename: 'src/__tests__/session.test.ts', // R010
+    filename: 'src/__tests__/session.test.ts', // R05
     status: 'removed',
     additions: 0,
     deletions: 9,
@@ -56,17 +56,13 @@ const MIXED: ChangedFile[] = [
 const idsOf = (...files: ChangedFile[]) => analyzeDiff(files).aggregate.findings.map((f) => f.id)
 
 describe('finding ids', () => {
-  // Decided 2026-11-24 (PR #21): R007 gets lines, because one file can have four R007 findings.
-  it('gives the four R007 findings in one file four different ids', () => {
-    expect(idsOf(FOUR_SECRETS)).toEqual([
-      'R007:src/config.ts:2',
-      'R007:src/config.ts:3',
-      'R007:src/config.ts:4',
-      'R007:src/config.ts:5',
-    ])
+  // Decided 2026-11-24 (PR #21): R03 ids have lines. Since S8-C12 R03 runs the token formats only,
+  // so a file has one R03 finding, at the token's line; the three name-only lines give none.
+  it(`gives a file's one R03 finding the line of its token`, () => {
+    expect(idsOf(TOKEN_AND_NAMES)).toEqual(['R03:src/config.ts:2'])
   })
 
-  it("builds every id from the finding's rule, file and line", () => {
+  it(`builds every id from the finding's rule, file and line`, () => {
     const { findings } = analyzeDiff(MIXED).aggregate
 
     expect(findings.length).toBeGreaterThan(8)
@@ -90,7 +86,7 @@ describe('finding ids', () => {
   // Decided 2026-11-24 (PR #21): ids live on aggregate.findings only, the list the UI reads. The
   // per-file reports left the response in S7.2-T5 but still feed aggregate, built as analyzeDiff does.
   it('puts ids only on aggregate.findings; the per-file reports keep line but no id', () => {
-    // Every finding field of each report, lists included (R002's since S7.2-T15), so a field
+    // Every finding field of each report, lists included (R02's since S7.2-T15), so a field
     // added later is checked too.
     const findingFields = (report: object) =>
       Object.values(report)
@@ -99,6 +95,7 @@ describe('finding ids', () => {
     const perFile = MIXED.flatMap(({ filename, status, patch }) => {
       const category = getCategoryReport({ filename, status }).category
       if (!patch) return category
+
       const hunks = parsePatch(patch)
       return [
         ...category,
@@ -109,7 +106,7 @@ describe('finding ids', () => {
 
     const rulesWithLines = new Set(perFile.filter((p) => p.line !== undefined).map((p) => p.ruleId))
 
-    expect([...rulesWithLines].sort()).toEqual(['R002', 'R007', 'R012', 'R013', 'R015', 'R016'])
+    expect([...rulesWithLines].sort()).toEqual(['R02', 'R03', 'R06', 'R07', 'R09', 'R10'])
     for (const pattern of perFile) {
       expect(pattern).not.toHaveProperty('id')
     }

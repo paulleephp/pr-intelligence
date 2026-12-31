@@ -18,7 +18,7 @@ export const DATA_FILES = {
   pulls: 'pulls.jsonl',
   /** Our analyzeDiff output, one line per PR. */
   analysis: 'analysis.jsonl',
-  /** One line per R002/R012/R013/R015/R016 finding, with its eligibility. */
+  /** One line per R02/R06/R07/R09/R10 finding, with its eligibility. */
   findings: 'findings.jsonl',
   /** The payload S7-T1 would build, one line per PR. */
   payloads: 'payloads.jsonl',

@@ -1,6 +1,6 @@
 import { HTTP_STATUS } from '@/lib/constants'
-import type { GitHubRequestError, GitHubResponseHeaders } from '@/types/github/errors'
-import type { ErrorResponse } from '@/types/pr/metadata'
+import type { GitHubRequestError, GitHubResponseHeaders } from '@/lib/types/github/errors'
+import type { ErrorResponse } from '@/lib/types/pr/metadata'
 import { gitHubRetryAfter } from './budget'
 import {
   busyMessage,
@@ -10,7 +10,8 @@ import {
   GITHUB_RETRY_AFTER_HEADER,
 } from './constants'
 
-const asGitHubError = (error: unknown): GitHubRequestError =>
+/** A thrown value as a GitHub error: its fields where it's an object, none where it isn't. */
+export const asGitHubError = (error: unknown): GitHubRequestError =>
   typeof error === 'object' && error !== null ? error : {}
 
 const isRateLimited = (
@@ -20,6 +21,7 @@ const isRateLimited = (
   if (status === HTTP_STATUS.TOO_MANY_REQUESTS) {
     return true
   }
+
   const remaining = headers?.[GITHUB_RATE_LIMIT_REMAINING_HEADER]
   const retryAfter = headers?.[GITHUB_RETRY_AFTER_HEADER]
   const exhausted = String(remaining) === GITHUB_RATE_LIMIT_EXHAUSTED || retryAfter !== undefined
@@ -44,14 +46,17 @@ export const toGitHubErrorResponse = (error: unknown): ErrorResponse => {
     console.error('GitHub rejected the token:', error)
     return { error: GITHUB_ERROR_MESSAGES.BAD_TOKEN, status: HTTP_STATUS.UNAUTHORIZED }
   }
+
   if (status === HTTP_STATUS.FORBIDDEN) {
     console.error('GitHub denied access:', error)
     return { error: GITHUB_ERROR_MESSAGES.FORBIDDEN, status: HTTP_STATUS.FORBIDDEN }
   }
+
   if (status === HTTP_STATUS.NOT_FOUND) {
     console.error('PR not found:', error)
     return { error: GITHUB_ERROR_MESSAGES.PR_NOT_FOUND, status: HTTP_STATUS.NOT_FOUND }
   }
+
   console.error('Failed to fetch PR data:', error)
   return { error: GITHUB_ERROR_MESSAGES.FETCH_FAILED, status: HTTP_STATUS.INTERNAL_SERVER_ERROR }
 }

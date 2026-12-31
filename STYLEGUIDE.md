@@ -76,7 +76,7 @@ Text needs at least 4.5:1 on every surface it's used on, including both stripes;
 
 ### Diff rows (D27, D28; #230)
 
-R002's file blocks show the lines like a GitHub diff.
+R02's file blocks show the lines like a GitHub diff.
 
 | Row | Sign | Background | Token |
 |-----|------|------------|-------|
@@ -147,7 +147,7 @@ Landing page only, except the printer, which also shows while "Analyzing PR" run
 
 - **No redundant ARIA roles** (user, 2026-12-02; W3C's first rule of ARIA). Use native elements for their meaning (`<table>`, `<ul>`, `<button>`, `<dl>`) and don't add `role` attributes that repeat or restore it. Don't switch off Biome's `noRedundantRoles` or other a11y lint rules to make room for them.
 - **Don't change `display` on table elements.** A different layout at another width is a separate element (e.g. a list on phones), hidden with `display: none` outside its range, so only one is in the accessibility tree.
-- **A card that sits in a different place at another width is rendered once per place,** each copy hidden with `display: none` outside its range, never moved with CSS `order` or grid placement, so screen readers and Tab follow the screen (S7.2-T8, S7.4-T1: Files by type in the results grid, whose place is chosen by measuring the columns; rule in `docs/DESIGN-DECISIONS.md`, "Results grid"). The copy chosen by measuring is picked before the first paint, so nothing jumps.
+- **A card that sits in a different place at another width is rendered once per place,** each copy hidden with `display: none` outside its range, never moved with CSS `order` or grid placement, so screen readers and Tab follow the screen. Example: the results grid from 1024 px has two columns (left Project info and Risk indicators, right Line changes and Files by severity), and Files by type goes at the end of whichever column is shorter without it, measured in the browser, ties going right, measured again when the columns change size. The copy is picked before the first paint, so nothing jumps. The columns don't always end together: the space under the shorter one is at most Files by type's height plus the gap. The loading skeleton keeps Files by type on the left; it's far down the view.
 - Labels a screen reader needs but the design doesn't show go in visually hidden text (a CSS class), not in ARIA attributes, where a native element can carry them.
 - Never show severity or verdicts by color alone (see "Severity").
 
@@ -178,6 +178,7 @@ Use `<img>` for images, except single-color icons that follow the text color: th
 - An icon that must follow the text color (`currentColor`) is drawn as a CSS mask: the `.svg` file as `mask-image` on an element with `background-color: currentColor` (`bg-current`). An `<img>` can't inherit `currentColor`.
 - An icon with a fixed color may use `<img>`.
 - Decorative icons stay hidden from screen readers (`aria-hidden="true"` on the masked element, `alt=""` on an `<img>`).
+- **Links that open a new tab** (`target="_blank" rel="noopener"`) end with the external icon as an `<img>` whose `alt` is "(opens in a new tab)", kept on the same line as the last word (`nowrap`). White `external.svg` on filled buttons, `external-dark.svg` (`--text-secondary`) on white cards (D31).
 
 **Don't store**: Secrets, dynamic uploads, files >5MB, sensitive data.
 

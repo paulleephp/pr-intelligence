@@ -8,11 +8,8 @@ export const MAX_CHANGED_FILES = 300
 /** The repository website is shown as a link only with one of these protocols (S7-T8). */
 export const WEBSITE_PROTOCOLS = ['http:', 'https:']
 
-export const PR_STATUS_MAP = {
-  OPEN: 'open',
-  CLOSED: 'closed',
-  MERGED: 'merged',
-} as const
+// Lives in shared code (S8-C6); the GitHub client keeps importing it from here.
+export { PR_STATUS_MAP } from '@/lib/shared/pr-status'
 
 export const GITHUB_RATE_LIMIT_REMAINING_HEADER = 'x-ratelimit-remaining'
 export const GITHUB_RATE_LIMIT_RESET_HEADER = 'x-ratelimit-reset'

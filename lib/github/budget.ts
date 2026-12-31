@@ -1,5 +1,6 @@
-import type { GitHubBudget } from '@/types/github/budget'
-import type { GitHubResponseHeaders } from '@/types/github/errors'
+import { MS_PER_SECOND } from '@/lib/constants'
+import type { GitHubBudget } from '@/lib/types/github/budget'
+import type { GitHubResponseHeaders } from '@/lib/types/github/errors'
 import {
   GITHUB_BUDGET_RESERVE,
   GITHUB_RATE_LIMIT_REMAINING_HEADER,
@@ -24,7 +25,8 @@ export const recordGitHubBudget = (headers: GitHubResponseHeaders | undefined): 
   if (remaining === null || resetSeconds === null) {
     return
   }
-  budget = { remaining, resetAt: resetSeconds * 1000 }
+
+  budget = { remaining, resetAt: resetSeconds * MS_PER_SECOND }
 }
 
 /**
@@ -42,7 +44,7 @@ export const secondsUntilGitHubBudget = (now: number = Date.now()): number => {
       blocked ? `GitHub budget below reserve until ${reset}` : 'GitHub budget available again',
     )
   }
-  return blocked && budget ? Math.ceil((budget.resetAt - now) / 1000) : 0
+  return blocked && budget ? Math.ceil((budget.resetAt - now) / MS_PER_SECOND) : 0
 }
 
 /** The wait GitHub asks for on a rate-limit error: its retry-after, or the time to its reset. */
@@ -54,6 +56,10 @@ export const gitHubRetryAfter = (
   if (retryAfter !== null) {
     return Math.max(1, Math.ceil(retryAfter))
   }
+
   const resetSeconds = toNumber(headers?.[GITHUB_RATE_LIMIT_RESET_HEADER])
-  return resetSeconds === null ? undefined : Math.max(1, Math.ceil(resetSeconds - now / 1000))
+  if (resetSeconds === null) return undefined
+
+  const nowSeconds = now / MS_PER_SECOND
+  return Math.max(1, Math.ceil(resetSeconds - nowSeconds))
 }

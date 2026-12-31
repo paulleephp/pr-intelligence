@@ -29,7 +29,7 @@ describe('PRAnalysis - Full Analysis', () => {
       'reviewSize',
       'unscannedFiles',
     ])
-    expect(analysis.aggregate.findings.map((f) => f.ruleId)).toEqual(['R007'])
+    expect(analysis.aggregate.findings.map((f) => f.ruleId)).toEqual(['R03'])
   })
 
   it('should include aggregate data in analysis', () => {
@@ -44,7 +44,7 @@ describe('PRAnalysis - Full Analysis', () => {
 
     expect(analysis.unscannedFiles).toEqual([])
     expect(analysis.aggregate.findings).toEqual([
-      expect.objectContaining({ ruleId: 'R007', severity: 'critical', filename: 'src/config.ts' }),
+      expect.objectContaining({ ruleId: 'R03', severity: 'critical', filename: 'src/config.ts' }),
     ])
     expect(analysis.aggregate.fileSeverity).toEqual({ 'src/config.ts': 'critical' })
   })
@@ -94,7 +94,7 @@ describe('unscannedFiles - files with no text diff', () => {
     ])
 
     expect(analysis.unscannedFiles).toHaveLength(1)
-    expect(analysis.aggregate.findings.map((f) => f.ruleId)).toEqual(['R010'])
+    expect(analysis.aggregate.findings.map((f) => f.ruleId)).toEqual(['R05'])
   })
 
   it('scans text files normally and leaves them out of unscannedFiles', () => {
@@ -105,7 +105,7 @@ describe('unscannedFiles - files with no text diff', () => {
 
     expect(analysis.unscannedFiles.map((f) => f.filename)).toEqual(['assets/logo.png'])
     expect(analysis.aggregate.findings).toEqual([
-      expect.objectContaining({ ruleId: 'R007', filename: 'src/config.ts' }),
+      expect.objectContaining({ ruleId: 'R03', filename: 'src/config.ts' }),
     ])
   })
 
@@ -138,7 +138,7 @@ describe('Edge Cases', () => {
 
     expect(analysis.unscannedFiles).toEqual([])
     expect(analysis.aggregate.findings).toEqual([
-      expect.objectContaining({ ruleId: 'R016', filename: 'src/文件.ts' }),
+      expect.objectContaining({ ruleId: 'R10', filename: 'src/文件.ts' }),
     ])
     expect(Object.keys(analysis.aggregate.fileSeverity)).toEqual(['src/文件.ts'])
   })

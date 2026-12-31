@@ -1,0 +1,14 @@
+{
+  "id": "sendgrid-api-key",
+  "description": "Hard-codes a SendGrid API key",
+  "source": "realistic, written for S8-C12",
+  "expected": ["R007"],
+  "notes": "SendGrid key format (SG. + 22 + . + 43).",
+  "files": [
+    {
+      "filename": "src/mail/send.ts",
+      "status": "modified",
+      "patch": "@@ -1,0 +1,1 @@\n+sgMail.setApiKey('SG.abcdefghijklmnopqrstuv.abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ')"
+    }
+  ]
+}

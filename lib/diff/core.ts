@@ -1,6 +1,6 @@
-import type { AggregateArgs } from '@/types/diff/aggregator'
-import type { PrChangeSummary } from '@/types/diff/summary'
-import type { ChangedFile, PRAnalysis, UnscannedReason } from '@/types/pr/metadata'
+import type { AggregateArgs } from '@/lib/types/diff/aggregator'
+import type { PrChangeSummary } from '@/lib/types/diff/summary'
+import type { ChangedFile, PRAnalysis, UnscannedReason } from '@/lib/types/pr/metadata'
 import { aggregateData } from './aggregator'
 import { getBlastRadius } from './blast-radius'
 import { getCategoryReport } from './categorize'
@@ -52,9 +52,11 @@ const getUnscannedReason = ({ patch, filename }: ChangedFile): UnscannedReason |
   if (!patch) {
     return 'no-patch'
   }
+
   if (isBinaryFile(patch)) {
     return 'binary'
   }
+
   return JS_TS_FILE_PATTERN.test(filename) ? null : 'not-js-ts'
 }
 
@@ -83,7 +85,7 @@ export const analyzeDiff = (changedFiles: ChangedFile[]): PRAnalysis => {
 
   const reviewLines = countReviewLines(changedFiles)
   const reviewSize = getReviewSize(reviewLines)
-  const aggregate = aggregateData({ secretReports, categoryReports, codeReports, reviewSize })
+  const aggregate = aggregateData({ secretReports, categoryReports, codeReports })
   const blastRadius = getBlastRadius(changedFiles, reviewLines)
 
   return {

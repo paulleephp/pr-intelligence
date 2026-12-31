@@ -1,16 +1,4 @@
-import type { RiskRuleId } from '@/lib/diff/util/risk-scoring'
-
-interface GenericArgs {
-  filename: string
-}
-
-export type ApiArgs = GenericArgs & {
-  pattern: string
-}
-export type PassArgs = GenericArgs & {
-  pattern: string
-}
-export type SshArgs = GenericArgs
+import type { RiskRuleId } from '@/lib/types/diff/rule'
 
 export type FormatDataArgs = {
   ruleId: RiskRuleId

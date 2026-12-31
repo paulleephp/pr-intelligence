@@ -3,8 +3,8 @@
  * additions and deletions are counted from it, skipping '@@' hunk headers.
  */
 import { describe, expect, it } from 'vitest'
-import { PRFileStatus } from '../diff/constants/file'
 import { toChangedFiles } from '../rule-eval/changed-files'
+import { PRFileStatus } from '../shared/file-status'
 import type { EvalCaseFile } from '../types/rule-eval/score'
 
 const file = (patch: string, filename = 'src/a.ts'): EvalCaseFile => ({

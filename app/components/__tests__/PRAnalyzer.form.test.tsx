@@ -8,7 +8,7 @@ import userEvent from '@testing-library/user-event'
 import { Activity } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mockPRMetadataSuccess } from '@/app/__tests__/fixtures'
-import type { PRMetadata } from '@/types/pr/metdata'
+import type { PRMetadata } from '@/types/pr/metadata'
 import type { ApiResult } from '@/types/ui/api'
 import { PRAnalyzer } from '../PRAnalyzer'
 import { buildAnalysis, FILES } from './fixtures'
@@ -18,7 +18,7 @@ const { mockFetchPrMetadata, mockFetchPrAnalysis } = vi.hoisted(() => ({
   mockFetchPrAnalysis: vi.fn(),
 }))
 
-vi.mock('@/lib/api', () => ({
+vi.mock('@/app/components/_lib/api', () => ({
   fetchPrMetadata: mockFetchPrMetadata,
   fetchPrAnalysis: mockFetchPrAnalysis,
 }))

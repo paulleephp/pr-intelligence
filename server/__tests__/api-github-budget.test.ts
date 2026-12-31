@@ -1,6 +1,6 @@
 /**
  * The overall GitHub budget on the API routes (S7-T20): once GitHub's count for our token drops
- * below GITHUB_BUDGET_RESERVE, both routes answer 429 "busy" with Retry-After until GitHub's reset,
+ * below GITHUB_BUDGET_RESERVE, the PR routes answer 429 "busy" with Retry-After until GitHub's reset,
  * without calling GitHub. The per-visitor limit (api-rate-limit.test.ts) is checked first. The
  * budget's own logic: lib/__tests__/github.budget.test.ts.
  */
@@ -10,15 +10,21 @@ import { RATE_LIMIT } from '@/lib/constants'
 import { GITHUB_BUDGET_RESERVE } from '@/lib/github/constants'
 import { createMockRequest } from './test-utils'
 
-const { mockGetPRMetadata, mockGetFullPRAnalysis } = vi.hoisted(() => ({
+const { mockGetPRMetadata, mockGetFullPRAnalysis, mockGetAskClaudePrompt } = vi.hoisted(() => ({
   mockGetPRMetadata: vi.fn(),
   mockGetFullPRAnalysis: vi.fn(),
+  mockGetAskClaudePrompt: vi.fn(),
 }))
 
 vi.mock('@/lib/github/pr-metadata/get', () => ({
   getPRMetadata: mockGetPRMetadata,
   getFullPRAnalysis: mockGetFullPRAnalysis,
 }))
+vi.mock('@/lib/github/pr-metadata/ask-claude', () => ({
+  getAskClaudePrompt: mockGetAskClaudePrompt,
+}))
+
+const ASK_CLAUDE_PROMPT = { prompt: 'p', promptBytes: 1, promptChars: 1, promptVersion: '7' }
 
 // Fresh modules per test: the budget and the per-visitor counts are module state.
 let app: typeof import('../app').app
@@ -35,12 +41,14 @@ const githubSays = (remaining: number) =>
   })
 
 const githubCalls = () =>
-  mockGetPRMetadata.mock.calls.length + mockGetFullPRAnalysis.mock.calls.length
+  mockGetPRMetadata.mock.calls.length +
+  mockGetFullPRAnalysis.mock.calls.length +
+  mockGetAskClaudePrompt.mock.calls.length
 
 const get = (path: string, ip?: string, url: string = mockPRUrls.validPR) =>
   app.request(createMockRequest(path, url, ip ? { 'x-forwarded-for': ip } : {}))
 
-const ROUTES = ['/api/pr', '/api/pr/analysis']
+const ROUTES = ['/api/pr', '/api/pr/analysis', '/api/pr/ask-claude']
 
 beforeEach(async () => {
   vi.useFakeTimers({ now: NOW })
@@ -50,6 +58,7 @@ beforeEach(async () => {
   vi.spyOn(console, 'warn').mockImplementation(() => {})
   mockGetPRMetadata.mockReset().mockResolvedValue(mockPRMetadataSuccess)
   mockGetFullPRAnalysis.mockReset().mockResolvedValue(mockPRAnalysisSuccess)
+  mockGetAskClaudePrompt.mockReset().mockResolvedValue(ASK_CLAUDE_PROMPT)
 })
 
 afterEach(() => {

@@ -98,15 +98,15 @@ describe('PRSummary', () => {
     expect(screen.getByRole('img', { name: '4 findings by severity' })).toBeInTheDocument()
   })
 
-  // D16: four tiles; Blast radius shows only its level, the details are in the Blast radius
-  // section. mixedReport reaches 3 modules, so its level is Moderate.
-  it('shows four tiles, the last with only the blast radius level', () => {
+  // D16, D35: five tiles, Review size third; Blast radius shows only its level, the details are
+  // in the Blast radius section. mixedReport reaches 3 modules, so its level is Moderate.
+  it('shows five tiles, the last with only the blast radius level', () => {
     render(<PRSummary report={mixedReport()} />)
 
     const tiles = [
       ...(screen.getByText('Files changed').parentElement?.parentElement?.children ?? []),
     ]
-    // S7-T7: the Blast radius help popup hangs from the tile row, after the four tiles.
+    // S7-T7: the Blast radius help popup hangs from the tile row, after the tiles.
     const popupId = screen
       .getByRole('button', { name: 'What is blast radius?' })
       .getAttribute('aria-controls')
@@ -114,6 +114,7 @@ describe('PRSummary', () => {
     expect(tiles.map((tile) => tile.id || tile.firstElementChild?.textContent)).toEqual([
       'Files changed',
       'Lines changed',
+      'Review size',
       'Risk findings',
       'Blast radius',
       popupId,

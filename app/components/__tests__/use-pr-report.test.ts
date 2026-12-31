@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mockPRMetadataSuccess } from '@/app/__tests__/fixtures'
 import type { PRAnalysisResponse } from '@/lib/types/pr/metadata'
-import type { PRMetadata } from '@/types/pr/metdata'
+import type { PRMetadata } from '@/types/pr/metadata'
 import type { ApiResult } from '@/types/ui/api'
 import { usePRReport } from '../_lib/use-pr-report'
 import { buildAnalysis, FILES } from './fixtures'
@@ -12,7 +12,7 @@ const { mockFetchPrMetadata, mockFetchPrAnalysis } = vi.hoisted(() => ({
   mockFetchPrAnalysis: vi.fn(),
 }))
 
-vi.mock('@/lib/api', () => ({
+vi.mock('@/app/components/_lib/api', () => ({
   fetchPrMetadata: mockFetchPrMetadata,
   fetchPrAnalysis: mockFetchPrAnalysis,
 }))

@@ -2,8 +2,8 @@
   "id": "size-low-new-labels",
   "description": "Adds a 130-line label table for a new report",
   "source": "realistic, written for E1",
-  "expected": ["R008"],
-  "notes": "130 added JS/TS lines: a large-ish PR to review (100-199 band).",
+  "expected": [],
+  "notes": "130 added JS/TS lines (Medium review size). Size isn't a risk finding since S8-C19, so nothing is expected.",
   "files": [
     {
       "filename": "src/features/report/labels.ts",

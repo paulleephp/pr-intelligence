@@ -139,7 +139,7 @@ Update the AI section prototypes from D2 and D18 (`design/ai-assessment.html`, `
 - Wording: never "API key" or "bring your own key"; name Claude, not "AI provider".
 **Review:** banh-mi against `SPRINT7.md` "Reshaped"; the user's merge approves it. Then takoyaki builds S7-T4.
 **In review (#215, into `release-0.8.0`, 2026-12-23); decisions beyond the brief (galbi):**
-- **Web first:** the main "Ask Claude" button opens Claude on the web (`claude.ai/new?q=`, new tab); the link under it reads "Use the Claude Desktop app instead" (`claude://`). If Desktop isn't installed, `claude://` does nothing, while the web's worst case is an empty box and a paste. If the user's check shows `q` doesn't work on the web, swap them.
+- **Web first:** the main "Ask Claude" button opens Claude on the web (`claude.ai/new?q=`, new tab); the link under it reads "Use the Claude Desktop app instead" (`claude://`); removed in D33 (user, 2026-12-28). If Desktop isn't installed, `claude://` does nothing, while the web's worst case is an empty box and a paste. If the user's check shows `q` doesn't work on the web, swap them.
 - **`excluded-test`** sits in "Not sent, on purpose" as "Not sent: test code", reason "Test and fixture code isn't sent to AI." (approved by the user, 2026-12-23); the list's note reads "…the rule's answer is complete, or the code is a test."
 - New copy names Claude; the heading "AI assessment" and the spec's fixed not-sent reasons ("…never sent to AI") stay.
 - **Added states:** "Nothing in this PR can be sent to AI" (in the spec, missing from the prototype); the line shown after pressing Ask Claude, with "Nothing opened? Paste it…"; the same for a long prompt; "Couldn't copy the prompt" when the browser blocks the clipboard.
@@ -163,4 +163,17 @@ Update the AI section prototypes from D2 and D18 (`design/ai-assessment.html`, `
 *Shipped or closed; brief trimmed (2026-12-26). Status: merged (#246; built #248). Full text: `git show 99262e5:planning/DESIGN-TASKS.md`.*
 
 ## D30. Results grid: Files by type in the shorter column, measured (Release 0.7.4, S7.4-T1) (galbi, XS; build takoyaki); asked by the user, 2026-12-27
-Brief: `planning/SPRINT7.4.md` S7.4-T1. Update the prototype note in `design/grid-states.html` to the new rule and add a sample where Files by type moves to the right column because the left one is taller. PR into `release-0.7.4` from `release-0.7.4-d30`. **Merged (#272, 2026-12-27).** galbi's decisions beyond the brief: each column is measured down to its last card other than Files by type, so moving the card can't change the next measurement and the choice can't loop; without JS the right copy shows; `design/shorter-column.js` and `design/css/shorter-column.css` hold the prototype's measuring (`.ft-left`/`.ft-right`). `loading.html` keeps `.wide-only`/`.narrow-only` (open for the user).
+Brief: S7.4-T1, `SPRINT7.4.md`, deleted 2026-12-28: `git show 8214b3b:planning/SPRINT7.4.md`. Update the prototype note in `design/grid-states.html` to the new rule and add a sample where Files by type moves to the right column because the left one is taller. PR into `release-0.7.4` from `release-0.7.4-d30`. **Merged (#272, 2026-12-27).** galbi's decisions beyond the brief: each column is measured down to its last card other than Files by type, so moving the card can't change the next measurement and the choice can't loop; without JS the right copy shows; `design/shorter-column.js` and `design/css/shorter-column.css` hold the prototype's measuring (`.ft-left`/`.ft-right`). `loading.html` keeps `.wide-only`/`.narrow-only` (open for the user).
+
+## D31. Home page: "Why PR Intelligence" section (Sprint 8, S8-D1) (galbi, S; build takoyaki); go from the user, 2026-12-28 — **merged (#276, 2026-12-28)**; placed after the machines and before "Sample analysis" ("How it works" stays last); new `design/icons/external-dark.svg` for links on white cards
+Brief and draft copy: `planning/SPRINT8.md` S8-D1. Four points in one band in `design/landing.html`, desktop and mobile; no competitor named. Branch `release-0.8.0-d31` from `origin/release-0.8.0`, PR into `release-0.8.0`.
+
+## D32. Rule IDs in `design/` renumbered (Sprint 8, S8-C1) (galbi, XS) — merged (#279, 2026-12-28)
+IDs only, following `lib/diff/util/legacy-rule-ids.ts`; the three retired rows in `ai-assessment.html` wait for D33.
+
+## D33. "Ask Claude" design refresh (Sprint 8, before S7-T4) (galbi, S); scope from the user, 2026-12-28 — merged (#280, 2026-12-28)
+Brief: `planning/SPRINT8.md`, "Ask Claude in v0.8", D33.
+
+## D34. "Ask Claude": a place for "Line not found in the diff" (galbi, XS; before S7-T4); asked by the user, 2026-12-28 — **merged (#284, 2026-12-29)**
+A new outcome, `line-not-found`: "Ask Claude" can't locate the finding's line in the patch (a safety net for a mismatch between our two readers of the same patch; not GitHub leaving changes out, as first written here), so it can't be sent. It isn't a security exclusion and wasn't left out on purpose. Give it a place in `design/ai-assessment.html` and `design/ai-states.html`: a row label "Line not found in the diff" with the sentence "We couldn't find its line in the patch GitHub sent." (user, 2026-12-28), in an existing "Not sent" group whose heading stays true, or a group of its own; propose which in the PR. Copy claims only what the tool does. Branch `release-0.8.0-d34` from `origin/release-0.8.0`.
+

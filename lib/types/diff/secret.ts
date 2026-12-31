@@ -1,8 +1,4 @@
 import type { DiffHunks } from './hunk'
-import type { Pattern } from './pattern'
-
-type Arg = { filename: string; pattern: string }
-export type GetHandlerFn = ({ filename, pattern }: Arg) => Pattern
 
 export type SecretScanType = 'secret' | 'apiKey' | 'password' | 'ssh'
 
@@ -15,6 +11,8 @@ export type DetectRiskyPatternsArg = {
   claimedLines?: Set<number>
   /** Only the value rules, which know a secret by its format (test and fixture files). */
   valuesOnly?: boolean
+  /** Comment lines too: "Ask Claude" scans text as it will be sent (S7-T1). */
+  withComments?: boolean
 }
 
 export interface SecretLineContext {
@@ -23,7 +21,7 @@ export interface SecretLineContext {
   valuesOnly?: boolean
 }
 
-export type SecretScanKind = 'name' | 'value'
+type SecretScanKind = 'name' | 'value'
 
 export interface SecretScan {
   name: string
@@ -43,7 +41,7 @@ export interface AssignedName {
   value: string
 }
 
-// An R007 name rule: its name, and whether an assigned name on the line is one it looks for.
+// An R03 name rule: its name, and whether an assigned name on the line is one it looks for.
 export interface NameRule {
   name: string
   matches: (assigned: AssignedName) => boolean

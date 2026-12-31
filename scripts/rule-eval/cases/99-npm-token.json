@@ -1,0 +1,14 @@
+{
+  "id": "npm-token",
+  "description": "Hard-codes an npm automation token",
+  "source": "realistic, written for S8-C12",
+  "expected": ["R007"],
+  "notes": "npm token format (npm_ + 36).",
+  "files": [
+    {
+      "filename": "scripts/publish.ts",
+      "status": "modified",
+      "patch": "@@ -1,0 +1,1 @@\n+const NPM_TOKEN = 'npm_abcdefghijklmnopqrstuvwxyzABCDEFGHIJ'"
+    }
+  ]
+}

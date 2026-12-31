@@ -27,3 +27,14 @@ export const FILE_HEADER = verboseRegex`
   \x20                       # a space
   ( a/ | b/ | /dev/null )    # an a/ or b/ path, or /dev/null
 `
+
+// A hunk header's line numbers, without the source line GitHub adds after them as context
+// ("Ask Claude" sends only the numbers, S7-T1).
+//   Matches: `@@ -10,7 +10,8 @@` in `@@ -10,7 +10,8 @@ const KEY = 'x'`
+//   Doesn't match: `@@@ x`
+export const HUNK_RANGE = verboseRegex`
+  ^ @@ \x20                 # @@ and a space at the start of the line
+  - \d+ (?: , \d+ )? \x20   # old file: -start, an optional ,count, a space
+  \+ \d+ (?: , \d+ )? \x20  # new file: +start, an optional ,count, a space
+  @@                        # the closing @@
+`

@@ -1,0 +1,14 @@
+{
+  "id": "google-api-key",
+  "description": "Hard-codes a Google Maps API key",
+  "source": "realistic, written for S8-C12",
+  "expected": ["R007"],
+  "notes": "Google API key format (AIza + 35).",
+  "files": [
+    {
+      "filename": "src/maps/loader.ts",
+      "status": "modified",
+      "patch": "@@ -1,0 +1,1 @@\n+const loader = new Loader({ apiKey: 'AIzaabcdefghijklmnopqrstuvwxyzABCDEFGHI' })"
+    }
+  ]
+}

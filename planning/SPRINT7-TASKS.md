@@ -14,10 +14,10 @@ No database this sprint: the verdict cache is deferred (SPRINT7.md "Future deliv
 - **Next: the results page in reading order (user, 2026-12-05, "second prioritized task"):** D16 (galbi, layout, includes the D15 tooltip) and S7-T8 (boba, repository info) in parallel, then S7-T9 (takoyaki, the new layout), then S7-T7 (the Blast radius tooltip, on the heading where S7-T9 puts it).
 - **Follow-ups from the user's #178 checks (2026-12-18):** S7-T37 (takoyaki) before S7-T7 and S7-T15, since they change the same components. Then the gap-free grid: D22 (galbi, now), then S7-T38 (takoyaki) after S7-T37 merges (user, 2026-12-18: back in Sprint 7; Sprint 7.1 dropped).
 - **boba (user, 2026-12-18): S7-T39**, the R001 and R002 gaps found by the rule benchmark.
-- **Then: S7-T15, the frontend without Next.js (Vite)** (user, 2026-12-06: "they need to be placed after high-priority tasks, so that the later tasks no longer rely on next.js"). Plan: `VITE-FRONTEND.md`.
+- **Then: S7-T15, the frontend without Next.js (Vite)** (user, 2026-12-06: "they need to be placed after high-priority tasks, so that the later tasks no longer rely on next.js"). How it works: `docs/ARCHITECTURE.md`.
 - All of these come before the AI work. **S7-T14 (CSP; no longer on the AI hold, user 2026-12-09) and S7-T4 (AI section) start only after S7-T15 merges**, so they're written for the Vite build. S7-T1, S7-T2 and S7-T3 don't touch Next.js (server code, `lib/`) and may run alongside S7-T15 if someone is free.
 - **Any time, alongside (boba, XS): S7-T10**, no CI run for a PR that only changes docs (user, 2026-12-06).
-- **Paused for S7.1-T1 (user, 2026-12-19; `SPRINT7.1.md`): S7-T11**, check a release before visitors get it, and keep old page chunks (user, 2026-12-06). The chunk carry-over must work for both `_next/static/` and Vite's `assets/`, or wait for S7-T15.
+- **Paused for S7.1-T1 (user, 2026-12-19; S7.1-T1): S7-T11**, check a release before visitors get it, and keep old page chunks (user, 2026-12-06). The chunk carry-over must work for both `_next/static/` and Vite's `assets/`, or wait for S7-T15.
 - **takoyaki, XS, as soon as #129 (D17) merges: S7-T13**, one font weight each for Condensed and Mono (user, 2026-12-06). Fits before S7-T6, which waits for D13.
 - **Any time, alongside (boba, XS–S): S7-T12**, `zod/mini` instead of `zod` to cut about 35 KB from the page (user, 2026-12-06).
 - **boba, S, after #139 merges: S7-T18**, R016's HTML-injection check on `.vue` and `.svelte` files (user, 2026-12-08).
@@ -117,7 +117,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 **Depends on:** S7-T15 (Vite; build the section on the new frontend), S7-T1 (preview data), S7-T2 (Claude client), S7-T3 (payload), D18 (design update), S7-T14 (CSP; must be merged before this ships, since it lets the page reach `api.anthropic.com`)
 **Design:** build from the merged prototype `design/ai-assessment.html`, `design/ai-states.html` and `design/ai-results.html` (D2, #48) as updated by D18 (new key wording, copy and download), including the approved copy (verdict labels, not-sent lines, form, errors, results footer). Use the ready page's key form (with the lock icon) in both places, with D18's key line. **No "Bring your own key" anywhere in the UI** (user, 2026-12-06).
 **Files:** a new `ai-assessment/` folder next to the other components, wherever S7-T15 leaves them (today `app/components/`): section, key form, copy and download, finding lists, verdict badge. Place the section below the deterministic results; verdict display next to findings in the existing finding views. Class lists with `cn()`.
-**Built for the Vite frontend (S7-T15):** no `next/*` imports. The page is prerendered (`VITE-FRONTEND.md`), so the section must render the same on the server and in the browser: the preview comes with the analysis, which only exists after a submit, so nothing AI-related is in the prerendered HTML. Clipboard, download (`Blob` + object URL) and the SDK are used only in event handlers. Everything the section loads comes from our own origin, except the call to `api.anthropic.com`, so it works under S7-T14's CSP; no inline `style` attributes in new components (Tailwind classes only).
+**Built for the Vite frontend (S7-T15):** no `next/*` imports. The page is prerendered (`docs/ARCHITECTURE.md`), so the section must render the same on the server and in the browser: the preview comes with the analysis, which only exists after a submit, so nothing AI-related is in the prerendered HTML. Clipboard, download (`Blob` + object URL) and the SDK are used only in event handlers. Everything the section loads comes from our own origin, except the call to `api.anthropic.com`, so it works under S7-T14's CSP; no inline `style` attributes in new components (Tailwind classes only).
 
 **Scope** (SPRINT7.md "Frontend" 1–5, using its exact wording)
 - **Always visible.** Shows why AI is offered and which findings in this PR will be sent, each with its reason.
@@ -199,7 +199,7 @@ Reviewer after each PR. S7-T1, S7-T2 and S7-T3 are server code and `lib/` only: 
 
 ## S7-T16. Due diligence: does AI assessment give meaningful insight? (boba + the user, M) — **closed: go (user, 2026-12-22)**, decided from the user's own check, without the study below; added by the user, 2026-12-06
 
-*Shipped or closed; brief trimmed (2026-12-26). Full text: `git show 99262e5:planning/SPRINT7-TASKS.md`.*
+*Shipped or closed; brief trimmed (2026-12-26). Full text: `git show 99262e5:planning/SPRINT7-TASKS.md`. Results write-up (Part 1, Part 2 prompts), deleted 2026-12-29: `git show 2c26fad:planning/AI-DUE-DILIGENCE.md`.*
 
 ## S7-T17. R015: `mailto:` and `tel:` literals are safe (boba, S) — **go (user, 2026-12-12)**; proposed by boba, 2026-12-08
 **Problem:** R015's safe targets are only relative paths, `?`, `#` and `http(s)://`, so any other string literal is flagged. `window.location.href = "mailto:support@example.com"` and `"tel:…"` are false alarms: they can't run script, and they're common.

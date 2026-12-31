@@ -2,7 +2,7 @@ import type { FileType } from '@/lib/types/diff/file'
 import type { FileToReview, FileToReviewKind } from '@/lib/types/diff/files-to-review'
 import type { PatternSeverity } from '@/lib/types/diff/pattern'
 import type { PRAnalysisResponse, UnscannedFile, UnscannedReason } from '@/lib/types/pr/metadata'
-import type { PRMetadata } from '@/types/pr/metdata'
+import type { PRMetadata } from '@/types/pr/metadata'
 
 export interface PRReport {
   metadata: PRMetadata
@@ -39,7 +39,7 @@ export interface ChangedFileRow {
   type: FileType
   severity: FileSeverity
   unscannedReason: UnscannedReason | null
-  /** The file's R002 findings (D28's "20 auth checks" hint, from 2). */
+  /** The file's R02 findings (D28's "20 auth checks" hint, from 2). */
   authChecks?: number
 }
 
@@ -124,7 +124,7 @@ export interface ProjectFacts {
 /** D28: a removed line, a route made public (an added `@Public()`), or a changed check's new line. */
 export type CheckKind = 'removed' | 'opened' | 'changed'
 
-/** D27: one distinct line of code among a file's R002 checks. */
+/** D27: one distinct line of code among a file's R02 checks. */
 export interface CheckRow {
   kind: CheckKind
   /** The trimmed evidence, shown once however often it appears. */
@@ -135,7 +135,7 @@ export interface CheckRow {
   firstLine: number
 }
 
-/** D27: a file's R002 checks, rows in display order. */
+/** D27: a file's R02 checks, rows in display order. */
 export interface CheckFile {
   filename: string
   total: number

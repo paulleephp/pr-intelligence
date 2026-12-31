@@ -1,6 +1,6 @@
-import type { ChangedFile } from '@/types/pr/metadata'
+import type { ChangedFile } from '@/lib/types/pr/metadata'
 
-/** Why an AI-eligible finding (R002/R012/R013/R015/R016) would not be sent, as S7-T1 decides. */
+/** Why an AI-eligible finding (R02/R06/R07/R09/R10) would not be sent, as S7-T1 decides. */
 export type ExclusionReason =
   | 'not-js-ts'
   | 'excluded-file-rule'
@@ -25,7 +25,7 @@ export interface EvalPr {
   files: ChangedFile[]
 }
 
-/** An R002/R012/R013/R015/R016 finding and whether S7-T1 would send it. */
+/** An R02/R06/R07/R09/R10 finding and whether S7-T1 would send it. */
 export interface CandidateFinding {
   id: string
   ruleId: string
@@ -46,14 +46,4 @@ export interface PrResult {
   candidates: CandidateFinding[]
   payload: PayloadEntry[]
   payloadBytes: number
-}
-
-/** A window of patch lines, with the `+`/`-`/space markers kept. */
-export interface PatchLine {
-  text: string
-  marker: string
-  newLine: number
-  /** The line in the old file, for removed and unchanged lines (S7.2-T19). */
-  oldLine?: number
-  hunk: number
 }

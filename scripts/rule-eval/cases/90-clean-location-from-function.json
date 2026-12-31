@@ -1,0 +1,14 @@
+{
+  "id": "clean-location-from-function",
+  "description": "Navigates to a target computed by the app",
+  "source": "realistic, written for S8-C10",
+  "expected": [],
+  "notes": "A bare `location = target` whose value comes from a call that isn't an attacker-controlled source.",
+  "files": [
+    {
+      "filename": "src/nav/checkout.ts",
+      "status": "modified",
+      "patch": "@@ -5,1 +5,2 @@ export function goToCheckout(cart: Cart) {\n   const target = checkoutPath(cart.id)\n+  location = target\n }"
+    }
+  ]
+}

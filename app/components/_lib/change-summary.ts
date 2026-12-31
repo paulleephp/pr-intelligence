@@ -1,4 +1,4 @@
-import { PRFileStatus } from '@/lib/diff/constants/file'
+import { PRFileStatus } from '@/lib/shared/file-status'
 import type { PrChangeSummary } from '@/lib/types/diff/summary'
 import type { ChangedFileSummary, PRAnalysisResponse, UnscannedFile } from '@/lib/types/pr/metadata'
 

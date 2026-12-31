@@ -1,15 +1,15 @@
 /**
  * scripts/ai-eval/part2/batches.ts (S7.2-T19): one message per PR, its findings grouped by area,
  * at most 5 per area. The cap spreads across files (the user, 2026-12-24: every finding needs the
- * same care), and the area says how many it left out. The sent findings' windows merge per file;
+ * same care), and the area says how many it left out. The sent findings' excerpts merge per file;
  * the PR's file list and other files' auth lines come from the fetched PR files. A PR whose
  * patches fit the limit goes whole instead (whole-patch.test.ts); these tests set it to 0.
  */
 import { describe, expect, it } from 'vitest'
+import { excerptOf } from '@/lib/llm/snippet'
+import type { PrFile } from '@/lib/types/llm/message'
 import { toPrBatches } from '../batches'
 import type { EvalCase } from '../cases'
-import type { PrFile } from '../other-files'
-import { windowOf } from '../snippet'
 
 const AUTH = 'authentication and authorization'
 const CODE = 'code execution and HTML rendering'
@@ -20,10 +20,10 @@ const PATCH = Array.from(
   (_, i) => `@@ -${i + 1},1 +${i + 1},0 @@\n-check ${i + 1}`,
 ).join('\n')
 
-const windowFor = (n: number) => {
-  const window = windowOf(PATCH, { evidence: `check ${n}`, oldLine: n }, 0)
-  if (!window) throw new Error(`check ${n} isn't in the patch`)
-  return window
+const excerptFor = (n: number) => {
+  const excerpt = excerptOf(PATCH, { evidence: `check ${n}`, oldLine: n }, 0)
+  if (!excerpt) throw new Error(`check ${n} isn't in the patch`)
+  return excerpt
 }
 
 const evalCase = (n: number, file: string, area = AUTH, pr = 'https://github.com/o/r/pull/1') =>
@@ -37,7 +37,7 @@ const evalCase = (n: number, file: string, area = AUTH, pr = 'https://github.com
     },
     expected: { label: 'likely-harmless' },
     metadata: { n, source: pr, pr, ruleId: 'R002', context: 15, reason: 'why' },
-    window: windowFor(n),
+    excerpt: excerptFor(n),
   }) satisfies EvalCase
 
 const ids = (cases: EvalCase[]) => cases.map((c) => c.id)
@@ -152,7 +152,7 @@ describe('toPrBatches', () => {
   })
 
   describe('snippets', () => {
-    it("merges a file's touching windows into one snippet, tagging each id", () => {
+    it("merges a file's touching excerpts into one snippet, tagging each id", () => {
       const [batch] = snippetBatches([
         evalCase(3, 'a.ts'),
         evalCase(4, 'a.ts'),
@@ -180,7 +180,7 @@ describe('toPrBatches', () => {
       ])
     })
 
-    it('leaves the windows of findings past the cap out', () => {
+    it('leaves the excerpts of findings past the cap out', () => {
       const [batch] = snippetBatches([1, 2, 3, 4, 5, 6].map((n) => evalCase(n, 'a.ts')))
 
       expect(batch.request.snippets.map((s) => s.text).join('\n')).not.toContain('[6]')

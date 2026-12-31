@@ -3,6 +3,9 @@ import { getCategoryReport } from '@/lib/diff/categorize'
 import { analyzeDiff } from '@/lib/diff/core'
 import { isBinaryFile } from '@/lib/diff/util/is-binary'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
+import { MOCK_SECRETS } from './fixtures/rules'
+
+const { ghp } = MOCK_SECRETS
 
 const file = (filename: string, patch: string, status: ChangedFile['status'] = 'modified') => ({
   filename,
@@ -30,7 +33,7 @@ describe('aggregateData', () => {
 
     expect(aggregate.findings).toHaveLength(1)
     expect(aggregate.findings[0]).toMatchObject({
-      ruleId: 'R012',
+      ruleId: 'R06',
       severity: 'high',
       filename: 'src/hash.ts',
       evidence: 'const digest = md5(input);',
@@ -45,7 +48,7 @@ describe('aggregateData', () => {
 
     expect(aggregate.totalFindings).toBe(1)
     expect(aggregate.ruleCounts).toEqual([
-      { ruleId: 'R001', condition: 'Authentication files modified', severity: 'low', count: 1 },
+      { ruleId: 'R01', condition: 'Authentication files modified', severity: 'low', count: 1 },
     ])
   })
 
@@ -53,7 +56,7 @@ describe('aggregateData', () => {
     const { aggregate } = analyzeDiff([
       file('src/auth/login.ts', '@@ -1 +1 @@\n+const k = sha1(pw);'),
       file('src/auth/session.ts', '@@ -1 +1 @@\n+export const maxAgeSeconds = 3600;'),
-      file('src/config.ts', '@@ -1 +1 @@\n+const github_token = "abcd1234";'),
+      file('src/config.ts', `@@ -1 +1 @@\n+const github_token = "${ghp}";`),
     ])
 
     expect(aggregate.fileSeverity).toEqual({
@@ -73,40 +76,40 @@ describe('aggregateData', () => {
     ])
 
     const ruleIds = aggregate.ruleCounts.map((r) => r.ruleId)
-    expect(ruleIds).toEqual(['R012', 'R001'])
+    expect(ruleIds).toEqual(['R06', 'R01'])
     expect(aggregate.ruleCounts[1].count).toBe(2)
   })
 })
 
 describe('detector rule IDs', () => {
-  it('flags removed test files as R010 and ignores other removed files', () => {
+  it('flags removed test files as R05 and ignores other removed files', () => {
     const removedTest = getCategoryReport({
       filename: 'src/__tests__/a.test.ts',
       status: 'removed',
     })
     const removedSource = getCategoryReport({ filename: 'src/util.ts', status: 'removed' })
 
-    expect(removedTest.category.map((p) => p.ruleId)).toContain('R010')
+    expect(removedTest.category.map((p) => p.ruleId)).toContain('R05')
     expect(removedSource.category).toEqual([])
   })
 
-  it('flags security paths as R014 and keeps the original filename', () => {
+  it('flags security paths as R08 and keeps the original filename', () => {
     const report = getCategoryReport({ filename: 'src/Security/Policy.ts', status: 'modified' })
 
     expect(report.category).toEqual([
-      expect.objectContaining({ ruleId: 'R014', filename: 'src/Security/Policy.ts' }),
+      expect.objectContaining({ ruleId: 'R08', filename: 'src/Security/Policy.ts' }),
     ])
   })
 
   it('matches root-level auth paths', () => {
     const report = getCategoryReport({ filename: 'auth/session.ts', status: 'modified' })
 
-    expect(report.category.map((p) => p.ruleId)).toContain('R001')
+    expect(report.category.map((p) => p.ruleId)).toContain('R01')
   })
 
   it('does not flag substrings of words as weak crypto', () => {
     const { aggregate } = analyzeDiff([
-      file('src/a.ts', "@@ -1,2 +1,2 @@\n+describe('product design', () => {});"),
+      file('src/a.ts', `@@ -1,2 +1,2 @@\n+describe('product design', () => {});`),
     ])
 
     expect(aggregate.findings).toEqual([])
@@ -114,16 +117,16 @@ describe('detector rule IDs', () => {
 
   it('scans remaining lines after a low-risk line for secrets', () => {
     const { aggregate } = analyzeDiff([
-      file('src/a.ts', '@@ -1,2 +1,2 @@\n+// TODO cleanup\n+const github_token = "abcd1234";'),
+      file('src/a.ts', `@@ -1,2 +1,2 @@\n+// TODO cleanup\n+const github_token = "${ghp}";`),
     ])
 
-    expect(aggregate.findings.map((p) => p.ruleId)).toContain('R007')
+    expect(aggregate.findings.map((p) => p.ruleId)).toContain('R03')
   })
 })
 
 describe('isBinaryFile', () => {
   it('treats multi-line text patches with tabs and unicode as text', () => {
-    expect(isBinaryFile('@@ -1,2 +1,2 @@\n-\tconst a = 1;\n+\tconst a = "héllo ✓";')).toBe(false)
+    expect(isBinaryFile(`@@ -1,2 +1,2 @@\n-\tconst a = 1;\n+\tconst a = "héllo ✓";`)).toBe(false)
   })
 
   it('treats missing patches, git binary markers and null bytes as binary', () => {

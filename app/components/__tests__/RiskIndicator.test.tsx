@@ -89,7 +89,7 @@ describe('RiskIndicator', () => {
     render(<RiskIndicator aggregate={mixedReport().analysis.analysis.aggregate} />)
     const rule = screen.getByText('Private key/api key pattern detected').closest('summary')
 
-    expect(rule).toHaveTextContent('R007')
+    expect(rule).toHaveTextContent('R03')
     expect(rule).toHaveTextContent(/1$/)
   })
 

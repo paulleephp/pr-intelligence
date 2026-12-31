@@ -6,7 +6,7 @@ import type { Rating, RatingRecord } from './types'
 
 const PROJECT_SCORE_URL = 'https://api.braintrust.dev/v1/project_score'
 
-export const HUMAN_REVIEW_SCORE = 'rating'
+const HUMAN_REVIEW_SCORE = 'rating'
 
 /** The values Braintrust stores for each rating; ratings.ts maps them back to names. */
 export const HUMAN_REVIEW_CATEGORIES: { name: Rating; value: number }[] = [
@@ -48,6 +48,7 @@ export interface ExperimentRow {
 /** The rating on a case's top-level row; undefined for the task and scorer rows below it. */
 export const ratingOf = (row: ExperimentRow): RatingRecord | undefined => {
   if (row.span_parents?.length) return undefined
+
   const n = (row.metadata as { n?: number } | undefined)?.n
   const value = row.scores?.[HUMAN_REVIEW_SCORE]
   const rating = HUMAN_REVIEW_CATEGORIES.find((category) => category.value === value)?.name

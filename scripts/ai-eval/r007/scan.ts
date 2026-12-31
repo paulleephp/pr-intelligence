@@ -1,0 +1,89 @@
+// S8-C4: what R03's checks find in test and fixture files, line by line. The value half is a token
+// format, which R03 reports; the name half is what only the secret-sounding-name checks match,
+// which R03 doesn't report in any file since S8-C12 ("Ask Claude" still holds it back). Nothing
+// here changes the rule.
+
+import { JS_TS_FILE_PATTERN } from '@/lib/diff/regex/file'
+import { findFirstTokenOrNameSecret, getSecretsReport } from '@/lib/diff/secret'
+import { isTestOrFixture } from '@/lib/diff/util/file-kind'
+import { parsePatch } from '@/lib/diff/util/parse-patch'
+import type { DiffHunks } from '@/lib/types/diff/hunk'
+
+/** A changed file as GitHub's listFiles gives it; a file with no patch (binary, too big) is skipped. */
+export type SourceFile = { filename: string; patch?: string }
+
+/** One PR's files, from one of the saved sources. */
+export type SourcePr = { source: string; pr: string; files: SourceFile[] }
+
+/** value: reported in test files today. name: skipped there, reported elsewhere. */
+type Half = 'value' | 'name'
+
+export type LineFinding = {
+  /** Stable across reruns: the PR, the file and the line. */
+  key: string
+  source: string
+  pr: string
+  filename: string
+  line: number
+  half: Half
+  /** The rule's message, such as `Potential secret detected: AWS_ACCESS_KEY`. */
+  message: string
+  /** The added line, cut to CODE_LIMIT characters, for labelling. */
+  code: string
+}
+
+const CODE_LIMIT = 300
+
+export const isScannedTestFile = ({ filename, patch }: SourceFile): boolean =>
+  Boolean(patch) && JS_TS_FILE_PATTERN.test(filename) && isTestOrFixture(filename)
+
+// One added line at a time, so each line that matches is listed, not only a file's first.
+const lineHunks = (hunks: DiffHunks, index: number): DiffHunks => ({
+  added: [hunks.added[index]],
+  removed: [],
+  context: [],
+  addedLineNumbers: [hunks.addedLineNumbers?.[index] ?? 0],
+})
+
+const scanLine = (hunks: DiffHunks, filename: string): { half: Half; message: string } | null => {
+  const tokenSecret = getSecretsReport({ hunks, filename }).secret
+  if (tokenSecret) return { half: 'value', message: tokenSecret.message }
+
+  // R03 reports only token formats since S8-C12, so the name half is what the name checks match.
+  const nameSecret = findFirstTokenOrNameSecret(hunks, filename)
+  return nameSecret ? { half: 'name', message: nameSecret.message } : null
+}
+
+const scanFile = (pr: Omit<SourcePr, 'files'>, file: SourceFile): LineFinding[] => {
+  if (!isScannedTestFile(file)) return []
+
+  const hunks = parsePatch(file.patch ?? '')
+  const findings: LineFinding[] = []
+  for (const index of hunks.added.keys()) {
+    const one = lineHunks(hunks, index)
+    const found = scanLine(one, file.filename)
+    if (!found) continue
+    const line = one.addedLineNumbers?.[0] ?? 0
+    findings.push({
+      key: `${pr.pr}#${file.filename}:${line}`,
+      source: pr.source,
+      pr: pr.pr,
+      filename: file.filename,
+      line,
+      ...found,
+      code: hunks.added[index].trim().slice(0, CODE_LIMIT),
+    })
+  }
+  return findings
+}
+
+export const scanPrs = (prs: readonly SourcePr[]): LineFinding[] =>
+  prs.flatMap((pr) => pr.files.flatMap((file) => scanFile(pr, file)))
+
+/** How many test files were scanned, so the counts have a denominator. */
+export const countScanned = (prs: readonly SourcePr[]) => {
+  const files = prs.flatMap((pr) => pr.files.filter(isScannedTestFile))
+  const prsWithTests = prs.filter((pr) => pr.files.some(isScannedTestFile)).length
+  const addedLines = files.reduce((sum, f) => sum + parsePatch(f.patch ?? '').added.length, 0)
+  return { prs: prs.length, prsWithTests, testFiles: files.length, addedLines }
+}

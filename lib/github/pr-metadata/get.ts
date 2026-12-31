@@ -1,13 +1,14 @@
 import { HTTP_STATUS } from '@/lib/constants'
 import { analyzeDiff, summarizePr } from '@/lib/diff/core'
+import { buildAskClaude, toPreview } from '@/lib/llm/ask-claude'
 import type {
   ChangedFile,
   ChangedFileSummary,
   ErrorResponse,
   PRAnalysisResponse,
 } from '@/lib/types/pr/metadata'
-import type { PRMetadata } from '@/types/pr/metdata'
-import { fetchChangedFileCount, fetchChangedFiles, fetchPRMetadata } from '../client'
+import type { PRMetadata } from '@/types/pr/metadata'
+import { fetchChangedFiles, fetchPRMetadata, fetchPullForAnalysis } from '../client'
 import { GITHUB_ERROR_MESSAGES, MAX_CHANGED_FILES } from '../constants'
 import { toGitHubErrorResponse } from '../errors'
 
@@ -42,15 +43,18 @@ export async function getFullPRAnalysis(
   prNumber: number,
 ): Promise<PRAnalysisResponse | ErrorResponse> {
   try {
-    const fileCount = await fetchChangedFileCount(owner, repo, prNumber)
-    if (fileCount > MAX_CHANGED_FILES) {
+    const pull = await fetchPullForAnalysis(owner, repo, prNumber)
+    if (pull.changedFiles > MAX_CHANGED_FILES) {
       return { error: GITHUB_ERROR_MESSAGES.TOO_MANY_FILES, status: HTTP_STATUS.BAD_REQUEST }
     }
 
     const changedFiles = await fetchChangedFiles(owner, repo, prNumber)
     const prChangeSummary = summarizePr(changedFiles)
     const analysis = analyzeDiff(changedFiles)
-    return { changedFiles: changedFiles.map(toSummary), prChangeSummary, analysis }
+    const askClaude = toPreview(
+      buildAskClaude(pull, changedFiles, analysis.aggregate.findings, pull.isPrivate),
+    )
+    return { changedFiles: changedFiles.map(toSummary), prChangeSummary, analysis, askClaude }
   } catch (error) {
     return toGitHubErrorResponse(error)
   }

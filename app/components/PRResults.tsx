@@ -16,6 +16,7 @@ import { FilesBySeverity } from './FilesBySeverity'
 import { FilesByType } from './FilesByType'
 import { FilesToLookAt } from './FilesToLookAt'
 import { LineChangesCard } from './LineChangesCard'
+import { LlmSection } from './llm/LlmSection'
 import { LoadingLayer } from './loading/LoadingLayer'
 import { PRSummary } from './PRSummary'
 import { ProjectInfo } from './ProjectInfo'
@@ -59,7 +60,7 @@ function PRReportSections({ report }: PRReportProps) {
   const { analysis, metadata } = report
   const { aggregate } = analysis.analysis
   const unscanned = getUnscannedChangedFiles(analysis)
-  // D3: only files with a finding; R008 alone (the whole PR's size) doesn't count.
+  // D3: only when a file has a finding.
   const hasFileFindings = countFlaggedFiles(aggregate.fileSeverityCounts) > 0
   // With no changed files the card is empty, and an empty grid cell would add a gap on phones.
   const hasFileTypes = buildFileTypeRows(analysis).length > 0
@@ -79,12 +80,7 @@ function PRReportSections({ report }: PRReportProps) {
             <ProjectInfo repository={metadata.repository} />
           </div>
           <div className="min-w-0">
-            <RiskIndicator
-              aggregate={aggregate}
-              prUrl={metadata.html_url}
-              reviewSize={analysis.analysis.reviewSize}
-              unscanned={unscanned}
-            />
+            <RiskIndicator aggregate={aggregate} prUrl={metadata.html_url} unscanned={unscanned} />
           </div>
           {hasFileTypes && (
             <div className={LEFT_COPY[column]} {...MOVING_CARD}>
@@ -113,6 +109,8 @@ function PRReportSections({ report }: PRReportProps) {
           Not scanned. */}
       <FilesToLookAt filesToReview={analysis.analysis.filesToReview} />
       <ChangedFilesTable analysis={analysis} />
+      {/* S7-T4: below the rule results. Keyed by the PR, so a new report starts afresh. */}
+      <LlmSection key={metadata.html_url} report={report} />
     </div>
   )
 }

@@ -9,7 +9,6 @@
 <link rel="stylesheet" href="css/components.css">
 <link rel="stylesheet" href="css/paper.css">
 <link rel="stylesheet" href="css/analysis.css">
-<link rel="stylesheet" href="css/size.css">
 <link rel="stylesheet" href="css/shorter-column.css">
 </head>
 <body>
@@ -36,19 +35,18 @@
 <section class="card">
 <h2 class="card-title">Risk indicators</h2>
 <div class="level-group"><div class="split m0"><span class="badge sev-critical">Critical</span><span class="t-critical">2 findings</span></div>
-<div class="inset rule"><span>Private key/api key pattern detected<span class="rule-id">R007</span></span><span class="count">2</span></div></div>
+<div class="inset rule"><span>Private key/api key pattern detected<span class="rule-id">R03</span></span><span class="count">2</span></div></div>
 <div class="level-group"><div class="split m0"><span class="badge sev-high">High</span><span class="t-high">7 findings</span></div>
-<div class="inset rule"><span>Authentication check potentially removed<span class="rule-id">R002</span></span><span class="count">2</span></div>
-<div class="inset rule"><span>Crypto algo changed<span class="rule-id">R012</span></span><span class="count">1</span></div>
-<div class="inset rule"><span>Dangerous code execution or DOM sink introduced<span class="rule-id">R016</span></span><span class="count">3</span></div>
-<div class="inset rule"><span>Unsafe navigation: window.location assigned from a dynamic value<span class="rule-id">R015</span></span><span class="count">1</span></div></div>
-<div class="level-group"><div class="split m0"><span class="badge sev-medium">Medium</span><span class="t-medium">3 findings</span></div>
-<div class="inset rule size"><span>Review size: 1,184 lines to review<span class="rule-id">R008</span><span class="size-why">Reviewers catch fewer bugs past 200 changed lines. Counts JS/TS lines, not tests, config, fixtures, mocks, locales, stories or formatting.</span></span><span class="count">Whole PR</span></div>
-<div class="inset rule"><span>Password hashing changed<span class="rule-id">R013</span></span><span class="count">1</span></div>
-<div class="inset rule"><span>Test files removed<span class="rule-id">R010</span></span><span class="count">1</span></div></div>
+<div class="inset rule"><span>Authentication check potentially removed<span class="rule-id">R02</span></span><span class="count">2</span></div>
+<div class="inset rule"><span>Crypto algo changed<span class="rule-id">R06</span></span><span class="count">1</span></div>
+<div class="inset rule"><span>Dangerous code execution or DOM sink introduced<span class="rule-id">R10</span></span><span class="count">3</span></div>
+<div class="inset rule"><span>Unsafe navigation: window.location assigned from a dynamic value<span class="rule-id">R09</span></span><span class="count">1</span></div></div>
+<div class="level-group"><div class="split m0"><span class="badge sev-medium">Medium</span><span class="t-medium">2 findings</span></div>
+<div class="inset rule"><span>Password hashing changed<span class="rule-id">R07</span></span><span class="count">1</span></div>
+<div class="inset rule"><span>Test files removed<span class="rule-id">R05</span></span><span class="count">1</span></div></div>
 <div class="level-group"><div class="split m0"><span class="badge sev-low">Low</span><span class="t-low">5 findings</span></div>
-<div class="inset rule"><span>Authentication files modified<span class="rule-id">R001</span></span><span class="count">3</span></div>
-<div class="inset rule"><span>Security-sensitive path modified<span class="rule-id">R014</span></span><span class="count">2</span></div></div>
+<div class="inset rule"><span>Authentication files modified<span class="rule-id">R01</span></span><span class="count">3</span></div>
+<div class="inset rule"><span>Security-sensitive path modified<span class="rule-id">R08</span></span><span class="count">2</span></div></div>
 </section>
 <section class="card types ft-left">
 <h2 class="card-title">Files by type</h2>
@@ -108,7 +106,7 @@
 <section class="card">
 <h2 class="card-title">Risk indicators</h2>
 <div class="level-group"><div class="split m0"><span class="badge sev-low">Low</span><span class="t-low">1 finding</span></div>
-<div class="inset rule"><span>Authentication files modified<span class="rule-id">R001</span></span><span class="count">1</span></div></div>
+<div class="inset rule"><span>Authentication files modified<span class="rule-id">R01</span></span><span class="count">1</span></div></div>
 </section>
 <section class="card types ft-left">
 <h2 class="card-title">Files by type</h2>
@@ -142,7 +140,7 @@
 </section>
 </div>
 </div>
-<p class="label state-note mt">Review size only (R008), no file findings: no Files by severity, so the right column is shorter</p>
+<p class="label state-note mt">No findings (a 412-line PR with nothing else; its size shows only in the summary, S8-C19): no Files by severity, so the right column is shorter</p>
 <output class="muted ft-readout"></output>
 <div class="sections">
 <div class="col">
@@ -156,8 +154,10 @@
 </section>
 <section class="card">
 <h2 class="card-title">Risk indicators</h2>
-<div class="level-group"><div class="split m0"><span class="badge sev-medium">Medium</span><span class="t-medium">1 finding</span></div>
-<div class="inset rule size"><span>Review size: 412 lines to review<span class="rule-id">R008</span><span class="size-why">Reviewers catch fewer bugs past 200 changed lines. Counts JS/TS lines, not tests, config, fixtures, mocks, locales, stories or formatting.</span></span><span class="count">Whole PR</span></div></div>
+<div class="inset no-findings">
+<p class="title">No risky changes detected</p>
+<p>None of the rules matched this PR. The rules only cover known patterns, so this doesn't prove the change is safe.</p>
+</div>
 </section>
 <section class="card types ft-left">
 <h2 class="card-title">Files by type</h2>
@@ -198,7 +198,7 @@
 <section class="card">
 <h2 class="card-title">Risk indicators</h2>
 <div class="level-group"><div class="split m0"><span class="badge sev-high">High</span><span class="t-high">1 finding</span></div>
-<div class="inset rule"><span>Dangerous code execution or DOM sink introduced<span class="rule-id">R016</span></span><span class="count">1</span></div></div>
+<div class="inset rule"><span>Dangerous code execution or DOM sink introduced<span class="rule-id">R10</span></span><span class="count">1</span></div></div>
 </section>
 <section class="card types ft-left">
 <h2 class="card-title">Files by type</h2>

@@ -1,4 +1,4 @@
-import type { AssignedName } from '@/types/diff/secret'
+import type { AssignedName } from '@/lib/types/diff/secret'
 import { ASSIGNED_NAME } from '../regex/secret/names'
 
 // A type alias, as in `type Secret = "a" | "b"`, isn't a secret: the word before the name is
@@ -10,7 +10,7 @@ const isTypeAlias = (line: string, nameStart: number): boolean => {
 }
 
 // Every name on the line assigned a hard-coded value, lowercased, with its value (quotes kept).
-// These are what the R007 name rules check. A type alias is skipped.
+// These are what the R03 name rules check. A type alias is skipped.
 //   `const GH_TOKEN = "abcd1234";` gives [{ name: 'gh_token', value: '"abcd1234"' }]
 //   `const gh_token = process.env.GH_TOKEN;` gives []
 export const findAssignedNames = (line: string): AssignedName[] => {

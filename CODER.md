@@ -15,7 +15,7 @@
 - Good: Extract to `types/github.ts` as `interface PRLabel { ... }` and import it
 - This includes function parameters, JSX props, and variable declarations
 - Types for `lib/<path>.ts` go in `lib/types/<path>.ts`, mirroring the folder structure (e.g. `AggregateArgs` for `lib/diff/aggregator.ts` lives in `lib/types/diff/aggregator.ts`)
-- There are two type folders: `lib/types/` and the root `types/` (holds `types/pr/metdata.ts`, misspelled, and `types/ui/report.ts`). tsconfig resolves `@/types/...` against both. Put new backend types in `lib/types/`; don't merge the folders or rename `metdata.ts` until asked, since tests import from both
+- There are two type folders: `lib/types/` and the root `types/` (holds `types/pr/metadata.ts` and `types/ui/report.ts`). `@/` always means the repo root (tsconfig and Vite agree since S8-C11, #290), so `@/types/...` is the root folder and `@/lib/types/...` the other. Put new backend types in `lib/types/`; don't merge the folders or rename `metdata.ts` until asked, since tests import from both
 
 ### 3. Constants - Numeric and String Values
 
@@ -36,7 +36,7 @@
 
 ### 5. Helper Functions for Repeated Calls
 
-- Centralize repeated response patterns in `lib/response.ts`
+- Centralize repeated response patterns in `server/lib/response.ts`
 - Create a helper function instead of duplicating `Response.json()` calls
 - Examples: `successResponse()`, `errorResponse()`, `badRequestResponse()`, etc.
 
@@ -75,6 +75,7 @@
 ### 9. No Nested Try-Catch Blocks
 
 - Flatten error handling using early returns and conditional branching
+- Leave a blank line after every `return` that isn't the function's last line: after a one-line `if (…) return …` and after an `if` block that ends in a return, the next statement starts after a blank line (the user, 2026-12-29). This holds in a run of one-line guards too: each `if (…) return …` gets its own blank line, not just the last one (the user, 2026-12-30). Older code is fixed file by file: a PR adds the missing blank lines in the files it changes, in a commit that adds only blank lines; there's no separate cleanup (the user, 2026-12-30)
 - Create wrapper functions to handle and transform errors
 
 ### 10. Export Types Alongside Interfaces
@@ -91,6 +92,7 @@
   export { FileStatus }
   ```
 - Use `import type` when importing type
+- **A string literal that contains `'` or `"` uses backticks where that reads better** (the user, 2026-12-30), so the quotes inside need no escaping and stand out less: UI text such as `` `Can't find "main"` ``, or a test's `` `+const token = "abcd1234";` ``. Not for strings that contain a backtick or `${` meant as text, import paths, type literals or JSX attributes. Biome's `noUnusedTemplateLiteral` allows it. It applies to the strings a PR writes or changes; a PR doesn't convert the other strings in the files it touches (the user, 2026-12-30).
 
 ### 12. Use optional chaining
 
@@ -142,7 +144,10 @@ const nodeEnvRegex = verboseRegex('i')`
 - Long class lists go in short, commented groups. Conditional classes use `cn()`'s `cond && "…"` form.
 - `tailwind-merge` doesn't know this project's custom tokens (`border-7`, `bg-inset`, `rounded-control`, …). When a list mixes custom tokens with classes that could clash, check that none is dropped (the reviewer checks too).
 
-### 15. Workflow Gotchas
+### 15. Server-only code stays out of the frontend (S8-C6, #282)
+`biome.jsonc` blocks `app/` and `src/`, and the `lib/` code the frontend loads (`lib/shared/`, `lib/types/`, `lib/schemas/` except `rule-eval.ts`, `lib/url.ts`, `lib/api-constants.ts`), from importing `lib/diff`, `lib/github`, `lib/llm` and `lib/rule-eval`. `lib/` itself (outside its tests) imports neither `server/`, `app/` nor `scripts/` (S8-C28): it's the engine plus shared code; the browser client is `app/components/_lib/api.ts`, and the server-only helpers (rate limit, visitor, response) are in `server/lib/`. Values both sides need go in `lib/shared/`. Not caught: a path that steps back in (`../shared/../diff`), and the root `types/` folder, which has no rule (it imports no server code today).
+
+### 16. Workflow Gotchas
 
 - Commit and stage only when asked. Delete files with plain `rm`, not `git rm --cached` (that stages the deletion); check `git diff --cached --name-only` is empty afterwards
 - For full test results run `pnpm exec vitest run --reporter=json --outputFile=<tmp>/r.json` and parse the JSON. Console output inside tests is suppressed, so a throwaway probe test must write to a file and be deleted afterwards

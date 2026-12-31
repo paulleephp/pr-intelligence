@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import { PRFileStatus } from '@/lib/diff/constants/file'
+import { PRFileStatus } from '@/lib/shared/file-status'
 import type { FileToReview } from '@/lib/types/diff/files-to-review'
-import type { ReviewSize } from '@/lib/types/diff/review-size'
+import { REVIEW_SIZE_BAND_NAMES, type ReviewSize } from '@/lib/types/diff/review-size'
 import type { PrChangeSummary } from '@/lib/types/diff/summary'
 import type {
   ChangedFileSummary,
@@ -9,6 +9,7 @@ import type {
   PRAnalysisResponse,
   UnscannedFile,
 } from '@/lib/types/pr/metadata'
+import { askClaudePreviewSchema } from './ask-claude'
 import { blastRadiusSchema } from './blast-radius'
 import { countSchema, patternSchema, severitySchema } from './common'
 import { FILE_TO_REVIEW_KINDS, FILE_TYPES, MIGRATION_CHANGES, UNSCANNED_REASONS } from './constants'
@@ -44,7 +45,7 @@ const fileToReviewSchema = z.object({
 
 const reviewSizeSchema = z.object({
   lines: countSchema,
-  severity: severitySchema.nullable(),
+  band: z.enum(REVIEW_SIZE_BAND_NAMES).nullable(),
 }) satisfies z.ZodType<ReviewSize>
 
 const severityCountsSchema = z.record(severitySchema, countSchema)
@@ -78,4 +79,5 @@ export const prAnalysisResponseSchema = z.object({
     aggregate: aggregateSchema,
     blastRadius: blastRadiusSchema,
   }),
+  askClaude: askClaudePreviewSchema,
 }) satisfies z.ZodType<PRAnalysisResponse>
