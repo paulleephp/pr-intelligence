@@ -1,5 +1,4 @@
 import { RULE_IDS } from '@/lib/shared/rule-ids'
-import type { MessageFn } from '@/lib/types/diff/finding'
 import type { DiffHunks } from '@/lib/types/diff/hunk'
 import type { Pattern } from '@/lib/types/diff/pattern'
 import type { CodeAnalysis, CodePatternFindings, CodeReportArg } from '@/lib/types/pr/metadata'
@@ -16,23 +15,24 @@ import { TLS_CHECK_OFF_PATTERNS } from './regex/tls'
 import { isSkipped } from './util/file-kind'
 import { firstNonImportMatch } from './util/first-non-import-match'
 import { findMatch } from './util/line-match'
-import { buildFindingObject, findRegexFinding } from './util/regex-finding'
-import type { RiskRuleId } from './util/risk-scoring'
+import { buildFindingObject, findRegexFinding, type RuleFindingOptions } from './util/regex-finding'
 import { findWeakRandomSecret } from './weak-random'
 
+// findCodeFinding's options: the rule's plain patterns (line-match.ts says how they match).
+interface CodeFindingOptions extends RuleFindingOptions {
+  patterns: readonly string[]
+}
+
 const findCodeFinding = (
-  { added, addedLineNumbers }: DiffHunks,
+  hunks: DiffHunks,
   filename: string,
-  patterns: readonly string[],
-  ruleId: RiskRuleId,
-  buildMessage: MessageFn,
-  regexes: readonly RegExp[] = [],
+  { patterns, ruleId, buildMessage }: CodeFindingOptions,
 ): Pattern | null => {
-  const ruleMatchFn = (line: string) => findMatch(line, patterns, regexes)
-  const hit = firstNonImportMatch(added, ruleMatchFn, addedLineNumbers)
+  const ruleMatchFn = (line: string) => findMatch(line, patterns, [])
+  const hit = firstNonImportMatch(hunks.added, ruleMatchFn, hunks.addedLineNumbers)
   if (!hit) return null
 
-  return buildFindingObject({ added, addedLineNumbers }, filename, hit, ruleId, buildMessage)
+  return buildFindingObject(hunks, filename, { hit, ruleId, buildMessage })
 }
 
 // R14: decode() counts only when no verify call shows in the patch, added or unchanged lines,
@@ -44,57 +44,43 @@ const jwtPatterns = ({ added, context }: DiffHunks): readonly RegExp[] =>
 
 const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePatternFindings => {
   const authPatterns = findAuthCheckChanges(hunks, filename)
-  const passwordHashingPatterns = findCodeFinding(
-    hunks,
-    filename,
-    PASSWORD_HASHING_PATTERNS,
-    RULE_IDS.PASSWORD_HASHING,
-    (f, m) => `Password hashing change detected in ${f}: "${m}"`,
-  )
-  const cryptoAlgoPatterns = findCodeFinding(
-    hunks,
-    filename,
-    CRYPTO_ALGO_PATTERNS,
-    RULE_IDS.CRYPTO_ALGO,
-    (f, m) => `Insecure crypto algorithm detected in ${f}: "${m}"`,
-  )
+  const passwordHashingPatterns = findCodeFinding(hunks, filename, {
+    ruleId: RULE_IDS.PASSWORD_HASHING,
+    patterns: PASSWORD_HASHING_PATTERNS,
+    buildMessage: (f, m) => `Password hashing change detected in ${f}: "${m}"`,
+  })
+  const cryptoAlgoPatterns = findCodeFinding(hunks, filename, {
+    ruleId: RULE_IDS.CRYPTO_ALGO,
+    patterns: CRYPTO_ALGO_PATTERNS,
+    buildMessage: (f, m) => `Insecure crypto algorithm detected in ${f}: "${m}"`,
+  })
   const unsafeNavigation = findUnsafeNavigation(hunks, filename)
-  const dangerousCodeCalls = findRegexFinding(
-    hunks,
-    filename,
-    DANGEROUS_CODE_PATTERNS,
-    RULE_IDS.DANGEROUS_CODE,
-    (f, m) => `Dangerous code execution or DOM sink introduced in ${f}: "${m}"`,
-  )
-  const fixedOAuthState = findRegexFinding(
-    hunks,
-    filename,
-    [LITERAL_STATE_OR_NONCE],
-    RULE_IDS.OAUTH_STATE,
-    (f, m) => `Hard-coded OAuth state or nonce in ${f}: "${m}"`,
-    OAUTH_REQUEST_PARAM,
-  )
-  const tlsChecksOff = findRegexFinding(
-    hunks,
-    filename,
-    TLS_CHECK_OFF_PATTERNS,
-    RULE_IDS.TLS_CHECK_OFF,
-    (f, m) => `TLS certificate checks turned off in ${f}: "${m}"`,
-  )
-  const sqlFromStrings = findRegexFinding(
-    hunks,
-    filename,
-    [SQL_FROM_STRINGS],
-    RULE_IDS.SQL_FROM_STRINGS,
-    (f, m) => `SQL built from strings in ${f}: "${m}"`,
-  )
-  const unverifiedJwt = findRegexFinding(
-    hunks,
-    filename,
-    jwtPatterns(hunks),
-    RULE_IDS.JWT_UNVERIFIED,
-    (f, m) => `JWT not verified in ${f}: "${m}"`,
-  )
+  const dangerousCodeCalls = findRegexFinding(hunks, filename, {
+    ruleId: RULE_IDS.DANGEROUS_CODE,
+    patterns: DANGEROUS_CODE_PATTERNS,
+    buildMessage: (f, m) => `Dangerous code execution or DOM sink introduced in ${f}: "${m}"`,
+  })
+  const fixedOAuthState = findRegexFinding(hunks, filename, {
+    ruleId: RULE_IDS.OAUTH_STATE,
+    patterns: [LITERAL_STATE_OR_NONCE],
+    buildMessage: (f, m) => `Hard-coded OAuth state or nonce in ${f}: "${m}"`,
+    onlyIf: OAUTH_REQUEST_PARAM,
+  })
+  const tlsChecksOff = findRegexFinding(hunks, filename, {
+    ruleId: RULE_IDS.TLS_CHECK_OFF,
+    patterns: TLS_CHECK_OFF_PATTERNS,
+    buildMessage: (f, m) => `TLS certificate checks turned off in ${f}: "${m}"`,
+  })
+  const sqlFromStrings = findRegexFinding(hunks, filename, {
+    ruleId: RULE_IDS.SQL_FROM_STRINGS,
+    patterns: [SQL_FROM_STRINGS],
+    buildMessage: (f, m) => `SQL built from strings in ${f}: "${m}"`,
+  })
+  const unverifiedJwt = findRegexFinding(hunks, filename, {
+    ruleId: RULE_IDS.JWT_UNVERIFIED,
+    patterns: jwtPatterns(hunks),
+    buildMessage: (f, m) => `JWT not verified in ${f}: "${m}"`,
+  })
   const failOpenCatch = findFailOpenCatch(hunks, filename)
   const weakRandomSecret = findWeakRandomSecret(hunks, filename)
   const openCors = findOpenCors(hunks, filename)

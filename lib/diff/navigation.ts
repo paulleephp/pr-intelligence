@@ -97,11 +97,10 @@ export const findUnsafeNavigation = (hunks: DiffHunks, filename: string): Patter
   const hit = firstNonImportMatch(hunks.added, unsafeNavigationIn, hunks.addedLineNumbers)
   if (!hit) return null
 
-  return buildFindingObject(
-    hunks,
-    filename,
+  return buildFindingObject(hunks, filename, {
     hit,
-    RULE_IDS.UNSAFE_NAVIGATION,
-    (f, m) => `Unsafe navigation: window.location assigned from a dynamic value in ${f}: "${m}"`,
-  )
+    ruleId: RULE_IDS.UNSAFE_NAVIGATION,
+    buildMessage: (f, m) =>
+      `Unsafe navigation: window.location assigned from a dynamic value in ${f}: "${m}"`,
+  })
 }

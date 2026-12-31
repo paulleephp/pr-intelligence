@@ -57,7 +57,7 @@ export const findWeakRandomSecret = (
 
   const finding: Pattern = {
     ruleId: RULE_IDS.WEAK_RANDOM,
-    severity: RISK_RULES.R15.severity,
+    severity: RISK_RULES[RULE_IDS.WEAK_RANDOM].severity,
     filename,
     message: `Math.random() used for a secret in ${filename}: "${hit.match}"`,
     evidence: added[hit.index].trim(),

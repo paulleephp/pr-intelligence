@@ -87,7 +87,7 @@ export const findFailOpenCatch = (hunks: DiffHunks, filename: string): Pattern |
     if (!hit) continue
     const finding: Pattern = {
       ruleId: RULE_IDS.FAIL_OPEN,
-      severity: RISK_RULES.R16.severity,
+      severity: RISK_RULES[RULE_IDS.FAIL_OPEN].severity,
       filename,
       message: `Auth check may fail open in ${filename}: "${hit.text}"`,
       evidence: lines.find((line) => line.number === hit.line)?.text.trim() ?? hit.text,
