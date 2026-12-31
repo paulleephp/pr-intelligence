@@ -390,3 +390,15 @@ Items 9 (rest) and 10 of `planning/CODE-SMELLS.md`. S8-C19 already split `RiskIn
 
 ## S8-C30. Code smells I: one shared API-response test fixture (kimchi; S); from S8-C20, queued by the user, 2026-12-31
 Item T3. Five `server/__tests__` files import `@/app/__tests__/fixtures`, which imports `lib/__tests__/fixtures`, and two different files are both called `fixtures.ts` (`app/__tests__/` and `app/components/__tests__/`). Make one API-response fixture module both layers import (e.g. `lib/__tests__/fixtures/api-response.ts`), and give the remaining fixture files names that say what they hold. Tests only; the test count is unchanged. Branch `release-0.8.0-s8-c30` after S8-C28's tests merge (they move `lib/__tests__` API and server tests).
+
+## S8-C31. "Ask Claude" always visible, disabled when nothing can be sent (galbi designs, takoyaki, kimchi for tests; S); asked by the user, 2026-12-31
+**Why:** the user: the Ask Claude button should always be visible. Where nothing can be sent, it shows disabled instead of disappearing.
+- **When it's disabled:** every state of the AI assessment section other than "ready": private repository, findings prompt over 50 KB, general review where not even one file fits, and the three "nothing can be sent" states (no findings and no sendable JS/TS diff; all findings path-only; all held back). What's sent, and when, is unchanged: this is display only.
+- **Not covered:** no analysis (over 300 files, GitHub errors, rate limits) and the prerendered pages have no AI section, so no button; that stays.
+- **How it's disabled:** the panel keeps its place and layout in every state. The button reads "Ask Claude" and can't be pressed; its reason is the state's existing callout text, tied to it (`aria-describedby`), so a screen reader hears why. Use `aria-disabled="true"` rather than `disabled`, so it stays in the tab order and the reason can be reached; pressing it does nothing. "Copy" and "Download prompt" are disabled the same way (there's no prompt to copy). The "Use Claude at your own risk" line stays.
+- **Design (galbi first):** each non-ready state in `design/ai-states.html` gets the panel with the disabled button beside its callout and "Not sent" lists, matching the ready layout. Disabled styling from STYLEGUIDE.md (or a new token, sent to mochi). The user's merge is the approval.
+- **Frontend (takoyaki, after the design merges):** `LlmSection` renders `AskPanel` in every state, with a `disabled` reason; `AskPanel`, `ShareButtons` take it. No prompt fetch when disabled.
+- **Tests (kimchi):** each non-ready state shows the button, `aria-disabled`, described by the callout, pressing does nothing and fetches nothing; Copy and Download likewise; the ready state unchanged.
+- **Manual checks (user):** a private repo, a docs-only PR and a too-large PR show the disabled button with the reason; Tab reaches it; nothing opens.
+- **Acceptance:** `pnpm run check`, `pnpm exec tsc --noEmit`, the tests and `pnpm run build` pass.
+- Branches after the design merges: `release-0.8.0-s8-c31`. Touches `AskPanel`/`AskDialog`, as S8-C29 does: S8-C31 goes first, S8-C29 after.
