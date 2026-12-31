@@ -2,13 +2,14 @@
  * GET /api/pr/analysis response: prAnalysisResponseSchema (lib/schemas/pr-analysis.ts), which
  * lib/api.ts validates the response with. Rules carried over from the old hand-written guards
  * (lib/api-guards.ts, replaced 2026-11-23) are marked "(guard rule)". How a failed parse reaches the
- * UI is in api.test.ts.
+ * UI is in api.test.ts. The analysis, filesToReview and aggregate fields:
+ * schemas.pr-analysis.analysis.test.ts.
  */
 import { describe, expect, it, vi } from 'vitest'
 import { buildAnalysis } from '@/app/components/__tests__/fixtures'
 import { getFullPRAnalysis } from '@/lib/github/pr-metadata/get'
 import { prAnalysisResponseSchema } from '@/lib/schemas/pr-analysis'
-import { BINARY_PATCH, changedFile, prFiles } from './fixtures/diff'
+import { ANALYSIS_FILES } from './fixtures/pr-analysis'
 
 const { mockOctokit, serveFiles } = await vi.hoisted(() => import('./mocks/octokit'))
 
@@ -20,19 +21,6 @@ const BAD_COUNTS = [
   ['a string', '3'],
   ['missing', undefined],
 ] as const
-
-/**
- * Gives R03 and R10 findings (with evidence), a path-rule finding, every unscanned reason, and
- * files to review with and without their optional fields.
- */
-const FILES = [
-  prFiles.tokenAdded,
-  prFiles.nonAsciiName,
-  changedFile({ filename: 'assets/logo.png', patch: BINARY_PATCH }),
-  changedFile({ filename: 'src/__tests__/a.test.ts', status: 'removed', deletions: 3 }),
-  changedFile({ filename: 'db/migrations/002.sql', additions: 1, patch: '@@ -0,0 +1 @@\n+x' }),
-  changedFile({ filename: 'scripts/deploy.sh' }),
-]
 
 /**
  * Arrays that are empty everywhere in a value (paths without indexes). A field the schema drops
@@ -53,8 +41,8 @@ const alwaysEmptyArrays = (value: unknown) => {
 }
 
 describe('prAnalysisResponseSchema', () => {
-  /** Real engine output for FILES. */
-  const response = () => buildAnalysis(FILES)
+  /** Real engine output for ANALYSIS_FILES. */
+  const response = () => buildAnalysis(ANALYSIS_FILES)
   const withChangedFile = (overrides: object) => {
     const r = response()
     return { ...r, changedFiles: [{ ...r.changedFiles[0], ...overrides }] }
@@ -63,12 +51,6 @@ describe('prAnalysisResponseSchema', () => {
     const r = response()
     return { ...r, prChangeSummary: { ...r.prChangeSummary, ...overrides } }
   }
-  const withAnalysis = (overrides: object) => {
-    const r = response()
-    return { ...r, analysis: { ...r.analysis, ...overrides } }
-  }
-  const withAggregate = (overrides: object) =>
-    withAnalysis({ aggregate: { ...response().analysis.aggregate, ...overrides } })
 
   it('accepts a real engine-produced response with findings and unscanned files', () => {
     const r = response()
@@ -89,9 +71,9 @@ describe('prAnalysisResponseSchema', () => {
 
   // lib/api.ts hands the UI parsed.data, and z.object drops keys it doesn't define: a field added to
   // the route's output but not to the schema would never reach the UI. The input is exactly what
-  // the route sends: getFullPRAnalysis over FILES, with only Octokit mocked.
+  // the route sends: getFullPRAnalysis over ANALYSIS_FILES, with only Octokit mocked.
   it('passes every field of a real /api/pr/analysis response through unchanged', async () => {
-    serveFiles(FILES)
+    serveFiles(ANALYSIS_FILES)
     const real = await getFullPRAnalysis('owner', 'repo', 1)
 
     expect(alwaysEmptyArrays(real)).toEqual([])
@@ -157,100 +139,5 @@ describe('prAnalysisResponseSchema', () => {
     )('rejects %s that is %s (guard rule)', rejects)
 
     it.each(rows(['filesModified', 'filesUnchanged']))('rejects %s that is %s', rejects)
-  })
-
-  describe('analysis', () => {
-    it.each([
-      ['a missing fileTypes (guard rule)', { fileTypes: undefined }],
-      ['an unknown file type', { fileTypes: { 'src/a.ts': 'images' } }],
-      ['unscannedFiles that is not an array (guard rule)', { unscannedFiles: {} }],
-      [
-        'an unknown unscanned reason (guard rule)',
-        { unscannedFiles: [{ filename: 'a.png', reason: 'too-large' }] },
-      ],
-      [
-        'an unscanned file without filename (guard rule)',
-        { unscannedFiles: [{ reason: 'binary' }] },
-      ],
-    ])('rejects %s', (_, overrides) => {
-      expect(prAnalysisResponseSchema.safeParse(withAnalysis(overrides)).success).toBe(false)
-    })
-  })
-
-  // fileToReviewSchema (S7-T22).
-  describe('filesToReview', () => {
-    const withFiles = (filesToReview: unknown) => withAnalysis({ filesToReview })
-    const parses = (value: unknown) => prAnalysisResponseSchema.safeParse(value).success
-
-    it.each([
-      ['missing', undefined],
-      ['not an array', {}],
-    ])('rejects filesToReview that is %s', (_, value) => {
-      expect(parses(withFiles(value))).toBe(false)
-    })
-
-    it.each([
-      ['a missing filename', { kind: 'env' }],
-      ['a missing kind', { filename: '.env' }],
-      ['an unknown kind', { filename: 'a.yml', kind: 'yaml' }],
-      ['an unknown migration change', { filename: 'm.sql', kind: 'migration', change: 'renamed' }],
-      [
-        'a likelyPermissionChange that is a string',
-        { filename: 'a.sh', kind: 'script', likelyPermissionChange: 'yes' },
-      ],
-    ])('rejects an entry with %s', (_, entry) => {
-      expect(parses(withFiles([entry]))).toBe(false)
-    })
-
-    it.each([
-      'migration',
-      'dependencies',
-      'env',
-      'config',
-      'ci',
-      'infrastructure',
-      'script',
-      'auth',
-      'security',
-      'tests',
-    ])('accepts the kind %s without its optional fields', (kind) => {
-      expect(parses(withFiles([{ filename: 'f', kind }]))).toBe(true)
-    })
-
-    it.each(['added', 'modified', 'deleted'])('accepts the migration change %s', (change) => {
-      expect(parses(withFiles([{ filename: 'm.sql', kind: 'migration', change }]))).toBe(true)
-    })
-  })
-
-  describe('aggregate', () => {
-    it.each(['findings', 'ruleCounts', 'severityCounts', 'fileSeverity', 'fileSeverityCounts'])(
-      'rejects a missing %s (guard rule)',
-      (field) => {
-        expect(
-          prAnalysisResponseSchema.safeParse(withAggregate({ [field]: undefined })).success,
-        ).toBe(false)
-      },
-    )
-
-    it.each([
-      [
-        'severityCounts without a critical count',
-        { severityCounts: { low: 0, medium: 0, high: 0 } },
-      ],
-      ['a negative totalFindings', { totalFindings: -1 }],
-      ['an unknown overallSeverity', { overallSeverity: 'urgent' }],
-      [
-        'a finding with an unknown severity',
-        { findings: [{ ruleId: 'R03', severity: 'urgent', filename: 'a', message: 'm' }] },
-      ],
-    ])('rejects %s', (_, overrides) => {
-      expect(prAnalysisResponseSchema.safeParse(withAggregate(overrides)).success).toBe(false)
-    })
-
-    it('accepts overallSeverity: null (no findings)', () => {
-      expect(
-        prAnalysisResponseSchema.safeParse(withAggregate({ overallSeverity: null })).success,
-      ).toBe(true)
-    })
   })
 })

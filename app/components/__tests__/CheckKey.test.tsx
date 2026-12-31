@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 import type { CheckKind } from '@/types/ui/report'
 import { CheckFiles } from '../report/CheckFiles'
 import { CheckKey } from '../report/CheckKey'
-import { authFinding as f } from './check-fixtures'
+import { authFinding } from './check-fixtures'
 
 const LEAD = 'Changes this PR makes to authorization: '
 const REMOVED = '− a check it removes'
@@ -61,9 +61,9 @@ describe('CheckFiles: the sentence before the files', () => {
     const { container } = render(
       <CheckFiles
         findings={[
-          f('a.ts', 'changed', 1, 'edit'),
-          f('b.ts', 'removed', 2, '@Public()', 'line'),
-          f('b.ts', 'changed', 3, 'edit 2'),
+          authFinding('a.ts', 'changed', 1, 'edit'),
+          authFinding('b.ts', 'removed', 2, '@Public()', 'line'),
+          authFinding('b.ts', 'changed', 3, 'edit 2'),
         ]}
       />,
     )
@@ -74,14 +74,17 @@ describe('CheckFiles: the sentence before the files', () => {
 
   it('has the GitHub sentence with prUrl, even before the links are ready', () => {
     render(
-      <CheckFiles findings={[f('a.ts', 'removed', 1)]} prUrl="https://github.com/o/r/pull/7" />,
+      <CheckFiles
+        findings={[authFinding('a.ts', 'removed', 1)]}
+        prUrl="https://github.com/o/r/pull/7"
+      />,
     )
 
     expect(sentence().textContent).toBe(`${LEAD}${REMOVED}.${LINKED}`)
   })
 
   it('has no GitHub sentence without prUrl', () => {
-    render(<CheckFiles findings={[f('a.ts', 'removed', 1)]} />)
+    render(<CheckFiles findings={[authFinding('a.ts', 'removed', 1)]} />)
 
     expect(sentence().textContent).toBe(`${LEAD}${REMOVED}.`)
   })
