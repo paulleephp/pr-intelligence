@@ -376,10 +376,10 @@ Item 1 of `planning/CODE-SMELLS.md`. **The user: every feature skips fixture, co
 - **Acceptance:** `pnpm run check`, `pnpm exec tsc --noEmit`, the tests and `pnpm run build` pass; `git grep` finds no other test/fixture/config pattern lists in `lib/`.
 - Branch `release-0.8.0-s8-c25` from `origin/release-0.8.0`. S8-C22 touches different files; parallel is fine.
 
-## S8-C26. Code smells G: unchecked casts (boba, kimchi for tests; XS); from S8-C20, queued by the user, 2026-12-31 ("boba does the rest")
+## S8-C26. Code smells G: unchecked casts (boba, kimchi for tests; XS); from S8-C20, queued by the user, 2026-12-31 ("boba does the rest") — **merged (#311, 2026-12-31)**
 Item 12 of `planning/CODE-SMELLS.md`. `lib/github/client.ts:133` (`file.status as ChangedFile['status']`): check the value against the allowed statuses and map anything else to a safe default with a logged warning, or parse with the existing Zod schema. `scripts/ai-eval/count.mts:42,44`, `fetch.mts:80`, `r007/fetch-cli.mts:73`: parse JSONL and API results with a schema or a type guard. `part2/batches.ts:34`: a non-null check that throws a clear error. No behaviour change for valid data. Tests (kimchi; `scripts/ai-eval` tests are boba's): an unknown GitHub status. Branch `release-0.8.0-s8-c26`.
 
-## S8-C27. Code smells D: options objects for the rule calls (boba, kimchi for tests; S); from S8-C20, queued by the user, 2026-12-31
+## S8-C27. Code smells D: options objects for the rule calls (boba, kimchi for tests; S); from S8-C20, queued by the user, 2026-12-31 — **merged (#312, 2026-12-31)**
 Item 6. `findCodeFinding`, `findRegexFinding` and `buildFindingObject` take one options object (`{ ruleId, patterns, message, onlyIf }` or similar) instead of 5–6 positional arguments; `getCodePatternFindings` stays a flat list of calls, no matcher factory (the user's pattern-matching rule). `RISK_RULES[RULE_IDS.X]` in place of `RISK_RULES.R02` where it's touched (banh-mi's #306 nit). No behaviour change: rule-eval output identical. Branch `release-0.8.0-s8-c27` after S8-C26 merges, or in parallel (different files).
 
 ## S8-C28. Code smells E: browser and server code out of `lib/`, `metdata.ts` renamed (boba, takoyaki, kimchi for tests; M); from S8-C20, queued by the user, 2026-12-31

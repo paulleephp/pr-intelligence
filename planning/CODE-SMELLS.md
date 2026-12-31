@@ -63,10 +63,10 @@ banh-mi, 2026-12-31, on `origin/release-0.8.0` @ 0c3467b. Read-only: `git grep` 
 | A (S8-C21, #300) | boba | done | S | Dead code (2), R03 builder copies (4, 5) |
 | B (S8-C22, #306 #308 #309) | boba + takoyaki | done | S | Rule IDs in `lib/shared` (3), magic numbers (11) |
 | C (S8-C25, #310) | boba | done | M | One file-kind module (1); the user (2026-12-31): every feature skips fixture, config and test files |
-| D (S8-C27) | boba | now | S | Options objects for the rule calls (6) |
+| D (S8-C27, #312) | boba | done | S | Options objects for the rule calls (6) |
 | E (S8-C28) | boba + takoyaki | now | M | Move browser and server code out of `lib/` (7, 8), with the `biome.jsonc` rules |
 | F | takoyaki | later | S–M | Split `RiskIndicator` (9, with S8-C19) and the long components (10) as they're touched |
-| G (S8-C26) | boba | now | XS | Unchecked casts (12) |
+| G (S8-C26, #311) | boba | done | XS | Unchecked casts (12) |
 | H (S8-C23, #301) | kimchi | done | S | Test timing and size (T1, T2), aliases (T4) in the same files |
 | I | kimchi | later | S | Shared API-response fixtures (T3) |
 
