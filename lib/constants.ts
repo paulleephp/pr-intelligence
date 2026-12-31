@@ -25,3 +25,6 @@ export const RATE_LIMIT = {
   WINDOW_MS: 60_000,
   MAX_VISITORS: 10_000, // Keeps memory use small. Above it, the oldest count is dropped.
 } as const
+
+/** Milliseconds in a second: timestamps are in milliseconds, reset times in seconds. */
+export const MS_PER_SECOND = 1_000

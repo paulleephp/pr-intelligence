@@ -2,12 +2,13 @@
 // the user, 2026-12-28). The sentences are D33's (#280): they claim only what the tool does, and
 // the visitor, not us, sends the prompt.
 import { RISK_RULES, type RiskRuleId } from '@/lib/diff/util/risk-scoring'
+import { RULE_IDS } from '@/lib/shared/rule-ids'
 import type { Eligibility } from '@/lib/types/llm/ask-claude'
 import { AREAS } from './areas'
 import { MAX_FINDINGS_PER_RULE } from './constants'
 
 /** The secrets rule: its findings are never sent, and its files send nothing. */
-export const SECRETS_RULE: RiskRuleId = 'R03'
+export const SECRETS_RULE: RiskRuleId = RULE_IDS.SECRET
 
 /** Each outcome with its sentence, by what led to it. */
 export const OUTCOMES = {
@@ -70,6 +71,7 @@ export const mayBeSent = (ruleId: string): ruleId is keyof typeof AREAS =>
 /** A rule's outcome before its findings' files and lines are looked at. */
 export const outcomeForRule = (ruleId: string): Eligibility => {
   if (ruleId === SECRETS_RULE) return OUTCOMES.secretsRule
+
   return mayBeSent(ruleId) ? OUTCOMES.sent : OUTCOMES.noLine
 }
 

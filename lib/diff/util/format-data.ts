@@ -1,3 +1,4 @@
+import { RULE_IDS } from '@/lib/shared/rule-ids'
 import type { Pattern } from '@/lib/types/diff/pattern'
 import type { SecretScanType } from '@/lib/types/diff/secret'
 import type { FormatDataArgs } from '@/lib/types/diff/util/format-data'
@@ -15,7 +16,7 @@ const SECRET_FOUND_MESSAGES: Record<SecretScanType, (pattern: string) => string>
 /** R03's finding for a secret check of kind `type` that matched in `filename`. */
 export const buildSecretFinding = (type: SecretScanType, filename: string, pattern: string) =>
   formatData({
-    ruleId: 'R03',
+    ruleId: RULE_IDS.SECRET,
     filename,
     message: SECRET_FOUND_MESSAGES[type](pattern),
   })

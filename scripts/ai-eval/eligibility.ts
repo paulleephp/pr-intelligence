@@ -6,16 +6,23 @@ import { RISK_RULES } from '@/lib/diff/util/risk-scoring'
 import { toPatchLines } from '@/lib/llm/patch-lines'
 import { isEnvConfigOrMigration, isTestCode } from '@/lib/llm/paths'
 import { patchMayHoldSecret } from '@/lib/llm/secret-scan'
+import { RULE_IDS } from '@/lib/shared/rule-ids'
 import type { Pattern } from '@/lib/types/diff/pattern'
 import type { PRAnalysis } from '@/lib/types/pr/metadata'
 import { cutSnippet } from './snippet'
 import type { CandidateFinding, EvalPr, ExclusionReason, PayloadEntry, PrResult } from './types'
 
 /** The rules Part 1 counted as sent; "Ask Claude" sends more (lib/llm/outcomes.ts). */
-const SENT_RULES = ['R02', 'R06', 'R07', 'R09', 'R10']
+const SENT_RULES: readonly string[] = [
+  RULE_IDS.AUTH_CHECK,
+  RULE_IDS.CRYPTO_ALGO,
+  RULE_IDS.PASSWORD_HASHING,
+  RULE_IDS.UNSAFE_NAVIGATION,
+  RULE_IDS.DANGEROUS_CODE,
+]
 
 /** A finding of these keeps its whole file out; the rest of S7-T1's list is retired. */
-const FILE_EXCLUDING_RULES = ['R03']
+const FILE_EXCLUDING_RULES: readonly string[] = [RULE_IDS.SECRET]
 
 type Outcome = { entry: PayloadEntry } | { excluded: ExclusionReason }
 

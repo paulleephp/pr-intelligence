@@ -1,6 +1,8 @@
 // R15 (S8-C2): Math.random() for a value meant to be secret. Math.random() is predictable, so a
 // token, password, salt or code made from it can be guessed. The name the value is assigned to
 // says what it's for; one finding per file (firstNonImportMatch).
+
+import { RULE_IDS } from '@/lib/shared/rule-ids'
 import type { DiffHunks } from '@/lib/types/diff/hunk'
 import type { Pattern } from '@/lib/types/diff/pattern'
 import { NAME_WORD_BREAK, RANDOM_ASSIGNMENT } from './regex/weak-random'
@@ -54,7 +56,7 @@ export const findWeakRandomSecret = (
   if (!hit) return null
 
   const finding: Pattern = {
-    ruleId: 'R15',
+    ruleId: RULE_IDS.WEAK_RANDOM,
     severity: RISK_RULES.R15.severity,
     filename,
     message: `Math.random() used for a secret in ${filename}: "${hit.match}"`,

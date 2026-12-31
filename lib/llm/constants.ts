@@ -33,6 +33,9 @@ export const MAX_OTHER_FILES = 10
 /** At most this many files in the PR's file list. */
 export const MAX_LISTED_FILES = 100
 
+/** The longest explanation the prompts ask Claude for, in words. */
+export const MAX_EXPLANATION_WORDS = 80
+
 /** The route's message for each reason it builds no prompt (S7-T3). */
 export const ASK_CLAUDE_REFUSALS: Readonly<Record<AskClaudeReason, string>> = {
   'private-repo': 'This PR is in a private repository, so no prompt is built for it.',

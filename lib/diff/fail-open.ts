@@ -3,6 +3,8 @@
 // added, removed or unchanged. The catch is read in the new file's order, added and unchanged
 // lines together, so a catch whose body is changed to `return true` counts as well as a new one.
 // One finding per file, at the first.
+
+import { RULE_IDS } from '@/lib/shared/rule-ids'
 import type { DiffHunks } from '@/lib/types/diff/hunk'
 import type { Pattern } from '@/lib/types/diff/pattern'
 import { AUTH_PATTERNS } from './change-detection'
@@ -84,7 +86,7 @@ export const findFailOpenCatch = (hunks: DiffHunks, filename: string): Pattern |
     const hit = failOpenAt(lines, index)
     if (!hit) continue
     const finding: Pattern = {
-      ruleId: 'R16',
+      ruleId: RULE_IDS.FAIL_OPEN,
       severity: RISK_RULES.R16.severity,
       filename,
       message: `Auth check may fail open in ${filename}: "${hit.text}"`,
@@ -92,5 +94,6 @@ export const findFailOpenCatch = (hunks: DiffHunks, filename: string): Pattern |
     }
     return addLineNumber(finding, hit.line)
   }
+
   return null
 }

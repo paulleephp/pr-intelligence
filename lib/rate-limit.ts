@@ -1,4 +1,4 @@
-import { RATE_LIMIT } from './constants'
+import { MS_PER_SECOND, RATE_LIMIT } from './constants'
 import type { RequestCount } from './types/rate-limit'
 
 // Kept in memory only, and never logged: the keys are visitors' addresses.
@@ -10,6 +10,7 @@ const removeExpired = (now: number) => {
     if (resetAt > now) {
       return
     }
+
     counts.delete(key)
   }
 }
@@ -32,9 +33,11 @@ export const countRequest = (key: string): number => {
     startCount(key, now)
     return 0
   }
+
   if (count.requests >= RATE_LIMIT.MAX_REQUESTS) {
-    return Math.ceil((count.resetAt - now) / 1000)
+    return Math.ceil((count.resetAt - now) / MS_PER_SECOND)
   }
+
   count.requests += 1
   return 0
 }

@@ -4,6 +4,8 @@
 // an attacker controls (S8-C10, the user, 2026-12-29): in the value itself, or one step back, when
 // the value is an identifier that an earlier line of the patch assigns from a source. No deeper
 // tracing. One finding per file, at the first (firstNonImportMatch).
+
+import { RULE_IDS } from '@/lib/shared/rule-ids'
 import type { DiffHunks } from '@/lib/types/diff/hunk'
 import type { Pattern } from '@/lib/types/diff/pattern'
 import { ATTACKER_SOURCES } from './constants/navigation'
@@ -89,6 +91,7 @@ export const findUnsafeNavigation = (hunks: DiffHunks, filename: string): Patter
     names ??= sourceNames(hunks)
     return names
   }
+
   const unsafeNavigationIn = (line: string, index: number): string | null =>
     prefixedWriteMatch(line) ?? bareWriteMatch(hunks, index, getSourceNames)
   const hit = firstNonImportMatch(hunks.added, unsafeNavigationIn, hunks.addedLineNumbers)
@@ -98,7 +101,7 @@ export const findUnsafeNavigation = (hunks: DiffHunks, filename: string): Patter
     hunks,
     filename,
     hit,
-    'R09',
+    RULE_IDS.UNSAFE_NAVIGATION,
     (f, m) => `Unsafe navigation: window.location assigned from a dynamic value in ${f}: "${m}"`,
   )
 }

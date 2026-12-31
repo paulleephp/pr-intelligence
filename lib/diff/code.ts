@@ -1,3 +1,4 @@
+import { RULE_IDS } from '@/lib/shared/rule-ids'
 import type { MessageFn } from '@/lib/types/diff/finding'
 import type { DiffHunks } from '@/lib/types/diff/hunk'
 import type { Pattern } from '@/lib/types/diff/pattern'
@@ -47,14 +48,14 @@ const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePattern
     hunks,
     filename,
     PASSWORD_HASHING_PATTERNS,
-    'R07',
+    RULE_IDS.PASSWORD_HASHING,
     (f, m) => `Password hashing change detected in ${f}: "${m}"`,
   )
   const cryptoAlgoPatterns = findCodeFinding(
     hunks,
     filename,
     CRYPTO_ALGO_PATTERNS,
-    'R06',
+    RULE_IDS.CRYPTO_ALGO,
     (f, m) => `Insecure crypto algorithm detected in ${f}: "${m}"`,
   )
   const unsafeNavigation = findUnsafeNavigation(hunks, filename)
@@ -62,14 +63,14 @@ const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePattern
     hunks,
     filename,
     DANGEROUS_CODE_PATTERNS,
-    'R10',
+    RULE_IDS.DANGEROUS_CODE,
     (f, m) => `Dangerous code execution or DOM sink introduced in ${f}: "${m}"`,
   )
   const fixedOAuthState = findRegexFinding(
     hunks,
     filename,
     [LITERAL_STATE_OR_NONCE],
-    'R11',
+    RULE_IDS.OAUTH_STATE,
     (f, m) => `Hard-coded OAuth state or nonce in ${f}: "${m}"`,
     OAUTH_REQUEST_PARAM,
   )
@@ -77,21 +78,21 @@ const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePattern
     hunks,
     filename,
     TLS_CHECK_OFF_PATTERNS,
-    'R13',
+    RULE_IDS.TLS_CHECK_OFF,
     (f, m) => `TLS certificate checks turned off in ${f}: "${m}"`,
   )
   const sqlFromStrings = findRegexFinding(
     hunks,
     filename,
     [SQL_FROM_STRINGS],
-    'R12',
+    RULE_IDS.SQL_FROM_STRINGS,
     (f, m) => `SQL built from strings in ${f}: "${m}"`,
   )
   const unverifiedJwt = findRegexFinding(
     hunks,
     filename,
     jwtPatterns(hunks),
-    'R14',
+    RULE_IDS.JWT_UNVERIFIED,
     (f, m) => `JWT not verified in ${f}: "${m}"`,
   )
   const failOpenCatch = findFailOpenCatch(hunks, filename)
