@@ -2,7 +2,8 @@
 // while rendering, so the prerendered page touches no browser global.
 
 const TEXT_TYPE = 'text/plain'
-const JSON_TYPE = 'application/json'
+// With the charset, a browser that shows the file in place (iOS Safari) reads it as UTF-8.
+const MARKDOWN_TYPE = 'text/markdown;charset=utf-8'
 
 // Long enough for the browser to start the download before its URL is revoked.
 const REVOKE_DELAY_MS = 1000
@@ -35,9 +36,9 @@ export const copyText = async (text: string | Promise<string>): Promise<boolean>
   }
 }
 
-/** Saves the text as a JSON file, through a temporary link. */
+/** Saves the text as a Markdown file, through a temporary link. */
 export const downloadText = (text: string, fileName: string): void => {
-  const blob = new Blob([text], { type: JSON_TYPE })
+  const blob = new Blob([text], { type: MARKDOWN_TYPE })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url

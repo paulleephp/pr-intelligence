@@ -33,7 +33,7 @@ export function AskProblem({ status }: AskProblemProps) {
         <AskCallout
           warning
           title="Couldn't copy the prompt"
-          body="Your browser blocked the clipboard. Use Download JSON below and paste its contents into Claude."
+          body="Your browser blocked the clipboard. Use Download prompt below and paste its contents into Claude."
         />
       </div>
     )
