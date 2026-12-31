@@ -61,10 +61,9 @@ export function groupCheckFiles(findings: readonly Pattern[]): CheckFile[] {
 /** A file's count of changes, "20 changes" or "1 change"; the rows' signs show the kind (D29). */
 export const describeCheckTally = ({ total }: CheckFile): string => pluralize(total, 'change')
 
-// R02 reports every removed or changed check (S7.2-T15); the only rule with D27's file blocks
-// and D28's "auth checks" hints.
-// D28: totals count a rule once per file; R02's checks are named beside them when a file has
-// 2 or more (the server sends findingCount only then).
+// R02 reports every removed or changed check (S7.2-T15), the only rule with D27's file blocks
+// and D28's "auth checks" hints. D28: totals count a rule once per file; R02's checks are named
+// beside them when a file has 2 or more (the server sends findingCount only then).
 const authCheckRule = (ruleCounts: readonly RuleCount[]): RuleCount | undefined =>
   ruleCounts.find((rule) => rule.ruleId === RULE_IDS.AUTH_CHECK && rule.findingCount)
 
