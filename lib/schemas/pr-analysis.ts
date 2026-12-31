@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { PRFileStatus } from '@/lib/shared/file-status'
 import type { FileToReview } from '@/lib/types/diff/files-to-review'
-import type { ReviewSize } from '@/lib/types/diff/review-size'
+import { REVIEW_SIZE_BAND_NAMES, type ReviewSize } from '@/lib/types/diff/review-size'
 import type { PrChangeSummary } from '@/lib/types/diff/summary'
 import type {
   ChangedFileSummary,
@@ -45,7 +45,7 @@ const fileToReviewSchema = z.object({
 
 const reviewSizeSchema = z.object({
   lines: countSchema,
-  severity: severitySchema.nullable(),
+  band: z.enum(REVIEW_SIZE_BAND_NAMES).nullable(),
 }) satisfies z.ZodType<ReviewSize>
 
 const severityCountsSchema = z.record(severitySchema, countSchema)

@@ -17,11 +17,6 @@ export const RISK_RULES = {
     condition: 'Private key/api key pattern detected',
     severity: Severity.Critical,
   },
-  // The whole PR, not a file. Its severity comes from REVIEW_SIZE_BANDS; this is the lowest band.
-  R04: {
-    condition: 'Review size',
-    severity: Severity.Low,
-  },
   R05: {
     condition: 'Test files removed',
     severity: Severity.Medium,

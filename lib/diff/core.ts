@@ -52,9 +52,11 @@ const getUnscannedReason = ({ patch, filename }: ChangedFile): UnscannedReason |
   if (!patch) {
     return 'no-patch'
   }
+
   if (isBinaryFile(patch)) {
     return 'binary'
   }
+
   return JS_TS_FILE_PATTERN.test(filename) ? null : 'not-js-ts'
 }
 
@@ -83,7 +85,7 @@ export const analyzeDiff = (changedFiles: ChangedFile[]): PRAnalysis => {
 
   const reviewLines = countReviewLines(changedFiles)
   const reviewSize = getReviewSize(reviewLines)
-  const aggregate = aggregateData({ secretReports, categoryReports, codeReports, reviewSize })
+  const aggregate = aggregateData({ secretReports, categoryReports, codeReports })
   const blastRadius = getBlastRadius(changedFiles, reviewLines)
 
   return {

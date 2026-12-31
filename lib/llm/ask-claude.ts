@@ -11,7 +11,7 @@ import type {
 } from '@/lib/types/llm/ask-claude'
 import type { Decision } from '@/lib/types/llm/decide'
 import type { MarkedFinding, PrRequest, PrText } from '@/lib/types/llm/message'
-import type { ChangedFile, PRAggregate } from '@/lib/types/pr/metadata'
+import type { ChangedFile } from '@/lib/types/pr/metadata'
 import { MAX_FINDINGS_PER_RULE, MAX_PROMPT_BYTES, SNIPPET_CONTEXT } from './constants'
 import { decideFindings, filesWithSecretFindings, numberSendable } from './decide'
 import { buildGeneralReview } from './general-review'
@@ -62,21 +62,6 @@ const outcomesOf = (
     ...outcomeOf(decisions[index], marked.get(finding), sent),
   }))
 
-/**
- * The rules about the whole PR that fired, such as review size (R04): they count in the rule
- * counts, but no finding carries them (aggregator.ts).
- */
-export const wholePrRuleIds = ({ ruleCounts, findings }: PRAggregate): string[] => {
-  const ruleIdsWithFindings = new Set(findings.map(({ ruleId }) => ruleId))
-  const wholePrRules = ruleCounts.filter(({ ruleId }) => !ruleIdsWithFindings.has(ruleId))
-  return wholePrRules.map(({ ruleId }) => ruleId)
-}
-
-// A whole-PR rule has no line to send, so the preview lists it as decided by the rule alone,
-// under its rule id (the user, 2026-12-29; S7-T1's "every rule in RISK_RULES").
-const wholePrOutcomes = (ruleIds: readonly string[]): FindingEligibility[] =>
-  ruleIds.map((ruleId) => ({ id: ruleId, ...OUTCOMES.noLine }))
-
 // Over MAX_PROMPT_BYTES the findings prompt isn't offered, and nothing is trimmed to fit; only
 // the general review fills up to the limit (general-review.ts).
 const promptOrTooLarge = (request: PrRequest, findings: FindingEligibility[]): AskClaude => {
@@ -108,7 +93,6 @@ export const buildAskClaude = (
   files: ChangedFile[],
   findings: Pattern[],
   repoIsPrivate: boolean,
-  wholePrRules: readonly string[] = [],
 ): AskClaude => {
   if (repoIsPrivate) return { reason: 'private-repo', findings: [] }
 
@@ -120,10 +104,7 @@ export const buildAskClaude = (
   const { request, sent } = buildRequest(pr, [...marked.values()], sendableFiles, {
     cap: MAX_FINDINGS_PER_RULE,
   })
-  const outcomes = [
-    ...outcomesOf(findings, decisions, marked, sent),
-    ...wholePrOutcomes(wholePrRules),
-  ]
+  const outcomes = outcomesOf(findings, decisions, marked, sent)
   if (sent.length === 0) {
     return generalReviewOr(pr, files, secretFiles, outcomes, findings.length > 0)
   }

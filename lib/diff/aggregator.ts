@@ -56,7 +56,7 @@ const firstPerRuleAndFile = (findings: Pattern[]): Pattern[] => {
 }
 
 // Each rule's count of files, with `findingCount` when the rule has more findings than files.
-const countRules = (findings: Pattern[], perFile: Pattern[], prRules: RuleCount[]): RuleCount[] => {
+const countRules = (findings: Pattern[], perFile: Pattern[]): RuleCount[] => {
   const counts = new Map<string, RuleCount>()
   for (const { ruleId, severity } of perFile) {
     const existing = counts.get(ruleId)
@@ -72,25 +72,15 @@ const countRules = (findings: Pattern[], perFile: Pattern[], prRules: RuleCount[
     const findingCount = findings.filter(({ ruleId }) => ruleId === ruleCount.ruleId).length
     if (findingCount !== ruleCount.count) ruleCount.findingCount = findingCount
   }
-  return [...counts.values(), ...prRules].sort(
+  return [...counts.values()].sort(
     (a, b) => SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity] || b.count - a.count,
   )
-}
-
-// R04 is about the whole PR (S7-T26): it counts in the totals, the rule counts and the overall
-// severity, but isn't in `findings` or the per-file severities, since no file carries it.
-const getPrRules = (reviewSize: AggregateArgs['reviewSize']): RuleCount[] => {
-  const severity = reviewSize?.severity
-  if (!severity) return []
-
-  return [{ ruleId: 'R04', condition: RISK_RULES.R04.condition, severity, count: 1 }]
 }
 
 export const aggregateData = ({
   secretReports,
   categoryReports,
   codeReports,
-  reviewSize,
 }: AggregateArgs): PRAggregate => {
   const secretPatterns = flattenSecretPatterns(secretReports)
   const categoryPatterns = flattenCategoryPatterns(categoryReports)
@@ -108,19 +98,13 @@ export const aggregateData = ({
     overallSeverity = higherSeverity(overallSeverity, severity)
   }
 
-  const prRules = getPrRules(reviewSize)
-  for (const { severity } of prRules) {
-    severityCounts[severity]++
-    overallSeverity = higherSeverity(overallSeverity, severity)
-  }
-
   const fileSeverityCounts = emptySeverityCounts()
   for (const severity of Object.values(fileSeverity)) {
     fileSeverityCounts[severity]++
   }
 
-  const ruleCounts = countRules(findings, perFile, prRules)
-  const totalFindings = perFile.length + prRules.length
+  const ruleCounts = countRules(findings, perFile)
+  const totalFindings = perFile.length
 
   return {
     findings,

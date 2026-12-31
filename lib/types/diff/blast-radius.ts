@@ -19,7 +19,7 @@ export interface BlastRadiusTests {
   testFiles: number
 }
 
-// The JS/TS file with the most counted lines (the R04 count); null with none to count.
+// The JS/TS file with the most counted lines (as review size counts them); null with none to count.
 export interface BlastRadiusLargestFile {
   filename: string
   lines: number

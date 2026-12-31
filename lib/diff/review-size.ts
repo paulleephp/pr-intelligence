@@ -82,6 +82,6 @@ export const countReviewLines = (files: ChangedFile[]): ReviewLines =>
 export const getReviewSize = (reviewLines: ReviewLines): ReviewSize => {
   let lines = 0
   for (const count of reviewLines.values()) lines += count
-  const band = REVIEW_SIZE_BANDS.find(({ from }) => lines >= from)
-  return { lines, severity: band?.severity ?? null }
+  const found = REVIEW_SIZE_BANDS.find(({ from }) => lines >= from)
+  return { lines, band: found?.band ?? null }
 }
