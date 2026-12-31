@@ -9,7 +9,6 @@
 <link rel="stylesheet" href="css/components.css">
 <link rel="stylesheet" href="css/paper.css">
 <link rel="stylesheet" href="css/analysis.css">
-<link rel="stylesheet" href="css/size.css">
 <link rel="stylesheet" href="css/many-findings.css">
 </head>
 <body>
@@ -25,18 +24,18 @@
 <section>
 <h2 class="label state-note">Counting every check (as #228 counts them): not this</h2>
 <section class="card">
-<div class="grid-4">
-<div class="inset tile"><p class="label">Risk findings</p><p class="value">84</p></div>
+<div class="grid-5">
+<div class="inset tile"><p class="label">Risk findings</p><p class="value">83</p></div>
 </div>
 <div class="mt">
 <h3 class="label mb">Severity distribution</h3>
-<div class="bar" role="img" aria-label="84 findings by severity">
-<i class="m-critical" style="flex:1"></i><i class="m-high" style="flex:80"></i><i class="m-medium" style="flex:1"></i><i class="m-low" style="flex:2"></i>
+<div class="bar" role="img" aria-label="83 findings by severity">
+<i class="m-critical" style="flex:1"></i><i class="m-high" style="flex:80"></i><i class="m-low" style="flex:2"></i>
 </div>
 <div class="legend">
 <span><i class="dot m-critical"></i>Critical <b class="t-critical">1</b></span>
 <span><i class="dot m-high"></i>High <b class="t-high">80</b></span>
-<span><i class="dot m-medium"></i>Medium <b class="t-medium">1</b></span>
+<span><i class="dot m-medium"></i>Medium <b class="t-medium">0</b></span>
 <span><i class="dot m-low"></i>Low <b class="t-low">2</b></span>
 </div>
 </div>
@@ -54,21 +53,22 @@
 </div>
 <div class="overall"><span class="label">Overall risk</span><span class="badge sev-critical">Critical</span></div>
 </div>
-<div class="grid-4">
+<div class="grid-5">
 <div class="inset tile"><p class="label">Files changed</p><p class="value">31</p></div>
 <div class="inset tile"><p class="label">Lines changed</p><p class="value">1,204</p><p class="hint">+388 / −816</p></div>
-<div class="inset tile"><p class="label">Risk findings</p><p class="value">24</p><p class="hint">This PR removes or changes 80 auth checks in 20 files</p></div>
+<div class="inset tile"><p class="label">Review size</p><p class="value"><span class="badge level">Very large</span></p><p class="hint">1,036 JS/TS lines, not counting tests, fixtures, config or generated files</p></div>
+<div class="inset tile"><p class="label">Risk findings</p><p class="value">23</p><p class="hint">This PR removes or changes 80 auth checks in 20 files</p></div>
 <div class="inset tile"><p class="label">Blast radius</p><p class="value"><span class="badge level">Wide</span></p></div>
 </div>
 <div class="mt">
 <h3 class="label mb">Severity distribution</h3>
-<div class="bar" role="img" aria-label="24 findings by severity, each rule counted once per file">
-<i class="m-critical" style="flex:1"></i><i class="m-high" style="flex:20"></i><i class="m-medium" style="flex:1"></i><i class="m-low" style="flex:2"></i>
+<div class="bar" role="img" aria-label="23 findings by severity, each rule counted once per file">
+<i class="m-critical" style="flex:1"></i><i class="m-high" style="flex:20"></i><i class="m-low" style="flex:2"></i>
 </div>
 <div class="legend">
 <span><i class="dot m-critical"></i>Critical <b class="t-critical">1</b></span>
 <span><i class="dot m-high"></i>High <b class="t-high">20</b></span>
-<span><i class="dot m-medium"></i>Medium <b class="t-medium">1</b></span>
+<span><i class="dot m-medium"></i>Medium <b class="t-medium">0</b></span>
 <span><i class="dot m-low"></i>Low <b class="t-low">2</b></span>
 </div>
 <p class="muted mt-s">Each rule counts once per file. This PR removes or changes 80 auth checks in 20 files, so they count as 20 High findings.</p>
@@ -85,8 +85,6 @@
 <div class="level-group"><div class="split m0"><span class="badge sev-high">High</span><span class="t-high">20 findings</span></div>
 <details class="inset rule-open"><summary><span>Authentication check potentially removed<span class="rule-id">R02</span><span class="spread">80 auth checks</span></span><span class="count">20</span></summary>
 <div class="rule-body"><p class="file-block muted">Opens to one block per file, as in <a class="pr-open" href="many-findings.html">many-findings.html</a>.</p></div></details></div>
-<div class="level-group"><div class="split m0"><span class="badge sev-medium">Medium</span><span class="t-medium">1 finding</span></div>
-<div class="inset rule size"><span>Review size: 342 lines to review<span class="rule-id">R04</span></span><span class="count">Whole PR</span></div></div>
 <div class="level-group"><div class="split m0"><span class="badge sev-low">Low</span><span class="t-low">2 findings</span></div>
 <div class="inset rule"><span>Authentication files modified<span class="rule-id">R01</span></span><span class="count">2</span></div></div>
 </section>
@@ -96,14 +94,14 @@
 <h2 class="label state-note">One check per file: no hint, no note, the same numbers as before S7.2-T15</h2>
 <section class="card">
 <div class="grid-tiles">
-<div class="inset tile"><p class="label">Risk findings</p><p class="value">4</p></div>
+<div class="inset tile"><p class="label">Risk findings</p><p class="value">3</p></div>
 <div class="inset tile"><p class="label">Files changed</p><p class="value">10</p></div>
 </div>
 <div class="mt">
 <div class="legend">
 <span><i class="dot m-critical"></i>Critical <b class="t-critical">1</b></span>
 <span><i class="dot m-high"></i>High <b class="t-high">1</b></span>
-<span><i class="dot m-medium"></i>Medium <b class="t-medium">1</b></span>
+<span><i class="dot m-medium"></i>Medium <b class="t-medium">0</b></span>
 <span><i class="dot m-low"></i>Low <b class="t-low">1</b></span>
 </div>
 </div>

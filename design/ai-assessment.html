@@ -54,11 +54,10 @@
         </ul>
       </div>
       <div class="group">
-        <h3>Not sent, on purpose <span>(4)</span></h3>
-        <p class="note">The rule names a file or the whole PR rather than a line, the code is a test, or the rule already sends 3 findings.</p>
+        <h3>Not sent, on purpose <span>(3)</span></h3>
+        <p class="note">The rule names a file rather than a line, the code is a test, or the rule already sends 3 findings.</p>
         <ul class="list inset">
           <li class="item"><div class="item-top"><span class="badge sev-low">Low</span>Authentication files modified<span class="mono muted">R01</span></div><span class="file">src/auth/session.ts</span><span class="reason">This rule names a file, not a line. The finding is the location itself.</span></li>
-          <li class="item"><div class="item-top"><span class="badge sev-medium">Medium</span>Review size: 312 lines to review<span class="mono muted">R04</span></div><span class="file">Whole PR</span><span class="reason">A count of lines, not a line of code to judge.</span></li>
           <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Dangerous code execution or DOM sink introduced<span class="mono muted">R10</span></div><span class="file">src/__tests__/preview.test.tsx:9</span><span class="outcome">Not sent: test code</span><span class="reason">Test and fixture code isn't sent to AI.</span></li>
           <li class="item"><div class="item-top"><span class="badge sev-high">High</span>Dangerous code execution or DOM sink introduced<span class="mono muted">R10</span></div><span class="file">src/components/Embed.tsx:33</span><span class="outcome">Not sent: over 3 for this rule</span><span class="reason">At most 3 findings of one rule are sent, spread across files. This rule's 3 are above.</span></li>
         </ul>
