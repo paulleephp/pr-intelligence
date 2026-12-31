@@ -4,15 +4,17 @@
 import type { Pattern } from '@/lib/types/diff/pattern'
 import type {
   AskClaude,
+  AskClaudeMode,
   Eligibility,
   FindingEligibility,
   PullText,
 } from '@/lib/types/llm/ask-claude'
 import type { Decision } from '@/lib/types/llm/decide'
-import type { MarkedFinding, PrRequest } from '@/lib/types/llm/message'
+import type { MarkedFinding, PrRequest, PrText } from '@/lib/types/llm/message'
 import type { ChangedFile, PRAggregate } from '@/lib/types/pr/metadata'
 import { MAX_FINDINGS_PER_RULE, MAX_PROMPT_BYTES, SNIPPET_CONTEXT } from './constants'
 import { decideFindings, filesWithSecretFindings, numberSendable } from './decide'
+import { buildGeneralReview } from './general-review'
 import { OUTCOMES } from './outcomes'
 import { toPrText } from './pr-text'
 import { type AnswerFormat, messageFor, PROMPT_VERSIONS } from './prompt'
@@ -23,8 +25,12 @@ export { toPreview } from './preview'
 // A person reads the answer in Claude, so it comes as plain text (prompt 7; the user, 2026-12-28).
 const ANSWER_FORMAT: AnswerFormat = 'plain-text'
 
-/** The version of the prompt "Ask Claude" builds. */
+/** The version of the findings prompt "Ask Claude" builds. */
 export const ASK_CLAUDE_PROMPT_VERSION = PROMPT_VERSIONS[ANSWER_FORMAT]
+
+/** The version of the prompt a mode builds. */
+export const promptVersionOf = (mode: AskClaudeMode): string =>
+  mode === 'general-review' ? PROMPT_VERSIONS['general-review'] : ASK_CLAUDE_PROMPT_VERSION
 
 const utf8 = new TextEncoder()
 
@@ -71,13 +77,29 @@ export const wholePrRuleIds = ({ ruleCounts, findings }: PRAggregate): string[] 
 const wholePrOutcomes = (ruleIds: readonly string[]): FindingEligibility[] =>
   ruleIds.map((ruleId) => ({ id: ruleId, ...OUTCOMES.noLine }))
 
-// Over MAX_PROMPT_BYTES the prompt isn't offered, and nothing is trimmed to fit.
+// Over MAX_PROMPT_BYTES the findings prompt isn't offered, and nothing is trimmed to fit; only
+// the general review fills up to the limit (general-review.ts).
 const promptOrTooLarge = (request: PrRequest, findings: FindingEligibility[]): AskClaude => {
   const prompt = messageFor(request, { answerFormat: ANSWER_FORMAT, context: SNIPPET_CONTEXT })
   const size = { promptBytes: utf8.encode(prompt).length, promptChars: prompt.length }
-  if (size.promptBytes > MAX_PROMPT_BYTES) return { reason: 'too-large', ...size, findings }
+  const mode = 'findings'
+  if (size.promptBytes > MAX_PROMPT_BYTES) return { reason: 'too-large', ...size, mode, findings }
 
-  return { prompt, ...size, findings }
+  return { prompt, ...size, mode, findings }
+}
+
+// With no finding to send, a general review of the PR's patches (S8-C18), when one can be sent.
+const generalReviewOr = (
+  pr: PrText,
+  files: ChangedFile[],
+  secretFiles: Set<string>,
+  findings: FindingEligibility[],
+  heldBack: boolean,
+): AskClaude => {
+  const review = buildGeneralReview(pr, files, secretFiles, heldBack)
+  if (!review) return { reason: 'nothing-eligible', findings }
+
+  return { ...review, findings }
 }
 
 /** The prompt for a PR, or why there is none, with each finding's outcome. */
@@ -93,17 +115,18 @@ export const buildAskClaude = (
   const secretFiles = filesWithSecretFindings(findings)
   const decisions = decideFindings(findings, files, secretFiles)
   const marked = numberSendable(decisions)
-  const { request, sent } = buildRequest(
-    toPrText(pull),
-    [...marked.values()],
-    filesToSend(files, secretFiles),
-    { cap: MAX_FINDINGS_PER_RULE },
-  )
+  const pr = toPrText(pull)
+  const sendableFiles = filesToSend(files, secretFiles)
+  const { request, sent } = buildRequest(pr, [...marked.values()], sendableFiles, {
+    cap: MAX_FINDINGS_PER_RULE,
+  })
   const outcomes = [
     ...outcomesOf(findings, decisions, marked, sent),
     ...wholePrOutcomes(wholePrRules),
   ]
-  if (sent.length === 0) return { reason: 'nothing-eligible', findings: outcomes }
+  if (sent.length === 0) {
+    return generalReviewOr(pr, files, secretFiles, outcomes, findings.length > 0)
+  }
 
   return promptOrTooLarge(request, outcomes)
 }

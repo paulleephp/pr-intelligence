@@ -42,12 +42,14 @@ describe('wholePrRuleIds', () => {
 })
 
 describe('buildAskClaude with whole-PR rules', () => {
-  it('gives an R04-only PR one deterministic row, and nothing to send', () => {
+  // R04 carries no line, so the PR gets a general review (S8-C18): "flagged no lines".
+  it('gives an R04-only PR one deterministic row, and a general review', () => {
+    const result = getAskClaudePreview([getBigFile(120)])
+
     expect(OUTCOMES.noLine.outcome).toBe('deterministic')
-    expect(getAskClaudePreview([getBigFile(120)])).toEqual({
-      reason: 'nothing-eligible',
-      findings: [R04_ROW],
-    })
+    expect(result).toMatchObject({ mode: 'general-review', findings: [R04_ROW] })
+    expect(promptOf(result)).toContain('flagged no lines in it')
+    expect(promptOf(result)).toContain('const big119 = 119')
   })
 
   it("adds R04's row after the findings, and leaves the prompt as it was", () => {

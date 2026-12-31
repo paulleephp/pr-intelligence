@@ -40,6 +40,7 @@ describe('the prompt size limit', () => {
       reason: 'too-large',
       promptBytes: MAX_PROMPT_BYTES + 1,
       promptChars: MAX_PROMPT_BYTES + 1,
+      mode: 'findings',
       findings: [expect.objectContaining({ id: 'R09:src/redirect.ts', outcome: 'sent' })],
     })
     expect(toPreview(result)).toMatchObject({ available: false, reason: 'too-large' })

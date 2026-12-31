@@ -1,5 +1,4 @@
 import type { AskPanelProps } from '@/types/ui/llm'
-import { pluralize } from '../_lib/format'
 import { buildPromptUrl } from '../_lib/prompt-link'
 import { INSET } from '../_lib/surfaces'
 import { useLlmPrompt } from '../_lib/use-llm-prompt'
@@ -10,15 +9,20 @@ import { ShareButtons } from './ShareButtons'
 import { CTA, HINT_ROW, SMALL_TEXT } from './styles'
 
 /** The "Ask Claude" panel (D25, D33): one button, after a confirmation, then copy and download. */
-export function AskPanel({ report, sentCount, longPrompt: previewLongPrompt }: AskPanelProps) {
+export function AskPanel({
+  report,
+  contents,
+  general = false,
+  longPrompt: previewLongPrompt,
+}: AskPanelProps) {
   const ask = useLlmPrompt(report, previewLongPrompt)
   const { status, prompt, longPrompt } = ask
   const promptUrl = prompt.kind === 'ready' ? buildPromptUrl(prompt.prompt) : null
 
   return (
     <div className={`grid gap-3 p-4 ${INSET}`}>
-      <p className={`text-secondary ${SMALL_TEXT}`}>
-        {pluralize(sentCount, 'finding')}, with our instructions
+      <p className={`text-secondary first-letter:uppercase ${SMALL_TEXT}`}>
+        {contents}, with our instructions
       </p>
       <button type="button" onClick={ask.openDialog} className={CTA}>
         Ask Claude
@@ -30,7 +34,8 @@ export function AskPanel({ report, sentCount, longPrompt: previewLongPrompt }: A
       <ShareButtons status={status} onCopy={ask.copyPrompt} onDownload={ask.downloadJson} />
       <AskDialog
         open={ask.dialogOpen}
-        sentCount={sentCount}
+        contents={contents}
+        general={general}
         longPrompt={longPrompt}
         prompt={prompt}
         promptUrl={promptUrl}

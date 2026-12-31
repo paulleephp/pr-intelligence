@@ -12,7 +12,7 @@ import {
   getNoFindingsReport,
   getPrivateReport,
   getReadyReport,
-  getReviewSizeOnlyReport,
+  getReviewSizeNothingSentReport,
   getTooLargeReport,
   replaceOutcome,
 } from './llm-fixtures'
@@ -109,7 +109,7 @@ describe('LlmSection - states with no button', () => {
 
   // The page counts R04 as a finding, so "the rules found nothing" would be false (#291 review).
   it(`doesn't say the rules found nothing when R04 is the only finding`, () => {
-    render(<LlmSection report={getReviewSizeOnlyReport()} />)
+    render(<LlmSection report={getReviewSizeNothingSentReport()} />)
 
     expect(
       screen.getByText(`AI wouldn't add anything for this PR: all findings are deterministic`),

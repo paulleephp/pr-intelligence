@@ -63,14 +63,13 @@ describe('getFullPRAnalysis: Ask Claude', () => {
     expect(mockPullsGet).toHaveBeenCalledOnce()
   })
 
-  it('says nothing-eligible for a PR with no findings', async () => {
+  // S8-C18: a PR with no findings gets a general review of its JS/TS changes.
+  it('offers a general review for a PR with no findings', async () => {
     serveFiles([{ ...HASH, patch: '@@ -0,0 +1 @@\n+const a = 1' }])
 
-    expect((await analyze()).askClaude).toEqual({
-      available: false,
-      reason: 'nothing-eligible',
-      findings: [],
-    })
+    const { askClaude } = await analyze()
+    expect(askClaude).toMatchObject({ available: true, mode: 'general-review', findings: [] })
+    expect(askClaude).not.toHaveProperty('notIncluded')
   })
 
   // R04 is the PR's only finding: the route passes the whole-PR rules (#291).
@@ -79,8 +78,8 @@ describe('getFullPRAnalysis: Ask Claude', () => {
     serveFiles([{ ...HASH, additions: 120, patch: `@@ -0,0 +1,120 @@\n${lines.join('\n')}` }])
 
     expect((await analyze()).askClaude).toMatchObject({
-      available: false,
-      reason: 'nothing-eligible',
+      available: true,
+      mode: 'general-review',
       findings: [{ id: 'R04', outcome: 'deterministic' }],
     })
   })

@@ -99,12 +99,19 @@ describe('getAskClaudePrompt', () => {
   it(`fetches a PR of exactly ${MAX_CHANGED_FILES} files`, async () => {
     serveFiles(plainFiles(MAX_CHANGED_FILES))
 
-    expect(await getPrompt()).toEqual({ reason: 'nothing-eligible' })
+    expect(await getPrompt()).toMatchObject({ promptVersion: '1' })
     expect(mockListFiles).toHaveBeenCalled()
   })
 
-  it('refuses a PR with nothing to send', async () => {
+  // S8-C18: no findings, but JS/TS code to send.
+  it('gives a general review, prompt version 1, for a PR with no findings', async () => {
     serveFiles(plainFiles(2))
+
+    expect(await getPrompt()).toMatchObject({ promptVersion: '1' })
+  })
+
+  it('refuses a PR with no findings and only tests to send', async () => {
+    serveFiles([{ ...rawFile(0), filename: 'src/a.test.ts' }])
 
     expect(await getPrompt()).toEqual({ reason: 'nothing-eligible' })
   })

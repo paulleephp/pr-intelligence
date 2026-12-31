@@ -4,7 +4,11 @@
  */
 
 import { MOCK_SECRETS } from '@/lib/__tests__/fixtures/rules'
-import type { AskClaudeOutcome, AskClaudePreview } from '@/lib/types/llm/ask-claude'
+import type {
+  AskClaudeOutcome,
+  AskClaudePreview,
+  NotIncludedFile,
+} from '@/lib/types/llm/ask-claude'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
 import type { PRReport } from '@/types/ui/report'
 import { buildReport, FILES, REVIEW_SIZE_ONLY } from './fixtures'
@@ -82,11 +86,33 @@ export const getTooLargeReport = (promptBytes = 58_400): PRReport =>
     promptChars: promptBytes,
   })
 
-/** A clean file: no findings, so nothing is eligible. */
-export const getNoFindingsReport = (): PRReport => buildReport([FILES.clean])
+/**
+ * A clean test file: no findings, and no JS/TS code that may be sent, so nothing is eligible. A
+ * clean file that may be sent gets a general review instead (S8-C18): getGeneralReviewReport.
+ */
+export const getNoFindingsReport = (): PRReport =>
+  buildReport([getChangedFile('src/clean.test.ts', 'export const a = 1')])
 
-/** Only R04, the PR's size: a finding with no line. */
+/** Only R04, the PR's size: a finding with no line, so a general review (S8-C18). */
 export const getReviewSizeOnlyReport = (): PRReport => buildReport([REVIEW_SIZE_ONLY])
+
+/** Only R04, and no code that could be sent: nothing is eligible. */
+export const getReviewSizeNothingSentReport = (): PRReport =>
+  replacePreview(getReviewSizeOnlyReport(), {
+    available: false,
+    reason: 'nothing-eligible',
+    mode: undefined,
+    promptBytes: undefined,
+    promptChars: undefined,
+  })
+
+/** A clean file and no findings: a general review (S8-C18), with these files left out. */
+export const getGeneralReviewReport = (notIncluded: NotIncludedFile[] = []): PRReport =>
+  replacePreview(buildReport([FILES.clean]), notIncluded.length > 0 ? { notIncluded } : {})
+
+/** R06 in a migration, held back, beside a clean file: a general review of held-back findings. */
+export const getHeldBackGeneralReport = (): PRReport =>
+  buildReport([ASK_FILES.migration, FILES.clean])
 
 /** Only R01 (an auth path): every finding is deterministic. */
 export const getAllDeterministicReport = (): PRReport => buildReport([ASK_FILES.authPath])

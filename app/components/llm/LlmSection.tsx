@@ -1,19 +1,33 @@
 import { MAX_PROMPT_BYTES } from '@/lib/shared/ask-claude-limits'
 import type { AskRow, AskView, LlmSectionProps } from '@/types/ui/llm'
 import { pluralize } from '../_lib/format'
+import { promptContents } from '../_lib/llm-general'
 import { ASK_GROUPS, buildAskRows, rowsIn } from '../_lib/llm-rows'
 import { chooseView, formatKb } from '../_lib/llm-view'
 import { CARD, INSET } from '../_lib/surfaces'
 import { AskCallout } from './AskCallout'
 import { AskFindingList } from './AskFindingList'
 import { AskPanel } from './AskPanel'
+import { GeneralReviewList } from './GeneralReviewList'
 import { AI_HEADING, AI_NOTE } from './styles'
 
 const TITLE = 'AI assessment'
 
-const tooLargeBody = (sentCount: number, promptBytes: number | undefined): string => {
+const COMPLETE = 'The rule results above are complete.'
+
+// A general review that's too large: not even one file's patch fits (S8-C18).
+const generalTooLarge = (promptBytes: number | undefined): string => {
+  if (promptBytes === undefined) return `Not even one file's changes fit. ${COMPLETE}`
+
+  return `Not even one file's changes fit: the smallest prompt comes to ${formatKb(promptBytes)}. ${COMPLETE}`
+}
+
+const tooLargeBody = (view: Extract<AskView, { kind: 'too-large' }>): string => {
+  const { sentCount, promptBytes, general } = view
+  if (general) return generalTooLarge(promptBytes)
+
   const size = promptBytes === undefined ? '' : ` comes to ${formatKb(promptBytes)}`
-  return `The prompt for ${pluralize(sentCount, 'finding')}${size}. The rule results above are complete.`
+  return `The prompt for ${pluralize(sentCount, 'finding')}${size}. ${COMPLETE}`
 }
 
 // The states that replace the "Will be sent" list and the panel (design/ai-states.html).
@@ -48,7 +62,7 @@ function AskStateCallout({ view }: { view: Exclude<AskView, { kind: 'ready' }> }
         <AskCallout
           warning
           title={`Too large to ask Claude or copy (over ${formatKb(MAX_PROMPT_BYTES)})`}
-          body={tooLargeBody(view.sentCount, view.promptBytes)}
+          body={tooLargeBody(view)}
         />
       )
   }
@@ -90,19 +104,35 @@ export function LlmSection({ report }: LlmSectionProps) {
     )
   }
 
+  const { sentCount, longPrompt, general } = view
+
   return (
     <section className={`grid gap-6 ${CARD}`}>
       <div className="grid gap-2">
         <h2 className={AI_HEADING}>{TITLE}</h2>
         <p className={AI_NOTE}>
-          Optional. The rules above already ran. For some findings, a rule can tell where something
-          changed but not whether the change is harmful. Claude can help judge the {view.sentCount}{' '}
-          below.
+          Optional. The rules above already ran.
+          {!general && (
+            <>
+              {' '}
+              For some findings, a rule can tell where something changed but not whether the change
+              is harmful. Claude can help judge the {sentCount} below.
+            </>
+          )}
         </p>
       </div>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <AskFindingList title="Will be sent" rows={rowsIn(rows, 'sent')} />
-        <AskPanel report={report} sentCount={view.sentCount} longPrompt={view.longPrompt} />
+        {general ? (
+          <GeneralReviewList general={general} />
+        ) : (
+          <AskFindingList title="Will be sent" rows={rowsIn(rows, 'sent')} />
+        )}
+        <AskPanel
+          report={report}
+          contents={promptContents(sentCount, general !== undefined)}
+          general={general !== undefined}
+          longPrompt={longPrompt}
+        />
       </div>
       <NotSentLists rows={rows} />
     </section>

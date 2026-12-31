@@ -1,6 +1,8 @@
 // The message Claude reads for one PR (AI eval Part 2, S7.2-T19; "Ask Claude", S7-T1): the PR's
 // own text, then the marked lines grouped by area, never our rule, condition or severity.
 
+import type { NotIncludedFile } from './ask-claude'
+
 /** A line of a patch, with its `+`/`-`/space marker kept. */
 export interface PatchLine {
   text: string
@@ -93,4 +95,15 @@ export interface MarkedFinding {
   excerpt: LineExcerpt
   /** The cap's group: the area in the eval, the rule in "Ask Claude". */
   capKey: string
+}
+
+/**
+ * The JSON Claude gets for a general review (S8-C18): no findings, the included files' whole
+ * patches, and the files left out with why.
+ */
+export interface GeneralReviewRequest {
+  pr: PrText
+  changedFiles: ChangedFileEntry[]
+  patches: Snippet[]
+  notIncluded?: NotIncludedFile[]
 }
