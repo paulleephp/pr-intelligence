@@ -107,18 +107,15 @@ describe('LlmSection - states with no button', () => {
     expect(screen.queryByRole('button')).toBeNull()
   })
 
-  // The page counts R04 as a finding, so "the rules found nothing" would be false (#291 review).
-  it(`doesn't say the rules found nothing when R04 is the only finding`, () => {
+  // Size is no finding (S8-C19), so a large PR with nothing flagged found nothing.
+  it('says the rules found nothing for a medium-size PR with nothing flagged', () => {
     render(<LlmSection report={getReviewSizeNothingSentReport()} />)
 
     expect(
-      screen.getByText(`AI wouldn't add anything for this PR: all findings are deterministic`),
+      screen.getByText('Nothing to send to Claude: the rules found nothing.'),
     ).toBeInTheDocument()
-    expect(screen.queryByText(/the rules found nothing/)).toBeNull()
-    expect(getListTitles()).toEqual(['Not sent, on purpose (1)'])
-    const [item] = getListItems('Not sent, on purpose')
-    expect(item).toHaveTextContent('Review size: 120 lines to review')
-    expect(item).toHaveTextContent('Whole PR')
+    expect(getListTitles()).toEqual([])
+    expect(screen.queryByText(/Review size/)).toBeNull()
   })
 
   it('says every finding is deterministic, and lists them', () => {

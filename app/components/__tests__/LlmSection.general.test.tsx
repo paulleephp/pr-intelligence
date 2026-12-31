@@ -42,12 +42,11 @@ describe('LlmSection - general review', () => {
     ).toBeInTheDocument()
   })
 
-  it('gives R04 alone a general review, and still lists its row', () => {
+  it('gives a medium-size PR with no findings a general review, with no row for its size', () => {
     render(<LlmSection report={getReviewSizeOnlyReport()} />)
 
     expect(screen.getByText(NO_LINES)).toBeInTheDocument()
-    const titles = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
-    expect(titles).toEqual(['Not sent, on purpose (1)'])
+    expect(screen.queryAllByRole('heading', { level: 3 })).toEqual([])
   })
 
   it('says lines were flagged when every finding was held back', () => {

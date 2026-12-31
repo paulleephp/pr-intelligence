@@ -44,8 +44,8 @@ describe('PRResults', () => {
 
   // D3 (user, 2026-12-04): severity breakdowns say nothing about a PR with no findings, so they
   // aren't rendered, and the unscanned count moves into Risk indicators. Line changes keeps its
-  // own card either way (D16). Each unscanned file also has its own "Not scanned" badge, so the notes are matched
-  // in full.
+  // own card either way (D16). Each unscanned file also has its own "Not scanned" badge, so the
+  // notes are matched in full.
   describe('severity breakdowns', () => {
     const BREAKDOWNS = ['Severity distribution', 'Files by severity']
     // D19: the reasons with counts; a tie keeps the order not JS or TS, binary, no diff.
@@ -74,11 +74,10 @@ describe('PRResults', () => {
       expect(screen.queryByText(NEW_NOTE)).not.toBeInTheDocument()
     })
 
-    // S7.2-T8 (D3): Files by severity needs a file with a finding. R04 (the PR's size) has no
-    // file, so alone it would show Critical to Low all at 0.
+    // S7.2-T8 (D3): Files by severity needs a file with a finding. Size is no finding (S8-C19).
     it.each([
-      ['hides', 'only R04 fired', [REVIEW_SIZE_ONLY], 1],
-      ['shows', 'R04 and a file finding fired', [REVIEW_SIZE_ONLY, FILES.low], 2],
+      ['hides', 'a medium-size PR has no findings', [REVIEW_SIZE_ONLY], 0],
+      ['shows', 'a medium-size PR has a file finding', [REVIEW_SIZE_ONLY, FILES.low], 1],
     ])('%s Files by severity when %s', (action, _, files, totalFindings) => {
       const report = buildReport(files)
       render(<PRResults report={report} loading={false} />)

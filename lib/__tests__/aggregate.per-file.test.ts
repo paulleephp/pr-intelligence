@@ -1,7 +1,7 @@
 /**
  * The summary counts each rule once per file (S7.2-T17, D28): totalFindings, severityCounts and
- * ruleCounts[].count. A rule with more findings than files also has `findingCount`; R04 is
- * still 1 for the PR. aggregate.findings keeps every finding, and the per-file severities are
+ * ruleCounts[].count. A rule with more findings than files also has `findingCount`; review size
+ * adds nothing (S8-C19). aggregate.findings keeps every finding, and the per-file severities are
  * unchanged.
  */
 import { describe, expect, it } from 'vitest'
@@ -82,21 +82,17 @@ describe('aggregate: each rule once per file (S7.2-T17)', () => {
   })
 })
 
-describe('aggregate: R04 alongside per-file counts', () => {
+// Size is its own tile, not a finding (S8-C19): a very large PR adds nothing to the counts.
+describe('aggregate: review size alongside per-file counts', () => {
   const { aggregate } = analyzeDiff([removedChecks('src/a.ts', 3), sized('src/big.ts', 450)])
 
-  it('counts R04 once for the PR, with no findingCount', () => {
-    expect(ruleCount(aggregate, 'R04')).toEqual({
-      ruleId: 'R04',
-      condition: 'Review size',
-      severity: 'high',
-      count: 1,
-    })
+  it('lists only the file rules', () => {
+    expect(aggregate.ruleCounts.map((rule) => rule.ruleId)).toEqual(['R02'])
   })
 
-  it('adds R04 to totalFindings and severityCounts once', () => {
-    expect(aggregate.totalFindings).toBe(2)
-    expect(aggregate.severityCounts.high).toBe(2)
+  it('leaves size out of totalFindings and severityCounts', () => {
+    expect(aggregate.totalFindings).toBe(1)
+    expect(aggregate.severityCounts.high).toBe(1)
   })
 })
 

@@ -1,6 +1,6 @@
 /**
- * The S7-T26 fields in the /api/pr/analysis response: analysis.reviewSize (R04) and
- * blastRadius.largestFile. The rest of the blast radius schema: schemas.blast-radius.test.ts.
+ * The S7-T26 fields in the /api/pr/analysis response: analysis.reviewSize (a band since S8-C19)
+ * and blastRadius.largestFile. The rest of the blast radius schema: schemas.blast-radius.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { buildAnalysis } from '@/app/components/__tests__/fixtures'
@@ -43,21 +43,26 @@ describe('analysis.reviewSize', () => {
   it('passes real engine output through unchanged', () => {
     const value = response()
 
-    expect(value.analysis.reviewSize).toEqual({ lines: 150, severity: 'low' })
+    expect(value.analysis.reviewSize).toEqual({ lines: 150, band: 'medium' })
     expect(prAnalysisResponseSchema.parse(value)).toEqual(value)
   })
 
-  it('accepts no severity under 100 lines', () => {
-    const value = withAnalysis({ reviewSize: { lines: 99, severity: null } })
-
-    expect(prAnalysisResponseSchema.safeParse(value).success).toBe(true)
+  it.each<[string, { lines: number; band: string | null }]>([
+    ['no band with no lines', { lines: 0, band: null }],
+    ['the band small', { lines: 1, band: 'small' }],
+    ['the band medium', { lines: 100, band: 'medium' }],
+    ['the band large', { lines: 200, band: 'large' }],
+    ['the band very-large', { lines: 401, band: 'very-large' }],
+  ])('accepts %s', (_, reviewSize) => {
+    expect(prAnalysisResponseSchema.safeParse(withAnalysis({ reviewSize })).success).toBe(true)
   })
 
   it.each([
     ['missing', undefined],
-    ['an unknown severity', { lines: 500, severity: 'huge' }],
-    ['negative lines', { lines: -1, severity: null }],
-    ['no severity field', { lines: 10 }],
+    ['an unknown band', { lines: 500, band: 'huge' }],
+    ['a severity in place of a band', { lines: 500, band: 'high' }],
+    ['negative lines', { lines: -1, band: null }],
+    ['no band field', { lines: 10 }],
   ])('rejects %s', (_, reviewSize) => {
     expect(prAnalysisResponseSchema.safeParse(withAnalysis({ reviewSize })).success).toBe(false)
   })

@@ -72,15 +72,15 @@ describe('getFullPRAnalysis: Ask Claude', () => {
     expect(askClaude).not.toHaveProperty('notIncluded')
   })
 
-  // R04 is the PR's only finding: the route passes the whole-PR rules (#291).
-  it(`lists R04's row for a PR whose only finding is its size`, async () => {
+  // Size is no finding (S8-C19): a large PR with nothing flagged lists no row for it.
+  it('gives a large PR with no findings a general review, and no row for its size', async () => {
     const lines = Array.from({ length: 120 }, (_, i) => `+export const a${i} = ${i}`)
     serveFiles([{ ...HASH, additions: 120, patch: `@@ -0,0 +1,120 @@\n${lines.join('\n')}` }])
 
     expect((await analyze()).askClaude).toMatchObject({
       available: true,
       mode: 'general-review',
-      findings: [{ id: 'R04', outcome: 'deterministic' }],
+      findings: [],
     })
   })
 
