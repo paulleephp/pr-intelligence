@@ -103,19 +103,9 @@ describe('buildAskRows', () => {
     ])
   })
 
-  // R04 has no finding in the analysis, only its rule count and the review size.
-  it('lists R04 for the whole PR, named by its size', () => {
-    const [row] = getRows(getReviewSizeOnlyReport())
-
-    expect(row).toMatchObject({
-      ruleId: 'R04',
-      severity: 'low',
-      location: 'Whole PR',
-      condition: 'Review size: 120 lines to review',
-      outcome: 'deterministic',
-      reason: 'Decided by the rule alone: it has no line of code to send.',
-      label: undefined,
-    })
+  // Size is its own tile, not a finding (S8-C19).
+  it(`lists no row for the PR's size`, () => {
+    expect(getRows(getReviewSizeOnlyReport())).toEqual([])
   })
 
   it(`names a finding the analysis doesn't hold by its id's rule`, () => {

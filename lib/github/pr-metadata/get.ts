@@ -1,6 +1,6 @@
 import { HTTP_STATUS } from '@/lib/constants'
 import { analyzeDiff, summarizePr } from '@/lib/diff/core'
-import { buildAskClaude, toPreview, wholePrRuleIds } from '@/lib/llm/ask-claude'
+import { buildAskClaude, toPreview } from '@/lib/llm/ask-claude'
 import type {
   ChangedFile,
   ChangedFileSummary,
@@ -51,15 +51,8 @@ export async function getFullPRAnalysis(
     const changedFiles = await fetchChangedFiles(owner, repo, prNumber)
     const prChangeSummary = summarizePr(changedFiles)
     const analysis = analyzeDiff(changedFiles)
-    const { aggregate } = analysis
     const askClaude = toPreview(
-      buildAskClaude(
-        pull,
-        changedFiles,
-        aggregate.findings,
-        pull.isPrivate,
-        wholePrRuleIds(aggregate),
-      ),
+      buildAskClaude(pull, changedFiles, analysis.aggregate.findings, pull.isPrivate),
     )
     return { changedFiles: changedFiles.map(toSummary), prChangeSummary, analysis, askClaude }
   } catch (error) {

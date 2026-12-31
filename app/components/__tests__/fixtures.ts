@@ -1,7 +1,7 @@
 import { mockPRMetadataSuccess } from '@/app/__tests__/fixtures'
 import { MOCK_SECRETS } from '@/lib/__tests__/fixtures/rules'
 import { analyzeDiff, summarizePr } from '@/lib/diff/core'
-import { buildAskClaude, toPreview, wholePrRuleIds } from '@/lib/llm/ask-claude'
+import { buildAskClaude, toPreview } from '@/lib/llm/ask-claude'
 import type { ChangedFile, PRAnalysisResponse } from '@/lib/types/pr/metadata'
 import type { PRMetadata } from '@/types/pr/metdata'
 import type { PRReport } from '@/types/ui/report'
@@ -15,8 +15,7 @@ export const buildAnalysis = (changedFiles: ChangedFile[]): PRAnalysisResponse =
   // As getFullPRAnalysis builds it, for a public repository (S7-T1).
   const pull = { title: mockPRMetadataSuccess.title, body: null }
   const { aggregate } = analysis
-  const wholePrRules = wholePrRuleIds(aggregate)
-  const askClaude = buildAskClaude(pull, changedFiles, aggregate.findings, false, wholePrRules)
+  const askClaude = buildAskClaude(pull, changedFiles, aggregate.findings, false)
   return {
     // The response leaves the diffs out (S7.2-T6).
     changedFiles: changedFiles.map(({ patch: _, ...file }) => file),
@@ -71,7 +70,7 @@ export const FILES = {
   }),
 } satisfies Record<string, ChangedFile>
 
-/** 120 clean JS/TS lines: R04 (review size, low from 100 lines) is the PR's only finding. */
+/** 120 clean JS/TS lines: a medium review size and no findings, since size isn't one (S8-C19). */
 export const REVIEW_SIZE_ONLY = changed(
   'src/big.ts',
   Array.from({ length: 120 }, (_, i) => `+export const a${i} = ${i}`).join('\n'),

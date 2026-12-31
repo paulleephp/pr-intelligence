@@ -118,14 +118,14 @@ describe('no prompt', () => {
   it('says nothing-eligible when no finding can be sent, and still lists their outcomes', () => {
     const result = ask(
       [redirect('src/keys.ts')],
-      [finding('R03', 'src/keys.ts', 1), finding('R04', 'src/keys.ts')],
+      [finding('R03', 'src/keys.ts', 1), finding('R01', 'src/keys.ts')],
     )
 
     expect(result).toEqual({
       reason: 'nothing-eligible',
       findings: [
         { id: 'R03:src/keys.ts', ...RULE_OUTCOMES.R03 },
-        { id: 'R04:src/keys.ts', ...RULE_OUTCOMES.R04 },
+        { id: 'R01:src/keys.ts', ...RULE_OUTCOMES.R01 },
       ],
     })
   })

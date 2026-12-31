@@ -93,10 +93,10 @@ export const getTooLargeReport = (promptBytes = 58_400): PRReport =>
 export const getNoFindingsReport = (): PRReport =>
   buildReport([getChangedFile('src/clean.test.ts', 'export const a = 1')])
 
-/** Only R04, the PR's size: a finding with no line, so a general review (S8-C18). */
+/** A medium-size PR with no findings: a general review (S8-C18). */
 export const getReviewSizeOnlyReport = (): PRReport => buildReport([REVIEW_SIZE_ONLY])
 
-/** Only R04, and no code that could be sent: nothing is eligible. */
+/** A medium-size PR with no findings, and no code that could be sent: nothing is eligible. */
 export const getReviewSizeNothingSentReport = (): PRReport =>
   replacePreview(getReviewSizeOnlyReport(), {
     available: false,

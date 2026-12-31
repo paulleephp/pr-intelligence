@@ -59,8 +59,7 @@ export const SEVERITY_STYLES: Record<FileSeverity, SeverityStyle> = {
 export const severityRank = (severity: FileSeverity): number =>
   FILE_SEVERITY_ORDER.indexOf(severity)
 
-// Files with a finding, from the file-level counts. Whole-PR findings such as R04 (review
-// size) have no file, so they don't count.
+// Files with a finding, from the file-level counts.
 export function countFlaggedFiles(fileSeverityCounts: SeverityCounts): number {
   return Object.values(fileSeverityCounts).reduce((sum, n) => sum + n, 0)
 }

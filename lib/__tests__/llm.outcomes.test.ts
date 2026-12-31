@@ -16,12 +16,12 @@ import {
 
 // The brief (planning/SPRINT8.md, "Ask Claude" in v0.8), written out.
 const SENT = ['R02', 'R06', 'R07', 'R09', 'R10', 'R11', 'R12', 'R13', 'R14', 'R15', 'R16', 'R17']
-const NO_LINE = ['R01', 'R04', 'R05', 'R08']
+const NO_LINE = ['R01', 'R05', 'R08']
 
 describe('RULE_OUTCOMES', () => {
   it('covers every rule in the rule table', () => {
     expect(Object.keys(RULE_OUTCOMES).sort()).toEqual(Object.keys(RISK_RULES).sort())
-    expect(Object.keys(RISK_RULES)).toHaveLength(17)
+    expect(Object.keys(RISK_RULES)).toHaveLength(16)
   })
 
   it('never sends secrets (R03)', () => {
@@ -43,7 +43,7 @@ describe('RULE_OUTCOMES', () => {
     expect([...SENT, ...NO_LINE, 'R03'].sort()).toEqual(Object.keys(RISK_RULES).sort())
   })
 
-  it.each(['R999', 'R009', 'toString'])('treats %s as no sent rule', (ruleId) => {
+  it.each(['R999', 'R009', 'R04', 'toString'])('treats %s as no sent rule', (ruleId) => {
     expect(mayBeSent(ruleId)).toBe(false)
   })
 

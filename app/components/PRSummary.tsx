@@ -9,15 +9,23 @@ import { useHelpPopup } from './_lib/use-help-popup'
 import { Avatar } from './Avatar'
 import { BlastRadiusHelpButton, BlastRadiusHelpPopup } from './blast-radius/BlastRadiusHelp'
 import { LevelBadge } from './blast-radius/LevelBadge'
+import { ReviewSizeTile } from './report/ReviewSizeTile'
 import { StatTile } from './report/StatTile'
 import { SeverityBadge } from './severity/SeverityBadge'
 import { SeverityBar } from './severity/SeverityBar'
+
+// D35: five tiles across from 1024 px; 3 + 2 on a six-column grid below it; 2 + 2 + 1 on phones,
+// the last tile the whole width.
+const TILE_ROW = 'relative mt-6 grid grid-cols-2 gap-4 min-[641px]:grid-cols-6 lg:grid-cols-5'
+const TILE_THIRD = 'min-[641px]:max-lg:col-span-2'
+const TILE_HALF = 'min-[641px]:max-lg:col-span-3'
+const TILE_LAST = `${TILE_HALF} max-[640px]:col-span-2`
 
 export function PRSummary({ report }: PRSummaryProps) {
   const { metadata, analysis } = report
   const { totalLinesAdded, totalLinesRemoved } = analysis.prChangeSummary
   const changedCount = countChangedFiles(analysis.prChangeSummary)
-  const { aggregate, blastRadius } = analysis.analysis
+  const { aggregate, blastRadius, reviewSize } = analysis.analysis
   const { severityCounts, totalFindings, overallSeverity, ruleCounts } = aggregate
   const checksHint = describeChecksHint(ruleCounts)
   const checksNote = describeChecksNote(ruleCounts)
@@ -88,17 +96,25 @@ export function PRSummary({ report }: PRSummaryProps) {
         </div>
       </div>
 
-      {/* D16: four tiles, 2 × 2 on phones; Blast radius shows only its level here. */}
+      {/* D16, D35: Review size third; Blast radius shows only its level here. */}
       {/* The Blast radius help hangs from the whole tile row (D15). */}
-      <div className="relative mt-6 grid grid-cols-2 gap-4 min-[641px]:grid-cols-4">
-        <StatTile label="Files changed" value={changedCount} />
+      <div className={TILE_ROW}>
+        <StatTile label="Files changed" value={changedCount} className={TILE_THIRD} />
         <StatTile
           label="Lines changed"
           value={linesChanged}
           hint={`+${totalLinesAdded} / −${totalLinesRemoved}`}
+          className={TILE_THIRD}
         />
-        <StatTile label="Risk findings" value={totalFindings} hint={checksHint} />
+        <ReviewSizeTile reviewSize={reviewSize} className={TILE_THIRD} />
         <StatTile
+          label="Risk findings"
+          value={totalFindings}
+          hint={checksHint}
+          className={TILE_HALF}
+        />
+        <StatTile
+          className={TILE_LAST}
           label={
             <span className="flex items-center gap-1">
               Blast radius

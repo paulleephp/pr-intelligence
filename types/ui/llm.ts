@@ -14,7 +14,7 @@ export interface AskRow {
   key: string
   ruleId: string
   severity?: PatternSeverity
-  /** The file and line, or "Whole PR" for R04. */
+  /** The file and line. */
   location?: string
   outcome: AskClaudeOutcome
   /** The short "Not sent: …" line, for outcomes that need one beside the reason. */

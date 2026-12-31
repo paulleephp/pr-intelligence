@@ -5,7 +5,6 @@ import { MAX_LINK_CHARS } from '@/lib/shared/ask-claude-limits'
 import type { PRAnalysisResponse } from '@/lib/types/pr/metadata'
 import type { AskRow, AskView, GeneralReview } from '@/types/ui/llm'
 import { rowsIn } from './llm-rows'
-import { REVIEW_SIZE_RULE_ID } from './size'
 
 const BYTES_PER_KB = 1000
 
@@ -13,8 +12,7 @@ const BYTES_PER_KB = 1000
 export const isLongPrompt = (promptChars: number): boolean => promptChars > MAX_LINK_CHARS
 
 // With no findings at all, "all deterministic" would claim something about findings that don't
-// exist. R04 (review size) counts as a finding but isn't in the preview, so the PR's total
-// decides, not the rows: an R04-only PR is all deterministic.
+// exist.
 const unavailableView = (rows: AskRow[], totalFindings: number): AskView => {
   if (totalFindings === 0) return { kind: 'no-findings' }
 
@@ -22,13 +20,12 @@ const unavailableView = (rows: AskRow[], totalFindings: number): AskView => {
   return allDeterministic ? { kind: 'all-deterministic' } : { kind: 'held-back' }
 }
 
-// A general review (S8-C18) says whether the PR had line findings, all held back. R04 (review
-// size) is a whole-PR row, not a flagged line, so it doesn't count.
+// A general review (S8-C18) says whether the PR had line findings, all held back.
 const generalReview = (analysis: PRAnalysisResponse, rows: AskRow[]): GeneralReview | undefined => {
   const { mode, notIncluded = [] } = analysis.askClaude
   if (mode !== 'general-review') return undefined
 
-  const heldBack = rows.some((row) => row.ruleId !== REVIEW_SIZE_RULE_ID)
+  const heldBack = rows.length > 0
   return { heldBack, notIncluded }
 }
 

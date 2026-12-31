@@ -8,7 +8,6 @@ import type { Pattern } from '@/lib/types/diff/pattern'
 import type { AskClaudeOutcome } from '@/lib/types/llm/ask-claude'
 import type { PRAnalysisResponse } from '@/lib/types/pr/metadata'
 import type { AskGroupKey, AskRow } from '@/types/ui/llm'
-import { describeReviewSize, REVIEW_SIZE_RULE_ID, WHOLE_PR_LABEL } from './size'
 
 // The secrets rule: a file with one of its findings sends nothing (S7-T1).
 const SECRETS_RULE_ID = 'R03'
@@ -81,11 +80,8 @@ const findingsById = (findings: Pattern[]): Map<string, Pattern> => {
   return new Map(entries.reverse())
 }
 
-// Where the finding is: the file and its line, the old file's line for a removed one, or the
-// whole PR for R04.
-const describeLocation = (finding: Pattern | undefined, ruleId: string): string | undefined => {
-  if (!finding) return ruleId === REVIEW_SIZE_RULE_ID ? WHOLE_PR_LABEL : undefined
-
+// Where the finding is: the file and its line, or the old file's line for a removed one.
+const describeLocation = (finding: Pattern): string => {
   const { filename, line, oldLine } = finding
   if (line) return `${filename}:${line}`
 
@@ -103,26 +99,26 @@ const reasonFor = (ruleId: string, outcome: AskClaudeOutcome, reason: string): s
 
 /** Each finding of the preview, with what the page lists beside it. */
 export const buildAskRows = (analysis: PRAnalysisResponse): AskRow[] => {
-  const { aggregate, reviewSize } = analysis.analysis
+  const { aggregate } = analysis.analysis
   const byId = findingsById(aggregate.findings)
   const secretFiles = secretFilesOf(aggregate.findings)
   const rules = new Map(aggregate.ruleCounts.map((rule) => [rule.ruleId, rule]))
 
   return analysis.askClaude.findings.map(({ id, outcome, reason }, index) => {
     const finding = byId.get(id)
-    // R04 has no finding in the analysis, only its rule count (D20).
+    // The id starts with the rule's, should the analysis not have the finding.
     const ruleId = finding?.ruleId ?? id.split(':')[0]
     const rule = rules.get(ruleId)
-    const isReviewSize = ruleId === REVIEW_SIZE_RULE_ID && reviewSize
+
     return {
       key: `${index}:${id}`,
       ruleId,
       severity: finding?.severity ?? rule?.severity,
-      location: describeLocation(finding, ruleId),
+      location: finding && describeLocation(finding),
       outcome,
       label: labelFor(outcome, finding?.filename, secretFiles),
       reason: reasonFor(ruleId, outcome, reason),
-      condition: isReviewSize ? describeReviewSize(reviewSize.lines) : (rule?.condition ?? ruleId),
+      condition: rule?.condition ?? ruleId,
     }
   })
 }

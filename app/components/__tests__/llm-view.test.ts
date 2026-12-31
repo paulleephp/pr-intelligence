@@ -1,6 +1,6 @@
 /**
- * "Ask Claude" (S7-T4): the section's state, whether the prompt is too long for the prompt link, and
- * the size shown in KB (app/components/_lib/llm-view.ts). The lists: llm-rows.test.ts.
+ * "Ask Claude" (S7-T4): the section's state, whether the prompt is too long for the prompt link,
+ * and the size shown in KB (app/components/_lib/llm-view.ts). The lists: llm-rows.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { buildAskRows } from '@/app/components/_lib/llm-rows'
@@ -51,15 +51,12 @@ describe('chooseView', () => {
     expect(getView(report)).toEqual(view)
   })
 
-  // R04 (review size) is a finding with no row in the preview (#291 review).
-  it('is all-deterministic, not no-findings, when R04 is the only finding and nothing is sent', () => {
+  // Size is no finding (S8-C19): a large PR with nothing flagged found nothing.
+  it('is no-findings for a medium-size PR with nothing flagged and nothing sent', () => {
     const report = getReviewSizeNothingSentReport()
 
-    expect(report.analysis.analysis.aggregate.totalFindings).toBe(1)
-    expect(getView(report)).toEqual({ kind: 'all-deterministic' })
-    // Before the preview had R04's row (#291), the PR's total alone decided.
-    const noRows = replacePreview(report, { findings: [] })
-    expect(getView(noRows)).toEqual({ kind: 'all-deterministic' })
+    expect(report.analysis.analysis.aggregate.totalFindings).toBe(0)
+    expect(getView(report)).toEqual({ kind: 'no-findings' })
   })
 
   it('is held-back, not all-deterministic, when one finding is left out for another reason', () => {
@@ -80,8 +77,7 @@ describe('chooseView for a general review (S8-C18)', () => {
     })
   })
 
-  // R04 is a whole-PR row, not a flagged line.
-  it('is ready, with nothing held back, when R04 is the only finding', () => {
+  it('is ready, with nothing held back, for a medium-size PR with no findings', () => {
     expect(getView(getReviewSizeOnlyReport())).toMatchObject({
       kind: 'ready',
       general: { heldBack: false, notIncluded: [] },
