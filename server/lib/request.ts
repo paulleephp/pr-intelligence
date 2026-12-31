@@ -1,7 +1,7 @@
 import { ERROR_MESSAGES } from '@/lib/constants'
-import { badRequestResponse } from '@/lib/response'
 import { prUrlParamSchema } from '@/lib/schemas/request'
 import { type ParsedPRUrl, parsePRUrl } from '@/lib/url'
+import { badRequestResponse } from './response'
 
 const PR_URL_QUERY_PARAM = 'url'
 

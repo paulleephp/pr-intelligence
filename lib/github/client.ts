@@ -1,13 +1,13 @@
 import { Octokit, type RestEndpointMethodTypes } from '@octokit/rest'
 import { HTTP_STATUS } from '@/lib/constants'
 import { PRFileStatus } from '@/lib/shared/file-status'
-import type { GitHubRequestError } from '@/lib/types/github/errors'
 import type { LatestRelease } from '@/lib/types/github/repository'
 import type { ChangedFile, PullForAnalysis } from '@/lib/types/pr/metadata'
-import type { PRLabel, PRMetadata, PRStatus } from '@/types/pr/metdata'
+import type { PRLabel, PRMetadata, PRStatus } from '@/types/pr/metadata'
 import { recordGitHubBudget } from './budget'
 import { CHANGED_FILES_PER_PAGE, GITHUB_API_VERSION, PR_STATUS_MAP } from './constants'
 import { replayFromRecordings } from './e2e/replay'
+import { asGitHubError } from './errors'
 import { toLatestRelease, toRepositoryInfo } from './repository'
 
 const githubClient = new Octokit({
@@ -20,7 +20,7 @@ githubClient.hook.after('request', (response) => {
   recordGitHubBudget(response.headers)
 })
 githubClient.hook.error('request', (error) => {
-  recordGitHubBudget((error as GitHubRequestError).response?.headers)
+  recordGitHubBudget(asGitHubError(error).response?.headers)
   throw error
 })
 
@@ -48,7 +48,7 @@ const fetchLatestReleaseSafe = async (
   try {
     return toLatestRelease((await githubClient.repos.getLatestRelease({ owner, repo })).data)
   } catch (error) {
-    if ((error as GitHubRequestError).status !== HTTP_STATUS.NOT_FOUND) {
+    if (asGitHubError(error).status !== HTTP_STATUS.NOT_FOUND) {
       console.error('Failed to fetch latest release:', error)
     }
     return null
