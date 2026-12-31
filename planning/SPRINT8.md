@@ -337,7 +337,7 @@ Items 2, 4 and 5 of `planning/CODE-SMELLS.md`. No behaviour change.
 - **Acceptance:** `pnpm run check`, `pnpm exec tsc --noEmit`, the tests and `pnpm run build` pass; analysis output for the rule-eval cases is unchanged.
 - Branch `release-0.8.0-s8-c21` from `origin/release-0.8.0`. #299 (S8-C18) touches `lib/llm/`; whichever merges second merges the release branch in.
 
-## S8-C22. Code smells B: named rule IDs and magic numbers (boba, takoyaki, kimchi for tests; S); from S8-C20, queued by the user, 2026-12-31 — after S8-C19's code merges — **unblocked: #303 merged**
+## S8-C22. Code smells B: named rule IDs and magic numbers (boba, takoyaki, kimchi for tests; S); from S8-C20, queued by the user, 2026-12-31 — after S8-C19's code merges — **lib part merged (#306, 2026-12-31); app part and tests in #308**
 Items 3 and 11 of `planning/CODE-SMELLS.md`. No behaviour change.
 - **Rule IDs (item 3):** a `lib/shared/rule-ids.ts` with named IDs (the frontend may import `lib/shared`). Replace the literals in `app/components/_lib/auth-checks.ts`, `llm-rows.ts`, `lib/llm/outcomes.ts` (`SECRETS_RULE`), `lib/diff/util/format-data.ts` and `scripts/ai-eval/eligibility.ts`. R04's go with S8-C19, so wait for it. `RISK_RULES` keys stay as they are; derive the type from them if that reads simply.
 - **Magic numbers (item 11):** `MS_PER_SECOND` for the `1000`s in `lib/github/budget.ts` and `lib/rate-limit.ts`; `MAX_EXPLANATION_WORDS` (80) shared by `lib/llm/prompt.ts` and `prompt-general.ts`. The prompt text must come out byte for byte the same, so prompt versions don't change. `size.ts`'s "200 changed lines" is S8-C19's.
@@ -355,7 +355,7 @@ Items T1, T2 and T4 of `planning/CODE-SMELLS.md`. Tests only.
 - **Acceptance:** `pnpm run check`, `pnpm exec tsc --noEmit` and the changed test files pass; the total test count is unchanged (splits move tests, they don't drop them).
 - Branch `release-0.8.0-s8-c23` from `origin/release-0.8.0`. No code changes, so banh-mi reviews it directly.
 
-## S8-C24. General-review copy fixes (takoyaki, kimchi for tests, galbi re-syncs `design/`; XS); found in #302's review, 2026-12-31 — **merged (#304, 2026-12-31)**; galbi re-syncs `ai-states.html`
+## S8-C24. General-review copy fixes (takoyaki, kimchi for tests, galbi re-syncs `design/`; XS); found in #302's review, 2026-12-31 — **merged (#304, 2026-12-31)**; galbi re-synced `ai-states.html` (#305)
 Two lines of #299's shipped text say something untrue in a general review (D31).
 - **Dialog summary (`AskDialog.tsx`):** "We'll copy a prompt with the PR's JavaScript and TypeScript changes, without tests and our instructions, then open Claude…" reads as if the instructions are left out. It becomes "We'll copy a prompt with our instructions and the PR's JavaScript and TypeScript changes, without tests, then open Claude…" (the user, 2026-12-31). The findings-mode sentence is unchanged unless the same order reads better there too; ask mochi.
 - **`ShareButtons.tsx:13`:** "Or copy the findings and our instructions yourself." is shown in a general review, which has no findings. In general-review mode it reads "Or copy the PR's changes and our instructions yourself."; findings mode is unchanged (mochi, 2026-12-31, following the dialog's wording).
@@ -364,7 +364,7 @@ Two lines of #299's shipped text say something untrue in a general review (D31).
 - **Acceptance:** `pnpm run check`, `pnpm exec tsc --noEmit` and the tests pass.
 - Branch `release-0.8.0-s8-c24` from `origin/release-0.8.0`. S8-C19's frontend also touches the panel area; whichever merges second merges the release branch in.
 
-## S8-C25. Code smells C: one definition of test, fixture and config files (boba, kimchi for tests; M); decided by the user, 2026-12-31
+## S8-C25. Code smells C: one definition of test, fixture and config files (boba, kimchi for tests; M); decided by the user, 2026-12-31 — **after the behaviour diff (user, 2026-12-31): tool config means known tools and `.*rc.*` files only, so an unknown `name.config.ts` (e.g. `src/app.config.ts`) stays app code; Files to look at lists every tool config**
 Item 1 of `planning/CODE-SMELLS.md`. **The user: every feature skips fixture, config and test files**, using one shared definition. Today review size, blast radius, code rules and Ask Claude each decide differently (e.g. `.eslintrc.js` counts toward review size but Ask Claude leaves it out; blast radius has its own fixture regex).
 - **One module:** `lib/diff/util/file-kind.ts` with `isTestOrFixture` and `isToolConfig` (and `isSkipped = either`), built from one list each, replacing `TEST_PATHS`/`TEST_FILE_PATTERNS`, `isTestPath`/`isTestFile`/`isTestCode`, `FIXTURE_PATTERN`, `FIXTURE_OR_MOCK_FOLDER`'s fixture part, `CONFIG_FILE`, `CONFIG_FILE_PATTERNS` and `ANY_CONFIG_FILE`. The test list is the union of today's lists; config is the widest of today's three (tool config like `*.config.*`, `.eslintrc.*`, `.prettierrc.*`). Names say what they match.
 - **Consumers:** review size, blast radius (largest file), code rules and Ask Claude (both prompts) all skip `isSkipped` files. Review size keeps its own extras on top (mocks, locale files, stories, generated and lockfiles, formatting-only lines).

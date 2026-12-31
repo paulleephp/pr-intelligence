@@ -147,7 +147,7 @@ Frontend: components show severity *groups* and must **never show raw scores**. 
 - **Import Vitest APIs explicitly** (`import { describe, it, expect, vi } from "vitest"`). `globals: true` is on, but `tsconfig.json` doesn't include `vitest/globals` types.
 - **Don't exclude tests from `tsconfig.json`.** They must pass `pnpm exec tsc --noEmit`. If a cast is unavoidable (deliberately invalid input, `vi.mock` limitations), put it in one helper with a comment saying why.
 - **A string literal that contains `'` or `"` uses backticks where that reads better** (the user, 2026-12-30): `` `+const github_token = "abcd1234";` ``, not `'+const github_token = "abcd1234";'`. The rule is in CODER.md §11 and covers production code too.
-- **Start helper names with a verb where one fits** (the user, 2026-12-29): `getChangedFile` and `replacePreview`, not `changed` and `withPreview`; locators as `get…`, `find…` or `click…`. Older files with noun-named helpers keep them until a separate rename.
+- **Start helper names with a verb where one fits** (the user, 2026-12-29): `getChangedFile` and `overridePreview`, not `changed` and `withPreview`; locators as `get…`, `find…` or `click…`. Older files with noun-named helpers keep them until a separate rename.
 - **Keep each test file under 10 KB.** Biome's `files.maxSize` silently skips larger files, so they aren't linted. Split by topic instead, as with `github.*.test.ts` and `rules.R03.*.test.ts`.
 
 ## Frontend Testing
