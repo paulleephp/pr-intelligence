@@ -33,8 +33,11 @@ export const ASK_FILES = {
   secretAndHash: getChangedFile('src/keys.ts', `const github_token = "${MOCK_SECRETS.ghp}";`, MD5),
   /** R06 in a migration: excluded-file (config, environment or migration label). */
   migration: getChangedFile('db/migrations/001_init.ts', MD5),
-  /** R01, an auth path: deterministic. */
-  authPath: FILES.low,
+  /**
+   * R01, an auth path: deterministic. A known tool's config file, so it isn't sent either (only
+   * known tools' config is left out since S8-C25).
+   */
+  authPath: getChangedFile('src/auth/jest.config.ts', 'export default { roots: ["<rootDir>"] }'),
 } satisfies Record<string, ChangedFile>
 
 /** R06 in four files: three sent, the fourth not-sent-limit. */

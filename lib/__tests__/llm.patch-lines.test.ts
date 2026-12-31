@@ -1,11 +1,10 @@
 /**
  * lib/llm/patch-lines.ts and the regexes "Ask Claude" adds (S7-T1): hunk headers go with their
  * line numbers only, since GitHub follows them with a line of unscanned code; a marked line says
- * which side it's on; any tool's config file stays out.
+ * which side it's on. Tool config files: file-kind.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { HUNK_RANGE } from '@/lib/diff/regex/patch'
-import { ANY_CONFIG_FILE } from '@/lib/diff/regex/paths'
 import { HUNK_HEADER, hunkHeaders, markedLine, withBareHeaders } from '@/lib/llm/patch-lines'
 
 const PATCH = [
@@ -83,29 +82,5 @@ describe('markedLine', () => {
       side: 'added',
       number: 10,
     })
-  })
-})
-
-describe('ANY_CONFIG_FILE', () => {
-  it.each([
-    'vite.config.ts',
-    'apps/web/next.config.mjs',
-    'tailwind.config.js',
-    '.eslintrc.js',
-    'packages/ui/.babelrc',
-    '.prettierrc.cjs',
-  ])('matches %s', (path) => {
-    expect(ANY_CONFIG_FILE.test(path)).toBe(true)
-  })
-
-  it.each([
-    'src/config.ts',
-    'src/config/index.ts',
-    'src/rc-slider.tsx',
-    'src/source.ts',
-    'src/app.configure.ts',
-    'config.ts',
-  ])("doesn't match %s", (path) => {
-    expect(ANY_CONFIG_FILE.test(path)).toBe(false)
   })
 })

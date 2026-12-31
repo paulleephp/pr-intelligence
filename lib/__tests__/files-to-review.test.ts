@@ -72,6 +72,7 @@ describe('filesToReview: kinds by path', () => {
     ['Dockerfile', 'config'],
     ['Dockerfile.dev', 'config'],
     ['.npmrc', 'config'],
+    ['.envrc', 'config'], // an rc file, not a .env name (S8-C25)
     ['.github/workflows/ci.yml', 'ci'],
     ['deploy/k8s/deployment.yaml', 'infrastructure'],
     ['kubernetes/service.yaml', 'infrastructure'],
@@ -92,7 +93,6 @@ describe('filesToReview: kinds by path', () => {
   })
 
   it.each([
-    ['.envrc', 'not a .env name'],
     ['.env.example.md', 'a Markdown file'],
     ['.github/dependabot.yml', 'not in .github/workflows/'],
     ['docker-compose.json', 'not YAML'],

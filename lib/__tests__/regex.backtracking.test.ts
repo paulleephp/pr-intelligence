@@ -18,14 +18,14 @@ import { SECRET_SCAN_LINE_LIMIT } from '@/lib/diff/constants/secret/line-filters
 import { GENERIC_SECRET_RULE } from '@/lib/diff/constants/secret/rule-builders'
 import { SECRET_VALUE_RULES } from '@/lib/diff/constants/secret/rules'
 import { analyzeDiff, summarizePr } from '@/lib/diff/core'
-import { HUNK_RANGE } from '@/lib/diff/regex/patch'
 import {
-  ANY_CONFIG_FILE,
-  AUTH_PATHS,
-  SECURITY_PATHS,
-  TEST_FILE_PATTERNS,
-  TEST_PATHS,
-} from '@/lib/diff/regex/paths'
+  FIXTURE_FOLDER,
+  TEST_FILE_NAME,
+  TEST_FOLDER,
+  TOOL_CONFIG_FILE,
+} from '@/lib/diff/regex/file-kind'
+import { HUNK_RANGE } from '@/lib/diff/regex/patch'
+import { AUTH_PATHS, SECURITY_PATHS } from '@/lib/diff/regex/paths'
 import { ASSIGNED_NAME, ASSIGNMENT, SLACK_TOKEN_NAME } from '@/lib/diff/regex/secret/names'
 import { splitCamelCase } from '@/lib/diff/util/split-camel-case'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
@@ -53,6 +53,7 @@ type InputKind = 'secret line' | 'path' | 'line'
 
 const PATH_MODULES = [
   'regex/paths.ts',
+  'regex/file-kind.ts',
   'regex/blast-radius.ts',
   'regex/file.ts',
   'regex/mode-change.ts',
@@ -126,15 +127,17 @@ describe('regex backtracking guard', () => {
     const expected = [
       ...AUTH_PATHS,
       ...SECURITY_PATHS,
-      ...TEST_PATHS,
-      ...TEST_FILE_PATTERNS,
+      // Test, fixture and tool config files, which every feature skips (S8-C25).
+      TEST_FOLDER,
+      TEST_FILE_NAME,
+      FIXTURE_FOLDER,
+      TOOL_CONFIG_FILE,
       ...SECRET_VALUE_RULES.map(({ regex }) => regex),
       // R03 name rules are data since S7-T23: these regexes find the names they check.
       ASSIGNED_NAME,
       SLACK_TOKEN_NAME,
       GENERIC_SECRET_RULE.regex,
-      // "Ask Claude" (S7-T1) runs these on every changed file's path and hunk header.
-      ANY_CONFIG_FILE,
+      // "Ask Claude" (S7-T1) runs this on every changed file's hunk header.
       HUNK_RANGE,
     ]
     expect(expected.filter((regex) => !collected.has(regex))).toEqual([])
