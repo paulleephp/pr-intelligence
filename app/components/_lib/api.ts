@@ -27,8 +27,11 @@ const buildSignal = (callerSignal?: AbortSignal): AbortSignal => {
 
 const toRequestError = (err: unknown): string => {
   if (err instanceof DOMException && err.name === 'TimeoutError') return API_ERROR_MESSAGES.TIMEOUT
+
   if (err instanceof DOMException && err.name === 'AbortError') return API_ERROR_MESSAGES.ABORTED
+
   if (err instanceof TypeError) return API_ERROR_MESSAGES.NETWORK
+
   return API_ERROR_MESSAGES.UNKNOWN
 }
 
@@ -40,6 +43,7 @@ const readErrorMessage = (body: unknown): string | null => {
 const readJson = async (response: Response): Promise<unknown> => {
   const contentType = response.headers.get('content-type') ?? ''
   if (!contentType.includes(JSON_CONTENT_TYPE)) return undefined
+
   return response.json()
 }
 
@@ -76,12 +80,15 @@ const toResult = <T>(
   schema: ResponseSchema<T>,
 ): ApiResult<T> => {
   if (!response.ok) return failure(readErrorMessage(body) ?? API_ERROR_MESSAGES.UNKNOWN)
+
   if (body === undefined) return failure(API_ERROR_MESSAGES.NON_JSON)
+
   const parsed = schema.safeParse(body)
   if (!parsed.success) {
     console.error(`Unexpected response shape from ${endpoint}:`, parsed.error.issues)
     return failure(API_ERROR_MESSAGES.INVALID_SHAPE)
   }
+
   return { data: parsed.data, error: null, ok: true }
 }
 
