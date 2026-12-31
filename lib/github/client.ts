@@ -1,5 +1,6 @@
 import { Octokit, type RestEndpointMethodTypes } from '@octokit/rest'
 import { HTTP_STATUS } from '@/lib/constants'
+import { PRFileStatus } from '@/lib/shared/file-status'
 import type { GitHubRequestError } from '@/lib/types/github/errors'
 import type { LatestRelease } from '@/lib/types/github/repository'
 import type { ChangedFile, PullForAnalysis } from '@/lib/types/pr/metadata'
@@ -116,6 +117,19 @@ export async function fetchPullForAnalysis(
   }
 }
 
+const FILE_STATUSES: ReadonlySet<string> = new Set(Object.values(PRFileStatus))
+
+const isFileStatus = (status: string): status is PRFileStatus => FILE_STATUSES.has(status)
+
+// A status GitHub may add later is read as a modified file, with a warning that names only the
+// status, so the analysis still runs (S8-C26).
+const toFileStatus = (status: string): PRFileStatus => {
+  if (isFileStatus(status)) return status
+
+  console.warn(`Unknown GitHub file status "${status}", read as modified`)
+  return PRFileStatus.Modified
+}
+
 export async function fetchChangedFiles(
   owner: string,
   repo: string,
@@ -130,7 +144,7 @@ export async function fetchChangedFiles(
 
   const transformedFiles: ChangedFile[] = files.map((file) => ({
     filename: file.filename,
-    status: file.status as ChangedFile['status'],
+    status: toFileStatus(file.status),
     additions: file.additions ?? 0,
     deletions: file.deletions ?? 0,
     patch: file.patch ?? '',

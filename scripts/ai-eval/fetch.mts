@@ -77,7 +77,7 @@ for (const { owner, repo, kind } of REPOS) {
     direction: 'desc',
     per_page: CANDIDATES_PER_REPO,
   })
-  const candidates = (closed as PullSummary[]).filter(isHumanMerge)
+  const candidates = closed.filter(isHumanMerge)
   let count = 0
   for (const { number } of candidates) {
     if (count === PRS_PER_REPO) break
