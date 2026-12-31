@@ -110,6 +110,8 @@ export interface AskProblemProps {
 
 export interface ShareButtonsProps {
   status: AskStatus
+  /** A general review (S8-C18): there are no findings to copy. */
+  general?: boolean
   onCopy: () => void
   onDownload: () => void
 }
