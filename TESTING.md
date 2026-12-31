@@ -125,7 +125,7 @@ Tests for the deterministic engine are the core deliverable. Each rule needs:
 3. **Only added lines count.** The same content on a removed (`-`) or context line must not be flagged, unless the rule is meant to flag removals.
 4. **Removed files.** Check the behavior when `status === "removed"`.
 
-R04 (review size) is a whole-PR finding: it's in the PR's totals and overall severity, never in a file's. Its tests: `rules.R04.test.ts` (bands and where it counts), `review-size.test.ts` (which lines count) and `blast-radius.largest-file.test.ts` (S7-T26).
+Review size isn't a rule since S8-C19: it's its own measure, in no severity or total. Its tests: `review-size.bands.test.ts` (bands), `schemas.review-size.test.ts`, `ask-claude.review-size.test.ts`, `review-size.test.ts` (which lines count) and `blast-radius.largest-file.test.ts` (S7-T26).
 
 Aggregation:
 

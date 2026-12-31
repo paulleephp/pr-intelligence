@@ -60,14 +60,14 @@ banh-mi, 2026-12-31, on `origin/release-0.8.0` @ 0c3467b. Read-only: `git grep` 
 
 | Group | Owner | When | Size | Covers |
 |-------|-------|------|------|--------|
-| A | boba | now | S | Dead code (2), R03 builder copies (4, 5) |
-| B | boba + takoyaki | now, with or after S8-C19 | S | Rule IDs in `lib/shared` (3), magic numbers (11) |
-| C | boba | later, after a user decision | M | One file-kind module (1); the user decides which features share one test/fixture/config definition; behaviour may change |
+| A (S8-C21, #300) | boba | done | S | Dead code (2), R03 builder copies (4, 5) |
+| B (S8-C22) | boba + takoyaki | now | S | Rule IDs in `lib/shared` (3), magic numbers (11) |
+| C (S8-C25) | boba | now | M | One file-kind module (1); the user (2026-12-31): every feature skips fixture, config and test files |
 | D | boba | later | S | Options objects for the rule calls (6) |
 | E | boba + takoyaki | later | M | Move browser and server code out of `lib/` (7, 8), with the `biome.jsonc` rules |
 | F | takoyaki | later | S–M | Split `RiskIndicator` (9, with S8-C19) and the long components (10) as they're touched |
 | G | boba | later | XS | Unchecked casts (12) |
-| H | kimchi | now | S | Test timing and size (T1, T2), aliases (T4) in the same files |
+| H (S8-C23, #301) | kimchi | done | S | Test timing and size (T1, T2), aliases (T4) in the same files |
 | I | kimchi | later | S | Shared API-response fixtures (T3) |
 
 None of this is a security finding or a behaviour bug. The exception is item 1, where review size and Ask Claude already disagree about "config"; that's behaviour, so it's under C for the user to decide.

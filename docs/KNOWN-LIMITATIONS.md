@@ -39,7 +39,7 @@ Only JavaScript and TypeScript files are scanned. Other changed files (config, `
 - **False alarms:** every JWT, including public ones such as a Supabase anon key.
 - **Comment handling:** code after a `/* … */` on the same line and lines starting with `*` (generator methods) are skipped; lines inside a `/* */` block not starting with `*`, `//` with no space before it, and comments after a regex containing a quote are still scanned.
 
-### R04: review size and largest file
+### Review size and largest file
 
 - A line moved within a block, or changed only in spaces inside a string, counts 0 lines.
 - A file GitHub sends without a diff (very large changes) counts 0, so it can't be the largest file.

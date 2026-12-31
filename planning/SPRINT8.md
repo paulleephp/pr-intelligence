@@ -307,7 +307,7 @@ Where PR Intelligence differs from LLM review bots. Four short points in one ban
 - **Acceptance:** `pnpm run check`, `pnpm exec tsc --noEmit`, the tests and `pnpm run build` pass.
 - Branch `release-0.8.0-s8-c18` from `origin/release-0.8.0`. Touches `lib/llm/ask-claude.ts` like S8-C19; whichever merges second merges the release branch in.
 
-## S8-C19. Review size shown on its own, not as risk (galbi designs, boba, takoyaki, kimchi for tests; S–M); decided by the user, 2026-12-30 — **design merged (#298, 2026-12-31)**; code next (boba, then takoyaki)
+## S8-C19. Review size shown on its own, not as risk (galbi designs, boba, takoyaki, kimchi for tests; S–M); decided by the user, 2026-12-30 — **merged: design #298, code #303 (2026-12-31)**; docs updated
 **Why:** R04 counts toward the overall risk, so a 950-line PR with no other findings shows "Overall risk: High". A big PR takes more effort to review, but its code isn't riskier. The user chose "separate from risk" over capping R04 at medium.
 - **Backend (boba):** the aggregator leaves R04 out of `overallSeverity`, `severityCounts`, `totalFindings` and `ruleCounts`. `reviewSize` (`lines`, band) stays in the analysis and becomes the only place size shows. The thresholds stay (under 100, 100–199, 200–400, over 400; the user, 2026-12-12); the band gets a size name instead of a severity: **Small / Medium / Large / Very large** (the user, 2026-12-30; "Moderate" would clash with Blast radius's badge). 0 counted JS/TS lines has no band: the tile shows "0" and "No JS/TS lines to count" (galbi's design, #298). `RISK_RULES.R04` and `wholePrRuleIds`/the "no line" preview entry for R04 go; the R04 id is retired (not reused). S8-C18 (#299) checks `REVIEW_SIZE_RULE_ID` to choose the general-review opening; that check goes too (banh-mi, 2026-12-30). A PR with no other findings has no overall risk (the existing empty state).
 - **Design (galbi first): #298 (D35)**, tile third (Files changed, Lines changed, Review size, Risk findings, Blast radius) with the neutral level badge; hint "N JS/TS lines, not counting tests, fixtures, config or generated files"; 5 / 3 + 2 / 2 + 2 + 1 across widths. Brief as written: a "Review size" stat tile in the summary (band name, line count, hint that tests, fixtures, config and generated files aren't counted) in `design/`, replacing R04's place in the risk findings. Also the landing samples if they show R04. The user's merge is the approval.
@@ -327,7 +327,7 @@ Where PR Intelligence differs from LLM review bots. Four short points in one ban
 - **Output (to mochi by message, mochi writes it to `planning/CODE-SMELLS.md`):** a ranked list, worst first. Each item: `file:line`, the smell in one line, why it matters, the suggested fix, and its size (XS/S/M). Then the items grouped into proposed fix tasks (one per area or kind, each fitting one PR, with its owner: boba, takoyaki or kimchi), marked "worth it now" or "later". No changes to code.
 - **Then:** the user picks which groups become S8 tasks; mochi writes the briefs.
 
-## S8-C21. Code smells A: dead code and copied finding builders (boba, kimchi for tests; S); from S8-C20, queued by the user, 2026-12-31
+## S8-C21. Code smells A: dead code and copied finding builders (boba, kimchi for tests; S); from S8-C20, queued by the user, 2026-12-31 — **merged (#300, 2026-12-31)**
 Items 2, 4 and 5 of `planning/CODE-SMELLS.md`. No behaviour change.
 - **Dead code (item 2):** delete `lib/github/analyze-pr.ts`, `lib/types/diff/diff-analyzer.ts` and `lib/types/github/octokit.ts` (check nothing else imports it once `analyze-pr.ts` goes), and the unused types, functions and constants the item lists, in `lib/`, `server/`, `types/` and `scripts/ai-eval/`. Re-check each with `git grep -w` before deleting; anything used by a test only stays. Drop `export` where a name is used only in its own file (`PR_URL_QUERY_PARAM`). `types/pr/metdata.ts`'s dead `ChangedFile` goes; the file's rename is group E, later.
 - **R03 builders (item 4):** the four functions in `lib/diff/util/format-data.ts` become one builder plus a message table keyed by `SecretScanType`. The messages stay word for word.
@@ -337,7 +337,7 @@ Items 2, 4 and 5 of `planning/CODE-SMELLS.md`. No behaviour change.
 - **Acceptance:** `pnpm run check`, `pnpm exec tsc --noEmit`, the tests and `pnpm run build` pass; analysis output for the rule-eval cases is unchanged.
 - Branch `release-0.8.0-s8-c21` from `origin/release-0.8.0`. #299 (S8-C18) touches `lib/llm/`; whichever merges second merges the release branch in.
 
-## S8-C22. Code smells B: named rule IDs and magic numbers (boba, takoyaki, kimchi for tests; S); from S8-C20, queued by the user, 2026-12-31 — after S8-C19's code merges
+## S8-C22. Code smells B: named rule IDs and magic numbers (boba, takoyaki, kimchi for tests; S); from S8-C20, queued by the user, 2026-12-31 — after S8-C19's code merges — **unblocked: #303 merged**
 Items 3 and 11 of `planning/CODE-SMELLS.md`. No behaviour change.
 - **Rule IDs (item 3):** a `lib/shared/rule-ids.ts` with named IDs (the frontend may import `lib/shared`). Replace the literals in `app/components/_lib/auth-checks.ts`, `llm-rows.ts`, `lib/llm/outcomes.ts` (`SECRETS_RULE`), `lib/diff/util/format-data.ts` and `scripts/ai-eval/eligibility.ts`. R04's go with S8-C19, so wait for it. `RISK_RULES` keys stay as they are; derive the type from them if that reads simply.
 - **Magic numbers (item 11):** `MS_PER_SECOND` for the `1000`s in `lib/github/budget.ts` and `lib/rate-limit.ts`; `MAX_EXPLANATION_WORDS` (80) shared by `lib/llm/prompt.ts` and `prompt-general.ts`. The prompt text must come out byte for byte the same, so prompt versions don't change. `size.ts`'s "200 changed lines" is S8-C19's.
@@ -346,7 +346,7 @@ Items 3 and 11 of `planning/CODE-SMELLS.md`. No behaviour change.
 - **Acceptance:** `pnpm run check`, `pnpm exec tsc --noEmit`, the tests and `pnpm run build` pass; `git grep -n -E "'R[0-9]{2}'" -- app lib server scripts` outside tests and `RISK_RULES` finds nothing.
 - Branch `release-0.8.0-s8-c22` from `origin/release-0.8.0` after S8-C19's code PR merges.
 
-## S8-C23. Code smells H: test timing, near-limit test files, one-letter aliases (kimchi; S); from S8-C20, queued by the user, 2026-12-31
+## S8-C23. Code smells H: test timing, near-limit test files, one-letter aliases (kimchi; S); from S8-C20, queued by the user, 2026-12-31 — **merged (#301, 2026-12-31)**
 Items T1, T2 and T4 of `planning/CODE-SMELLS.md`. Tests only.
 - **T1:** `CheckFiles.links.test.tsx:42,50` and `use-diff-anchors.test.ts:28,36,48` assert nothing happened after `setTimeout(20)`. Wait on the actual promise or spy, or use fake timers and flush, then assert. Each test must still fail if the effect does fire; check that once by reasoning or one local break, not a series of runs.
 - **T2:** split `scripts/ai-eval/part2/__tests__/run.test.ts` (9.9 KB) and `lib/__tests__/schemas.pr-analysis.test.ts` (9.7 KB) by topic, each well under 10 KB. `scripts/ai-eval` tests are boba's area (user, 2026-12-24); kimchi may do this split, since it moves tests without changing them. Tell boba.
@@ -355,7 +355,7 @@ Items T1, T2 and T4 of `planning/CODE-SMELLS.md`. Tests only.
 - **Acceptance:** `pnpm run check`, `pnpm exec tsc --noEmit` and the changed test files pass; the total test count is unchanged (splits move tests, they don't drop them).
 - Branch `release-0.8.0-s8-c23` from `origin/release-0.8.0`. No code changes, so banh-mi reviews it directly.
 
-## S8-C24. General-review copy fixes (takoyaki, kimchi for tests, galbi re-syncs `design/`; XS); found in #302's review, 2026-12-31
+## S8-C24. General-review copy fixes (takoyaki, kimchi for tests, galbi re-syncs `design/`; XS); found in #302's review, 2026-12-31 — **merged (#304, 2026-12-31)**; galbi re-syncs `ai-states.html`
 Two lines of #299's shipped text say something untrue in a general review (D31).
 - **Dialog summary (`AskDialog.tsx`):** "We'll copy a prompt with the PR's JavaScript and TypeScript changes, without tests and our instructions, then open Claude…" reads as if the instructions are left out. It becomes "We'll copy a prompt with our instructions and the PR's JavaScript and TypeScript changes, without tests, then open Claude…" (the user, 2026-12-31). The findings-mode sentence is unchanged unless the same order reads better there too; ask mochi.
 - **`ShareButtons.tsx:13`:** "Or copy the findings and our instructions yourself." is shown in a general review, which has no findings. In general-review mode it reads "Or copy the PR's changes and our instructions yourself."; findings mode is unchanged (mochi, 2026-12-31, following the dialog's wording).
@@ -363,3 +363,15 @@ Two lines of #299's shipped text say something untrue in a general review (D31).
 - **Design (galbi, after merge):** the same two lines in `design/ai-states.html`.
 - **Acceptance:** `pnpm run check`, `pnpm exec tsc --noEmit` and the tests pass.
 - Branch `release-0.8.0-s8-c24` from `origin/release-0.8.0`. S8-C19's frontend also touches the panel area; whichever merges second merges the release branch in.
+
+## S8-C25. Code smells C: one definition of test, fixture and config files (boba, kimchi for tests; M); decided by the user, 2026-12-31
+Item 1 of `planning/CODE-SMELLS.md`. **The user: every feature skips fixture, config and test files**, using one shared definition. Today review size, blast radius, code rules and Ask Claude each decide differently (e.g. `.eslintrc.js` counts toward review size but Ask Claude leaves it out; blast radius has its own fixture regex).
+- **One module:** `lib/diff/util/file-kind.ts` with `isTestOrFixture` and `isToolConfig` (and `isSkipped = either`), built from one list each, replacing `TEST_PATHS`/`TEST_FILE_PATTERNS`, `isTestPath`/`isTestFile`/`isTestCode`, `FIXTURE_PATTERN`, `FIXTURE_OR_MOCK_FOLDER`'s fixture part, `CONFIG_FILE`, `CONFIG_FILE_PATTERNS` and `ANY_CONFIG_FILE`. The test list is the union of today's lists; config is the widest of today's three (tool config like `*.config.*`, `.eslintrc.*`, `.prettierrc.*`). Names say what they match.
+- **Consumers:** review size, blast radius (largest file), code rules and Ask Claude (both prompts) all skip `isSkipped` files. Review size keeps its own extras on top (mocks, locale files, stories, generated and lockfiles, formatting-only lines).
+- **Kept as decided:** R03 still checks test and fixture files for token formats (a real key in a fixture is a leak; DESIGN-DECISIONS). Whether R03 should also run in config files: it does today, and keeps doing so. R05 (test files removed) still looks at test files: that's what it's about. Ask mochi if a consumer seems to need an exception.
+- **Behaviour diff first:** before the PR, list for mochi what changes, by feature (e.g. code rules stop scanning `vite.config.ts`; review size stops counting `.eslintrc.js`; blast radius ignores the files its own regex missed). Run the rule-eval and report changed rows. mochi relays it to the user if anything is surprising.
+- Takes `lib/diff/regex/paths.ts` (9.2 KB) off the 10 KB edge. Fix missing blank lines after early returns in the files you change.
+- **Docs (mochi, on merge):** RULES (which files the rules skip), FEATURES (review size counting), KNOWN-LIMITATIONS, DESIGN-DECISIONS.
+- **Tests (kimchi):** each kind on the shared helpers (test folders, `*.test.*`, `*.spec.*`, fixtures, tool config); each consumer skips them the same way; R03 still finds a token in a fixture; R05 still flags a removed test.
+- **Acceptance:** `pnpm run check`, `pnpm exec tsc --noEmit`, the tests and `pnpm run build` pass; `git grep` finds no other test/fixture/config pattern lists in `lib/`.
+- Branch `release-0.8.0-s8-c25` from `origin/release-0.8.0`. S8-C22 touches different files; parallel is fine.

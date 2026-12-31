@@ -4,7 +4,7 @@ How PR Intelligence decides what to flag. Every rule is deterministic: the same 
 
 ## How severity works
 
-- Each rule has one fixed severity: **low**, **medium**, **high** or **critical**. The exception is R04 (review size), whose severity depends on how many lines the PR changes.
+- Each rule has one fixed severity: **low**, **medium**, **high** or **critical**.
 - A file's severity is the highest among its findings, and so is the PR's. There is no numeric score.
 - A file with no findings is **None**. A file that wasn't scanned (binary, no diff, or not JS/TS) is listed as **Not scanned**, never as None.
 
@@ -23,7 +23,6 @@ Other changed files, such as config, `.env`, migrations, dependency manifests, C
 | R01 | Authentication files modified | low | Path | A07 (points at code to review) | — |
 | R02 | Authentication check potentially removed | high | Code | A01 Broken Access Control | CWE-862, CWE-285 |
 | R03 | Private key or API token | critical | Code | A07 Authentication Failures; A04 for keys | CWE-798, CWE-321 |
-| R04 | Review size: a large PR | low, medium or high | Whole PR | — | — |
 | R05 | Test files removed | medium | Path | — | — |
 | R06 | Insecure crypto algorithm | high | Code | A04 Cryptographic Failures | CWE-327, CWE-328 |
 | R07 | Password hashing changed | medium | Code | A04 (points at code to review) | CWE-916 |
@@ -53,9 +52,6 @@ A permission check such as `if (!user.hasPermission(…))` or `if (user.isAdmin�
 - **Names don't count:** a secret-sounding name given a hard-coded value (`const password = "hunter2xyz";`) gives no finding; those checks caused most of R03's false alarms. "Ask Claude" still uses them to keep such lines out of its prompt.
 - Comments are skipped.
 - The same in every file, test and fixture files included.
-
-### R04: review size
-JS/TS lines added plus deleted across the whole PR: 100–199 is low, 200–400 medium, over 400 high, and under 100 gives no finding. Tests, fixtures, mocks, locale files, config files, Storybook stories and formatting-only changes don't count. It's the only finding about the whole PR rather than a file, so it counts in the PR's totals and overall severity but in no file's severity. The same counting gives blast radius its third measure, the largest file.
 
 ### R05: test files removed
 A deleted file in a test folder (`__tests__/`, `test/`, `tests/`, `e2e/`) or named `*.test.*` or `*.spec.*`.
@@ -110,6 +106,7 @@ The rules were renumbered R01–R17 on 2026-12-28, in their old order, so the nu
 | R06 | R012 | R12 | R020 | | |
 
 Old IDs of rules that no longer exist, never reused:
+- **R04** (old **R008**, review size): retired on 2026-12-31 (the user, S8-C19). A big PR takes more effort to review but isn't riskier, so size is no longer a finding: it's the summary's "Review size" tile (Small 1–99 counted JS/TS lines, Medium 100–199, Large 200–400, Very large over 400, no band at 0) and counts in no severity or total.
 - **R006** (CI/CD) and **R011** (infrastructure): dropped to keep the focus on JS/TS.
 - **R017** (exported signature changed), dropped before release: TypeScript's type check already catches broken callers, so it only helped plain JavaScript.
 - **R003** and **R004** (migrations), **R005** (dependencies), **R009** (production configuration) and **R018** (script permission change): findings became JS/TS only, and these files are now listed for review instead.
