@@ -1,12 +1,9 @@
+import { RULE_IDS } from '@/lib/shared/rule-ids'
 import type { Pattern } from '@/lib/types/diff/pattern'
 import type { RuleCount } from '@/lib/types/pr/metadata'
 import type { CheckFile, CheckKind, CheckRow } from '@/types/ui/report'
 import { pluralize } from './format'
 import { SEVERITY_STYLES } from './severity'
-
-// The rule that reports every removed or changed check (S7.2-T15); the only one with D27's
-// file blocks and D28's "auth checks" hints.
-export const AUTH_CHECK_RULE_ID = 'R02'
 
 // D27: more distinct lines than this in one file, and the rest go behind "Show N more".
 export const SHOWN_CHECK_ROWS = 5
@@ -64,14 +61,15 @@ export function groupCheckFiles(findings: readonly Pattern[]): CheckFile[] {
 /** A file's count of changes, "20 changes" or "1 change"; the rows' signs show the kind (D29). */
 export const describeCheckTally = ({ total }: CheckFile): string => pluralize(total, 'change')
 
-// D28: totals count a rule once per file; R02's checks are named beside them when a file has
-// 2 or more (the server sends findingCount only then).
+// R02 reports every removed or changed check (S7.2-T15), the only rule with D27's file blocks
+// and D28's "auth checks" hints. D28: totals count a rule once per file; R02's checks are named
+// beside them when a file has 2 or more (the server sends findingCount only then).
 const authCheckRule = (ruleCounts: readonly RuleCount[]): RuleCount | undefined =>
-  ruleCounts.find((rule) => rule.ruleId === AUTH_CHECK_RULE_ID && rule.findingCount)
+  ruleCounts.find((rule) => rule.ruleId === RULE_IDS.AUTH_CHECK && rule.findingCount)
 
 /** "80 auth checks", under the R02 rule name; null without findingCount. */
 export const describeRuleChecks = (rule: RuleCount): string | null =>
-  rule.ruleId === AUTH_CHECK_RULE_ID && rule.findingCount
+  rule.ruleId === RULE_IDS.AUTH_CHECK && rule.findingCount
     ? pluralize(rule.findingCount, 'auth check')
     : null
 
@@ -95,4 +93,4 @@ export function describeChecksNote(ruleCounts: readonly RuleCount[]): string | n
 
 /** A file's R02 findings, for the Changed files hint "20 auth checks". */
 export const countAuthChecks = (findings: readonly Pattern[], filename: string): number =>
-  findings.filter((f) => f.ruleId === AUTH_CHECK_RULE_ID && f.filename === filename).length
+  findings.filter((f) => f.ruleId === RULE_IDS.AUTH_CHECK && f.filename === filename).length
