@@ -4,7 +4,8 @@ import type { Pattern } from '@/lib/types/diff/pattern'
 import type { CategoryAnalysis } from '@/lib/types/pr/metadata'
 import { CHANGED_STATUSES, DELETED_STATUSES } from './constants/file'
 import { JS_TS_FILE_PATTERN } from './regex/file'
-import { AUTH_PATHS, SECURITY_PATHS, TEST_PATHS } from './regex/paths'
+import { AUTH_PATHS, SECURITY_PATHS } from './regex/paths'
+import { isTestOrFixture } from './util/file-kind'
 import { RISK_RULES, type RiskRuleId } from './util/risk-scoring'
 
 const buildFinding = (ruleId: RiskRuleId, filename: string, message: string): Pattern => ({
@@ -58,6 +59,6 @@ export const detectSecurityChanges = ({ filename, status }: CategorizerArg): Pat
     : null
 
 export const detectTestChanges = ({ filename, status }: CategorizerArg): Pattern | null =>
-  DELETED_STATUSES.includes(status) && matchesAny(filename, TEST_PATHS)
+  DELETED_STATUSES.includes(status) && isTestOrFixture(filename)
     ? buildFinding(RULE_IDS.TESTS_REMOVED, filename, 'Test removal detected')
     : null

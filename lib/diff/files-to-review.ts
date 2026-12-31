@@ -18,15 +18,14 @@ import { RUNNABLE_FOLDER_PATTERN } from './regex/mode-change'
 import {
   AUTH_PATHS,
   CI_PATH,
-  CONFIG_FILE_PATTERNS,
   ENV_FILE_PATTERN,
   INFRASTRUCTURE_PATHS,
   MIGRATION_PATHS,
   REQUIREMENTS_FILENAME_PATTERN,
   SECURITY_PATHS,
-  TEST_PATHS,
 } from './regex/paths'
 import { basename, extension, hasNoContentChange } from './util/changed-file'
+import { isTestOrFixture, isToolConfig } from './util/file-kind'
 
 // Changed files a reviewer may want to open, by path alone: no content is scanned and nothing
 // gets a severity (S7-T22). JS/TS files are listed only as config or migration; their other
@@ -46,8 +45,11 @@ const matchesAny = (value: string, patterns: readonly RegExp[]): boolean =>
 
 const migrationChange = (status: string): MigrationChange | null => {
   if (status === PRFileStatus.Added) return 'added'
+
   if (DELETED_STATUSES.includes(status)) return 'deleted'
+
   if (MIGRATION_MODIFIED_STATUSES.includes(status)) return 'modified'
+
   return null
 }
 
@@ -72,7 +74,7 @@ const isLikelyPermissionChange = ({ file, path }: FileFacts): boolean =>
 const pathKinds = (facts: FileFacts): FileToReviewKind[] => {
   const { path, casedPath, name, isJsTs, isChanged, file } = facts
   const kinds: FileToReviewKind[] = []
-  if (isChanged && matchesAny(name, CONFIG_FILE_PATTERNS)) kinds.push('config')
+  if (isChanged && isToolConfig(file.filename)) kinds.push('config')
   if (isJsTs || !isChanged) return kinds
 
   if (isDependencyFile(name)) kinds.push('dependencies')
@@ -81,7 +83,7 @@ const pathKinds = (facts: FileFacts): FileToReviewKind[] => {
   if (matchesAny(path, INFRASTRUCTURE_PATHS)) kinds.push('infrastructure')
   if (matchesAny(casedPath, AUTH_PATHS)) kinds.push('auth')
   if (matchesAny(casedPath, SECURITY_PATHS)) kinds.push('security')
-  if (DELETED_STATUSES.includes(file.status) && matchesAny(path, TEST_PATHS)) kinds.push('tests')
+  if (DELETED_STATUSES.includes(file.status) && isTestOrFixture(file.filename)) kinds.push('tests')
   return kinds
 }
 

@@ -5,8 +5,8 @@
 
 import { JS_TS_FILE_PATTERN } from '@/lib/diff/regex/file'
 import { findFirstTokenOrNameSecret, getSecretsReport } from '@/lib/diff/secret'
+import { isTestOrFixture } from '@/lib/diff/util/file-kind'
 import { parsePatch } from '@/lib/diff/util/parse-patch'
-import { isTestPath } from '@/lib/diff/util/test-path'
 import type { DiffHunks } from '@/lib/types/diff/hunk'
 
 /** A changed file as GitHub's listFiles gives it; a file with no patch (binary, too big) is skipped. */
@@ -35,7 +35,7 @@ export type LineFinding = {
 const CODE_LIMIT = 300
 
 export const isScannedTestFile = ({ filename, patch }: SourceFile): boolean =>
-  Boolean(patch) && JS_TS_FILE_PATTERN.test(filename) && isTestPath(filename)
+  Boolean(patch) && JS_TS_FILE_PATTERN.test(filename) && isTestOrFixture(filename)
 
 // One added line at a time, so each line that matches is listed, not only a file's first.
 const lineHunks = (hunks: DiffHunks, index: number): DiffHunks => ({

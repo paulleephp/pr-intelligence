@@ -8,7 +8,7 @@ import {
   FRONTEND_EXTENSIONS,
   FRONTEND_PATHS,
 } from './constants/file-type'
-import { isTestPath } from './util/test-path'
+import { isTestOrFixture } from './util/file-kind'
 
 const getExtension = (basename: string): string => {
   const dot = basename.lastIndexOf('.')
@@ -20,12 +20,14 @@ export const getFileType = (rawFilename: string): FileType => {
   const basename = path.slice(path.lastIndexOf('/') + 1)
   const extension = getExtension(basename)
 
-  if (isTestPath(rawFilename)) {
+  if (isTestOrFixture(rawFilename)) {
     return 'tests'
   }
+
   if (DOC_EXTENSIONS.includes(extension) || DOC_PATHS.some((p) => path.includes(p))) {
     return 'docs'
   }
+
   if (
     CONFIG_EXTENSIONS.includes(extension) ||
     CONFIG_BASENAMES.includes(basename) ||
@@ -34,8 +36,10 @@ export const getFileType = (rawFilename: string): FileType => {
   ) {
     return 'config'
   }
+
   if (FRONTEND_EXTENSIONS.includes(extension) || FRONTEND_PATHS.some((p) => path.includes(p))) {
     return 'frontend'
   }
+
   return 'backend'
 }

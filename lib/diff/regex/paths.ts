@@ -1,8 +1,8 @@
 import { verboseRegex } from './verbose'
 
-// Path rules R01 (auth), R05 (tests) and R08 (security), the test-file check used by blast
-// radius, and the kinds of the files-to-review list (files-to-review.ts). The path is lowercased
-// and starts with `/`, except where a pattern says it runs on the file name.
+// Path rules R01 (auth) and R08 (security), and the kinds of the files-to-review list
+// (files-to-review.ts). The path is lowercased and starts with `/`, except where a pattern says
+// it runs on the file name. Test, fixture and config files: file-kind.ts.
 
 // Used by the `.env`, tsconfig, Dockerfile and docker-compose names.
 //   Matches: `.production` in `.env.production`  Doesn't match: `rc` in `.envrc`
@@ -85,13 +85,6 @@ export const AUTH_PATHS: readonly RegExp[] = [
   ),
 ]
 
-// A JS/TS config extension: `.js`, `.mjs`, `.cjs`, `.ts`, `.mts` or `.cts`. Shared by the
-//   webpack and Next.js config names.
-//   Matches: `.mjs` in `next.config.mjs`  Doesn't match: `.md` in `webpack.md`
-const CONFIG_EXTENSION = verboseRegex`
-  \. [cm]? [jt]s
-`
-
 // A `.env` file name, optionally with a suffix such as `.production`. Runs on the file name.
 //   Matches: `.env.production`  Doesn't match: `.envrc.example.md`
 export const ENV_FILE_PATTERN = verboseRegex`
@@ -100,70 +93,10 @@ export const ENV_FILE_PATTERN = verboseRegex`
   $                     # nothing after it (not .envrc)
 `
 
-// Build and container config files. Run on the file name.
-export const CONFIG_FILE_PATTERNS: readonly RegExp[] = [
-  // A `tsconfig.json` file name, optionally with a suffix such as `.build`.
-  //   Matches: `tsconfig.build.json`
-  //   Doesn't match: `tsconfig.json.bak`
-  verboseRegex`^ tsconfig ${OPTIONAL_SUFFIX} \.json $`,
-  // A `webpack.config` file name with a JS/TS extension.
-  //   Matches: `webpack.config.ts`  Doesn't match: `webpack.md`
-  verboseRegex`^ webpack\.config ${CONFIG_EXTENSION} $`,
-  // A `next.config` file name with a JS/TS extension.
-  //   Matches: `next.config.mjs`  Doesn't match: `next.config.helper.ts`
-  verboseRegex`^ next\.config ${CONFIG_EXTENSION} $`,
-  // A Dockerfile name, optionally with a suffix such as `.dev`.
-  //   Matches: `dockerfile.dev`  Doesn't match: `dockerfile-guide.md`
-  verboseRegex`^ dockerfile ${OPTIONAL_SUFFIX} $`,
-  /^\.npmrc$/,
-]
-
-// Any tool's config or rc file, which "Ask Claude" leaves out (S7.2-T19), beyond the named ones
-// CONFIG_FILE_PATTERNS knows. Runs on the path.
-//   Matches: `vite.config.ts`, `.eslintrc.js`, `.babelrc`
-//   Doesn't match: `src/config.ts`, `src/rc-slider.tsx`  (other-files.test.ts)
-export const ANY_CONFIG_FILE = verboseRegex`
-  (?: ^ | / )                   # the file name starts the path or follows a folder
-  (?: [^/]+ \.config \. [^/]+    # name.config.ext
-    | \. [^/]*rc (?: \. [^/]+ )? # .namerc, maybe with an extension
-  ) $
-`
-
 export const SECURITY_PATHS: readonly RegExp[] = [
   // R08: a security keyword starting a path segment (keywordSegment).
   //   Matches: `/src/EncryptionService.ts`  Doesn't match: `/src/securities/bond.ts`
   keywordSegment(['security', 'cryptography', 'crypto', 'encryption']),
-]
-
-export const TEST_PATHS: readonly RegExp[] = [
-  // A __tests__, test, tests, e2e, fixture or fixtures folder (directory).
-  //   Matches: `/src/fixture/keys.ts`
-  //   Doesn't match: `/src/contest/entry.ts`
-  directory(['__tests__', 'tests?', 'e2e', 'fixtures?']),
-  // A `.test.` or `.spec.` file name with an extension.
-  //   Matches: `/src/__tests__/billing.test.ts`
-  //   Doesn't match: `/src/testing.ts`
-  verboseRegex`
-    \. (?: test | spec ) \.   # .test. or .spec.
-    [\w]+ $                   # then an extension
-  `,
-]
-
-export const TEST_FILE_PATTERNS: readonly RegExp[] = [
-  // A `.test.` or `.spec.` file name (any case).
-  //   Matches: `src/auth/login.spec.tsx`
-  //   Doesn't match: `src/protest.ts`
-  verboseRegex('i')`
-    \. (?: test | spec ) \.   # .test. or .spec.
-    [^/]+ $                   # then the rest of the file name
-  `,
-  // A __tests__, test, tests or e2e folder at the start of the path or after a `/`.
-  //   Matches: `packages/api/test/a.ts`
-  //   Doesn't match: `src/contest/entry.ts`
-  verboseRegex('i')`
-    (?: ^ | / )                        # start of the path, or after a /
-    (?: __tests__ | tests? | e2e ) /   # one of the test folders
-  `,
 ]
 
 // A migration or migrations folder (directory).
