@@ -6,6 +6,7 @@ import { getCodeReport } from '@/lib/diff/code'
 import { analyzeDiff } from '@/lib/diff/core'
 import { findFirstTokenOrNameSecret } from '@/lib/diff/secret'
 import { parsePatch } from '@/lib/diff/util/parse-patch'
+import { RULE_IDS } from '@/lib/shared/rule-ids'
 import type { PRFileStatus } from '@/lib/types/diff/file'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
 
@@ -98,7 +99,7 @@ export const MOCK_SECRETS = {
 /** R03 findings through analyzeDiff for one added line. */
 export const getSecretFindings = (line: string, filename = 'src/a.ts') =>
   analyzeDiff([file({ filename, patch: `@@ -0,0 +1 @@\n+${line}` })]).aggregate.findings.filter(
-    (p) => p.ruleId === 'R03',
+    (p) => p.ruleId === RULE_IDS.SECRET,
   )
 
 /**

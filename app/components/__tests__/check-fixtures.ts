@@ -1,3 +1,4 @@
+import { RULE_IDS } from '@/lib/shared/rule-ids'
 import type { AuthCheckChange, Pattern } from '@/lib/types/diff/pattern'
 
 /**
@@ -11,7 +12,7 @@ export const authFinding = (
   evidence = `check at ${lineNumber}`,
   side: 'oldLine' | 'line' = change === 'removed' ? 'oldLine' : 'line',
 ): Pattern => ({
-  ruleId: 'R02',
+  ruleId: RULE_IDS.AUTH_CHECK,
   severity: 'high',
   filename,
   message: `Authentication/authorization check ${change} in ${filename}: "x"`,
