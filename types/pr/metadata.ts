@@ -1,6 +1,8 @@
+import type { PR_STATUS_MAP } from '@/lib/shared/pr-status'
 import type { RepositoryInfo } from '@/lib/types/github/repository'
 
-export type PRStatus = 'open' | 'closed' | 'merged'
+// Our PR states, from the one map the GitHub client and the schema use.
+export type PRStatus = (typeof PR_STATUS_MAP)[keyof typeof PR_STATUS_MAP]
 
 export interface GitHubUser {
   login: string

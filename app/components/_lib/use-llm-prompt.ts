@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { fetchAskClaudePrompt } from '@/lib/api'
 import type { AskStatus, PromptState } from '@/types/ui/llm'
 import type { PRReport } from '@/types/ui/report'
+import { fetchAskClaudePrompt } from './api'
 import { copyText, downloadText } from './clipboard'
 import { downloadFileName } from './llm-download'
 import { isLongPrompt } from './llm-view'

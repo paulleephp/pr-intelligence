@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import { API_ENDPOINTS } from '@/lib/api-constants'
 import { ERROR_MESSAGES } from '@/lib/constants'
-import { methodNotAllowedResponse, notFoundResponse, serverErrorResponse } from '@/lib/response'
+import { methodNotAllowedResponse, notFoundResponse, serverErrorResponse } from './lib/response'
 import { analysisRoute } from './routes/analysis'
 import { askClaudeRoute } from './routes/ask-claude'
 import { healthRoute } from './routes/health'

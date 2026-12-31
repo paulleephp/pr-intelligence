@@ -2,7 +2,7 @@ import type { FileType } from '@/lib/types/diff/file'
 import type { FileToReview, FileToReviewKind } from '@/lib/types/diff/files-to-review'
 import type { PatternSeverity } from '@/lib/types/diff/pattern'
 import type { PRAnalysisResponse, UnscannedFile, UnscannedReason } from '@/lib/types/pr/metadata'
-import type { PRMetadata } from '@/types/pr/metdata'
+import type { PRMetadata } from '@/types/pr/metadata'
 
 export interface PRReport {
   metadata: PRMetadata

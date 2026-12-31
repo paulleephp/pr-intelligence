@@ -1,5 +1,15 @@
+import {
+  API_ENDPOINTS,
+  API_ERROR_MESSAGES,
+  API_TIMEOUT_MS,
+  JSON_CONTENT_TYPE,
+} from '@/lib/api-constants'
+import { askClaudePromptSchema, askClaudeRefusalBodySchema } from '@/lib/schemas/ask-claude'
+import { errorBodySchema } from '@/lib/schemas/common'
+import { prAnalysisResponseSchema } from '@/lib/schemas/pr-analysis'
+import { prMetadataSchema } from '@/lib/schemas/pr-metadata'
 import type { PRAnalysisResponse } from '@/lib/types/pr/metadata'
-import type { PRMetadata } from '@/types/pr/metdata'
+import type { PRMetadata } from '@/types/pr/metadata'
 import type {
   ApiEndpoint,
   ApiRequestOptions,
@@ -7,16 +17,6 @@ import type {
   AskClaudePromptResult,
   ResponseSchema,
 } from '@/types/ui/api'
-import {
-  API_ENDPOINTS,
-  API_ERROR_MESSAGES,
-  API_TIMEOUT_MS,
-  JSON_CONTENT_TYPE,
-} from './api-constants'
-import { askClaudePromptSchema, askClaudeRefusalBodySchema } from './schemas/ask-claude'
-import { errorBodySchema } from './schemas/common'
-import { prAnalysisResponseSchema } from './schemas/pr-analysis'
-import { prMetadataSchema } from './schemas/pr-metadata'
 
 const failure = <T>(error: string): ApiResult<T> => ({ data: null, error, ok: false })
 
@@ -27,8 +27,11 @@ const buildSignal = (callerSignal?: AbortSignal): AbortSignal => {
 
 const toRequestError = (err: unknown): string => {
   if (err instanceof DOMException && err.name === 'TimeoutError') return API_ERROR_MESSAGES.TIMEOUT
+
   if (err instanceof DOMException && err.name === 'AbortError') return API_ERROR_MESSAGES.ABORTED
+
   if (err instanceof TypeError) return API_ERROR_MESSAGES.NETWORK
+
   return API_ERROR_MESSAGES.UNKNOWN
 }
 
@@ -40,6 +43,7 @@ const readErrorMessage = (body: unknown): string | null => {
 const readJson = async (response: Response): Promise<unknown> => {
   const contentType = response.headers.get('content-type') ?? ''
   if (!contentType.includes(JSON_CONTENT_TYPE)) return undefined
+
   return response.json()
 }
 
@@ -76,12 +80,15 @@ const toResult = <T>(
   schema: ResponseSchema<T>,
 ): ApiResult<T> => {
   if (!response.ok) return failure(readErrorMessage(body) ?? API_ERROR_MESSAGES.UNKNOWN)
+
   if (body === undefined) return failure(API_ERROR_MESSAGES.NON_JSON)
+
   const parsed = schema.safeParse(body)
   if (!parsed.success) {
     console.error(`Unexpected response shape from ${endpoint}:`, parsed.error.issues)
     return failure(API_ERROR_MESSAGES.INVALID_SHAPE)
   }
+
   return { data: parsed.data, error: null, ok: true }
 }
 

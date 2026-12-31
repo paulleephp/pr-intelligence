@@ -1,11 +1,12 @@
 /**
- * lib/api.ts: the browser fetch client (fetch stubbed). The response schemas it validates with are
- * tested rule by rule in schemas.<endpoint>.test.ts; here only how a failed parse reaches the caller.
+ * app/components/_lib/api.ts: the browser fetch client (fetch stubbed). The response schemas it
+ * validates with are tested rule by rule in schemas.<endpoint>.test.ts; here only how a failed
+ * parse reaches the caller.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mockPRMetadataSuccess } from '@/app/__tests__/fixtures'
 import { buildAnalysis } from '@/app/components/__tests__/fixtures'
-import { fetchPrAnalysis, fetchPrMetadata } from '@/lib/api'
+import { fetchPrAnalysis, fetchPrMetadata } from '@/app/components/_lib/api'
 import { API_ERROR_MESSAGES } from '@/lib/api-constants'
 
 const PR_URL = 'https://github.com/owner/repo/pull/123'

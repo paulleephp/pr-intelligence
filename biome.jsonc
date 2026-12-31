@@ -60,7 +60,7 @@
     {
       // scripts/ are dev tools (rule-eval, ai-eval, e2e helpers). They may import from lib/,
       // never the reverse: the Docker build leaves scripts/ out, so app code can't use them.
-      "includes": ["app/**", "lib/**", "server/**", "types/**"],
+      "includes": ["app/**", "lib/**/__tests__/**", "server/**", "types/**"],
       "linter": {
         "rules": {
           "style": {
@@ -71,6 +71,35 @@
                   {
                     "group": ["@/scripts/**", "**/scripts/**"],
                     "message": "scripts/ are dev tools, outside the build: app, lib, server and types code must not import them."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      // S8-C28: lib/ is engine and shared code; server/ and app/ build on it. The lib/
+      // overrides below repeat this (options don't merge).
+      "includes": ["lib/**", "!**/__tests__/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/scripts/**",
+                      "**/scripts/**",
+                      "@/server/**",
+                      "**/server/**",
+                      "@/app/**",
+                      "**/app/**"
+                    ],
+                    "message": "lib/ is engine and shared code: it must not import scripts/, server/ or app/."
                   }
                 ]
               }
@@ -107,9 +136,6 @@
                       "@/lib/diff/**",
                       "@/lib/rule-eval",
                       "@/lib/rule-eval/**",
-                      "@/lib/rate-limit",
-                      "@/lib/visitor",
-                      "@/lib/response",
                       "**/lib/github",
                       "**/lib/github/**",
                       "**/lib/llm",
@@ -117,10 +143,7 @@
                       "**/lib/diff",
                       "**/lib/diff/**",
                       "**/lib/rule-eval",
-                      "**/lib/rule-eval/**",
-                      "**/lib/rate-limit",
-                      "**/lib/visitor",
-                      "**/lib/response"
+                      "**/lib/rule-eval/**"
                     ],
                     "message": "Server-only code: the frontend gets it through the API response. Shared types go in lib/types, shared values in lib/shared."
                   },
@@ -143,7 +166,6 @@
         "lib/shared/**",
         "lib/schemas/**",
         "lib/url.ts",
-        "lib/api.ts",
         "lib/api-constants.ts",
         "!lib/schemas/rule-eval.ts",
         "!**/__tests__/**"
@@ -161,6 +183,10 @@
                   },
                   {
                     "group": [
+                      "@/server/**",
+                      "**/server/**",
+                      "@/app/**",
+                      "**/app/**",
                       "@/lib/github",
                       "@/lib/github/**",
                       "@/lib/llm",
@@ -169,9 +195,6 @@
                       "@/lib/diff/**",
                       "@/lib/rule-eval",
                       "@/lib/rule-eval/**",
-                      "@/lib/rate-limit",
-                      "@/lib/visitor",
-                      "@/lib/response",
                       "**/lib/github",
                       "**/lib/github/**",
                       "**/lib/llm",
@@ -180,9 +203,6 @@
                       "**/lib/diff/**",
                       "**/lib/rule-eval",
                       "**/lib/rule-eval/**",
-                      "**/lib/rate-limit",
-                      "**/lib/visitor",
-                      "**/lib/response",
                       "./github",
                       "./github/**",
                       "./llm",
@@ -191,9 +211,6 @@
                       "./diff/**",
                       "./rule-eval",
                       "./rule-eval/**",
-                      "./rate-limit",
-                      "./visitor",
-                      "./response",
                       "../github",
                       "../github/**",
                       "../llm",
@@ -201,10 +218,7 @@
                       "../diff",
                       "../diff/**",
                       "../rule-eval",
-                      "../rule-eval/**",
-                      "../rate-limit",
-                      "../visitor",
-                      "../response"
+                      "../rule-eval/**"
                     ],
                     "message": "Server-only code: the frontend gets it through the API response. Shared types go in lib/types, shared values in lib/shared."
                   },
@@ -237,6 +251,10 @@
                   },
                   {
                     "group": [
+                      "@/server/**",
+                      "**/server/**",
+                      "@/app/**",
+                      "**/app/**",
                       "@/lib/github",
                       "@/lib/github/**",
                       "@/lib/llm",
@@ -245,9 +263,6 @@
                       "@/lib/diff/**",
                       "@/lib/rule-eval",
                       "@/lib/rule-eval/**",
-                      "@/lib/rate-limit",
-                      "@/lib/visitor",
-                      "@/lib/response",
                       "**/lib/github",
                       "**/lib/github/**",
                       "**/lib/llm",
@@ -255,10 +270,7 @@
                       "**/lib/diff",
                       "**/lib/diff/**",
                       "**/lib/rule-eval",
-                      "**/lib/rule-eval/**",
-                      "**/lib/rate-limit",
-                      "**/lib/visitor",
-                      "**/lib/response"
+                      "**/lib/rule-eval/**"
                     ],
                     "message": "Server-only code: the frontend gets it through the API response. Shared types go in lib/types, shared values in lib/shared."
                   },

@@ -4,8 +4,8 @@
  */
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { fetchAskClaudePrompt } from '@/app/components/_lib/api'
 import { AskPanel } from '@/app/components/llm/AskPanel'
-import { fetchAskClaudePrompt } from '@/lib/api'
 import {
   blockNavigation,
   deferred,
@@ -18,7 +18,7 @@ import {
 } from './ask-panel-setup'
 import { getReadyReport } from './llm-fixtures'
 
-vi.mock('@/lib/api', () => ({ fetchAskClaudePrompt: vi.fn() }))
+vi.mock('@/app/components/_lib/api', () => ({ fetchAskClaudePrompt: vi.fn() }))
 const fetchPrompt = vi.mocked(fetchAskClaudePrompt)
 
 const PR_URL = 'https://github.com/owner/repo/pull/123'

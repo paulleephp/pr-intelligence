@@ -1,5 +1,5 @@
 /**
- * Integration test: real PRAnalyzer -> PRForm -> usePRReport -> lib/api -> PRResults.
+ * Integration test: real PRAnalyzer -> PRForm -> usePRReport -> _lib/api -> PRResults.
  * Only the network (global fetch) is stubbed; it returns what the API routes would return,
  * with the analysis produced by the real deterministic engine.
  */

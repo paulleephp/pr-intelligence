@@ -30,5 +30,6 @@ export const getVisitorKey = (forwardedFor: string | null): string | null => {
   if (version === 0 || address.includes('%')) {
     return null
   }
+
   return version === 6 ? ipv6Network(address) : address
 }

@@ -1,4 +1,4 @@
-import { HTTP_STATUS } from './constants'
+import { HTTP_STATUS } from '@/lib/constants'
 
 export function successResponse<T>(data: T, status: number = HTTP_STATUS.OK) {
   return Response.json(data, { status })

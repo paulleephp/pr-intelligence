@@ -101,7 +101,7 @@ prrev.you {
 
 		# The `app` container, on the host's network too. No time limit on answers by default, so a
 		# slow analysis isn't cut off. The app counts a visitor by the last X-Forwarded-For address
-		# (lib/visitor.ts), so it gets only theirs.
+		# (server/lib/visitor.ts), so it gets only theirs.
 		reverse_proxy 127.0.0.1:3000 {
 			header_up X-Forwarded-For {client_ip}
 		}

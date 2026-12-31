@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { fetchPrAnalysis, fetchPrMetadata } from '@/lib/api'
 import type { PRReportState } from '@/types/ui/report'
+import { fetchPrAnalysis, fetchPrMetadata } from './api'
 import { SUBMIT_PAUSE_MS } from './loading'
 
 const FALLBACK_ERROR = 'Failed to analyze PR. Please check the GitHub URL.'

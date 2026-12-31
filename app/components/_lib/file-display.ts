@@ -1,6 +1,6 @@
 import type { FileType } from '@/lib/types/diff/file'
 import type { UnscannedFile, UnscannedReason } from '@/lib/types/pr/metadata'
-import type { PRStatus } from '@/types/pr/metdata'
+import type { PRStatus } from '@/types/pr/metadata'
 import type { PRStateStyle } from '@/types/ui/report'
 
 // design/css/components.css: status text on a transparent badge, so severity stays the
