@@ -17,6 +17,7 @@ afterEach(() => {
   mockPullsGet.mockReset()
   mockListFiles.mockReset()
   mockPaginate.mockClear() // keeps the page-walking implementation, drops recorded calls
+  vi.restoreAllMocks() // the console.warn spy, even when a test fails
 })
 
 describe('client', () => {
@@ -139,7 +140,6 @@ describe('client', () => {
 
       expect(files.map(({ status }) => status)).toEqual(['modified', 'removed'])
       expect(warn.mock.calls).toEqual([[`Unknown GitHub file status "archived", read as modified`]])
-      warn.mockRestore()
     })
 
     it("fetches the files through paginate, 100 per page (GitHub's maximum)", async () => {
