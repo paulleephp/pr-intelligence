@@ -1,4 +1,4 @@
-import type { DiffHunks } from '@/types/diff/hunk'
+import type { DiffHunks } from '@/lib/types/diff/hunk'
 import { FILE_HEADER, NEW_FILE_START, OLD_FILE_START } from '../regex/patch'
 
 const HUNK_HEADER = '@@'
@@ -9,6 +9,7 @@ export const parsePatch = (patch: string): DiffHunks => {
   const removed: string[] = []
   const context: string[] = []
   const addedLineNumbers: number[] = []
+  const contextLineNumbers: number[] = []
   const removedLineNumbers: number[] = []
   const addedHunks: number[] = []
   const removedHunks: number[] = []
@@ -45,6 +46,7 @@ export const parsePatch = (patch: string): DiffHunks => {
       oldLine++
     } else if (marker === ' ') {
       context.push(content)
+      contextLineNumbers.push(newLine)
       newLine++
       oldLine++
     }
@@ -55,6 +57,7 @@ export const parsePatch = (patch: string): DiffHunks => {
     removed,
     context,
     addedLineNumbers,
+    contextLineNumbers,
     removedLineNumbers,
     addedHunks,
     removedHunks,

@@ -1,6 +1,6 @@
 /**
  * parsePatch: removedLineNumbers, the line number of each removed line in the old version of the
- * file (S7.2-T15). R002's removed checks take their `oldLine` from it. Context lines advance both
+ * file (S7.2-T15). R02's removed checks take their `oldLine` from it. Context lines advance both
  * counters, `-` only the old one, `+` only the new one, and each hunk header resets both.
  */
 import { describe, expect, it } from 'vitest'

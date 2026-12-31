@@ -1,0 +1,14 @@
+{
+  "id": "clean-location-variable",
+  "description": "Moves a local location variable to the nearest store",
+  "source": "realistic, written for S8-C10",
+  "expected": [],
+  "notes": "A local variable named location, not window.location.",
+  "files": [
+    {
+      "filename": "src/stores/nearest.ts",
+      "status": "modified",
+      "patch": "@@ -3,2 +3,4 @@ export function pickStore() {\n+  let location = getCity()\n+  location = nearestStore(location)\n   return location\n }"
+    }
+  ]
+}

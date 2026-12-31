@@ -18,24 +18,25 @@ import {
   SPREAD_THRESHOLDS,
   TEST_SIGNAL_STATUSES,
 } from './constants/blast-radius'
-import { DOCS_PATTERNS, FIXTURE_PATTERN } from './regex/blast-radius'
+import { DOCS_PATTERNS } from './regex/blast-radius'
 import { JS_TS_FILE_PATTERN } from './regex/file'
 import { countReviewLines } from './review-size'
 import { hasNoContentChange } from './util/changed-file'
 import { isExcludedFromCount } from './util/counted-file'
-import { isTestFile } from './util/test-path'
+import { isFixture, isSkipped, isTest, isToolConfig } from './util/file-kind'
 
 const matchesAny = (patterns: readonly RegExp[], filename: string): boolean =>
   patterns.some((pattern) => pattern.test(filename))
 
 const isExcludedFromSpread = (filename: string): boolean =>
-  isTestFile(filename) || FIXTURE_PATTERN.test(filename) || matchesAny(DOCS_PATTERNS, filename)
+  isSkipped(filename) || matchesAny(DOCS_PATTERNS, filename)
 
 const byCaseInsensitiveName = (a: string, b: string): number =>
   a.toLowerCase().localeCompare(b.toLowerCase())
 
 const toLevel = (value: number, { contained, moderate }: LevelThresholds): BlastRadiusLevel => {
   if (value <= contained) return 'contained'
+
   return value <= moderate ? 'moderate' : 'wide'
 }
 
@@ -46,6 +47,7 @@ export const getModule = (filename: string): string => {
   const folders = filename.split('/').slice(0, -1)
   const [first, second] = folders
   if (!first) return ROOT_MODULE
+
   const isContainer = CONTAINER_FOLDERS.has(first.toLowerCase())
   return isContainer && second ? `${first}/${second}` : first
 }
@@ -81,6 +83,7 @@ const getLargestFile = (reviewLines: ReviewLines): BlastRadiusLargestFile | null
     if (isLarger) largest = { filename, lines }
   }
   if (!largest || largest.lines === 0) return null
+
   return { ...largest, level: toLevel(largest.lines, LARGEST_FILE_THRESHOLDS) }
 }
 
@@ -89,13 +92,15 @@ const getTests = (files: ChangedFile[]): BlastRadiusTests => {
     (file) =>
       TEST_SIGNAL_STATUSES.includes(file.status) &&
       JS_TS_FILE_PATTERN.test(file.filename) &&
-      !FIXTURE_PATTERN.test(file.filename) &&
+      !isFixture(file.filename) &&
+      !isToolConfig(file.filename) &&
       !hasNoContentChange(file),
   )
-  const testFiles = jsTsFiles.filter(({ filename }) => isTestFile(filename)).length
+  const testFiles = jsTsFiles.filter(({ filename }) => isTest(filename)).length
   const sourceFiles = jsTsFiles.length - testFiles
 
   if (sourceFiles === 0) return { state: 'no-source-changes', sourceFiles, testFiles }
+
   const state = testFiles === 0 ? 'no-tests' : 'tests-changed'
   return { state, sourceFiles, testFiles }
 }

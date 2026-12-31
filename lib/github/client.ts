@@ -1,12 +1,13 @@
 import { Octokit, type RestEndpointMethodTypes } from '@octokit/rest'
 import { HTTP_STATUS } from '@/lib/constants'
-import type { GitHubRequestError } from '@/types/github/errors'
-import type { LatestRelease } from '@/types/github/repository'
-import type { ChangedFile } from '@/types/pr/metadata'
-import type { PRLabel, PRMetadata, PRStatus } from '@/types/pr/metdata'
+import { PRFileStatus } from '@/lib/shared/file-status'
+import type { LatestRelease } from '@/lib/types/github/repository'
+import type { ChangedFile, PullForAnalysis } from '@/lib/types/pr/metadata'
+import type { PRLabel, PRMetadata, PRStatus } from '@/types/pr/metadata'
 import { recordGitHubBudget } from './budget'
 import { CHANGED_FILES_PER_PAGE, GITHUB_API_VERSION, PR_STATUS_MAP } from './constants'
 import { replayFromRecordings } from './e2e/replay'
+import { asGitHubError } from './errors'
 import { toLatestRelease, toRepositoryInfo } from './repository'
 
 const githubClient = new Octokit({
@@ -19,7 +20,7 @@ githubClient.hook.after('request', (response) => {
   recordGitHubBudget(response.headers)
 })
 githubClient.hook.error('request', (error) => {
-  recordGitHubBudget((error as GitHubRequestError).response?.headers)
+  recordGitHubBudget(asGitHubError(error).response?.headers)
   throw error
 })
 
@@ -47,7 +48,7 @@ const fetchLatestReleaseSafe = async (
   try {
     return toLatestRelease((await githubClient.repos.getLatestRelease({ owner, repo })).data)
   } catch (error) {
-    if ((error as GitHubRequestError).status !== HTTP_STATUS.NOT_FOUND) {
+    if (asGitHubError(error).status !== HTTP_STATUS.NOT_FOUND) {
       console.error('Failed to fetch latest release:', error)
     }
     return null
@@ -100,13 +101,33 @@ export async function fetchPRMetadata(
   }
 }
 
-export async function fetchChangedFileCount(
+/** What the analysis reads from `pulls.get`: the file count for the limit, and for "Ask Claude"
+ * the PR's text and whether its repository is private (S7-T1). */
+export async function fetchPullForAnalysis(
   owner: string,
   repo: string,
   prNumber: number,
-): Promise<number> {
-  const response = await githubClient.pulls.get({ owner, repo, pull_number: prNumber })
-  return response.data.changed_files
+): Promise<PullForAnalysis> {
+  const { data } = await githubClient.pulls.get({ owner, repo, pull_number: prNumber })
+  return {
+    changedFiles: data.changed_files,
+    title: data.title,
+    body: data.body,
+    isPrivate: data.base.repo.private,
+  }
+}
+
+const FILE_STATUSES: ReadonlySet<string> = new Set(Object.values(PRFileStatus))
+
+const isFileStatus = (status: string): status is PRFileStatus => FILE_STATUSES.has(status)
+
+// A status GitHub may add later is read as a modified file, with a warning that names only the
+// status, so the analysis still runs (S8-C26).
+const toFileStatus = (status: string): PRFileStatus => {
+  if (isFileStatus(status)) return status
+
+  console.warn(`Unknown GitHub file status "${status}", read as modified`)
+  return PRFileStatus.Modified
 }
 
 export async function fetchChangedFiles(
@@ -123,7 +144,7 @@ export async function fetchChangedFiles(
 
   const transformedFiles: ChangedFile[] = files.map((file) => ({
     filename: file.filename,
-    status: file.status as ChangedFile['status'],
+    status: toFileStatus(file.status),
     additions: file.additions ?? 0,
     deletions: file.deletions ?? 0,
     patch: file.patch ?? '',

@@ -4,9 +4,9 @@
  * run.ts sent them (S7.2-T19); each case here is its own PR.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { excerptOf } from '@/lib/llm/snippet'
 import type { EvalCase } from '../cases'
 import { EVAL_PROMPT_VERSION } from '../prompt'
-import { windowOf } from '../snippet'
 import type { RunRecord } from '../types'
 import { uploadPart2 } from '../upload'
 
@@ -38,11 +38,15 @@ vi.mock('../other-files', async (original) => ({
 }))
 vi.mock('../human-review', () => ({ ensureHumanReviewScore }))
 
-// A one-line window for a fixture case; the batching merges it like a real one.
-const windowFor = (n: number) => {
-  const window = windowOf(`@@ -0,0 +${n},1 @@\n+eval(code)`, { evidence: 'eval(code)', line: n }, 0)
-  if (!window) throw new Error('no window')
-  return window
+// A one-line excerpt for a fixture case; the batching merges it like a real one.
+const excerptFor = (n: number) => {
+  const excerpt = excerptOf(
+    `@@ -0,0 +${n},1 @@\n+eval(code)`,
+    { evidence: 'eval(code)', line: n },
+    0,
+  )
+  if (!excerpt) throw new Error('no excerpt')
+  return excerpt
 }
 
 const evalCase = (n: number): EvalCase => ({
@@ -62,7 +66,7 @@ const evalCase = (n: number): EvalCase => ({
     context: 15,
     reason: 'why',
   },
-  window: windowFor(n),
+  excerpt: excerptFor(n),
 })
 
 const CASE_FIELDS = {

@@ -20,7 +20,7 @@ const removedTest: ChangedFile = {
 describe('AffectedAreas', () => {
   it.each<[string, ChangedFile[]]>([
     ['a PR with no files', []],
-    ['only a finding from a rule with no area (R013)', [FILES.medium]],
+    ['only a finding from a rule with no area (R07)', [FILES.medium]],
     ['no findings at all', [FILES.clean, UNSCANNED.binary, UNSCANNED.notJsTs]],
   ])('shows its heading and the no-areas text for %s', (_, files) => {
     render(<AffectedAreas analysis={buildAnalysis(files)} />)

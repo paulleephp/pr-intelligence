@@ -1,0 +1,14 @@
+{
+  "id": "clean-google-lookalike",
+  "description": "Adds a short placeholder that starts with AIza",
+  "source": "realistic, written for S8-C12",
+  "expected": [],
+  "notes": "A short AIza string is not a key.",
+  "files": [
+    {
+      "filename": "src/maps/config.ts",
+      "status": "modified",
+      "patch": "@@ -1,0 +1,1 @@\n+export const KEY_HINT = 'AIzaSy…'"
+    }
+  ]
+}

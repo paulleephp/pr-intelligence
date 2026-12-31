@@ -9,7 +9,9 @@ import { analyzeDiff } from '@/lib/diff/core'
 import { getSecretsReport } from '@/lib/diff/secret'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
 import { patchLines } from './fixtures/diff'
-import { FAKE, file } from './fixtures/rules'
+import { file, MOCK_SECRETS } from './fixtures/rules'
+
+const { ghp } = MOCK_SECRETS
 
 const findingsOf = (...files: ChangedFile[]) => analyzeDiff(files).aggregate.findings
 const ruleFindings = (ruleId: string, ...files: ChangedFile[]) =>
@@ -22,16 +24,17 @@ const flaggedAt52 = (flagged: string) =>
     patchLines('@@ -40,4 +50,5 @@', ' e', '-f', '-g', '+h', `+${flagged}`, ' i'),
   )
 
-const AUTH_CHECK = "  if (!user.hasPermission('admin')) return res.status(403);"
+const AUTH_CHECK = `  if (!user.hasPermission('admin')) return res.status(403);`
 
 describe('finding lines', () => {
   it.each([
-    ['R002', 'src/a.ts', '@Public()'],
-    ['R007', 'src/a.ts', `const github_token = "${FAKE.ghp}";`],
-    ['R012', 'src/a.ts', 'const d = md5(input);'],
-    ['R013', 'src/a.ts', 'const hash = await bcrypt.hash(password, 10);'],
-    ['R015', 'src/a.ts', 'window.location.href = next;'],
-    ['R016', 'src/a.ts', 'eval(code);'],
+    ['R02', 'src/a.ts', '@Public()'],
+    ['R03', 'src/a.ts', `const github_token = "${ghp}";`],
+    ['R06', 'src/a.ts', 'const d = md5(input);'],
+    ['R07', 'src/a.ts', 'const hash = await bcrypt.hash(password, 10);'],
+    ['R09', 'src/a.ts', 'window.location.href = next;'],
+    ['R10', 'src/a.ts', 'eval(code);'],
+    ['R11', 'src/a.ts', `const url = '/authorize?client_id=x&state=fixed';`],
   ])('records the new-file line of the flagged added line for %s', (ruleId, filename, flagged) => {
     const withLines = ruleFindings(ruleId, file({ filename, patch: flaggedAt52(flagged) })).filter(
       (f) => f.line !== undefined,
@@ -40,55 +43,55 @@ describe('finding lines', () => {
     expect(withLines.map((f) => [f.line, f.evidence])).toEqual([[52, expect.any(String)]])
   })
 
-  describe('R002', () => {
+  describe('R02', () => {
     // A removed line has no position in the new file (PR #21), so since S7.2-T15 it gives the
     // old file's line instead, and its id says so.
-    it('has oldLine, no line, and id R002:<file>:old<n>, when the check was removed', () => {
+    it('has oldLine, no line, and id R02:<file>:old<n>, when the check was removed', () => {
       const patch = patchLines(
         '@@ -10,3 +10,2 @@',
         ' const a = 1;',
         `-${AUTH_CHECK}`,
         ' const b = 2;',
       )
-      const [finding] = ruleFindings('R002', file({ filename: 'src/a.ts', patch }))
+      const [finding] = ruleFindings('R02', file({ filename: 'src/a.ts', patch }))
 
-      expect(finding).toMatchObject({ change: 'removed', oldLine: 11, id: 'R002:src/a.ts:old11' })
+      expect(finding).toMatchObject({ change: 'removed', oldLine: 11, id: 'R02:src/a.ts:old11' })
       expect(finding.message).toContain('check removed')
       expect(finding).not.toHaveProperty('line')
     })
 
-    it('has line, no oldLine, and id R002:<file>:<line>, when the check was edited', () => {
+    it('has line, no oldLine, and id R02:<file>:<line>, when the check was edited', () => {
       const patch = patchLines(
         '@@ -10,3 +10,3 @@',
         ' const a = 1;',
         `-${AUTH_CHECK}`,
-        "+  if (!user.hasPermission('owner')) return res.status(403);",
+        `+  if (!user.hasPermission('owner')) return res.status(403);`,
         ' const b = 2;',
       )
-      const findings = ruleFindings('R002', file({ filename: 'src/a.ts', patch }))
+      const findings = ruleFindings('R02', file({ filename: 'src/a.ts', patch }))
 
       expect(findings).toHaveLength(1)
-      expect(findings[0]).toMatchObject({ change: 'changed', line: 11, id: 'R002:src/a.ts:11' })
+      expect(findings[0]).toMatchObject({ change: 'changed', line: 11, id: 'R02:src/a.ts:11' })
       expect(findings[0]).not.toHaveProperty('oldLine')
     })
 
-    it('has line, no oldLine, and id R002:<file>:<line>, for an added open-route decorator', () => {
+    it('has line, no oldLine, and id R02:<file>:<line>, for an added open-route decorator', () => {
       const patch = patchLines('@@ -10,2 +10,3 @@', ' a', '+@Public()', ' b')
-      const [finding] = ruleFindings('R002', file({ filename: 'src/a.ts', patch }))
+      const [finding] = ruleFindings('R02', file({ filename: 'src/a.ts', patch }))
 
-      expect(finding).toMatchObject({ change: 'removed', line: 11, id: 'R002:src/a.ts:11' })
+      expect(finding).toMatchObject({ change: 'removed', line: 11, id: 'R02:src/a.ts:11' })
       expect(finding).not.toHaveProperty('oldLine')
     })
 
     it('gives a removed check and an opened route each their own line and id', () => {
       const patch = patchLines('@@ -1,2 +1,2 @@', `-${AUTH_CHECK}`, '+@Public()', ' }')
-      const findings = ruleFindings('R002', file({ filename: 'src/a.ts', patch }))
+      const findings = ruleFindings('R02', file({ filename: 'src/a.ts', patch }))
 
       expect(
         findings.map(({ change, line, oldLine, id }) => ({ change, line, oldLine, id })),
       ).toEqual([
-        { change: 'removed', line: undefined, oldLine: 1, id: 'R002:src/a.ts:old1' },
-        { change: 'removed', line: 1, oldLine: undefined, id: 'R002:src/a.ts:1' },
+        { change: 'removed', line: undefined, oldLine: 1, id: 'R02:src/a.ts:old1' },
+        { change: 'removed', line: 1, oldLine: undefined, id: 'R02:src/a.ts:1' },
       ])
     })
   })
@@ -101,7 +104,7 @@ describe('finding lines', () => {
       file({ filename: 'src/security/policy.ts' }),
     )
 
-    expect(findings.map((f) => f.ruleId).sort()).toEqual(['R001', 'R010', 'R014'])
+    expect(findings.map((f) => f.ruleId).sort()).toEqual(['R01', 'R05', 'R08'])
     for (const finding of findings) {
       expect(finding).not.toHaveProperty('line')
     }
@@ -114,14 +117,14 @@ describe('finding lines', () => {
 
     it.each([
       [
-        'R016',
+        'R10',
         () => getCodeReport({ hunks: hunks('eval(x);'), filename: 'src/a.ts' }).dangerousCodeCalls,
       ],
       [
-        'R007',
+        'R03',
         () =>
           getSecretsReport({
-            hunks: hunks(`const github_token = "${FAKE.ghp}";`),
+            hunks: hunks(`const github_token = "${ghp}";`),
             filename: 'src/a.ts',
           }).secret,
       ],

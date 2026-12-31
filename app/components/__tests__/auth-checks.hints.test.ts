@@ -1,5 +1,5 @@
 /**
- * app/components/_lib/auth-checks.ts, D28: each rule counts once per file, so R002's checks are
+ * app/components/_lib/auth-checks.ts, D28: each rule counts once per file, so R02's checks are
  * named beside it when the server sends findingCount (only when a file has 2 or more).
  */
 import { describe, expect, it } from 'vitest'
@@ -10,18 +10,18 @@ import {
   describeChecksNote,
   describeRuleChecks,
 } from '../_lib/auth-checks'
-import { authFinding as f } from './check-fixtures'
+import { authFinding } from './check-fixtures'
 
 const r002 = (count: number, findingCount?: number): RuleCount => ({
-  ruleId: 'R002',
+  ruleId: 'R02',
   condition: 'Auth check removed or changed',
   severity: 'high',
   count,
   ...(findingCount === undefined ? {} : { findingCount }),
 })
 
-const R016: RuleCount = {
-  ruleId: 'R016',
+const R10: RuleCount = {
+  ruleId: 'R10',
   condition: 'Dangerous code',
   severity: 'high',
   count: 3,
@@ -29,13 +29,13 @@ const R016: RuleCount = {
 }
 
 describe('describeRuleChecks', () => {
-  it('names the checks for R002 with findingCount', () => {
+  it('names the checks for R02 with findingCount', () => {
     expect(describeRuleChecks(r002(20, 80))).toBe('80 auth checks')
   })
 
-  it('is null for R002 without findingCount, or for another rule', () => {
+  it('is null for R02 without findingCount, or for another rule', () => {
     expect(describeRuleChecks(r002(3))).toBeNull()
-    expect(describeRuleChecks(R016)).toBeNull()
+    expect(describeRuleChecks(R10)).toBeNull()
   })
 })
 
@@ -44,11 +44,11 @@ describe('describeChecksHint', () => {
     [20, 80, 'This PR removes or changes 80 auth checks in 20 files'],
     [1, 2, 'This PR removes or changes 2 auth checks in 1 file'],
   ])('%i files and %i checks read %j', (count, findingCount, text) => {
-    expect(describeChecksHint([R016, r002(count, findingCount)])).toBe(text)
+    expect(describeChecksHint([R10, r002(count, findingCount)])).toBe(text)
   })
 
-  it('is null without R002 findingCount', () => {
-    expect(describeChecksHint([R016, r002(3)])).toBeNull()
+  it('is null without R02 findingCount', () => {
+    expect(describeChecksHint([R10, r002(3)])).toBeNull()
     expect(describeChecksHint([])).toBeNull()
   })
 })
@@ -72,18 +72,18 @@ describe('describeChecksNote', () => {
     )
   })
 
-  it('is null without R002 findingCount', () => {
-    expect(describeChecksNote([R016, r002(5)])).toBeNull()
+  it('is null without R02 findingCount', () => {
+    expect(describeChecksNote([R10, r002(5)])).toBeNull()
   })
 })
 
 describe('countAuthChecks', () => {
-  it("counts one file's R002 findings only", () => {
+  it("counts one file's R02 findings only", () => {
     const findings = [
-      f('a.ts', 'removed', 1),
-      f('a.ts', 'changed', 2),
-      f('b.ts', 'removed', 1),
-      { ...f('a.ts', 'removed', 3), ruleId: 'R016' },
+      authFinding('a.ts', 'removed', 1),
+      authFinding('a.ts', 'changed', 2),
+      authFinding('b.ts', 'removed', 1),
+      { ...authFinding('a.ts', 'removed', 3), ruleId: 'R10' },
     ]
 
     expect(countAuthChecks(findings, 'a.ts')).toBe(2)

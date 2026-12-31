@@ -1,6 +1,6 @@
 import { verboseRegex } from './verbose'
 
-// Formatting-only changes (Prettier or Biome) that review size (R008) doesn't count (S7-T26).
+// Formatting-only changes (Prettier or Biome) that review size doesn't count (S7-T26).
 
 // A trailing comma, in a line with its whitespace already removed. Prettier and Biome
 // add or remove them, so they don't count as a change.

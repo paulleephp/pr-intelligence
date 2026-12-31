@@ -6,7 +6,8 @@
  * and grouping per PR batches.test.ts's.
  */
 import { describe, expect, it } from 'vitest'
-import { textHasSecret, toEvalCases } from '../cases'
+import { textMayHoldSecret } from '@/lib/llm/secret-scan'
+import { toEvalCases } from '../cases'
 import type { FrozenCase } from '../types'
 
 // A secret every detector run agrees on; not a real one.
@@ -14,7 +15,7 @@ const SECRET = 'password = "hunter2hunter2X"'
 const FLAGGED_LINE = 15
 
 /**
- * 30 added lines, `line <i>`, each in its own hunk, so ±N is what reaches them (a window covers
+ * 30 added lines, `line <i>`, each in its own hunk, so ±N is what reaches them (an excerpt covers
  * its own hunk and the hunks either side whole); `overrides` replace lines by number.
  */
 const patch = (overrides: Record<number, string> = {}) =>
@@ -52,14 +53,14 @@ const lineNumbers = (snippet: string) =>
 const one = (overrides: Partial<FrozenCase> = {}, context = 5) =>
   toEvalCases([frozen(overrides)], context)[0]
 
-describe('textHasSecret', () => {
+describe('textMayHoldSecret', () => {
   it.each([
     ['a secret', SECRET, true],
     ['a secret on a later line', `Fixes the login.\n\n${SECRET}`, true],
     ['plain text', 'Fix the login button\nand its tests', false],
     ['an empty text', '', false],
   ])('finds %s: %s', (_, text, expected) => {
-    expect(textHasSecret(text, 'src/a.ts')).toBe(expected)
+    expect(textMayHoldSecret(text, 'src/a.ts')).toBe(expected)
   })
 })
 
@@ -73,7 +74,7 @@ describe('toEvalCases', () => {
         finding: { id: '3', file: 'src/a.ts', line: { side: 'added', number: 15 } },
         snippet: expect.any(String),
       },
-      window: expect.objectContaining({ index: 14 }),
+      excerpt: expect.objectContaining({ index: 14 }),
       expected: { label: 'confirmed' },
       metadata: {
         n: 3,
@@ -121,11 +122,13 @@ describe('toEvalCases', () => {
       expect(one({ description: '' }).input.pr).not.toHaveProperty('description')
     })
 
-    // Only the first 1,000 characters are sent, so only they are checked.
+    // Only the first 1,000 characters are sent, so only they are checked. Lines stay under the
+    // secret scan's 300 characters, past which a line counts as a possible secret.
     it('cuts a description at 1,000 characters, past which a secret is never sent', () => {
-      const result = one({ description: `${'a'.repeat(1_000)}\n${SECRET}` })
+      const lines = `${'a'.repeat(99)}\n`.repeat(10)
+      const result = one({ description: `${lines}${SECRET}` })
 
-      expect(result.input.pr.description).toBe('a'.repeat(1_000))
+      expect(result.input.pr.description).toBe(lines)
       expect(result.metadata).not.toHaveProperty('descriptionDropped')
     })
 

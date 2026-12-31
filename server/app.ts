@@ -1,20 +1,35 @@
 import { Hono } from 'hono'
 import { API_ENDPOINTS } from '@/lib/api-constants'
 import { ERROR_MESSAGES } from '@/lib/constants'
-import { methodNotAllowedResponse, notFoundResponse, serverErrorResponse } from '@/lib/response'
-import { GET as getAnalysis } from './routes/analysis'
-import { GET as getHealth } from './routes/health'
-import { GET as getPR } from './routes/pr'
+import { methodNotAllowedResponse, notFoundResponse, serverErrorResponse } from './lib/response'
+import { analysisRoute } from './routes/analysis'
+import { askClaudeRoute } from './routes/ask-claude'
+import { healthRoute } from './routes/health'
+import { prRoute } from './routes/pr'
 
 export const app = new Hono()
 
+// The prompt holds the PR's code, so nothing on its path is stored: the route's answers, the 405
+// below and app.onError's 500 alike.
+app.use(API_ENDPOINTS.ASK_CLAUDE, async (c, next) => {
+  await next()
+  c.header('Cache-Control', 'no-store')
+})
+
 // Hono answers HEAD from these too.
-app.get(API_ENDPOINTS.PR_METADATA, (c) => getPR(c.req.raw))
-app.get(API_ENDPOINTS.PR_ANALYSIS, (c) => getAnalysis(c.req.raw))
-app.get('/health', () => getHealth())
+app.get(API_ENDPOINTS.PR_METADATA, (c) => prRoute(c.req.raw))
+app.get(API_ENDPOINTS.PR_ANALYSIS, (c) => analysisRoute(c.req.raw))
+app.get(API_ENDPOINTS.ASK_CLAUDE, (c) => askClaudeRoute(c.req.raw))
+app.get('/health', () => healthRoute())
 
 // Any other method on a path above. Without this, Hono answers 404.
-for (const path of [API_ENDPOINTS.PR_METADATA, API_ENDPOINTS.PR_ANALYSIS, '/health']) {
+const ROUTED_PATHS = [
+  API_ENDPOINTS.PR_METADATA,
+  API_ENDPOINTS.PR_ANALYSIS,
+  API_ENDPOINTS.ASK_CLAUDE,
+  '/health',
+]
+for (const path of ROUTED_PATHS) {
   app.all(path, () => methodNotAllowedResponse(ERROR_MESSAGES.GET_EXPECTED))
 }
 

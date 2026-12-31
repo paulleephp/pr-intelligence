@@ -72,6 +72,7 @@ describe('filesToReview: kinds by path', () => {
     ['Dockerfile', 'config'],
     ['Dockerfile.dev', 'config'],
     ['.npmrc', 'config'],
+    ['.envrc', 'config'], // an rc file, not a .env name (S8-C25)
     ['.github/workflows/ci.yml', 'ci'],
     ['deploy/k8s/deployment.yaml', 'infrastructure'],
     ['kubernetes/service.yaml', 'infrastructure'],
@@ -92,7 +93,6 @@ describe('filesToReview: kinds by path', () => {
   })
 
   it.each([
-    ['.envrc', 'not a .env name'],
     ['.env.example.md', 'a Markdown file'],
     ['.github/dependabot.yml', 'not in .github/workflows/'],
     ['docker-compose.json', 'not YAML'],
@@ -127,7 +127,7 @@ describe('filesToReview: kinds by path', () => {
     ['src/fixtures/github.json', 'deleted', ['tests']],
     ['spec/billing.spec.rb', 'removed', ['tests']],
     ['tests/test_login.py', 'modified', []],
-    ['src/__tests__/a.test.ts', 'removed', []], // JS/TS: R010
+    ['src/__tests__/a.test.ts', 'removed', []], // JS/TS: R05
   ] as const)('lists %s (%s) as %j', (filename, status, kinds) => {
     expect(kindsOf(filename, status)).toEqual(kinds)
   })
@@ -149,11 +149,11 @@ describe('filesToReview: JS/TS files only as config or migration', () => {
     expect(kindsOf(filename)).toEqual(kinds)
   })
 
-  it('leaves JS/TS auth and security paths to R001 and R014', () => {
+  it('leaves JS/TS auth and security paths to R01 and R08', () => {
     const { filesToReview, aggregate } = analyzeDiff([file({ filename: 'src/auth/a.ts' })])
 
     expect(filesToReview).toEqual([])
-    expect(aggregate.findings.map((f) => f.ruleId)).toEqual(['R001'])
+    expect(aggregate.findings.map((f) => f.ruleId)).toEqual(['R01'])
   })
 })
 

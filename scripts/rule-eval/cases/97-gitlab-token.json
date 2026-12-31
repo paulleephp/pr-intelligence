@@ -1,0 +1,14 @@
+{
+  "id": "gitlab-token",
+  "description": "Hard-codes a GitLab personal access token",
+  "source": "realistic, written for S8-C12",
+  "expected": ["R007"],
+  "notes": "GitLab token format (glpat-).",
+  "files": [
+    {
+      "filename": "scripts/release.ts",
+      "status": "modified",
+      "patch": "@@ -1,0 +1,1 @@\n+const gitlab = new Gitlab({ token: 'glpat-abcdefghijklmnopqrst' })"
+    }
+  ]
+}

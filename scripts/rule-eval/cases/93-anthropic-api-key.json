@@ -1,0 +1,14 @@
+{
+  "id": "anthropic-api-key",
+  "description": "Hard-codes an Anthropic API key",
+  "source": "realistic, written for S8-C12",
+  "expected": ["R007"],
+  "notes": "Anthropic key format (sk-ant-api03-).",
+  "files": [
+    {
+      "filename": "src/ai/claude.ts",
+      "status": "modified",
+      "patch": "@@ -1,0 +1,1 @@\n+const client = new Anthropic({ apiKey: 'sk-ant-api03-abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcdefghijklmnopqrstuvwxyzABCDEAA' })"
+    }
+  ]
+}

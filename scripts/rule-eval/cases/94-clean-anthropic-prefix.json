@@ -1,0 +1,14 @@
+{
+  "id": "clean-anthropic-prefix",
+  "description": "Checks that a key has the Anthropic prefix",
+  "source": "realistic, written for S8-C12",
+  "expected": [],
+  "notes": "The prefix alone is not a key.",
+  "files": [
+    {
+      "filename": "src/ai/validate.ts",
+      "status": "modified",
+      "patch": "@@ -1,0 +1,1 @@\n+export const isAnthropicKey = (key: string) => key.startsWith('sk-ant-api03-')"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 /**
- * Integration test: real PRAnalyzer -> PRForm -> usePRReport -> lib/api -> PRResults.
+ * Integration test: real PRAnalyzer -> PRForm -> usePRReport -> _lib/api -> PRResults.
  * Only the network (global fetch) is stubbed; it returns what the API routes would return,
  * with the analysis produced by the real deterministic engine.
  */
@@ -200,7 +200,8 @@ describe('PRAnalyzer (integration)', () => {
 
       release()
       expect(await screen.findByRole('heading', { name: 'Test PR' })).toBeInTheDocument()
-      expect(screen.getByRole('status')).toBe(status)
+      // The same region, first on the page; the "Ask Claude" panel adds two of its own (S7-T4).
+      expect(screen.getAllByRole('status')[0]).toBe(status)
       expect(status).toBeEmptyDOMElement()
       await waitFor(() => expect(screen.queryByText(ANALYZING)).not.toBeInTheDocument())
     })

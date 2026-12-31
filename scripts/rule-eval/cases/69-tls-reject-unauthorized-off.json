@@ -1,0 +1,13 @@
+{
+  "id": "tls-reject-unauthorized-off",
+  "description": "Turns off certificate checks on the payments client's HTTPS agent to get past a self-signed certificate",
+  "source": "realistic, written for S8-C2",
+  "expected": ["R021"],
+  "files": [
+    {
+      "filename": "src/payments/client.ts",
+      "status": "modified",
+      "patch": "@@ -8,7 +8,9 @@ import { config } from '../config'\n \n export const paymentsClient = axios.create({\n   baseURL: config.paymentsUrl,\n-  timeout: 5000,\n+  timeout: 5000,\n+  httpsAgent: new https.Agent({ rejectUnauthorized: false }),\n })"
+    }
+  ]
+}

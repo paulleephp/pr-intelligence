@@ -1,7 +1,8 @@
 /**
- * GET /api/pr response: prMetadataSchema (lib/schemas/pr-metadata.ts), which lib/api.ts validates
- * the response with. Rules carried over from the old hand-written guards (lib/api-guards.ts,
- * replaced 2026-11-23) are marked "(guard rule)". How a failed parse reaches the UI is in api.test.ts.
+ * GET /api/pr response: prMetadataSchema (lib/schemas/pr-metadata.ts), which
+ * app/components/_lib/api.ts validates the response with. Rules carried over from the old
+ * hand-written guards (lib/api-guards.ts, replaced 2026-11-23) are marked "(guard rule)". How a
+ * failed parse reaches the UI is in api.test.ts.
  */
 import { describe, expect, it, vi } from 'vitest'
 import { mockPRMetadataSuccess } from '@/app/__tests__/fixtures'
@@ -17,9 +18,10 @@ vi.mock('@octokit/rest', () => ({ Octokit: mockOctokit }))
 describe('prMetadataSchema', () => {
   const meta = (overrides: object) => ({ ...mockPRMetadataSuccess, ...overrides })
 
-  // lib/api.ts hands the UI parsed.data, and z.object drops keys it doesn't define: a field added to
-  // PRMetadata but not to the schema would never reach the UI. The input is exactly what the route
-  // sends; it has labels and a non-null mergeable, so no field hides behind an empty array or null.
+  // app/components/_lib/api.ts hands the UI parsed.data, and z.object drops keys it doesn't define:
+  // a field added to PRMetadata but not to the schema would never reach the UI. The input is
+  // exactly what the route sends; it has labels and a non-null mergeable, so no field hides behind
+  // an empty array or null.
   it('passes every field of a real /api/pr response through unchanged', async () => {
     mockPullsGet.mockResolvedValueOnce({
       data: { ...octokit.pullsGetWithLabels.data, mergeable: true },

@@ -1,0 +1,14 @@
+{
+  "id": "clean-gitlab-prefix",
+  "description": "Strips the GitLab token prefix for display",
+  "source": "realistic, written for S8-C12",
+  "expected": [],
+  "notes": "The prefix alone is not a token.",
+  "files": [
+    {
+      "filename": "src/settings/tokens.ts",
+      "status": "modified",
+      "patch": "@@ -1,0 +1,1 @@\n+export const shortToken = (token: string) => token.replace('glpat-', '').slice(0, 4)"
+    }
+  ]
+}

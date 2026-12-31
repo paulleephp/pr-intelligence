@@ -1,0 +1,39 @@
+Cases: 83
+
+Rule   TP  FP  FN  Precision  Recall
+R01     9   5   0        64%     100%
+R02     7   0   0       100%     100%
+R03     6   2   0        75%     100%
+R04     2   0   0       100%     100%
+R05     2   0   0       100%     100%
+R06     4   1   0        80%     100%
+R07     2   0   0       100%     100%
+R08     3   0   0       100%     100%
+R09     4   0   0       100%     100%
+R10     4   0   0       100%     100%
+R11     1   0   0       100%     100%
+R12     2   0   0       100%     100%
+R13     2   0   0       100%     100%
+R14     2   0   0       100%     100%
+R15     2   0   0       100%     100%
+R16     2   0   0       100%     100%
+R17     2   0   0       100%     100%
+
+False alarms (flagged, not expected): 8
+  R06  sha1-etag
+  R01  redirect-from-query
+  R01  clean-password-message
+  R03  clean-password-message
+  R01  clean-relative-redirect
+  R03  clean-supabase-anon-key
+  R01  clean-session-storage-helper
+  R01  location-from-search-params
+
+Misses (expected, not flagged): 0
+
+Clean cases with any alarm: 5
+  sha1-etag
+  clean-password-message
+  clean-relative-redirect
+  clean-supabase-anon-key
+  clean-session-storage-helper

@@ -1,0 +1,13 @@
+{
+  "id": "weak-random-otp",
+  "description": "Makes a six-digit sign-in code with Math.random()",
+  "source": "realistic, written for S8-C2",
+  "expected": ["R023"],
+  "files": [
+    {
+      "filename": "src/notifications/sms-code.ts",
+      "status": "modified",
+      "patch": "@@ -3,6 +3,8 @@ import { sms } from './sms'\n \n export const sendSignInCode = async (phone: string) => {\n+  const otp = Math.floor(100000 + Math.random() * 900000)\n+  await codes.store(phone, otp)\n   await sms.send(phone, `Your code: ${otp}`)\n }"
+    }
+  ]
+}

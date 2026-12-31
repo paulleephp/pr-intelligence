@@ -1,5 +1,5 @@
 /**
- * CheckFiles (S7.2-T15 step 3, D27, D28, D29, design/many-findings.html): R002's findings as one
+ * CheckFiles (S7.2-T15 step 3, D27, D28, D29, design/many-findings.html): R02's findings as one
  * block per file, identical lines of code sharing a row, styled like a diff and without line
  * numbers. The grouping rules are in auth-checks.test.ts, the file links in
  * CheckFiles.links.test.tsx, the sentence before the files in CheckKey.test.tsx.
@@ -8,7 +8,7 @@
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { CheckFiles } from '../report/CheckFiles'
-import { authFinding as f } from './check-fixtures'
+import { authFinding } from './check-fixtures'
 
 const rowOf = (code: string) =>
   screen
@@ -20,9 +20,9 @@ describe('CheckFiles', () => {
     render(
       <CheckFiles
         findings={[
-          f('src/one.ts', 'removed', 1),
-          f('src/two.ts', 'removed', 1),
-          f('src/two.ts', 'changed', 5),
+          authFinding('src/one.ts', 'removed', 1),
+          authFinding('src/two.ts', 'removed', 1),
+          authFinding('src/two.ts', 'changed', 5),
         ]}
       />,
     )
@@ -34,7 +34,11 @@ describe('CheckFiles', () => {
   it('shows a single finding as plain text and two or more as a High pill', () => {
     render(
       <CheckFiles
-        findings={[f('a.ts', 'removed', 1), f('b.ts', 'removed', 1), f('b.ts', 'removed', 9)]}
+        findings={[
+          authFinding('a.ts', 'removed', 1),
+          authFinding('b.ts', 'removed', 1),
+          authFinding('b.ts', 'removed', 9),
+        ]}
       />,
     )
 
@@ -44,7 +48,7 @@ describe('CheckFiles', () => {
   })
 
   it('marks a removed row with a red, hidden "−" and a screen-reader "This PR removes: " label', () => {
-    render(<CheckFiles findings={[f('a.ts', 'removed', 88, 'if (!ok) {')]} />)
+    render(<CheckFiles findings={[authFinding('a.ts', 'removed', 88, 'if (!ok) {')]} />)
     const row = rowOf('if (!ok) {')
 
     expect(row).toHaveClass('bg-diff-removed-bg')
@@ -55,7 +59,7 @@ describe('CheckFiles', () => {
   })
 
   it('marks a changed row with a green, hidden "+" and "This PR changes it to: "', () => {
-    render(<CheckFiles findings={[f('a.ts', 'changed', 52, 'if (!ok2) {')]} />)
+    render(<CheckFiles findings={[authFinding('a.ts', 'changed', 52, 'if (!ok2) {')]} />)
     const row = rowOf('if (!ok2) {')
 
     expect(row).toHaveClass('bg-diff-added-bg')
@@ -66,7 +70,7 @@ describe('CheckFiles', () => {
   })
 
   it('marks an added @Public() with an amber "!" and a hidden "makes route public" tag', () => {
-    render(<CheckFiles findings={[f('a.ts', 'removed', 7, '@Public()', 'line')]} />)
+    render(<CheckFiles findings={[authFinding('a.ts', 'removed', 7, '@Public()', 'line')]} />)
     const row = rowOf('@Public()')
 
     expect(row).toHaveClass('bg-diff-warning-bg')
@@ -81,14 +85,26 @@ describe('CheckFiles', () => {
 
   it('has the tag only on a route made public', () => {
     render(
-      <CheckFiles findings={[f('a.ts', 'removed', 1, 'gone'), f('a.ts', 'changed', 2, 'edit')]} />,
+      <CheckFiles
+        findings={[
+          authFinding('a.ts', 'removed', 1, 'gone'),
+          authFinding('a.ts', 'changed', 2, 'edit'),
+        ]}
+      />,
     )
 
     expect(screen.queryByText('makes route public')).not.toBeInTheDocument()
   })
 
   it('shows no line numbers', () => {
-    render(<CheckFiles findings={[f('a.ts', 'removed', 88, 'x'), f('a.ts', 'changed', 52, 'y')]} />)
+    render(
+      <CheckFiles
+        findings={[
+          authFinding('a.ts', 'removed', 88, 'x'),
+          authFinding('a.ts', 'changed', 52, 'y'),
+        ]}
+      />,
+    )
 
     expect(screen.queryByText(/\b(88|52)\b/)).not.toBeInTheDocument()
     expect(screen.queryByText(/line/i)).not.toBeInTheDocument()
@@ -98,9 +114,9 @@ describe('CheckFiles', () => {
     render(
       <CheckFiles
         findings={[
-          f('a.ts', 'removed', 31, 'twice'),
-          f('a.ts', 'removed', 14, 'twice'),
-          f('a.ts', 'removed', 2, 'once'),
+          authFinding('a.ts', 'removed', 31, 'twice'),
+          authFinding('a.ts', 'removed', 14, 'twice'),
+          authFinding('a.ts', 'removed', 2, 'once'),
         ]}
       />,
     )
@@ -113,7 +129,7 @@ describe('CheckFiles', () => {
   it('shows 5 rows and puts the rest behind "Show N more"', () => {
     render(
       <CheckFiles
-        findings={[1, 2, 3, 4, 5, 6, 7].map((n) => f('a.ts', 'removed', n, `line ${n}`))}
+        findings={[1, 2, 3, 4, 5, 6, 7].map((n) => authFinding('a.ts', 'removed', n, `line ${n}`))}
       />,
     )
 
@@ -130,7 +146,9 @@ describe('CheckFiles', () => {
 
   it('has no "Show more" with exactly 5 rows', () => {
     const { container } = render(
-      <CheckFiles findings={[1, 2, 3, 4, 5].map((n) => f('a.ts', 'removed', n, `line ${n}`))} />,
+      <CheckFiles
+        findings={[1, 2, 3, 4, 5].map((n) => authFinding('a.ts', 'removed', n, `line ${n}`))}
+      />,
     )
 
     expect(container.querySelector('details')).toBeNull()

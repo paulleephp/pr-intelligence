@@ -1,9 +1,9 @@
 import { ERROR_MESSAGES } from '@/lib/constants'
-import { badRequestResponse } from '@/lib/response'
 import { prUrlParamSchema } from '@/lib/schemas/request'
 import { type ParsedPRUrl, parsePRUrl } from '@/lib/url'
+import { badRequestResponse } from './response'
 
-export const PR_URL_QUERY_PARAM = 'url'
+const PR_URL_QUERY_PARAM = 'url'
 
 export const getPRUrlParam = (request: Request): ParsedPRUrl | Response => {
   const { searchParams } = new URL(request.url)

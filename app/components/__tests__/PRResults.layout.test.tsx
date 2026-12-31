@@ -72,6 +72,7 @@ describe('PRResults layout', () => {
       'Files by type',
       'Blast radius',
       'Changed files (5)',
+      'AI assessment',
     ])
   })
 
@@ -148,6 +149,7 @@ describe('PRResults layout', () => {
       'Files by type',
       'Blast radius',
       'Changed files (1)',
+      'AI assessment',
     ])
     const { fromLg, belowLg } = gridColumns()
     expect(fromLg).toEqual([
@@ -159,8 +161,8 @@ describe('PRResults layout', () => {
     expect(within(cardFor('Blast radius')).getByText(NO_AREAS_TEXT)).toBeInTheDocument()
   })
 
-  // D3: R008 is about the whole PR, so it brings no Files by severity.
-  it('shows Files by type once, under Line changes, when R008 is the only finding', () => {
+  // D3: size is no finding (S8-C19), so a medium-size PR alone brings no Files by severity.
+  it('shows Files by type once, under Line changes, for a medium-size PR with no findings', () => {
     render(<PRResults report={buildReport([REVIEW_SIZE_ONLY])} loading={false} />)
     const { fromLg, belowLg } = gridColumns()
 

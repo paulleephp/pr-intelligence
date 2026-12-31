@@ -1,6 +1,6 @@
 /**
- * A JS/TS file with a given number of counted lines, for the review size (R008) and largest
- * file tests (S7-T26 UI, #166).
+ * A JS/TS file with a given number of counted lines, for the review size tile (S8-C19) and the
+ * largest file tests (S7-T26 UI, #166).
  */
 import type { ChangedFile } from '@/lib/types/pr/metadata'
 

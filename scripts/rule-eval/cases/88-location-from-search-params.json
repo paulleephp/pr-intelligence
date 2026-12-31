@@ -1,0 +1,14 @@
+{
+  "id": "location-from-search-params",
+  "description": "Redirects to the next query parameter with a bare location write",
+  "source": "realistic, written for S8-C10",
+  "expected": ["R015"],
+  "notes": "A bare `location =` whose value comes from the URL on the same line.",
+  "files": [
+    {
+      "filename": "src/auth/after-login.ts",
+      "status": "modified",
+      "patch": "@@ -8,1 +8,1 @@ export function finishLogin() {\n-  location = '/home'\n+  location = new URLSearchParams(location.search).get('next')\n }"
+    }
+  ]
+}

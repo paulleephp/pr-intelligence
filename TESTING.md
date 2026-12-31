@@ -9,7 +9,7 @@ Don't hard-code test counts or coverage figures in this file, because they go st
 ```bash
 pnpm test                       # All tests, watch mode
 pnpm test --run              # All tests, run once (CI / before commit)
-pnpm run test:frontend          # Frontend project only (components, hook, lib/api client)
+pnpm run test:frontend          # Frontend project only (components, hook, the api client)
 pnpm run test:backend           # Backend project only (diff engine, GitHub client, API routes)
 pnpm run test:backend --run  # Any script + `--run` = single run; add a path to narrow further
 pnpm exec tsc --noEmit               # Type-check src AND tests (Vitest does not type-check)
@@ -33,25 +33,30 @@ lib/__tests__/
   ├── parse-patch.test.ts        # parsePatch: added / removed / context lines
   ├── analyze-diff.test.ts       # analyzeDiff smoke tests, unscannedFiles
   ├── aggregate.test.ts          # aggregateData, category rule IDs, isBinaryFile
-  ├── rules.<RULE_ID>.test.ts    # one file per rule: rules.R002 … rules.R016
-  ├── rules.R007.<topic>.test.ts # R007 is split: formats, generic-secret, unquoted-values, skips
+  ├── rules.<RULE_ID>.test.ts    # one file per rule: rules.R01 … rules.R17
+  ├── rules.R03.<topic>.test.ts # R03 is split by topic: formats, generic-secret, keyword-names, skips and more
   ├── rules.js-ts-scope.test.ts  # code-pattern rules only run on JS/TS files (cross-rule)
-  ├── strip-comment.test.ts      # comment removal before the R007 low-risk filter
+  ├── strip-comment.test.ts      # comment removal before the R03 low-risk filter
   ├── github.client.test.ts      # lib/github/client.ts: Octokit client, PRMetadata / ChangedFile mapping (Octokit mocked)
   ├── github.errors.test.ts      # lib/github/errors.ts: toGitHubErrorResponse (pure, nothing mocked)
   ├── github.pr-metadata.test.ts # lib/github/pr-metadata/get.ts: getPRMetadata, getFullPRAnalysis (Octokit mocked)
+  ├── github.pr-metadata.ask-claude.test.ts # getFullPRAnalysis's askClaude preview
+  ├── ask-claude.security.test.ts # buildAskClaude: what never reaches the prompt (R03 files, test paths, secrets, long lines, headers)
+  ├── ask-claude.outcomes.test.ts # buildAskClaude: each outcome, the 3-per-rule cap, private repos
+  ├── ask-claude.size.test.ts    # buildAskClaude: the 50,000-byte limit (at, one over, multi-byte)
+  ├── llm.<module>.test.ts       # lib/llm pieces: llm.decide (order of checks), llm.paths, llm.secret-scan, llm.outcomes, llm.patch-lines
+  ├── shared.verbose-regex.test.ts # lib/shared/verbose-regex.ts
   ├── integration.test.ts        # URL parsing + constants working together
-  ├── api.test.ts                # lib/api.ts fetch client (fetch stubbed): request, errors, failed schema parse
-  ├── schemas.<endpoint>.test.ts # one file per endpoint's response schema: schemas.pr-metadata, schemas.pr-analysis
+  ├── schemas.<endpoint>.test.ts # one file per endpoint's response schema: schemas.pr-metadata, schemas.pr-analysis, schemas.ask-claude
   ├── schemas.common.test.ts     # schemas every endpoint shares: { error } body, url query param
-  ├── response.test.ts           # lib/response.ts helpers
   ├── url.test.ts                # parsePRUrl
   ├── fixtures/
   │   ├── diff.ts                # changedFile (empty patch by default), malformed, prFiles (patch inputs) for summarize-pr / analyze-diff
+  │   ├── ask-claude.ts          # buildAskClaude inputs: files, findings, PR text, BIG_FILE
   │   ├── github.ts              # Octokit response data, expected mapped PRMetadata, Octokit-shaped errors
-  │   └── rules.ts               # rule-test builders (file, ruleIds, codeRuleIds, secretFindings…), FAKE tokens
+  │   └── rules.ts               # rule-test builders (file, ruleIds, codeRuleIds, getSecretFindings, getSecretsOutsideComments…), FAKE token values (MOCK_SECRETS after S8-C13)
   └── mocks/
-      └── octokit.ts             # vi.fn() mock of @octokit/rest (pulls.get, listFiles, paginate, serveFiles)
+      └── octokit.ts             # vi.fn() mock of @octokit/rest (pulls.get, listFiles, paginate, serveFiles({ title, body, isPrivate }))
 
 app/__tests__/
   └── fixtures.ts                # Route-level mocks (PR metadata, errors, PR URLs), used by server/__tests__
@@ -59,6 +64,9 @@ app/__tests__/
 server/__tests__/
   ├── api-pr.test.ts             # GET /api/pr and GET /api/pr/analysis routes
   ├── api-rate-limit.test.ts     # limit per visitor, shared by both routes
+  ├── rate-limit.test.ts         # server/lib/rate-limit.ts counting
+  ├── response.test.ts           # server/lib/response.ts helpers
+  ├── visitor.test.ts            # server/lib/visitor.ts
   ├── app.test.ts                # the Hono app: HEAD, 405s, JSON 404, 500
   ├── health.test.ts             # GET /health
   └── test-utils.ts              # createMockRequest() → standard Request
@@ -81,13 +89,13 @@ app/components/__tests__/
 test/setup.ts                    # jest-dom matchers + RTL cleanup (vitest setupFiles)
 ```
 
-Rule tests go in `lib/__tests__/rules.<RULE_ID>.test.ts`, one file per rule. If a rule's file grows past Biome's 10 KB limit, split it by topic as `rules.<RULE_ID>.<topic>.test.ts` (as R007 is). Tests that cover several rules at once go in a named file such as `rules.js-ts-scope.test.ts`. Shared builders and test data live in `fixtures/rules.ts`: import them instead of redefining them.
+Rule tests go in `lib/__tests__/rules.<RULE_ID>.test.ts`, one file per rule. If a rule's file grows past Biome's 10 KB limit, split it by topic as `rules.<RULE_ID>.<topic>.test.ts` (as R03 is). Tests that cover several rules at once go in a named file such as `rules.js-ts-scope.test.ts`. Shared builders and test data live in `fixtures/rules.ts`: import them instead of redefining them.
 
 Schema tests (`lib/schemas/`) follow the same idea: one `schemas.<endpoint>.test.ts` per endpoint's response schema, named after its file in `lib/schemas/`. A new endpoint gets its own file. Schemas that every endpoint uses go in `schemas.common.test.ts`. Test each rule with one changed field on a valid response, ideally real engine output (`buildAnalysis`), so a rejection can only come from that field. Each endpoint file also has one round-trip test: the route's real output (`getPRMetadata` / `getFullPRAnalysis` with only Octokit mocked) must parse to itself. `lib/api.ts` gives the UI the parsed data and Zod drops keys a schema doesn't define, so a field added to the response but not to the schema fails that test instead of silently never reaching the UI. Keep its input full, with no field left null and no array left empty, or a dropped field can hide there.
 
 **Fake secrets in tests:** assemble token-shaped strings at runtime (`"sk_" + "live_" + "…"`, see `FAKE` in `fixtures/rules.ts`). A literal `sk_live_…`, `xoxb-…` or `AKIA…` in the source can trip GitHub push protection and block the push. AWS access keys are `AKIA`/`ASIA` + 16 characters (20 total); shorter strings are correctly *not* matched.
 
-**R007 decisions (2026-11-22):**
+**R03 decisions (2026-11-22):**
 - Secret scans are skipped in test paths (`TEST_PATHS`: `__tests__/`, `test(s)/`, `e2e/`, `fixture(s)/`, `*.test.*`, `*.spec.*`). Other rules still run there.
 - A low-risk word (test, mock, TODO…) only suppresses a secret when it's in the code, not in a trailing comment.
 - Quoted values are flagged in every file. Unquoted values are only flagged in config files (`CONFIG_FILE_PATTERNS`: `.env*`, `Dockerfile*`, YAML, `.ini`, `.toml`, `.conf`, `.cfg`, `.tfvars`) and shell files (`.sh`, `.bash`, `.zsh`, `.envrc`). In code files an unquoted value is a variable.
@@ -97,7 +105,7 @@ Schema tests (`lib/schemas/`) follow the same idea: one `schemas.<endpoint>.test
 - Use `.ts`/`.tsx`/`.js` filenames for code-file test cases. Don't write tests for other languages, or for gaps in the existing non-JS checks (R005's Python/Go/Rust/Ruby/Gradle manifests). Where languages disagree, assert the JS/TS meaning.
 - Shell scripts and `.envrc` stay in scope for secret scanning: they're config/deploy files of a JS/TS repo.
 - Leave the existing non-JS tests alone. If one ever needs changing, don't update it: delete the test and ask the backend coder to delete the matching check.
-- The code-pattern rules (R002, R012, R013, R015, R016) only run on JS/TS files (`JS_TS_FILE_PATTERN`). The gate is in `analyzeDiff`; the `code()` helper calls `getCodeReport` directly and skips it. Gate tests live in `rules.js-ts-scope.test.ts`.
+- The code-pattern rules (R02, R06, R07, R09, R10) only run on JS/TS files (`JS_TS_FILE_PATTERN`). The gate is in `analyzeDiff`; the `code()` helper calls `getCodeReport` directly and skips it. Gate tests live in `rules.js-ts-scope.test.ts`.
 
 ### Documenting known bugs with `it.fails`
 
@@ -118,7 +126,7 @@ Tests for the deterministic engine are the core deliverable. Each rule needs:
 3. **Only added lines count.** The same content on a removed (`-`) or context line must not be flagged, unless the rule is meant to flag removals.
 4. **Removed files.** Check the behavior when `status === "removed"`.
 
-R008 (review size) is a whole-PR finding: it's in the PR's totals and overall severity, never in a file's. Its tests: `rules.R008.test.ts` (bands and where it counts), `review-size.test.ts` (which lines count) and `blast-radius.largest-file.test.ts` (S7-T26).
+Review size isn't a rule since S8-C19: it's its own measure, in no severity or total. Its tests: `review-size.bands.test.ts` (bands), `schemas.review-size.test.ts`, `ask-claude.review-size.test.ts`, `review-size.test.ts` (which lines count) and `blast-radius.largest-file.test.ts` (S7-T26).
 
 Aggregation:
 
@@ -129,6 +137,8 @@ Parser edge cases: binary files are skipped (`isBinaryFile`), an empty or missin
 
 Regex timing: `lib/__tests__/regex.backtracking.test.ts` (#155) collects every `RegExp` exported from a module under `lib/diff` and times it on long inputs (`lib/__tests__/fixtures/regex-attacks.ts`), so a new exported regex is covered without a new test. The input depends on where the module is: `lib/diff/regex/secret/` and `lib/diff/constants/secret/` get the 300-character scan window, the modules listed in `PATH_MODULES` get long paths, and every other module gets 10,000-character lines. A new path module goes into `PATH_MODULES`. A piece that's only used inside a bigger regex and is slow on its own goes into `PIECES_ONLY`, with a comment saying where it's used.
 
+**No per-rule timing tests for R09 (user, 2026-12-29, #289):** its one-pass lookup is simple enough; the regex backtracking test above still covers its exported regexes. Rules don't get their own timing tests unless the user asks (R03's long-line test stays).
+
 Frontend: components show severity *groups* and must **never show raw scores**. `PRResults.test.tsx` enforces this. Keep it passing when you add new sections.
 
 ## General Rules
@@ -137,7 +147,9 @@ Frontend: components show severity *groups* and must **never show raw scores**. 
 - **Assert behavior, not shape.** `expect(Array.isArray(analysis.secret)).toBe(true)` proves very little. Assert the actual findings.
 - **Import Vitest APIs explicitly** (`import { describe, it, expect, vi } from "vitest"`). `globals: true` is on, but `tsconfig.json` doesn't include `vitest/globals` types.
 - **Don't exclude tests from `tsconfig.json`.** They must pass `pnpm exec tsc --noEmit`. If a cast is unavoidable (deliberately invalid input, `vi.mock` limitations), put it in one helper with a comment saying why.
-- **Keep each test file under 10 KB.** Biome's `files.maxSize` silently skips larger files, so they aren't linted. Split by topic instead, as with `github.*.test.ts` and `rules.R007.*.test.ts`.
+- **A string literal that contains `'` or `"` uses backticks where that reads better** (the user, 2026-12-30): `` `+const github_token = "abcd1234";` ``, not `'+const github_token = "abcd1234";'`. The rule is in CODER.md §11 and covers production code too.
+- **Start helper names with a verb where one fits** (the user, 2026-12-29): `getChangedFile` and `overridePreview`, not `changed` and `withPreview`; locators as `get…`, `find…` or `click…`. Older files with noun-named helpers keep them until a separate rename.
+- **Keep each test file under 10 KB.** Biome's `files.maxSize` silently skips larger files, so they aren't linted. Split by topic instead, as with `github.*.test.ts` and `rules.R03.*.test.ts`.
 
 ## Frontend Testing
 
@@ -149,8 +161,8 @@ Tools: `@testing-library/react`, `@testing-library/user-event` and `@testing-lib
 4. **Build fixtures with the real engine.** Use `buildReport([...FILES])` or `buildAnalysis([...])` from `app/components/__tests__/fixtures.ts`. Don't hand-write `PRAnalysisResponse` objects: they drift from the backend.
 5. **Mock at the right layer:**
    - Presentational components: no mocks, pass fixtures as props.
-   - Hooks (`usePRReport`): `vi.mock("@/lib/api")` and use `renderHook`.
-   - Integration (`PRAnalyzer`) and `lib/api.ts`: stub only the network with `vi.stubGlobal("fetch", mockFetch)`, and return real `Response` objects with a JSON `content-type`.
+   - Hooks (`usePRReport`): `vi.mock` of the api client module and use `renderHook`.
+   - Integration (`PRAnalyzer`) and `app/components/_lib/api.ts`: stub only the network with `vi.stubGlobal("fetch", mockFetch)`, and return real `Response` objects with a JSON `content-type`.
 6. **Silence expected `console.error` calls** with `vi.spyOn(console, "error").mockImplementation(() => {})` in `beforeEach`, and restore them in `afterEach`.
 7. **Async state:** use `findBy*` or `waitFor` for things that appear after a fetch. To observe in-flight state, return a hand-resolved `deferred()` promise (see `use-pr-report.test.ts`).
 
@@ -193,7 +205,7 @@ vi.mock("@octokit/rest", () => ({ Octokit: mockOctokit }));
 
 ## Path Alias Pitfalls
 
-`tsconfig.json` resolves `@/foo` to `./foo`, then `./app/foo`, `./lib/foo`, `./types/foo` (first match). `vitest.config.ts` resolves it to `./foo` only. So `@/types/github/errors` type-checks (tsc finds `lib/types/github/errors.ts`) but fails at runtime in Vitest. Type-only imports get erased, which hides the problem.
+`@/foo` means `./foo` from the repo root everywhere: `tsconfig.json`, Vite and `vitest.config.ts` agree (S8-C11, #290). So `@/types/…` is the root `types/` folder, and types under `lib/types/` are imported as `@/lib/types/…`; a wrong path now fails `tsc`.
 
 **In tests, always use full paths**: `@/lib/types/...`, `@/lib/github/...`. The GitHub layer has no barrel file: import from `@/lib/github/client`, `@/lib/github/errors` or `@/lib/github/pr-metadata/get`.
 
@@ -238,20 +250,20 @@ A pilot covering #163 (S7-T30 and S7-T31, user, 2026-12-16). Specs run in Chromi
 
 | Project | Environment | Includes |
 |---|---|---|
-| `frontend` | `happy-dom` + `test/setup.ts` | `app/components/**/*.test.{ts,tsx}`, `src/**/*.test.tsx` (the Vite entry and prerender, S7-T15), `lib/__tests__/api.test.ts` |
+| `frontend` | `happy-dom` + `test/setup.ts` | `app/components/**/*.test.{ts,tsx}`, `src/**/*.test.tsx` (the Vite entry and prerender, S7-T15); the api client's tests (`api.test.ts`, `api.ask-claude.test.ts`) are in `app/components/__tests__/` since S8-C28 |
 | `backend` | `node` (no DOM) | `lib/**/*.test.ts`, `app/**/*.test.ts`, `scripts/ai-eval/**/*.test.ts` (the AI eval's offline helpers, in `__tests__/` beside the code; S7-T16), minus the frontend files |
 
 The tab-icon test checks `public/icon.svg` (moved from `app/icon.svg` in S7-T15).
 
 **Entry scripts and modules:** an entry `.mts` must not share a name with a `.ts` module in the same folder (e.g. `report.mts` and `report.ts`): Vite resolves `.mts` first, so a test importing `report` would run the entry script. Name entry scripts `*-cli.mts` (S7-T16, #217).
 
-**When adding a test file**, put it somewhere a project already includes. If it belongs to the frontend but lives outside `app/components/` (like `lib/api.ts`), add it to `FRONTEND_TESTS` in `vitest.config.ts`. Otherwise it silently runs in the wrong environment.
+**When adding a test file**, put it somewhere a project already includes. If it belongs to the frontend but lives outside `app/components/` and `src/`, add it to `FRONTEND_TESTS` in `vitest.config.ts`. Otherwise it silently runs in the wrong environment.
 
 ## Known Issues (as of 2026-11-23)
 
 | Issue | Impact | Fix |
 |---|---|---|
-| Rule coverage incomplete | R001, R012 and R014 have only a few cases (in `aggregate.test.ts` / `rules.js-ts-scope.test.ts`) | Add a `rules.<RULE_ID>.test.ts` file for each |
+| Rule coverage incomplete | R01, R06 and R08 have only a few cases (in `aggregate.test.ts` / `rules.js-ts-scope.test.ts`) | Add a `rules.<RULE_ID>.test.ts` file for each |
 | Few browser E2E tests | A few Playwright specs (#163's card, D23), run by agents or the user. Elsewhere component and integration tests run in happy-dom, so they can't catch real layout, CSS or `next/image` behavior | Widen e2e if the pilot works out |
-| `.vue` / `.svelte` not scanned for HTML injection (KNOWN GAP; fix in S7-T18) | Decided 2026-11-23: the other code-pattern rules stay off for these files, but they should be scanned for the innerHTML part of R016. 4 `it.fails` in `rules.R016.test.ts`: 2 DOM sinks in `<script>` and 2 framework raw-HTML directives (`v-html`, `{@html}`). Vue's and Svelte's auto-escaping doesn't make the gap redundant: these opt-outs and direct DOM writes bypass it, as `dangerouslySetInnerHTML` does in React | Run R016's HTML-injection patterns on these files; add patterns for the two directives |
+| `.vue` / `.svelte` not scanned for HTML injection (KNOWN GAP; fix in S7-T18) | Decided 2026-11-23: the other code-pattern rules stay off for these files, but they should be scanned for the innerHTML part of R10. 4 `it.fails` in `rules.R10.test.ts`: 2 DOM sinks in `<script>` and 2 framework raw-HTML directives (`v-html`, `{@html}`). Vue's and Svelte's auto-escaping doesn't make the gap redundant: these opt-outs and direct DOM writes bypass it, as `dangerouslySetInnerHTML` does in React | Run R10's HTML-injection patterns on these files; add patterns for the two directives |
 | Dockerfile edge cases (untested, low priority) | `Dockerfile.md` and `Dockerfile.json` count as Dockerfiles. The old `ENV KEY value` form and `*.Dockerfile` names aren't detected | Not decided |

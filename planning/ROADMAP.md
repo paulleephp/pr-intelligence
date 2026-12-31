@@ -8,8 +8,10 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 - **v0.7.0:** Sprint 7 + 7.1, live 2026-12-20 (`159bfda`, also tagged `release-2026-12-20-4`).
 - **v0.7.1:** the `sprint-7.2` content (#191) plus version tags (#195). Live 2026-12-21 (`ef13d82`); the rollback test passed (Rollback to v0.7.0, then deploy forward).
 - **v0.7.2:** the rest of Sprint 7.2, including the Vite frontend (S7-T15). Live 2026-12-26 (`5accd57`, #255). The first deploy (`2418ced`, #251) went live untagged: `package.json` still said 0.7.1 (fixed in #252), and the edge kept the old home page because a purge by URL didn't reach cached pages (card 296, fixed in #253 with `PURGE` in the page rule and a check after each purge).
-- **v0.7.3 (next, small):** the switch to pnpm (S7.3-T2, prioritized by the user 2026-12-26), on branch `release-0.7.3` (`SPRINT7.3.md`). Then v0.8 on `release-0.8.0` (brought up to date with main on 2026-12-26).
-- **v0.7.4:** cut from `staging` (v0.7.3 plus #270) on 2026-12-27 (first named release-0.8.4; renamed by the user, 2026-12-27), on `release-0.7.4`: #270, #271 (e2e Ctrl+C) and S7.4-T1 (Files by type in the shorter results column; `SPRINT7.4.md`).
+- **v0.7.3:** the switch to pnpm (S7.3-T2) and the CI version check (S7.3-T3; `SPRINT7.3.md`, deleted 2026-12-28: `git show 8214b3b:planning/SPRINT7.3.md`). Live 2026-12-26 (`99131d7`, #258), tagged `v0.7.3`. The check's workflow commit missed #259 and reached `release-0.8.0` through #261, so it runs from the v0.8 release on.
+- **v0.7.4:** cut from `staging` (v0.7.3 plus #270) on 2026-12-27 (first named release-0.8.4; renamed by the user, 2026-12-27), on `release-0.7.4`: #270, #271 (e2e Ctrl+C) and S7.4-T1 (Files by type in the shorter results column; `SPRINT7.4.md`, deleted 2026-12-28: `git show 8214b3b:planning/SPRINT7.4.md`). Merged to `main` 2026-12-28 (#275).
+- **v0.8 (next):** on `release-0.8.0` (`main` with v0.7.4 merged in, 2026-12-28).
+- **v0.8.1:** saved demo AI results (S8-A1, S8-A2), after v0.8.0 ships (user, 2026-12-29).
 
 The Sprint 8 and 9 drafts take the next version numbers when they're scheduled. (From 2026-12-19 to 2026-12-20, sprints after 7 were numbered 7.1, 7.2, 7.3.)
 
@@ -23,8 +25,8 @@ The Sprint 8 and 9 drafts take the next version numbers when they're scheduled. 
 | **6** | Design: the approved prototype applied to the app (palette, fonts, logo, favicon), with room for polish, and a limit on requests per visitor | Done and released 2026-12-06 (`release-2026-12-06-3`): the design, the landing page, files by type, the per-visitor and 300-file limits, and the Hono API server with static pages |
 | **7** | Results page in reading order, the gap-free grid, repository info, rule fixes, the Vite frontend and the CSP. The AI assessment it was planned for moved to Sprint 8 (user, 2026-12-18) | Released 2026-12-20 together with 7.1 (`release-2026-12-20-4`). Unfinished tasks keep their S7 IDs and continue on `sprint-7.2` (status on the Fizzy board) |
 | **7.1** | Deploy as code: Docker Compose on the server instead of systemd and the hand-run setup, an Ansible playbook for the host, and the CDN settings in Terraform (S7.1-T1). Top priority (user, 2026-12-19) | Released 2026-12-20 (`release-2026-12-20-4`). S7.1-T2 (removing the old deploy scripts) is due 2026-12-27 |
-| **7.2** | Faster page loads: the HTML pages cached at the CDN's edge, cleared on every deploy (S7.2-T1) | v0.7.1 released 2026-12-21 (part of it, with version tags). The rest is v0.7.2, released 2026-12-26 (`SPRINT7.2.md`) |
-| **7.3** | `staging` kept in step with `main` after each release (S7.3-T1) | Planned (`SPRINT7.3.md`) |
+| **7.2** | Faster page loads: the HTML pages cached at the CDN's edge, cleared on every deploy (S7.2-T1) | v0.7.1 released 2026-12-21 (part of it, with version tags). The rest is v0.7.2, released 2026-12-26 |
+| **7.3** | `staging` kept in step with `main` after each release (S7.3-T1) | Done (v0.7.3) |
 | **8** | Optional "Ask Claude": open Claude with a prompt of the flagged JS/TS findings, no API key (reshaped 2026-12-22) (moved from Sprint 7; go from the user, 2026-12-22), then saved AI results (draft) | Draft (`SPRINT8.md`; AI briefs in `SPRINT7.md`, `SPRINT7-TASKS.md`) |
 | **9** | Release readiness: LLM response validation, docs, demos of failure cases, v1.0.0 (draft, not scoped) | Draft (`SPRINT9.md`) |
 | Later | See "Later" below | Unscheduled |
@@ -87,7 +89,7 @@ The Sprint 8 and 9 drafts take the next version numbers when they're scheduled. 
 - **First (user, 2026-12-05, higher priority than the rest):** after submit, scroll to the results on phones, hide the input, and offer "Analyze another PR" when the analysis is complete (D13, then S7-T6)
 - **Then (user, 2026-12-05, prioritized):** a question-mark tooltip next to the "Blast radius" heading that explains it, on hover, focus or tap (D15, then S7-T7)
 - **Then (user, 2026-12-05, second prioritized task):** the results page in reading order: summary (now with the project and the created date; blast radius as a level only), then project info (stars, forks, description, website, topics, latest release), Risk indicators, Line changes, Files by severity, Files by type, Blast radius with Affected areas, Changed files (D16, S7-T8, S7-T9; the tooltip follows the new layout)
-- **Done (2026-12-23, #214 and #219):** the frontend without Next.js, built with Vite (S7-T15, `VITE-FRONTEND.md`); 119 KB of JavaScript gzipped, against about 180 KB with Next. Was planned (user, 2026-12-06) as: our own prerender script, plain `<img>` with an Avatar helper, Fontsource + `fontaine`; about 49 KB less JavaScript; 3–4 agent days. The CSP (S7-T14) and the AI section (S7-T4) come after it. Lighter Zod (S7-T12) and fewer font weights (S7-T13) go alongside
+- **Done (2026-12-23, #214 and #219):** the frontend without Next.js, built with Vite (S7-T15; how it works: `docs/ARCHITECTURE.md`); 119 KB of JavaScript gzipped, against about 180 KB with Next. Was planned (user, 2026-12-06) as: our own prerender script, plain `<img>` with an Avatar helper, Fontsource + `fontaine`; about 49 KB less JavaScript; 3–4 agent days. The CSP (S7-T14) and the AI section (S7-T4) come after it. Lighter Zod (S7-T12) and fewer font weights (S7-T13) go alongside
 - Any time: no CI run for PRs that only change docs (S7-T10; user, 2026-12-06)
 - P15, moved from Sprint 6 (user, 2026-12-04): the user's regex deep dive and readability refactor. Independent of the AI work
 - First: confirm HTTPS on `prrev.you` (required before users send their API key). CI moved to Sprint 5 (P17)
@@ -96,7 +98,14 @@ The Sprint 8 and 9 drafts take the next version numbers when they're scheduled. 
 
 ## Later
 
-- **Switch from npm to pnpm (scheduled: v0.7.3, S7.3-T2, 2026-12-26; user, 2026-12-24; after v0.7.2 ships, so it doesn't clash with open lockfile PRs; boba, S).** Why: six worktrees each hold about 337 MB of `node_modules` (about 2 GB); pnpm's shared store links packages, so installs are fast and small, and it's stricter about undeclared imports. The runtime stays Node (Bun was considered and declined: its gain needs Bun as the runtime). Scope: `pnpm-lock.yaml` from `pnpm import` (versions checked against the old lock) and a `packageManager` field; the Dockerfile's install step; CI with pnpm setup and `pnpm install --frozen-lockfile` (a workflow commit the user pushes); `npm ci`/`npm run` in AGENTS.md, CODER.md, TESTING.md and README (mochi); every agent reinstalls once; build, check, tests, e2e and rule-eval checked under pnpm. Open for the user at scoping: Corepack, or agents install pnpm themselves.
+- **Grow the AI eval set (deferred until v0.8 is done, maybe v0.8.1; user, 2026-12-26).** Why deferred: mining takes long and the payoff is uncertain for now. Plan for when it's picked up (boba):
+  - Mine about 100–150 more findings from real merged PRs with the existing fetch pipeline (about $4–5 a run). No hand-written PRs in the headline set.
+  - Dev/test split: the current 34 findings become dev data. Prompt 6 was designed from cases #27 and #28, so run 4's gain is partly in-sample.
+  - A separate "known traps" suite for hand-written cases (including the 4 hand-written PRs of 2026-12-26), reported apart from headline accuracy.
+  - Labelling: boba labels the obvious cases blind (before seeing the model's answer). A case goes to the user when boba isn't confident, the model disagrees with the label, the truth depends on code outside the repo, or the PR's story and its code conflict. Calibrate first: boba labels the current 34 blind and compares with the user's labels. The user spot-checks about 10% of boba's labels; each record stores `labeller: boba | user`.
+  - User time: about 1–1.5 h per 100 findings, instead of 4–5 h.
+
+- **Switch from npm to pnpm (shipped: v0.7.3, S7.3-T2, 2026-12-26; user, 2026-12-24; after v0.7.2 ships, so it doesn't clash with open lockfile PRs; boba, S).** Why: six worktrees each hold about 337 MB of `node_modules` (about 2 GB); pnpm's shared store links packages, so installs are fast and small, and it's stricter about undeclared imports. The runtime stays Node (Bun was considered and declined: its gain needs Bun as the runtime). Scope: `pnpm-lock.yaml` from `pnpm import` (versions checked against the old lock) and a `packageManager` field; the Dockerfile's install step; CI with pnpm setup and `pnpm install --frozen-lockfile` (a workflow commit the user pushes); `npm ci`/`npm run` in AGENTS.md, CODER.md, TESTING.md and README (mochi); every agent reinstalls once; build, check, tests, e2e and rule-eval checked under pnpm. Open for the user at scoping: Corepack, or agents install pnpm themselves.
 
 - **Done in Sprint 6 (S6-T17): static frontend with a small Hono API server, no Next.js server** (user, 2026-12-03; details in `private/STATIC-FRONTEND.md`).
 - Cache of merged PRs' analyses, in the same SQLite database as M1 (user, 2026-12-22; `docs/DESIGN-DECISIONS.md`). Supabase is dropped for now, including the Sprint 8 draft's verdict cache
@@ -116,5 +125,5 @@ These are also in `docs/DESIGN-DECISIONS.md` ("Planned features").
 
 Work is split into tasks for coder, tester and reviewer agents, each with acceptance criteria (see AGENTS.md).
 
-- **Backend:** the coder builds the analysis with deterministic rule-based detection; the tester covers every detection rule and the severity aggregation with unit tests; the reviewer checks against CODER.md and GUIDE.md.
+- **Backend:** the coder builds the analysis with deterministic rule-based detection; the tester covers every detection rule and the severity aggregation with unit tests; the reviewer checks against the brief, the spec and CODER.md.
 - **Frontend:** the coder builds React + Tailwind components; the tester covers rendering logic with unit and integration tests.

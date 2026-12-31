@@ -1,0 +1,14 @@
+{
+  "id": "clean-sendgrid-lookalike",
+  "description": "Adds a region code that starts with SG.",
+  "source": "realistic, written for S8-C12",
+  "expected": [],
+  "notes": "A short SG. string is not a key.",
+  "files": [
+    {
+      "filename": "src/regions.ts",
+      "status": "modified",
+      "patch": "@@ -1,0 +1,1 @@\n+export const SINGAPORE = 'SG.Central'"
+    }
+  ]
+}

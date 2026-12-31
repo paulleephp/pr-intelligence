@@ -5,6 +5,7 @@ import type { DiffHunks } from '../diff/hunk'
 import type { Pattern, PatternSeverity } from '../diff/pattern'
 import type { ReviewSize } from '../diff/review-size'
 import type { PrChangeSummary } from '../diff/summary'
+import type { AskClaudePreview, PullText } from '../llm/ask-claude'
 
 /** A changed file as the analysis response lists it: no diff (S7.2-T6). */
 export interface ChangedFileSummary {
@@ -22,19 +23,30 @@ export interface ChangedFile extends ChangedFileSummary {
 export interface SecretAnalysis {
   filename: string
   secret: Pattern | null
-  apiKey: Pattern | null
-  password: Pattern | null
-  ssh: Pattern | null
 }
 
 export interface CodeAnalysis {
   filename: string
-  /** R002: every removed or changed check in the file (S7.2-T15). */
+  /** R02: every removed or changed check in the file (S7.2-T15). */
   authPatterns: Pattern[]
   passwordHashingPatterns: Pattern | null
   cryptoAlgoPatterns: Pattern | null
   unsafeNavigation: Pattern | null
   dangerousCodeCalls: Pattern | null
+  /** R11 (S7.2-T22). */
+  fixedOAuthState: Pattern | null
+  /** R13 (S8-C2). */
+  tlsChecksOff: Pattern | null
+  /** R12 (S8-C2). */
+  sqlFromStrings: Pattern | null
+  /** R14 (S8-C2). */
+  unverifiedJwt: Pattern | null
+  /** R16 (S8-C2). */
+  failOpenCatch: Pattern | null
+  /** R15 (S8-C2). */
+  weakRandomSecret: Pattern | null
+  /** R17 (S8-C2). */
+  openCors: Pattern | null
 }
 
 export type CodePatternFindings = Omit<CodeAnalysis, 'filename'>
@@ -72,7 +84,7 @@ export interface RuleCount {
   ruleId: string
   condition: string
   severity: PatternSeverity
-  /** Files the rule fired in (R008: 1, for the whole PR). */
+  /** Files the rule fired in. */
   count: number
   /** Findings the rule has, when more than `count`: e.g. 80 removed checks in 20 files. */
   findingCount?: number
@@ -81,7 +93,7 @@ export interface RuleCount {
 export interface PRAggregate {
   /** Every finding, each removed or changed check included. */
   findings: Pattern[]
-  /** Each rule once per file, plus R008 once for the PR (S7.2-T17). */
+  /** Each rule once per file (S7.2-T17). */
   totalFindings: number
   /** Counted the same way as `totalFindings`. */
   severityCounts: SeverityCounts
@@ -95,6 +107,14 @@ export interface PRAnalysisResponse {
   changedFiles: ChangedFileSummary[]
   prChangeSummary: PrChangeSummary
   analysis: PRAnalysis
+  /** What "Ask Claude" would send, without the prompt or any code (S7-T1). */
+  askClaude: AskClaudePreview
+}
+
+/** What the analysis reads from the PR itself. */
+export interface PullForAnalysis extends PullText {
+  changedFiles: number
+  isPrivate: boolean
 }
 
 export interface ErrorResponse {

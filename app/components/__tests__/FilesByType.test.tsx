@@ -21,15 +21,15 @@ const rowsPerCopy = () =>
   )
 
 describe('FilesByType', () => {
-  // mixedReport: src/config.ts (+10 −2), src/hash.ts (+4 −4), src/users/password.ts (+3 −0) are
-  // Backend; auth.config.ts (+1 −0) is Config; docs/example.ts (+2 −1) is Docs.
+  // mixedReport: src/config.ts (+10 −2), src/hash.ts (+4 −4), src/users/password.ts (+3 −0) and
+  // auth.config.ts (+1 −0) are Backend (no known tool's config, S8-C25); docs/example.ts (+2 −1)
+  // is Docs.
   it('shows one row per type: label, number of files, lines', () => {
     render(<FilesByType analysis={mixedReport().analysis} />)
 
     expect(rows().map((row) => row.textContent)).toEqual([
-      'Backend3 filesLines: +17 −6',
+      'Backend4 filesLines: +18 −6',
       'Docs1 fileLines: +2 −1',
-      'Config1 fileLines: +1 −0',
     ])
   })
 
