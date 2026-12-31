@@ -1,6 +1,6 @@
 /**
  * Reports for the "Ask Claude" section's tests (S7-T5), one per state. Built with the real engine
- * where it can produce the state; otherwise the preview is replaced (replacePreview).
+ * where it can produce the state; otherwise the preview is overridden (overridePreview).
  */
 
 import { MOCK_SECRETS } from '@/lib/__tests__/fixtures/rules'
@@ -41,8 +41,11 @@ export const ASK_FILES = {
 export const getFourHashFiles = (): ChangedFile[] =>
   ['a', 'b', 'c', 'd'].map((name) => getChangedFile(`src/${name}.ts`, MD5))
 
-/** The report with its "Ask Claude" preview replaced. */
-export const replacePreview = (report: PRReport, preview: Partial<AskClaudePreview>): PRReport => ({
+/** The report with its "Ask Claude" preview overridden. */
+export const overridePreview = (
+  report: PRReport,
+  preview: Partial<AskClaudePreview>,
+): PRReport => ({
   ...report,
   analysis: {
     ...report.analysis,
@@ -50,8 +53,8 @@ export const replacePreview = (report: PRReport, preview: Partial<AskClaudePrevi
   },
 })
 
-/** The report with one finding's outcome and reason replaced, by its position in the preview. */
-export const replaceOutcome = (
+/** The report with one finding's outcome and reason overridden, by its position in the preview. */
+export const overrideOutcome = (
   report: PRReport,
   index: number,
   outcome: AskClaudeOutcome,
@@ -60,16 +63,16 @@ export const replaceOutcome = (
   const findings = report.analysis.askClaude.findings.map((finding, i) =>
     i === index ? { ...finding, outcome, reason } : finding,
   )
-  return replacePreview(report, { findings })
+  return overridePreview(report, { findings })
 }
 
 /** One sent finding (R06), a prompt of the given length. */
 export const getReadyReport = (promptChars = 3_000): PRReport =>
-  replacePreview(buildReport([ASK_FILES.hash]), { promptChars, promptBytes: promptChars })
+  overridePreview(buildReport([ASK_FILES.hash]), { promptChars, promptBytes: promptChars })
 
 /** A private repository: nothing can be sent, so the preview has no findings. */
 export const getPrivateReport = (): PRReport =>
-  replacePreview(buildReport([ASK_FILES.hash]), {
+  overridePreview(buildReport([ASK_FILES.hash]), {
     available: false,
     reason: 'private-repo',
     findings: [],
@@ -79,7 +82,7 @@ export const getPrivateReport = (): PRReport =>
 
 /** One sent finding, but the prompt is over the byte limit. */
 export const getTooLargeReport = (promptBytes = 58_400): PRReport =>
-  replacePreview(buildReport([ASK_FILES.hash]), {
+  overridePreview(buildReport([ASK_FILES.hash]), {
     available: false,
     reason: 'too-large',
     promptBytes,
@@ -98,7 +101,7 @@ export const getReviewSizeOnlyReport = (): PRReport => buildReport([REVIEW_SIZE_
 
 /** A medium-size PR with no findings, and no code that could be sent: nothing is eligible. */
 export const getReviewSizeNothingSentReport = (): PRReport =>
-  replacePreview(getReviewSizeOnlyReport(), {
+  overridePreview(getReviewSizeOnlyReport(), {
     available: false,
     reason: 'nothing-eligible',
     mode: undefined,
@@ -108,7 +111,7 @@ export const getReviewSizeNothingSentReport = (): PRReport =>
 
 /** A clean file and no findings: a general review (S8-C18), with these files left out. */
 export const getGeneralReviewReport = (notIncluded: NotIncludedFile[] = []): PRReport =>
-  replacePreview(buildReport([FILES.clean]), notIncluded.length > 0 ? { notIncluded } : {})
+  overridePreview(buildReport([FILES.clean]), notIncluded.length > 0 ? { notIncluded } : {})
 
 /** R06 in a migration, held back, beside a clean file: a general review of held-back findings. */
 export const getHeldBackGeneralReport = (): PRReport =>

@@ -11,7 +11,7 @@ import {
   getHeldBackGeneralReport,
   getReadyReport,
   getReviewSizeOnlyReport,
-  replacePreview,
+  overridePreview,
 } from './llm-fixtures'
 
 const CONTENTS = `the PR's JavaScript and TypeScript changes, without tests`
@@ -103,7 +103,7 @@ describe('LlmSection - general review', () => {
   ])(
     'says not even one file fits when the general review is too large (%s bytes)',
     (promptBytes, body) => {
-      const report = replacePreview(getGeneralReviewReport(), {
+      const report = overridePreview(getGeneralReviewReport(), {
         available: false,
         reason: 'too-large',
         promptBytes,

@@ -14,7 +14,7 @@ import {
   getReadyReport,
   getReviewSizeNothingSentReport,
   getTooLargeReport,
-  replaceOutcome,
+  overrideOutcome,
 } from './llm-fixtures'
 
 const ASK = { name: 'Ask Claude' }
@@ -72,7 +72,7 @@ describe('LlmSection - ready', () => {
 
   // D34: in the page's order, each with its note.
   it('lists line-not-found findings last, under their own heading', () => {
-    const report = replaceOutcome(mixedReport(), 2, 'line-not-found')
+    const report = overrideOutcome(mixedReport(), 2, 'line-not-found')
     render(<LlmSection report={report} />)
 
     expect(getListTitles().at(-1)).toBe('Not sent, line not found (1)')
