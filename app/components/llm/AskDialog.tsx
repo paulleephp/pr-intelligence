@@ -16,12 +16,18 @@ const INCLUDED = {
   general: `Included: the PR's title and description, a list of its JavaScript and TypeScript files without tests, and each file's full changes, as many files as fit.`,
 } as const
 
-const summaryFor = (contents: string, longPrompt: boolean): string => {
+// A general review names our instructions first, so the changes' "without tests" doesn't read
+// as leaving the instructions out too (S8-C24; the user, 2026-12-31).
+const promptHolds = (contents: string, general: boolean): string =>
+  general ? `our instructions and ${contents},` : `${contents} and our instructions,`
+
+const summaryFor = (contents: string, general: boolean, longPrompt: boolean): string => {
+  const holds = promptHolds(contents, general)
   if (longPrompt) {
-    return `We'll copy a prompt with ${contents} and our instructions, then open Claude with an empty message for you to paste it into. You paste the prompt into Claude; it's sent as a message only when you press send. Claude answers on your own Claude plan.`
+    return `We'll copy a prompt with ${holds} then open Claude with an empty message for you to paste it into. You paste the prompt into Claude; it's sent as a message only when you press send. Claude answers on your own Claude plan.`
   }
 
-  return `We'll copy a prompt with ${contents} and our instructions, then open Claude with it filled in. The link carries the prompt to Claude; it's sent as a message only when you press send. Claude answers on your own Claude plan.`
+  return `We'll copy a prompt with ${holds} then open Claude with it filled in. The link carries the prompt to Claude; it's sent as a message only when you press send. Claude answers on your own Claude plan.`
 }
 
 function OpenPromptLink({ promptUrl, onConfirm }: Pick<AskDialogProps, 'promptUrl' | 'onConfirm'>) {
@@ -97,7 +103,7 @@ export function AskDialog({
         <h2 id={titleId} className={AI_HEADING}>
           Ask Claude about this PR?
         </h2>
-        <p>{summaryFor(contents, longPrompt)}</p>
+        <p>{summaryFor(contents, general, longPrompt)}</p>
         <ul className="grid list-disc gap-1.5 pl-5 text-secondary">
           <li>{general ? INCLUDED.general : INCLUDED.findings}</li>
           <li>
