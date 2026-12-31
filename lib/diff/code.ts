@@ -28,7 +28,7 @@ const findCodeFinding = (
   filename: string,
   { patterns, ruleId, buildMessage }: CodeFindingOptions,
 ): Pattern | null => {
-  const ruleMatchFn = (line: string) => findMatch(line, patterns, [])
+  const ruleMatchFn = (line: string) => findMatch(line, patterns)
   const hit = firstNonImportMatch(hunks.added, ruleMatchFn, hunks.addedLineNumbers)
   if (!hit) return null
 
