@@ -185,6 +185,21 @@
   height: 16px;
   font-size: 0.625rem;
 }
+/* S8-C18: a general review's left-out files, one line per reason, opening to the files. */
+.left-out summary {
+  padding: 10px 12px;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.left-out ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 10px 12px;
+  border-top: 1px solid var(--surface-border);
+  list-style: none;
+}
 .state-label {
   margin: 8px 0 -12px;
 }

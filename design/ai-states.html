@@ -14,7 +14,7 @@
 </head>
 <body>
 <main class="wrap ai" style="padding-block:40px 64px">
-  <p class="label">D2, D25, D33 · States. Each replaces the "Will be sent" list and the Ask Claude panel. The explanation and the not-sent lists stay as on the ready page.</p>
+  <p class="label">D2, D25, D33, S8-C18 · States. Each replaces the "Will be sent" list and the Ask Claude panel. The explanation and the not-sent lists stay as on the ready page.</p>
 
   <p class="label state-label">Private repository</p>
   <section class="card ai">
@@ -52,6 +52,49 @@
     <div class="callout inset"><span class="ico t-medium">!</span><div><b>Too large to ask Claude or copy (over 50 KB)</b><p>The prompt for 21 findings comes to 58 KB. The rule results above are complete.</p></div></div>
   </section>
 
+  <p class="label state-label">General review (S8-C18): no line flagged, so Claude reviews the PR's JS/TS changes. Each "left out" line opens to its files; a reason with no files has no line</p>
+  <section class="card ai">
+    <div class="ai-head"><h2>AI assessment</h2><p>Optional. The rules above already ran.</p></div>
+    <div class="ai-grid">
+      <div class="group">
+        <p class="note">No lines were flagged, so Claude gets the PR's JavaScript and TypeScript changes, without tests, for a general review.</p>
+        <details class="left-out inset" open><summary>2 files didn't fit in the prompt and aren't included</summary><ul><li class="file">src/billing/reconcile-stripe-payouts.ts</li><li class="file">src/billing/invoice-pdf.ts</li></ul></details>
+        <details class="left-out inset"><summary>1 file may hold a secret and isn't included</summary><ul><li class="file">src/config/keys.ts</li></ul></details>
+        <details class="left-out inset"><summary>1 file has no diff from GitHub and isn't included</summary><ul><li class="file">src/generated/schema.ts</li></ul></details>
+      </div>
+    <div class="ask inset">
+      <p class="ask-count">The PR's JavaScript and TypeScript changes, without tests, with our instructions</p>
+      <button class="cta" type="button">Ask Claude</button>
+      <div class="hint-row"><img src="icons/lock.svg" width="14" height="14" alt=""><span>Claude opens with the prompt ready. The link carries the prompt to Claude; it's sent as a message only when you press send. Claude answers on your own Claude plan. The prompt is also copied, in case you need to paste it.</span></div>
+      <p class="hint-row own-risk">Use Claude at your own risk.</p>
+      <div class="share"><p>Or copy the findings and our instructions yourself.</p><div class="share-btns"><button class="btn-secondary" type="button">Copy for Claude</button><button class="btn-secondary" type="button">Download prompt</button></div></div>
+    </div>
+    </div>
+  </section>
+
+  <p class="label state-label">General review when lines were flagged but none can be sent (the not-sent lists follow, as on the ready page)</p>
+  <section class="card ai">
+    <div class="ai-head"><h2>AI assessment</h2><p>Optional. The rules above already ran.</p></div>
+    <div class="ai-grid">
+      <div class="group">
+        <p class="note">Lines were flagged, but none could be sent here, so Claude gets the PR's JavaScript and TypeScript changes, without tests, for a general review.</p>
+      </div>
+    <div class="ask inset">
+      <p class="ask-count">The PR's JavaScript and TypeScript changes, without tests, with our instructions</p>
+      <button class="cta" type="button">Ask Claude</button>
+      <div class="hint-row"><img src="icons/lock.svg" width="14" height="14" alt=""><span>Claude opens with the prompt ready. The link carries the prompt to Claude; it's sent as a message only when you press send. Claude answers on your own Claude plan. The prompt is also copied, in case you need to paste it.</span></div>
+      <p class="hint-row own-risk">Use Claude at your own risk.</p>
+      <div class="share"><p>Or copy the findings and our instructions yourself.</p><div class="share-btns"><button class="btn-secondary" type="button">Copy for Claude</button><button class="btn-secondary" type="button">Download prompt</button></div></div>
+    </div>
+    </div>
+  </section>
+
+  <p class="label state-label">General review too large: not even one file's changes fit (no buttons)</p>
+  <section class="card ai">
+    <div class="ai-head"><h2>AI assessment</h2></div>
+    <div class="callout inset"><span class="ico t-medium">!</span><div><b>Too large to ask Claude or copy (over 50 KB)</b><p>Not even one file's changes fit: the smallest prompt comes to 58 KB. The rule results above are complete.</p></div></div>
+  </section>
+
   <p class="label state-label">Confirmation after "Ask Claude" (a modal dialog: focus starts on Cancel, Esc or a click outside cancels)</p>
   <div class="ask-dialog-sample">
     <div class="ask-dialog">
@@ -79,6 +122,25 @@
     <p>We'll copy a prompt with 18 findings and our instructions, then open Claude with an empty message for you to paste it into. You paste the prompt into Claude; it's sent as a message only when you press send. Claude answers on your own Claude plan.</p>
     <ul>
       <li>Included: the PR's title and description, a list of its JavaScript and TypeScript files, and code from its changes, around the findings or in full for a small PR.</li>
+      <li>Left out: test files, migrations, <code class="mono">.env</code> and production config files, and anything that looks like a secret.</li>
+    </ul>
+    <p class="ask-dialog-risk">Use Claude at your own risk.</p>
+    <div class="ask-dialog-actions">
+      <button class="btn-secondary" type="button">Cancel</button>
+      <a class="cta" href="#" target="_blank" rel="noopener"><span>Open Claude</span><img src="icons/external.svg" width="16" height="16" alt="(opens in a new tab)"></a>
+    </div>
+  </div>
+    </div>
+  </div>
+
+  <p class="label state-label">Confirmation for a general review</p>
+  <div class="ask-dialog-sample">
+    <div class="ask-dialog">
+  <div class="ask-dialog-box">
+    <h2>Ask Claude about this PR?</h2>
+    <p>We'll copy a prompt with the PR's JavaScript and TypeScript changes, without tests and our instructions, then open Claude with it filled in. The link carries the prompt to Claude; it's sent as a message only when you press send. Claude answers on your own Claude plan.</p>
+    <ul>
+      <li>Included: the PR's title and description, a list of its JavaScript and TypeScript files without tests, and each file's full changes, as many files as fit.</li>
       <li>Left out: test files, migrations, <code class="mono">.env</code> and production config files, and anything that looks like a secret.</li>
     </ul>
     <p class="ask-dialog-risk">Use Claude at your own risk.</p>
