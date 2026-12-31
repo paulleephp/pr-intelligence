@@ -5,9 +5,16 @@ import { INSET, LABEL } from '../_lib/surfaces'
 const INLINE_TILE = 'flex items-center justify-between px-4 py-2 min-[641px]:block min-[641px]:p-4'
 const INLINE_VALUE = 'text-lg min-[641px]:mt-1 min-[641px]:text-2xl'
 
-export function StatTile({ label, value, tone = 'text-primary', hint, inline }: StatTileProps) {
+export function StatTile({
+  label,
+  value,
+  tone = 'text-primary',
+  hint,
+  inline,
+  className = '',
+}: StatTileProps) {
   return (
-    <div className={`${inline ? INLINE_TILE : 'p-4'} ${INSET}`}>
+    <div className={`${inline ? INLINE_TILE : 'p-4'} ${INSET} ${className}`}>
       <p className={LABEL}>{label}</p>
       <p
         className={`font-bold leading-[normal] tabular-nums ${inline ? INLINE_VALUE : 'mt-1 text-2xl'} ${tone}`}
