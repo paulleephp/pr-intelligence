@@ -354,3 +354,12 @@ Items T1, T2 and T4 of `planning/CODE-SMELLS.md`. Tests only.
 - Fix missing blank lines after early returns in the files you change.
 - **Acceptance:** `pnpm run check`, `pnpm exec tsc --noEmit` and the changed test files pass; the total test count is unchanged (splits move tests, they don't drop them).
 - Branch `release-0.8.0-s8-c23` from `origin/release-0.8.0`. No code changes, so banh-mi reviews it directly.
+
+## S8-C24. General-review copy fixes (takoyaki, kimchi for tests, galbi re-syncs `design/`; XS); found in #302's review, 2026-12-31
+Two lines of #299's shipped text say something untrue in a general review (D31).
+- **Dialog summary (`AskDialog.tsx`):** "We'll copy a prompt with the PR's JavaScript and TypeScript changes, without tests and our instructions, then open Claude…" reads as if the instructions are left out. It becomes "We'll copy a prompt with our instructions and the PR's JavaScript and TypeScript changes, without tests, then open Claude…" (the user, 2026-12-31). The findings-mode sentence is unchanged unless the same order reads better there too; ask mochi.
+- **`ShareButtons.tsx:13`:** "Or copy the findings and our instructions yourself." is shown in a general review, which has no findings. In general-review mode it reads "Or copy the PR's changes and our instructions yourself."; findings mode is unchanged (mochi, 2026-12-31, following the dialog's wording).
+- **Tests (kimchi):** both sentences in both modes.
+- **Design (galbi, after merge):** the same two lines in `design/ai-states.html`.
+- **Acceptance:** `pnpm run check`, `pnpm exec tsc --noEmit` and the tests pass.
+- Branch `release-0.8.0-s8-c24` from `origin/release-0.8.0`. S8-C19's frontend also touches the panel area; whichever merges second merges the release branch in.
