@@ -1,5 +1,5 @@
 /**
- * lib/llm/other-files.ts (S7.2-T19): context from files without a sent finding: added lines
+ * lib/llm/other-files.ts: context from files without a sent finding: added lines
  * matching our auth patterns, 3 lines either side, capped.
  */
 import { describe, expect, it } from 'vitest'

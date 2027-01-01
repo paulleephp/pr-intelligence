@@ -1,5 +1,5 @@
-// The whole patch for a small PR (the user, 2026-12-24): when the PR's JS/TS patches add up to at
-// most WHOLE_PATCH_LIMIT characters, the message carries every JS/TS file's whole patch instead
+// The whole patch for a small PR: when the PR's JS/TS patches add up to at most
+// WHOLE_PATCH_LIMIT characters, the message carries every JS/TS file's whole patch instead
 // of snippets, the findings' files with the "[id]" gutter. A bigger PR keeps the snippets, so the
 // worst case stays bounded. Any possible secret keeps the PR on snippets.
 import type { MarkedFinding, PrFile, Snippet } from '@/lib/types/llm/message'

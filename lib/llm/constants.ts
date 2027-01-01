@@ -20,7 +20,7 @@ export const SNIPPET_CONTEXT = 5
 /** How far an excerpt reaches inside the marked line's hunk and its neighbours (the user, 2026-12-24). */
 export const IN_HUNK_REACH = 40
 
-/** A PR's JS/TS patches up to this many characters go whole (the user, 2026-12-24). */
+/** A PR's JS/TS patches up to this many characters go whole. */
 export const WHOLE_PATCH_LIMIT = 20_000
 
 /** Diff lines either side of a matching added line in another file. */
