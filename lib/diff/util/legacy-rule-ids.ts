@@ -4,13 +4,13 @@ import type { RiskRuleId } from './risk-scoring'
 // S8-C1 (user, 2026-12-28): the rules were renumbered R01 to R17, in their old order. Saved data
 // keeps the old IDs (rule-eval cases and results, AI-eval runs and ratings, the private
 // dataset), so scripts that read it next to today's findings map it through this table.
-// Retired rules (R003, R004, R005, R006, R009, R011, R017, R018) have no new ID, nor has R008,
-// review size, which was R04 until S8-C19 made size its own tile, not a risk.
+// Retired rules (R003, R004, R005, R006, R009, R011, R017, R018) have no new ID, nor have R008,
+// review size, which was R04 until S8-C19 made size its own tile, not a risk, and R010, test
+// files removed, which was R05 until S8-C37 retired it.
 export const LEGACY_RULE_IDS = {
   R001: RULE_IDS.AUTH_FILES,
   R002: RULE_IDS.AUTH_CHECK,
   R007: RULE_IDS.SECRET,
-  R010: RULE_IDS.TESTS_REMOVED,
   R012: RULE_IDS.CRYPTO_ALGO,
   R013: RULE_IDS.PASSWORD_HASHING,
   R014: RULE_IDS.SECURITY_PATH,

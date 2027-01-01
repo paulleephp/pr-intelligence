@@ -2,7 +2,7 @@ import { FIXTURE_FOLDER, TEST_FILE_NAME, TEST_FOLDER, TOOL_CONFIG_FILE } from '.
 
 // What kind of file a path is, by the one definition every feature uses (S8-C25, the user,
 // 2026-12-31). Features skip `isSkipped` files: review size, blast radius, the code rules and
-// "Ask Claude". R03 still checks every file for token formats, and R05 is about removed tests.
+// "Ask Claude". R03 still checks every file for token formats.
 
 /** A file in a test folder, or a `.test.` or `.spec.` file. */
 export const isTest = (filename: string): boolean =>

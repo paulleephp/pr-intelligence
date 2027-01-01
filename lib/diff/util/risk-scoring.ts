@@ -17,10 +17,6 @@ export const RISK_RULES = {
     condition: 'Private key/api key pattern detected',
     severity: Severity.Critical,
   },
-  R05: {
-    condition: 'Test files removed',
-    severity: Severity.Medium,
-  },
   R06: {
     condition: 'Crypto algo changed',
     severity: Severity.High,
