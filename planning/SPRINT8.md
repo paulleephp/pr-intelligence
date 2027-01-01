@@ -416,7 +416,7 @@ Agents don't run browsers, so the user takes the screenshot on the live site onc
 **Acceptance:** the file is at least 1 KB smaller; `pnpm run check` passes; a before/after check shows the same patterns per override (for example, parse both versions and compare every `group` list and `includes`). The PR says the size before and after.
 **Tests:** none (config only). banh-mi compares the patterns before and after.
 
-## S8-C33. AI assessment layout: no gap above "Not sent", Ask Claude first on narrow screens (takoyaki, kimchi for tests, galbi syncs design after; S); asked by the user, 2027-01-01 (v0.8.1)
+## S8-C33. AI assessment layout: no gap above "Not sent", Ask Claude first on narrow screens (takoyaki, kimchi for tests, galbi syncs design after; S); asked by the user, 2027-01-01 (v0.8.1) — **merged (#322, 2027-01-01)**; galbi's design sync next
 
 **Why:** in `LlmSection`, "Will be sent" and the Ask Claude panel share one grid row (`AI_GRID`), and the "Not sent, on purpose" lists start on the next row. When few findings are sent, the panel is taller than the list, which leaves a large empty gap between "Will be sent" and "Not sent".
 **What (the user's decisions):**
