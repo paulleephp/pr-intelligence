@@ -1,10 +1,10 @@
 /**
- * lib/llm/other-files.ts (S7.2-T19): the PR's file list, and context from files
- * without a sent finding: added lines matching our auth patterns, 3 lines either side, capped.
+ * lib/llm/other-files.ts (S7.2-T19): context from files without a sent finding: added lines
+ * matching our auth patterns, 3 lines either side, capped.
  */
 import { describe, expect, it } from 'vitest'
-import { MAX_LISTED_FILES, MAX_OTHER_FILE_LINES, MAX_OTHER_FILES } from '@/lib/llm/constants'
-import { changedFileList, otherFileContext } from '@/lib/llm/other-files'
+import { MAX_OTHER_FILE_LINES, MAX_OTHER_FILES } from '@/lib/llm/constants'
+import { otherFileContext } from '@/lib/llm/other-files'
 import type { PrFile } from '@/lib/types/llm/message'
 
 const file = (filename: string, patch?: string): PrFile => ({
@@ -25,42 +25,6 @@ const withCheck = (before: number, after: number, check = '  @Authorize(globalCl
   ].join('\n')
 
 const contextText = (patch: string) => otherFileContext([file('p.ts', patch)], new Set())[0]?.text
-
-describe('changedFileList', () => {
-  it('keeps non-test JS/TS files, without config or migration paths, in order', () => {
-    const files = [
-      'src/b.ts',
-      'src/a.tsx',
-      'src/a.test.ts',
-      '__tests__/c.js',
-      'vite.config.ts',
-      'migrations/001.js',
-      'README.md',
-      'package.json',
-    ].map((name) => file(name))
-
-    expect(changedFileList(files).map((f) => f.file)).toEqual(['src/b.ts', 'src/a.tsx'])
-  })
-
-  it.each([
-    ['vite.config.ts', false],
-    ['packages/web/.eslintrc.js', false],
-    ['src/config.ts', true],
-    ['src/rc-slider.tsx', true],
-  ])('lists %s: %s', (name, listed) => {
-    expect(changedFileList([file(name)]).length).toBe(listed ? 1 : 0)
-  })
-
-  it('gives each file its counts', () => {
-    expect(changedFileList([file('a.ts')])).toEqual([{ file: 'a.ts', additions: 2, deletions: 1 }])
-  })
-
-  it(`lists at most ${MAX_LISTED_FILES} files`, () => {
-    const files = Array.from({ length: MAX_LISTED_FILES + 5 }, (_, i) => file(`f${i}.ts`))
-
-    expect(changedFileList(files)).toHaveLength(MAX_LISTED_FILES)
-  })
-})
 
 describe('otherFileContext', () => {
   it('shows a matching added line with 3 lines either side, and its @@ header', () => {

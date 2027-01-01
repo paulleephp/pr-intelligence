@@ -1,7 +1,7 @@
 // Which files "Ask Claude" may send (S7-T1): JS/TS code only, never tests, fixtures or tool
 // config (the files every feature skips, S8-C25), and never `.env*` or migration files. This
 // file owns every path decision; decide.ts asks isSendableFile, and the message builders ask it
-// again for the file list and other files.
+// again for whole patches and other files.
 import { JS_TS_FILE_PATTERN } from '@/lib/diff/regex/file'
 import { ENV_FILE_PATTERN, MIGRATION_PATHS } from '@/lib/diff/regex/paths'
 import { basename } from '@/lib/diff/util/changed-file'

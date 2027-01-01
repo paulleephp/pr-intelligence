@@ -12,7 +12,6 @@ import type {
 } from '@/lib/types/llm/ask-claude'
 import type { GeneralReviewRequest, PrFile, PrText, Snippet } from '@/lib/types/llm/message'
 import { MAX_PROMPT_BYTES } from './constants'
-import { changedFileList } from './other-files'
 import { toPatchLines, withBareHeaders } from './patch-lines'
 import { isSendableFile } from './paths'
 import { generalReviewMessage } from './prompt-general'
@@ -76,9 +75,6 @@ export const buildGeneralReview = (
   const candidates = sendable.filter((file) => unsendable.get(file) === null)
   if (candidates.length === 0) return null
 
-  // A file with a secret finding isn't in the file list, as in the findings prompt.
-  const changedFiles = changedFileList(files.filter(({ filename }) => !secretFiles.has(filename)))
-
   // Every sendable file that isn't included is listed, in the PR's order, with why.
   const notIncludedOf = (included: Set<PrFile>): NotIncludedFile[] =>
     sendable
@@ -89,7 +85,6 @@ export const buildGeneralReview = (
     const notIncluded = notIncludedOf(included)
     const request: GeneralReviewRequest = {
       pr,
-      changedFiles,
       patches: [...included].map(toPatch),
       ...(notIncluded.length > 0 && { notIncluded }),
     }
