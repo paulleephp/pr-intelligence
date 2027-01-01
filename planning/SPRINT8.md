@@ -415,3 +415,16 @@ Agents don't run browsers, so the user takes the screenshot on the live site onc
 **Out of scope:** splitting the file with `extends`, raising `files.maxSize`, changing what any override allows.
 **Acceptance:** the file is at least 1 KB smaller; `pnpm run check` passes; a before/after check shows the same patterns per override (for example, parse both versions and compare every `group` list and `includes`). The PR says the size before and after.
 **Tests:** none (config only). banh-mi compares the patterns before and after.
+
+## S8-C33. AI assessment layout: no gap above "Not sent", Ask Claude first on narrow screens (takoyaki, kimchi for tests, galbi syncs design after; S); asked by the user, 2027-01-01 (v0.8.1)
+
+**Why:** in `LlmSection`, "Will be sent" and the Ask Claude panel share one grid row (`AI_GRID`), and the "Not sent, on purpose" lists start on the next row. When few findings are sent, the panel is taller than the list, which leaves a large empty gap between "Will be sent" and "Not sent".
+**What (the user's decisions):**
+- **1024 px and up:** two columns. The left column holds "Will be sent" (or the general-review list, or the state callout when nothing can be sent), with the "Not sent" lists directly below it. The right column holds the Ask Claude panel. The "Not sent" groups stack in one column inside the left column, since it's narrower than the full width they use today.
+- **Below 1024 px:** one column, in this order: heading and description, the Ask Claude panel, then "Will be sent" (or the general list or callout), then the "Not sent" lists. **The panel goes first in every state, including the disabled ones** (user: "Panel first everywhere"); `aria-describedby` still points at the callout.
+- **DOM order matches the narrow-screen order** (panel first), so Tab and screen readers follow what's shown on a phone. Use grid placement, not CSS `order`, for the wide layout.
+- **Build directly** (user: no design step first). galbi updates `design/ai-states.html` and `design/analysis.html` to match after it merges.
+**Out of scope:** the panel's contents, the copy, sticky positioning.
+**Acceptance:** `pnpm run check`, `tsc` and the suite pass. The PR names the states checked.
+**Tests (kimchi):** unit tests for the order (the panel comes first in the DOM in the ready state and in each disabled state). e2e layout assertions in the existing AI assessment spec: at 1280 px, the first "Not sent" list's top is within 32 px of the "Will be sent" list's bottom, and the panel is to the right; at 800 px, the panel is above "Will be sent". kimchi may run `pnpm run e2e` once for the changed spec.
+**Manual checks (user):** the AI assessment section at 1280 px and 800 px, on a PR with one or two sent findings and several not-sent ones, and on a private-repo PR.
