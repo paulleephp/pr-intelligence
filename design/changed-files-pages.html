@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changed files: pages and search · PR Intelligence prototype</title>
+<link rel="icon" href="brand/favicon.svg">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/paper.css">
+<link rel="stylesheet" href="css/after-submit.css">
+<link rel="stylesheet" href="css/analysis.css">
+<link rel="stylesheet" href="css/header-link.css">
+<link rel="stylesheet" href="css/files-pager.css">
+</head>
+<body>
+<main class="wrap">
+<div class="results">
+<p class="label">S8-C36 · Changed files, 20 per page, with a search by file name. All in the browser: the API data is unchanged. Rows keep their order (severity, then path) in every state; a new search returns to page 1. The search filters as you type, matches any part of the path in any case, and Esc in the box clears it, as Clear does. The search shows above 20 files; the pager shows when more than 20 files match.</p>
+<p class="label state-label">143 files, page 1: the search and the “Showing” line above the list, the pager below it. Previous is aria-disabled on page 1, described by “Page 1 of 8”</p>
+<div class="sections">
+<section class="card full files-card" aria-labelledby="h-p1">
+<h2 class="card-title" id="h-p1" tabindex="-1">Changed files (143)</h2>
+<div class="files-tools"><div class="search"><label for="q-p1">Find a file</label><div class="search-box"><input id="q-p1" type="search" value="" placeholder="Part of the path, like auth/session" autocomplete="off" spellcheck="false" aria-controls="list-p1"></div></div><p class="showing" id="showing-p1" role="status">Showing 1–20 of 143 files</p></div>
+<div id="list-p1"><div class="table-wrap"><table>
+<thead class="label"><tr><th>File</th><th>Type</th><th>Status</th><th class="r">Lines</th><th>Severity</th></tr></thead>
+<tbody>
+<tr><td class="file" title="src/auth/session.ts" style="--n:11"><span class="dir">src/auth</span><span class="name">/session.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+88</span> <span class="del">−41</span></td><td><span class="badge sev-critical">Critical</span></td></tr>
+<tr><td class="file" title="src/auth/refresh.ts" style="--n:11"><span class="dir">src/auth</span><span class="name">/refresh.ts</span></td><td>Backend</td><td><span class="status st-added">added</span></td><td><span class="add">+142</span> <span class="del">−0</span></td><td><span class="badge sev-high">High</span></td></tr>
+<tr><td class="file" title="src/billing/discounts.ts" style="--n:13"><span class="dir">src/billing</span><span class="name">/discounts.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+45</span> <span class="del">−2</span></td><td><span class="badge sev-high">High</span></td></tr>
+<tr><td class="file" title="src/auth/tokens.ts" style="--n:10"><span class="dir">src/auth</span><span class="name">/tokens.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+37</span> <span class="del">−12</span></td><td><span class="badge sev-medium">Medium</span></td></tr>
+<tr><td class="file" title="src/orders/checkout.ts" style="--n:12"><span class="dir">src/orders</span><span class="name">/checkout.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+35</span> <span class="del">−1</span></td><td><span class="badge sev-medium">Medium</span></td></tr>
+<tr><td class="file" title="lib/reports/index.ts" style="--n:9"><span class="dir">lib/reports</span><span class="name">/index.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+5</span> <span class="del">−1</span></td><td><span class="badge sev-low">Low</span></td></tr>
+<tr><td class="file" title="src/auth/login-form.tsx" style="--n:15"><span class="dir">src/auth</span><span class="name">/login-form.tsx</span></td><td>Frontend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+21</span> <span class="del">−9</span></td><td><span class="badge sev-low">Low</span></td></tr>
+<tr><td class="file" title="src/ui/forms/checkout.tsx" style="--n:13"><span class="dir">src/ui/forms</span><span class="name">/checkout.tsx</span></td><td>Frontend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+49</span> <span class="del">−1</span></td><td><span class="badge sev-low">Low</span></td></tr>
+<tr><td class="file" title=".env.example"><span class="name">.env.example</span></td><td>Config</td><td><span class="status st-modified">modified</span></td><td><span class="add">+2</span> <span class="del">−0</span></td><td><span class="badge unscanned" title="Not JS or TS">Not scanned</span></td></tr>
+<tr><td class="file" title="README.md"><span class="name">README.md</span></td><td>Docs</td><td><span class="status st-modified">modified</span></td><td><span class="add">+9</span> <span class="del">−4</span></td><td><span class="badge unscanned" title="Not JS or TS">Not scanned</span></td></tr>
+<tr><td class="file" title="db/migrations/0041_orders.sql" style="--n:16"><span class="dir">db/migrations</span><span class="name">/0041_orders.sql</span></td><td>Backend</td><td><span class="status st-added">added</span></td><td><span class="add">+13</span> <span class="del">−0</span></td><td><span class="badge unscanned" title="Not JS or TS">Not scanned</span></td></tr>
+<tr><td class="file" title="db/migrations/0042_orders.sql" style="--n:16"><span class="dir">db/migrations</span><span class="name">/0042_orders.sql</span></td><td>Backend</td><td><span class="status st-added">added</span></td><td><span class="add">+14</span> <span class="del">−0</span></td><td><span class="badge unscanned" title="Not JS or TS">Not scanned</span></td></tr>
+<tr><td class="file" title="db/migrations/0043_orders.sql" style="--n:16"><span class="dir">db/migrations</span><span class="name">/0043_orders.sql</span></td><td>Backend</td><td><span class="status st-added">added</span></td><td><span class="add">+15</span> <span class="del">−0</span></td><td><span class="badge unscanned" title="Not JS or TS">Not scanned</span></td></tr>
+<tr><td class="file" title="db/migrations/0044_orders.sql" style="--n:16"><span class="dir">db/migrations</span><span class="name">/0044_orders.sql</span></td><td>Backend</td><td><span class="status st-added">added</span></td><td><span class="add">+16</span> <span class="del">−0</span></td><td><span class="badge unscanned" title="Not JS or TS">Not scanned</span></td></tr>
+<tr><td class="file" title="db/migrations/0045_orders.sql" style="--n:16"><span class="dir">db/migrations</span><span class="name">/0045_orders.sql</span></td><td>Backend</td><td><span class="status st-added">added</span></td><td><span class="add">+17</span> <span class="del">−0</span></td><td><span class="badge unscanned" title="Not JS or TS">Not scanned</span></td></tr>
+<tr><td class="file" title="db/migrations/0046_orders.sql" style="--n:16"><span class="dir">db/migrations</span><span class="name">/0046_orders.sql</span></td><td>Backend</td><td><span class="status st-added">added</span></td><td><span class="add">+18</span> <span class="del">−0</span></td><td><span class="badge unscanned" title="Not JS or TS">Not scanned</span></td></tr>
+<tr><td class="file" title="db/migrations/0047_orders.sql" style="--n:16"><span class="dir">db/migrations</span><span class="name">/0047_orders.sql</span></td><td>Backend</td><td><span class="status st-added">added</span></td><td><span class="add">+19</span> <span class="del">−0</span></td><td><span class="badge unscanned" title="Not JS or TS">Not scanned</span></td></tr>
+<tr><td class="file" title="db/migrations/0048_orders.sql" style="--n:16"><span class="dir">db/migrations</span><span class="name">/0048_orders.sql</span></td><td>Backend</td><td><span class="status st-added">added</span></td><td><span class="add">+20</span> <span class="del">−0</span></td><td><span class="badge unscanned" title="Not JS or TS">Not scanned</span></td></tr>
+<tr><td class="file" title="db/migrations/0049_orders.sql" style="--n:16"><span class="dir">db/migrations</span><span class="name">/0049_orders.sql</span></td><td>Backend</td><td><span class="status st-added">added</span></td><td><span class="add">+21</span> <span class="del">−0</span></td><td><span class="badge unscanned" title="Not JS or TS">Not scanned</span></td></tr>
+<tr><td class="file" title="db/migrations/0050_orders.sql" style="--n:16"><span class="dir">db/migrations</span><span class="name">/0050_orders.sql</span></td><td>Backend</td><td><span class="status st-added">added</span></td><td><span class="add">+22</span> <span class="del">−0</span></td><td><span class="badge unscanned" title="Not JS or TS">Not scanned</span></td></tr>
+</tbody>
+</table></div>
+<ul class="files phone-only">
+<li><p class="path">src/<wbr>auth/<wbr>session.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+88</span> <span class="del">−41</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-critical">Critical</span></span></div></li>
+<li><p class="path">src/<wbr>auth/<wbr>refresh.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+142</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-high">High</span></span></div></li>
+<li><p class="path">src/<wbr>billing/<wbr>discounts.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+45</span> <span class="del">−2</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-high">High</span></span></div></li>
+<li><p class="path">src/<wbr>auth/<wbr>tokens.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+37</span> <span class="del">−12</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-medium">Medium</span></span></div></li>
+<li><p class="path">src/<wbr>orders/<wbr>checkout.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+35</span> <span class="del">−1</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-medium">Medium</span></span></div></li>
+<li><p class="path">lib/<wbr>reports/<wbr>index.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+5</span> <span class="del">−1</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-low">Low</span></span></div></li>
+<li><p class="path">src/<wbr>auth/<wbr>login-form.tsx</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+21</span> <span class="del">−9</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-low">Low</span></span></div></li>
+<li><p class="path">src/<wbr>ui/<wbr>forms/<wbr>checkout.tsx</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+49</span> <span class="del">−1</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-low">Low</span></span></div></li>
+<li><p class="path">.env.example</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+2</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge unscanned" title="Not JS or TS">Not scanned</span></span></div></li>
+<li><p class="path">README.md</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+9</span> <span class="del">−4</span></span> <span><span class="sr-only">Severity: </span><span class="badge unscanned" title="Not JS or TS">Not scanned</span></span></div></li>
+<li><p class="path">db/<wbr>migrations/<wbr>0041_orders.sql</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+13</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge unscanned" title="Not JS or TS">Not scanned</span></span></div></li>
+<li><p class="path">db/<wbr>migrations/<wbr>0042_orders.sql</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+14</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge unscanned" title="Not JS or TS">Not scanned</span></span></div></li>
+<li><p class="path">db/<wbr>migrations/<wbr>0043_orders.sql</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+15</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge unscanned" title="Not JS or TS">Not scanned</span></span></div></li>
+<li><p class="path">db/<wbr>migrations/<wbr>0044_orders.sql</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+16</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge unscanned" title="Not JS or TS">Not scanned</span></span></div></li>
+<li><p class="path">db/<wbr>migrations/<wbr>0045_orders.sql</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+17</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge unscanned" title="Not JS or TS">Not scanned</span></span></div></li>
+<li><p class="path">db/<wbr>migrations/<wbr>0046_orders.sql</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+18</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge unscanned" title="Not JS or TS">Not scanned</span></span></div></li>
+<li><p class="path">db/<wbr>migrations/<wbr>0047_orders.sql</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+19</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge unscanned" title="Not JS or TS">Not scanned</span></span></div></li>
+<li><p class="path">db/<wbr>migrations/<wbr>0048_orders.sql</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+20</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge unscanned" title="Not JS or TS">Not scanned</span></span></div></li>
+<li><p class="path">db/<wbr>migrations/<wbr>0049_orders.sql</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+21</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge unscanned" title="Not JS or TS">Not scanned</span></span></div></li>
+<li><p class="path">db/<wbr>migrations/<wbr>0050_orders.sql</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+22</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge unscanned" title="Not JS or TS">Not scanned</span></span></div></li>
+</ul></div>
+<nav class="pager" aria-label="Changed files pages"><button class="btn-secondary" type="button" aria-disabled="true" aria-describedby="page-p1">Previous</button><p class="page-of" id="page-p1">Page 1 of 8</p><button class="btn-secondary" type="button">Next</button></nav>
+</section>
+</div>
+<p class="label state-label">After Next: page 2. Focus moves to the heading (tabindex=-1), which scrolls the top of the list into view; the “Showing” line (role=status) announces “Showing 21–40 of 143 files”</p>
+<div class="sections">
+<section class="card full files-card" aria-labelledby="h-p2">
+<h2 class="card-title is-focus" id="h-p2" tabindex="-1">Changed files (143)</h2>
+<div class="files-tools"><div class="search"><label for="q-p2">Find a file</label><div class="search-box"><input id="q-p2" type="search" value="" placeholder="Part of the path, like auth/session" autocomplete="off" spellcheck="false" aria-controls="list-p2"></div></div><p class="showing" id="showing-p2" role="status">Showing 21–40 of 143 files</p></div>
+<div id="list-p2"><div class="table-wrap"><table>
+<thead class="label"><tr><th>File</th><th>Type</th><th>Status</th><th class="r">Lines</th><th>Severity</th></tr></thead>
+<tbody>
+<tr><td class="file" title="docs/AUTH.md" style="--n:8"><span class="dir">docs</span><span class="name">/AUTH.md</span></td><td>Docs</td><td><span class="status st-modified">modified</span></td><td><span class="add">+18</span> <span class="del">−3</span></td><td><span class="badge unscanned" title="Not JS or TS">Not scanned</span></td></tr>
+<tr><td class="file" title="lib/reports/report-01.ts" style="--n:13"><span class="dir">lib/reports</span><span class="name">/report-01.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+3</span> <span class="del">−1</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="lib/reports/report-02.ts" style="--n:13"><span class="dir">lib/reports</span><span class="name">/report-02.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+4</span> <span class="del">−2</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="lib/reports/report-03.ts" style="--n:13"><span class="dir">lib/reports</span><span class="name">/report-03.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+5</span> <span class="del">−3</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="lib/reports/report-04.ts" style="--n:13"><span class="dir">lib/reports</span><span class="name">/report-04.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+6</span> <span class="del">−4</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="lib/reports/report-05.ts" style="--n:13"><span class="dir">lib/reports</span><span class="name">/report-05.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+7</span> <span class="del">−0</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="lib/reports/report-06.ts" style="--n:13"><span class="dir">lib/reports</span><span class="name">/report-06.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+8</span> <span class="del">−1</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="lib/reports/report-07.ts" style="--n:13"><span class="dir">lib/reports</span><span class="name">/report-07.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+9</span> <span class="del">−2</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="lib/reports/report-08.ts" style="--n:13"><span class="dir">lib/reports</span><span class="name">/report-08.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+10</span> <span class="del">−3</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="lib/reports/report-09.ts" style="--n:13"><span class="dir">lib/reports</span><span class="name">/report-09.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+11</span> <span class="del">−4</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="lib/reports/report-10.ts" style="--n:13"><span class="dir">lib/reports</span><span class="name">/report-10.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+12</span> <span class="del">−0</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="lib/reports/report-11.ts" style="--n:13"><span class="dir">lib/reports</span><span class="name">/report-11.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+13</span> <span class="del">−1</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="lib/reports/report-12.ts" style="--n:13"><span class="dir">lib/reports</span><span class="name">/report-12.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+14</span> <span class="del">−2</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="lib/reports/report-13.ts" style="--n:13"><span class="dir">lib/reports</span><span class="name">/report-13.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+15</span> <span class="del">−3</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="lib/reports/report-14.ts" style="--n:13"><span class="dir">lib/reports</span><span class="name">/report-14.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+16</span> <span class="del">−4</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="lib/reports/report-15.ts" style="--n:13"><span class="dir">lib/reports</span><span class="name">/report-15.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+17</span> <span class="del">−0</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="lib/reports/report-16.ts" style="--n:13"><span class="dir">lib/reports</span><span class="name">/report-16.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+18</span> <span class="del">−1</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="lib/reports/report-17.ts" style="--n:13"><span class="dir">lib/reports</span><span class="name">/report-17.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+2</span> <span class="del">−2</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="lib/reports/report-18.ts" style="--n:13"><span class="dir">lib/reports</span><span class="name">/report-18.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+3</span> <span class="del">−3</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="lib/reports/report-19.ts" style="--n:13"><span class="dir">lib/reports</span><span class="name">/report-19.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+4</span> <span class="del">−4</span></td><td><span class="badge sev-none">None</span></td></tr>
+</tbody>
+</table></div>
+<ul class="files phone-only">
+<li><p class="path">docs/<wbr>AUTH.md</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+18</span> <span class="del">−3</span></span> <span><span class="sr-only">Severity: </span><span class="badge unscanned" title="Not JS or TS">Not scanned</span></span></div></li>
+<li><p class="path">lib/<wbr>reports/<wbr>report-01.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+3</span> <span class="del">−1</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">lib/<wbr>reports/<wbr>report-02.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+4</span> <span class="del">−2</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">lib/<wbr>reports/<wbr>report-03.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+5</span> <span class="del">−3</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">lib/<wbr>reports/<wbr>report-04.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+6</span> <span class="del">−4</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">lib/<wbr>reports/<wbr>report-05.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+7</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">lib/<wbr>reports/<wbr>report-06.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+8</span> <span class="del">−1</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">lib/<wbr>reports/<wbr>report-07.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+9</span> <span class="del">−2</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">lib/<wbr>reports/<wbr>report-08.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+10</span> <span class="del">−3</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">lib/<wbr>reports/<wbr>report-09.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+11</span> <span class="del">−4</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">lib/<wbr>reports/<wbr>report-10.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+12</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">lib/<wbr>reports/<wbr>report-11.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+13</span> <span class="del">−1</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">lib/<wbr>reports/<wbr>report-12.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+14</span> <span class="del">−2</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">lib/<wbr>reports/<wbr>report-13.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+15</span> <span class="del">−3</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">lib/<wbr>reports/<wbr>report-14.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+16</span> <span class="del">−4</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">lib/<wbr>reports/<wbr>report-15.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+17</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">lib/<wbr>reports/<wbr>report-16.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+18</span> <span class="del">−1</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">lib/<wbr>reports/<wbr>report-17.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+2</span> <span class="del">−2</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">lib/<wbr>reports/<wbr>report-18.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+3</span> <span class="del">−3</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">lib/<wbr>reports/<wbr>report-19.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+4</span> <span class="del">−4</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+</ul></div>
+<nav class="pager" aria-label="Changed files pages"><button class="btn-secondary" type="button">Previous</button><p class="page-of" id="page-p2">Page 2 of 8</p><button class="btn-secondary" type="button">Next</button></nav>
+</section>
+</div>
+<p class="label state-label">Search “auth”: 7 files, in any case (docs/AUTH.md matches), in the same order as the list. One page, so no pager. Clear empties the box and returns to page 1 of the whole list</p>
+<div class="sections">
+<section class="card full files-card" aria-labelledby="h-auth">
+<h2 class="card-title" id="h-auth" tabindex="-1">Changed files (143)</h2>
+<div class="files-tools"><div class="search"><label for="q-auth">Find a file</label><div class="search-box"><input id="q-auth" type="search" value="auth" placeholder="Part of the path, like auth/session" autocomplete="off" spellcheck="false" aria-controls="list-auth"><button class="search-clear" type="button">Clear<span class="sr-only"> search</span></button></div></div><p class="showing" id="showing-auth" role="status">Showing 1–7 of 7 files matching “auth”</p></div>
+<div id="list-auth"><div class="table-wrap"><table>
+<thead class="label"><tr><th>File</th><th>Type</th><th>Status</th><th class="r">Lines</th><th>Severity</th></tr></thead>
+<tbody>
+<tr><td class="file" title="src/auth/session.ts" style="--n:11"><span class="dir">src/auth</span><span class="name">/session.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+88</span> <span class="del">−41</span></td><td><span class="badge sev-critical">Critical</span></td></tr>
+<tr><td class="file" title="src/auth/refresh.ts" style="--n:11"><span class="dir">src/auth</span><span class="name">/refresh.ts</span></td><td>Backend</td><td><span class="status st-added">added</span></td><td><span class="add">+142</span> <span class="del">−0</span></td><td><span class="badge sev-high">High</span></td></tr>
+<tr><td class="file" title="src/auth/tokens.ts" style="--n:10"><span class="dir">src/auth</span><span class="name">/tokens.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+37</span> <span class="del">−12</span></td><td><span class="badge sev-medium">Medium</span></td></tr>
+<tr><td class="file" title="src/auth/login-form.tsx" style="--n:15"><span class="dir">src/auth</span><span class="name">/login-form.tsx</span></td><td>Frontend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+21</span> <span class="del">−9</span></td><td><span class="badge sev-low">Low</span></td></tr>
+<tr><td class="file" title="docs/AUTH.md" style="--n:8"><span class="dir">docs</span><span class="name">/AUTH.md</span></td><td>Docs</td><td><span class="status st-modified">modified</span></td><td><span class="add">+18</span> <span class="del">−3</span></td><td><span class="badge unscanned" title="Not JS or TS">Not scanned</span></td></tr>
+<tr><td class="file" title="src/auth/index.ts" style="--n:9"><span class="dir">src/auth</span><span class="name">/index.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+4</span> <span class="del">−1</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="src/auth/legacy-token.ts" style="--n:16"><span class="dir">src/auth</span><span class="name">/legacy-token.ts</span></td><td>Backend</td><td><span class="status st-removed">removed</span></td><td><span class="add">+0</span> <span class="del">−96</span></td><td><span class="badge sev-none">None</span></td></tr>
+</tbody>
+</table></div>
+<ul class="files phone-only">
+<li><p class="path">src/<wbr>auth/<wbr>session.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+88</span> <span class="del">−41</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-critical">Critical</span></span></div></li>
+<li><p class="path">src/<wbr>auth/<wbr>refresh.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+142</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-high">High</span></span></div></li>
+<li><p class="path">src/<wbr>auth/<wbr>tokens.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+37</span> <span class="del">−12</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-medium">Medium</span></span></div></li>
+<li><p class="path">src/<wbr>auth/<wbr>login-form.tsx</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+21</span> <span class="del">−9</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-low">Low</span></span></div></li>
+<li><p class="path">docs/<wbr>AUTH.md</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+18</span> <span class="del">−3</span></span> <span><span class="sr-only">Severity: </span><span class="badge unscanned" title="Not JS or TS">Not scanned</span></span></div></li>
+<li><p class="path">src/<wbr>auth/<wbr>index.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+4</span> <span class="del">−1</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">src/<wbr>auth/<wbr>legacy-token.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-removed">removed</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+0</span> <span class="del">−96</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+</ul></div>
+</section>
+</div>
+<p class="label state-label">Search “src”, page 2 of 2: the pager counts the matches only. Next is aria-disabled on the last page</p>
+<div class="sections">
+<section class="card full files-card" aria-labelledby="h-src">
+<h2 class="card-title" id="h-src" tabindex="-1">Changed files (143)</h2>
+<div class="files-tools"><div class="search"><label for="q-src">Find a file</label><div class="search-box"><input id="q-src" type="search" value="src" placeholder="Part of the path, like auth/session" autocomplete="off" spellcheck="false" aria-controls="list-src"><button class="search-clear" type="button">Clear<span class="sr-only"> search</span></button></div></div><p class="showing" id="showing-src" role="status">Showing 21–36 of 36 files matching “src”</p></div>
+<div id="list-src"><div class="table-wrap"><table>
+<thead class="label"><tr><th>File</th><th>Type</th><th>Status</th><th class="r">Lines</th><th>Severity</th></tr></thead>
+<tbody>
+<tr><td class="file" title="src/ui/forms/discounts.tsx" style="--n:14"><span class="dir">src/ui/forms</span><span class="name">/discounts.tsx</span></td><td>Frontend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+52</span> <span class="del">−2</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="src/ui/forms/invoice.tsx" style="--n:12"><span class="dir">src/ui/forms</span><span class="name">/invoice.tsx</span></td><td>Frontend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+46</span> <span class="del">−0</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="src/ui/forms/ledger.tsx" style="--n:11"><span class="dir">src/ui/forms</span><span class="name">/ledger.tsx</span></td><td>Frontend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+43</span> <span class="del">−6</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="src/ui/forms/payouts.tsx" style="--n:12"><span class="dir">src/ui/forms</span><span class="name">/payouts.tsx</span></td><td>Frontend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+46</span> <span class="del">−0</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="src/ui/tables/cart.tsx" style="--n:9"><span class="dir">src/ui/tables</span><span class="name">/cart.tsx</span></td><td>Frontend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+44</span> <span class="del">−4</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="src/ui/tables/checkout.tsx" style="--n:13"><span class="dir">src/ui/tables</span><span class="name">/checkout.tsx</span></td><td>Frontend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+56</span> <span class="del">−1</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="src/ui/tables/discounts.tsx" style="--n:14"><span class="dir">src/ui/tables</span><span class="name">/discounts.tsx</span></td><td>Frontend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+59</span> <span class="del">−2</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="src/ui/tables/invoice.tsx" style="--n:12"><span class="dir">src/ui/tables</span><span class="name">/invoice.tsx</span></td><td>Frontend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+53</span> <span class="del">−0</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="src/ui/tables/ledger.tsx" style="--n:11"><span class="dir">src/ui/tables</span><span class="name">/ledger.tsx</span></td><td>Frontend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+50</span> <span class="del">−6</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="src/ui/tables/payouts.tsx" style="--n:12"><span class="dir">src/ui/tables</span><span class="name">/payouts.tsx</span></td><td>Frontend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+53</span> <span class="del">−0</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="src/utils/cart.ts" style="--n:8"><span class="dir">src/utils</span><span class="name">/cart.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+16</span> <span class="del">−4</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="src/utils/checkout.ts" style="--n:12"><span class="dir">src/utils</span><span class="name">/checkout.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+28</span> <span class="del">−1</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="src/utils/discounts.ts" style="--n:13"><span class="dir">src/utils</span><span class="name">/discounts.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+31</span> <span class="del">−2</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="src/utils/invoice.ts" style="--n:11"><span class="dir">src/utils</span><span class="name">/invoice.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+25</span> <span class="del">−0</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="src/utils/ledger.ts" style="--n:10"><span class="dir">src/utils</span><span class="name">/ledger.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+22</span> <span class="del">−6</span></td><td><span class="badge sev-none">None</span></td></tr>
+<tr><td class="file" title="src/utils/payouts.ts" style="--n:11"><span class="dir">src/utils</span><span class="name">/payouts.ts</span></td><td>Backend</td><td><span class="status st-modified">modified</span></td><td><span class="add">+25</span> <span class="del">−0</span></td><td><span class="badge sev-none">None</span></td></tr>
+</tbody>
+</table></div>
+<ul class="files phone-only">
+<li><p class="path">src/<wbr>ui/<wbr>forms/<wbr>discounts.tsx</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+52</span> <span class="del">−2</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">src/<wbr>ui/<wbr>forms/<wbr>invoice.tsx</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+46</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">src/<wbr>ui/<wbr>forms/<wbr>ledger.tsx</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+43</span> <span class="del">−6</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">src/<wbr>ui/<wbr>forms/<wbr>payouts.tsx</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+46</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">src/<wbr>ui/<wbr>tables/<wbr>cart.tsx</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+44</span> <span class="del">−4</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">src/<wbr>ui/<wbr>tables/<wbr>checkout.tsx</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+56</span> <span class="del">−1</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">src/<wbr>ui/<wbr>tables/<wbr>discounts.tsx</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+59</span> <span class="del">−2</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">src/<wbr>ui/<wbr>tables/<wbr>invoice.tsx</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+53</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">src/<wbr>ui/<wbr>tables/<wbr>ledger.tsx</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+50</span> <span class="del">−6</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">src/<wbr>ui/<wbr>tables/<wbr>payouts.tsx</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+53</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">src/<wbr>utils/<wbr>cart.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+16</span> <span class="del">−4</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">src/<wbr>utils/<wbr>checkout.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+28</span> <span class="del">−1</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">src/<wbr>utils/<wbr>discounts.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+31</span> <span class="del">−2</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">src/<wbr>utils/<wbr>invoice.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+25</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">src/<wbr>utils/<wbr>ledger.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+22</span> <span class="del">−6</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+<li><p class="path">src/<wbr>utils/<wbr>payouts.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+25</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-none">None</span></span></div></li>
+</ul></div>
+<nav class="pager" aria-label="Changed files pages"><button class="btn-secondary" type="button">Previous</button><p class="page-of" id="page-src">Page 2 of 2</p><button class="btn-secondary" type="button" aria-disabled="true" aria-describedby="page-src">Next</button></nav>
+</section>
+</div>
+<p class="label state-label">No file matches: the box keeps the text; the list and the pager give way to the message</p>
+<div class="sections">
+<section class="card full files-card" aria-labelledby="h-none">
+<h2 class="card-title" id="h-none" tabindex="-1">Changed files (143)</h2>
+<div class="files-tools"><div class="search"><label for="q-none">Find a file</label><div class="search-box"><input id="q-none" type="search" value="paymnt" placeholder="Part of the path, like auth/session" autocomplete="off" spellcheck="false" aria-controls="list-none"><button class="search-clear" type="button">Clear<span class="sr-only"> search</span></button></div></div><p class="showing" id="showing-none" role="status">No file matches “paymnt”</p></div>
+<div class="no-match inset" id="list-none"><p><b>No file matches “paymnt”</b></p><p>The search looks for that text anywhere in a file’s path, in any case. Check the spelling, or try a shorter part of the path.</p><button class="btn-secondary" type="button">Clear search</button></div>
+</section>
+</div>
+<p class="label state-label">20 files or fewer: as today, no search, no “Showing” line and no pager. Above 20 files the search shows even while fewer than 20 match, so it never disappears under the visitor’s typing</p>
+<p class="label state-label">375 px: the search full width, the “Showing” line under it, the list, then Previous and Next sharing the width with “Page 1 of 8” between them</p>
+<div class="frame frame-375 phone-frame">
+<div class="sections">
+<section class="card full files-card" aria-labelledby="h-phone">
+<h2 class="card-title" id="h-phone" tabindex="-1">Changed files (143)</h2>
+<div class="files-tools"><div class="search"><label for="q-phone">Find a file</label><div class="search-box"><input id="q-phone" type="search" value="" placeholder="Part of the path, like auth/session" autocomplete="off" spellcheck="false" aria-controls="list-phone"></div></div><p class="showing" id="showing-phone" role="status">Showing 1–20 of 143 files</p></div>
+<div id="list-phone"><ul class="files">
+<li><p class="path">src/<wbr>auth/<wbr>session.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+88</span> <span class="del">−41</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-critical">Critical</span></span></div></li>
+<li><p class="path">src/<wbr>auth/<wbr>refresh.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+142</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-high">High</span></span></div></li>
+<li><p class="path">src/<wbr>billing/<wbr>discounts.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+45</span> <span class="del">−2</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-high">High</span></span></div></li>
+<li><p class="path">src/<wbr>auth/<wbr>tokens.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+37</span> <span class="del">−12</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-medium">Medium</span></span></div></li>
+<li><p class="path">src/<wbr>orders/<wbr>checkout.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+35</span> <span class="del">−1</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-medium">Medium</span></span></div></li>
+<li><p class="path">lib/<wbr>reports/<wbr>index.ts</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+5</span> <span class="del">−1</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-low">Low</span></span></div></li>
+<li><p class="path">src/<wbr>auth/<wbr>login-form.tsx</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+21</span> <span class="del">−9</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-low">Low</span></span></div></li>
+<li><p class="path">src/<wbr>ui/<wbr>forms/<wbr>checkout.tsx</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+49</span> <span class="del">−1</span></span> <span><span class="sr-only">Severity: </span><span class="badge sev-low">Low</span></span></div></li>
+<li><p class="path">.env.example</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+2</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge unscanned" title="Not JS or TS">Not scanned</span></span></div></li>
+<li><p class="path">README.md</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-modified">modified</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+9</span> <span class="del">−4</span></span> <span><span class="sr-only">Severity: </span><span class="badge unscanned" title="Not JS or TS">Not scanned</span></span></div></li>
+<li><p class="path">db/<wbr>migrations/<wbr>0041_orders.sql</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+13</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge unscanned" title="Not JS or TS">Not scanned</span></span></div></li>
+<li><p class="path">db/<wbr>migrations/<wbr>0042_orders.sql</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+14</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge unscanned" title="Not JS or TS">Not scanned</span></span></div></li>
+<li><p class="path">db/<wbr>migrations/<wbr>0043_orders.sql</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+15</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge unscanned" title="Not JS or TS">Not scanned</span></span></div></li>
+<li><p class="path">db/<wbr>migrations/<wbr>0044_orders.sql</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+16</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge unscanned" title="Not JS or TS">Not scanned</span></span></div></li>
+<li><p class="path">db/<wbr>migrations/<wbr>0045_orders.sql</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+17</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge unscanned" title="Not JS or TS">Not scanned</span></span></div></li>
+<li><p class="path">db/<wbr>migrations/<wbr>0046_orders.sql</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+18</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge unscanned" title="Not JS or TS">Not scanned</span></span></div></li>
+<li><p class="path">db/<wbr>migrations/<wbr>0047_orders.sql</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+19</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge unscanned" title="Not JS or TS">Not scanned</span></span></div></li>
+<li><p class="path">db/<wbr>migrations/<wbr>0048_orders.sql</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+20</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge unscanned" title="Not JS or TS">Not scanned</span></span></div></li>
+<li><p class="path">db/<wbr>migrations/<wbr>0049_orders.sql</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+21</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge unscanned" title="Not JS or TS">Not scanned</span></span></div></li>
+<li><p class="path">db/<wbr>migrations/<wbr>0050_orders.sql</p><div class="facts">
+<span><span class="sr-only">Status: </span><span class="status st-added">added</span></span> <span class="mono"><span class="sr-only">Lines: </span><span class="add">+22</span> <span class="del">−0</span></span> <span><span class="sr-only">Severity: </span><span class="badge unscanned" title="Not JS or TS">Not scanned</span></span></div></li>
+</ul></div>
+<nav class="pager" aria-label="Changed files pages"><button class="btn-secondary" type="button" aria-disabled="true" aria-describedby="page-phone">Previous</button><p class="page-of" id="page-phone">Page 1 of 8</p><button class="btn-secondary" type="button">Next</button></nav>
+</section>
+</div>
+</div>
+</div>
+</main>
+</body>
+</html>
