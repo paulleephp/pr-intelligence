@@ -22,6 +22,14 @@
     </div>
 
     <div class="ai-grid">
+      <div class="ai-panel-cell"><div class="ask inset">
+        <p class="ask-count">6 findings, with our instructions</p>
+        <button class="cta" type="button" data-ask>Ask Claude</button>
+        <div class="hint-row"><img src="icons/lock.svg" width="14" height="14" alt=""><span>Claude opens with the prompt ready. The link carries the prompt to Claude; it's sent as a message only when you press send. Claude answers on your own Claude plan. The prompt is also copied, in case you need to paste it.</span></div>
+        <p class="hint-row own-risk">Use Claude at your own risk.</p>
+        <div class="share"><p>Or copy the findings and our instructions yourself.</p><div class="share-btns"><button class="btn-secondary" type="button">Copy for Claude</button><button class="btn-secondary" type="button">Download prompt</button></div></div>
+      </div></div>
+      <div class="ai-lists">
       <div class="group">
         <h3>Will be sent <span>(6)</span></h3>
         <ul class="list inset">
@@ -33,17 +41,6 @@
           <li class="item"><div class="item-top"><span class="badge sev-high">High</span>JWT not verified<span class="mono muted">R14</span></div><span class="file">src/auth/jwt.ts:9</span><span class="reason">Is the token checked somewhere else before it's trusted?</span></li>
         </ul>
       </div>
-
-      <div class="ask inset">
-        <p class="ask-count">6 findings, with our instructions</p>
-        <button class="cta" type="button" data-ask>Ask Claude</button>
-        <div class="hint-row"><img src="icons/lock.svg" width="14" height="14" alt=""><span>Claude opens with the prompt ready. The link carries the prompt to Claude; it's sent as a message only when you press send. Claude answers on your own Claude plan. The prompt is also copied, in case you need to paste it.</span></div>
-        <p class="hint-row own-risk">Use Claude at your own risk.</p>
-        <div class="share"><p>Or copy the findings and our instructions yourself.</p><div class="share-btns"><button class="btn-secondary" type="button">Copy for Claude</button><button class="btn-secondary" type="button">Download prompt</button></div></div>
-      </div>
-    </div>
-
-    <div class="ai-cols">
       <div class="group">
         <h3>Not sent, for security reasons <span>(3)</span></h3>
         <p class="note">Only the PR's title, description and JavaScript and TypeScript code from public repositories are sent. Migrations, <code class="mono">.env</code> and production config files are left out, and so is anything that looks like a secret.</p>
@@ -69,7 +66,9 @@
           <li class="item"><div class="item-top"><span class="badge sev-high">High</span>SQL built from strings<span class="mono muted">R12</span></div><span class="file">src/db/report-queries.ts:88</span><span class="outcome">Not sent: Line not found in the diff</span><span class="reason">We couldn't find its line in the patch GitHub sent.</span></li>
         </ul>
       </div>
+      </div>
     </div>
+
   </section>
 </main>
 <dialog class="ask-dialog" aria-labelledby="ask-dialog-title">
