@@ -66,11 +66,11 @@ function PRReportSections({ report }: PRReportProps) {
   const hasFileTypes = buildFileTypeRows(analysis).length > 0
   const { column, leftRef, rightRef } = useShorterColumn()
 
-  // D22, in the D16 reading order. From 1024 px two columns with no gaps: Project info and
-  // Risk indicators on the left; Line changes, then Files by severity if a file has a
-  // finding (D3), on the right. Files by type ends the shorter column (S7.4-T1). One column
-  // below 1024 px, Files by type last. Blast radius, Files to look at and Changed files take
-  // the whole width.
+  // In reading order. From 1024 px two columns with no gaps: Project info and Risk indicators
+  // on the left; Line changes, then Files by severity if a file has a finding, on the right.
+  // Files by type ends the shorter column. One column below 1024 px, Files by type last. Blast
+  // radius, AI assessment, Files to look at and Changed files take the whole width, in that
+  // order.
   return (
     <div className="space-y-8">
       <PRSummary report={report} />
@@ -105,12 +105,12 @@ function PRReportSections({ report }: PRReportProps) {
         </div>
       </div>
       <BlastRadiusSection analysis={analysis} />
-      {/* D19: between Blast radius and Changed files, where these files are marked
-          Not scanned. */}
+      {/* Above the long Changed files table, so it isn't far down the page. Keyed by the PR,
+          so a new report starts afresh. */}
+      <LlmSection key={metadata.html_url} report={report} />
+      {/* Right above Changed files, where these files are marked Not scanned. */}
       <FilesToLookAt filesToReview={analysis.analysis.filesToReview} />
       <ChangedFilesTable analysis={analysis} />
-      {/* S7-T4: below the rule results. Keyed by the PR, so a new report starts afresh. */}
-      <LlmSection key={metadata.html_url} report={report} />
     </div>
   )
 }

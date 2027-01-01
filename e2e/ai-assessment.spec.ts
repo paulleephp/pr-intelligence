@@ -1,8 +1,8 @@
-// S7-T5: where "AI assessment" (S7-T4, D33) sits. Below the rule results at full width; from
+// Where "AI assessment" sits: right after Blast radius, above Changed files, at full width. From
 // 1024 px the "Will be sent" list and the "Ask Claude" panel side by side, with the "Not sent"
-// lists right under the list (S8-C33). Below 1024 px the panel comes first, then the list.
-// Fixture #18 has findings Claude can judge and findings it leaves out. Clicks, the dialog and
-// how it looks are the user's checks.
+// lists right under the list; below 1024 px the panel comes first, then the list. Fixture #18
+// has findings Claude can judge and findings it leaves out. Clicks, the dialog and how it looks
+// are the user's checks.
 import { expect, type Locator, type Page, test } from '@playwright/test'
 import { analyze, cardHeadings, changedFiles, fixturePr } from './helpers'
 
@@ -48,15 +48,15 @@ const show = async (page: Page, width: number) => {
 }
 
 for (const width of [375, 768, 1024, 1280]) {
-  test(`#${READY_PR} at ${width} px puts AI assessment last, as wide as Changed files`, async ({
+  test(`#${READY_PR} at ${width} px puts AI assessment after Blast radius, full width`, async ({
     page,
   }) => {
     await show(page, width)
     const headings = await cardHeadings(page)
     const [ai, files] = await measureBoxes(page, getSection(page), changedFiles(page))
 
-    expect(headings.at(-1)).toBe('AI assessment')
-    expect(ai.y).toBeGreaterThanOrEqual(files.y + files.height)
+    expect(headings.indexOf('AI assessment')).toBe(headings.indexOf('Blast radius') + 1)
+    expect(files.y).toBeGreaterThanOrEqual(ai.y + ai.height)
     expect(Math.round(ai.x)).toBe(Math.round(files.x))
     expect(Math.round(ai.width)).toBe(Math.round(files.width))
   })
