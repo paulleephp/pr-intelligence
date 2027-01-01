@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react'
+import { type RefObject, useEffect, useId, useRef } from 'react'
 import type { AskDialogProps } from '@/types/ui/llm'
 import { MaskIcon } from '../icons/MaskIcon'
 import { AI_HEADING, CTA, SECONDARY, SMALL_TEXT } from './styles'
@@ -55,23 +55,13 @@ function OpenPromptLink({ promptUrl, onConfirm }: Pick<AskDialogProps, 'promptUr
   )
 }
 
-/**
- * "Ask Claude about this PR?" (D33): opened with showModal(), so focus stays inside and Esc
- * cancels. Focus starts on Cancel; a click outside the box cancels too.
- */
-export function AskDialog({
-  open,
-  contents,
-  general,
-  longPrompt,
-  prompt,
-  promptUrl,
-  onConfirm,
-  onClose,
-}: AskDialogProps) {
+// Opened with showModal(), so focus stays inside and Esc cancels; focus starts on Cancel.
+function useModal(
+  open: boolean,
+  onClose: () => void,
+  cancelRef: RefObject<HTMLButtonElement | null>,
+) {
   const dialogRef = useRef<HTMLDialogElement>(null)
-  const cancelRef = useRef<HTMLButtonElement>(null)
-  const titleId = useId()
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -82,7 +72,7 @@ export function AskDialog({
       cancelRef.current?.focus()
     }
     if (!open && dialog.open) dialog.close()
-  }, [open])
+  }, [open, cancelRef])
 
   // The padding is on the inner box, so a click on the dialog element itself is on the backdrop.
   // Esc is the keyboard's way out, built into the modal.
@@ -97,6 +87,40 @@ export function AskDialog({
     return () => dialog.removeEventListener('click', closeOnBackdrop)
   }, [onClose])
 
+  return dialogRef
+}
+
+// What goes into the prompt and what's left out.
+function PromptParts({ general }: Pick<AskDialogProps, 'general'>) {
+  return (
+    <ul className="grid list-disc gap-1.5 pl-5 text-secondary">
+      <li>{general ? INCLUDED.general : INCLUDED.findings}</li>
+      <li>
+        Left out: test files, migrations, <code className="font-mono">.env</code> and production
+        config files, and anything that looks like a secret.
+      </li>
+    </ul>
+  )
+}
+
+/**
+ * "Ask Claude about this PR?" (D33): a modal, so focus stays inside and Esc cancels. Focus
+ * starts on Cancel; a click outside the box cancels too.
+ */
+export function AskDialog({
+  open,
+  contents,
+  general,
+  longPrompt,
+  prompt,
+  promptUrl,
+  onConfirm,
+  onClose,
+}: AskDialogProps) {
+  const cancelRef = useRef<HTMLButtonElement>(null)
+  const dialogRef = useModal(open, onClose, cancelRef)
+  const titleId = useId()
+
   return (
     <dialog ref={dialogRef} aria-labelledby={titleId} className={DIALOG} onClose={onClose}>
       <div className="grid gap-3 p-4 min-[641px]:p-6">
@@ -104,13 +128,7 @@ export function AskDialog({
           Ask Claude about this PR?
         </h2>
         <p>{summaryFor(contents, general, longPrompt)}</p>
-        <ul className="grid list-disc gap-1.5 pl-5 text-secondary">
-          <li>{general ? INCLUDED.general : INCLUDED.findings}</li>
-          <li>
-            Left out: test files, migrations, <code className="font-mono">.env</code> and production
-            config files, and anything that looks like a secret.
-          </li>
-        </ul>
+        <PromptParts general={general} />
         <p className={`text-secondary ${SMALL_TEXT}`}>Use Claude at your own risk.</p>
         {prompt.kind === 'error' && (
           <p role="alert" className="text-sev-critical">

@@ -212,6 +212,14 @@ export interface SampleDotProps {
   onSelect: () => void
 }
 
+export interface SampleDotsProps {
+  /** The index of the sample in view. */
+  current: number
+  /** The dots need the script; without it they stay hidden and the row can still be swiped. */
+  ready: boolean
+  onSelect: (index: number) => void
+}
+
 export interface ReviewSizeTileProps {
   reviewSize: ReviewSize
   className?: string

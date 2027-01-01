@@ -1,12 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
 import { cn } from '../_lib/cn'
 import { CARD, CARD_TITLE } from '../_lib/surfaces'
 import { SampleCard } from './SampleCard'
-import { SampleDot } from './SampleDot'
+import { SampleDots } from './SampleDots'
 import { SAMPLES } from './samples'
-
-// After a swipe, wait for the scroll to settle before marking the card in view.
-const SETTLE_MS = 120
+import { useSampleTrack } from './use-sample-track'
 
 // Three cards in a row, one in view; the row makes them equally tall, so the terminal
 // below never moves. Swiping and snapping are CSS. The visitor moves it, never a timer.
@@ -22,47 +19,7 @@ const TRACK = cn(
 
 /** "Sample analysis" on the landing page (D9): three made-up results, moved with dots. */
 export function SampleCarousel() {
-  const trackRef = useRef<HTMLUListElement>(null)
-  // The settle timer's id. A ref, not state, so restarting the timer on every scroll event
-  // doesn't re-render the component.
-  const settleRef = useRef<ReturnType<typeof setTimeout>>(undefined)
-  const [current, setCurrent] = useState(0)
-  // The dots need the script; without it they stay hidden and the row can still be swiped.
-  const [ready, setReady] = useState(false)
-
-  useEffect(() => {
-    setReady(true)
-    // Clears the settle timer if the component unmounts mid-scroll, for example when an
-    // analysis starts and the sample leaves the page.
-    return () => clearTimeout(settleRef.current)
-  }, [])
-
-  const cardOffset = (index: number) => {
-    const cards = trackRef.current?.children
-    if (!cards) return 0
-    return (cards[index] as HTMLElement).offsetLeft - (cards[0] as HTMLElement).offsetLeft
-  }
-
-  const show = (index: number) => {
-    setCurrent(index)
-    // Slides, or jumps with reduced motion (motion-safe:scroll-smooth).
-    trackRef.current?.scrollTo({ left: cardOffset(index) })
-  }
-
-  const onScroll = () => {
-    clearTimeout(settleRef.current)
-    settleRef.current = setTimeout(() => {
-      // The step between cards: the distance from the first card to the second, which is one
-      // card's width plus the 16 px gap. Stop if the row is missing or the step is 0, so
-      // there is no division by zero below.
-      const track = trackRef.current
-      const step = cardOffset(1)
-      if (!track || step === 0) return
-      // Which card is in view: how far the row has scrolled, divided by the step, rounded to
-      // the nearest card. Capped at the last card, in case the browser scrolls a pixel past it.
-      setCurrent(Math.min(Math.round(track.scrollLeft / step), SAMPLES.length - 1))
-    }, SETTLE_MS)
-  }
+  const { trackRef, current, ready, show, onScroll } = useSampleTrack()
 
   return (
     <section className="mx-auto mb-10 max-w-3xl min-[641px]:mb-16">
@@ -80,16 +37,7 @@ export function SampleCarousel() {
           </li>
         ))}
       </ul>
-      <div hidden={!ready} className="mt-2 flex justify-center">
-        {SAMPLES.map((sample, index) => (
-          <SampleDot
-            key={sample.title}
-            label={`Sample ${index + 1} of ${SAMPLES.length}: ${sample.dotLabel}`}
-            current={index === current}
-            onSelect={() => show(index)}
-          />
-        ))}
-      </div>
+      <SampleDots current={current} ready={ready} onSelect={show} />
     </section>
   )
 }
