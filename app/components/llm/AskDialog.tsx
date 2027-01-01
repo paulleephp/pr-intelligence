@@ -55,8 +55,7 @@ function OpenPromptLink({ promptUrl, onConfirm }: Pick<AskDialogProps, 'promptUr
   )
 }
 
-// Opened with showModal(), so focus stays inside and Esc cancels; focus starts on Cancel. The
-// padding is on the inner box, so a click on the dialog element itself is on the backdrop.
+// Opened with showModal(), so focus stays inside and Esc cancels; focus starts on Cancel.
 function useModal(
   open: boolean,
   onClose: () => void,
@@ -75,6 +74,7 @@ function useModal(
     if (!open && dialog.open) dialog.close()
   }, [open, cancelRef])
 
+  // The padding is on the inner box, so a click on the dialog element itself is on the backdrop.
   // Esc is the keyboard's way out, built into the modal.
   useEffect(() => {
     const dialog = dialogRef.current

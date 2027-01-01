@@ -3,7 +3,7 @@ import { Machines } from './Machines'
 import { SampleCarousel } from './SampleCarousel'
 import { WhyPRIntelligence } from './WhyPRIntelligence'
 
-/** The landing page below the form, shown until the first analysis starts. */
+/** The landing page below the form, shown before the first analysis and after a failed one. */
 export function LandingSections() {
   return (
     <>
