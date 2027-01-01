@@ -66,11 +66,20 @@
   font-weight: 500;
   color: var(--text-secondary);
 }
-.ai-cols {
+/* The panel comes first in the DOM, so on a narrow screen, to Tab and to
+   screen readers it's the first thing under the description. From 1024px it
+   sits in the right column, and the lists stack in the left one. */
+.ai-panel-cell,
+.ai-lists {
+  grid-row: 1;
+}
+.ai-panel-cell {
+  grid-column: 2;
+}
+.ai-lists {
   display: grid;
-  grid-template-columns: 1fr 1fr;
   gap: 24px;
-  align-items: start;
+  grid-column: 1;
 }
 
 /* Ask Claude panel (D25, D33): one button opens Claude on the web, after a
@@ -205,9 +214,13 @@
 }
 
 @media (max-width: 1023px) {
-  .ai-grid,
-  .ai-cols {
+  .ai-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .ai-panel-cell,
+  .ai-lists {
+    grid-row: auto;
+    grid-column: auto;
   }
 }
 

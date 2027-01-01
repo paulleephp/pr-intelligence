@@ -14,18 +14,18 @@
 </head>
 <body>
 <main class="wrap ai" style="padding-block:40px 64px">
-  <p class="label">D2, D25, D33, S8-C18, S8-C31 · States. S8-C31: each state's callout takes the place of the "Will be sent" list, and the Ask Claude panel stays beside it, disabled (<code class="mono">aria-disabled</code>, still reached by Tab, described by the callout; pressing does nothing). The explanation and the not-sent lists stay as on the ready page.</p>
+  <p class="label">States. Each state's callout takes the place of the "Will be sent" list, and the Ask Claude panel stays, disabled (<code class="mono">aria-disabled</code>, still reached by Tab, described by the callout; pressing does nothing). The panel comes first in the page: from 1024px it sits in the right column, with the callout and the not-sent lists stacked in the left one; below 1024px it comes first, above them.</p>
 
   <p class="label state-label">Private repository: the panel stays, disabled; its reason is the callout</p>
   <section class="card ai">
     <div class="ai-head"><h2>AI assessment</h2></div>
     <div class="ai-grid">
-      <div class="callout inset" id="why-private"><span aria-hidden="true" class="ico muted">i</span><div><b>AI assessment isn't available for private repositories</b><p>The rule results above are complete. Nothing from this PR is sent to AI.</p></div></div>
-    <div class="ask inset is-disabled">
+      <div class="ai-panel-cell"><div class="ask inset is-disabled">
       <button class="cta" type="button" aria-disabled="true" aria-describedby="why-private">Ask Claude</button>
       <p class="hint-row own-risk">Use Claude at your own risk.</p>
       <div class="share"><div class="share-btns"><button class="btn-secondary" type="button" aria-disabled="true" aria-describedby="why-private">Copy for Claude</button><button class="btn-secondary" type="button" aria-disabled="true" aria-describedby="why-private">Download prompt</button></div></div>
-    </div>
+    </div></div>
+      <div class="ai-lists"><div class="callout inset" id="why-private"><span aria-hidden="true" class="ico muted">i</span><div><b>AI assessment isn't available for private repositories</b><p>The rule results above are complete. Nothing from this PR is sent to AI.</p></div></div></div>
     </div>
   </section>
 
@@ -33,12 +33,12 @@
   <section class="card ai">
     <div class="ai-head"><h2>AI assessment</h2></div>
     <div class="ai-grid">
-      <div class="callout inset" id="why-no-findings"><span aria-hidden="true" class="ico muted">i</span><div><b>Nothing to send to Claude: the rules found nothing.</b></div></div>
-    <div class="ask inset is-disabled">
+      <div class="ai-panel-cell"><div class="ask inset is-disabled">
       <button class="cta" type="button" aria-disabled="true" aria-describedby="why-no-findings">Ask Claude</button>
       <p class="hint-row own-risk">Use Claude at your own risk.</p>
       <div class="share"><div class="share-btns"><button class="btn-secondary" type="button" aria-disabled="true" aria-describedby="why-no-findings">Copy for Claude</button><button class="btn-secondary" type="button" aria-disabled="true" aria-describedby="why-no-findings">Download prompt</button></div></div>
-    </div>
+    </div></div>
+      <div class="ai-lists"><div class="callout inset" id="why-no-findings"><span aria-hidden="true" class="ico muted">i</span><div><b>Nothing to send to Claude: the rules found nothing.</b></div></div></div>
     </div>
   </section>
 
@@ -46,12 +46,12 @@
   <section class="card ai">
     <div class="ai-head"><h2>AI assessment</h2></div>
     <div class="ai-grid">
-      <div class="callout inset" id="why-deterministic"><span aria-hidden="true" class="ico muted">i</span><div><b>AI wouldn't add anything for this PR: all findings are deterministic</b></div></div>
-    <div class="ask inset is-disabled">
+      <div class="ai-panel-cell"><div class="ask inset is-disabled">
       <button class="cta" type="button" aria-disabled="true" aria-describedby="why-deterministic">Ask Claude</button>
       <p class="hint-row own-risk">Use Claude at your own risk.</p>
       <div class="share"><div class="share-btns"><button class="btn-secondary" type="button" aria-disabled="true" aria-describedby="why-deterministic">Copy for Claude</button><button class="btn-secondary" type="button" aria-disabled="true" aria-describedby="why-deterministic">Download prompt</button></div></div>
-    </div>
+    </div></div>
+      <div class="ai-lists"><div class="callout inset" id="why-deterministic"><span aria-hidden="true" class="ico muted">i</span><div><b>AI wouldn't add anything for this PR: all findings are deterministic</b></div></div></div>
     </div>
   </section>
 
@@ -59,12 +59,12 @@
   <section class="card ai">
     <div class="ai-head"><h2>AI assessment</h2></div>
     <div class="ai-grid">
-      <div class="callout inset" id="why-held-back"><span aria-hidden="true" class="ico muted">i</span><div><b>Nothing in this PR can be sent to AI</b><p>Its findings are left out for security reasons, come from test files, name a file or the whole PR rather than a line of code, or have a line we couldn't find in the patch. The lists below show why for each one.</p></div></div>
-    <div class="ask inset is-disabled">
+      <div class="ai-panel-cell"><div class="ask inset is-disabled">
       <button class="cta" type="button" aria-disabled="true" aria-describedby="why-held-back">Ask Claude</button>
       <p class="hint-row own-risk">Use Claude at your own risk.</p>
       <div class="share"><div class="share-btns"><button class="btn-secondary" type="button" aria-disabled="true" aria-describedby="why-held-back">Copy for Claude</button><button class="btn-secondary" type="button" aria-disabled="true" aria-describedby="why-held-back">Download prompt</button></div></div>
-    </div>
+    </div></div>
+      <div class="ai-lists"><div class="callout inset" id="why-held-back"><span aria-hidden="true" class="ico muted">i</span><div><b>Nothing in this PR can be sent to AI</b><p>Its findings are left out for security reasons, come from test files, name a file or the whole PR rather than a line of code, or have a line we couldn't find in the patch. The lists below show why for each one.</p></div></div></div>
     </div>
   </section>
 
@@ -84,12 +84,12 @@
   <section class="card ai">
     <div class="ai-head"><h2>AI assessment</h2></div>
     <div class="ai-grid">
-      <div class="callout inset" id="why-too-large"><span aria-hidden="true" class="ico t-medium">!</span><div><b>Too large to ask Claude or copy (over 50 KB)</b><p>The prompt for 21 findings comes to 58 KB. The rule results above are complete.</p></div></div>
-    <div class="ask inset is-disabled">
+      <div class="ai-panel-cell"><div class="ask inset is-disabled">
       <button class="cta" type="button" aria-disabled="true" aria-describedby="why-too-large">Ask Claude</button>
       <p class="hint-row own-risk">Use Claude at your own risk.</p>
       <div class="share"><div class="share-btns"><button class="btn-secondary" type="button" aria-disabled="true" aria-describedby="why-too-large">Copy for Claude</button><button class="btn-secondary" type="button" aria-disabled="true" aria-describedby="why-too-large">Download prompt</button></div></div>
-    </div>
+    </div></div>
+      <div class="ai-lists"><div class="callout inset" id="why-too-large"><span aria-hidden="true" class="ico t-medium">!</span><div><b>Too large to ask Claude or copy (over 50 KB)</b><p>The prompt for 21 findings comes to 58 KB. The rule results above are complete.</p></div></div></div>
     </div>
   </section>
 
@@ -97,19 +97,19 @@
   <section class="card ai">
     <div class="ai-head"><h2>AI assessment</h2><p>Optional. The rules above already ran.</p></div>
     <div class="ai-grid">
-      <div class="group">
-        <p class="note">No lines were flagged, so Claude gets the PR's JavaScript and TypeScript changes, without tests, for a general review.</p>
-        <details class="left-out inset" open><summary>2 files didn't fit in the prompt and aren't included</summary><ul><li class="file">src/billing/reconcile-stripe-payouts.ts</li><li class="file">src/billing/invoice-pdf.ts</li></ul></details>
-        <details class="left-out inset"><summary>1 file may hold a secret and isn't included</summary><ul><li class="file">src/config/keys.ts</li></ul></details>
-        <details class="left-out inset"><summary>1 file has no diff from GitHub and isn't included</summary><ul><li class="file">src/generated/schema.ts</li></ul></details>
-      </div>
-    <div class="ask inset">
+      <div class="ai-panel-cell"><div class="ask inset">
       <p class="ask-count">The PR's JavaScript and TypeScript changes, without tests, with our instructions</p>
       <button class="cta" type="button">Ask Claude</button>
       <div class="hint-row"><img src="icons/lock.svg" width="14" height="14" alt=""><span>Claude opens with the prompt ready. The link carries the prompt to Claude; it's sent as a message only when you press send. Claude answers on your own Claude plan. The prompt is also copied, in case you need to paste it.</span></div>
       <p class="hint-row own-risk">Use Claude at your own risk.</p>
       <div class="share"><p>Or copy the PR's changes and our instructions yourself.</p><div class="share-btns"><button class="btn-secondary" type="button">Copy for Claude</button><button class="btn-secondary" type="button">Download prompt</button></div></div>
-    </div>
+    </div></div>
+      <div class="ai-lists"><div class="group">
+        <p class="note">No lines were flagged, so Claude gets the PR's JavaScript and TypeScript changes, without tests, for a general review.</p>
+        <details class="left-out inset" open><summary>2 files didn't fit in the prompt and aren't included</summary><ul><li class="file">src/billing/reconcile-stripe-payouts.ts</li><li class="file">src/billing/invoice-pdf.ts</li></ul></details>
+        <details class="left-out inset"><summary>1 file may hold a secret and isn't included</summary><ul><li class="file">src/config/keys.ts</li></ul></details>
+        <details class="left-out inset"><summary>1 file has no diff from GitHub and isn't included</summary><ul><li class="file">src/generated/schema.ts</li></ul></details>
+      </div></div>
     </div>
   </section>
 
@@ -117,16 +117,16 @@
   <section class="card ai">
     <div class="ai-head"><h2>AI assessment</h2><p>Optional. The rules above already ran.</p></div>
     <div class="ai-grid">
-      <div class="group">
-        <p class="note">Lines were flagged, but none could be sent here, so Claude gets the PR's JavaScript and TypeScript changes, without tests, for a general review.</p>
-      </div>
-    <div class="ask inset">
+      <div class="ai-panel-cell"><div class="ask inset">
       <p class="ask-count">The PR's JavaScript and TypeScript changes, without tests, with our instructions</p>
       <button class="cta" type="button">Ask Claude</button>
       <div class="hint-row"><img src="icons/lock.svg" width="14" height="14" alt=""><span>Claude opens with the prompt ready. The link carries the prompt to Claude; it's sent as a message only when you press send. Claude answers on your own Claude plan. The prompt is also copied, in case you need to paste it.</span></div>
       <p class="hint-row own-risk">Use Claude at your own risk.</p>
       <div class="share"><p>Or copy the PR's changes and our instructions yourself.</p><div class="share-btns"><button class="btn-secondary" type="button">Copy for Claude</button><button class="btn-secondary" type="button">Download prompt</button></div></div>
-    </div>
+    </div></div>
+      <div class="ai-lists"><div class="group">
+        <p class="note">Lines were flagged, but none could be sent here, so Claude gets the PR's JavaScript and TypeScript changes, without tests, for a general review.</p>
+      </div></div>
     </div>
   </section>
 
@@ -134,12 +134,12 @@
   <section class="card ai">
     <div class="ai-head"><h2>AI assessment</h2></div>
     <div class="ai-grid">
-      <div class="callout inset" id="why-general-too-large"><span aria-hidden="true" class="ico t-medium">!</span><div><b>Too large to ask Claude or copy (over 50 KB)</b><p>Not even one file's changes fit: the smallest prompt comes to 58 KB. The rule results above are complete.</p></div></div>
-    <div class="ask inset is-disabled">
+      <div class="ai-panel-cell"><div class="ask inset is-disabled">
       <button class="cta" type="button" aria-disabled="true" aria-describedby="why-general-too-large">Ask Claude</button>
       <p class="hint-row own-risk">Use Claude at your own risk.</p>
       <div class="share"><div class="share-btns"><button class="btn-secondary" type="button" aria-disabled="true" aria-describedby="why-general-too-large">Copy for Claude</button><button class="btn-secondary" type="button" aria-disabled="true" aria-describedby="why-general-too-large">Download prompt</button></div></div>
-    </div>
+    </div></div>
+      <div class="ai-lists"><div class="callout inset" id="why-general-too-large"><span aria-hidden="true" class="ico t-medium">!</span><div><b>Too large to ask Claude or copy (over 50 KB)</b><p>Not even one file's changes fit: the smallest prompt comes to 58 KB. The rule results above are complete.</p></div></div></div>
     </div>
   </section>
 
