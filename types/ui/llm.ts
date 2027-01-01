@@ -61,6 +61,9 @@ export type PromptState =
   | { kind: 'ready'; prompt: string }
   | { kind: 'error'; message: string }
 
+/** A finished fetch of the prompt: the prompt, or why there's none. */
+export type LoadedPrompt = Extract<PromptState, { kind: 'ready' | 'error' }>
+
 export interface LlmSectionProps {
   report: PRReport
 }
