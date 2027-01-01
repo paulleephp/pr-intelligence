@@ -105,8 +105,8 @@ function PRReportSections({ report }: PRReportProps) {
         </div>
       </div>
       <BlastRadiusSection analysis={analysis} />
-      {/* Above the long Changed files table, so it isn't far down the page (the user,
-          2027-01-01). Keyed by the PR, so a new report starts afresh. */}
+      {/* Above the long Changed files table, so it isn't far down the page. Keyed by the PR,
+          so a new report starts afresh. */}
       <LlmSection key={metadata.html_url} report={report} />
       {/* D19: right above Changed files, where these files are marked Not scanned. */}
       <FilesToLookAt filesToReview={analysis.analysis.filesToReview} />
