@@ -31,6 +31,7 @@ function PathCell({ filename }: { filename: string }) {
       </td>
     )
   }
+
   const name = filename.slice(slash)
   return (
     <td className={PATH_CELL} title={filename} style={{ '--n': name.length } as CSSProperties}>
