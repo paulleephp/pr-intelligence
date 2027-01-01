@@ -51,15 +51,13 @@ lib/__tests__/
   ├── schemas.common.test.ts     # schemas every endpoint shares: { error } body, url query param
   ├── url.test.ts                # parsePRUrl
   ├── fixtures/
+  │   ├── api-response.ts        # buildAnalysis() via the REAL engine; route-level mocks (PR metadata, errors, PR URLs) for server/__tests__ (S8-C30)
   │   ├── diff.ts                # changedFile (empty patch by default), malformed, prFiles (patch inputs) for summarize-pr / analyze-diff
   │   ├── ask-claude.ts          # buildAskClaude inputs: files, findings, PR text, BIG_FILE
   │   ├── github.ts              # Octokit response data, expected mapped PRMetadata, Octokit-shaped errors
   │   └── rules.ts               # rule-test builders (file, ruleIds, codeRuleIds, getSecretFindings, getSecretsOutsideComments…), FAKE token values (MOCK_SECRETS after S8-C13)
   └── mocks/
       └── octokit.ts             # vi.fn() mock of @octokit/rest (pulls.get, listFiles, paginate, serveFiles({ title, body, isPrivate }))
-
-app/__tests__/
-  └── fixtures.ts                # Route-level mocks (PR metadata, errors, PR URLs), used by server/__tests__
 
 server/__tests__/
   ├── api-pr.test.ts             # GET /api/pr and GET /api/pr/analysis routes
@@ -72,7 +70,7 @@ server/__tests__/
   └── test-utils.ts              # createMockRequest() → standard Request
 
 app/components/__tests__/
-  ├── fixtures.ts                # buildReport()/buildAnalysis() via the REAL engine; FILES per severity
+  ├── report-fixtures.ts         # buildReport() via the REAL engine (re-exports buildAnalysis); FILES per severity
   ├── severity.test.tsx          # SeverityBadge, SeverityBar, severity ordering helpers
   ├── change-summary.test.ts     # helpers that keep unchanged files out of the page's counts and lists
   ├── areas.test.ts              # buildAffectedAreas: rule → area mapping, file in several areas, order, empty
@@ -158,7 +156,7 @@ Tools: `@testing-library/react`, `@testing-library/user-event` and `@testing-lib
 1. **Query the way a user would.** Prefer `getByRole` (with `name`), then `getByText` and `getByTitle`. Don't query by Tailwind class.
 2. **Use `userEvent`, not `fireEvent`.** Call `const user = userEvent.setup()`, then `await user.type(...)` and `await user.click(...)`.
 3. **Controlled components:** wrap them in a small harness with real `useState` (see `PRForm.test.tsx`), so typing behaves like the app.
-4. **Build fixtures with the real engine.** Use `buildReport([...FILES])` or `buildAnalysis([...])` from `app/components/__tests__/fixtures.ts`. Don't hand-write `PRAnalysisResponse` objects: they drift from the backend.
+4. **Build fixtures with the real engine.** Use `buildReport([...FILES])` or `buildAnalysis([...])`: `buildReport` is in `app/components/__tests__/report-fixtures.ts`, `buildAnalysis` in `lib/__tests__/fixtures/api-response.ts`. Don't hand-write `PRAnalysisResponse` objects: they drift from the backend.
 5. **Mock at the right layer:**
    - Presentational components: no mocks, pass fixtures as props.
    - Hooks (`usePRReport`): `vi.mock` of the api client module and use `renderHook`.
