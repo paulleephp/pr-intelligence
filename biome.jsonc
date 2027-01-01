@@ -70,7 +70,7 @@
                 "patterns": [
                   {
                     "group": ["@/scripts/**", "**/scripts/**"],
-                    "message": "scripts/ are dev tools, outside the build: app, lib, server and types code must not import them."
+                    "message": "scripts/ holds dev tools, outside the build."
                   }
                 ]
               }
@@ -80,8 +80,8 @@
       }
     },
     {
-      // S8-C28: lib/ is engine and shared code; server/ and app/ build on it. The lib/
-      // overrides below repeat this (options don't merge).
+      // lib/ is engine and shared code; server/ and app/ build on it. The lib/ overrides
+      // below repeat this (options don't merge).
       "includes": ["lib/**", "!**/__tests__/**"],
       "linter": {
         "rules": {
@@ -99,7 +99,7 @@
                       "@/app/**",
                       "**/app/**"
                     ],
-                    "message": "lib/ is engine and shared code: it must not import scripts/, server/ or app/."
+                    "message": "lib/ must not import scripts/, server/ or app/."
                   }
                 ]
               }
@@ -109,11 +109,11 @@
       }
     },
     {
-      // S8-C6, S8-C7 (user, 2026-12-28): the frontend (app/, src/) never imports server-only
-      // code; it gets it through the API response, and lint checks what it can import too
-      // (below). Biome can't allow type-only imports, so shared types live in lib/types and
-      // shared values in lib/shared. @/ and lib/ paths only: a relative ./llm in app/ is
-      // app/components/llm (S8-C16). This repeats the scripts/ group above; tests keep that one.
+      // The frontend (app/, src/) gets server-only code through the API response. Biome can't
+      // allow type-only imports, so shared types live in lib/types, shared values in lib/shared.
+      // @/ and lib/ paths only: ./llm in app/ is app/components/llm. a/../b could hide a server
+      // import. Options don't merge: this repeats the scripts/ group above (tests keep that
+      // one), and the next two repeat this list.
       "includes": ["app/**", "src/**", "!**/__tests__/**"],
       "linter": {
         "rules": {
@@ -124,7 +124,7 @@
                 "patterns": [
                   {
                     "group": ["@/scripts/**", "**/scripts/**"],
-                    "message": "scripts/ are dev tools, outside the build: app, lib, server and types code must not import them."
+                    "message": "scripts/ holds dev tools, outside the build."
                   },
                   {
                     "group": [
@@ -145,11 +145,11 @@
                       "**/lib/rule-eval",
                       "**/lib/rule-eval/**"
                     ],
-                    "message": "Server-only code: the frontend gets it through the API response. Shared types go in lib/types, shared values in lib/shared."
+                    "message": "Server-only code: not for the frontend."
                   },
                   {
                     "group": ["./**/../**", "../**/../**", "@/**/../**"],
-                    "message": "A path that steps back in (a/../b) can hide a server import from the patterns above: use @/ for a path outside this folder."
+                    "message": "No a/../b paths: use @/."
                   }
                 ]
               }
@@ -159,9 +159,7 @@
       }
     },
     {
-      // S8-C6, S8-C16: the same for the lib/ files the frontend imports, plus relative paths:
-      // there ./llm or ../diff is the server's folder. Options don't merge across overrides, so
-      // this repeats the list. lib/schemas/rule-eval.ts is the eval's; the frontend never loads it.
+      // The same for lib/ files the frontend imports; ./llm there is the server's.
       "includes": [
         "lib/shared/**",
         "lib/schemas/**",
@@ -179,7 +177,7 @@
                 "patterns": [
                   {
                     "group": ["@/scripts/**", "**/scripts/**"],
-                    "message": "scripts/ are dev tools, outside the build: app, lib, server and types code must not import them."
+                    "message": "scripts/ holds dev tools, outside the build."
                   },
                   {
                     "group": [
@@ -220,11 +218,11 @@
                       "../rule-eval",
                       "../rule-eval/**"
                     ],
-                    "message": "Server-only code: the frontend gets it through the API response. Shared types go in lib/types, shared values in lib/shared."
+                    "message": "Server-only code: not for the frontend."
                   },
                   {
                     "group": ["./**/../**", "../**/../**", "@/**/../**"],
-                    "message": "A path that steps back in (a/../b) can hide a server import from the patterns above: use @/ for a path outside this folder."
+                    "message": "No a/../b paths: use @/."
                   }
                 ]
               }
@@ -234,9 +232,7 @@
       }
     },
     {
-      // S8-C6, S8-C7: the same for lib/types and the root types/ folder, but with @/ and lib/
-      // paths only: inside them a relative ./diff or ../diff means a types folder, which is
-      // allowed.
+      // The same for types, @/ and lib/ paths only (./diff there is a types folder).
       "includes": ["lib/types/**", "types/**", "!**/__tests__/**"],
       "linter": {
         "rules": {
@@ -247,7 +243,7 @@
                 "patterns": [
                   {
                     "group": ["@/scripts/**", "**/scripts/**"],
-                    "message": "scripts/ are dev tools, outside the build: app, lib, server and types code must not import them."
+                    "message": "scripts/ holds dev tools, outside the build."
                   },
                   {
                     "group": [
@@ -272,11 +268,11 @@
                       "**/lib/rule-eval",
                       "**/lib/rule-eval/**"
                     ],
-                    "message": "Server-only code: the frontend gets it through the API response. Shared types go in lib/types, shared values in lib/shared."
+                    "message": "Server-only code: not for the frontend."
                   },
                   {
                     "group": ["./**/../**", "../**/../**", "@/**/../**"],
-                    "message": "A path that steps back in (a/../b) can hide a server import from the patterns above: use @/ for a path outside this folder."
+                    "message": "No a/../b paths: use @/."
                   }
                 ]
               }
