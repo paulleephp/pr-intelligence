@@ -6,13 +6,13 @@ Only JavaScript and TypeScript files are scanned. Other changed files (config, `
 
 ### Whole PR
 
-- **Tool config is a fixed list of tools (S8-C25):** a `name.config.ts` from a tool not on the list in RULES.md (drizzle, sentry, metro and so on) counts as app code: it's scanned, counted in review size and can go to Claude. A file called `auth.config.ts` shows as Backend.
+- **Tool config is a fixed list of tools:** a `name.config.ts` from a tool not on the list in RULES.md (drizzle, sentry, metro and so on) counts as app code: it's scanned, counted in review size and can go to Claude. A file called `auth.config.ts` shows as Backend.
 - **`.envrc` is listed as Config, not Env:** it can hold secrets like a `.env` file, but it's grouped with the rc files.
 - **Over 300 changed files:** no report and no partial analysis (`MAX_CHANGED_FILES` in `lib/github/constants.ts`).
 
 ### R01, R08: path keywords
 
-- **R01 is to be reimplemented (user, 2026-12-29).** It was built for the proof of concept and judges a file by its path, not by what the change does. The rework should fix:
+- **R01 is to be reimplemented.** It was built for the proof of concept and judges a file by its path, not by what the change does. The rework should fix:
   - **Any edit in an auth-named file is flagged,** however harmless: a validation message in `sign-up/messages.ts`, a redirect to `/` in `LogoutButton.tsx`, a `?next=` redirect in `sign-in/redirect.ts` that R09 already reports (rule-eval cases `clean-password-message`, `clean-relative-redirect`, `redirect-from-query`).
   - **Auth code outside an auth-named file isn't flagged at all,** e.g. a session or token check added to `middleware.ts` or an API handler.
   - **camelCase names that only contain a keyword are flagged:** `sessionStorage.ts` (rule-eval case `clean-session-storage-helper`), `loginIcon.tsx`.
@@ -35,7 +35,7 @@ Only JavaScript and TypeScript files are scanned. Other changed files (config, `
 
 ### R03: secrets
 
-- **Token formats only (S8-C12):** a hard-coded secret with no known format is missed, whatever its name: `const password = "hunter2xyz"`, `JWT_SECRET = "…"`, a database password, any vendor's key not in the list (RULES.md R03). Twilio IDs aren't checked (held, 2026-12-29).
+- **Token formats only:** a hard-coded secret with no known format is missed, whatever its name: `const password = "hunter2xyz"`, `JWT_SECRET = "…"`, a database password, any vendor's key not in the list (RULES.md R03). Twilio IDs aren't checked.
 - **Minimum lengths:** OpenAI and Anthropic don't publish key lengths, so R03 uses floors (40 and 80 characters after the prefix); a shorter real key would be missed.
 - **Misses:** anything after a line's first 300 characters.
 - **False alarms:** every JWT, including public ones such as a Supabase anon key.
@@ -48,18 +48,18 @@ Only JavaScript and TypeScript files are scanned. Other changed files (config, `
 
 ### R06: weak hashing
 
-- Every MD5 or SHA-1 call is flagged, even for ETags, cache keys or checksums. The rule can't tell what a hash is for, and names don't reliably say, so this is accepted with no fix planned (user, 2026-12-29).
+- Every MD5 or SHA-1 call is flagged, even for ETags, cache keys or checksums. The rule can't tell what a hash is for, and names don't reliably say, so this is accepted with no fix planned.
 
 ### R09: unsafe navigation
 
 - Any dynamic value assigned to a prefixed location (`window.location =`, `location.href =`, `.assign()`, `.replace()`) is flagged, even if validated elsewhere.
-- **Misses:** a bare `location = url` whose value doesn't come from a listed source, or comes from one more than one step back (`const a = decodeURIComponent(h); const b = a; location = b`) (S8-C10).
+- **Misses:** a bare `location = url` whose value doesn't come from a listed source, or comes from one more than one step back (`const a = decodeURIComponent(h); const b = a; location = b`).
 
 ### R11: hard-coded OAuth state or nonce
 
 - **It can't tell whether `state` is checked on the callback,** which is the more common flaw; that needs the callback handler, usually in another file.
 - **Misses:** `state` in an object (`{ state: 'abc' }`, `URLSearchParams({ state: 'x' })`), a URL built over several lines, a fixed value kept in a constant or config, `&amp;state=` in HTML-escaped strings, a `URLSearchParams` string without `?` or `&` before `state`, and a value with a percent-escape (`abc%20def`).
-- **False alarms:** end-to-end tests outside our test paths, such as `playwright/*.e2e.ts`, which aren't treated as test files (user, 2026-12-26).
+- **False alarms:** end-to-end tests outside our test paths, such as `playwright/*.e2e.ts`, which aren't treated as test files.
 
 ### R12: SQL built from strings
 
