@@ -1,29 +1,16 @@
-import { mockPRMetadataSuccess } from '@/app/__tests__/fixtures'
+/**
+ * Reports for the component tests (PRReport): one changed file per severity, files the engine
+ * can't scan, and reports built from them with the real engine.
+ */
+import { buildAnalysis, mockPRMetadataSuccess } from '@/lib/__tests__/fixtures/api-response'
+
+// The analysis response, shared with the server tests; components get it through here.
+export { buildAnalysis }
+
 import { MOCK_SECRETS } from '@/lib/__tests__/fixtures/rules'
-import { analyzeDiff, summarizePr } from '@/lib/diff/core'
-import { buildAskClaude, toPreview } from '@/lib/llm/ask-claude'
-import type { ChangedFile, PRAnalysisResponse } from '@/lib/types/pr/metadata'
+import type { ChangedFile } from '@/lib/types/pr/metadata'
 import type { PRMetadata } from '@/types/pr/metadata'
 import type { PRReport } from '@/types/ui/report'
-
-/**
- * Build an analysis response with the REAL deterministic engine, so component tests
- * always receive the exact shape the backend produces.
- */
-export const buildAnalysis = (changedFiles: ChangedFile[]): PRAnalysisResponse => {
-  const analysis = analyzeDiff(changedFiles)
-  // As getFullPRAnalysis builds it, for a public repository (S7-T1).
-  const pull = { title: mockPRMetadataSuccess.title, body: null }
-  const { aggregate } = analysis
-  const askClaude = buildAskClaude(pull, changedFiles, aggregate.findings, false)
-  return {
-    // The response leaves the diffs out (S7.2-T6).
-    changedFiles: changedFiles.map(({ patch: _, ...file }) => file),
-    prChangeSummary: summarizePr(changedFiles),
-    analysis,
-    askClaude: toPreview(askClaude),
-  }
-}
 
 export const buildReport = (
   changedFiles: ChangedFile[],

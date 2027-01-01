@@ -5,7 +5,11 @@
  * budget's own logic: lib/__tests__/github.budget.test.ts.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mockPRAnalysisSuccess, mockPRMetadataSuccess, mockPRUrls } from '@/app/__tests__/fixtures'
+import {
+  mockPRAnalysisSuccess,
+  mockPRMetadataSuccess,
+  mockPRUrls,
+} from '@/lib/__tests__/fixtures/api-response'
 import { RATE_LIMIT } from '@/lib/constants'
 import { GITHUB_BUDGET_RESERVE } from '@/lib/github/constants'
 import { createMockRequest } from './test-utils'

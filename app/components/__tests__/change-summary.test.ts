@@ -11,7 +11,7 @@ import {
   getUnscannedChangedFiles,
   isUnchangedFile,
 } from '../_lib/change-summary'
-import { buildAnalysis, FILES, UNSCANNED } from './fixtures'
+import { buildAnalysis, FILES, UNSCANNED } from './report-fixtures'
 
 describe('countChangedFiles', () => {
   it.each<[number, string, ChangedFile[]]>([

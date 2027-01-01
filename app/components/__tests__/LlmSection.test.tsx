@@ -5,7 +5,6 @@
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { LlmSection } from '@/app/components/llm/LlmSection'
-import { mixedReport } from './fixtures'
 import {
   getAllDeterministicReport,
   getHeldBackReport,
@@ -16,6 +15,7 @@ import {
   getTooLargeReport,
   overrideOutcome,
 } from './llm-fixtures'
+import { mixedReport } from './report-fixtures'
 
 const ASK = { name: 'Ask Claude' }
 const RESULTS_COMPLETE = 'The rule results above are complete.'

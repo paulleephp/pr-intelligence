@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
 import { PRResults } from '../PRResults'
 import { PRSummary } from '../PRSummary'
-import { buildReport, FILES } from './fixtures'
+import { buildReport, FILES } from './report-fixtures'
 import { linesFile } from './review-size-fixtures'
 
 const HINT_END = 'not counting tests, fixtures, config or generated files'

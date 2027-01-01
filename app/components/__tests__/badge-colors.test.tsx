@@ -12,7 +12,7 @@ import { NOT_SCANNED_BADGE, PR_STATE_STYLES, STATUS_STYLES } from '../_lib/file-
 import { SEVERITY_STYLES } from '../_lib/severity'
 import { ChangedFilesTable } from '../ChangedFilesTable'
 import { SeverityBadge } from '../severity/SeverityBadge'
-import { buildAnalysis, FILES } from './fixtures'
+import { buildAnalysis, FILES } from './report-fixtures'
 
 /** The value of each `--color-<name>` theme token in app/globals.css, by name. */
 const COLORS = new Map(

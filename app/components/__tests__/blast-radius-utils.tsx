@@ -6,7 +6,7 @@
 import { render, screen, within } from '@testing-library/react'
 import type { BlastRadius } from '@/lib/types/diff/blast-radius'
 import { BlastRadiusDetails, BlastRadiusSection } from '../BlastRadius'
-import { buildAnalysis } from './fixtures'
+import { buildAnalysis } from './report-fixtures'
 
 /** A small, contained PR. Each test overrides only the part it checks. */
 export const BASE_BLAST_RADIUS: BlastRadius = {

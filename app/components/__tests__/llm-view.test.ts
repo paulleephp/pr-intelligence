@@ -7,7 +7,6 @@ import { buildAskRows } from '@/app/components/_lib/llm-rows'
 import { chooseView, formatKb, isLongPrompt } from '@/app/components/_lib/llm-view'
 import { MAX_LINK_CHARS } from '@/lib/shared/ask-claude-limits'
 import type { PRReport } from '@/types/ui/report'
-import { buildReport, mixedReport } from './fixtures'
 import {
   ASK_FILES,
   getAllDeterministicReport,
@@ -22,6 +21,7 @@ import {
   getTooLargeReport,
   overridePreview,
 } from './llm-fixtures'
+import { buildReport, mixedReport } from './report-fixtures'
 
 const getView = (report: PRReport) => chooseView(report.analysis, buildAskRows(report.analysis))
 

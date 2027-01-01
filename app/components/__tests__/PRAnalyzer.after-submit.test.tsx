@@ -6,12 +6,12 @@
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mockPRMetadataSuccess } from '@/app/__tests__/fixtures'
+import { mockPRMetadataSuccess } from '@/lib/__tests__/fixtures/api-response'
 import type { PRMetadata } from '@/types/pr/metadata'
 import type { ApiResult } from '@/types/ui/api'
 import { REDUCED_MOTION_QUERY } from '../_lib/loading'
 import { PRAnalyzer } from '../PRAnalyzer'
-import { buildAnalysis, FILES } from './fixtures'
+import { buildAnalysis, FILES } from './report-fixtures'
 
 const { mockFetchPrMetadata, mockFetchPrAnalysis } = vi.hoisted(() => ({
   mockFetchPrMetadata: vi.fn(),

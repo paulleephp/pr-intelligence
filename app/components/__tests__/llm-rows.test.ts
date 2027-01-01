@@ -8,7 +8,6 @@ import { buildAskRows, rowsIn } from '@/app/components/_lib/llm-rows'
 import { LLM_QUESTIONS } from '@/lib/shared/llm-questions'
 import type { AskClaudeOutcome } from '@/lib/types/llm/ask-claude'
 import type { PRReport } from '@/types/ui/report'
-import { buildReport, mixedReport } from './fixtures'
 import {
   getFourHashFiles,
   getHeldBackReport,
@@ -17,6 +16,7 @@ import {
   overrideOutcome,
   overridePreview,
 } from './llm-fixtures'
+import { buildReport, mixedReport } from './report-fixtures'
 
 const getRows = (report: PRReport) => buildAskRows(report.analysis)
 const getCondition = (report: PRReport, ruleId: string) =>

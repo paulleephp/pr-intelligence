@@ -7,7 +7,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { PRResults } from '../PRResults'
 import { PRResultsSkeleton } from '../PRResultsSkeleton'
-import { mixedReport } from './fixtures'
+import { mixedReport } from './report-fixtures'
 
 const NAME = 'What is blast radius?'
 

@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
 import { NO_AREAS_TEXT } from '../_lib/areas'
 import { AffectedAreas } from '../AffectedAreas'
-import { buildAnalysis, FILES, UNSCANNED } from './fixtures'
+import { buildAnalysis, FILES, UNSCANNED } from './report-fixtures'
 
 const removedTest: ChangedFile = {
   filename: 'src/__tests__/users.test.ts',

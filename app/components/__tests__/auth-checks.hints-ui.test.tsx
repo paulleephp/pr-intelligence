@@ -12,7 +12,7 @@ import { NOT_SCANNED_HINT } from '../_lib/file-display'
 import { ChangedFilesTable } from '../ChangedFilesTable'
 import { PRSummary } from '../PRSummary'
 import { FileSeverityCell } from '../severity/FileSeverityCell'
-import { buildReport, FILES } from './fixtures'
+import { buildReport, FILES } from './report-fixtures'
 
 const CHECK = "-  if (!user.hasPermission('admin')) return res.status(403);"
 

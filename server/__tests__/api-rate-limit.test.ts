@@ -5,7 +5,11 @@
  * many visitors are kept: rate-limit.test.ts (both in lib/__tests__).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mockPRAnalysisSuccess, mockPRMetadataSuccess, mockPRUrls } from '@/app/__tests__/fixtures'
+import {
+  mockPRAnalysisSuccess,
+  mockPRMetadataSuccess,
+  mockPRUrls,
+} from '@/lib/__tests__/fixtures/api-response'
 import { RATE_LIMIT } from '@/lib/constants'
 import { createMockRequest } from './test-utils'
 

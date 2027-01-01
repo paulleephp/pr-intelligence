@@ -13,7 +13,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { NO_AREAS_TEXT } from '../_lib/areas'
 import { RESULTS_CELL_BELOW_LG, RESULTS_CELL_FROM_LG } from '../_lib/surfaces'
 import { PRResults } from '../PRResults'
-import { buildReport, cleanReport, mixedReport, REVIEW_SIZE_ONLY, UNSCANNED } from './fixtures'
+import {
+  buildReport,
+  cleanReport,
+  mixedReport,
+  REVIEW_SIZE_ONLY,
+  UNSCANNED,
+} from './report-fixtures'
 
 const h2s = () => screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
 

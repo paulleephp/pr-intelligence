@@ -6,9 +6,9 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mockErrorResponses, mockPRMetadataSuccess } from '@/app/__tests__/fixtures'
+import { mockErrorResponses, mockPRMetadataSuccess } from '@/lib/__tests__/fixtures/api-response'
 import { PRAnalyzer } from '../PRAnalyzer'
-import { buildAnalysis, FILES } from './fixtures'
+import { buildAnalysis, FILES } from './report-fixtures'
 
 const PR_URL = 'https://github.com/owner/repo/pull/123'
 

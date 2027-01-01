@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import type { UnscannedFile, UnscannedReason } from '@/lib/types/pr/metadata'
 import { RiskIndicator } from '../RiskIndicator'
-import { buildAnalysis, FILES, mixedReport } from './fixtures'
+import { buildAnalysis, FILES, mixedReport } from './report-fixtures'
 
 /** Unscanned files with these reasons, one file each. */
 const unscannedOf = (...reasons: UnscannedReason[]): UnscannedFile[] =>

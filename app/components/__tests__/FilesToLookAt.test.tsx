@@ -9,7 +9,7 @@ import type { FileToReview } from '@/lib/types/diff/files-to-review'
 import { LOOK_INTRO } from '../_lib/files-to-look'
 import { FilesToLookAt } from '../FilesToLookAt'
 import { PRResults } from '../PRResults'
-import { buildReport, cleanReport, FILES, UNSCANNED } from './fixtures'
+import { buildReport, cleanReport, FILES, UNSCANNED } from './report-fixtures'
 
 const entry = (filename: string, kind: FileToReview['kind'], more: Partial<FileToReview> = {}) => ({
   filename,
