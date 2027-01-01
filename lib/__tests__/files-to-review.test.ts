@@ -127,13 +127,14 @@ describe('filesToReview: kinds by path', () => {
     ['src/fixtures/github.json', 'deleted', ['tests']],
     ['spec/billing.spec.rb', 'removed', ['tests']],
     ['tests/test_login.py', 'modified', []],
-    ['src/__tests__/a.test.ts', 'removed', []], // JS/TS: R05
+    ['src/__tests__/a.test.ts', 'removed', ['tests']],
+    ['src/__tests__/a.test.ts', 'modified', []],
   ] as const)('lists %s (%s) as %j', (filename, status, kinds) => {
     expect(kindsOf(filename, status)).toEqual(kinds)
   })
 })
 
-describe('filesToReview: JS/TS files only as config or migration', () => {
+describe('filesToReview: JS/TS files only as config, migration or removed tests', () => {
   it.each([
     ['next.config.mjs', ['config']],
     ['webpack.config.ts', ['config']],

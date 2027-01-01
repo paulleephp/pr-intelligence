@@ -63,6 +63,7 @@ describe('prAnalysisResponseSchema', () => {
       'not-js-ts',
     ])
     expect(r.analysis.filesToReview).toEqual([
+      { filename: 'src/__tests__/a.test.ts', kind: 'tests' },
       { filename: 'db/migrations/002.sql', kind: 'migration', change: 'modified' },
       { filename: 'scripts/deploy.sh', kind: 'script', likelyPermissionChange: true },
     ])
