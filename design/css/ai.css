@@ -210,3 +210,25 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* S8-C31: "Ask Claude", Copy and Download stay in every state, disabled where
+   nothing can be sent. aria-disabled, not disabled, so Tab still reaches them
+   and the callout (aria-describedby) says why. The colours of .btn:disabled
+   (components.css): text 4.7:1 on --surface-border. No hover change. */
+.cta[aria-disabled="true"],
+.cta[aria-disabled="true"]:hover {
+  background: var(--surface-border);
+  color: var(--text-secondary);
+  cursor: not-allowed;
+}
+/* Text 5.9:1 on --surface-card. */
+.btn-secondary[aria-disabled="true"],
+.btn-secondary[aria-disabled="true"]:hover {
+  border-color: var(--surface-border);
+  color: var(--text-faint);
+  cursor: not-allowed;
+}
+/* With no hint above it, the line starts at the panel's edge. */
+.ask.is-disabled .own-risk {
+  padding-left: 0;
+}

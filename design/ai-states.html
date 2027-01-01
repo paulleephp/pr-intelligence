@@ -14,24 +14,58 @@
 </head>
 <body>
 <main class="wrap ai" style="padding-block:40px 64px">
-  <p class="label">D2, D25, D33, S8-C18 · States. Each replaces the "Will be sent" list and the Ask Claude panel. The explanation and the not-sent lists stay as on the ready page.</p>
+  <p class="label">D2, D25, D33, S8-C18, S8-C31 · States. S8-C31: each state's callout takes the place of the "Will be sent" list, and the Ask Claude panel stays beside it, disabled (<code class="mono">aria-disabled</code>, still reached by Tab, described by the callout; pressing does nothing). The explanation and the not-sent lists stay as on the ready page.</p>
 
-  <p class="label state-label">Private repository</p>
+  <p class="label state-label">Private repository: the panel stays, disabled; its reason is the callout</p>
   <section class="card ai">
     <div class="ai-head"><h2>AI assessment</h2></div>
-    <div class="callout inset"><span class="ico muted">i</span><div><b>AI assessment isn't available for private repositories</b><p>The rule results above are complete. Nothing from this PR is sent to AI.</p></div></div>
+    <div class="ai-grid">
+      <div class="callout inset" id="why-private"><span aria-hidden="true" class="ico muted">i</span><div><b>AI assessment isn't available for private repositories</b><p>The rule results above are complete. Nothing from this PR is sent to AI.</p></div></div>
+    <div class="ask inset is-disabled">
+      <button class="cta" type="button" aria-disabled="true" aria-describedby="why-private">Ask Claude</button>
+      <p class="hint-row own-risk">Use Claude at your own risk.</p>
+      <div class="share"><div class="share-btns"><button class="btn-secondary" type="button" aria-disabled="true" aria-describedby="why-private">Copy for Claude</button><button class="btn-secondary" type="button" aria-disabled="true" aria-describedby="why-private">Download prompt</button></div></div>
+    </div>
+    </div>
   </section>
 
-  <p class="label state-label">No eligible findings: all deterministic (no buttons)</p>
+  <p class="label state-label">No findings, and no JavaScript or TypeScript changes to send (panel disabled)</p>
   <section class="card ai">
     <div class="ai-head"><h2>AI assessment</h2></div>
-    <div class="callout inset"><span class="ico muted">i</span><div><b>AI wouldn't add anything for this PR: all findings are deterministic</b></div></div>
+    <div class="ai-grid">
+      <div class="callout inset" id="why-no-findings"><span aria-hidden="true" class="ico muted">i</span><div><b>Nothing to send to Claude: the rules found nothing.</b></div></div>
+    <div class="ask inset is-disabled">
+      <button class="cta" type="button" aria-disabled="true" aria-describedby="why-no-findings">Ask Claude</button>
+      <p class="hint-row own-risk">Use Claude at your own risk.</p>
+      <div class="share"><div class="share-btns"><button class="btn-secondary" type="button" aria-disabled="true" aria-describedby="why-no-findings">Copy for Claude</button><button class="btn-secondary" type="button" aria-disabled="true" aria-describedby="why-no-findings">Download prompt</button></div></div>
+    </div>
+    </div>
   </section>
 
-  <p class="label state-label">No eligible findings: at least one held back for security (no buttons)</p>
+  <p class="label state-label">No eligible findings: all deterministic (panel disabled)</p>
   <section class="card ai">
     <div class="ai-head"><h2>AI assessment</h2></div>
-    <div class="callout inset"><span class="ico muted">i</span><div><b>Nothing in this PR can be sent to AI</b><p>Its findings are left out for security reasons, come from test files, name a file rather than a line of code, or have a line we couldn't find in the patch. The lists below show why for each one.</p></div></div>
+    <div class="ai-grid">
+      <div class="callout inset" id="why-deterministic"><span aria-hidden="true" class="ico muted">i</span><div><b>AI wouldn't add anything for this PR: all findings are deterministic</b></div></div>
+    <div class="ask inset is-disabled">
+      <button class="cta" type="button" aria-disabled="true" aria-describedby="why-deterministic">Ask Claude</button>
+      <p class="hint-row own-risk">Use Claude at your own risk.</p>
+      <div class="share"><div class="share-btns"><button class="btn-secondary" type="button" aria-disabled="true" aria-describedby="why-deterministic">Copy for Claude</button><button class="btn-secondary" type="button" aria-disabled="true" aria-describedby="why-deterministic">Download prompt</button></div></div>
+    </div>
+    </div>
+  </section>
+
+  <p class="label state-label">No eligible findings: at least one held back for security (panel disabled; the not-sent lists follow, as on the ready page)</p>
+  <section class="card ai">
+    <div class="ai-head"><h2>AI assessment</h2></div>
+    <div class="ai-grid">
+      <div class="callout inset" id="why-held-back"><span aria-hidden="true" class="ico muted">i</span><div><b>Nothing in this PR can be sent to AI</b><p>Its findings are left out for security reasons, come from test files, name a file or the whole PR rather than a line of code, or have a line we couldn't find in the patch. The lists below show why for each one.</p></div></div>
+    <div class="ask inset is-disabled">
+      <button class="cta" type="button" aria-disabled="true" aria-describedby="why-held-back">Ask Claude</button>
+      <p class="hint-row own-risk">Use Claude at your own risk.</p>
+      <div class="share"><div class="share-btns"><button class="btn-secondary" type="button" aria-disabled="true" aria-describedby="why-held-back">Copy for Claude</button><button class="btn-secondary" type="button" aria-disabled="true" aria-describedby="why-held-back">Download prompt</button></div></div>
+    </div>
+    </div>
   </section>
 
   <p class="label state-label">Long prompt, over about 14,000 characters: Claude opens empty and the visitor pastes</p>
@@ -46,10 +80,17 @@
     </div>
   </section>
 
-  <p class="label state-label">Too large, over 50 KB (no buttons; the prompt is never trimmed)</p>
+  <p class="label state-label">Too large, over 50 KB (panel disabled; the prompt is never trimmed)</p>
   <section class="card ai">
     <div class="ai-head"><h2>AI assessment</h2></div>
-    <div class="callout inset"><span class="ico t-medium">!</span><div><b>Too large to ask Claude or copy (over 50 KB)</b><p>The prompt for 21 findings comes to 58 KB. The rule results above are complete.</p></div></div>
+    <div class="ai-grid">
+      <div class="callout inset" id="why-too-large"><span aria-hidden="true" class="ico t-medium">!</span><div><b>Too large to ask Claude or copy (over 50 KB)</b><p>The prompt for 21 findings comes to 58 KB. The rule results above are complete.</p></div></div>
+    <div class="ask inset is-disabled">
+      <button class="cta" type="button" aria-disabled="true" aria-describedby="why-too-large">Ask Claude</button>
+      <p class="hint-row own-risk">Use Claude at your own risk.</p>
+      <div class="share"><div class="share-btns"><button class="btn-secondary" type="button" aria-disabled="true" aria-describedby="why-too-large">Copy for Claude</button><button class="btn-secondary" type="button" aria-disabled="true" aria-describedby="why-too-large">Download prompt</button></div></div>
+    </div>
+    </div>
   </section>
 
   <p class="label state-label">General review (S8-C18): no line flagged, so Claude reviews the PR's JS/TS changes. Each "left out" line opens to its files; a reason with no files has no line</p>
@@ -89,10 +130,17 @@
     </div>
   </section>
 
-  <p class="label state-label">General review too large: not even one file's changes fit (no buttons)</p>
+  <p class="label state-label">General review too large: not even one file's changes fit (panel disabled)</p>
   <section class="card ai">
     <div class="ai-head"><h2>AI assessment</h2></div>
-    <div class="callout inset"><span class="ico t-medium">!</span><div><b>Too large to ask Claude or copy (over 50 KB)</b><p>Not even one file's changes fit: the smallest prompt comes to 58 KB. The rule results above are complete.</p></div></div>
+    <div class="ai-grid">
+      <div class="callout inset" id="why-general-too-large"><span aria-hidden="true" class="ico t-medium">!</span><div><b>Too large to ask Claude or copy (over 50 KB)</b><p>Not even one file's changes fit: the smallest prompt comes to 58 KB. The rule results above are complete.</p></div></div>
+    <div class="ask inset is-disabled">
+      <button class="cta" type="button" aria-disabled="true" aria-describedby="why-general-too-large">Ask Claude</button>
+      <p class="hint-row own-risk">Use Claude at your own risk.</p>
+      <div class="share"><div class="share-btns"><button class="btn-secondary" type="button" aria-disabled="true" aria-describedby="why-general-too-large">Copy for Claude</button><button class="btn-secondary" type="button" aria-disabled="true" aria-describedby="why-general-too-large">Download prompt</button></div></div>
+    </div>
+    </div>
   </section>
 
   <p class="label state-label">Confirmation after "Ask Claude" (a modal dialog: focus starts on Cancel, Esc or a click outside cancels)</p>
