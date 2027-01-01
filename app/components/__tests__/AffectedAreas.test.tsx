@@ -9,12 +9,13 @@ import { NO_AREAS_TEXT } from '../_lib/areas'
 import { AffectedAreas } from '../AffectedAreas'
 import { buildAnalysis, FILES, UNSCANNED } from './report-fixtures'
 
-const removedTest: ChangedFile = {
-  filename: 'src/__tests__/users.test.ts',
-  status: 'removed',
-  additions: 0,
-  deletions: 5,
-  patch: '',
+// R08 (a security path), in a folder below it, so the path has two places to break.
+const securityFile: ChangedFile = {
+  filename: 'src/security/tokens/users.ts',
+  status: 'modified',
+  additions: 1,
+  deletions: 0,
+  patch: '@@ -1 +1 @@\n+export const a = 1',
 }
 
 describe('AffectedAreas', () => {
@@ -32,13 +33,13 @@ describe('AffectedAreas', () => {
 
   // banh-mi, #131: areas come only from path-rule findings, so a PR can have findings and no area.
   it('names the areas in the no-areas text', () => {
-    expect(NO_AREAS_TEXT).toBe('None: no finding falls in an area (Auth, Tests or Security).')
+    expect(NO_AREAS_TEXT).toBe('None: no finding falls in an area (Auth or Security).')
   })
 
   it("shows each area with its file count, then each file's name, status and severity", () => {
     render(
       <AffectedAreas
-        analysis={buildAnalysis([FILES.low, removedTest, UNSCANNED.deletedSecurity])}
+        analysis={buildAnalysis([FILES.low, securityFile, UNSCANNED.deletedSecurity])}
       />,
     )
 
@@ -46,11 +47,10 @@ describe('AffectedAreas', () => {
     expect(screen.queryByText(NO_AREAS_TEXT)).toBeNull()
     expect(screen.getAllByRole('heading', { level: 4 }).map((h) => h.textContent)).toEqual([
       'Auth',
-      'Tests',
       'Security',
     ])
-    expect(screen.getByRole('heading', { name: 'Tests' }).nextElementSibling).toHaveTextContent(
-      /^1 file$/,
+    expect(screen.getByRole('heading', { name: 'Security' }).nextElementSibling).toHaveTextContent(
+      /^2 files$/,
     )
     expect(screen.getByRole('heading', { name: 'Auth' }).nextElementSibling).toHaveTextContent(
       /^1 file$/,
@@ -59,8 +59,8 @@ describe('AffectedAreas', () => {
       screen.getAllByRole('listitem').map((li) => [...li.children].map((el) => el.textContent)),
     ).toEqual([
       ['auth.config.ts', 'modified', 'Low'],
-      ['src/__tests__/users.test.ts', 'removed', 'Medium'],
       ['src/security/legacy.ts', 'removed', 'Low'],
+      ['src/security/tokens/users.ts', 'modified', 'Low'],
     ])
   })
 
@@ -68,29 +68,31 @@ describe('AffectedAreas', () => {
   // own line and may break after a "/"; above that it's truncated on one line as before.
   describe('file paths', () => {
     const pathOf = (filename: string) => {
-      render(<AffectedAreas analysis={buildAnalysis([FILES.low, removedTest])} />)
+      render(<AffectedAreas analysis={buildAnalysis([FILES.low, securityFile])} />)
       return screen.getByTitle(filename)
     }
 
     it('may break only after a "/", and keeps the full path in the title', () => {
-      const path = pathOf('src/__tests__/users.test.ts')
+      const path = pathOf('src/security/tokens/users.ts')
 
-      expect(path.innerHTML).toBe('<bdi dir="ltr">src/<wbr>__tests__/<wbr>users.test.ts</bdi>')
-      expect(path).toHaveTextContent(/^src\/__tests__\/users\.test\.ts$/)
+      expect(path.innerHTML).toBe(
+        '<bdi dir="ltr">src/<wbr>security/<wbr>tokens/<wbr>users.ts</bdi>',
+      )
+      expect(path).toHaveTextContent(/^src\/security\/tokens\/users\.ts$/)
     })
 
     it('at 640 px and below, gives the full path its own line instead of truncating it', () => {
-      const path = pathOf('src/__tests__/users.test.ts')
+      const path = pathOf('src/security/tokens/users.ts')
 
       expect(path).toHaveClass('basis-full', '[overflow-wrap:anywhere]')
       expect(path).not.toHaveClass('truncate')
       expect(path.parentElement).toHaveClass('flex-wrap')
     })
 
-    // #183, user's check: the path is on its own line at every width, status and badge on the
-    // next. Above 640 px it's cut from the start ("…tests__/users.test.ts") if it still doesn't fit.
+    // The path is on its own line at every width, status and badge on the next. Above 640 px
+    // it's cut from the start ("…tokens/users.ts") if it still doesn't fit.
     it('above 640 px, keeps the path on its own line, cut from the start', () => {
-      const path = pathOf('src/__tests__/users.test.ts')
+      const path = pathOf('src/security/tokens/users.ts')
 
       expect(path).toHaveClass(
         'basis-full',
@@ -108,12 +110,12 @@ describe('AffectedAreas', () => {
     })
 
     it('puts status and badge after the path, on the next line', () => {
-      const path = pathOf('src/__tests__/users.test.ts')
+      const path = pathOf('src/security/tokens/users.ts')
       const [status, badge] = [...(path.parentElement as HTMLElement).children].slice(1)
 
       expect(path.parentElement?.firstElementChild).toBe(path)
-      expect(status).toHaveTextContent('removed')
-      expect(badge).toHaveTextContent('Medium')
+      expect(status).toHaveTextContent('modified')
+      expect(badge).toHaveTextContent('Low')
     })
   })
 })

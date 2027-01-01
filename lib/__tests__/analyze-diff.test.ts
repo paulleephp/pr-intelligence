@@ -90,11 +90,11 @@ describe('unscannedFiles - files with no text diff', () => {
 
   it('still applies path rules to unscanned JS/TS files', () => {
     const analysis = analyzeDiff([
-      changedFile({ filename: 'src/__tests__/a.test.ts', status: 'removed' }),
+      changedFile({ filename: 'src/auth/session.ts', status: 'removed' }),
     ])
 
     expect(analysis.unscannedFiles).toHaveLength(1)
-    expect(analysis.aggregate.findings.map((f) => f.ruleId)).toEqual(['R05'])
+    expect(analysis.aggregate.findings.map((f) => f.ruleId)).toEqual(['R01'])
   })
 
   it('scans text files normally and leaves them out of unscannedFiles', () => {

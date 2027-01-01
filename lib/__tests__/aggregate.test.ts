@@ -82,14 +82,16 @@ describe('aggregateData', () => {
 })
 
 describe('detector rule IDs', () => {
-  it('flags removed test files as R05 and ignores other removed files', () => {
+  // R05 (test files removed) is retired: it judged by path only, so moved or split tests were
+  // flagged too.
+  it('flags no removed file by its path alone, test or source', () => {
     const removedTest = getCategoryReport({
       filename: 'src/__tests__/a.test.ts',
       status: 'removed',
     })
     const removedSource = getCategoryReport({ filename: 'src/util.ts', status: 'removed' })
 
-    expect(removedTest.category.map((p) => p.ruleId)).toContain('R05')
+    expect(removedTest.category).toEqual([])
     expect(removedSource.category).toEqual([])
   })
 

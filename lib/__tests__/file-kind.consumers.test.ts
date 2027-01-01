@@ -1,7 +1,6 @@
 /**
- * Every feature skips the same files (S8-C25, the user, 2026-12-31): review size, blast radius,
- * the code rules, "Ask Claude" and file types each use lib/diff/util/file-kind.ts. R03 still
- * checks fixtures for token formats, and R05 is about removed tests.
+ * Every feature skips the same files: review size, blast radius, the code rules, "Ask Claude" and
+ * file types each use lib/diff/util/file-kind.ts. R03 still checks fixtures for token formats.
  */
 import { describe, expect, it } from 'vitest'
 import { getBlastRadius } from '@/lib/diff/blast-radius'
@@ -132,13 +131,29 @@ describe('the rules that still look at test code', () => {
 
     expect(getRuleIds(fixture)).toContain(RULE_IDS.SECRET)
   })
+})
 
-  it.each(['src/auth.test.ts', 'src/__tests__/login.ts', 'src/__fixtures__/users.ts'])(
-    'R05 flags removing %s',
-    (filename) => {
-      const removed: ChangedFile = { ...getHashFile(filename), status: 'removed' }
+// R05 (test files removed) is retired: it judged by path only, so a moved or split test was
+// flagged too. The removed file is still listed, with no severity.
+const getRemovedFile = (filename: string): ChangedFile => ({
+  filename,
+  status: 'removed',
+  additions: 0,
+  deletions: 12,
+  patch: '',
+})
 
-      expect(getRuleIds(removed)).toContain(RULE_IDS.TESTS_REMOVED)
-    },
-  )
+describe('a removed test or fixture file', () => {
+  it.each([
+    'src/users.test.ts',
+    'src/__tests__/users.ts',
+    'src/__fixtures__/users.ts',
+    'tests/test_users.py',
+    'src/__fixtures__/users.json',
+  ])('gives no finding and one Files to look at entry for %s', (filename) => {
+    const analysis = analyzeDiff([getRemovedFile(filename)])
+
+    expect(analysis.aggregate.findings).toEqual([])
+    expect(analysis.filesToReview).toEqual([{ filename, kind: 'tests' }])
+  })
 })

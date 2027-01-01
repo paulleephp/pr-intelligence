@@ -35,17 +35,6 @@ const withFindings = (response: PRAnalysisResponse, findings: Pattern[]): PRAnal
  */
 const MAPPING: [RiskRuleId, string, string, ChangedFile][] = [
   ['R01', 'auth', 'Auth', file('src/auth/login.ts')],
-  [
-    'R05',
-    'tests',
-    'Tests',
-    file('src/__tests__/format.test.ts', {
-      status: 'removed',
-      additions: 0,
-      deletions: 12,
-      patch: '',
-    }),
-  ],
   ['R08', 'security', 'Security', file('src/security/policy.ts')],
 ]
 
@@ -74,18 +63,13 @@ describe('buildAffectedAreas', () => {
   })
 
   it('lists a file under every area it has a finding for', () => {
-    const removedTest = file('src/auth/__tests__/session.test.ts', {
-      status: 'removed',
-      additions: 0,
-      deletions: 12,
-      patch: '',
-    }) // R01 + R05
+    const authSecurity = file('src/auth/security/policy.ts') // R01 + R08
 
     expect(
-      areasOf([removedTest]).map(({ area, files }) => [area, files.map((f) => f.filename)]),
+      areasOf([authSecurity]).map(({ area, files }) => [area, files.map((f) => f.filename)]),
     ).toEqual([
-      ['auth', ['src/auth/__tests__/session.test.ts']],
-      ['tests', ['src/auth/__tests__/session.test.ts']],
+      ['auth', ['src/auth/security/policy.ts']],
+      ['security', ['src/auth/security/policy.ts']],
     ])
   })
 
@@ -99,22 +83,23 @@ describe('buildAffectedAreas', () => {
     ])
   })
 
-  // Changed 2026-11-24 (14ea6e0): a file's severity in an area comes from that area's findings
-  // only. Before, every area showed the file's overall severity.
-  // R01 and R08 are both low since S7-T25, so the removed test file (R05, medium) shows it.
+  // A file's severity in an area comes from that area's findings only, not the file's overall
+  // severity. R01 and R08 are both low, so a high R08 finding is added by hand.
   it("lists a file in two areas, each with that area's severity", () => {
-    const removedTest = file('src/auth/__tests__/session.test.ts', {
-      status: 'removed',
-      additions: 0,
-      deletions: 12,
-      patch: '',
-    }) // R01 low + R05 medium
+    const analysis = buildAnalysis([file('src/auth/security/policy.ts')]) // R01 low + R08 low
+    const high: Pattern = {
+      ruleId: 'R08',
+      severity: 'high',
+      filename: 'src/auth/security/policy.ts',
+      message: 'Made-up high finding',
+    }
+    const areas = buildAffectedAreas(
+      withFindings(analysis, [...analysis.analysis.aggregate.findings, high]),
+    )
 
-    expect(
-      areasOf([removedTest]).map(({ area, files }) => [area, files.map((f) => f.severity)]),
-    ).toEqual([
+    expect(areas.map(({ area, files }) => [area, files.map((f) => f.severity)])).toEqual([
       ['auth', ['low']],
-      ['tests', ['medium']],
+      ['security', ['high']],
     ])
   })
 
@@ -161,10 +146,10 @@ describe('buildAffectedAreas', () => {
     expect(buildAffectedAreas(analysis)[0].files[0].status).toBe(UNKNOWN_STATUS)
   })
 
-  it('orders areas auth, tests, security', () => {
+  it('orders areas auth, security', () => {
     const oneEach = MAPPING.map(([, , , changed]) => changed).reverse()
 
-    expect(areasOf(oneEach).map((group) => group.area)).toEqual(['auth', 'tests', 'security'])
+    expect(areasOf(oneEach).map((group) => group.area)).toEqual(['auth', 'security'])
   })
 
   // One rule per area, so the high finding is added by hand.

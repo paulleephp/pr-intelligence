@@ -5,7 +5,7 @@ import type { LookGroup, LookRow } from '@/types/ui/report'
 export const LOOK_TITLE = 'Files to look at'
 
 export const LOOK_INTRO =
-  "These changed files often deserve a look. PR Intelligence focuses on JS and TS code, so it doesn't scan the others; they're marked Not scanned in Changed files."
+  "These changed files often deserve a look. PR Intelligence focuses on JS and TS code, so it doesn't scan the others; they're marked Not scanned in Changed files. Removed test and fixture files are listed here too."
 
 /** Up to this many files, one row each; more go in closed groups by kind. */
 export const LOOK_GROUP_THRESHOLD = 10
