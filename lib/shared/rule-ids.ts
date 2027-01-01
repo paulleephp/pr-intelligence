@@ -1,8 +1,8 @@
-// Each risk rule's id, named by what it checks (S8-C22), so code names a rule instead of
-// spelling its id. RISK_RULES (lib/diff/util/risk-scoring.ts) has exactly these ids as keys.
-// Here, not in lib/diff, so the frontend can import it (S8-C6). Retired IDs are never reused:
-// R04 (review size) is shown on its own, not as a risk (S8-C19), and R05 (test files removed)
-// judged by path only, so it flagged tests that were moved or split (S8-C37).
+// Each risk rule's id, named by what it checks, so code names a rule instead of spelling its id.
+// RISK_RULES (lib/diff/util/risk-scoring.ts) has exactly these ids as keys. Here, not in
+// lib/diff, so the frontend can import it. Retired IDs are never reused: R04 (review size) is
+// shown on its own, not as a risk, and R05 (test files removed) judged by path only, so it
+// flagged tests that were moved or split.
 export const RULE_IDS = {
   AUTH_FILES: 'R01',
   AUTH_CHECK: 'R02',
