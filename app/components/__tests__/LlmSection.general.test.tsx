@@ -17,7 +17,9 @@ import {
 
 const CONTENTS = `the PR's JavaScript and TypeScript changes, without tests`
 const NO_LINES = /^No lines were flagged, so Claude gets/
-const INCLUDED_GENERAL = `Included: the PR's title and description, a list of its JavaScript and TypeScript files without tests, and each file's full changes, as many files as fit.`
+const INCLUDED_GENERAL = `Included: the PR's title and description, and each JavaScript and TypeScript file's full changes, without tests, as many files as fit.`
+// The prompts carry no file list, so no "Included" line mentions one.
+const FILE_LIST = /a list of its/
 const COMPLETE = 'The rule results above are complete.'
 
 /** The <details> whose summary starts with `line`. */
@@ -89,6 +91,7 @@ describe('LlmSection - general review', () => {
 
     expect(screen.getByText(INCLUDED_GENERAL)).toBeInTheDocument()
     expect(screen.queryByText(/around the findings/)).toBeNull()
+    expect(screen.queryByText(FILE_LIST)).toBeNull()
   })
 
   it(`keeps the findings "Included" bullet when findings are sent`, () => {
@@ -96,6 +99,7 @@ describe('LlmSection - general review', () => {
 
     expect(screen.getByText(/^Included: .* around the findings or in full/)).toBeInTheDocument()
     expect(screen.queryByText(INCLUDED_GENERAL)).toBeNull()
+    expect(screen.queryByText(FILE_LIST)).toBeNull()
   })
 
   it.each([

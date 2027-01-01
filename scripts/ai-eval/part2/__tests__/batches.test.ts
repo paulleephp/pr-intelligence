@@ -199,7 +199,7 @@ describe('toPrBatches', () => {
     const POLICY =
       '@@ -0,0 +1,3 @@\n+export class Policies {\n+  @Authorize(globalClaim(Edit))\n+  edit() {}'
 
-    it('lists the non-test JS/TS files and shows auth lines added in files without a finding', () => {
+    it('shows auth lines added in files without a finding, and no file list', () => {
       const files = [
         file('a.ts', PATCH),
         file('policies.ts', POLICY),
@@ -208,10 +208,7 @@ describe('toPrBatches', () => {
       ]
       const [batch] = snippetBatches([evalCase(1, 'a.ts')], new Map([[PR, files]]))
 
-      expect(batch.request.changedFiles).toEqual([
-        { file: 'a.ts', additions: 3, deletions: 1 },
-        { file: 'policies.ts', additions: 3, deletions: 1 },
-      ])
+      expect(batch.request).not.toHaveProperty('changedFiles')
       expect(batch.request.otherFiles).toEqual([
         { file: 'policies.ts', text: `@@ -0,0 +1,3 @@\n${POLICY.split('\n').slice(1).join('\n')}` },
       ])

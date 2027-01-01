@@ -42,7 +42,7 @@ afterEach(() => {
 })
 
 describe('getAskClaudePrompt', () => {
-  it('gives the prompt, its sizes and version 7, and nothing else', async () => {
+  it('gives the prompt, its sizes and version 8, and nothing else', async () => {
     serveFiles([hashFile()])
 
     const result = await getPrompt()
@@ -54,7 +54,7 @@ describe('getAskClaudePrompt', () => {
       'promptChars',
       'promptVersion',
     ])
-    expect(result.promptVersion).toBe('7')
+    expect(result.promptVersion).toBe('8')
     expect(result.promptChars).toBe(result.prompt.length)
     expect(result.promptBytes).toBe(new TextEncoder().encode(result.prompt).length)
   })
@@ -99,15 +99,15 @@ describe('getAskClaudePrompt', () => {
   it(`fetches a PR of exactly ${MAX_CHANGED_FILES} files`, async () => {
     serveFiles(plainFiles(MAX_CHANGED_FILES))
 
-    expect(await getPrompt()).toMatchObject({ promptVersion: '1' })
+    expect(await getPrompt()).toMatchObject({ promptVersion: '2' })
     expect(mockListFiles).toHaveBeenCalled()
   })
 
   // S8-C18: no findings, but JS/TS code to send.
-  it('gives a general review, prompt version 1, for a PR with no findings', async () => {
+  it('gives a general review, prompt version 2, for a PR with no findings', async () => {
     serveFiles(plainFiles(2))
 
-    expect(await getPrompt()).toMatchObject({ promptVersion: '1' })
+    expect(await getPrompt()).toMatchObject({ promptVersion: '2' })
   })
 
   it('refuses a PR with no findings and only tests to send', async () => {

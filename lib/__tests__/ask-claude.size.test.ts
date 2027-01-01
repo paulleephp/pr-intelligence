@@ -1,7 +1,6 @@
 /**
- * "Ask Claude" (S7-T1, S7-T5): a prompt over MAX_PROMPT_BYTES UTF-8 bytes is too large, with no
- * trimming. The prompt is sized exactly by a listed file with no patch, whose name only shows in
- * the file list, once: each ASCII character of the name adds one byte.
+ * "Ask Claude": a prompt over MAX_PROMPT_BYTES UTF-8 bytes is too large, with no trimming. The
+ * prompt is sized exactly by the PR's title, which is never cut and shows once in the request.
  */
 import { describe, expect, it } from 'vitest'
 import { toPreview } from '@/lib/llm/ask-claude'
@@ -11,30 +10,44 @@ import { added, ask, file, finding } from './fixtures/ask-claude'
 const REDIRECT = file('src/redirect.ts', added(['window.location.href = next']))
 const FINDING = finding('R09', 'src/redirect.ts', 1)
 
-/** The PR with a padding file whose name is `length` characters of `fill`, then `tail`. */
-const withName = (length: number, tail = '') =>
-  ask([REDIRECT, file(`src/${'a'.repeat(length)}${tail}.ts`)], [FINDING])
+// One title line of short words, under the detectors' line limit, so the title is sent.
+const TITLE_LINE = 'fix '.repeat(50).trimEnd()
 
-const sizeOf = (result: ReturnType<typeof withName>) => result.promptBytes ?? 0
+/**
+ * The PR with a title of `lineCount` full lines, then a last line of `length` ASCII characters
+ * and `tail`. Only the last line changes, so each character of it adds one byte.
+ */
+const withTitle = (lineCount: number, length: number, tail = '') => {
+  const lastLine = `${'fix '.repeat(length).slice(0, length)}${tail}`
+  const title = [...Array(lineCount).fill(TITLE_LINE), lastLine].join('\n')
 
-// The name length that makes the prompt exactly MAX_PROMPT_BYTES.
-const START = 40_000
-const AT_LIMIT = START + MAX_PROMPT_BYTES - sizeOf(withName(START))
+  return ask([REDIRECT], [FINDING], { title })
+}
+
+const sizeOf = (result: ReturnType<typeof withTitle>) => result.promptBytes ?? 0
+
+// How many full lines leave room for a last line of at least 10 characters under the limit.
+const LINE_BYTES = sizeOf(withTitle(1, 0)) - sizeOf(withTitle(0, 0))
+const LINES = Math.floor((MAX_PROMPT_BYTES - 10 - sizeOf(withTitle(0, 0))) / LINE_BYTES)
+
+// The last line's length that makes the prompt exactly MAX_PROMPT_BYTES.
+const AT_LIMIT = MAX_PROMPT_BYTES - sizeOf(withTitle(LINES, 0))
+const withLastLine = (length: number, tail = '') => withTitle(LINES, length, tail)
 
 describe('the prompt size limit', () => {
   it('measures the padding one byte per ASCII character', () => {
-    expect(sizeOf(withName(START + 1)) - sizeOf(withName(START))).toBe(1)
+    expect(sizeOf(withLastLine(11)) - sizeOf(withLastLine(10))).toBe(1)
   })
 
   it(`offers a prompt of exactly ${MAX_PROMPT_BYTES} bytes`, () => {
-    const result = withName(AT_LIMIT)
+    const result = withLastLine(AT_LIMIT)
 
     expect(result).toMatchObject({ promptBytes: MAX_PROMPT_BYTES, promptChars: MAX_PROMPT_BYTES })
     expect('prompt' in result).toBe(true)
   })
 
   it('refuses one byte over, as too large, with its sizes and outcomes', () => {
-    const result = withName(AT_LIMIT + 1)
+    const result = withLastLine(AT_LIMIT + 1)
 
     expect(result).toEqual({
       reason: 'too-large',
@@ -51,7 +64,7 @@ describe('the prompt size limit', () => {
     ['é', 2],
     ['😀', 4],
   ])('counts "%s" as %i bytes, so the prompt is too large by bytes alone', (char, bytes) => {
-    const result = withName(AT_LIMIT - bytes + 1, char)
+    const result = withLastLine(AT_LIMIT - bytes + 1, char)
 
     expect(new TextEncoder().encode(char)).toHaveLength(bytes)
     expect(result).toMatchObject({
@@ -63,7 +76,7 @@ describe('the prompt size limit', () => {
   })
 
   it('offers a multi-byte prompt at the limit', () => {
-    const result = withName(AT_LIMIT - 2, 'é')
+    const result = withLastLine(AT_LIMIT - 2, 'é')
 
     expect(result).toMatchObject({
       promptBytes: MAX_PROMPT_BYTES,

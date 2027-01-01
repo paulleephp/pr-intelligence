@@ -39,17 +39,17 @@ describe('the general review, for a PR with no findings', () => {
     expect(prompt).not.toMatch(/\bR\d\d\b|critical|high|medium/)
   })
 
-  it('holds the PR text and file list, and no findings', () => {
+  // No file list: it gave only line counts, and the patches already name the files.
+  it('holds the PR text and the patches, with no file list and no findings', () => {
     const request = getGeneralRequest(result)
 
-    expect(Object.keys(request)).toEqual(['pr', 'changedFiles', 'patches'])
+    expect(Object.keys(request)).toEqual(['pr', 'patches'])
     expect(request.pr.title).toBe('Tidy up redirects')
-    expect(request.changedFiles.map(({ file }) => file)).toEqual(['src/api.ts', 'src/view.tsx'])
   })
 
-  it('has its own prompt version, 1', () => {
-    expect(promptVersionOf('general-review')).toBe('1')
-    expect(promptVersionOf('findings')).toBe('7')
+  it('has its own prompt version, 2', () => {
+    expect(promptVersionOf('general-review')).toBe('2')
+    expect(promptVersionOf('findings')).toBe('8')
   })
 
   it('shows the browser the mode, but no code', () => {
@@ -104,7 +104,7 @@ describe('the files a general review leaves out', () => {
     const request = getGeneralRequest(result)
 
     expect(getNotIncluded(result)).toEqual([{ file: 'src/keys.ts', reason: 'may hold a secret' }])
-    expect(request.changedFiles.map(({ file }) => file)).toEqual(['src/api.ts'])
+    expect(request.patches.map(({ file }) => file)).toEqual(['src/api.ts'])
     expect(promptOf(result)).not.toContain(SECRET_LINE)
   })
 

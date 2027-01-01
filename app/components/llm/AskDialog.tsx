@@ -12,8 +12,8 @@ const OPEN_PROMPT_PENDING = 'Getting the prompt…'
 // What the prompt holds besides our instructions: code around the findings, or for a general
 // review (S8-C18) whole patches, file by file, until the prompt is full.
 const INCLUDED = {
-  findings: `Included: the PR's title and description, a list of its JavaScript and TypeScript files, and code from its changes, around the findings or in full for a small PR.`,
-  general: `Included: the PR's title and description, a list of its JavaScript and TypeScript files without tests, and each file's full changes, as many files as fit.`,
+  findings: `Included: the PR's title and description, and code from its changes, around the findings or in full for a small PR.`,
+  general: `Included: the PR's title and description, and each JavaScript and TypeScript file's full changes, without tests, as many files as fit.`,
 } as const
 
 // A general review names our instructions first, so the changes' "without tests" doesn't read

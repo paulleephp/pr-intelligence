@@ -20,7 +20,7 @@ export const SNIPPET_CONTEXT = 5
 /** How far an excerpt reaches inside the marked line's hunk and its neighbours (the user, 2026-12-24). */
 export const IN_HUNK_REACH = 40
 
-/** A PR's listed patches up to this many characters go whole (the user, 2026-12-24). */
+/** A PR's JS/TS patches up to this many characters go whole. */
 export const WHOLE_PATCH_LIMIT = 20_000
 
 /** Diff lines either side of a matching added line in another file. */
@@ -29,9 +29,6 @@ export const OTHER_FILE_CONTEXT = 3
 /** At most this many lines of context per other file, and this many other files. */
 export const MAX_OTHER_FILE_LINES = 40
 export const MAX_OTHER_FILES = 10
-
-/** At most this many files in the PR's file list. */
-export const MAX_LISTED_FILES = 100
 
 /** The longest explanation the prompts ask Claude for, in words. */
 export const MAX_EXPLANATION_WORDS = 80

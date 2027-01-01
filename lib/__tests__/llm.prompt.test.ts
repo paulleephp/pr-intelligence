@@ -1,7 +1,6 @@
 /**
- * lib/llm/prompt.ts (S7-T3): one set of instructions, two ways to answer. The eval asks for JSON
- * to score (prompt 6, unchanged); "Ask Claude" asks for plain text, since a person reads it
- * (prompt 7; the user, 2026-12-28).
+ * lib/llm/prompt.ts: one set of instructions, two ways to answer. The eval asks for JSON to score
+ * (prompt 7); "Ask Claude" asks for plain text, since a person reads it (prompt 8).
  */
 import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
@@ -22,26 +21,26 @@ const JSON_ANSWER = systemPrompt({ answerFormat: 'json', context: SNIPPET_CONTEX
 const beforeAnswer = (prompt: string): string => prompt.slice(0, prompt.lastIndexOf('\n\n'))
 
 describe('PROMPT_VERSIONS', () => {
-  it(`gives the eval prompt 6, "Ask Claude" prompt 7 and the general review 1`, () => {
-    expect(PROMPT_VERSIONS).toEqual({ json: '6', 'plain-text': '7', 'general-review': '1' })
-    expect(ASK_CLAUDE_PROMPT_VERSION).toBe('7')
+  it(`gives the eval prompt 7, "Ask Claude" prompt 8 and the general review 2`, () => {
+    expect(PROMPT_VERSIONS).toEqual({ json: '7', 'plain-text': '8', 'general-review': '2' })
+    expect(ASK_CLAUDE_PROMPT_VERSION).toBe('8')
   })
 })
 
 describe("the eval's prompt", () => {
-  // The SHA-256 of prompt 6 as release-0.8.0 built it before prompt 7 (5def6a8), for each of the
-  // eval's contexts with its own cap. A change here needs a new eval prompt version.
+  // The SHA-256 of prompt 7, measured from the code, for each of the eval's contexts with its own
+  // cap. A change here needs a new eval prompt version.
   it.each([
-    [5, 'cfe4ea5634974b958b0f7b8a64d9e09024f4f770423d2746c0a0c26fa7ce927c'],
-    [15, 'e59debc138f1d590226525ea85cf76d8515a35271fe716b3cec7cf81cfff913a'],
-  ])('is prompt 6 byte for byte at ±%i', (context, prompt6) => {
+    [5, 'd847812ab4c863010df3dc13f0995ba425a3c3d603e223f14dbc136a37695ebb'],
+    [15, 'e4043fdd1cd038b376a7886ae948f885d9fe6838723824275831cc6f987b1746'],
+  ])('is prompt 7 byte for byte at ±%i', (context, prompt7) => {
     const prompt = systemPrompt({
       answerFormat: 'json',
       context,
       maxPerArea: EVAL_MAX_PER_AREA,
     })
 
-    expect(sha256(prompt)).toBe(prompt6)
+    expect(sha256(prompt)).toBe(prompt7)
   })
 })
 

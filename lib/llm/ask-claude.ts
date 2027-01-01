@@ -36,7 +36,7 @@ const utf8 = new TextEncoder()
 
 const findingId = ({ id, ruleId, filename }: Pattern): string => id ?? `${ruleId}:${filename}`
 
-// A file with a secrets finding sends nothing, not even its name in the file list.
+// A file with a secrets finding sends nothing, not even its name.
 const filesToSend = (files: ChangedFile[], secretFiles: Set<string>): ChangedFile[] =>
   files.filter((file) => !secretFiles.has(file.filename))
 

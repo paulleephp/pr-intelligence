@@ -50,13 +50,6 @@ export interface Snippet {
   text: string
 }
 
-/** One of the PR's JS/TS files in the request's file list. */
-export interface ChangedFileEntry {
-  file: string
-  additions: number
-  deletions: number
-}
-
 /** The sent findings of one area, spread across files. */
 export interface AreaGroup {
   area: string
@@ -69,12 +62,10 @@ export interface AreaGroup {
 export interface PrRequest {
   pr: PrText
   areas: AreaGroup[]
-  /** Present when `snippets` holds every listed file's whole patch (whole-patch.ts). */
+  /** Present when `snippets` holds every JS/TS file's whole patch (whole-patch.ts). */
   wholePatch?: true
   /** The findings' files, their excerpts merged, marked lines tagged "[id]" in the gutter. */
   snippets: Snippet[]
-  /** The PR's JS/TS files with their counts; absent for a hand-written eval case. */
-  changedFiles?: ChangedFileEntry[]
   /** Context only: added lines in other files that match our auth patterns; absent when none. */
   otherFiles?: Snippet[]
 }
@@ -103,7 +94,6 @@ export interface MarkedFinding {
  */
 export interface GeneralReviewRequest {
   pr: PrText
-  changedFiles: ChangedFileEntry[]
   patches: Snippet[]
   notIncluded?: NotIncludedFile[]
 }
