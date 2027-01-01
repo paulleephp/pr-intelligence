@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { MAX_PROMPT_BYTES } from '@/lib/shared/ask-claude-limits'
 import type { AskRow, AskView, LlmSectionProps } from '@/types/ui/llm'
 import { pluralize } from '../_lib/format'
@@ -9,7 +10,7 @@ import { AskCallout } from './AskCallout'
 import { AskFindingList } from './AskFindingList'
 import { AskPanel } from './AskPanel'
 import { GeneralReviewList } from './GeneralReviewList'
-import { AI_HEADING, AI_NOTE } from './styles'
+import { AI_GRID, AI_HEADING, AI_NOTE } from './styles'
 
 const TITLE = 'AI assessment'
 
@@ -30,7 +31,8 @@ const tooLargeBody = (view: Extract<AskView, { kind: 'too-large' }>): string => 
   return `The prompt for ${pluralize(sentCount, 'finding')}${size}. ${COMPLETE}`
 }
 
-// The states that replace the "Will be sent" list and the panel (design/ai-states.html).
+// The states that replace the "Will be sent" list (design/ai-states.html); the panel stays
+// beside them, disabled (S8-C31).
 function AskStateCallout({ view }: { view: Exclude<AskView, { kind: 'ready' }> }) {
   switch (view.kind) {
     case 'private':
@@ -91,13 +93,17 @@ export function LlmSection({ report }: LlmSectionProps) {
   const { analysis } = report
   const rows = buildAskRows(analysis)
   const view = chooseView(analysis, rows)
+  const reasonId = useId()
 
   if (view.kind !== 'ready') {
     return (
       <section className={`grid gap-6 ${CARD}`}>
         <h2 className={AI_HEADING}>{TITLE}</h2>
-        <div className={`px-4 py-3.5 ${INSET}`}>
-          <AskStateCallout view={view} />
+        <div className={AI_GRID}>
+          <div id={reasonId} className={`px-4 py-3.5 ${INSET}`}>
+            <AskStateCallout view={view} />
+          </div>
+          <AskPanel disabledBy={reasonId} />
         </div>
         <NotSentLists rows={rows} />
       </section>
@@ -121,7 +127,7 @@ export function LlmSection({ report }: LlmSectionProps) {
           )}
         </p>
       </div>
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className={AI_GRID}>
         {general ? (
           <GeneralReviewList general={general} />
         ) : (

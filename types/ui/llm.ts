@@ -71,7 +71,12 @@ export interface AskFindingListProps {
   note?: string
 }
 
-export interface AskPanelProps {
+/** S8-C31: nothing can be sent, so the panel shows disabled; the id of the callout saying why. */
+export interface DisabledAskProps {
+  disabledBy: string
+}
+
+export interface ReadyAskPanelProps {
   report: PRReport
   /** What the prompt carries: "3 findings", or the PR's changes for a general review. */
   contents: string
@@ -79,6 +84,8 @@ export interface AskPanelProps {
   general?: boolean
   longPrompt: boolean
 }
+
+export type AskPanelProps = ReadyAskPanelProps | DisabledAskProps
 
 export interface AskDialogProps {
   open: boolean
@@ -108,13 +115,15 @@ export interface AskProblemProps {
   status: AskStatus
 }
 
-export interface ShareButtonsProps {
+export interface ReadyShareButtonsProps {
   status: AskStatus
   /** A general review (S8-C18): there are no findings to copy. */
   general?: boolean
   onCopy: () => void
   onDownload: () => void
 }
+
+export type ShareButtonsProps = ReadyShareButtonsProps | DisabledAskProps
 
 export interface AskCalloutProps {
   title: string

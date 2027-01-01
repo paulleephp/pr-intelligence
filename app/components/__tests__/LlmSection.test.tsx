@@ -5,6 +5,7 @@
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { LlmSection } from '@/app/components/llm/LlmSection'
+import { expectDisabledPanel } from './disabled-panel'
 import {
   getAllDeterministicReport,
   getHeldBackReport,
@@ -83,7 +84,8 @@ describe('LlmSection - ready', () => {
   })
 })
 
-describe('LlmSection - states with no button', () => {
+// Each non-ready state keeps the panel, disabled and described by its callout (S8-C31).
+describe('LlmSection - states with a disabled panel', () => {
   it('says AI is not available for a private repository', () => {
     render(<LlmSection report={getPrivateReport()} />)
 
@@ -94,7 +96,7 @@ describe('LlmSection - states with no button', () => {
       screen.getByText(`${RESULTS_COMPLETE} Nothing from this PR is sent to AI.`),
     ).toBeInTheDocument()
     expect(getListTitles()).toEqual([])
-    expect(screen.queryByRole('button')).toBeNull()
+    expectDisabledPanel(`AI assessment isn't available for private repositories`)
   })
 
   it('says the rules found nothing when there are no findings', () => {
@@ -104,7 +106,7 @@ describe('LlmSection - states with no button', () => {
       screen.getByText('Nothing to send to Claude: the rules found nothing.'),
     ).toBeInTheDocument()
     expect(getListTitles()).toEqual([])
-    expect(screen.queryByRole('button')).toBeNull()
+    expectDisabledPanel('Nothing to send to Claude: the rules found nothing.')
   })
 
   // Size is no finding (S8-C19), so a large PR with nothing flagged found nothing.
@@ -125,7 +127,7 @@ describe('LlmSection - states with no button', () => {
       screen.getByText(`AI wouldn't add anything for this PR: all findings are deterministic`),
     ).toBeInTheDocument()
     expect(getListTitles()).toEqual(['Not sent, on purpose (1)'])
-    expect(screen.queryByRole('button')).toBeNull()
+    expectDisabledPanel(`AI wouldn't add anything for this PR: all findings are deterministic`)
   })
 
   it('says nothing can be sent, and lists why for each finding', () => {
@@ -149,7 +151,7 @@ describe('LlmSection - states with no button', () => {
       expect.stringContaining('Not sent: file with a possible secret'),
       expect.stringContaining('Not sent: config, environment or migration file'),
     ])
-    expect(screen.queryByRole('button')).toBeNull()
+    expectDisabledPanel('Nothing in this PR can be sent to AI')
   })
 
   it('says a prompt over the limit is too large, with its size rounded up', () => {
@@ -159,7 +161,7 @@ describe('LlmSection - states with no button', () => {
     expect(
       screen.getByText(`The prompt for 1 finding comes to 59 KB. ${RESULTS_COMPLETE}`),
     ).toBeInTheDocument()
-    expect(screen.queryByRole('button')).toBeNull()
+    expectDisabledPanel('Too large to ask Claude or copy (over 50 KB)')
     expect(screen.queryByText(/^Will be sent/)).toBeNull()
   })
 
