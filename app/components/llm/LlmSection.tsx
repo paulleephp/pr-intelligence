@@ -99,7 +99,7 @@ function AskColumns({ panel, children }: AskColumnsProps) {
 }
 
 /**
- * "AI assessment" (S7-T4; D25, D33, D34): below the rule results, always shown. Which findings
+ * "AI assessment" (S7-T4; D25, D33, D34): after Blast radius, always shown. Which findings
  * "Ask Claude" would send and which it leaves out, each with its reason, and the button. It only
  * exists after a submit, so nothing AI-related is in the prerendered page.
  */
