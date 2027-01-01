@@ -10,7 +10,7 @@ import {
   mixedReport,
   REVIEW_SIZE_ONLY,
   UNSCANNED,
-} from './fixtures'
+} from './report-fixtures'
 
 // While loading, and the change to the results: PRResults.loading.test.tsx.
 describe('PRResults', () => {

@@ -10,7 +10,7 @@ import { FilesBySeverity } from '../FilesBySeverity'
 import { StatTile } from '../report/StatTile'
 import { FileSeverityBars } from '../severity/FileSeverityBars'
 import { SeverityBar } from '../severity/SeverityBar'
-import { mixedReport } from './fixtures'
+import { mixedReport } from './report-fixtures'
 
 const COUNTS = { critical: 1, high: 2, medium: 0, low: 1, none: 4 }
 

@@ -18,7 +18,7 @@ import {
   mockPRMetadataNoChanges,
   mockPRMetadataSuccess,
   mockPRUrls,
-} from '@/app/__tests__/fixtures'
+} from '@/lib/__tests__/fixtures/api-response'
 
 const PR_PATH = '/api/pr'
 const ANALYSIS_PATH = '/api/pr/analysis'

@@ -5,7 +5,7 @@
  * unchanged.
  */
 import { describe, expect, it } from 'vitest'
-import { buildAnalysis } from '@/app/components/__tests__/fixtures'
+import { buildAnalysis } from '@/app/components/__tests__/report-fixtures'
 import { analyzeDiff } from '@/lib/diff/core'
 import { prAnalysisResponseSchema } from '@/lib/schemas/pr-analysis'
 import { patchLines } from './fixtures/diff'

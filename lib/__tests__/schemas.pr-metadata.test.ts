@@ -5,7 +5,7 @@
  * failed parse reaches the UI is in api.test.ts.
  */
 import { describe, expect, it, vi } from 'vitest'
-import { mockPRMetadataSuccess } from '@/app/__tests__/fixtures'
+import { mockPRMetadataSuccess } from '@/lib/__tests__/fixtures/api-response'
 import { getPRMetadata } from '@/lib/github/pr-metadata/get'
 import { prMetadataSchema } from '@/lib/schemas/pr-metadata'
 import { octokit } from './fixtures/github'

@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { downloadFileName } from '@/app/components/_lib/llm-download'
-import { mixedReport } from './fixtures'
+import { mixedReport } from './report-fixtures'
 
 describe('downloadFileName', () => {
   it('names the Markdown file after the repository and the PR number', () => {

@@ -4,9 +4,9 @@
  * parse reaches the caller.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mockPRMetadataSuccess } from '@/app/__tests__/fixtures'
-import { buildAnalysis } from '@/app/components/__tests__/fixtures'
+import { buildAnalysis } from '@/app/components/__tests__/report-fixtures'
 import { fetchPrAnalysis, fetchPrMetadata } from '@/app/components/_lib/api'
+import { mockPRMetadataSuccess } from '@/lib/__tests__/fixtures/api-response'
 import { API_ERROR_MESSAGES } from '@/lib/api-constants'
 
 const PR_URL = 'https://github.com/owner/repo/pull/123'

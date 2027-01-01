@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
 import { BlastRadiusSection } from '../BlastRadius'
 import { chipNames, overallBadge, row, rowBadge } from './blast-radius-utils'
-import { buildAnalysis } from './fixtures'
+import { buildAnalysis } from './report-fixtures'
 
 const file = (filename: string): ChangedFile => ({
   filename,

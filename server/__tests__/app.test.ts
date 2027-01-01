@@ -5,7 +5,11 @@
  * so the rest is a second line.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mockPRAnalysisSuccess, mockPRMetadataSuccess, mockPRUrls } from '@/app/__tests__/fixtures'
+import {
+  mockPRAnalysisSuccess,
+  mockPRMetadataSuccess,
+  mockPRUrls,
+} from '@/lib/__tests__/fixtures/api-response'
 import { app } from '../app'
 import { createMockRequest } from './test-utils'
 

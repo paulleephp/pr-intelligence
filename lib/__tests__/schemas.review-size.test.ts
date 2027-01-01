@@ -3,7 +3,7 @@
  * and blastRadius.largestFile. The rest of the blast radius schema: schemas.blast-radius.test.ts.
  */
 import { describe, expect, it } from 'vitest'
-import { buildAnalysis } from '@/app/components/__tests__/fixtures'
+import { buildAnalysis } from '@/app/components/__tests__/report-fixtures'
 import { blastRadiusSchema } from '@/lib/schemas/blast-radius'
 import { prAnalysisResponseSchema } from '@/lib/schemas/pr-analysis'
 import { sized } from './fixtures/review-size'

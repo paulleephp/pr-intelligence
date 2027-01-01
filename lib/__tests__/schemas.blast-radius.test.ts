@@ -3,7 +3,7 @@
  * (analysis.blastRadius). The round trip of a full real response is in schemas.pr-analysis.test.ts.
  */
 import { describe, expect, it } from 'vitest'
-import { buildAnalysis } from '@/app/components/__tests__/fixtures'
+import { buildAnalysis } from '@/app/components/__tests__/report-fixtures'
 import { getBlastRadius } from '@/lib/diff/blast-radius'
 import { blastRadiusSchema } from '@/lib/schemas/blast-radius'
 import { prAnalysisResponseSchema } from '@/lib/schemas/pr-analysis'

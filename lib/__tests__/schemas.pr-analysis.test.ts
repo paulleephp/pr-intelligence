@@ -6,7 +6,7 @@
  * schemas.pr-analysis.analysis.test.ts.
  */
 import { describe, expect, it, vi } from 'vitest'
-import { buildAnalysis } from '@/app/components/__tests__/fixtures'
+import { buildAnalysis } from '@/app/components/__tests__/report-fixtures'
 import { getFullPRAnalysis } from '@/lib/github/pr-metadata/get'
 import { prAnalysisResponseSchema } from '@/lib/schemas/pr-analysis'
 import { ANALYSIS_FILES } from './fixtures/pr-analysis'

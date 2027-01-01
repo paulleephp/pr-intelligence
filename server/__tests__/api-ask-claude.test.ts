@@ -4,7 +4,7 @@
  * prompt holds the PR's code. Building the prompt: lib/__tests__/github.ask-claude-prompt.test.ts.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mockPRUrls } from '@/app/__tests__/fixtures'
+import { mockPRUrls } from '@/lib/__tests__/fixtures/api-response'
 import { API_ENDPOINTS } from '@/lib/api-constants'
 import { HTTP_STATUS, RATE_LIMIT } from '@/lib/constants'
 import { GITHUB_BUDGET_RESERVE, GITHUB_ERROR_MESSAGES } from '@/lib/github/constants'

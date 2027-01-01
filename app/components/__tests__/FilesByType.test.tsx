@@ -7,7 +7,14 @@ import { describe, expect, it } from 'vitest'
 import { FILE_TYPE_ROW } from '../_lib/surfaces'
 import { FilesByType } from '../FilesByType'
 import { PRResults } from '../PRResults'
-import { buildAnalysis, buildReport, cleanReport, FILES, mixedReport, UNSCANNED } from './fixtures'
+import {
+  buildAnalysis,
+  buildReport,
+  cleanReport,
+  FILES,
+  mixedReport,
+  UNSCANNED,
+} from './report-fixtures'
 
 const card = () => screen.queryByRole('heading', { name: 'Files by type' })?.closest('section')
 const rows = () =>

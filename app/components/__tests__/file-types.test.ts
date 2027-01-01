@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
 import { countChangedFiles } from '../_lib/change-summary'
 import { buildFileTypeRows } from '../_lib/file-types'
-import { buildAnalysis, FILES, UNSCANNED } from './fixtures'
+import { buildAnalysis, FILES, UNSCANNED } from './report-fixtures'
 
 const file = (
   filename: string,

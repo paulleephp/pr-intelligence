@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 import type { BlastRadiusLevel } from '@/lib/types/diff/blast-radius'
 import { PRResults } from '../PRResults'
 import { renderDetails, row, rowBadge } from './blast-radius-utils'
-import { buildReport } from './fixtures'
+import { buildReport } from './report-fixtures'
 import { linesFile } from './review-size-fixtures'
 
 const largest = (lines: number, level: BlastRadiusLevel = 'contained') => ({

@@ -13,7 +13,7 @@ import { ChangedFilesTable } from '../ChangedFilesTable'
 import { PRResultsSkeleton } from '../PRResultsSkeleton'
 import { PRSummary } from '../PRSummary'
 import { RiskIndicator } from '../RiskIndicator'
-import { buildAnalysis, cleanReport, FILES, mixedReport, UNSCANNED } from './fixtures'
+import { buildAnalysis, cleanReport, FILES, mixedReport, UNSCANNED } from './report-fixtures'
 
 const STATUS_SIZE = ['inline-block', 'min-w-20', 'border', 'px-2', 'text-center', 'text-xs']
 const SEVERITY_SIZE = SEVERITY_LABEL.split(' ')

@@ -5,7 +5,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { PRSummary } from '../PRSummary'
-import { buildReport, FILES } from './fixtures'
+import { buildReport, FILES } from './report-fixtures'
 
 const PR_URL = 'https://github.com/owner/repo/pull/123'
 

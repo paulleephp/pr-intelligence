@@ -9,7 +9,7 @@ import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { NOT_SCANNED_HINT } from '../_lib/file-display'
 import { ChangedFilesTable } from '../ChangedFilesTable'
-import { buildAnalysis, FILES, mixedReport, UNSCANNED } from './fixtures'
+import { buildAnalysis, FILES, mixedReport, UNSCANNED } from './report-fixtures'
 
 const LABELS = ['Status:', 'Lines:', 'Severity:']
 

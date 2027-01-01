@@ -10,7 +10,7 @@ import type { RiskRuleId } from '@/lib/types/diff/rule'
 import type { ChangedFile, PRAnalysisResponse } from '@/lib/types/pr/metadata'
 import { AREA_BY_RULE, buildAffectedAreas } from '../_lib/areas'
 import { UNKNOWN_STATUS } from '../_lib/file-display'
-import { buildAnalysis, FILES, UNSCANNED } from './fixtures'
+import { buildAnalysis, FILES, UNSCANNED } from './report-fixtures'
 
 const file = (filename: string, overrides: Partial<ChangedFile> = {}): ChangedFile => ({
   filename,

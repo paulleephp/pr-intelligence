@@ -3,7 +3,7 @@
  * with one field changed. The rest of the response: schemas.pr-analysis.test.ts.
  */
 import { describe, expect, it } from 'vitest'
-import { buildAnalysis } from '@/app/components/__tests__/fixtures'
+import { buildAnalysis } from '@/app/components/__tests__/report-fixtures'
 import { prAnalysisResponseSchema } from '@/lib/schemas/pr-analysis'
 import { ANALYSIS_FILES } from './fixtures/pr-analysis'
 

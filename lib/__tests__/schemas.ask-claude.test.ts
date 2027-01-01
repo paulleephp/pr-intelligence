@@ -4,7 +4,7 @@
  * the prompt, or a 400 that says why there is none.
  */
 import { describe, expect, it } from 'vitest'
-import { buildAnalysis } from '@/app/components/__tests__/fixtures'
+import { buildAnalysis } from '@/app/components/__tests__/report-fixtures'
 import {
   askClaudePreviewSchema,
   askClaudePromptSchema,

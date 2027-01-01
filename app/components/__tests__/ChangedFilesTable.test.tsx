@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { NOT_SCANNED_HINT } from '../_lib/file-display'
 import { ChangedFilesTable } from '../ChangedFilesTable'
-import { buildAnalysis, FILES, mixedReport, UNSCANNED } from './fixtures'
+import { buildAnalysis, FILES, mixedReport, UNSCANNED } from './report-fixtures'
 
 // jsdom ignores CSS, so the phone list is in the DOM too and each path appears twice (P13b, #54).
 // These tests read the desktop table; the list is in ChangedFilesTable.list.test.tsx.

@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { PRSummary } from '../PRSummary'
-import { buildReport, cleanReport, FILES, mixedReport, UNSCANNED } from './fixtures'
+import { buildReport, cleanReport, FILES, mixedReport, UNSCANNED } from './report-fixtures'
 
 const statValue = (label: string) => screen.getByText(label).closest('p')?.nextElementSibling
 /** The "owner/repo · PR #123 · Open" line; the state is wrapped in its own coloured span. */

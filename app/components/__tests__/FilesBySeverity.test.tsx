@@ -5,7 +5,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { FilesBySeverity } from '../FilesBySeverity'
-import { buildAnalysis, FILES, mixedReport, UNSCANNED } from './fixtures'
+import { buildAnalysis, FILES, mixedReport, UNSCANNED } from './report-fixtures'
 
 const severityRow = (label: string) => screen.getByText(label).closest('li')
 

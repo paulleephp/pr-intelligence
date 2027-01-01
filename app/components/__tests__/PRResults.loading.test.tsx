@@ -10,7 +10,7 @@ import { act, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LOADING_FADE_MS } from '../_lib/loading'
 import { PRResults } from '../PRResults'
-import { mixedReport } from './fixtures'
+import { mixedReport } from './report-fixtures'
 
 const report = mixedReport()
 const LOADING = <PRResults report={null} loading />

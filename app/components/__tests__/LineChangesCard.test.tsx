@@ -6,7 +6,7 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { summarizePr } from '@/lib/diff/core'
 import { LineChangesCard } from '../LineChangesCard'
-import { FILES, mixedReport, UNSCANNED } from './fixtures'
+import { FILES, mixedReport, UNSCANNED } from './report-fixtures'
 
 const statValue = (label: string) => screen.getByText(label).nextElementSibling
 

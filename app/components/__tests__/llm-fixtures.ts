@@ -11,7 +11,7 @@ import type {
 } from '@/lib/types/llm/ask-claude'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
 import type { PRReport } from '@/types/ui/report'
-import { buildReport, FILES, REVIEW_SIZE_ONLY } from './fixtures'
+import { buildReport, FILES, REVIEW_SIZE_ONLY } from './report-fixtures'
 
 const getChangedFile = (filename: string, ...lines: string[]): ChangedFile => ({
   filename,

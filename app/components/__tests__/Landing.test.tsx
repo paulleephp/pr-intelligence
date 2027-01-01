@@ -8,11 +8,11 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mockPRMetadataSuccess } from '@/app/__tests__/fixtures'
+import { mockPRMetadataSuccess } from '@/lib/__tests__/fixtures/api-response'
 import type { PRMetadata } from '@/types/pr/metadata'
 import type { ApiResult } from '@/types/ui/api'
 import { PRAnalyzer } from '../PRAnalyzer'
-import { buildAnalysis, FILES } from './fixtures'
+import { buildAnalysis, FILES } from './report-fixtures'
 
 const { mockFetchPrMetadata, mockFetchPrAnalysis } = vi.hoisted(() => ({
   mockFetchPrMetadata: vi.fn(),
