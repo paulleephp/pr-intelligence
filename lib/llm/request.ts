@@ -2,7 +2,8 @@
 // area. Every finding needs the same care, so a cap spreads across files: the first finding of
 // each file in turn, then the second, and so on. The eval caps each area, "Ask Claude" each rule
 // (S7-T1). Findings past the cap aren't sent; their area says how many were left out. The sent
-// findings' excerpts are merged per file, and other files' auth lines come along as context. A small PR sends its whole patch instead (whole-patch.ts).
+// findings' excerpts are merged per file, and other files' auth lines come along as context. A
+// small PR sends its whole patch instead (whole-patch.ts).
 import type {
   AreaGroup,
   MarkedFinding,
