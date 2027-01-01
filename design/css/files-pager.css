@@ -1,0 +1,150 @@
+/* Changed files, 20 per page, with a search by file name. Uses
+   tokens.css, components.css, after-submit.css (.btn-secondary) and
+   analysis.css (the table and the phone list). No new token. */
+.state-label {
+  margin: 32px 0 12px;
+}
+/* The heading takes focus after a page change (tabindex=-1). */
+.files-card .card-title:focus-visible,
+.files-card .card-title.is-focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+/* The search and the "Showing" line share a row; the line sits at its foot. */
+.files-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px 24px;
+  margin-bottom: 16px;
+}
+.search {
+  display: grid;
+  gap: 6px;
+  width: min(100%, 24rem);
+}
+.search label {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.search-box {
+  position: relative;
+}
+/* 1rem, so phones don't zoom in on focus. Room on the right for Clear. */
+.search-box input {
+  width: 100%;
+  padding: 8px 72px 8px 12px;
+  border: 2px solid var(--input-border);
+  border-radius: var(--radius-control);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font: 1rem var(--font-body);
+}
+.search-box input::placeholder {
+  color: var(--text-placeholder);
+}
+/* Our own Clear, the same in every browser: hide the browser's cross. */
+.search-box input::-webkit-search-cancel-button {
+  appearance: none;
+}
+.search-box input:focus,
+.search-box.is-focus input {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+  border-color: var(--focus);
+}
+/* A text button inside the box: shown only while the box has text. */
+.search-clear {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--text-secondary);
+  font: 500 0.875rem var(--font-body);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.search-clear:hover {
+  color: var(--cta-bg);
+}
+.showing {
+  margin: 0 0 8px;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+/* Previous, "Page n of m", Next. No page numbers: the search finds a file
+   faster than jumping to a page, and two buttons fit at 375px. */
+.pager {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--surface-border);
+}
+.page-of {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.no-match {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 24px 16px;
+  text-align: center;
+}
+.no-match p {
+  margin: 0;
+  max-width: 48ch;
+  color: var(--text-secondary);
+}
+.no-match b {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* Phone: the search full width, the line under it; the buttons share the
+   width with the page text between them. The 375px frame repeats these,
+   since a frame can't trigger the media query on a wide screen. */
+@media (max-width: 640px) {
+  .files-tools {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .search {
+    width: 100%;
+  }
+  .showing {
+    margin: 0;
+  }
+  .pager .btn-secondary {
+    flex: 1 1 0;
+  }
+}
+.phone-frame .card {
+  padding: 16px;
+}
+.phone-frame .files-tools {
+  flex-direction: column;
+  align-items: stretch;
+}
+.phone-frame .search {
+  width: 100%;
+}
+.phone-frame .showing {
+  margin: 0;
+}
+.phone-frame .pager .btn-secondary {
+  flex: 1 1 0;
+}

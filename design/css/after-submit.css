@@ -51,6 +51,14 @@
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
+/* Disabled, the AI panel's and the pager's: aria-disabled, so Tab still
+   reaches it. Text 5.9:1 on --surface-card. No hover change. */
+.btn-secondary[aria-disabled="true"],
+.btn-secondary[aria-disabled="true"]:hover {
+  border-color: var(--surface-border);
+  color: var(--text-faint);
+  cursor: not-allowed;
+}
 
 @media (max-width: 640px) {
   .pr-line {

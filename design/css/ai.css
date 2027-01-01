@@ -221,13 +221,7 @@
   color: var(--text-secondary);
   cursor: not-allowed;
 }
-/* Text 5.9:1 on --surface-card. */
-.btn-secondary[aria-disabled="true"],
-.btn-secondary[aria-disabled="true"]:hover {
-  border-color: var(--surface-border);
-  color: var(--text-faint);
-  cursor: not-allowed;
-}
+/* The secondary buttons' disabled style is in after-submit.css, beside .btn-secondary. */
 /* With no hint above it, the line starts at the panel's edge. */
 .ask.is-disabled .own-risk {
   padding-left: 0;
