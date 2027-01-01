@@ -3,10 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ANALYZING_LABEL, REDUCED_MOTION_QUERY } from './_lib/loading'
 import { usePRReport } from './_lib/use-pr-report'
-import { HowItWorks } from './landing/HowItWorks'
-import { Machines } from './landing/Machines'
-import { SampleCarousel } from './landing/SampleCarousel'
-import { WhyPRIntelligence } from './landing/WhyPRIntelligence'
+import { LandingSections } from './landing/LandingSections'
 import { PRForm } from './PRForm'
 import { PRLine } from './PRLine'
 import { PRResults } from './PRResults'
@@ -25,21 +22,27 @@ function scrollToLine(line: HTMLElement) {
   line.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'start' })
 }
 
+// Focus stays where it is; the status line announces the analysis.
+function useScrollToLineWhileLoading(loading: boolean) {
+  const lineRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (loading && lineRef.current) scrollToLine(lineRef.current)
+  }, [loading])
+
+  return lineRef
+}
+
 export function PRAnalyzer() {
   const [url, setUrl] = useState('')
   const [submittedUrl, setSubmittedUrl] = useState('')
   // After "Analyze another PR": the form is back while the last results stay below.
   const [editing, setEditing] = useState(false)
-  const lineRef = useRef<HTMLDivElement>(null)
   const { report, loading, paused, error, analyze } = usePRReport()
+  const lineRef = useScrollToLineWhileLoading(loading)
 
   // The input shows before the first submit, after an error, and after "Analyze another PR".
   const showForm = editing || (!loading && !report)
-
-  // Focus stays where it is; the status line below announces the analysis.
-  useEffect(() => {
-    if (loading && lineRef.current) scrollToLine(lineRef.current)
-  }, [loading])
 
   const handleAnalyze = (prUrl: string) => {
     setSubmittedUrl(prUrl)
@@ -79,15 +82,7 @@ export function PRAnalyzer() {
         {loading ? ANALYZING_LABEL : ''}
       </p>
       <PRResults report={report} loading={loading} />
-      {!loading && !report && (
-        <>
-          <Machines />
-          {/* D31: between the machines and the samples; "How it works" stays last. */}
-          <WhyPRIntelligence />
-          <SampleCarousel />
-          <HowItWorks />
-        </>
-      )}
+      {!loading && !report && <LandingSections />}
     </>
   )
 }
