@@ -28,8 +28,8 @@ import { basename, extension, hasNoContentChange } from './util/changed-file'
 import { isTestOrFixture, isToolConfig } from './util/file-kind'
 
 // Changed files a reviewer may want to open, by path alone: no content is scanned and nothing
-// gets a severity (S7-T22). JS/TS files are listed only as config or migration; their other
-// risks are findings.
+// gets a severity. JS/TS files are listed only as config, migration or removed tests; their
+// other risks are findings.
 
 interface FileFacts {
   file: ChangedFile
@@ -75,6 +75,7 @@ const pathKinds = (facts: FileFacts): FileToReviewKind[] => {
   const { path, casedPath, name, isJsTs, isChanged, file } = facts
   const kinds: FileToReviewKind[] = []
   if (isChanged && isToolConfig(file.filename)) kinds.push('config')
+  if (DELETED_STATUSES.includes(file.status) && isTestOrFixture(file.filename)) kinds.push('tests')
   if (isJsTs || !isChanged) return kinds
 
   if (isDependencyFile(name)) kinds.push('dependencies')
@@ -83,7 +84,6 @@ const pathKinds = (facts: FileFacts): FileToReviewKind[] => {
   if (matchesAny(path, INFRASTRUCTURE_PATHS)) kinds.push('infrastructure')
   if (matchesAny(casedPath, AUTH_PATHS)) kinds.push('auth')
   if (matchesAny(casedPath, SECURITY_PATHS)) kinds.push('security')
-  if (DELETED_STATUSES.includes(file.status) && isTestOrFixture(file.filename)) kinds.push('tests')
   return kinds
 }
 
