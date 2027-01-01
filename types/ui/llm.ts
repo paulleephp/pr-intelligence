@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { PatternSeverity } from '@/lib/types/diff/pattern'
 import type {
   AskClaudeOutcome,
@@ -66,6 +67,13 @@ export type LoadedPrompt = Extract<PromptState, { kind: 'ready' | 'error' }>
 
 export interface LlmSectionProps {
   report: PRReport
+}
+
+export interface AskColumnsProps {
+  /** The Ask Claude panel, ready or disabled. */
+  panel: ReactNode
+  /** The list or the state's callout, then the "Not sent" lists. */
+  children: ReactNode
 }
 
 export interface AskFindingListProps {

@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import { MAX_PROMPT_BYTES } from '@/lib/shared/ask-claude-limits'
-import type { AskRow, AskView, LlmSectionProps } from '@/types/ui/llm'
+import type { AskColumnsProps, AskRow, AskView, LlmSectionProps } from '@/types/ui/llm'
 import { pluralize } from '../_lib/format'
 import { promptContents } from '../_lib/llm-general'
 import { ASK_GROUPS, buildAskRows, rowsIn } from '../_lib/llm-rows'
@@ -10,7 +10,7 @@ import { AskCallout } from './AskCallout'
 import { AskFindingList } from './AskFindingList'
 import { AskPanel } from './AskPanel'
 import { GeneralReviewList } from './GeneralReviewList'
-import { AI_GRID, AI_HEADING, AI_NOTE } from './styles'
+import { AI_GRID, AI_HEADING, AI_LISTS_CELL, AI_NOTE, AI_PANEL_CELL } from './styles'
 
 const TITLE = 'AI assessment'
 
@@ -76,10 +76,24 @@ function NotSentLists({ rows }: { rows: AskRow[] }) {
   if (shown.length === 0) return null
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-2">
+    <div className="grid gap-6">
       {shown.map((group) => (
         <AskFindingList key={group.key} title={group.title} note={group.note} rows={group.rows} />
       ))}
+    </div>
+  )
+}
+
+/**
+ * S8-C33: the panel comes first, so on a narrow screen (and to Tab and screen readers) it's the
+ * first thing under the description. From lg up it sits in the right column, and the "Not sent"
+ * lists stack right under the list or callout in the left one, with no gap between them.
+ */
+function AskColumns({ panel, children }: AskColumnsProps) {
+  return (
+    <div className={AI_GRID}>
+      <div className={AI_PANEL_CELL}>{panel}</div>
+      <div className={AI_LISTS_CELL}>{children}</div>
     </div>
   )
 }
@@ -99,13 +113,12 @@ export function LlmSection({ report }: LlmSectionProps) {
     return (
       <section className={`grid gap-6 ${CARD}`}>
         <h2 className={AI_HEADING}>{TITLE}</h2>
-        <div className={AI_GRID}>
+        <AskColumns panel={<AskPanel disabledBy={reasonId} />}>
           <div id={reasonId} className={`px-4 py-3.5 ${INSET}`}>
             <AskStateCallout view={view} />
           </div>
-          <AskPanel disabledBy={reasonId} />
-        </div>
-        <NotSentLists rows={rows} />
+          <NotSentLists rows={rows} />
+        </AskColumns>
       </section>
     )
   }
@@ -127,20 +140,23 @@ export function LlmSection({ report }: LlmSectionProps) {
           )}
         </p>
       </div>
-      <div className={AI_GRID}>
+      <AskColumns
+        panel={
+          <AskPanel
+            report={report}
+            contents={promptContents(sentCount, general !== undefined)}
+            general={general !== undefined}
+            longPrompt={longPrompt}
+          />
+        }
+      >
         {general ? (
           <GeneralReviewList general={general} />
         ) : (
           <AskFindingList title="Will be sent" rows={rowsIn(rows, 'sent')} />
         )}
-        <AskPanel
-          report={report}
-          contents={promptContents(sentCount, general !== undefined)}
-          general={general !== undefined}
-          longPrompt={longPrompt}
-        />
-      </div>
-      <NotSentLists rows={rows} />
+        <NotSentLists rows={rows} />
+      </AskColumns>
     </section>
   )
 }

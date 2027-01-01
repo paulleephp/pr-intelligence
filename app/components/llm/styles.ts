@@ -31,6 +31,12 @@ export const SECONDARY_DISABLED =
 // .ai-grid: the list or callout, and the panel beside it from lg up.
 export const AI_GRID = 'grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]'
 
+// S8-C33: from lg up, the panel in the right column and the lists in the left one, both on the
+// first row; grid placement, so the DOM keeps the panel first.
+export const AI_PANEL_CELL = 'lg:col-start-2 lg:row-start-1'
+
+export const AI_LISTS_CELL = 'grid gap-6 lg:col-start-1 lg:row-start-1'
+
 // .ico: a letter in a ring, for the state callouts and the "Copied" tick.
 export const RING_ICON =
   'inline-grid size-5 flex-none place-items-center rounded-full border-[1.5px] border-current font-bold text-[0.6875rem] leading-none'
