@@ -1,5 +1,16 @@
-import type { AskStatus, ShareButtonsProps } from '@/types/ui/llm'
-import { SECONDARY, SECONDARY_DONE, SMALL_RING_ICON, SMALL_TEXT } from './styles'
+import type { AskStatus, ReadyShareButtonsProps, ShareButtonsProps } from '@/types/ui/llm'
+import { cn } from '../_lib/cn'
+import {
+  SECONDARY,
+  SECONDARY_DISABLED,
+  SECONDARY_DONE,
+  SMALL_RING_ICON,
+  SMALL_TEXT,
+} from './styles'
+
+const SHARE_BOX = `grid gap-2 border-border border-t pt-3 text-secondary ${SMALL_TEXT}`
+
+const SHARE_ROW = 'flex flex-wrap gap-2 *:flex-auto'
 
 // A general review (S8-C18) has no findings to copy (S8-C24).
 const copyYourselfLine = (general: boolean): string =>
@@ -10,14 +21,49 @@ const copyYourselfLine = (general: boolean): string =>
 const copiedLine = (status: AskStatus): string =>
   status.kind === 'copied' ? 'Copied. Paste it into a new chat with Claude.' : ''
 
-/** "Copy for Claude" and "Download prompt", below "Ask Claude" so they don't compete with it. */
-export function ShareButtons({ status, general = false, onCopy, onDownload }: ShareButtonsProps) {
+/**
+ * S8-C31: nothing can be sent, so there's no prompt to copy. aria-disabled, not disabled, so Tab
+ * still reaches the buttons and the callout they're described by says why; they have no handler.
+ */
+function DisabledShareButtons({ describedBy }: { describedBy: string }) {
+  const className = cn(SECONDARY, SECONDARY_DISABLED)
+
+  return (
+    <div className={SHARE_BOX}>
+      <div className={SHARE_ROW}>
+        <button
+          type="button"
+          aria-disabled="true"
+          aria-describedby={describedBy}
+          className={className}
+        >
+          Copy for Claude
+        </button>
+        <button
+          type="button"
+          aria-disabled="true"
+          aria-describedby={describedBy}
+          className={className}
+        >
+          Download prompt
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function ReadyShareButtons({
+  status,
+  general = false,
+  onCopy,
+  onDownload,
+}: ReadyShareButtonsProps) {
   const copied = status.kind === 'copied'
 
   return (
-    <div className={`grid gap-2 border-border border-t pt-3 text-secondary ${SMALL_TEXT}`}>
+    <div className={SHARE_BOX}>
       <p>{copyYourselfLine(general)}</p>
-      <div className="flex flex-wrap gap-2 *:flex-auto">
+      <div className={SHARE_ROW}>
         <button
           type="button"
           onClick={onCopy}
@@ -43,4 +89,11 @@ export function ShareButtons({ status, general = false, onCopy, onDownload }: Sh
       </p>
     </div>
   )
+}
+
+/** "Copy for Claude" and "Download prompt", below "Ask Claude" so they don't compete with it. */
+export function ShareButtons(props: ShareButtonsProps) {
+  if ('disabledBy' in props) return <DisabledShareButtons describedBy={props.disabledBy} />
+
+  return <ReadyShareButtons {...props} />
 }
