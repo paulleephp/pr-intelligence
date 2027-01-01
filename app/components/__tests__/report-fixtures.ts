@@ -3,14 +3,13 @@
  * can't scan, and reports built from them with the real engine.
  */
 import { buildAnalysis, mockPRMetadataSuccess } from '@/lib/__tests__/fixtures/api-response'
-
-// The analysis response, shared with the server tests; components get it through here.
-export { buildAnalysis }
-
 import { MOCK_SECRETS } from '@/lib/__tests__/fixtures/rules'
 import type { ChangedFile } from '@/lib/types/pr/metadata'
 import type { PRMetadata } from '@/types/pr/metadata'
 import type { PRReport } from '@/types/ui/report'
+
+// The analysis response, shared with the server tests; components get it through here.
+export { buildAnalysis }
 
 export const buildReport = (
   changedFiles: ChangedFile[],
@@ -46,7 +45,7 @@ export const FILES = {
     additions: 3,
     deletions: 0,
   }),
-  // R01 (auth path), low since S7-T25. A Config file, as vite.config.ts was before.
+  // R01 (auth path), low since S7-T25. Backend since S8-C25: no known tool's config.
   low: changed('auth.config.ts', `+  base: "/",`, { additions: 1, deletions: 0 }),
   // Scanned (JS/TS) with no finding. Was README.md until S7-T22, when non-JS/TS files stopped
   // being scanned.
