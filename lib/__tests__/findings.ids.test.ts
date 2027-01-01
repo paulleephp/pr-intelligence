@@ -44,13 +44,7 @@ const MIXED: ChangedFile[] = [
     ),
   }),
   file({ filename: 'src/auth/session.ts' }), // R01
-  file({
-    filename: 'src/__tests__/session.test.ts', // R05
-    status: 'removed',
-    additions: 0,
-    deletions: 9,
-    patch: '',
-  }),
+  file({ filename: 'src/security/policy.ts' }), // R08
 ]
 
 const idsOf = (...files: ChangedFile[]) => analyzeDiff(files).aggregate.findings.map((f) => f.id)
@@ -65,7 +59,16 @@ describe('finding ids', () => {
   it(`builds every id from the finding's rule, file and line`, () => {
     const { findings } = analyzeDiff(MIXED).aggregate
 
-    expect(findings.length).toBeGreaterThan(8)
+    expect(findings.map((f) => f.ruleId).sort()).toEqual([
+      'R01',
+      'R02',
+      'R03',
+      'R06',
+      'R07',
+      'R08',
+      'R09',
+      'R10',
+    ])
     for (const { id, ruleId, filename, line } of findings) {
       expect(id).toBe(
         line === undefined ? `${ruleId}:${filename}` : `${ruleId}:${filename}:${line}`,

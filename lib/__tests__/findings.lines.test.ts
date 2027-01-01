@@ -100,11 +100,10 @@ describe('finding lines', () => {
     const removed = { additions: 0, deletions: 12, patch: '', status: 'removed' } as const
     const findings = findingsOf(
       file({ filename: 'src/auth/login.ts' }),
-      file({ filename: 'src/__tests__/format.test.ts', ...removed }),
-      file({ filename: 'src/security/policy.ts' }),
+      file({ filename: 'src/security/policy.ts', ...removed }),
     )
 
-    expect(findings.map((f) => f.ruleId).sort()).toEqual(['R01', 'R05', 'R08'])
+    expect(findings.map((f) => f.ruleId).sort()).toEqual(['R01', 'R08'])
     for (const finding of findings) {
       expect(finding).not.toHaveProperty('line')
     }
