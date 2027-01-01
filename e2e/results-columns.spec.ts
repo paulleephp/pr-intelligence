@@ -1,12 +1,12 @@
 // S7.4-T1: the results grid's columns. From 1024 px Files by type ends the column that is shorter
 // without it, measured in the browser (a tie goes right), so the columns are as even as moving it
-// can make them. Fixture #14 has file findings and #1 has none. Files by type has a copy at the
+// can make them. Fixture #18 has file findings and #1 has none. Files by type has a copy at the
 // end of each column, and exactly one shows. How it looks is still the user's call.
 import { expect, type Page, test } from '@playwright/test'
 import { MOVING_CARD_ATTR } from '../app/components/_lib/use-shorter-column'
 import { analyze, fixturePr } from './helpers'
 
-const WITH_FILE_FINDINGS = 14
+const WITH_FILE_FINDINGS = 18
 const NO_FILE_FINDINGS = 1
 
 const filesByType = (page: Page) =>
