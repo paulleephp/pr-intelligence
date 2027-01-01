@@ -147,6 +147,10 @@ const nodeEnvRegex = verboseRegex('i')`
 ### 15. Server-only code stays out of the frontend (S8-C6, #282)
 `biome.jsonc` blocks `app/` and `src/`, and the `lib/` code the frontend loads (`lib/shared/`, `lib/types/`, `lib/schemas/` except `rule-eval.ts`, `lib/url.ts`, `lib/api-constants.ts`), from importing `lib/diff`, `lib/github`, `lib/llm` and `lib/rule-eval`. `lib/` itself (outside its tests) imports neither `server/`, `app/` nor `scripts/` (S8-C28): it's the engine plus shared code; the browser client is `app/components/_lib/api.ts`, and the server-only helpers (rate limit, visitor, response) are in `server/lib/`. Values both sides need go in `lib/shared/`. Not caught: a path that steps back in (`../shared/../diff`), and the root `types/` folder, which has no rule (it imports no server code today).
 
+### 17. Comments carry no task IDs, decision IDs or dates (user, 2027-01-01)
+
+A comment says what the code does and why, as it stands: not which task, decision or day it came from. No `S8-C12`, `S7-T1`, `T15`, `P15`, `D16`, PR numbers or `(user, 2026-12-28)` in new or changed comments, in code, tests, config or `design/`. Keep the reason itself ("shared with the frontend, so it lives in lib/shared"), drop the label. Rule IDs (`R03`) and regex numbers (`RX-nnn`, until the user clears them) are not task IDs and stay. Who decided what, and when, lives in `planning/` and git history. Existing comments are cleaned up in S8-C38; until then, only new or changed comments follow this.
+
 ### 16. Workflow Gotchas
 
 - Commit and stage only when asked. Delete files with plain `rm`, not `git rm --cached` (that stages the deletion); check `git diff --cached --name-only` is empty afterwards

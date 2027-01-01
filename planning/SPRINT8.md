@@ -474,3 +474,13 @@ Accessibility: the result count is announced (a polite live region), the search 
 **Acceptance:** `pnpm run check`, `tsc`, the suite and the rule eval (one run) pass; the PR says R05's cases left the rule eval.
 **Tests (kimchi):** remove `rules.R05.test.ts`; the areas tests drop "Tests"; a test that a removed test file gives no finding and one Files to look at entry.
 **Docs (mochi, on merge):** RULES.md table, R05 section and old-ID map, a retired entry; KNOWN-LIMITATIONS and FEATURES (Affected Areas lists Auth and Security only).
+
+## S8-C38. Remove task IDs, decision IDs and dates from comments (boba, takoyaki, kimchi, galbi; M, comment-only); asked by the user, 2027-01-01 — **after the other v0.8.1 tasks merge**
+
+**Why (user):** references like `S7-T1`, `D16`, `T15` or `(user, 2026-12-28)` in code no longer tell a reader anything; the reason behind the code matters, not its task. The rule for new comments is CODER.md §17.
+**Size (release-0.8.1, 2027-01-01):** about 950 comment lines: `lib/` 422 (187 files), `app/` 302 (155), `scripts/` 83 (52), `design/` 83 (35), `e2e/` 12, `infra/` 11, `server/` 10, `deploy/` 10, `src/` 8. Most common: S8-C12, S7-T1, S8-C2, S7.2-T19, D16.
+**What:** in every comment, drop task IDs (`S<n>-T<n>`, `S<n>.<n>-T<n>`, `S8-C<n>`, bare `T<n>`/`P<n>`), decision IDs (`D<n>`), PR numbers and dates, with their "user," attributions. Where the ID was the only explanation, write the reason in a few words instead (look it up in `planning/` or `docs/DESIGN-DECISIONS.md`). If nothing is left to say, delete the comment.
+**Keep:** rule IDs (`R03`), `RX-nnn` regex numbers, version numbers, dates that are data (test inputs, fixtures, saved eval results under `scripts/*/results/` and `data/`), and anything that isn't a comment.
+**Split, one PR each, comment-only, in this order to avoid conflicts:** boba (`lib/` except tests, `server/`, `scripts/` except its tests' data, `deploy/`, `infra/`), takoyaki (`app/` and `src/` except tests), kimchi (all test files and `e2e/`), galbi (`design/`). Each starts from the latest release branch after the previous one merges.
+**Acceptance:** `pnpm run check`, `tsc`, the suite and the build pass; a check that the PR changes comments only (banh-mi: strip comments from both versions of each changed file and compare; for `design/`, HTML and CSS comments). A grep for the patterns above finds nothing left outside the kept cases.
+**Tests:** none new.
