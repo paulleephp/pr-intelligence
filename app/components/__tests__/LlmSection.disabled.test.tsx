@@ -8,34 +8,12 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fetchAskClaudePrompt } from '@/app/components/_lib/api'
 import { LlmSection } from '@/app/components/llm/LlmSection'
-import type { PRReport } from '@/types/ui/report'
 import { getPromptAnswer, stubClipboard, stubDialog } from './ask-panel-setup'
-import { DISABLED_BUTTONS } from './disabled-panel'
-import {
-  getAllDeterministicReport,
-  getGeneralReviewReport,
-  getHeldBackReport,
-  getNoFindingsReport,
-  getPrivateReport,
-  getReadyReport,
-  getTooLargeReport,
-  overridePreview,
-} from './llm-fixtures'
+import { DISABLED_BUTTONS, DISABLED_STATES } from './disabled-panel'
+import { getReadyReport } from './llm-fixtures'
 
 vi.mock('@/app/components/_lib/api', () => ({ fetchAskClaudePrompt: vi.fn() }))
 const fetchPrompt = vi.mocked(fetchAskClaudePrompt)
-
-const getGeneralTooLargeReport = (): PRReport =>
-  overridePreview(getGeneralReviewReport(), { available: false, reason: 'too-large' })
-
-const DISABLED_STATES: [string, () => PRReport][] = [
-  ['a private repository', getPrivateReport],
-  ['no findings', getNoFindingsReport],
-  ['all findings deterministic', getAllDeterministicReport],
-  ['every finding held back', getHeldBackReport],
-  ['a findings prompt over the limit', () => getTooLargeReport(58_400)],
-  ['a general review that is too large', getGeneralTooLargeReport],
-]
 
 // What pressing a button could set off, each watched.
 const watchActions = () => {
