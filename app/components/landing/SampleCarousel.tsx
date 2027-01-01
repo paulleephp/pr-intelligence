@@ -40,6 +40,7 @@ export function SampleCarousel() {
   const cardOffset = (index: number) => {
     const cards = trackRef.current?.children
     if (!cards) return 0
+
     return (cards[index] as HTMLElement).offsetLeft - (cards[0] as HTMLElement).offsetLeft
   }
 
@@ -58,6 +59,7 @@ export function SampleCarousel() {
       const track = trackRef.current
       const step = cardOffset(1)
       if (!track || step === 0) return
+
       // Which card is in view: how far the row has scrolled, divided by the step, rounded to
       // the nearest card. Capped at the last card, in case the browser scrolls a pixel past it.
       setCurrent(Math.min(Math.round(track.scrollLeft / step), SAMPLES.length - 1))

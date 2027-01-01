@@ -34,6 +34,7 @@ export function PRForm({
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     if (isDisabled) return
+
     onAnalyze(trimmedUrl)
   }
 

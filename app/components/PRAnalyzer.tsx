@@ -20,6 +20,7 @@ const LINE_MAX_TOP_SHARE = 0.4
 function scrollToLine(line: HTMLElement) {
   const { top } = line.getBoundingClientRect()
   if (top >= LINE_TARGET_TOP && top <= window.innerHeight * LINE_MAX_TOP_SHARE) return
+
   const reducedMotion = window.matchMedia(REDUCED_MOTION_QUERY).matches
   line.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'start' })
 }
