@@ -112,7 +112,8 @@
       // S8-C6, S8-C7 (user, 2026-12-28): the frontend (app/, src/) gets server-only code through
       // the API response. Biome can't allow type-only imports, so shared types live in lib/types,
       // shared values in lib/shared. @/ and lib/ paths only: ./llm in app/ is app/components/llm
-      // (S8-C16). a/../b could hide a server import. Options don't merge: the next two repeat.
+      // (S8-C16). a/../b could hide a server import. Options don't merge: this repeats the
+      // scripts/ group above (tests keep that one), and the next two repeat this list.
       "includes": ["app/**", "src/**", "!**/__tests__/**"],
       "linter": {
         "rules": {
