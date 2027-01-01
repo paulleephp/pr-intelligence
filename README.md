@@ -8,6 +8,8 @@ Live at **[prrev.you](https://prrev.you)**.
 
 ![Analysis details: affected areas, risk indicators beside files by type, and the changed files table](docs/screenshots/analysis-details.png)
 
+![AI assessment: the Ask Claude panel with its Copy and Download buttons, and the finding that will be sent](docs/screenshots/ask-claude.png)
+
 ## The problem
 
 Reviewing a pull request requires understanding of what changed, which parts of the codebase are affected, what tests are relevant, and whether there are potential risks. This is especially challenging if the codebase has long history and/or a lot of inner dependencies.
@@ -21,6 +23,7 @@ This tool automates the initial investigation. Paste a GitHub PR URL and it fetc
 - Every changed file, with files that weren't scanned marked as such, never as clean
 - Blast radius: how widely the PR spreads, separate from severity
 - Affected areas: auth and security
+- Ask Claude (optional): a prompt with the findings a rule can't judge alone, opened in Claude on your own plan, with no API key
 
 ## Learn more
 
