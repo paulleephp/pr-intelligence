@@ -85,7 +85,7 @@ function NotSentLists({ rows }: { rows: AskRow[] }) {
 }
 
 /**
- * S8-C33: the panel comes first, so on a narrow screen (and to Tab and screen readers) it's the
+ * The panel comes first, so on a narrow screen (and to Tab and screen readers) it's the
  * first thing under the description. From lg up it sits in the right column, and the "Not sent"
  * lists stack right under the list or callout in the left one, with no gap between them.
  */

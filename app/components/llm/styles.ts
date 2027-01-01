@@ -31,7 +31,7 @@ export const SECONDARY_DISABLED =
 // .ai-grid: the list or callout, and the panel beside it from lg up.
 export const AI_GRID = 'grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]'
 
-// S8-C33: from lg up, the panel in the right column and the lists in the left one, both on the
+// From lg up, the panel in the right column and the lists in the left one, both on the
 // first row; grid placement, so the DOM keeps the panel first.
 export const AI_PANEL_CELL = 'lg:col-start-2 lg:row-start-1'
 
