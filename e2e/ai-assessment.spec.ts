@@ -1,8 +1,8 @@
-// S7-T5: where "AI assessment" (S7-T4, D33) sits. Right after Blast radius, above Changed files
-// (S8-C35), at full width; from 1024 px the "Will be sent" list and the "Ask Claude" panel side
-// by side, with the "Not sent" lists right under the list (S8-C33). Below 1024 px the panel
-// comes first, then the list. Fixture #18 has findings Claude can judge and findings it leaves
-// out. Clicks, the dialog and how it looks are the user's checks.
+// Where "AI assessment" sits: right after Blast radius, above Changed files, at full width. From
+// 1024 px the "Will be sent" list and the "Ask Claude" panel side by side, with the "Not sent"
+// lists right under the list; below 1024 px the panel comes first, then the list. Fixture #18
+// has findings Claude can judge and findings it leaves out. Clicks, the dialog and how it looks
+// are the user's checks.
 import { expect, type Locator, type Page, test } from '@playwright/test'
 import { analyze, cardHeadings, changedFiles, fixturePr } from './helpers'
 

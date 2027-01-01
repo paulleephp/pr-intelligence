@@ -1,12 +1,12 @@
 /**
- * The results page in reading order (D16, S7-T9): the summary, then the results grid, then Blast
- * radius, AI assessment, Files to look at and Changed files at full width (S8-C35). From 1024 px
- * the grid has two independent columns (D22, S7-T38), and Files by type ends the one that is
- * shorter without it (S7.4-T1). Below 1024 px the columns are `display: contents`, so the cards
- * form one column in DOM order, which is D16's. Files by type has a copy at the end of each column,
- * and one is hidden. happy-dom has no layout or CSS: every height is 0, a tie, so Files by type
- * goes right unless a test stubs the heights; the order is the DOM order, and the columns and
- * widths are checked by their classes. The choice itself: use-shorter-column.test.tsx.
+ * The results page in reading order: the summary, then the results grid, then Blast radius, AI
+ * assessment, Files to look at and Changed files at full width. From 1024 px the grid has two
+ * independent columns, and Files by type ends the one that is shorter without it. Below 1024 px
+ * the columns are `display: contents`, so the cards form one column in DOM order. Files by type
+ * has a copy at the end of each column, and one is hidden. happy-dom has no layout or CSS: every
+ * height is 0, a tie, so Files by type goes right unless a test stubs the heights; the order is
+ * the DOM order, and the columns and widths are checked by their classes. The choice itself:
+ * use-shorter-column.test.tsx.
  */
 import { render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -83,8 +83,8 @@ describe('PRResults layout', () => {
     ])
   })
 
-  // S8-C35: AI assessment above the long Changed files table; Files to look at stays right above
-  // it, where its files are marked Not scanned (D19).
+  // AI assessment above the long Changed files table; Files to look at stays right above it,
+  // where its files are marked Not scanned.
   it('puts AI assessment after Blast radius, then Files to look at and Changed files', () => {
     render(<PRResults report={buildReport([FILES.high, UNSCANNED.notJsTs])} loading={false} />)
 
