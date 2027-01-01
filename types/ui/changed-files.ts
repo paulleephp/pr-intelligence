@@ -25,8 +25,15 @@ export interface FileSearchProps {
   onQueryChange: (query: string) => void
   /** The text of the "Showing" line, announced as it changes. */
   showing: string
+  onClear: () => void
   listId: string
   inputRef: RefObject<HTMLInputElement | null>
+}
+
+export interface PagedFilesProps {
+  rows: ChangedFileRow[]
+  /** The card heading, which takes the focus after a page change. */
+  headingRef: RefObject<HTMLHeadingElement | null>
 }
 
 export interface FilesPagerProps {
