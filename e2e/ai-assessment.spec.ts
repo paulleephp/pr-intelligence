@@ -1,11 +1,11 @@
 // S7-T5: where "AI assessment" (S7-T4, D33) sits. Below the rule results at full width; from
 // 1024 px the "Will be sent" list and the "Ask Claude" panel side by side, below it one above the
-// other. Fixture #14 has findings Claude can judge. Clicks, the dialog and how it looks are the
+// other. Fixture #18 has findings Claude can judge. Clicks, the dialog and how it looks are the
 // user's checks.
 import { expect, type Locator, type Page, test } from '@playwright/test'
 import { analyze, cardHeadings, changedFiles, fixturePr } from './helpers'
 
-const READY_PR = 14
+const READY_PR = 18
 
 const getSection = (page: Page) =>
   page
