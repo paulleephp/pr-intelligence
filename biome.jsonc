@@ -159,8 +159,7 @@
       }
     },
     {
-      // S8-C6, S8-C16: same as above for the lib/ files the frontend imports, plus relative
-      // paths (./llm there is the server's). lib/schemas/rule-eval.ts is the eval's.
+      // S8-C6, S8-C16: same for lib/ files the frontend imports; ./llm there is the server's.
       "includes": [
         "lib/shared/**",
         "lib/schemas/**",
@@ -233,8 +232,7 @@
       }
     },
     {
-      // S8-C6, S8-C7: same as above for lib/types and types/, @/ and lib/ paths only (a
-      // relative ./diff there is a types folder).
+      // S8-C6, S8-C7: same for types, @/ and lib/ paths only (./diff there is a types folder).
       "includes": ["lib/types/**", "types/**", "!**/__tests__/**"],
       "linter": {
         "rules": {
