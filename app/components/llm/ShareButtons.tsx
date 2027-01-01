@@ -1,12 +1,7 @@
 import type { AskStatus, ReadyShareButtonsProps, ShareButtonsProps } from '@/types/ui/llm'
 import { cn } from '../_lib/cn'
-import {
-  SECONDARY,
-  SECONDARY_DISABLED,
-  SECONDARY_DONE,
-  SMALL_RING_ICON,
-  SMALL_TEXT,
-} from './styles'
+import { SECONDARY, SECONDARY_DISABLED } from '../_lib/surfaces'
+import { SECONDARY_DONE, SMALL_RING_ICON, SMALL_TEXT } from './styles'
 
 const SHARE_BOX = `grid gap-2 border-border border-t pt-3 text-secondary ${SMALL_TEXT}`
 

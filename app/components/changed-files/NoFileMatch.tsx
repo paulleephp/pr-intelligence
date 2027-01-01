@@ -1,7 +1,6 @@
 import type { NoFileMatchProps } from '@/types/ui/changed-files'
 import { cn } from '../_lib/cn'
-import { INSET } from '../_lib/surfaces'
-import { SECONDARY } from '../llm/styles'
+import { INSET, SECONDARY } from '../_lib/surfaces'
 
 /** In place of the list and the pager when the search matches no file. */
 export function NoFileMatch({ listId, onClear }: NoFileMatchProps) {

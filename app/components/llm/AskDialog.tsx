@@ -1,7 +1,8 @@
 import { type RefObject, useEffect, useId, useRef } from 'react'
 import type { AskDialogProps } from '@/types/ui/llm'
+import { SECONDARY } from '../_lib/surfaces'
 import { MaskIcon } from '../icons/MaskIcon'
-import { AI_HEADING, CTA, SECONDARY, SMALL_TEXT } from './styles'
+import { AI_HEADING, CTA, SMALL_TEXT } from './styles'
 
 // D33: a native modal, a little narrower than a phone at most, on a dimmed page.
 const DIALOG =

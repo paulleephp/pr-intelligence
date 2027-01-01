@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import type { FilesPagerProps } from '@/types/ui/changed-files'
 import { cn } from '../_lib/cn'
-import { SECONDARY, SECONDARY_DISABLED } from '../llm/styles'
+import { SECONDARY, SECONDARY_DISABLED } from '../_lib/surfaces'
 
 interface PagerButtonProps {
   label: string
