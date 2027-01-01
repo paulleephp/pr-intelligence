@@ -1,7 +1,8 @@
 // S7-T5: where "AI assessment" (S7-T4, D33) sits. Below the rule results at full width; from
-// 1024 px the "Will be sent" list and the "Ask Claude" panel side by side, below it one above the
-// other. Fixture #18 has findings Claude can judge. Clicks, the dialog and how it looks are the
-// user's checks.
+// 1024 px the "Will be sent" list and the "Ask Claude" panel side by side, with the "Not sent"
+// lists right under the list (S8-C33). Below 1024 px the panel comes first, then the list.
+// Fixture #18 has findings Claude can judge and findings it leaves out. Clicks, the dialog and
+// how it looks are the user's checks.
 import { expect, type Locator, type Page, test } from '@playwright/test'
 import { analyze, cardHeadings, changedFiles, fixturePr } from './helpers'
 
@@ -18,16 +19,23 @@ const getSentList = (page: Page) =>
     .getByRole('heading', { level: 3, name: /^Will be sent \(\d+\)$/ })
     .locator('xpath=..')
 
+/** The first "Not sent" list, with its heading. */
+const getNotSentList = (page: Page) =>
+  getSection(page)
+    .getByRole('heading', { level: 3, name: /^Not sent/ })
+    .first()
+    .locator('xpath=..')
+
 /** The panel around the "Ask Claude" button. */
 const getPanel = (page: Page) =>
   getSection(page).getByRole('button', { name: 'Ask Claude', exact: true }).locator('xpath=..')
 
-/** Both measureBoxes from one layout, so nothing reflows between the two measurements. */
-const measureBoxes = async (page: Page, first: Locator, second: Locator) => {
-  const [a, b] = await Promise.all([first.elementHandle(), second.elementHandle()])
+/** The boxes, all from one layout, so nothing reflows between the measurements. */
+const measureBoxes = async (page: Page, ...locators: Locator[]) => {
+  const handles = await Promise.all(locators.map((locator) => locator.elementHandle()))
   return page.evaluate(
     (elements) => elements.map((el) => el?.getBoundingClientRect().toJSON() as DOMRect),
-    [a, b],
+    handles,
   )
 }
 
@@ -66,12 +74,30 @@ for (const width of [1024, 1280]) {
   })
 }
 
-for (const width of [375, 768]) {
-  test(`#${READY_PR} at ${width} px puts the panel below the list`, async ({ page }) => {
+// The grid's 24 px gap, with room for rounding: no empty space left beside a taller panel.
+const MAX_GAP_ABOVE_NOT_SENT = 32
+
+test(`#${READY_PR} at 1280 px puts "Not sent" right under the list`, async ({ page }) => {
+  await show(page, 1280)
+  const [list, notSent, ask] = await measureBoxes(
+    page,
+    getSentList(page),
+    getNotSentList(page),
+    getPanel(page),
+  )
+  const listBottom = list.y + list.height
+
+  expect(notSent.y).toBeGreaterThanOrEqual(listBottom)
+  expect(notSent.y - listBottom).toBeLessThanOrEqual(MAX_GAP_ABOVE_NOT_SENT)
+  expect(ask.x).toBeGreaterThanOrEqual(notSent.x + notSent.width)
+})
+
+for (const width of [375, 800]) {
+  test(`#${READY_PR} at ${width} px puts the panel above the list`, async ({ page }) => {
     await show(page, width)
     const [list, ask] = await measureBoxes(page, getSentList(page), getPanel(page))
 
-    expect(ask.y).toBeGreaterThanOrEqual(list.y + list.height)
+    expect(list.y).toBeGreaterThanOrEqual(ask.y + ask.height)
     expect(Math.round(ask.x)).toBe(Math.round(list.x))
   })
 }
