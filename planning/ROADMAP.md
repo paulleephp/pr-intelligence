@@ -10,8 +10,9 @@ Sprint progress and plans. Specs and task briefs for each sprint live next to th
 - **v0.7.2:** the rest of Sprint 7.2, including the Vite frontend (S7-T15). Live 2026-12-26 (`5accd57`, #255). The first deploy (`2418ced`, #251) went live untagged: `package.json` still said 0.7.1 (fixed in #252), and the edge kept the old home page because a purge by URL didn't reach cached pages (card 296, fixed in #253 with `PURGE` in the page rule and a check after each purge).
 - **v0.7.3:** the switch to pnpm (S7.3-T2) and the CI version check (S7.3-T3; `SPRINT7.3.md`, deleted 2026-12-28: `git show 8214b3b:planning/SPRINT7.3.md`). Live 2026-12-26 (`99131d7`, #258), tagged `v0.7.3`. The check's workflow commit missed #259 and reached `release-0.8.0` through #261, so it runs from the v0.8 release on.
 - **v0.7.4:** cut from `staging` (v0.7.3 plus #270) on 2026-12-27 (first named release-0.8.4; renamed by the user, 2026-12-27), on `release-0.7.4`: #270, #271 (e2e Ctrl+C) and S7.4-T1 (Files by type in the shorter results column; `SPRINT7.4.md`, deleted 2026-12-28: `git show 8214b3b:planning/SPRINT7.4.md`). Merged to `main` 2026-12-28 (#275).
-- **v0.8 (next):** on `release-0.8.0` (`main` with v0.7.4 merged in, 2026-12-28).
-- **v0.8.1:** saved demo AI results (S8-A1, S8-A2), after v0.8.0 ships (user, 2026-12-29).
+- **v0.8.0:** Ask Claude (no API key, opens claude.ai with the prompt), its general review when no line can be sent, "Download prompt", review size as a tile instead of a risk (R04 retired), R03 token formats only, one definition of test/fixture/config files, and the code smell fixes A–E, G, H. Live 2027-01-01 (`7172e7a`, #316), tagged `v0.8.0`. `staging` got it as one squashed commit (#315, by accident); the per-PR history stays on `release-0.8.0`, so keep that branch.
+- **v0.8.1 (next):** on `release-0.8.1` (`main` at v0.8.0, 2027-01-01): Ask Claude always visible, disabled when nothing can be sent (S8-C31, design #314), code smells F and I (S8-C29, S8-C30), the README Ask Claude screenshot (S8-R2), e2e pointed at fixture #18.
+- **Later in v0.8.x:** saved demo AI results (S8-A1, S8-A2; user, 2026-12-29: after v0.8.0 ships).
 
 The Sprint 8 and 9 drafts take the next version numbers when they're scheduled. (From 2026-12-19 to 2026-12-20, sprints after 7 were numbered 7.1, 7.2, 7.3.)
 
