@@ -6,6 +6,7 @@
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { LlmSection } from '@/app/components/llm/LlmSection'
+import { expectDisabledPanel } from './disabled-panel'
 import {
   getGeneralReviewReport,
   getHeldBackGeneralReport,
@@ -111,7 +112,7 @@ describe('LlmSection - general review', () => {
       render(<LlmSection report={report} />)
 
       expect(screen.getByText(body)).toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: 'Ask Claude' })).toBeNull()
+      expectDisabledPanel(body)
     },
   )
 })
