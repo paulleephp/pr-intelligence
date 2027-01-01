@@ -14,7 +14,7 @@ Rules run on **JavaScript and TypeScript files only**: `.js`, `.jsx`, `.mjs`, `.
 
 Other changed files, such as config, `.env`, migrations, dependency manifests, CI workflows, infrastructure and scripts, aren't scanned. They're listed as **files to review**, with their kind and no severity, as a reminder to look at them yourself.
 
-**Test, fixture and tool config files** get no code rules. Tests and fixtures are `__tests__/`, `test/`, `tests/`, `e2e/`, `fixture/`, `fixtures/`, `__fixtures__/`, `*.test.*` and `*.spec.*`: their checks, decorators and crypto calls are test data. Tool config is a known tool's `<tool>.config.<ext>` (astro, babel, commitlint, cypress, esbuild, eslint, jest, karma, lint-staged, next, nuxt, playwright, postcss, prettier, remix, rollup, storybook, stylelint, svelte, tailwind, tsup, vite, vitest, vue, webpack), `.*rc` files, `tsconfig*.json` and `Dockerfile`; any other `name.config.ts`, such as `src/app.config.ts`, is app code and is scanned. R03 still runs in all of them, since a real token there is still leaked; it checks only token formats everywhere. Path rules (R01, R05, R08) work as before. Review size, blast radius and Ask Claude skip the same files (one definition, `lib/diff/util/file-kind.ts`).
+**Test, fixture and tool config files** get no code rules. Tests and fixtures are `__tests__/`, `test/`, `tests/`, `e2e/`, `fixture/`, `fixtures/`, `__fixtures__/`, `*.test.*` and `*.spec.*`: their checks, decorators and crypto calls are test data. Tool config is a known tool's `<tool>.config.<ext>` (astro, babel, commitlint, cypress, esbuild, eslint, jest, karma, lint-staged, next, nuxt, playwright, postcss, prettier, remix, rollup, storybook, stylelint, svelte, tailwind, tsup, vite, vitest, vue, webpack), `.*rc` files, `tsconfig*.json` and `Dockerfile`; any other `name.config.ts`, such as `src/app.config.ts`, is app code and is scanned. R03 still runs in all of them, since a real token there is still leaked; it checks only token formats everywhere. Path rules (R01, R08) work as before. Review size, blast radius and Ask Claude skip the same files (one definition, `lib/diff/util/file-kind.ts`).
 
 ## Rules in use
 
@@ -23,7 +23,6 @@ Other changed files, such as config, `.env`, migrations, dependency manifests, C
 | R01 | Authentication files modified | low | Path | A07 (points at code to review) | — |
 | R02 | Authentication check potentially removed | high | Code | A01 Broken Access Control | CWE-862, CWE-285 |
 | R03 | Private key or API token | critical | Code | A07 Authentication Failures; A04 for keys | CWE-798, CWE-321 |
-| R05 | Test files removed | medium | Path | — | — |
 | R06 | Insecure crypto algorithm | high | Code | A04 Cryptographic Failures | CWE-327, CWE-328 |
 | R07 | Password hashing changed | medium | Code | A04 (points at code to review) | CWE-916 |
 | R08 | Security-sensitive path modified | low | Path | A04, A07 (points at code to review) | — |
@@ -39,7 +38,7 @@ Other changed files, such as config, `.env`, migrations, dependency manifests, C
 
 The rule table lives in `lib/diff/util/risk-scoring.ts`.
 
-The OWASP and CWE columns say which weakness each finding relates to. They're our own mapping, not an official OWASP list, and not a claim to cover the OWASP Top 10: the rules touch 5 of the 10 categories (A01, A04, A05, A07, A10), each through a few line-level patterns, and a rule covers only part of its category. "Points at code to review" means the rule flags a place worth a look, not a weakness in itself. R04 and R05 are about the review, not a weakness.
+The OWASP and CWE columns say which weakness each finding relates to. They're our own mapping, not an official OWASP list, and not a claim to cover the OWASP Top 10: the rules touch 5 of the 10 categories (A01, A04, A05, A07, A10), each through a few line-level patterns, and a rule covers only part of its category. "Points at code to review" means the rule flags a place worth a look, not a weakness in itself.
 
 ### R01: authentication files modified
 A changed file whose path has an auth keyword at the start of a folder or file name, such as `auth/`, `login.ts`, `session/`, `permissions/`, `sign-in/` or `AuthProvider.tsx`. It also matches a keyword in a Next.js route group (`app/(auth)/page.tsx`) and a camelCase word mid-name (`useAuth.ts`, `getSession.ts`). `author.ts` isn't flagged.
@@ -52,9 +51,6 @@ A permission check such as `if (!user.hasPermission(…))` or `if (user.isAdmin�
 - **Names don't count:** a secret-sounding name given a hard-coded value (`const password = "hunter2xyz";`) gives no finding; those checks caused most of R03's false alarms. "Ask Claude" still uses them to keep such lines out of its prompt.
 - Comments are skipped.
 - The same in every file, test and fixture files included.
-
-### R05: test files removed
-A deleted file in a test folder (`__tests__/`, `test/`, `tests/`, `e2e/`) or named `*.test.*` or `*.spec.*`.
 
 ### R06: insecure crypto algorithm
 An added line using a weak algorithm or mode: MD5, SHA-1, DES, 3DES or ECB. One finding per file, at the first matching line that isn't an import, re-export or `require` line; if every match is one, the finding stays on the first. Type-only imports and re-exports (`import type …`, or every name marked `type`) are ignored.
@@ -107,6 +103,7 @@ The rules were renumbered R01–R17, in their old order, so the numbering has no
 
 Old IDs of rules that no longer exist, never reused:
 - **R04** (old **R008**, review size): retired. A big PR takes more effort to review but isn't riskier, so size is no longer a finding: it's the summary's "Review size" tile (Small 1–99 counted JS/TS lines, Medium 100–199, Large 200–400, Very large over 400, no band at 0) and counts in no severity or total.
+- **R05** (old **R010**, test files removed): retired. It judged by path only, so a test that was moved, split or renamed looked removed. A removed test or fixture file is now listed under Files to look at, "Tests removed", with no severity.
 - **R006** (CI/CD) and **R011** (infrastructure): dropped to keep the focus on JS/TS.
 - **R017** (exported signature changed), dropped before release: TypeScript's type check already catches broken callers, so it only helped plain JavaScript.
 - **R003** and **R004** (migrations), **R005** (dependencies), **R009** (production configuration) and **R018** (script permission change): findings became JS/TS only, and these files are now listed for review instead.

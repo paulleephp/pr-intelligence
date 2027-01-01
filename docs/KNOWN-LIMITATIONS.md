@@ -17,6 +17,7 @@ Only JavaScript and TypeScript files are scanned. Other changed files (config, `
   - **Auth code outside an auth-named file isn't flagged at all,** e.g. a session or token check added to `middleware.ts` or an API handler.
   - **camelCase names that only contain a keyword are flagged:** `sessionStorage.ts` (rule-eval case `clean-session-storage-helper`), `loginIcon.tsx`.
   - **Keywords it can't see are missed:** an all-caps acronym before a word (`SSOConfig.ts`, `AUTHProvider.ts`) and `AccessControl.ts`.
+  - **Test files count too:** a test in an auth-named path, such as a removed `e2e/login.spec.ts`, gets an R01 finding.
   - **It doesn't say what changed:** one finding per file with no line, so the reviewer has to find the auth part themselves.
   - **It repeats the code rules:** a file already flagged for what it does (R02, R09, R11, R14, R16) gets an R01 finding too.
 - A keyword counts at the start of a path segment, followed by a separator, a digit or a camelCase capital, so `author.ts` isn't flagged.

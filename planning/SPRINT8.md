@@ -429,7 +429,7 @@ Agents don't run browsers, so the user takes the screenshot on the live site onc
 **Tests (kimchi):** unit tests for the order (the panel comes first in the DOM in the ready state and in each disabled state). e2e layout assertions in the existing AI assessment spec: at 1280 px, the first "Not sent" list's top is within 32 px of the "Will be sent" list's bottom, and the panel is to the right; at 800 px, the panel is above "Will be sent". kimchi may run `pnpm run e2e` once for the changed spec.
 **Manual checks (user):** the AI assessment section at 1280 px and 800 px, on a PR with one or two sent findings and several not-sent ones, and on a private-repo PR.
 
-## S8-C34. Ask Claude: drop "changedFiles" from the prompt (boba; XS); asked by the user, 2027-01-01 (v0.8.1)
+## S8-C34. Ask Claude: drop "changedFiles" from the prompt (boba; XS); asked by the user, 2027-01-01 (v0.8.1) — **merged (#325, 2027-01-01)**
 
 **Why (user):** it only gives each file's added and removed line counts, costs tokens (up to 100 entries) and adds little. In a general review the patches and "notIncluded" already name every file.
 **What:**
@@ -441,7 +441,7 @@ Agents don't run browsers, so the user takes the screenshot on the live site onc
 **Acceptance:** `pnpm run check`, `tsc` and the suite pass; the PR gives one PR's prompt size before and after.
 **Tests (boba for scripts/ai-eval, kimchi for the rest):** the request and prompt tests no longer expect `changedFiles`; a test that neither prompt contains it.
 
-## S8-C35. AI assessment above "Files to look at" (takoyaki, kimchi for tests; XS); asked by the user, 2027-01-01 (v0.8.1)
+## S8-C35. AI assessment above "Files to look at" (takoyaki, kimchi for tests; XS); asked by the user, 2027-01-01 (v0.8.1) — **merged (#323, 2027-01-01)**; galbi's design sync next
 
 **Why (user):** Changed files is usually long, so the AI section below it is far down the page.
 **What:** in `PRReportSections` (`app/components/PRResults.tsx`), move `LlmSection` up. New order: the summary, the two-column cards, Blast radius, **AI assessment**, Files to look at, Changed files. Files to look at stays right above Changed files (user: it lists the files Changed files marks "Not scanned"). Check the AI section's copy still reads right in its new place ("The rules above already ran."; "The rule results above are complete.": the findings are still above it). Update the comments that state the section order.
@@ -449,7 +449,7 @@ Agents don't run browsers, so the user takes the screenshot on the live site onc
 **Tests (kimchi):** the section-order test; e2e `results-columns` or `ai-assessment` if they assert the order.
 **Manual checks (user):** on any analysis, the AI assessment section comes right after Blast radius, at 1280 and 375 px.
 
-## S8-C36. Changed files: 20 per page and a file-name search (galbi designs first, then takoyaki, kimchi for tests; S–M); asked by the user, 2027-01-01 (v0.8.1)
+## S8-C36. Changed files: 20 per page and a file-name search (galbi designs first, then takoyaki, kimchi for tests; S–M); asked by the user, 2027-01-01 (v0.8.1) — **design merged (#324, 2027-01-01)**; takoyaki builds
 
 **Why (user):** the Changed files list is usually long.
 **What (the user's decisions):** 20 rows per page by default; a search box that filters by file name; **the API data stays unchanged** (all filtering and paging is in the browser).
@@ -463,7 +463,7 @@ Accessibility: the result count is announced (a polite live region), the search 
 **Build (takoyaki, after the design merges):** in `ChangedFilesTable`, with the filter and the page slice as a small pure function in `app/components/_lib/`.
 **Tests (kimchi):** the pure function (filter, page slice, counts, page reset); the component (20 rows, next page, search, empty state); an e2e layout check if the design has one.
 
-## S8-C37. Retire R05, "test files removed" (boba, takoyaki for the Affected area, kimchi for tests; S); asked by the user, 2027-01-01 (v0.8.1)
+## S8-C37. Retire R05, "test files removed" (boba, takoyaki for the Affected area, kimchi for tests; S); asked by the user, 2027-01-01 (v0.8.1) — **merged (#326, 2027-01-01)**; removed JS/TS tests listed too, intro line added
 
 **Why (user: "I think R05 is useless"):** R05 judges by path only, so it can't tell a test moved, split or renamed from one removed. On this repo's PR #3, splitting `github.test.ts` into three files was flagged medium under Affected areas › Tests.
 **What:**

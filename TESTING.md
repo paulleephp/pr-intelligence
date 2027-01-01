@@ -45,6 +45,7 @@ lib/__tests__/
   ├── ask-claude.outcomes.test.ts # buildAskClaude: each outcome, the 3-per-rule cap, private repos
   ├── ask-claude.size.test.ts    # buildAskClaude: the 50,000-byte limit (at, one over, multi-byte)
   ├── llm.<module>.test.ts       # lib/llm pieces: llm.decide (order of checks), llm.paths, llm.secret-scan, llm.outcomes, llm.patch-lines
+  ├── llm.prompt.unchanged.test.ts # pins each Ask Claude prompt's text to its PROMPT_VERSIONS entry by hash: a text change fails here until the version goes up and the hash is measured again
   ├── shared.verbose-regex.test.ts # lib/shared/verbose-regex.ts
   ├── integration.test.ts        # URL parsing + constants working together
   ├── schemas.<endpoint>.test.ts # one file per endpoint's response schema: schemas.pr-metadata, schemas.pr-analysis, schemas.ask-claude

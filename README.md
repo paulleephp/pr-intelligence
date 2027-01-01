@@ -20,7 +20,7 @@ This tool automates the initial investigation. Paste a GitHub PR URL and it fetc
 - Findings grouped by severity, each with the file and what was found
 - Every changed file, with files that weren't scanned marked as such, never as clean
 - Blast radius: how widely the PR spreads, separate from severity
-- Affected areas: auth, tests and security
+- Affected areas: auth and security
 
 ## Learn more
 
