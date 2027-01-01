@@ -428,3 +428,49 @@ Agents don't run browsers, so the user takes the screenshot on the live site onc
 **Acceptance:** `pnpm run check`, `tsc` and the suite pass. The PR names the states checked.
 **Tests (kimchi):** unit tests for the order (the panel comes first in the DOM in the ready state and in each disabled state). e2e layout assertions in the existing AI assessment spec: at 1280 px, the first "Not sent" list's top is within 32 px of the "Will be sent" list's bottom, and the panel is to the right; at 800 px, the panel is above "Will be sent". kimchi may run `pnpm run e2e` once for the changed spec.
 **Manual checks (user):** the AI assessment section at 1280 px and 800 px, on a PR with one or two sent findings and several not-sent ones, and on a private-repo PR.
+
+## S8-C34. Ask Claude: drop "changedFiles" from the prompt (boba; XS); asked by the user, 2027-01-01 (v0.8.1)
+
+**Why (user):** it only gives each file's added and removed line counts, costs tokens (up to 100 entries) and adds little. In a general review the patches and "notIncluded" already name every file.
+**What:**
+- Remove `changedFiles` from the findings request (`lib/llm/request.ts`) and the general-review request (`lib/llm/general-review.ts`), and the sentences that describe it in both prompts' instructions (`lib/llm/prompt.ts`, `lib/llm/prompt-general.ts`). Remove `changedFileList`, `ChangedFileEntry` and `MAX_LISTED_FILES` if nothing else uses them.
+- In the findings prompt Claude then knows only the files it gets snippets from, plus `otherFiles` (access-check lines from other files), which stays. The user accepted that (2027-01-01).
+- Bump every prompt whose text changes in `PROMPT_VERSIONS` (json 6 → 7, plain-text 7 → 8, general-review 1 → 2). The on-hold plain-text redesign, called "prompt v8" in earlier notes, takes the next number when it's scheduled.
+- The Ask Claude dialog's "Included" lines: check whether any of them mentions the file list, and tell mochi if the copy needs changing (takoyaki's).
+**Out of scope:** re-running the AI eval; that's the user's call, since it costs API calls. Say in the PR that it wasn't re-run.
+**Acceptance:** `pnpm run check`, `tsc` and the suite pass; the PR gives one PR's prompt size before and after.
+**Tests (boba for scripts/ai-eval, kimchi for the rest):** the request and prompt tests no longer expect `changedFiles`; a test that neither prompt contains it.
+
+## S8-C35. AI assessment above "Files to look at" (takoyaki, kimchi for tests; XS); asked by the user, 2027-01-01 (v0.8.1)
+
+**Why (user):** Changed files is usually long, so the AI section below it is far down the page.
+**What:** in `PRReportSections` (`app/components/PRResults.tsx`), move `LlmSection` up. New order: the summary, the two-column cards, Blast radius, **AI assessment**, Files to look at, Changed files. Files to look at stays right above Changed files (user: it lists the files Changed files marks "Not scanned"). Check the AI section's copy still reads right in its new place ("The rules above already ran."; "The rule results above are complete.": the findings are still above it). Update the comments that state the section order.
+**Build directly**; galbi syncs `design/analysis.html` after, with S8-C33's sync. Rebase on #322 if it merges first.
+**Tests (kimchi):** the section-order test; e2e `results-columns` or `ai-assessment` if they assert the order.
+**Manual checks (user):** on any analysis, the AI assessment section comes right after Blast radius, at 1280 and 375 px.
+
+## S8-C36. Changed files: 20 per page and a file-name search (galbi designs first, then takoyaki, kimchi for tests; S–M); asked by the user, 2027-01-01 (v0.8.1)
+
+**Why (user):** the Changed files list is usually long.
+**What (the user's decisions):** 20 rows per page by default; a search box that filters by file name; **the API data stays unchanged** (all filtering and paging is in the browser).
+**Design first (user):** galbi prototypes in `design/` and opens a PR; the user's merge approves it; takoyaki builds from it. galbi proposes, following STYLEGUIDE.md:
+- the search box (label, placeholder, clear button), matching a part of the path, case-insensitive;
+- the pager (previous/next and page numbers, or previous/next only), and a "Showing 1–20 of 143 files" line, with the filtered count when a search is on;
+- when the controls show: pager only when more than 20 rows match; search whether or not there are more than 20 (or only above 20: galbi's call, said in the PR);
+- the "No file matches" empty state, returning to page 1 on a new search, keeping the row order;
+- the phone layout (375 px) and keyboard use (the pager's buttons, focus after a page change).
+Accessibility: the result count is announced (a polite live region), the search box has a visible label.
+**Build (takoyaki, after the design merges):** in `ChangedFilesTable`, with the filter and the page slice as a small pure function in `app/components/_lib/`.
+**Tests (kimchi):** the pure function (filter, page slice, counts, page reset); the component (20 rows, next page, search, empty state); an e2e layout check if the design has one.
+
+## S8-C37. Retire R05, "test files removed" (boba, takoyaki for the Affected area, kimchi for tests; S); asked by the user, 2027-01-01 (v0.8.1)
+
+**Why (user: "I think R05 is useless"):** R05 judges by path only, so it can't tell a test moved, split or renamed from one removed. On this repo's PR #3, splitting `github.test.ts` into three files was flagged medium under Affected areas › Tests.
+**What:**
+- **Rule (boba):** remove `RULE_IDS.TESTS_REMOVED`, `RISK_RULES.R05`, the finding in `lib/diff/categorize.ts` (`detectTestChanges`) and R05's entries elsewhere in `lib/` (Ask Claude's area hint if any). R05 is retired, never reused, like R04. The legacy ID `R010` in `legacy-rule-ids.ts`: keep the old ID readable for saved data, mapped to nothing, in the way R04's `R008` is handled.
+- **Affected areas (takoyaki):** the "Tests" area has no other source, so it goes: `AREA_BY_RULE`, `AREA_ORDER` and its label in `app/components/_lib/areas.ts`, the schema or type values for that area. **Keep** the file-type `tests`, Blast radius's "Tests" row (tests changed alongside source) and the Files to look at kind `tests`.
+- **Removed test files are still listed (user: "listing it is okay"):** a deleted test or fixture file already appears in Files to look at with no severity, under "Tests removed" (`files-to-review.ts`, kind `tests`). That stays as it is; nothing else shows it.
+**Out of scope:** the rule-eval results files under `scripts/rule-eval/results/` (history).
+**Acceptance:** `pnpm run check`, `tsc`, the suite and the rule eval (one run) pass; the PR says R05's cases left the rule eval.
+**Tests (kimchi):** remove `rules.R05.test.ts`; the areas tests drop "Tests"; a test that a removed test file gives no finding and one Files to look at entry.
+**Docs (mochi, on merge):** RULES.md table, R05 section and old-ID map, a retired entry; KNOWN-LIMITATIONS and FEATURES (Affected Areas lists Auth and Security only).
