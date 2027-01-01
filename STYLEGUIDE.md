@@ -60,6 +60,10 @@ Text needs at least 4.5:1 on every surface it's used on, including both stripes;
 | Primary button | `#0b6b4c`, white text, hover `#095a40` | `--cta-bg`, `--cta-text`, `--cta-bg-hover` |
 | Input border | `#5d8674` | `--input-border` |
 | Focus outline | `#0b6b4c` | `--focus` |
+| Disabled primary button | background `--surface-border`, text `--text-secondary` (4.7:1), no hover change, `cursor: not-allowed` | no new token (S8-C31, #314) |
+| Disabled secondary button | border `--surface-border`, text `--text-faint` (5.9:1 on the card), no hover change | no new token (S8-C31) |
+
+- **Disabled buttons that explain why** use `aria-disabled="true"`, not `disabled`, so Tab still reaches them, and `aria-describedby` points at the text that says why (S8-C31, #319).
 
 ### Severity
 

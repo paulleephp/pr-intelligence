@@ -391,7 +391,7 @@ Items 9 (rest) and 10 of `planning/CODE-SMELLS.md`. S8-C19 already split `RiskIn
 ## S8-C30. Code smells I: one shared API-response test fixture (kimchi; S); from S8-C20, queued by the user, 2026-12-31 — **merged (#317, 2027-01-01)**; v0.8.1
 Item T3. Five `server/__tests__` files import `@/app/__tests__/fixtures`, which imports `lib/__tests__/fixtures`, and two different files are both called `fixtures.ts` (`app/__tests__/` and `app/components/__tests__/`). Make one API-response fixture module both layers import (e.g. `lib/__tests__/fixtures/api-response.ts`), and give the remaining fixture files names that say what they hold. Tests only; the test count is unchanged. Branch `release-0.8.0-s8-c30` after S8-C28's tests merge (they move `lib/__tests__` API and server tests).
 
-## S8-C31. "Ask Claude" always visible, disabled when nothing can be sent (galbi designs, takoyaki, kimchi for tests; S); asked by the user, 2026-12-31 — **moved to v0.8.1 (the user, 2026-12-31: deploy v0.8.0 with what's merged plus #313)** Design merged (#314, 2027-01-01); takoyaki builds it next.
+## S8-C31. "Ask Claude" always visible, disabled when nothing can be sent (galbi designs, takoyaki, kimchi for tests; S); asked by the user, 2026-12-31 — **moved to v0.8.1 (the user, 2026-12-31: deploy v0.8.0 with what's merged plus #313)** Design merged (#314); **build merged (#319, 2027-01-01)**; docs updated.
 **Why:** the user: the Ask Claude button should always be visible. Where nothing can be sent, it shows disabled instead of disappearing.
 - **When it's disabled:** every state of the AI assessment section other than "ready": private repository, findings prompt over 50 KB, general review where not even one file fits, and the three "nothing can be sent" states (no findings and no sendable JS/TS diff; all findings path-only; all held back). What's sent, and when, is unchanged: this is display only.
 - **Not covered:** no analysis (over 300 files, GitHub errors, rate limits) and the prerendered pages have no AI section, so no button; that stays.
@@ -405,3 +405,13 @@ Item T3. Five `server/__tests__` files import `@/app/__tests__/fixtures`, which 
 
 ## S8-R2. README: an "Ask Claude" screenshot (the user takes it, mochi adds it; XS); asked by the user, 2026-12-31 — after v0.8.0 is deployed
 Agents don't run browsers, so the user takes the screenshot on the live site once v0.8.0 is on `main`: the AI assessment section in its ready state (the "Will be sent" list and the Ask Claude panel), on a public PR with sendable findings, at the width of the two existing README screenshots. Saved as `docs/screenshots/ask-claude.png` (PNG, like the others). mochi adds it to README's Screenshots section after the two analysis images, with alt text that says what it shows, and commits both. If it lands after the release, it goes on the next release branch.
+
+## S8-C32. `biome.jsonc`: shorten the repeated import-rule copies (boba; XS); asked by the user, 2027-01-01 (v0.8.1)
+
+**Why:** `biome.jsonc` is at 9,998 of 10,000 bytes (`files.maxSize`). Biome skips any file over that size, so the next added rule would stop Biome checking the config file itself. The import rules repeat across overrides, because Biome doesn't merge `noRestrictedImports` options between overrides; each override needs the full list.
+**What:** shorten the repeated pieces without changing what's enforced:
+- The `scripts/` ban (4 copies), the server-only folder list (3 copies) and the `a/../b` ban (3 copies) each get one short `message`. The longer explanation moves into one comment above the first copy; the other copies say "same as above".
+- Keep every pattern and every `includes` exactly as they are.
+**Out of scope:** splitting the file with `extends`, raising `files.maxSize`, changing what any override allows.
+**Acceptance:** the file is at least 1 KB smaller; `pnpm run check` passes; a before/after check shows the same patterns per override (for example, parse both versions and compare every `group` list and `includes`). The PR says the size before and after.
+**Tests:** none (config only). banh-mi compares the patterns before and after.
