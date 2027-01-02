@@ -1,6 +1,6 @@
-# Part 2 rating guide (S7-T16)
+# Part 2 rating guide
 
-How to rate each answer in Braintrust (the human "rating" score). Rate the **explanation**, not the verdict: whether the verdict matches your label is scored automatically as accuracy. Four levels since S7.2-T16 (user, 2026-12-24).
+How to rate each answer in Braintrust (the human "rating" score). Rate the **explanation**, not the verdict: whether the verdict matches your label is scored automatically as accuracy. There are four levels.
 
 ## Useful (1): it tells you something specific that changes or settles your decision
 - Points to concrete evidence you didn't have: the file, function or line where the check now lives, or the call that still guards the path.
