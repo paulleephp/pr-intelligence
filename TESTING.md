@@ -221,6 +221,15 @@ pnpm test --run && pnpm exec tsc --noEmit && pnpm run check && pnpm run build
 - **`pnpm run check` runs Biome** (`biome check`: lint, formatting and import order; `biome.jsonc`: single quotes, semicolons only where needed; `design/` isn't formatted). It fails on any of them. `pnpm run lint` checks lint rules only and misses formatting, so use `check` before committing. Biome skips what `.gitignore` ignores, `public/`, `*.md` files, and any file over 10 KB.
 - **Don't run `lint:fix` / `check:fix` without reading the diff:** one fix it offers turns the Octokit mock's `function` into an arrow function, which breaks `new Octokit()`. Intentional patterns carry a `biome-ignore` comment with the reason.
 
+## The rule eval baseline
+
+`scripts/rule-eval/cases/` holds hand-labelled PR diffs; `pnpm run rule-eval` prints how the rules score on them, with no network. `lib/__tests__/rule-eval.baseline.test.ts` runs them with the normal suite and compares their false alarms and misses with `scripts/rule-eval/baseline.json`, in both directions:
+- **A new false alarm or miss fails** and names the case and the rule. Fix the rule, or, if the change is intended, update the baseline and say why in the PR.
+- **A known one that no longer happens fails too,** so every improvement is recorded on purpose: run `pnpm run rule-eval --update-baseline` and commit `baseline.json`.
+- `baseline.json` must be exactly what `--update-baseline` writes (one entry per line, sorted by case, then rule). Entries are compared by `caseId` and `ruleId`; `why` is a note for readers. Keep a `why` short: Biome wraps a line over 100 characters, and the wrapped file then fails `pnpm run check`.
+- A new case file needs only its labels (`expected`); run `--update-baseline` if it adds a false alarm or miss you accept.
+The old hand-saved reports in `results/` are history; new rule changes don't need one.
+
 ## Fixture PRs for manual checks
 
 Open PRs with known contents live in the public repo [`paulleephp/pr-intelligence-fixtures`](https://github.com/paulleephp/pr-intelligence-fixtures#readme) (S7-T28, 2026-12-16). Its README lists every PR with the result the app should show, checked against our real `analyzeDiff`. Use them in "Manual checks" notes instead of hunting for public PRs.
