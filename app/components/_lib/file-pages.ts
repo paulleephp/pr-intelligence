@@ -11,15 +11,23 @@ export const showsFileSearch = (total: number): boolean => total > FILES_PER_PAG
 /** The pager shows when the matches don't fit on one page. */
 export const showsFilePager = (matched: number): boolean => matched > FILES_PER_PAGE
 
-const normalize = (query: string): string => query.trim().toLowerCase()
+// The typed search, ready to compare: spaces typed around it dropped, in lower case. Paths
+// have no such spaces, so a file name only needs the lower case (matchesSearch).
+const toSearchText = (query: string): string => {
+  const trimmed = query.trim()
+  return trimmed.toLowerCase()
+}
 
 // Any part of the path, in any case. An empty search matches every file.
-const matchesSearch = (filename: string, query: string): boolean =>
-  filename.toLowerCase().includes(normalize(query))
+const matchesSearch = (filename: string, searchText: string): boolean => {
+  const path = filename.toLowerCase()
+  return path.includes(searchText)
+}
 
 /** The matching rows, in their order, and the slice for one page. */
 export function pageOfFiles(rows: ChangedFileRow[], query: string, page: number): FilePage {
-  const matches = rows.filter((row) => matchesSearch(row.filename, query))
+  const searchText = toSearchText(query)
+  const matches = rows.filter((row) => matchesSearch(row.filename, searchText))
   const pageCount = Math.max(1, Math.ceil(matches.length / FILES_PER_PAGE))
   const current = Math.min(Math.max(page, 1), pageCount)
   const start = (current - 1) * FILES_PER_PAGE
