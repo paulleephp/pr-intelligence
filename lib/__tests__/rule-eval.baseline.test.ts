@@ -20,6 +20,8 @@ const BASELINE_FILE = join(EVAL_DIR, 'baseline.json')
 const UPDATE_HINT =
   'If the rules got better, run `pnpm run rule-eval --update-baseline` and commit baseline.json.'
 
+const FORMAT_HINT = `baseline.json isn't what --update-baseline writes; see the failures above.`
+
 const CASE_FILES = readdirSync(CASES_DIR)
   .filter((name) => name.endsWith('.json'))
   .sort()
@@ -74,6 +76,6 @@ describe('rule-eval baseline', () => {
   it('is the file `--update-baseline` writes, one sorted entry per line', () => {
     const text = readFileSync(BASELINE_FILE, 'utf8')
 
-    expect(text, UPDATE_HINT).toBe(updatedBaseline(readCases(), readJson(BASELINE_FILE)))
+    expect(text, FORMAT_HINT).toBe(updatedBaseline(readCases(), readJson(BASELINE_FILE)))
   })
 })
