@@ -15,7 +15,7 @@ export type SourceFile = { filename: string; patch?: string }
 /** One PR's files, from one of the saved sources. */
 export type SourcePr = { source: string; pr: string; files: SourceFile[] }
 
-/** value: reported in test files today. name: skipped there, reported elsewhere. */
+/** value: a token format, which R03 reports. name: a secret-sounding name, which it doesn't. */
 type Half = 'value' | 'name'
 
 export type LineFinding = {

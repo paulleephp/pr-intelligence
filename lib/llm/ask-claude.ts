@@ -28,7 +28,6 @@ const ANSWER_FORMAT: AnswerFormat = 'plain-text'
 /** The version of the findings prompt "Ask Claude" builds. */
 export const ASK_CLAUDE_PROMPT_VERSION = PROMPT_VERSIONS[ANSWER_FORMAT]
 
-/** The version of the prompt a mode builds. */
 export const promptVersionOf = (mode: AskClaudeMode): string =>
   mode === 'general-review' ? PROMPT_VERSIONS['general-review'] : ASK_CLAUDE_PROMPT_VERSION
 

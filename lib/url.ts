@@ -9,7 +9,6 @@ export interface ParsedPRUrl {
 // A GitHub pull request URL, or a link to any page under it; captures owner, repo and PR number.
 //   Matches: `https://github.com/owner/repo/pull/999/changes?w=1#diff-1`
 //   Doesn't match: `https://github.com/owner/repo/pull/123abc`
-// /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/pull\/(\d+)(?:[/?#]|$)/;
 export const PR_URL_REGEX = verboseRegex`
   ^                    # start of line
   https://github\.com/ # base URL

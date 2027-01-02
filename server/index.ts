@@ -9,5 +9,5 @@ const server = serve({
   port: Number(process.env.PORT ?? DEFAULT_PORT),
 })
 
-// Lets running requests finish when systemd restarts the app. Node exits once they're done.
+// Lets running requests finish when the container is stopped. Node exits once they're done.
 process.once('SIGTERM', () => server.close())

@@ -9,7 +9,7 @@
 #
 # PURGE must be among the methods: a purge by URL evicts nothing a rule caches unless that rule
 # also matches PURGE, while the API still answers success (Cloudflare's single-file purge docs;
-# card 296: the home page outlived a deploy's purge). A visitor's own PURGE request gets Caddy's
+# the home page once outlived a deploy's purge). A visitor's own PURGE request gets Caddy's
 # 405, and status_code_ttl keeps 4xx answers out of the cache.
 locals {
   page_edge_ttl_seconds = 86400

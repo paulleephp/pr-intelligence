@@ -8,7 +8,7 @@
 # load theirs from the edge, and the new web image no longer has them. The hashed folder is
 # /assets/ since the Vite build, /_next/static/ before it; both are skipped while a
 # release from before the switch can still be the outgoing one.
-# The CDN answers success even when it evicts nothing (card 296: the home page outlived a purge),
+# The CDN answers success even when it evicts nothing (the home page once outlived a purge),
 # so afterwards each URL is loaded once, and the script fails if any still serves a copy cached
 # before the purge.
 # Needs CLOUDFLARE_PURGE_TOKEN (Cache Purge on this zone only) and CLOUDFLARE_ZONE_ID.
