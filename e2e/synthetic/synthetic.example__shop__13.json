@@ -1,0 +1,161 @@
+{
+  "pull": {
+    "status": 200,
+    "data": {
+      "number": 13,
+      "title": "Many: 14 files that aren't JS or TS",
+      "body": "14 files that aren't JS or TS, of mixed kinds. Expected: Files to look at (14) in groups; scripts/deploy.sh is a mode-only change.\n\nSynthetic PR for the e2e specs, with made-up data only.",
+      "state": "open",
+      "merged": false,
+      "mergeable": null,
+      "draft": false,
+      "labels": [],
+      "user": {
+        "login": "synthetic.author",
+        "avatar_url": "https://avatar.example/synthetic.author",
+        "html_url": "https://github.com/synthetic.author"
+      },
+      "created_at": "2027-01-01T09:00:00Z",
+      "updated_at": "2027-01-01T09:00:00Z",
+      "html_url": "https://github.com/synthetic.example/shop/pull/13",
+      "head": {
+        "ref": "synthetic-13",
+        "repo": {
+          "full_name": "synthetic.example/shop",
+          "html_url": "https://github.com/synthetic.example/shop",
+          "url": "https://api.github.com/repos/synthetic.example/shop",
+          "private": false
+        }
+      },
+      "base": {
+        "ref": "main",
+        "repo": {
+          "full_name": "synthetic.example/shop",
+          "html_url": "https://github.com/synthetic.example/shop",
+          "url": "https://api.github.com/repos/synthetic.example/shop",
+          "private": false
+        }
+      },
+      "changed_files": 14,
+      "additions": 18,
+      "deletions": 7,
+      "commits": 1
+    }
+  },
+  "files": {
+    "status": 200,
+    "data": [
+      {
+        "filename": ".env.staging",
+        "status": "added",
+        "additions": 1,
+        "deletions": 0,
+        "changes": 1,
+        "patch": "@@ -0,0 +1 @@\n+SHOP_API_KEY=not-a-real-key"
+      },
+      {
+        "filename": ".github/workflows/ci.yml",
+        "status": "added",
+        "additions": 2,
+        "deletions": 0,
+        "changes": 2,
+        "patch": "@@ -0,0 +1,2 @@\n+name: CI\n+on: [workflow_dispatch]"
+      },
+      {
+        "filename": ".github/workflows/release.yml",
+        "status": "added",
+        "additions": 2,
+        "deletions": 0,
+        "changes": 2,
+        "patch": "@@ -0,0 +1,2 @@\n+name: Release\n+on: [workflow_dispatch]"
+      },
+      {
+        "filename": ".npmrc",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 1,
+        "changes": 2,
+        "patch": "@@ -1 +1 @@\n-save-exact=false\n+save-exact=true"
+      },
+      {
+        "filename": "Dockerfile",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 1,
+        "changes": 2,
+        "patch": "@@ -1 +1 @@\n-FROM node:22-alpine\n+FROM node:24-alpine"
+      },
+      {
+        "filename": "db/migrations/002_add_order_notes.sql",
+        "status": "added",
+        "additions": 1,
+        "deletions": 0,
+        "changes": 1,
+        "patch": "@@ -0,0 +1 @@\n+ALTER TABLE orders ADD COLUMN notes TEXT;"
+      },
+      {
+        "filename": "docker-compose.yml",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 1,
+        "changes": 2,
+        "patch": "@@ -1 +1 @@\n-      - \"3000:3000\"\n+      - \"8080:3000\""
+      },
+      {
+        "filename": "infra/main.tf",
+        "status": "added",
+        "additions": 3,
+        "deletions": 0,
+        "changes": 3,
+        "patch": "@@ -0,0 +1,3 @@\n+variable \"region\" {\n+  default = \"example-region-1\"\n+}"
+      },
+      {
+        "filename": "k8s/deployment.yaml",
+        "status": "added",
+        "additions": 2,
+        "deletions": 0,
+        "changes": 2,
+        "patch": "@@ -0,0 +1,2 @@\n+apiVersion: apps/v1\n+kind: Deployment"
+      },
+      {
+        "filename": "package-lock.json",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 1,
+        "changes": 2,
+        "patch": "@@ -1 +1 @@\n-  \"version\": \"1.0.0\",\n+  \"version\": \"1.1.0\","
+      },
+      {
+        "filename": "package.json",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 1,
+        "changes": 2,
+        "patch": "@@ -1 +1 @@\n-  \"version\": \"1.0.0\",\n+  \"version\": \"1.1.0\","
+      },
+      {
+        "filename": "scripts/deploy.sh",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0
+      },
+      {
+        "filename": "scripts/security/rotate-keys.sh",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 1,
+        "changes": 2,
+        "patch": "@@ -1 +1 @@\n-echo \"Rotates no keys.\"\n+echo \"Rotates no keys, with a dry run.\""
+      },
+      {
+        "filename": "tsconfig.json",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 1,
+        "changes": 2,
+        "patch": "@@ -1 +1 @@\n-    \"target\": \"ES2022\",\n+    \"target\": \"ES2023\","
+      }
+    ]
+  }
+}

@@ -1,11 +1,11 @@
-// Journey 1: paste a PR URL, analyze it, and see the files PR Intelligence didn't scan. Fixture #1:
+// Journey 1: paste a PR URL, analyze it, and see the files PR Intelligence didn't scan. PR #1:
 // .env, a migration and package.json, plus a JS/TS file. The details (rows, tags, counts) are in
 // the component tests: FilesToLookAt.test.tsx, ChangedFilesTable*.test.tsx.
 import { expect, test } from '@playwright/test'
-import { analyze, cardHeadings, changedFiles, filesToLookAt, fixturePr } from './helpers'
+import { analyze, cardHeadings, changedFiles, filesToLookAt, getPrUrl } from './helpers'
 
 test('analyzes a PR and points out the files it did not scan', async ({ page }) => {
-  await analyze(page, fixturePr(1))
+  await analyze(page, getPrUrl(1))
 
   await expect(filesToLookAt(page)).toBeVisible()
   const headings = await cardHeadings(page)

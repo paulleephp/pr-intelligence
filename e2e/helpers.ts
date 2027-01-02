@@ -1,11 +1,27 @@
-// Shared steps for the e2e specs, run by agents or the user with `pnpm run e2e`. Fixture PRs:
+// Shared steps for the e2e specs, run by agents or the user with `pnpm run e2e`. By default they
+// replay the synthetic PRs in e2e/synthetic/ (`pnpm run e2e:generate`); with `--recorded` or
+// `--live`, the fixture PRs they mirror, by the same numbers:
 // https://github.com/paulleephp/pr-intelligence-fixtures#readme
+import { resolve } from 'node:path'
 import { expect, type Page } from '@playwright/test'
+import { syntheticPrUrl } from '../lib/github/e2e/synthetic/github-data'
 
 const FIXTURES = 'https://github.com/paulleephp/pr-intelligence-fixtures/pull/'
+const SYNTHETIC_DIR = resolve('e2e/synthetic')
 
-/** A fixture PR's URL. Each one must be listed in e2e/recorded-prs.json. */
-export const fixturePr = (number: number): string => `${FIXTURES}${number}`
+// scripts/e2e.mjs points E2E_RECORDINGS_DIR at e2e/synthetic unless told otherwise.
+const isSynthetic = (): boolean => {
+  const dir = process.env.E2E_RECORDINGS_DIR
+
+  return process.env.E2E_RECORDINGS === '1' && dir !== undefined && resolve(dir) === SYNTHETIC_DIR
+}
+
+/**
+ * The URL of PR `number`: the synthetic one, or the fixture PR it mirrors. A fixture PR must be
+ * listed in e2e/recorded-prs.json.
+ */
+export const getPrUrl = (number: number): string =>
+  isSynthetic() ? syntheticPrUrl(number) : `${FIXTURES}${number}`
 
 /** A report card (a section), found by its heading. */
 const card = (page: Page, heading: RegExp) =>

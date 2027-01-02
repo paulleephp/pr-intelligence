@@ -1,8 +1,8 @@
 // A PR with many files to look at; open and close a group with the mouse and with the keyboard.
-// Fixture #13: 14 files, so the card groups them. Group order, counts and tags are in the component
+// PR #13: 14 files, so the card groups them. Group order, counts and tags are in the component
 // tests (FilesToLookAt.test.tsx, files-to-look.test.ts).
 import { expect, type Page, test } from '@playwright/test'
-import { analyze, filesToLookAt, fixturePr } from './helpers'
+import { analyze, filesToLookAt, getPrUrl } from './helpers'
 
 const group = (page: Page, label: string) =>
   filesToLookAt(page)
@@ -10,7 +10,7 @@ const group = (page: Page, label: string) =>
     .filter({ has: page.locator('summary', { hasText: new RegExp(`^${label}\\s*\\d+$`) }) })
 
 test.beforeEach(async ({ page }) => {
-  await analyze(page, fixturePr(13))
+  await analyze(page, getPrUrl(13))
 })
 
 test('a group opens and closes with the mouse', async ({ page }) => {

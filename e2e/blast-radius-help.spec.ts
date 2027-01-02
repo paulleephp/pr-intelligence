@@ -1,8 +1,8 @@
-// The "What is blast radius?" popups on the real report for fixture #1. Opened by a click, each one
+// The "What is blast radius?" popups on the report for PR #1. Opened by a click, each one
 // stays inside its card and below what opened it, at 375 px and at 1280 px. Hover, Tab + Escape,
 // tap and tap outside are still the user's checks.
 import { expect, type Locator, type Page, test } from '@playwright/test'
-import { analyze, fixturePr } from './helpers'
+import { analyze, getPrUrl } from './helpers'
 
 const NAME = 'What is blast radius?'
 
@@ -29,7 +29,7 @@ const measure = (button: Locator) =>
 
 const openEach = async (page: Page, width: number) => {
   await page.setViewportSize({ width, height: 900 })
-  await analyze(page, fixturePr(1))
+  await analyze(page, getPrUrl(1))
   await page.evaluate(() => document.fonts.ready.then(() => undefined))
   const buttons = page.getByRole('button', { name: NAME })
   await expect(buttons).toHaveCount(2)

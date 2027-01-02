@@ -1,0 +1,74 @@
+{
+  "pull": {
+    "status": 200,
+    "data": {
+      "number": 18,
+      "title": "Areas: auth, tests and security findings",
+      "body": "An auth file loses its permission check, a security file is added and a test file is deleted. Expected: findings on the auth and security files.\n\nSynthetic PR for the e2e specs, with made-up data only.",
+      "state": "open",
+      "merged": false,
+      "mergeable": true,
+      "draft": false,
+      "labels": [],
+      "user": {
+        "login": "synthetic.author",
+        "avatar_url": "https://avatar.example/synthetic.author",
+        "html_url": "https://github.com/synthetic.author"
+      },
+      "created_at": "2027-01-01T09:00:00Z",
+      "updated_at": "2027-01-01T09:00:00Z",
+      "html_url": "https://github.com/synthetic.example/shop/pull/18",
+      "head": {
+        "ref": "synthetic-18",
+        "repo": {
+          "full_name": "synthetic.example/shop",
+          "html_url": "https://github.com/synthetic.example/shop",
+          "url": "https://api.github.com/repos/synthetic.example/shop",
+          "private": false
+        }
+      },
+      "base": {
+        "ref": "main",
+        "repo": {
+          "full_name": "synthetic.example/shop",
+          "html_url": "https://github.com/synthetic.example/shop",
+          "url": "https://api.github.com/repos/synthetic.example/shop",
+          "private": false
+        }
+      },
+      "changed_files": 3,
+      "additions": 3,
+      "deletions": 12,
+      "commits": 1
+    }
+  },
+  "files": {
+    "status": 200,
+    "data": [
+      {
+        "filename": "src/__tests__/cart.test.ts",
+        "status": "removed",
+        "additions": 0,
+        "deletions": 6,
+        "changes": 6,
+        "patch": "@@ -1,6 +0,0 @@\n-import { expect, it } from 'vitest'\n-import { cartTotal } from '../cart'\n-\n-it('adds price times quantity', () => {\n-  expect(cartTotal([{ price: 100, quantity: 3 }])).toBe(300)\n-})"
+      },
+      {
+        "filename": "src/auth/session.ts",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 6,
+        "changes": 7,
+        "patch": "@@ -5,8 +5,3 @@\n export class ForbiddenError extends Error {}\n \n-export const requireOrderEditor = (user: SessionUser): SessionUser => {\n-  if (!user.hasPermission('orders:write')) {\n-    throw new ForbiddenError('Not allowed to edit orders')\n-  }\n-  return user\n-}\n+export const requireOrderEditor = (user: SessionUser): SessionUser => user"
+      },
+      {
+        "filename": "src/security/csrf.ts",
+        "status": "added",
+        "additions": 2,
+        "deletions": 0,
+        "changes": 2,
+        "patch": "@@ -0,0 +1,2 @@\n+export const csrfTokensMatch = (formToken: string, sessionToken: string): boolean =>\n+  formToken.length > 0 && formToken === sessionToken"
+      }
+    ]
+  }
+}
