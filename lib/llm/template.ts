@@ -10,14 +10,23 @@ const TRAILING_NEWLINE = '\n'
 //   Matches: `{{context}}`, `{{maxExplanationWords}}`  Doesn't match: `{"findings": [{"id"`
 const GAP = /\{\{(\w+)\}\}/g
 
-// The text after the opening comment lines and the blank line below them, without the file's
-// final newline.
+// The text after the opening comment lines and the one empty line below them, without the file's
+// final newline. Throws when the file doesn't open that way, rather than guess where the text starts.
 const templateText = (file: string): string => {
   const lines = file.split('\n')
   const commentLines = lines.findIndex((line) => !line.startsWith(COMMENT_PREFIX))
-  const firstTextLine = commentLines === 0 ? 0 : commentLines + 1
-  const text = lines.slice(firstTextLine).join('\n')
-  return text.endsWith(TRAILING_NEWLINE) ? text.slice(0, -TRAILING_NEWLINE.length) : text
+  const hasHeader = commentLines > 0 && lines[commentLines] === ''
+  if (!hasHeader) {
+    throw new Error('A prompt template needs a // header and a blank line before its text')
+  }
+
+  const body = lines.slice(commentLines + 1).join('\n')
+  const text = body.endsWith(TRAILING_NEWLINE) ? body.slice(0, -TRAILING_NEWLINE.length) : body
+  if (text === '') {
+    throw new Error('A prompt template needs text after its header')
+  }
+
+  return text
 }
 
 /**
