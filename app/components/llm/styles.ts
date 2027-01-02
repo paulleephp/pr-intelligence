@@ -17,16 +17,8 @@ export const CTA =
 // Joined after CTA with cn(), so these replace its colours, hover and cursor.
 export const CTA_DISABLED = 'cursor-not-allowed bg-border text-secondary hover:bg-border'
 
-// .btn-secondary: outlined, below "Ask Claude" so it doesn't compete with it (D18).
-export const SECONDARY =
-  'inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-control border-2 border-input-border bg-card px-4 py-1.5 font-medium text-base leading-[normal] transition-colors hover:border-cta hover:text-cta'
-
 // .btn-secondary.is-done: "Copied". The label changes too, so it never relies on colour.
 export const SECONDARY_DONE = 'border-cta text-cta'
-
-// .btn-secondary[aria-disabled="true"] (S8-C31), joined after SECONDARY with cn().
-export const SECONDARY_DISABLED =
-  'cursor-not-allowed border-border text-faint hover:border-border hover:text-faint'
 
 // .ai-grid: the list or callout, and the panel beside it from lg up.
 export const AI_GRID = 'grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]'

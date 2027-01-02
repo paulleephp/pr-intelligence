@@ -1,14 +1,17 @@
-import type { CSSProperties } from 'react'
+import { useId, useRef } from 'react'
 import type { PRAnalysisResponse } from '@/lib/types/pr/metadata'
+import type { PagedFilesProps } from '@/types/ui/changed-files'
 import type { ChangedFilesTableProps } from '@/types/ui/components'
 import type { ChangedFileRow } from '@/types/ui/report'
 import { countAuthChecks } from './_lib/auth-checks'
 import { isUnchangedFile } from './_lib/change-summary'
-import { FALLBACK_FILE_TYPE, FILE_TYPE_LABELS, statusClass } from './_lib/file-display'
+import { cn } from './_lib/cn'
+import { FALLBACK_FILE_TYPE } from './_lib/file-display'
+import { showsFileSearch } from './_lib/file-pages'
 import { severityRank } from './_lib/severity'
-import { CARD, CARD_TITLE, LABEL } from './_lib/surfaces'
-import { BreakablePath } from './report/BreakablePath'
-import { FileSeverityCell } from './severity/FileSeverityCell'
+import { CARD, CARD_TITLE } from './_lib/surfaces'
+import { FilesList, FilesTable } from './changed-files/FileRows'
+import { PagedFiles } from './changed-files/PagedFiles'
 
 const toRows = ({ changedFiles, analysis }: PRAnalysisResponse): ChangedFileRow[] => {
   const unscanned = new Map(analysis.unscannedFiles.map((f) => [f.filename, f.reason]))
@@ -29,133 +32,43 @@ const toRows = ({ changedFiles, analysis }: PRAnalysisResponse): ChangedFileRow[
   )
 }
 
-type RowsProps = { rows: ChangedFileRow[] }
+// With pages, the heading takes the focus after a page change (tabindex -1), with a ring.
+const HEADING_FOCUS =
+  'focus-visible:rounded-[2px] focus-visible:outline-3 focus-visible:outline-focus focus-visible:outline-offset-4'
 
-function LineCounts({ row }: { row: ChangedFileRow }) {
+function FileListBody({ rows, headingRef }: PagedFilesProps) {
+  if (rows.length === 0) {
+    return <p className="py-8 text-center text-faint">No changed files found</p>
+  }
+
+  if (showsFileSearch(rows.length)) return <PagedFiles rows={rows} headingRef={headingRef} />
+
   return (
     <>
-      <span className="text-status-added">+{row.additions}</span>{' '}
-      <span className="text-status-removed">−{row.deletions}</span>
+      <FilesTable rows={rows} />
+      <FilesList rows={rows} />
     </>
   )
 }
 
-const PATH_CELL = 'file whitespace-nowrap py-2.5 pr-4 pl-3 font-mono'
-
-// D1c: the folder and "/name" in separate spans. --n (the length of "/name") lets the
-// CSS in globals.css cut the folder, never the file name. Root files have no folder.
-function PathCell({ filename }: { filename: string }) {
-  const slash = filename.lastIndexOf('/')
-  if (slash < 0) {
-    return (
-      <td className={PATH_CELL} title={filename}>
-        <span className="name">{filename}</span>
-      </td>
-    )
-  }
-  const name = filename.slice(slash)
-  return (
-    <td className={PATH_CELL} title={filename} style={{ '--n': name.length } as CSSProperties}>
-      <span className="dir">{filename.slice(0, slash)}</span>
-      <span className="name">{name}</span>
-    </td>
-  )
-}
-
-function FilesTable({ rows }: RowsProps) {
-  return (
-    <div className="-mx-6 hidden overflow-x-auto px-6 min-[641px]:block">
-      <table className="w-full text-left">
-        <thead className={`border-border border-b ${LABEL}`}>
-          <tr>
-            <th scope="col" className="py-2 pr-4 pl-3 font-medium">
-              File
-            </th>
-            <th scope="col" className="py-2 pr-4 font-medium">
-              Type
-            </th>
-            <th scope="col" className="py-2 pr-4 font-medium">
-              Status
-            </th>
-            <th scope="col" className="py-2 pr-4 text-right font-medium">
-              Lines
-            </th>
-            <th scope="col" className="py-2 pr-3 font-medium">
-              Severity
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.filename} className="odd:bg-inset">
-              <PathCell filename={row.filename} />
-              <td className="whitespace-nowrap py-2.5 pr-4 text-faint">
-                {FILE_TYPE_LABELS[row.type]}
-              </td>
-              <td className="py-2.5 pr-4">
-                <span className={statusClass(row.status)}>{row.status}</span>
-              </td>
-              <td className="whitespace-nowrap py-2.5 pr-4 text-right font-mono tabular-nums">
-                <LineCounts row={row} />
-              </td>
-              <td className="py-2.5 pr-3">
-                <FileSeverityCell row={row} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
-}
-
-function FilesList({ rows }: RowsProps) {
-  return (
-    <ul aria-label="Changed files" className="changed-files min-[641px]:hidden">
-      {rows.map((row) => (
-        <li key={row.filename} className="px-2 py-2.5 odd:bg-inset">
-          <p className="mb-1.5 font-mono [overflow-wrap:anywhere]">
-            <BreakablePath filename={row.filename} />
-          </p>
-          {/* D11: status, lines, severity on one line; no type, which the table and
-              "Files by type" show. At 12 px, five-digit line counts fit at 375 px. */}
-          <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 text-xs">
-            <span>
-              <span className="sr-only">Status: </span>
-              <span className={statusClass(row.status)}>{row.status}</span>
-            </span>{' '}
-            <span className="font-mono tabular-nums">
-              <span className="sr-only">Lines: </span>
-              <LineCounts row={row} />
-            </span>{' '}
-            <span>
-              <span className="sr-only">Severity: </span>
-              <FileSeverityCell row={row} />
-            </span>
-          </div>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-// Above 640 px the table, at 640 px and below the list (D1c). Only the two wrappers are
-// hidden; table elements keep their display, so both layouts stay native markup.
+/** Every changed file, by severity then path; above 20, in pages with a search. */
 export function ChangedFilesTable({ analysis }: ChangedFilesTableProps) {
   const rows = toRows(analysis)
+  const headingId = useId()
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const paged = showsFileSearch(rows.length)
 
   return (
-    <section className={CARD}>
-      <h2 className={CARD_TITLE}>Changed files ({rows.length})</h2>
-
-      {rows.length === 0 ? (
-        <p className="py-8 text-center text-faint">No changed files found</p>
-      ) : (
-        <>
-          <FilesTable rows={rows} />
-          <FilesList rows={rows} />
-        </>
-      )}
+    <section aria-labelledby={headingId} className={CARD}>
+      <h2
+        ref={headingRef}
+        id={headingId}
+        tabIndex={paged ? -1 : undefined}
+        className={cn(CARD_TITLE, paged && HEADING_FOCUS)}
+      >
+        Changed files ({rows.length})
+      </h2>
+      <FileListBody rows={rows} headingRef={headingRef} />
     </section>
   )
 }

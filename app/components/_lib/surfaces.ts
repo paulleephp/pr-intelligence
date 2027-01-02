@@ -45,3 +45,11 @@ export const RESULTS_COLUMN = 'contents lg:flex lg:min-w-0 lg:flex-col lg:gap-8'
 export const RESULTS_CELL_BELOW_LG = 'min-w-0 lg:hidden'
 
 export const RESULTS_CELL_FROM_LG = 'hidden min-w-0 lg:block'
+
+// .btn-secondary: the outlined button, for actions that shouldn't compete with a filled one.
+export const SECONDARY =
+  'inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-control border-2 border-input-border bg-card px-4 py-1.5 font-medium text-base leading-[normal] transition-colors hover:border-cta hover:text-cta'
+
+// .btn-secondary[aria-disabled="true"]: still in the tab order; joined after SECONDARY with cn().
+export const SECONDARY_DISABLED =
+  'cursor-not-allowed border-border text-faint hover:border-border hover:text-faint'
