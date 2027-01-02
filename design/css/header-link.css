@@ -1,4 +1,4 @@
-/* Prototype only: the D26 states page. A 375px frame can't trigger the
+/* Prototype only: the header link states page. A 375px frame can't trigger the
    640px media queries on a wide screen, so it repeats their header parts. */
 .frames {
   display: grid;

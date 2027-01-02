@@ -1,4 +1,4 @@
-// Dots for the sample carousel (D9). Swiping and snapping are CSS only.
+// Dots for the sample carousel. Swiping and snapping are CSS only.
 // Without this script the dots stay hidden and the cards can still be swiped.
 const track = document.querySelector(".samples");
 const nav = document.querySelector(".sample-nav");

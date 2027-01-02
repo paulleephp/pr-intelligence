@@ -1,8 +1,8 @@
-/* D17: font weight comparison. A decision page, not a product page.
+/* Font weight comparison. A decision page, not a product page.
    Plex Sans with its width axis (wdth 75–100), for the "Plex Sans at 75%" column.
    It has the same family name as the face in tokens.css; at the normal width
    both draw the same letters, and font-stretch: 75% picks this file.
-   Since D17, tokens.css loads only Condensed 600 and Mono 400; the second import
+   Since the weights were chosen, tokens.css loads only Condensed 600 and Mono 400; the second import
    brings back Condensed 700 and Mono 500 for the "Today" and "All" columns. */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wdth,wght@75..100,400..700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+Condensed:wght@700&display=swap");
@@ -104,7 +104,7 @@
 }
 
 /* The options. Only the weight (and for the axis, the font) changes. "Today"
-   is the state before D17, so it sets the old weights itself. */
+   is the state before the weights were chosen, so it sets the old weights itself. */
 .opt.today :is(.hero h1, .wordmark) {
   font-weight: 700;
 }

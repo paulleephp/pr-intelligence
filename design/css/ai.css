@@ -1,4 +1,4 @@
-/* AI assessment section (D2, D25, S7-T4). Uses tokens.css and components.css. */
+/* AI assessment section. Uses tokens.css and components.css. */
 .ai {
   display: grid;
   gap: 24px;
@@ -82,7 +82,7 @@
   grid-column: 1;
 }
 
-/* Ask Claude panel (D25, D33): one button opens Claude on the web, after a
+/* Ask Claude panel: one button opens Claude on the web, after a
    confirmation. No key, no sending from our page. */
 .ask {
   display: grid;
@@ -123,14 +123,14 @@
   color: var(--text-primary);
   font-weight: 600;
 }
-/* "Use Claude at your own risk." (user, 2026-12-28): its own quiet line under
+/* "Use Claude at your own risk.": its own quiet line under
    the hint, lined up with the hint's text (14px icon + 8px gap). */
 .hint-row.own-risk {
   margin: 0;
   padding-left: 22px;
 }
 
-/* Copy and download (D18): outlined buttons (.btn-secondary, after-submit.css)
+/* Copy and download: outlined buttons (.btn-secondary, after-submit.css)
    below "Ask Claude", so they don't compete with it. */
 .share {
   display: grid;
@@ -194,7 +194,7 @@
   height: 16px;
   font-size: 0.625rem;
 }
-/* S8-C18: a general review's left-out files, one line per reason, opening to the files. */
+/* A general review's left-out files, one line per reason, opening to the files. */
 .left-out summary {
   padding: 10px 12px;
   font-size: 0.875rem;
@@ -224,7 +224,7 @@
   }
 }
 
-/* S8-C31: "Ask Claude", Copy and Download stay in every state, disabled where
+/* "Ask Claude", Copy and Download stay in every state, disabled where
    nothing can be sent. aria-disabled, not disabled, so Tab still reaches them
    and the callout (aria-describedby) says why. The colours of .btn:disabled
    (components.css): text 4.7:1 on --surface-border. No hover change. */
@@ -234,7 +234,6 @@
   color: var(--text-secondary);
   cursor: not-allowed;
 }
-/* The secondary buttons' disabled style is in after-submit.css, beside .btn-secondary. */
 /* With no hint above it, the line starts at the panel's edge. */
 .ask.is-disabled .own-risk {
   padding-left: 0;

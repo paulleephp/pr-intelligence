@@ -1,6 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans+Condensed:wght@600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap");
 
-/* Design tokens, "Greenbar" (D5): the striped paper code was printed and
+/* Design tokens, "Greenbar": the striped paper code was printed and
    reviewed on. One light theme. Mirrored as Figma variables. */
 :root {
   color-scheme: light;
@@ -34,14 +34,13 @@
   --sev-none-mark: #728f84;
   --sev-none-border: #9dbbad;
 
-  /* File status */
   --status-added: #17653f;
   --status-modified: #45635a;
   --status-removed: #9c3345;
   --status-renamed: #1b5f85;
   --status-copied: #674791;
   --status-border: #b3cebf;
-  /* Diff line highlights (D27 code rows): same lightness, so neither shouts. */
+  /* Diff line highlights (the many-findings code rows): same lightness, so neither shouts. */
   --diff-removed-bg: #fbe8ea;
   --diff-added-bg: var(--surface-band);
   /* A line that is neither removed nor a changed check: a route made public
@@ -50,7 +49,6 @@
   --diff-warning-bg: #faefd2;
   --diff-warning-text: #6b4e00;
 
-  /* PR state */
   --state-open: #08704a;
   --state-merged: #7437ba;
   --state-closed: #ab2b48;
@@ -79,7 +77,6 @@
   --screen-text: #9aeac1;
   --screen-bright: #c4f7dc;
 
-  /* Text */
   --text-primary: #0c3529;
   --text-secondary: #35584b;
   --text-faint: #4b6a5e;
@@ -95,7 +92,6 @@
   --radius-control: 4px;
   --shadow-float: 0 6px 20px rgb(12 53 41 / 22%); /* "Analyzing PR" */
 
-  /* Type */
   --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "IBM Plex Sans Condensed", "IBM Plex Sans", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;

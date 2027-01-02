@@ -1,4 +1,4 @@
-/* Loading state and its transition to the results (D4).
+/* Loading state and its transition to the results.
    Uses components.css and analysis.css: the skeleton is the results markup with
    .sk blocks in place of the data, so its cards line up with the real ones.
    A label is real text only if it's in the same place in every result. The

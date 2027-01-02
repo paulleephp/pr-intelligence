@@ -1,5 +1,5 @@
-/* Sample analyses on the landing page (D9), between the machines and the
-   terminal. Landing page only. The cards use the results page's own styles
+/* Sample analyses on the landing page, between "Why PR Intelligence" and
+   the terminal. Landing page only. The cards use the results page's own styles
    (analysis.css); only the width, heading, carousel and some spacing are here. */
 .sample {
   max-width: 48rem; /* as wide as the form and the terminal */
