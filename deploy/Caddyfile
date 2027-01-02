@@ -43,11 +43,14 @@ prrev.you {
 	}
 	header Strict-Transport-Security "max-age=31536000"
 	# On every response: pages, API answers, 404s and the 405. `defer` sets them just before the
-	# response is sent, replacing any the app sets, so each appears once. The planned full
-	# Content-Security-Policy replaces this one, keeping frame-ancestors 'none'.
+	# response is sent, replacing any the app sets, so each appears once.
+	#
+	# The CSP lets the page load code, styles, fonts and data only from this site, plus GitHub
+	# avatars. The built pages have no inline script. A few components set a width or a CSS variable
+	# in a style attribute, which style-src-attr allows: an attribute can't run script. No framing.
 	header {
 		defer
-		Content-Security-Policy "frame-ancestors 'none'"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data: https://avatars.githubusercontent.com; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
 		Permissions-Policy "camera=(), microphone=(), geolocation=()"

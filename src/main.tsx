@@ -1,3 +1,4 @@
+import './zod-jitless'
 import { StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import '@/app/globals.css'
