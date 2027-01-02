@@ -1,7 +1,8 @@
 /**
  * Property-based tests of analyzeDiff on generated changed files (fixtures/arbitraries.ts). The
- * seed is fixed, so every run checks the same inputs; a failure prints the smallest input fast-check
- * could shrink it to, and that input becomes a regression case in the rule's own test file.
+ * seed is fixed, so every run checks the same inputs. A crash prints the smallest input fast-check
+ * could shrink it to, a slow file the input as generated; either becomes a regression case in the
+ * rule's own test file.
  * The per-regex backtracking guard on hand-made attack strings: regex.backtracking.test.ts.
  */
 import * as fc from 'fast-check'
@@ -43,7 +44,8 @@ describe('analyzeDiff properties', () => {
           LIMIT_MS,
         )
       }),
-      { seed: SEED, numRuns: 200 },
+      // No shrinking: each step would rerun the slow input, holding CI for minutes.
+      { seed: SEED, numRuns: 200, endOnFailure: true },
     )
   })
 })
