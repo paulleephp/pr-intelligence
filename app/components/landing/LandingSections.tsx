@@ -8,7 +8,7 @@ export function LandingSections() {
   return (
     <>
       <Machines />
-      {/* D31: between the machines and the samples; "How it works" stays last. */}
+      {/* Between the machines and the samples; "How it works" stays last. */}
       <WhyPRIntelligence />
       <SampleCarousel />
       <HowItWorks />

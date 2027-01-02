@@ -16,7 +16,7 @@ const TITLE = 'AI assessment'
 
 const COMPLETE = 'The rule results above are complete.'
 
-// A general review that's too large: not even one file's patch fits (S8-C18).
+// A general review that's too large: not even one file's patch fits.
 const generalTooLarge = (promptBytes: number | undefined): string => {
   if (promptBytes === undefined) return `Not even one file's changes fit. ${COMPLETE}`
 
@@ -31,8 +31,8 @@ const tooLargeBody = (view: Extract<AskView, { kind: 'too-large' }>): string => 
   return `The prompt for ${pluralize(sentCount, 'finding')}${size}. ${COMPLETE}`
 }
 
-// The states that replace the "Will be sent" list (design/ai-states.html); the panel stays
-// beside them, disabled (S8-C31).
+// The states that replace the "Will be sent" list (design/ai-states.html); the panel stays beside
+// them, disabled.
 function AskStateCallout({ view }: { view: Exclude<AskView, { kind: 'ready' }> }) {
   switch (view.kind) {
     case 'private':

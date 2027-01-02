@@ -7,7 +7,7 @@ const SHARE_BOX = `grid gap-2 border-border border-t pt-3 text-secondary ${SMALL
 
 const SHARE_ROW = 'flex flex-wrap gap-2 *:flex-auto'
 
-// A general review (S8-C18) has no findings to copy (S8-C24).
+// A general review has no findings to copy.
 const copyYourselfLine = (general: boolean): string =>
   general
     ? `Or copy the PR's changes and our instructions yourself.`
@@ -17,7 +17,7 @@ const copiedLine = (status: AskStatus): string =>
   status.kind === 'copied' ? 'Copied. Paste it into a new chat with Claude.' : ''
 
 /**
- * S8-C31: nothing can be sent, so there's no prompt to copy. aria-disabled, not disabled, so Tab
+ * Nothing can be sent, so there's no prompt to copy. aria-disabled, not disabled, so Tab
  * still reaches the buttons and the callout they're described by says why; they have no handler.
  */
 function DisabledShareButtons({ describedBy }: { describedBy: string }) {

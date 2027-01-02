@@ -20,7 +20,7 @@ export function SeverityDistribution({ aggregate }: SeverityDistributionProps) {
         order={SEVERITY_ORDER}
         ariaLabel={`${totalFindings} findings by severity${countedOnce}`}
       />
-      {/* D28: why 80 removed checks count as 20 findings. */}
+      {/* Why 80 removed checks count as 20 findings. */}
       {checksNote && <p className="mt-3 text-faint">{checksNote}</p>}
     </div>
   )

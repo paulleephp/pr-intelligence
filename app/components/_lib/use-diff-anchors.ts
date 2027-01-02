@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
-// GitHub's anchor for a file in a PR's "Files changed" tab: "diff-" and the SHA-256 hex of
-// its path, e.g. /pull/318/files#diff-717ea745… for src/routes/orgs.ts (D28).
+// GitHub's anchor for a file in a PR's "Files changed" tab: "diff-" and the SHA-256 hex of its
+// path, e.g. /pull/318/files#diff-717ea745… for src/routes/orgs.ts.
 async function diffAnchor(filename: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(filename))
   const hex = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0'))

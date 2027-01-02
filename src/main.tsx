@@ -9,7 +9,7 @@ const root = document.getElementById('root')
 if (!root) throw new Error('No #root element')
 
 // The prerendered HTML names its page (scripts/prerender.mts), so React attaches to the same one.
-// `npm run dev` serves index.html unrendered, so the page comes from the path and React draws it.
+// `pnpm run dev` serves index.html unrendered, so the page comes from the path and React draws it.
 const prerendered = root.dataset.page
 const page = prerendered ?? (window.location.pathname === HOME_PATH ? 'home' : '404')
 if (!isPageName(page)) throw new Error(`Unknown page: ${page}`)

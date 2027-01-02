@@ -14,7 +14,7 @@ const PANEL = `grid gap-3 p-4 ${INSET}`
 const OWN_RISK = 'Use Claude at your own risk.'
 
 /**
- * S8-C31: the panel keeps its place where nothing can be sent. The button is described by the
+ * The panel keeps its place where nothing can be sent. The button is described by the
  * state's callout and has no handler, so it fetches nothing; with no hint above it, the
  * own-risk line starts at the panel's edge.
  */
@@ -77,7 +77,7 @@ function ReadyAskPanel({
   )
 }
 
-/** The "Ask Claude" panel (D25, D33): one button, after a confirmation, then copy and download. */
+/** The "Ask Claude" panel: one button, after a confirmation, then copy and download. */
 export function AskPanel(props: AskPanelProps) {
   if ('disabledBy' in props) return <DisabledAskPanel describedBy={props.disabledBy} />
 

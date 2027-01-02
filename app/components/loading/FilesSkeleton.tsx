@@ -4,7 +4,7 @@ import { Sk, SkSeverity } from './Sk'
 
 const HEADINGS = ['4ch', '5ch', '6ch', '5.1ch', '8ch']
 
-// Three rows at every width (D16).
+// Three rows at every width.
 const PATHS = ['18ch', '14ch', '26ch']
 
 const CELL = 'whitespace-nowrap py-2.5 pr-4'

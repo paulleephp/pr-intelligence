@@ -1,7 +1,7 @@
 import { RULES_URL } from '../_lib/repo'
 import { CARD_TITLE } from '../_lib/surfaces'
 
-// The copy is the user's, word for word (D31): no point may claim more than the tool does.
+// The copy is the user's, word for word: no point may claim more than the tool does.
 const POINTS = [
   {
     title: 'Same PR, same findings.',
@@ -22,11 +22,11 @@ const POINTS = [
   },
 ]
 
-// A green rule along the top, like the tear-off edge of a printout (D31).
+// A green rule along the top, like the tear-off edge of a printout.
 const POINT =
   'rounded-card border border-border border-t-[3px] border-t-cta bg-card p-4 min-[641px]:px-6 min-[641px]:py-5'
 
-/** "Why PR Intelligence" (S8-D1, D31): four points, two by two from 641 px. Static. */
+/** "Why PR Intelligence": four points, two by two from 641 px. Static. */
 export function WhyPRIntelligence() {
   return (
     <section className="mx-auto mb-10 max-w-3xl min-[641px]:mb-16">

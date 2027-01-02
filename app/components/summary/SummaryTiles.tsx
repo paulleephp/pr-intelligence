@@ -7,16 +7,16 @@ import { LevelBadge } from '../blast-radius/LevelBadge'
 import { ReviewSizeTile } from '../report/ReviewSizeTile'
 import { StatTile } from '../report/StatTile'
 
-// D35: five tiles across from 1024 px; 3 + 2 on a six-column grid below it; 2 + 2 + 1 on phones,
-// the last tile the whole width.
+// Five tiles across from 1024 px; 3 + 2 on a six-column grid below it; 2 + 2 + 1 on phones, the
+// last tile the whole width.
 const TILE_ROW = 'relative mt-6 grid grid-cols-2 gap-4 min-[641px]:grid-cols-6 lg:grid-cols-5'
 const TILE_THIRD = 'min-[641px]:max-lg:col-span-2'
 const TILE_HALF = 'min-[641px]:max-lg:col-span-3'
 const TILE_LAST = `${TILE_HALF} max-[640px]:col-span-2`
 
 /**
- * D16, D35: Review size third; Blast radius shows only its level here. The Blast radius help
- * hangs from the whole tile row (D15).
+ * Review size third; Blast radius shows only its level here. The Blast radius help
+ * hangs from the whole tile row.
  */
 export function SummaryTiles({ analysis }: SummaryTilesProps) {
   const { prChangeSummary } = analysis

@@ -1,13 +1,13 @@
 import type { ReviewSizeBand } from '@/lib/types/diff/review-size'
 import { formatCount, pluralize } from './format'
 
-// Review size (S8-C19, D35): the PR's counted JS/TS lines, a summary tile of its own and not a
-// risk. The largest file in Blast radius counts the same lines (D20, S7-T26).
+// Review size: the PR's counted JS/TS lines, a summary tile of its own and not a risk. The largest
+// file in Blast radius counts the same lines.
 
 /** Shown in place of a count when no JS/TS lines were counted. */
 export const NO_COUNTED_LINES_LABEL = 'No JS/TS lines to count'
 
-/** The band's name on the tile's neutral badge (the user, 2026-12-30). */
+/** The band's name on the tile's neutral badge. */
 export const REVIEW_SIZE_BAND_LABELS: Record<ReviewSizeBand, string> = {
   small: 'Small',
   medium: 'Medium',

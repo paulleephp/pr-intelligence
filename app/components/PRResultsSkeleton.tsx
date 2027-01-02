@@ -15,8 +15,8 @@ import {
 } from './loading/SectionSkeletons'
 import { SummarySkeleton } from './loading/SummarySkeleton'
 
-// The layout of a PR with file findings, in the columns and order of PRResults (D22,
-// S7.2-T8), so the cards stay in place when the results arrive.
+// The layout of a PR with file findings, in the columns and order of PRResults, so the cards stay
+// in place when the results arrive.
 export function PRResultsSkeleton() {
   return (
     <div className="space-y-8">

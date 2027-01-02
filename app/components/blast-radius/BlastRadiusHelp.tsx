@@ -2,8 +2,8 @@ import type { HelpProps } from '@/types/ui/components'
 import { BLAST_RADIUS_HELP_LABEL, BLAST_RADIUS_HELP_TEXT } from '../_lib/blast-radius'
 import { HelpIcon } from '../icons'
 
-// D15: a 24 px target around a 16 px icon, outside the heading so its name stays
-// "Blast radius". The negative margin keeps the row as tall as the text beside it.
+// A 24 px target around a 16 px icon, outside the heading so its name stays "Blast radius". The
+// negative margin keeps the row as tall as the text beside it.
 export function BlastRadiusHelpButton({ help }: HelpProps) {
   return (
     <button
@@ -20,8 +20,8 @@ export function BlastRadiusHelpButton({ help }: HelpProps) {
   )
 }
 
-// D15: hangs from the heading row or the summary's tile row (its parent is `relative`),
-// up to 24rem and never wider than that row, so it stays in the card at 375 px. No arrow.
+// Hangs from the heading row or the summary's tile row (its parent is `relative`), up to 24rem and
+// never wider than that row, so it stays in the card at 375 px. No arrow.
 export function BlastRadiusHelpPopup({ help }: HelpProps) {
   return (
     <div

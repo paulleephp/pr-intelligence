@@ -22,10 +22,9 @@ import { PRSummary } from './PRSummary'
 import { ProjectInfo } from './ProjectInfo'
 import { RiskIndicator } from './RiskIndicator'
 
-// S7.4-T1: Files by type has a copy at the end of each column and only one is shown. Below
-// 1024 px the right one, last in the one column (D16); from 1024 px the one in the column
-// that is shorter without it. The other is `display: none`, so screen readers and Tab
-// follow the screen.
+// Files by type has a copy at the end of each column and only one is shown. Below 1024 px the right
+// one, last in the one column; from 1024 px the one in the column that is shorter without it. The
+// other is `display: none`, so screen readers and Tab follow the screen.
 const LEFT_COPY = { left: RESULTS_CELL_FROM_LG, right: 'hidden' } as const
 const RIGHT_COPY = { left: RESULTS_CELL_BELOW_LG, right: 'min-w-0' } as const
 const MOVING_CARD = { [MOVING_CARD_ATTR]: '' }
@@ -60,7 +59,6 @@ function PRReportSections({ report }: PRReportProps) {
   const { analysis, metadata } = report
   const { aggregate } = analysis.analysis
   const unscanned = getUnscannedChangedFiles(analysis)
-  // D3: only when a file has a finding.
   const hasFileFindings = countFlaggedFiles(aggregate.fileSeverityCounts) > 0
   // With no changed files the card is empty, and an empty grid cell would add a gap on phones.
   const hasFileTypes = buildFileTypeRows(analysis).length > 0

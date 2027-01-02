@@ -1,7 +1,7 @@
 export const pluralize = (count: number, singular: string): string =>
   `${count} ${count === 1 ? singular : `${singular}s`}`
 
-// Dates are shown in UTC, so every visitor sees the same day as the full timestamp (D16).
+// Dates are shown in UTC, so every visitor sees the same day as the full timestamp.
 const SHORT_DATE = new Intl.DateTimeFormat('en-US', {
   month: 'short',
   day: 'numeric',

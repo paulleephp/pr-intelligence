@@ -24,7 +24,7 @@ function AskFindingItem({ row }: { row: AskRow }) {
   )
 }
 
-/** One list of the section: "Will be sent" or a "Not sent" list, with its count (D33). */
+/** One list of the section: "Will be sent" or a "Not sent" list, with its count. */
 export function AskFindingList({ title, rows, note }: AskFindingListProps) {
   return (
     <div className="grid gap-2">

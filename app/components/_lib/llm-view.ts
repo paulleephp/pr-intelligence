@@ -1,5 +1,5 @@
-// Which state the LLM section is in (S7-T4; design/ai-states.html). Pure, so it renders the same on
-// the server.
+// Which state the LLM section is in (design/ai-states.html). Pure, so it renders the same on the
+// server.
 
 import { MAX_LINK_CHARS } from '@/lib/shared/ask-claude-limits'
 import type { PRAnalysisResponse } from '@/lib/types/pr/metadata'
@@ -20,7 +20,7 @@ const unavailableView = (rows: AskRow[], totalFindings: number): AskView => {
   return allDeterministic ? { kind: 'all-deterministic' } : { kind: 'held-back' }
 }
 
-// A general review (S8-C18) says whether the PR had line findings, all held back.
+// A general review says whether the PR had line findings, all held back.
 const generalReview = (analysis: PRAnalysisResponse, rows: AskRow[]): GeneralReview | undefined => {
   const { mode, notIncluded = [] } = analysis.askClaude
   if (mode !== 'general-review') return undefined

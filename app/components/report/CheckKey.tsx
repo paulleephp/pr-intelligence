@@ -3,9 +3,9 @@ import type { CheckKind } from '@/types/ui/report'
 import { cn } from '../_lib/cn'
 import { CHECK_KINDS } from './check-kinds'
 
-// D29 (design/many-findings.html): one sentence before the file blocks says the rows are the
-// PR's changes, not ours, and explains only the signs this rule shows. Each sign sits on its
-// row's tint, so the sentence reads as the rows' key. Signs go −, +, ! as in the design.
+// From design/many-findings.html: one sentence before the file blocks says the rows are the PR's
+// changes, not ours, and explains only the signs this rule shows. Each sign sits on its row's tint,
+// so the sentence reads as the rows' key. Signs go −, +, ! as in the design.
 const SENTENCE_ORDER: readonly CheckKind[] = ['removed', 'changed', 'opened']
 
 export function CheckKey({ kinds, linked }: CheckKeyProps) {

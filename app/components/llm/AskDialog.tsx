@@ -4,21 +4,21 @@ import { SECONDARY } from '../_lib/surfaces'
 import { MaskIcon } from '../icons/MaskIcon'
 import { AI_HEADING, CTA, SMALL_TEXT } from './styles'
 
-// D33: a native modal, a little narrower than a phone at most, on a dimmed page.
+// A native modal, a little narrower than a phone at most, on a dimmed page.
 const DIALOG =
   'm-auto w-[min(32rem,calc(100vw-32px))] rounded-card border border-border bg-card p-0 text-primary shadow-float backdrop:bg-[rgb(12_53_41/45%)]'
 
 const OPEN_PROMPT_PENDING = 'Getting the prompt…'
 
-// What the prompt holds besides our instructions: code around the findings, or for a general
-// review (S8-C18) whole patches, file by file, until the prompt is full.
+// What the prompt holds besides our instructions: code around the findings, or for a general review
+// whole patches, file by file, until the prompt is full.
 const INCLUDED = {
   findings: `Included: the PR's title and description, and code from its changes, around the findings or in full for a small PR.`,
   general: `Included: the PR's title and description, and each JavaScript and TypeScript file's full changes, without tests, as many files as fit.`,
 } as const
 
-// A general review names our instructions first, so the changes' "without tests" doesn't read
-// as leaving the instructions out too (S8-C24; the user, 2026-12-31).
+// A general review names our instructions first, so the changes' "without tests" doesn't read as
+// leaving the instructions out too.
 const promptHolds = (contents: string, general: boolean): string =>
   general ? `our instructions and ${contents},` : `${contents} and our instructions,`
 
@@ -104,10 +104,7 @@ function PromptParts({ general }: Pick<AskDialogProps, 'general'>) {
   )
 }
 
-/**
- * "Ask Claude about this PR?" (D33): a modal, so focus stays inside and Esc cancels. Focus
- * starts on Cancel; a click outside the box cancels too.
- */
+/** "Ask Claude about this PR?", as a modal (useModal); a click outside the box cancels too. */
 export function AskDialog({
   open,
   contents,

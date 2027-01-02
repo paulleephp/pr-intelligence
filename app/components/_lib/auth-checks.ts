@@ -5,10 +5,10 @@ import type { CheckFile, CheckKind, CheckRow } from '@/types/ui/report'
 import { pluralize } from './format'
 import { SEVERITY_STYLES } from './severity'
 
-// D27: more distinct lines than this in one file, and the rest go behind "Show N more".
+// More distinct lines than this in one file, and the rest go behind "Show N more".
 export const SHOWN_CHECK_ROWS = 5
 
-// Rows go removed, then routes made public, then changed (D28).
+// Rows go removed, then routes made public, then changed.
 const KIND_ORDER: readonly CheckKind[] = ['removed', 'opened', 'changed']
 
 // An added route-opening decorator comes as change "removed" with only a new-file line.
@@ -17,12 +17,12 @@ const kindOf = ({ change, line, oldLine }: Pattern): CheckKind => {
   return oldLine === undefined && line !== undefined ? 'opened' : 'removed'
 }
 
-// Whether a rule's findings carry a removed/changed marker (R02 since S7.2-T15), so its row
-// opens to file blocks (D27) rather than one row per finding.
+// Whether a rule's findings carry a removed/changed marker (R02), so its row opens to file blocks
+// rather than one row per finding.
 export const hasCheckChanges = (findings: readonly Pattern[]): boolean =>
   findings.some((finding) => finding.change)
 
-// By kind, then most repeats first, then by first line number (D27).
+// By kind, then most repeats first, then by first line number.
 const compareRows = (a: CheckRow, b: CheckRow): number =>
   KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) ||
   b.count - a.count ||
@@ -58,12 +58,12 @@ export function groupCheckFiles(findings: readonly Pattern[]): CheckFile[] {
     .sort((a, b) => b.total - a.total)
 }
 
-/** A file's count of changes, "20 changes" or "1 change"; the rows' signs show the kind (D29). */
+/** A file's count of changes, "20 changes" or "1 change"; the rows' signs show the kind. */
 export const describeCheckTally = ({ total }: CheckFile): string => pluralize(total, 'change')
 
-// R02 reports every removed or changed check (S7.2-T15), the only rule with D27's file blocks
-// and D28's "auth checks" hints. D28: totals count a rule once per file; R02's checks are named
-// beside them when a file has 2 or more (the server sends findingCount only then).
+// R02 reports every removed or changed check, the only rule with file blocks and "auth checks"
+// hints. Totals count a rule once per file; R02's checks are named beside them when a file has 2 or
+// more (the server sends findingCount only then).
 const authCheckRule = (ruleCounts: readonly RuleCount[]): RuleCount | undefined =>
   ruleCounts.find((rule) => rule.ruleId === RULE_IDS.AUTH_CHECK && rule.findingCount)
 
@@ -73,7 +73,7 @@ export const describeRuleChecks = (rule: RuleCount): string | null =>
     ? pluralize(rule.findingCount, 'auth check')
     : null
 
-// D29: the PR is the one removing or changing the checks, not our analysis.
+// The PR is the one removing or changing the checks, not our analysis.
 const prChanges = (checks: number, files: number): string =>
   `This PR removes or changes ${pluralize(checks, 'auth check')} in ${pluralize(files, 'file')}`
 

@@ -1,7 +1,7 @@
 import type { FileToReview, FileToReviewKind } from '@/lib/types/diff/files-to-review'
 import type { LookGroup, LookRow } from '@/types/ui/report'
 
-// D19 (#161). Not findings: no severity colors, icons or words like "risk".
+// Not findings: no severity colors, icons or words like "risk".
 export const LOOK_TITLE = 'Files to look at'
 
 export const LOOK_INTRO =

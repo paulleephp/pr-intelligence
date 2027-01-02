@@ -3,7 +3,7 @@ import { FILE_TYPE_LABELS } from './_lib/file-display'
 import { buildFileTypeRows } from './_lib/file-types'
 import { CARD, CARD_TITLE, FILE_TYPE_ROW } from './_lib/surfaces'
 
-// Neutral colors: a type isn't a risk. No bars (user, 2026-12-04).
+// Neutral colors: a type isn't a risk. No bars.
 export function FilesByType({ analysis }: FilesByTypeProps) {
   const rows = buildFileTypeRows(analysis)
 

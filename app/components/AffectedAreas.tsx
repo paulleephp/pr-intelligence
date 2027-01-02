@@ -6,8 +6,8 @@ import { COUNT, INSET, LABEL } from './_lib/surfaces'
 import { StartCutPath } from './report/StartCutPath'
 import { SeverityBadge } from './severity/SeverityBadge'
 
-// Part of the Blast radius section (D16). Areas come only from path-rule findings, so a PR
-// can have findings and no areas.
+// Part of the Blast radius section. Areas come only from path-rule findings, so a PR can have
+// findings and no areas.
 export function AffectedAreas({ analysis }: AffectedAreasProps) {
   const areas = buildAffectedAreas(analysis)
 
@@ -17,7 +17,7 @@ export function AffectedAreas({ analysis }: AffectedAreasProps) {
       {areas.length === 0 ? (
         <p className="text-faint">{NO_AREAS_TEXT}</p>
       ) : (
-        // Two thirds of the section: two columns from 1280 px, one below (D16).
+        // Two thirds of the section: two columns from 1280 px, one below.
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
           {areas.map(({ area, label, files }) => (
             <div key={area} className={INSET}>
@@ -27,9 +27,9 @@ export function AffectedAreas({ analysis }: AffectedAreasProps) {
               </div>
               <ul className="divide-y divide-border">
                 {files.map((file) => (
-                  // The path on its own line at every width, status and badge on the next
-                  // (user, 2026-12-18). On phones the full path wraps after a "/"; above
-                  // 640 px it's cut from the start if it still doesn't fit.
+                  // The path on its own line at every width, status and badge on the next. On
+                  // phones the full path wraps after a "/"; above 640 px it's cut from the start if
+                  // it still doesn't fit.
                   <li
                     key={file.filename}
                     className="flex flex-wrap items-center gap-2 px-3 py-2 text-xs"

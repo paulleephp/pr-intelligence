@@ -14,7 +14,7 @@ export function shorterColumn(left: number, right: number): ResultsColumn {
 }
 
 /**
- * A column's height down to its last card other than the moving one, rounded (D30). Moving
+ * A column's height down to its last card other than the moving one, rounded. Moving
  * the card doesn't change it, so placing the card can't start another move.
  */
 function heightWithoutMovingCard(column: HTMLElement): number {
@@ -25,7 +25,7 @@ function heightWithoutMovingCard(column: HTMLElement): number {
 }
 
 /**
- * S7.4-T1 (D30): from 1024 px, which column the moving card goes at the end of: the one that
+ * From 1024 px, which column the moving card goes at the end of: the one that
  * is shorter without it. Decided before the first paint and again whenever a column changes
  * size (fonts loading, the window crossing 1024 px, a card growing). Below 1024 px the
  * columns are `display: contents` and the choice is kept but has no effect. Right until

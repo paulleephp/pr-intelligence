@@ -4,7 +4,7 @@ import { INSET } from '../_lib/surfaces'
 import { AI_NOTE, SMALL_TEXT } from './styles'
 
 /**
- * A general review (S8-C18) in place of the "Will be sent" list: one line on what Claude gets,
+ * A general review in place of the "Will be sent" list: one line on what Claude gets,
  * then the files left out of the prompt, each reason's names behind its line.
  */
 export function GeneralReviewList({ general }: GeneralReviewListProps) {

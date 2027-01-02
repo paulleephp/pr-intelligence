@@ -1,6 +1,6 @@
 @import "tailwindcss";
-/* Self-hosted IBM Plex (S7-T15), Latin text. Weights as in design/css/tokens.css (D5); one
-   weight each for Condensed and Mono (D17), so nothing may ask for Condensed 700 or Mono 500. */
+/* Self-hosted IBM Plex, Latin text. Weights as in design/css/tokens.css; one
+   weight each for Condensed and Mono, so nothing may ask for Condensed 700 or Mono 500. */
 @import "@fontsource/ibm-plex-sans-condensed/latin-600.css";
 @import "@fontsource/ibm-plex-mono/latin-400.css";
 /* The package's wght.css has every script; this is its Latin face only. */
@@ -13,10 +13,10 @@
     format("woff2-variations");
 }
 
-/* Design tokens (S6-T1): the values of design/css/tokens.css ("Greenbar", D5), one light
+/* Design tokens: the values of design/css/tokens.css ("Greenbar"), one light
    theme, as Tailwind theme tokens (bg-card, text-sev-high, rounded-card, ...). Names drop
-   the "surface-" and "text-" prefixes and the "-text" suffix of design/css/tokens.css; see the
-   S6-T1 brief. Severity: sev-<level> is the text color, -mark the dot and bar, -border and
+   the "surface-" and "text-" prefixes and the "-text" suffix of design/css/tokens.css.
+   Severity: sev-<level> is the text color, -mark the dot and bar, -border and
    -fill the badge. */
 @theme {
   --color-cta: #0b6b4c;
@@ -50,7 +50,7 @@
   --color-status-renamed: #1b5f85;
   --color-status-copied: #674791;
   --color-status-border: #b3cebf;
-  /* Diff rows (D27, D28): red for a removed line, green for a changed check's new line, amber
+  /* Diff rows: red for a removed line, green for a changed check's new line, amber
      for a route made public. --diff-added-bg is the page's band colour. */
   --color-diff-removed-bg: #fbe8ea;
   --color-diff-added-bg: var(--color-band);
@@ -192,7 +192,7 @@ body {
   }
 }
 
-/* Changed files table, long paths (D1c, design/css/analysis.css): the folder part is
+/* Changed files table, long paths (design/css/analysis.css): the folder part is
    cut with an ellipsis (src/conf…/keys.ts) and the file name always shows. A name
    wider than the column wraps. --n is the length of "/name" in characters; the
    font is monospace, so the folder gets 100% minus that, or nothing if under 2
@@ -219,7 +219,7 @@ td.file .name {
   overflow-wrap: anywhere;
 }
 
-/* Changed files list (phone, D1c), Files by type, the samples and "Why PR Intelligence".
+/* Changed files list (phone), Files by type, the samples and "Why PR Intelligence".
    The empty string, not "none", hides the bullets: Safari drops list semantics with
    "list-style: none". */
 ul.changed-files,

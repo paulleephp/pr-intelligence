@@ -11,7 +11,7 @@ const METRICS = [
 
 const AREAS = ['a', 'b']
 
-// BlastRadiusSection: the details beside Affected areas from 1024 px (D16).
+// BlastRadiusSection: the details beside Affected areas from 1024 px.
 export function BlastRadiusSkeleton() {
   return (
     <section className={CARD}>
@@ -23,7 +23,7 @@ export function BlastRadiusSkeleton() {
       </div>
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <div className="min-w-0">
-          {/* D23: both sub-headings read the same in every result, so they show as text. */}
+          {/* Both sub-headings read the same in every result, so they show as text. */}
           <p className={`mb-3 ${LABEL}`}>Summary</p>
           <div className={`divide-y divide-border ${INSET}`}>
             {METRICS.map(({ label, width, level }) => (
