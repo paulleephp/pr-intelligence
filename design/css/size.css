@@ -1,5 +1,5 @@
-/* D20: the largest file in Blast radius. Review size is a summary tile
-   (S8-C19), not a finding, so it has no severity color. */
+/* The largest file in Blast radius. Review size is a summary tile, not
+   a finding, so it has no severity color. */
 .size-hint {
   display: block;
   margin-top: 2px;

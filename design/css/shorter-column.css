@@ -1,6 +1,6 @@
-/* D30 (S7.4-T1): Files by type has a copy at the end of each column (.ft-left,
+/* Files by type has a copy at the end of each column (.ft-left,
    .ft-right) and only one is shown. Below 1024 px the right copy, which is
-   last in the one column (D16 order). From 1024 px shorter-column.js sets
+   last in the one column (the results order). From 1024 px shorter-column.js sets
    data-ft="left" or "right" on .sections: the column that is shorter without
    Files by type gets it, and a tie goes right. Without the script it stays
    right. display: none keeps the hidden copy out of the reading and Tab order. */

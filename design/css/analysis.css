@@ -54,7 +54,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 32px;
 }
-/* Summary tiles (D16, S8-C19): Review size third, Blast radius last. Five
+/* Summary tiles: Review size third, Blast radius last. Five
    across from 1024 px, 3 + 2 below, 2 + 2 + 1 at 640 px. */
 .grid-5 {
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -137,9 +137,9 @@
   height: 100%;
   border-radius: 1px;
 }
-/* Files by type (D11): label, number of files, changed lines. The last column is
+/* Files by type: label, number of files, changed lines. The last column is
    fixed, so the numbers line up across rows; it fits six-digit counts. Rows
-   alternate colors like the Changed files list (D14, FILE_TYPE_ROW). */
+   alternate colors like the Changed files list (FILE_TYPE_ROW in the app). */
 .types div {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 2.5rem 7.5rem;
@@ -184,10 +184,10 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* D22: from 1024 px two independent columns (.col), each stacking its cards
+/* From 1024 px two independent columns (.col), each stacking its cards
    with no gaps. Left: Project info, Risk indicators. Right: Line changes,
-   Files by severity. Files by type goes in the shorter one (D30,
-   shorter-column.css). Below 1024 px one column in the D16 order.
+   Files by severity. Files by type goes in the shorter one (shorter-column.css). Below
+   1024 px one column in the results order.
    .wide-only shows from 1024 px, .narrow-only below; .full cards take the
    whole width. */
 .sections {
@@ -245,7 +245,7 @@
   gap: 32px;
   align-items: start;
 }
-/* D15: "What is blast radius?" button (24 px target, 16 px icon) and its popup.
+/* "What is blast radius?" button (24 px target, 16 px icon) and its popup.
    The popup hangs from the heading row (or the summary's tile row), not from the
    icon, so it never leaves the card at 375 px. No arrow. */
 .has-help {
@@ -402,7 +402,7 @@ tbody td:nth-child(2) {
 }
 
 /* Areas sit in two thirds of the Blast radius card: two columns from 1280px,
-   one below, so the paths keep about the room they had (D11). */
+   one below, so long paths still have room. */
 @media (max-width: 1279px) {
   .areas {
     grid-template-columns: minmax(0, 1fr);

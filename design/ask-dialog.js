@@ -1,4 +1,4 @@
-// D33 (user, 2026-12-28): "Ask Claude" opens a confirmation first. Only the
+// "Ask Claude" opens a confirmation first. Only the
 // dialog's own "Open Claude" link copies the prompt and opens claude.ai in a
 // new tab; that click is the user gesture the clipboard and the new tab need.
 const dialog = document.querySelector('dialog.ask-dialog')

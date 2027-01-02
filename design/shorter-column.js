@@ -1,4 +1,4 @@
-// D30 (S7.4-T1): from 1024 px, Files by type goes at the end of the column
+// From 1024 px, Files by type goes at the end of the column
 // that is shorter without it; a tie goes right. Runs before the first paint
 // (loaded at the end of <body>, not deferred) and again when a column changes
 // size: fonts loading, the window crossing a width, a card growing.

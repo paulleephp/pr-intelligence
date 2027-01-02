@@ -19,7 +19,7 @@
 
 <main class="wrap">
 <div class="results">
-<p class="muted">Prototype note (D28, after S7.2-T15): a rule counts once per file in every total: the Risk findings tile, the severity bar and legend, the level lines and the rule rows in Risk indicators. That is what "a finding" meant before R02 reported every check, so the numbers don't jump. How many checks a file lost is still on the page, next to the count ("This PR removes or changes 80 auth checks in 20 files", worded as the PR's action per D29) and in D27's per-file pills. Distinct lines (D27's "12×") aren't used for totals: 12 identical checks in 12 functions are 12 removals. Files by severity already counts files and doesn't change. Example: a refactor that removes 80 permission checks in 20 resolvers, plus a key in a config file and 2 changed auth files.</p>
+<p class="muted">Prototype note: a rule counts once per file in every total: the Risk findings tile, the severity bar and legend, the level lines and the rule rows in Risk indicators. That is what "a finding" meant before R02 reported every check, so the numbers don't jump. How many checks a file lost is still on the page, next to the count ("This PR removes or changes 80 auth checks in 20 files", worded as the PR's action) and in the per-file pills of many-findings.html. Distinct lines (the "12×" rows) aren't used for totals: 12 identical checks in 12 functions are 12 removals. Files by severity already counts files and doesn't change. Example: a refactor that removes 80 permission checks in 20 resolvers, plus a key in a config file and 2 changed auth files.</p>
 
 <section>
 <h2 class="label state-note">Counting every check (as #228 counts them): not this</h2>
@@ -43,7 +43,7 @@
 </section>
 
 <section>
-<h2 class="label state-note">D28: once per rule and file, the checks beside it</h2>
+<h2 class="label state-note">Once per rule and file, the checks beside it</h2>
 <section class="card">
 <div class="summary-head">
 <div>
@@ -77,7 +77,7 @@
 </section>
 
 <section class="demo-col">
-<h2 class="label state-note">D28 in Risk indicators: the level line and the rule row count files</h2>
+<h2 class="label state-note">In Risk indicators: the level line and the rule row count files</h2>
 <section class="card">
 <h2 class="card-title">Risk indicators</h2>
 <div class="level-group"><div class="split m0"><span class="badge sev-critical">Critical</span><span class="t-critical">1 finding</span></div>
@@ -91,7 +91,7 @@
 </section>
 
 <section class="demo-col">
-<h2 class="label state-note">One check per file: no hint, no note, the same numbers as before S7.2-T15</h2>
+<h2 class="label state-note">One check per file: no hint, no note, the same numbers as before R02 reported every check</h2>
 <section class="card">
 <div class="grid-tiles">
 <div class="inset tile"><p class="label">Risk findings</p><p class="value">3</p></div>
