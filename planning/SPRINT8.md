@@ -487,12 +487,12 @@ Accessibility: the result count is announced (a polite live region), the search 
 **Acceptance:** `pnpm run check`, `tsc`, the suite and the build pass; a check that the PR changes comments only (banh-mi: strip comments from both versions of each changed file and compare; for `design/`, HTML and CSS comments). A grep for the patterns above finds nothing left outside the kept cases.
 **Tests:** none new.
 
-## S8-C39. Test titles without task IDs (kimchi; XS); asked by the user, 2027-01-02 — **passed review (#335)**
+## S8-C39. Test titles without task IDs (kimchi; XS); asked by the user, 2027-01-02 — **merged (#335, 2027-01-02)**
 **Why:** S8-C38 was comments only, so 30 test and `describe` titles in 20 test files still carry task IDs (e.g. `'R01 - route groups (S7-T39)'`, `'chooseView for a general review (S8-C18)'`, `'matches the S4-T1 spot check'`), and `github.e2e-guard.test.ts` has a title that says `npm run dev`.
 **What:** each title says what's tested, not which task it came from; an ID that adds nothing is dropped. `npm run dev` → `pnpm run dev`. Titles only: no assertion, fixture or code changes.
 **Acceptance:** the ID grep over test files finds only data (fixture and eval case numbers, sample text); the suite passes with the same test count. banh-mi checks that only title strings changed.
 
-## S8-C40. The rule eval as a CI test (boba, then kimchi; S); asked by the user, 2027-01-02
+## S8-C40. The rule eval as a CI test (boba, then kimchi; S); asked by the user, 2027-01-02 — **merged (code #336, test #337; 2027-01-02)**
 **Why:** `pnpm run rule-eval` scores the rules on 95 labelled cases (`scripts/rule-eval/cases/`), but nothing runs it on a PR, so a new false alarm or miss can merge unnoticed, and the saved reports in `results/` go stale. It takes under a second and needs no network, so it can run with the normal suite, with no workflow change.
 **Baseline (boba):** `scripts/rule-eval/baseline.json` lists today's known deviations, one entry per line: each false alarm and each miss as `{ "caseId", "ruleId" }`, with a short `why` for the deliberate ones (the three R03 misses: token formats only). As of 2027-01-02 that's 7 false alarms and 3 misses. Add a small exported helper in `lib/rule-eval/` that returns the deviations for a set of cases (from `evaluateCases`' outcomes), and `pnpm run rule-eval --update-baseline` to rewrite the file, keeping existing `why` notes.
 **Test (kimchi):** a Vitest test that loads every case file, computes the deviations, and compares them with `baseline.json` in both directions:
