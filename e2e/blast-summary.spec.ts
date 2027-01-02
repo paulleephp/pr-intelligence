@@ -1,16 +1,16 @@
-// The "Summary" sub-heading in Blast radius, on the real report for fixture #1. From 1024 px
+// The "Summary" sub-heading in Blast radius, on the report for PR #1. From 1024 px
 // "Summary" and "Affected areas" share a line; below that, "Summary" sits above the rows and
 // "Affected areas" below them. The design prototypes are checked in design-blast-summary.spec.ts.
 // Whether the skeleton-to-results swap jumps is still the user's call.
 import { expect, type Page, test } from '@playwright/test'
-import { analyze, blastRadius, fixturePr } from './helpers'
+import { analyze, blastRadius, getPrUrl } from './helpers'
 
 type Box = { x: number; y: number; right: number; bottom: number }
 
 /** The two sub-headings and the rows, measured in one go once fonts have loaded. */
 const measure = async (page: Page, width: number) => {
   await page.setViewportSize({ width, height: 900 })
-  await analyze(page, fixturePr(1))
+  await analyze(page, getPrUrl(1))
   await expect(blastRadius(page).getByRole('heading', { level: 3 })).toHaveCount(2)
   await page.evaluate(() => document.fonts.ready.then(() => undefined))
   return blastRadius(page).evaluate((section) => {

@@ -1,10 +1,10 @@
 // Where "AI assessment" sits: right after Blast radius, above Changed files, at full width. From
 // 1024 px the "Will be sent" list and the "Ask Claude" panel side by side, with the "Not sent"
-// lists right under the list; below 1024 px the panel comes first, then the list. Fixture #18
+// lists right under the list; below 1024 px the panel comes first, then the list. PR #18
 // has findings Claude can judge and findings it leaves out. Clicks, the dialog and how it looks
 // are the user's checks.
 import { expect, type Locator, type Page, test } from '@playwright/test'
-import { analyze, cardHeadings, changedFiles, fixturePr } from './helpers'
+import { analyze, cardHeadings, changedFiles, getPrUrl } from './helpers'
 
 const READY_PR = 18
 
@@ -42,7 +42,7 @@ const measureBoxes = async (page: Page, ...locators: Locator[]) => {
 // Waits for the web fonts, as results-columns.spec.ts does: a late font reflows the text.
 const show = async (page: Page, width: number) => {
   await page.setViewportSize({ width, height: 900 })
-  await analyze(page, fixturePr(READY_PR))
+  await analyze(page, getPrUrl(READY_PR))
   await expect(getPanel(page)).toBeVisible()
   await page.evaluate(() => document.fonts.ready.then(() => undefined))
 }
