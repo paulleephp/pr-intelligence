@@ -93,7 +93,7 @@ describe('PRForm', () => {
     expect(onAnalyze).not.toHaveBeenCalled()
   })
 
-  // S6-T2b: the loading layer says "Analyzing PR", so the button keeps its label.
+  // The loading layer says "Analyzing PR", so the button keeps its label.
   it("blocks input while analyzing, and keeps the button's label", async () => {
     const user = userEvent.setup()
     const onAnalyze = vi.fn()

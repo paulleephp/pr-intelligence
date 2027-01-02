@@ -178,8 +178,8 @@ describe('PRAnalyzer (integration)', () => {
     expect(screen.getByText('Overall risk').nextElementSibling).toHaveTextContent('No risks')
   })
 
-  // S6-T2b. The status is on the page before it has text: one added together with its text often
-  // isn't announced. The visible "Analyzing PR" is aria-hidden, so it is heard once.
+  // The status is on the page before it has text: one added together with its text often isn't
+  // announced. The visible "Analyzing PR" is aria-hidden, so it is heard once.
   describe('while analyzing', () => {
     const ANALYZING = 'Analyzing PR'
     const heard = () =>
