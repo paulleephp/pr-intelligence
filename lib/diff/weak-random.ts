@@ -1,6 +1,6 @@
-// R15 (S8-C2): Math.random() for a value meant to be secret. Math.random() is predictable, so a
-// token, password, salt or code made from it can be guessed. The name the value is assigned to
-// says what it's for; one finding per file (firstNonImportMatch).
+// R15: Math.random() for a value meant to be secret. Math.random() is predictable, so a token,
+// password, salt or code made from it can be guessed. The name the value is assigned to says what
+// it's for; one finding per file (firstNonImportMatch).
 
 import { RULE_IDS } from '@/lib/shared/rule-ids'
 import type { DiffHunks } from '@/lib/types/diff/hunk'

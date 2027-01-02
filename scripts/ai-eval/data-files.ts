@@ -20,15 +20,15 @@ export const DATA_FILES = {
   analysis: 'analysis.jsonl',
   /** One line per R02/R06/R07/R09/R10 finding, with its eligibility. */
   findings: 'findings.jsonl',
-  /** The payload S7-T1 would build, one line per PR. */
+  /** The payload "Ask Claude" would build, one line per PR. */
   payloads: 'payloads.jsonl',
 } as const
 
-/** S7-T16 Part 2's files, in the same folder and the same Hugging Face dataset. */
+/** The AI eval's Part 2 files, in the same folder and the same Hugging Face dataset. */
 export const DATA_FILES_PART2 = {
   /** The confirmed cases: each finding, its file's patch and both labels. */
   cases: 'part2-cases.jsonl',
-  /** Every changed file of each case's PR, from GitHub (S7.2-T19): JS/TS files keep their patch. */
+  /** Every changed file of each case's PR, from GitHub: JS/TS files keep their patch. */
   prFiles: 'part2-pr-files.jsonl',
   /** One file per run: Claude's verdict and the scores for each case. */
   run: (run: number): string => `part2-run${run}.jsonl`,

@@ -101,7 +101,7 @@ const getCodePatternFindings = (hunks: DiffHunks, filename: string): CodePattern
 }
 
 // A test or fixture file's code doesn't run in production, and its strings often quote the very
-// code the rules look for, such as '@Public()' (S7.2-T24, the user, 2026-12-25).
+// code the rules look for, such as '@Public()'.
 const NO_CODE_FINDINGS: CodePatternFindings = {
   authPatterns: [],
   passwordHashingPatterns: null,
@@ -117,7 +117,7 @@ const NO_CODE_FINDINGS: CodePatternFindings = {
   openCors: null,
 }
 
-// Runs on JS/TS files only (core.ts), and not on test, fixture or tool config files (S8-C25).
+// Runs on JS/TS files only (core.ts), and not on test, fixture or tool config files.
 export const getCodeReport = ({ hunks, filename }: CodeReportArg): CodeAnalysis => ({
   filename,
   ...(isSkipped(filename) ? NO_CODE_FINDINGS : getCodePatternFindings(hunks, filename)),

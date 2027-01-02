@@ -5,10 +5,10 @@ export const CHANGED_FILES_PER_PAGE = 100
 /** PRs with more files are refused, because every page of files costs a GitHub request. */
 export const MAX_CHANGED_FILES = 300
 
-/** The repository website is shown as a link only with one of these protocols (S7-T8). */
+/** The repository website is shown as a link only with one of these protocols. */
 export const WEBSITE_PROTOCOLS = ['http:', 'https:']
 
-// Lives in shared code (S8-C6); the GitHub client keeps importing it from here.
+// Lives in shared code; the GitHub client keeps importing it from here.
 export { PR_STATUS_MAP } from '@/lib/shared/pr-status'
 
 export const GITHUB_RATE_LIMIT_REMAINING_HEADER = 'x-ratelimit-remaining'

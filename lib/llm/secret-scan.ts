@@ -1,7 +1,7 @@
-// Which text may hold a secret (S7-T1): every line about to be sent goes through the secret
-// detectors, comment lines included, since they're sent too. The detectors read only a line's
-// first SECRET_SCAN_LINE_LIMIT characters, so a longer line can't be cleared and is held back
-// too (banh-mi, #281). Lines here are code, without the diff marker.
+// Which text may hold a secret: every line about to be sent goes through the secret detectors,
+// comment lines included, since they're sent too. The detectors read only a line's first
+// SECRET_SCAN_LINE_LIMIT characters, so a longer line can't be cleared and is held back too. Lines
+// here are code, without the diff marker.
 import { SECRET_SCAN_LINE_LIMIT } from '@/lib/diff/constants/secret/line-filters'
 import { hasAnySecret } from '@/lib/diff/secret'
 import type { PatchLine } from '@/lib/types/llm/message'

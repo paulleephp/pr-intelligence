@@ -1,6 +1,6 @@
-// One `claude -p` call per PR (S7.2-T19), on the user's Claude plan through Claude Code, which is
-// already signed in. Nothing here reads, sets or prints a key. The prompt goes in on stdin as one
-// user message, the system text and then the PR's findings as JSON.
+// One `claude -p` call per PR, on the user's Claude plan through Claude Code, which is already
+// signed in. Nothing here reads, sets or prints a key. The prompt goes in on stdin as one user
+// message, the system text and then the PR's findings as JSON.
 import { spawn } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { z } from 'zod'

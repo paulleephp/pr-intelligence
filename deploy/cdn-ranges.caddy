@@ -1,6 +1,6 @@
-# The CDN's address ranges (S7-T36), kept in one place. The Caddyfile imports this file twice, with
+# The CDN's address ranges, kept in one place. The Caddyfile imports this file twice, with
 # the directive in front of the ranges as its arguments: `trusted_proxies static` (only the CDN may
-# name the visitor in CF-Connecting-IP) and `remote_ip` (nothing else gets an answer, S7.1-T1). The
+# name the visitor in CF-Connecting-IP) and `remote_ip` (nothing else gets an answer). The
 # Ansible playbook (infra/ansible) reads the same ranges for the firewall.
 # To refresh: replace the ranges below with those at https://www.cloudflare.com/ips-v4 and
 # https://www.cloudflare.com/ips-v6 (one per line, every line but the last ending in \), then run

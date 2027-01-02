@@ -1,5 +1,5 @@
-// S8-C4's numbers: for each half and rule, how many lines R03 finds in test files and how they
-// were labelled. Lines with no label yet are counted as unlabelled, not left out.
+// The R03-in-tests study's numbers: for each half and rule, how many lines R03 finds in test files
+// and how they were labelled. Lines with no label yet are counted as unlabelled, not left out.
 import type { LineFinding } from './scan'
 import type { LabelRecord } from './sources'
 

@@ -1,5 +1,5 @@
-// What "Ask Claude" decides for each finding before the cap (S7-T1). The checks run in order,
-// and the order is the security story: a finding reaches the prompt only past every one.
+// What "Ask Claude" decides for each finding before the cap. The checks run in order, and the order
+// is the security story: a finding reaches the prompt only past every one.
 
 import { isTestOrFixture } from '@/lib/diff/util/file-kind'
 import type { Pattern } from '@/lib/types/diff/pattern'

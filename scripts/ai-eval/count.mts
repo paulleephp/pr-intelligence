@@ -1,11 +1,11 @@
-// S7-T16 Part 1, step 2: reruns the counts from the saved GitHub data in data/ (fetch.mts, or
-// `hf download`), with no network. Writes our analysis, each candidate finding and each payload
+// The AI eval's Part 1, step 2: reruns the counts from the saved GitHub data in data/ (fetch.mts,
+// or `hf download`), with no network. Writes our analysis, each candidate finding and each payload
 // to data/*.jsonl, and the numbers to summary.json. `node scripts/ai-eval/count.mts`
 import { writeFileSync } from 'node:fs'
 import { createServer } from 'vite'
 import { z } from 'zod'
 
-// The saved records' fields this script reads, checked as they're read (S8-C26).
+// The saved records' fields this script reads, checked as they're read.
 const prRecordSchema = z.object({
   repo: z.string(),
   number: z.number(),

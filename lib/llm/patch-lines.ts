@@ -31,7 +31,7 @@ export const toPatchLines = (patch: string): PatchLine[] => {
 }
 
 // GitHub ends a hunk header with a line of code as context, often unchanged code that no rule or
-// secret scan saw, such as a top-level key. Only the line numbers are sent (banh-mi, #281).
+// secret scan saw, such as a top-level key. Only the line numbers are sent.
 const bareHeader = (header: string): string => HUNK_RANGE.exec(header)?.[0] ?? HUNK_HEADER
 
 /** The patch's hunk headers, line numbers only, in order. */
@@ -56,9 +56,9 @@ export const markedLine = ({ marker, newLine, oldLine }: PatchLine): MarkedLine 
 /** What locates a flagged line: its line in the new or the old file, else its trimmed text. */
 export type FlaggedLine = Pick<Pattern, 'evidence' | 'line' | 'oldLine'>
 
-// A finding with a line points at an added line, one with an old line at a removed line (R02
-// since S7.2-T15). Older R02 findings from a removed line have neither, so they're found by
-// their evidence (the trimmed line), first among removed lines, then among added ones.
+// A finding with a line points at an added line, one with an old line at a removed line. Older R02
+// findings from a removed line have neither, so they're found by their evidence (the trimmed line),
+// first among removed lines, then among added ones.
 export const findIndex = (lines: PatchLine[], { line, oldLine, evidence }: FlaggedLine): number => {
   if (line) {
     return lines.findIndex((patchLine) => patchLine.marker === ADDED && patchLine.newLine === line)

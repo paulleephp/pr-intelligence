@@ -1,4 +1,4 @@
-// R02: every removed or edited permission check in a file (S7.2-T15; the user, 2026-12-24).
+// R02: every removed or edited permission check in a file.
 // - A removed check gives a "removed" finding at its line in the old file.
 // - A check edited in place, a removed and an added line in the same hunk that match the same
 //   pattern, gives one "changed" finding at its line in the new file.

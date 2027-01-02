@@ -1,6 +1,7 @@
-// S8-C4: scans the saved PRs' test and fixture files for both halves of R03 (scan.ts), writes
-// data/r007-findings.jsonl and data/r007-report.json, and prints the counts. No network.
-// `node scripts/ai-eval/r007/scan-cli.mts`. Labels come from data/r007-labels.jsonl if it exists.
+// The R03-in-tests study: scans the saved PRs' test and fixture files for both halves of R03
+// (scan.ts), writes data/r007-findings.jsonl and data/r007-report.json, and prints the counts. No
+// network. `node scripts/ai-eval/r007/scan-cli.mts`. Labels come from data/r007-labels.jsonl if it
+// exists.
 import { createServer } from 'vite'
 
 const vite = await createServer({

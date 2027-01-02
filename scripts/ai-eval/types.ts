@@ -1,6 +1,6 @@
 import type { ChangedFile } from '@/lib/types/pr/metadata'
 
-/** Why an AI-eligible finding (R02/R06/R07/R09/R10) would not be sent, as S7-T1 decides. */
+/** Why an AI-eligible finding (R02/R06/R07/R09/R10) would not be sent, as "Ask Claude" decided. */
 export type ExclusionReason =
   | 'not-js-ts'
   | 'excluded-file-rule'
@@ -8,7 +8,7 @@ export type ExclusionReason =
   | 'unlocated'
   | 'possible-secret'
 
-/** One finding as S7-T1 would send it: the rule, its file and the patch lines around it. */
+/** One finding as "Ask Claude" would send it: the rule, its file and the patch lines around it. */
 export interface PayloadEntry {
   id: string
   ruleId: string
@@ -25,7 +25,7 @@ export interface EvalPr {
   files: ChangedFile[]
 }
 
-/** An R02/R06/R07/R09/R10 finding and whether S7-T1 would send it. */
+/** An R02/R06/R07/R09/R10 finding and whether "Ask Claude" would send it. */
 export interface CandidateFinding {
   id: string
   ruleId: string

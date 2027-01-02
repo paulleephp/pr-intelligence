@@ -1,5 +1,5 @@
-// The tools whose `<tool>.config.*` file is tool config (S8-C25, the user, 2026-12-31: known
-// tools only). Any other `name.config.ts`, such as `src/app.config.ts`, is app code.
+// The tools whose `<tool>.config.*` file is tool config: known tools only. Any other
+// `name.config.ts`, such as `src/app.config.ts`, is app code.
 export const TOOL_CONFIG_NAMES = [
   'astro',
   'babel',

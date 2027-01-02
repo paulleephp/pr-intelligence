@@ -1,8 +1,8 @@
-// The instructions, in one place for the eval and "Ask Claude" (S7-T1). The message points at
-// lines and names their area but doesn't say what PR Intelligence thinks is wrong (no rule,
-// condition or severity), so each verdict is Claude's own reading of the change. The two differ
-// only in how Claude answers: the eval asks for JSON to score (prompt 6, S7.2-T19), "Ask Claude"
-// for plain text, since a person reads it (prompt 7; the user, 2026-12-28).
+// The instructions, in one place for the eval and "Ask Claude". The message points at lines and
+// names their area but doesn't say what PR Intelligence thinks is wrong (no rule, condition or
+// severity), so each verdict is Claude's own reading of the change. The two differ only in how
+// Claude answers: the eval asks for JSON to score, "Ask Claude" for plain text, since a person
+// reads it.
 import type { PrRequest } from '@/lib/types/llm/message'
 import { IN_HUNK_REACH, MAX_EXPLANATION_WORDS } from './constants'
 

@@ -1,4 +1,4 @@
-# The server's one-time setup (S7.1-T1), for a new server or a change to the host's settings. No
+# The server's one-time setup, for a new server or a change to the host's settings. No
 # deploy runs it. Running it twice changes nothing. Preview first, then run:
 #   ansible-playbook site.yml --check --diff
 #   ansible-playbook site.yml --diff

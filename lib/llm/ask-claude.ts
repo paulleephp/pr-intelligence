@@ -1,6 +1,6 @@
-// "Ask Claude" (S7-T1; the user, 2026-12-28): the prompt a visitor copies into their own Claude,
-// built from the PR on our server, so every exclusion and the secret scan run before any code
-// leaves it. Pure: GitHub's data in, the prompt or the reason there is none out.
+// "Ask Claude": the prompt a visitor copies into their own Claude, built from the PR on our server,
+// so every exclusion and the secret scan run before any code leaves it. Pure: GitHub's data in, the
+// prompt or the reason there is none out.
 import type { Pattern } from '@/lib/types/diff/pattern'
 import type {
   AskClaude,
@@ -22,7 +22,7 @@ import { buildRequest } from './request'
 
 export { toPreview } from './preview'
 
-// A person reads the answer in Claude, so it comes as plain text (prompt 7; the user, 2026-12-28).
+// A person reads the answer in Claude, so it comes as plain text.
 const ANSWER_FORMAT: AnswerFormat = 'plain-text'
 
 /** The version of the findings prompt "Ask Claude" builds. */
@@ -73,7 +73,7 @@ const promptOrTooLarge = (request: PrRequest, findings: FindingEligibility[]): A
   return { prompt, ...size, mode, findings }
 }
 
-// With no finding to send, a general review of the PR's patches (S8-C18), when one can be sent.
+// With no finding to send, a general review of the PR's patches, when one can be sent.
 const generalReviewOr = (
   pr: PrText,
   files: ChangedFile[],

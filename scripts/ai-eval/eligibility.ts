@@ -1,5 +1,5 @@
-// S7-T16 Part 1: how often would the AI section appear? Applies S7-T1's eligibility steps 2–7
-// (SPRINT7-TASKS.md) to our own findings for one PR. No AI, no key, no app code changed.
+// The AI eval's Part 1: how often would the AI section appear? Applies "Ask Claude"'s eligibility
+// steps 2–7 to our own findings for one PR. No AI, no key, no app code changed.
 import { analyzeDiff } from '@/lib/diff/core'
 import { JS_TS_FILE_PATTERN } from '@/lib/diff/regex/file'
 import { isTestOrFixture } from '@/lib/diff/util/file-kind'
@@ -22,7 +22,7 @@ const SENT_RULES: readonly string[] = [
   RULE_IDS.DANGEROUS_CODE,
 ]
 
-/** A finding of these keeps its whole file out; the rest of S7-T1's list is retired. */
+/** A finding of these keeps its whole file out; the rest of the first list is retired. */
 const FILE_EXCLUDING_RULES: readonly string[] = [RULE_IDS.SECRET]
 
 type Outcome = { entry: PayloadEntry } | { excluded: ExclusionReason }
@@ -63,17 +63,18 @@ const toCandidate = (finding: Pattern, outcome: Outcome): CandidateFinding => ({
   ruleId: finding.ruleId,
   filename: finding.filename,
   line: finding.line ?? null,
-  // S7-T1 doesn't exclude test files; counted to show how many eligible findings are in tests.
+  // "Ask Claude" didn't exclude test files then; counted to show how many eligible findings are
+  // in tests.
   inTestFile: isTestOrFixture(finding.filename),
   eligible: 'entry' in outcome,
   exclusion: 'excluded' in outcome ? outcome.excluded : null,
 })
 
-/** The JSON S7-T1 would build for the PR's eligible findings, measured in UTF-8 bytes. */
+/** The JSON "Ask Claude" would build for the PR's eligible findings, measured in UTF-8 bytes. */
 export const payloadBytes = (entries: PayloadEntry[]): number =>
   entries.length === 0 ? 0 : Buffer.byteLength(JSON.stringify(entries), 'utf8')
 
-/** Runs our analysis on one PR and works out what S7-T1 would send. */
+/** Runs our analysis on one PR and works out what "Ask Claude" would send. */
 export const evaluatePr = ({
   repo,
   number,

@@ -1,7 +1,7 @@
 import { buildFindingId } from '@/lib/shared/finding-id'
 import type { Pattern } from '@/lib/types/diff/pattern'
 
-// buildFindingId lives in shared code (S8-C6); the engine keeps importing it from here.
+// buildFindingId lives in shared code; the engine keeps importing it from here.
 export { buildFindingId }
 
 // The finding with the line number it was found on. With no line number (or 0), the finding is

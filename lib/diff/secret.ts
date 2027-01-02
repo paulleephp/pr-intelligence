@@ -20,8 +20,8 @@ import { stripTrailingComment } from './util/strip-comment'
 const SECRET_SCAN_ORDER: readonly SecretScanType[] = ['secret', 'apiKey', 'password', 'ssh']
 
 /**
- * R03's finding for a file: a known token format only (the value rules), in any file (S8-C12,
- * the user, 2026-12-29). The secret-sounding-name checks gave most of R03's false alarms, so
+ * R03's finding for a file: a known token format only (the value rules), in any file. The
+ * secret-sounding-name checks gave most of R03's false alarms, so
  * they serve only "Ask Claude"'s scan (hasAnySecret).
  */
 export const getSecretsReport = ({ hunks, filename }: GetSecretReportArg): SecretAnalysis => ({
@@ -34,8 +34,8 @@ export const detectSecrets = (hunks: DiffHunks, filename: string): Pattern | nul
   detectRiskyPatterns({ hunks, filename, type: 'secret', valuesOnly: true })
 
 /**
- * The first match of every check, the secret-sounding names included, as R03 found secrets before
- * S8-C12. Not an R03 finding: "Ask Claude" holds back what it matches (hasAnySecret), and the
+ * The first match of every check, the secret-sounding names included, as R03 once found secrets.
+ * Not an R03 finding: "Ask Claude" holds back what it matches (hasAnySecret), and the
  * r007 eval lists it (scripts/ai-eval/r007). With `withComments`, comment lines count too.
  */
 export const findFirstTokenOrNameSecret = (
@@ -53,8 +53,8 @@ export const findFirstTokenOrNameSecret = (
 }
 
 /**
- * "Ask Claude" (S7-T1): whether any check matches an added line, comment lines included. Unlike
- * R03, it keeps the secret-sounding-name checks (S8-C12), so nothing more reaches Claude.
+ * "Ask Claude": whether any check matches an added line, comment lines included. Unlike
+ * R03, it keeps the secret-sounding-name checks, so nothing more reaches Claude.
  */
 export const hasAnySecret = (hunks: DiffHunks, filename: string): boolean =>
   findFirstTokenOrNameSecret(hunks, filename, true) !== null

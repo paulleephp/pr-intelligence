@@ -1,8 +1,8 @@
-// R16 (S8-C2): a catch that fails open, in a file whose patch has an auth check that R02 knows
-// (AUTH_PATTERNS, AUTH_CHECK_PATTERNS) or a JWT verify call (the user, 2026-12-26) on any line,
-// added, removed or unchanged. The catch is read in the new file's order, added and unchanged
-// lines together, so a catch whose body is changed to `return true` counts as well as a new one.
-// One finding per file, at the first.
+// R16: a catch that fails open, in a file whose patch has an auth check that R02 knows
+// (AUTH_PATTERNS, AUTH_CHECK_PATTERNS) or a JWT verify call on any line, added, removed or
+// unchanged. The catch is read in the new file's order, added and unchanged lines together, so a
+// catch whose body is changed to `return true` counts as well as a new one. One finding per file,
+// at the first.
 
 import { RULE_IDS } from '@/lib/shared/rule-ids'
 import type { DiffHunks } from '@/lib/types/diff/hunk'

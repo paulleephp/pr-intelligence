@@ -15,7 +15,7 @@ const githubClient = new Octokit({
   headers: { 'X-GitHub-Api-Version': GITHUB_API_VERSION },
 })
 
-// Every response carries GitHub's count for the token; keep the latest (S7-T20).
+// Every response carries GitHub's count for the token; keep the latest.
 githubClient.hook.after('request', (response) => {
   recordGitHubBudget(response.headers)
 })
@@ -24,13 +24,13 @@ githubClient.hook.error('request', (error) => {
   throw error
 })
 
-// Local e2e runs only (S7-T30). The server build replaces the flag with undefined
-// (vite.server.config.mts), so build/server.js never replays.
+// Local e2e runs only. The server build replaces the flag with undefined (vite.server.config.mts),
+// so build/server.js never replays.
 if (process.env.E2E_RECORDINGS === '1') {
   replayFromRecordings(githubClient)
 }
 
-// Repository info is extra: a failure leaves it null and the PR still loads (S7-T8).
+// Repository info is extra: a failure leaves it null and the PR still loads.
 const fetchRepoSafe = async (owner: string, repo: string) => {
   try {
     return (await githubClient.repos.get({ owner, repo })).data
@@ -102,7 +102,7 @@ export async function fetchPRMetadata(
 }
 
 /** What the analysis reads from `pulls.get`: the file count for the limit, and for "Ask Claude"
- * the PR's text and whether its repository is private (S7-T1). */
+ * the PR's text and whether its repository is private. */
 export async function fetchPullForAnalysis(
   owner: string,
   repo: string,
@@ -122,7 +122,7 @@ const FILE_STATUSES: ReadonlySet<string> = new Set(Object.values(PRFileStatus))
 const isFileStatus = (status: string): status is PRFileStatus => FILE_STATUSES.has(status)
 
 // A status GitHub may add later is read as a modified file, with a warning that names only the
-// status, so the analysis still runs (S8-C26).
+// status, so the analysis still runs.
 const toFileStatus = (status: string): PRFileStatus => {
   if (isFileStatus(status)) return status
 

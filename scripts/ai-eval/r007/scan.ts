@@ -1,6 +1,6 @@
-// S8-C4: what R03's checks find in test and fixture files, line by line. The value half is a token
-// format, which R03 reports; the name half is what only the secret-sounding-name checks match,
-// which R03 doesn't report in any file since S8-C12 ("Ask Claude" still holds it back). Nothing
+// The R03-in-tests study: what R03's checks find in test and fixture files, line by line. The value
+// half is a token format, which R03 reports; the name half is what only the secret-sounding-name
+// checks match, which R03 no longer reports in any file ("Ask Claude" still holds it back). Nothing
 // here changes the rule.
 
 import { JS_TS_FILE_PATTERN } from '@/lib/diff/regex/file'
@@ -49,7 +49,7 @@ const scanLine = (hunks: DiffHunks, filename: string): { half: Half; message: st
   const tokenSecret = getSecretsReport({ hunks, filename }).secret
   if (tokenSecret) return { half: 'value', message: tokenSecret.message }
 
-  // R03 reports only token formats since S8-C12, so the name half is what the name checks match.
+  // R03 reports only token formats, so the name half is what the name checks match.
   const nameSecret = findFirstTokenOrNameSecret(hunks, filename)
   return nameSecret ? { half: 'name', message: nameSecret.message } : null
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// `pnpm run e2e:record` (S7-T30): saves GitHub's responses for the PRs in e2e/recorded-prs.json, so
+// `pnpm run e2e:record`: saves GitHub's responses for the PRs in e2e/recorded-prs.json, so
 // `pnpm run e2e` can replay them without calling GitHub. Run it after a fixture PR changes or a
 // recording is missing. Uses GITHUB_TOKEN from .env. Saves response bodies only, never headers or
 // the token, to .e2e-recordings/ in the main checkout (gitignored).
@@ -58,8 +58,8 @@ for (const pr of prs) {
   )
 }
 
-// Each repository once, however many of its PRs are listed (S7-T35). No release is a 404,
-// recorded like any other answer.
+// Each repository once, however many of its PRs are listed. No release is a 404, recorded like any
+// other answer.
 const repos = new Map(
   prs.map(({ owner, repo }) => [`${owner}/${repo}`.toLowerCase(), { owner, repo }]),
 )

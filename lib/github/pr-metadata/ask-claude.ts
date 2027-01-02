@@ -1,5 +1,5 @@
-// GET /api/pr/ask-claude's work (S7-T3): the PR is fetched again and the prompt built here, on our
-// server, so every exclusion and the secret scan run before any code reaches the browser.
+// GET /api/pr/ask-claude's work: the PR is fetched again and the prompt built here, on our server,
+// so every exclusion and the secret scan run before any code reaches the browser.
 import { HTTP_STATUS } from '@/lib/constants'
 import { analyzeDiff } from '@/lib/diff/core'
 import { buildAskClaude, promptVersionOf } from '@/lib/llm/ask-claude'

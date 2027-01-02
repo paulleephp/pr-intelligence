@@ -1,11 +1,11 @@
-// The general-review prompt (S8-C18; the user, 2026-12-30): for a PR with no finding that can be
-// sent, Claude reads the included files' whole patches and says what deserves a closer look. As
-// in the findings prompt, no rule, condition or severity of ours is named.
+// The general-review prompt: for a PR with no finding that can be sent, Claude reads the included
+// files' whole patches and says what deserves a closer look. As in the findings prompt, no rule,
+// condition or severity of ours is named.
 import type { GeneralReviewRequest } from '@/lib/types/llm/message'
 import { MAX_EXPLANATION_WORDS } from './constants'
 
 // What PR Intelligence found, in the prompt's first lines: nothing, or lines it couldn't send
-// (every finding held back; the user, 2026-12-30).
+// (every finding held back).
 const WHAT_WAS_FLAGGED = {
   nothing: 'flagged no lines in it for a closer look',
   heldBack: 'flagged lines in it for a closer look, but none could be sent here',

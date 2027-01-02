@@ -1,9 +1,8 @@
-// The snippets (S7.2-T19; the user, 2026-12-24). Each marked line gets an excerpt: up to
-// IN_HUNK_REACH diff lines either side inside its own hunk and the hunks just before and after it,
-// since a removed check's replacement is often a decorator one hunk up, and at least `context`
-// either side across hunks. A 300-line hunk is never sent whole. Excerpts of one file that overlap
-// or touch are merged into one snippet, each hunk keeping its @@ header, with the marked lines'
-// ids in a gutter.
+// The snippets. Each marked line gets an excerpt: up to IN_HUNK_REACH diff lines either side inside
+// its own hunk and the hunks just before and after it, since a removed check's replacement is often
+// a decorator one hunk up, and at least `context` either side across hunks. A 300-line hunk is
+// never sent whole. Excerpts of one file that overlap or touch are merged into one snippet, each
+// hunk keeping its @@ header, with the marked lines' ids in a gutter.
 import type { LineExcerpt, PatchLine, Snippet } from '@/lib/types/llm/message'
 import { IN_HUNK_REACH } from './constants'
 import { type FlaggedLine, findIndex, HUNK_HEADER, hunkHeaders, toPatchLines } from './patch-lines'

@@ -1,5 +1,5 @@
-// GET /api/pr/ask-claude?url=<PR URL> (S7-T3): the "Ask Claude" prompt, built on our server.
-// Same limits as the analysis route. server/app.ts marks every response on this path no-store.
+// GET /api/pr/ask-claude?url=<PR URL>: the "Ask Claude" prompt, built on our server. Same limits as
+// the analysis route. server/app.ts marks every response on this path no-store.
 import { HTTP_STATUS } from '@/lib/constants'
 import { getAskClaudePrompt } from '@/lib/github/pr-metadata/ask-claude'
 import { ASK_CLAUDE_REFUSALS } from '@/lib/llm/constants'

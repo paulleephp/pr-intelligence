@@ -29,7 +29,7 @@ export const FILE_HEADER = verboseRegex`
 `
 
 // A hunk header's line numbers, without the source line GitHub adds after them as context
-// ("Ask Claude" sends only the numbers, S7-T1).
+// ("Ask Claude" sends only the numbers).
 //   Matches: `@@ -10,7 +10,8 @@` in `@@ -10,7 +10,8 @@ const KEY = 'x'`
 //   Doesn't match: `@@@ x`
 export const HUNK_RANGE = verboseRegex`

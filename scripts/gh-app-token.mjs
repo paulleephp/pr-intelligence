@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Prints a GitHub App installation token for the shared agents' App (S7-T29), and nothing else.
+// Prints a GitHub App installation token for the shared agents' App, and nothing else.
 // The settings come from `github_app` in the local agents.yaml (gitignored, main checkout):
 // app_id, installation_id and private_key_path. This file holds no secret. Never log, save,
 // commit or message the token or the key. A token lasts an hour: make a new one per session or

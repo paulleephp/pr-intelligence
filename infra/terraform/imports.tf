@@ -1,4 +1,4 @@
-# The records, settings and ruleset were made by hand (S7-T36). The first plan imports them, and
+# The records, settings and ruleset were made by hand. The first plan imports them, and
 # must show no changes; if it does show one, make the code match what's live, not the other way
 # round. These blocks can stay: once a resource is in the state, its import block does nothing.
 
@@ -32,7 +32,7 @@ import {
   id = "zones/${var.zone_id}/${var.rate_limit_ruleset_id}"
 }
 
-# Only if the zone already has a cache ruleset (S7.2-T1); otherwise leave cache_ruleset_id unset.
+# Only if the zone already has a cache ruleset; otherwise leave cache_ruleset_id unset.
 import {
   for_each = var.cache_ruleset_id == null ? [] : [var.cache_ruleset_id]
   to       = cloudflare_ruleset.cache

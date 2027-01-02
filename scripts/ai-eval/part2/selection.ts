@@ -1,8 +1,8 @@
-// Which PRs a run sends, and what it writes (the user, 2026-12-24): `--skip <n>` leaves out the
-// first n PRs and `--limit <n>` sends at most n after them. A run with --skip adds to the run's
-// file, replacing the lines of the cases it sent again, so a set can be sent a few PRs at a time;
-// a run without it replaces the file. `--cases <n,n,…>` sends only the PRs holding those findings
-// (the user, 2026-12-25), to repeat a few cases; it replaces the file too.
+// Which PRs a run sends, and what it writes: `--skip <n>` leaves out the first n PRs and
+// `--limit <n>` sends at most n after them. A run with --skip adds to the run's file, replacing the
+// lines of the cases it sent again, so a set can be sent a few PRs at a time; a run without it
+// replaces the file. `--cases <n,n,…>` sends only the PRs holding those findings, to repeat a few
+// cases; it replaces the file too.
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { DATA_DIR, DATA_FILES_PART2, readJsonl } from '../data-files'

@@ -1,4 +1,4 @@
-# The CDN's settings for the site (S7.1-T1). Terraform manages only these; the server is set up by
+# The CDN's settings for the site. Terraform manages only these; the server is set up by
 # infra/ansible. The user runs init, plan and apply (the private DEPLOY.md); agents run fmt and
 # validate.
 terraform {
@@ -27,6 +27,6 @@ terraform {
 }
 
 # The API token comes from CLOUDFLARE_API_TOKEN. It's scoped to this zone only: DNS edit, zone
-# settings, rulesets, Cache Rules (S7.2-T1) and Bot Management (for Bot Fight Mode). Purging the
+# settings, rulesets, Cache Rules and Bot Management (for Bot Fight Mode). Purging the
 # cache uses a separate token, in the deploy workflows only.
 provider "cloudflare" {}

@@ -1,10 +1,10 @@
-// "Ask Claude" (S7-T1; the user, 2026-12-28) and the AI eval's Part 2 build the same message.
-// These limits are the app's; the eval keeps its own cap (scripts/ai-eval/part2/constants.ts).
+// "Ask Claude" and the AI eval's Part 2 build the same message. These limits are the app's; the
+// eval keeps its own cap (scripts/ai-eval/part2/constants.ts).
 
 import { MAX_PROMPT_BYTES } from '@/lib/shared/ask-claude-limits'
 import type { AskClaudeReason } from '@/lib/types/llm/ask-claude'
 
-// The limits the page also needs live in shared code (S8-C6).
+// The limits the page also needs live in shared code.
 export {
   MAX_FINDINGS_PER_RULE,
   MAX_LINK_CHARS,
@@ -17,7 +17,7 @@ export const MAX_DESCRIPTION_CHARS = 1_000
 /** Diff lines either side of a marked line, at least, across hunks (prompt 6 was run at ±5). */
 export const SNIPPET_CONTEXT = 5
 
-/** How far an excerpt reaches inside the marked line's hunk and its neighbours (the user, 2026-12-24). */
+/** How far an excerpt reaches inside the marked line's hunk and its neighbours. */
 export const IN_HUNK_REACH = 40
 
 /** A PR's JS/TS patches up to this many characters go whole. */
@@ -33,7 +33,7 @@ export const MAX_OTHER_FILES = 10
 /** The longest explanation the prompts ask Claude for, in words. */
 export const MAX_EXPLANATION_WORDS = 80
 
-/** The route's message for each reason it builds no prompt (S7-T3). */
+/** The route's message for each reason it builds no prompt. */
 export const ASK_CLAUDE_REFUSALS: Readonly<Record<AskClaudeReason, string>> = {
   'private-repo': 'This PR is in a private repository, so no prompt is built for it.',
   'nothing-eligible': "None of this PR's findings can go in a prompt for Claude.",

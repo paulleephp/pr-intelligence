@@ -9,8 +9,8 @@ import { isTestOrFixture, isToolConfig } from '@/lib/diff/util/file-kind'
 
 /**
  * A `.env*`, tool config or migration path: never sent. The eval's Part 1 counts with this
- * alone; its counts were the same after S8-C25 widened config to every known tool. Schema files
- * aren't left out (user, 2026-12-28).
+ * alone; its counts were the same after config widened to every known tool. Schema files
+ * aren't left out.
  */
 export const isEnvConfigOrMigration = (filename: string): boolean => {
   const name = basename(filename).toLowerCase()

@@ -28,9 +28,9 @@ const KEYWORD_END = verboseRegex`
 // The start of a path segment. Used by the security keywords.
 const SEGMENT_START = verboseRegex`/`
 
-// Where an auth keyword may start (S7-T39): a path segment, a Next.js route group, or a capital
+// Where an auth keyword may start: a path segment, a Next.js route group, or a capital
 //   after a lowercase letter or digit mid-name. The last one also flags names such as
-//   `useSessionStorage.ts` (user, 2026-12-18).
+//   `useSessionStorage.ts`.
 //   Matches before: `auth` in `/app/(auth)/`, `Auth` in `/useAuth.ts`, `Session` in `/getSession.ts`
 //   Doesn't match before: `auth` in `/author.ts` (the keyword check fails), `session` in `/mysession.ts`
 const AUTH_KEYWORD_START = verboseRegex`

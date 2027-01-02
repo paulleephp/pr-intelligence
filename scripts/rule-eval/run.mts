@@ -1,4 +1,4 @@
-// E1: scores the deterministic rules against hand-labelled PR diffs, with no network.
+// The rule eval: scores the deterministic rules against hand-labelled PR diffs, with no network.
 // `node scripts/rule-eval/run.mts` prints the report; `--out <file>` also saves it (results/).
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'

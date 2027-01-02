@@ -47,7 +47,7 @@ export function summarizePr(changedFiles: ChangedFile[]): PrChangeSummary {
   }
 }
 
-// Only JS/TS files are scanned (S7-T22). A binary or patch-less file keeps that reason.
+// Only JS/TS files are scanned. A binary or patch-less file keeps that reason.
 const getUnscannedReason = ({ patch, filename }: ChangedFile): UnscannedReason | null => {
   if (!patch) {
     return 'no-patch'

@@ -1,8 +1,8 @@
 import { TOOL_CONFIG_NAMES } from '../constants/file-kind'
 import { verboseRegex } from './verbose'
 
-// The one definition of test, fixture and tool-config files (S8-C25, the user, 2026-12-31).
-// Each runs on the path as GitHub sends it, in any case. Helpers: util/file-kind.ts.
+// The one definition of test, fixture and tool-config files. Each runs on the path as GitHub sends
+// it, in any case. Helpers: util/file-kind.ts.
 
 // A test folder anywhere in the path.
 //   Matches: `src/__tests__/a.ts`, `packages/api/test/a.ts`, `Tests/a.ts`, `e2e/a.ts`
