@@ -475,7 +475,7 @@ Accessibility: the result count is announced (a polite live region), the search 
 **Tests (kimchi):** remove `rules.R05.test.ts`; the areas tests drop "Tests"; a test that a removed test file gives no finding and one Files to look at entry.
 **Docs (mochi, on merge):** RULES.md table, R05 section and old-ID map, a retired entry; KNOWN-LIMITATIONS and FEATURES (Affected Areas lists Auth and Security only).
 
-## S8-C38. Remove task IDs, decision IDs and dates from comments (boba, takoyaki, kimchi, galbi; M, comment-only); asked by the user, 2027-01-01 — **after the other v0.8.1 tasks merge** — **started 2027-01-02: boba first**
+## S8-C38. Remove task IDs, decision IDs and dates from comments (boba, takoyaki, kimchi, galbi; M, comment-only); asked by the user, 2027-01-01 — **after the other v0.8.1 tasks merge** — **in progress: backend part merged (#330), app/src/types part merged (#332), tests part (kimchi) next, then design/ (galbi)**
 
 **Why (user):** references like `S7-T1`, `D16`, `T15` or `(user, 2026-12-28)` in code no longer tell a reader anything; the reason behind the code matters, not its task. The rule for new comments is CODER.md §17.
 **Size (release-0.8.1, 2027-01-01):** about 950 comment lines: `lib/` 422 (187 files), `app/` 302 (155), `scripts/` 83 (52), `design/` 83 (35), `e2e/` 12, `infra/` 11, `server/` 10, `deploy/` 10, `src/` 8. Most common: S8-C12, S7-T1, S8-C2, S7.2-T19, D16.
