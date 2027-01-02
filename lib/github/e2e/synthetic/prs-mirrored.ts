@@ -11,7 +11,7 @@ const NOTE = 'Synthetic PR for the e2e specs, with made-up data only.'
 /** JS/TS plus a .env file, a migration and package.json: no findings, three files to look at. */
 export const MIXED_FILES: SyntheticPr = {
   number: 1,
-  title: '1. Mixed: JS/TS plus .env, a migration and package.json',
+  title: 'Mixed: JS/TS plus .env, a migration and package.json',
   body: `A TS file plus a .env file, a migration and a dependency. Expected: no findings; three files to look at.\n\n${NOTE}`,
   createdAt: CREATED_AT,
   mergeable: null,
@@ -70,7 +70,7 @@ const newFile = (filename: string, lines: string[]) => ({
 /** 14 files that aren't JS or TS, in every group of Files to look at. */
 export const NOT_JS_OR_TS: SyntheticPr = {
   number: 13,
-  title: `2. Many: 14 files that aren't JS or TS`,
+  title: `Many: 14 files that aren't JS or TS`,
   body: `14 files that aren't JS or TS, of mixed kinds. Expected: Files to look at (14) in groups; scripts/deploy.sh is a mode-only change.\n\n${NOTE}`,
   createdAt: CREATED_AT,
   mergeable: null,
@@ -99,7 +99,7 @@ export const NOT_JS_OR_TS: SyntheticPr = {
 /** An auth file loses its permission check, a security file is added and a test file deleted. */
 export const AREAS: SyntheticPr = {
   number: 18,
-  title: '14. Areas: auth, tests and security findings',
+  title: 'Areas: auth, tests and security findings',
   body: `An auth file loses its permission check, a security file is added and a test file is deleted. Expected: findings on the auth and security files.\n\n${NOTE}`,
   createdAt: CREATED_AT,
   mergeable: true,

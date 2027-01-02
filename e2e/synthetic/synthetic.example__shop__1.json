@@ -3,7 +3,7 @@
     "status": 200,
     "data": {
       "number": 1,
-      "title": "1. Mixed: JS/TS plus .env, a migration and package.json",
+      "title": "Mixed: JS/TS plus .env, a migration and package.json",
       "body": "A TS file plus a .env file, a migration and a dependency. Expected: no findings; three files to look at.\n\nSynthetic PR for the e2e specs, with made-up data only.",
       "state": "open",
       "merged": false,

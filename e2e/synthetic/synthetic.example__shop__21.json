@@ -3,7 +3,7 @@
     "status": 200,
     "data": {
       "number": 21,
-      "title": "21. A token format and a weak hash",
+      "title": "A token format and a weak hash",
       "body": "A client gets a hard-coded access key and download links are signed with MD5. Expected: R03 on the client and R04 on the links file.\n\nSynthetic PR for the e2e specs, with made-up data only.",
       "state": "open",
       "merged": false,

@@ -3,7 +3,7 @@
     "status": 200,
     "data": {
       "number": 18,
-      "title": "14. Areas: auth, tests and security findings",
+      "title": "Areas: auth, tests and security findings",
       "body": "An auth file loses its permission check, a security file is added and a test file is deleted. Expected: findings on the auth and security files.\n\nSynthetic PR for the e2e specs, with made-up data only.",
       "state": "open",
       "merged": false,

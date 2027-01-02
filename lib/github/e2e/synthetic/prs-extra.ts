@@ -30,7 +30,7 @@ const exampleAccessKey = (): string => {
 /** A token in a format R03 knows, and a weak hash used to sign links. */
 export const SECRET_AND_CRYPTO: SyntheticPr = {
   number: 21,
-  title: '21. A token format and a weak hash',
+  title: 'A token format and a weak hash',
   body: `A client gets a hard-coded access key and download links are signed with MD5. Expected: R03 on the client and R04 on the links file.\n\n${NOTE}`,
   createdAt: CREATED_AT,
   mergeable: true,
@@ -79,7 +79,7 @@ const plainModule = (index: number): SyntheticFile => {
 /** More files than one page of Changed files holds, none of them flagged. */
 export const MANY_FILES: SyntheticPr = {
   number: 22,
-  title: `22. Paging: ${PAGING_FILE_COUNT} new files`,
+  title: `Paging: ${PAGING_FILE_COUNT} new files`,
   body: `${PAGING_FILE_COUNT} small new TS files with no findings, for paging and the file search in Changed files.\n\n${NOTE}`,
   createdAt: CREATED_AT,
   mergeable: true,

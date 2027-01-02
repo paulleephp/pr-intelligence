@@ -3,7 +3,7 @@
     "status": 200,
     "data": {
       "number": 13,
-      "title": "2. Many: 14 files that aren't JS or TS",
+      "title": "Many: 14 files that aren't JS or TS",
       "body": "14 files that aren't JS or TS, of mixed kinds. Expected: Files to look at (14) in groups; scripts/deploy.sh is a mode-only change.\n\nSynthetic PR for the e2e specs, with made-up data only.",
       "state": "open",
       "merged": false,

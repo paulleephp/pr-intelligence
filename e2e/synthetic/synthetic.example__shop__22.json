@@ -3,7 +3,7 @@
     "status": 200,
     "data": {
       "number": 22,
-      "title": "22. Paging: 25 new files",
+      "title": "Paging: 25 new files",
       "body": "25 small new TS files with no findings, for paging and the file search in Changed files.\n\nSynthetic PR for the e2e specs, with made-up data only.",
       "state": "open",
       "merged": false,
