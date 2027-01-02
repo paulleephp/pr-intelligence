@@ -1,5 +1,5 @@
-// Fixtures for "Ask Claude" (S7-T1, S7-T5). buildAskClaude is pure and takes findings as input,
-// so they're written by hand: each points at one added line of a hand-written patch.
+// Fixtures for "Ask Claude". buildAskClaude is pure and takes findings as input, so they're written
+// by hand: each points at one added line of a hand-written patch.
 import { buildAskClaude } from '@/lib/llm/ask-claude'
 import { SNIPPET_CONTEXT, WHOLE_PATCH_LIMIT } from '@/lib/llm/constants'
 import { systemPrompt } from '@/lib/llm/prompt'
@@ -97,7 +97,6 @@ export const promptOf = (result: AskClaude): string => {
 /** The request Claude reads: the prompt is the instructions, then the request as JSON. */
 export const requestOf = (result: AskClaude): PrRequest => {
   const prompt = promptOf(result)
-  // "Ask Claude" asks for a plain-text answer (prompt 7, S7-T3).
   const instructions = systemPrompt({ answerFormat: 'plain-text', context: SNIPPET_CONTEXT })
   if (!prompt.startsWith(instructions))
     throw new Error(`the prompt doesn't start with the instructions`)

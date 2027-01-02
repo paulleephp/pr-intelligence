@@ -1,6 +1,6 @@
-// S7-T7 (D15): the "What is blast radius?" popups on the real report for fixture #1. Opened by a
-// click, each one stays inside its card and below what opened it, at 375 px and at 1280 px.
-// Hover, Tab + Escape, tap and tap outside are still the user's checks.
+// The "What is blast radius?" popups on the real report for fixture #1. Opened by a click, each one
+// stays inside its card and below what opened it, at 375 px and at 1280 px. Hover, Tab + Escape,
+// tap and tap outside are still the user's checks.
 import { expect, type Locator, type Page, test } from '@playwright/test'
 import { analyze, fixturePr } from './helpers'
 

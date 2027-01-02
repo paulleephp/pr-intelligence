@@ -6,9 +6,9 @@ import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
 import { codeRuleIds, file, getCodeReportForPatch } from './fixtures/rules'
 
-// Scope decision (2026-11-23, SPRINT3-TASKS T4): R09 used to flag every fetch/axios/HTTP call and
-// document.createElement. Whether those are safe depends on guards a diff can't show, so R09 now
-// only flags writes to location, where a javascript: URL runs code in the user's browser.
+// R09 doesn't flag fetch/axios/HTTP calls or document.createElement: whether those are safe depends
+// on guards a diff can't show. It flags only writes to location, where a javascript: URL runs code
+// in the user's browser.
 describe('R09 - unsafe navigation', () => {
   it.each([
     `+window.location.href = params.get("next");`,
@@ -77,13 +77,13 @@ describe('R09 - unsafe navigation', () => {
     expect(codeRuleIds('+window.location.href += x;')).not.toContain('R09')
   })
 
-  // Decided 2026-11-23: a bare `location = …` is often a local variable. Since S8-C10 it counts
-  // only with a value from a source an attacker controls (rules.R09.bare-location.test.ts).
+  // A bare `location = …` is often a local variable. It counts only with a value from a source an
+  // attacker controls (rules.R09.bare-location.test.ts).
   it('does not flag an assignment to a bare location', () => {
     expect(codeRuleIds('+location = next;')).not.toContain('R09')
   })
 
-  // These were R09 before the 2026-11-23 scope change.
+  // Calls R09 leaves alone.
   it.each([
     '+const res = await fetch(url);',
     '+const { data } = await axios.get(url);',

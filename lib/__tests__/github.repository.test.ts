@@ -1,7 +1,7 @@
 /**
- * The repository a PR belongs to (S7-T8): the helpers in lib/github/repository.ts, and how
- * fetchPRMetadata fills `repository` from repos.get and repos.getLatestRelease. Repository info is
- * extra, so a failure there leaves it partly null and the PR still loads. Data:
+ * The repository a PR belongs to: the helpers in lib/github/repository.ts, and how fetchPRMetadata
+ * fills `repository` from repos.get and repos.getLatestRelease. Repository info is extra, so a
+ * failure there leaves it partly null and the PR still loads. Data:
  * ./fixtures/github-repository.ts. The schema: schemas.pr-metadata.test.ts.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

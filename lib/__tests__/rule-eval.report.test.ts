@@ -1,6 +1,6 @@
 /**
- * lib/rule-eval/report.ts: formatReport (E1, #181). Plain text: one line per rule with percents,
- * '-' where precision or recall is null, then the lists with their counts.
+ * lib/rule-eval/report.ts: formatReport. Plain text: one line per rule with percents, '-' where
+ * precision or recall is null, then the lists with their counts.
  */
 import { describe, expect, it } from 'vitest'
 import { formatReport } from '../rule-eval/report'

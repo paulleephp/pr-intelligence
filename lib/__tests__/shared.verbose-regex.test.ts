@@ -1,7 +1,7 @@
 /**
- * lib/shared/verbose-regex.ts (S8-C6): a regex written over several lines with # comments, the
- * whitespace and comments stripped. Shared by the engine's regexes and lib/url.ts, which the
- * frontend loads. lib/diff/regex/verbose.ts passes the same function on to the engine.
+ * lib/shared/verbose-regex.ts: a regex written over several lines with # comments, the whitespace
+ * and comments stripped. Shared by the engine's regexes and lib/url.ts, which the frontend loads.
+ * lib/diff/regex/verbose.ts passes the same function on to the engine.
  */
 import { describe, expect, it } from 'vitest'
 import { verboseRegex as engineVerboseRegex } from '@/lib/diff/regex/verbose'

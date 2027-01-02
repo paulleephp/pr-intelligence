@@ -1,6 +1,6 @@
 /**
- * The Not scanned reasons with counts (S7-T24, D19): "4 not JS or TS, 1 binary", largest first,
- * ties in the order not JS or TS, binary, no diff. Shown in Risk indicators and Files by severity.
+ * The Not scanned reasons with counts: "4 not JS or TS, 1 binary", largest first, ties in the order
+ * not JS or TS, binary, no diff. Shown in Risk indicators and Files by severity.
  */
 import { describe, expect, it } from 'vitest'
 import type { UnscannedFile, UnscannedReason } from '@/lib/types/pr/metadata'

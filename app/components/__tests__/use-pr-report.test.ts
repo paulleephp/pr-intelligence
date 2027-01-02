@@ -173,7 +173,7 @@ describe('usePRReport', () => {
     expect(result.current.analyze).toBe(firstAnalyze)
   })
 
-  // S6-T8 (user, 2026-12-04): "Do not let the user hammer the button to submit PR."
+  // "Do not let the user hammer the button to submit PR."
   describe('repeated submits', () => {
     const requests = () => [
       mockFetchPrMetadata.mock.calls.length,

@@ -1,7 +1,7 @@
 /**
- * R13 - TLS certificate checks turned off (S8-C2; high, the user, 2026-12-26): an added line that
- * sets rejectUnauthorized or strictSSL to false, NODE_TLS_REJECT_UNAUTHORIZED to 0, or an Agent's
- * insecure to true. One finding per file. The regexes: TLS_CHECK_OFF_PATTERNS in lib/diff/regex/tls.ts.
+ * R13 - TLS certificate checks turned off (high): an added line that sets rejectUnauthorized or
+ * strictSSL to false, NODE_TLS_REJECT_UNAUTHORIZED to 0, or an Agent's insecure to true. One
+ * finding per file. The regexes: TLS_CHECK_OFF_PATTERNS in lib/diff/regex/tls.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'

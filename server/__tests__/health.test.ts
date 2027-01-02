@@ -1,7 +1,6 @@
 /**
- * GET /health (P18, #68): the live check that deploy/release.sh, deploy/check-site.sh and uptime
- * monitors load. It reports which commit is running and never calls GitHub, so it keeps working
- * when GitHub is down.
+ * GET /health: the live check that deploy/check-site.sh and uptime monitors load. It reports which
+ * commit is running and never calls GitHub, so it keeps working when GitHub is down.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { app } from '../app'

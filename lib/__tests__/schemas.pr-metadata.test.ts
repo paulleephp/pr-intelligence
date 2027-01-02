@@ -1,8 +1,8 @@
 /**
  * GET /api/pr response: prMetadataSchema (lib/schemas/pr-metadata.ts), which
  * app/components/_lib/api.ts validates the response with. Rules carried over from the old
- * hand-written guards (lib/api-guards.ts, replaced 2026-11-23) are marked "(guard rule)". How a
- * failed parse reaches the UI is in api.test.ts.
+ * hand-written guards are marked "(guard rule)". How a failed parse reaches the UI is in
+ * api.test.ts.
  */
 import { describe, expect, it, vi } from 'vitest'
 import { mockPRMetadataSuccess } from '@/lib/__tests__/fixtures/api-response'
@@ -39,7 +39,7 @@ describe('prMetadataSchema', () => {
     expect(prMetadataSchema.safeParse(meta({ mergeable: null })).success).toBe(true)
   })
 
-  // S7-T8: when repos.get fails, only the repository's name and page are known.
+  // When repos.get fails, only the repository's name and page are known.
   it.each([
     ['only what the PR says', repositoryFromPrOnly],
     ['no release', { ...mockPRMetadataSuccess.repository, latestRelease: null }],

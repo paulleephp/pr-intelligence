@@ -1,5 +1,5 @@
 /**
- * "Ask Claude" (S7-T4): the prompt link, with the prompt in it up to the 14,000-character line
+ * "Ask Claude": the prompt link, with the prompt in it up to the 14,000-character line
  * (app/components/_lib/prompt-link.ts). Where that line is decided: llm-view.test.ts.
  */
 import { describe, expect, it } from 'vitest'

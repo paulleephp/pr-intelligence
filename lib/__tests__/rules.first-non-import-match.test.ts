@@ -1,7 +1,7 @@
 /**
  * R06, R07 and R10 report the line that uses a module, not its import (firstNonImportMatch in
- * lib/diff/util/first-non-import-match.ts; the user, 2026-12-24). A file whose only matches are imports keeps
- * its finding, at the first import. R09 goes through the same code and is unchanged.
+ * lib/diff/util/first-non-import-match.ts). A file whose only matches are imports keeps its
+ * finding, at the first import. R09 goes through the same code.
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'

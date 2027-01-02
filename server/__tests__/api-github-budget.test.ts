@@ -1,6 +1,6 @@
 /**
- * The overall GitHub budget on the API routes (S7-T20): once GitHub's count for our token drops
- * below GITHUB_BUDGET_RESERVE, the PR routes answer 429 "busy" with Retry-After until GitHub's reset,
+ * The overall GitHub budget on the API routes: once GitHub's count for our token drops below
+ * GITHUB_BUDGET_RESERVE, the PR routes answer 429 "busy" with Retry-After until GitHub's reset,
  * without calling GitHub. The per-visitor limit (api-rate-limit.test.ts) is checked first. The
  * budget's own logic: lib/__tests__/github.budget.test.ts.
  */

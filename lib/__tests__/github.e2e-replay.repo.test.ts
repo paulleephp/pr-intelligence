@@ -1,8 +1,8 @@
 /**
- * e2e replay of the repository requests (S7-T35): repos.get and repos.getLatestRelease are
- * answered from owner__repo.json, which every PR of that repository shares. Uses a real Octokit
- * with replayFromRecordings, and fetch stubbed so any request that gets past the replay is caught.
- * The PR requests: github.e2e-replay.test.ts.
+ * e2e replay of the repository requests: repos.get and repos.getLatestRelease are answered from
+ * owner__repo.json, which every PR of that repository shares. Uses a real Octokit with
+ * replayFromRecordings, and fetch stubbed so any request that gets past the replay is caught. The
+ * PR requests: github.e2e-replay.test.ts.
  */
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -84,7 +84,7 @@ describe('replaying the repository requests', () => {
     expect((await octokit.repos.get(lower)).data).toEqual(REPO)
   })
 
-  // fetchPRMetadata (S7-T8) reads error.status: a 404 means no release, not a failure.
+  // fetchPRMetadata reads error.status: a 404 means no release, not a failure.
   it('replays a recorded 404 release as an error with status 404', async () => {
     save('fixture-owner__fixtures.json', { repo: { status: 200, data: REPO }, release: NOT_FOUND })
 
@@ -94,11 +94,11 @@ describe('replaying the repository requests', () => {
     expect((await octokit.repos.get(at)).data).toEqual(REPO)
   })
 
-  it('fails loudly on a missing repository recording, naming npm run e2e:record', async () => {
+  it('fails loudly on a missing repository recording, naming pnpm run e2e:record', async () => {
     await expect(octokit.repos.get(at)).rejects.toThrow(
-      /No e2e recording for the repository Fixture-Owner\/Fixtures.*npm run e2e:record/,
+      /No e2e recording for the repository Fixture-Owner\/Fixtures.*pnpm run e2e:record/,
     )
-    await expect(octokit.repos.getLatestRelease(at)).rejects.toThrow(/npm run e2e:record/)
+    await expect(octokit.repos.getLatestRelease(at)).rejects.toThrow(/pnpm run e2e:record/)
     expect(console.error).toHaveBeenCalledWith(
       expect.stringMatching(/^e2e replay: No e2e recording for the repository/),
     )

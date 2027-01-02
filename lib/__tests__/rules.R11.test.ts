@@ -1,7 +1,6 @@
 /**
- * R11 - hard-coded OAuth state or nonce (S7.2-T22; medium, the user, 2026-12-25): an added line
- * with an OAuth request parameter and a literal `state=` or `nonce=`. One finding per file.
- * The regexes: oauth-regex.test.ts.
+ * R11 - hard-coded OAuth state or nonce (medium): an added line with an OAuth request parameter and
+ * a literal `state=` or `nonce=`. One finding per file. The regexes: oauth-regex.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'

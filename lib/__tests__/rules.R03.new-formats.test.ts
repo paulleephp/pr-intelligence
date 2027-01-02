@@ -1,8 +1,8 @@
 /**
- * R03 - the token formats added in S8-C12 (the user, 2026-12-29): OpenAI, Anthropic, Google API,
- * GitLab, npm and SendGrid keys, each known by its prefix and its fixed or minimum length, and a
- * look-alike that must not match. Code: SECRET_VALUE_RULES in lib/diff/constants/secret/rules.ts.
- * The values are built here at run time, so secret scanners don't see whole keys in this file.
+ * R03 - more token formats: OpenAI, Anthropic, Google API, GitLab, npm and SendGrid keys, each
+ * known by its prefix and its fixed or minimum length, and a look-alike that must not match. Code:
+ * SECRET_VALUE_RULES in lib/diff/constants/secret/rules.ts. The values are built here at run time,
+ * so secret scanners don't see whole keys in this file.
  */
 import { describe, expect, it } from 'vitest'
 import { hasAnySecret } from '@/lib/diff/secret'
@@ -67,7 +67,7 @@ describe('R03 - new token formats (S8-C12)', () => {
     expect(findings[0]).toMatchObject({ ruleId: 'R03', severity: 'critical', line: 1 })
   })
 
-  // A format is reported whatever the name or the file (S8-C12: test files are no different).
+  // A format is reported whatever the name or the file: test files are no different.
   it.each(KEYS)('reports %s for %s under any name, in a test file too', (name, _, key) => {
     expect(getReportedRuleNames(`const value = { label: '${key}' }`)).toEqual([name])
     expect(getReportedRuleNames(`const fake = '${key}'`, 'src/__tests__/client.test.ts')).toEqual([

@@ -46,7 +46,7 @@ const submit = async (url = PR_URL) => {
 
 const button = () => screen.getByRole('button', { name: 'Analyze PR' })
 
-/** Ends the 3-second pause after a result or an error (S6-T8). */
+/** Ends the 3-second pause after a result or an error. */
 const endPause = () => act(() => vi.advanceTimersByTime(3000))
 
 beforeEach(() => {
@@ -116,7 +116,7 @@ describe('PRAnalyzer (integration)', () => {
 
     submitTenTimes()
     await screen.findByRole('heading', { name: 'Test PR' })
-    // S7-T6: the form is hidden after a submit; "Analyze another PR" brings it back.
+    // The form is hidden after a submit; "Analyze another PR" brings it back.
     fireEvent.click(screen.getByRole('button', { name: 'Analyze another PR' }))
     fireEvent.change(screen.getByRole('textbox'), { target: { value: PR_URL } })
     submitTenTimes()
@@ -128,7 +128,7 @@ describe('PRAnalyzer (integration)', () => {
     await screen.findByRole('heading', { name: 'Test PR' })
   })
 
-  // S6-T13: only the analysis is refused; the PR's details still load.
+  // Only the analysis is refused; the PR's details still load.
   it("shows why a PR with too many files isn't analyzed, and no report", async () => {
     const { error, status } = mockErrorResponses.tooManyFiles
     routeTo({
@@ -200,7 +200,7 @@ describe('PRAnalyzer (integration)', () => {
 
       release()
       expect(await screen.findByRole('heading', { name: 'Test PR' })).toBeInTheDocument()
-      // The same region, first on the page; the "Ask Claude" panel adds two of its own (S7-T4).
+      // The same region, first on the page; the "Ask Claude" panel adds two of its own.
       expect(screen.getAllByRole('status')[0]).toBe(status)
       expect(status).toBeEmptyDOMElement()
       await waitFor(() => expect(screen.queryByText(ANALYZING)).not.toBeInTheDocument())

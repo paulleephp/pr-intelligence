@@ -1,7 +1,8 @@
 /**
- * The e2e replay production guard (S7-T30, vite.server.config.mts): the server build defines
+ * The e2e replay production guard (vite.server.config.mts): the server build defines
  * process.env.E2E_RECORDINGS as undefined, so build/server.js never replays, whatever the server's
- * environment. `npm run dev` (command 'serve') keeps the flag. The replay: github.e2e-replay.test.ts.
+ * environment. `pnpm run dev` (command 'serve') keeps the flag. The replay:
+ * github.e2e-replay.test.ts.
  */
 import type { ConfigEnv, UserConfig } from 'vite'
 import { describe, expect, it } from 'vitest'

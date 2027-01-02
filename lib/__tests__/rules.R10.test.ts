@@ -67,10 +67,9 @@ describe('R10 - dangerous code execution / DOM sinks', () => {
   )
 })
 
-// Decision (2026-11-23): .vue and .svelte files aren't JS/TS, so the code-pattern rules skip
-// them (rules.js-ts-scope.test.ts). They should still be scanned for HTML injection, the innerHTML
-// part of R10. Nothing else needs testing for these files.
-// Astro was dropped (user, 2026-12-08: "very niche").
+// .vue and .svelte files aren't JS/TS, so the code-pattern rules skip them
+// (rules.js-ts-scope.test.ts). They should still be scanned for HTML injection, the innerHTML part
+// of R10. Nothing else needs testing for these files.
 describe('R10 - HTML injection in Vue / Svelte files', () => {
   // KNOWN GAP: agreed, not implemented yet. The JS/TS-only gate skips these files entirely.
   it.fails.each([

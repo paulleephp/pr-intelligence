@@ -1,6 +1,6 @@
 /**
- * useDiffAnchors (D28): each file's GitHub diff anchor, `diff-` and the SHA-256 hex of its path.
- * Empty until hashed, and empty without crypto.subtle.
+ * useDiffAnchors: each file's GitHub diff anchor, `diff-` and the SHA-256 hex of its path. Empty
+ * until hashed, and empty without crypto.subtle.
  */
 import { renderHook, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'

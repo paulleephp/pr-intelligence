@@ -1,9 +1,9 @@
 /**
  * R03 - secrets: what counts as a secret (token values, private key headers) and the one finding
- * per file. Since S8-C12 only a token format is an R03 finding; a well-known name with another
- * value is caught by the name checks "Ask Claude" keeps (findFirstTokenOrNameSecret). Code:
- * lib/diff/secret.ts and lib/diff/constants/secret/rules.ts. The rest of R03 is in
- * rules.R03.*.test.ts; the formats added in S8-C12 in rules.R03.new-formats.test.ts.
+ * per file. Only a token format is an R03 finding; a well-known name with another value is caught
+ * by the name checks "Ask Claude" keeps (findFirstTokenOrNameSecret). Code: lib/diff/secret.ts and
+ * lib/diff/constants/secret/rules.ts. The rest of R03 is in rules.R03.*.test.ts; more token formats
+ * in rules.R03.new-formats.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
@@ -23,8 +23,7 @@ const {
   stripeLive,
 } = MOCK_SECRETS
 
-// S8-C12: R03 runs the token formats only, so a file has at most one R03 finding. Before, each
-// kind of check could add one; S8-C15 dropped the report's empty apiKey, password and ssh slots.
+// R03 runs the token formats only, so a file has at most one R03 finding.
 describe('R03 - one finding per file', () => {
   const report = (patch: string) =>
     getSecretsReport({ hunks: parsePatch(`@@ -1 +1 @@\n${patch}`), filename: 'src/a.ts' })
@@ -110,7 +109,7 @@ describe('R03 - secret formats', () => {
     })
   })
 
-  // P5 (PR #45): `token` isn't a keyword (it would match csrfToken, tokenizer, nextPageToken), so a
+  // `token` isn't a keyword (it would match csrfToken, tokenizer, nextPageToken), so a
   // JWT is found by its value: its header and payload both start with eyJ. It stays critical: the
   // app doesn't decode it to tell a public key, such as a Supabase anon key, from a secret.
   describe('JWTs (P5)', () => {

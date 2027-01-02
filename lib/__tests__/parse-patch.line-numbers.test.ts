@@ -1,6 +1,6 @@
 /**
  * parsePatch: addedLineNumbers, the line number of each added line in the new version of the file
- * (S4-T4). Findings take their `line` from it. Spec: SPRINT4.md "Line numbers and stable IDs on
+ *. Findings take their `line` from it. Spec: SPRINT4.md "Line numbers and stable IDs on
  * findings". The rest of parsePatch is in parse-patch.test.ts.
  */
 import { describe, expect, it } from 'vitest'

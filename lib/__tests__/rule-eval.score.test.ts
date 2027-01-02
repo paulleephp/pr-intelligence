@@ -1,6 +1,6 @@
 /**
- * lib/rule-eval/score.ts: scoreOutcomes (E1, #181). A rule counts once per case: TP when flagged
- * and expected, FP when flagged only, FN when expected only.
+ * lib/rule-eval/score.ts: scoreOutcomes. A rule counts once per case: TP when flagged and expected,
+ * FP when flagged only, FN when expected only.
  */
 import { describe, expect, it } from 'vitest'
 import { scoreOutcomes } from '../rule-eval/score'

@@ -1,8 +1,7 @@
 /**
- * The landing page below the form: the cartoon machines (S6-T9, D6), the sample analysis (S6-T11,
- * D9; the carousel itself: SampleCarousel.test.tsx) and "How it works" on the screen of an old
- * terminal (S6-T10, D8). All three are only there while there's no report to show. What phones
- * leave out is CSS and isn't checked here.
+ * The landing page below the form: the cartoon machines, the sample analysis (the carousel itself:
+ * SampleCarousel.test.tsx) and "How it works" on the screen of an old terminal. All three are only
+ * there while there's no report to show. What phones leave out is CSS and isn't checked here.
  */
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
@@ -115,8 +114,8 @@ describe('landing page', () => {
     expect(follows(sample() as Node, howItWorks() as Node)).toBe(true)
   })
 
-  // S6-T19: the printer is the LCP image, so it doesn't wait for lazy loading. S7.2-T11: the four
-  // that phones hide are lazy, so phones neither preload nor fetch them.
+  // The printer is the LCP image, so it doesn't wait for lazy loading. The four that phones hide
+  // are lazy, so phones neither preload nor fetch them.
   it('loads the printer at once and the four drawings phones hide lazily', () => {
     render(<PRAnalyzer />)
     const loading = Object.fromEntries(

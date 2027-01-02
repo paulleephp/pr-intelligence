@@ -1,7 +1,7 @@
 /**
- * usePromptFetch (S8-C29): the "Ask Claude" prompt is fetched once and kept, a failed fetch is
- * tried again on the next call, and the fetch is aborted when the panel leaves the page.
- * The dialog and buttons that use it: AskPanel.dialog.test.tsx and AskPanel.copy.test.tsx.
+ * usePromptFetch: the "Ask Claude" prompt is fetched once and kept, a failed fetch is tried again
+ * on the next call, and the fetch is aborted when the panel leaves the page. The dialog and buttons
+ * that use it: AskPanel.dialog.test.tsx and AskPanel.copy.test.tsx.
  */
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'

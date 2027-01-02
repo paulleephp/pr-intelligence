@@ -1,9 +1,8 @@
 /**
- * ChangedFilesTable at 640 px and below (P13b, #54; design D1c, #51): a native list, one <li> per
- * changed file in the table's order, with visually hidden labels for status, lines and severity.
- * No file type (S6-T16, D11): the table and "Files by type" show it. Also the path markup of both
- * layouts. jsdom ignores CSS, so the table and the list are
- * both in the DOM; the table itself is tested in ChangedFilesTable.test.tsx.
+ * ChangedFilesTable at 640 px and below: a native list, one <li> per changed file in the table's
+ * order, with visually hidden labels for status, lines and severity. No file type: the table and
+ * "Files by type" show it. Also the path markup of both layouts. happy-dom ignores CSS, so the
+ * table and the list are both in the DOM; the table itself is tested in ChangedFilesTable.test.tsx.
  */
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
@@ -74,7 +73,7 @@ describe('ChangedFilesTable - phone list', () => {
     )
   })
 
-  // S6-T16 (D11): the type stays in the table only.
+  // The type stays in the table only.
   it('leaves the file type out of the list', () => {
     render(<ChangedFilesTable analysis={mixedReport().analysis} />)
 
@@ -93,7 +92,7 @@ describe('ChangedFilesTable - phone list', () => {
     }
   })
 
-  // jsdom ignores CSS, so this checks the Tailwind classes that show one layout at a time.
+  // happy-dom ignores CSS, so this checks the Tailwind classes that show one layout at a time.
   it('shows the table above 640 px and the list at 640 px and below', () => {
     render(<ChangedFilesTable analysis={mixedReport().analysis} />)
 
@@ -150,7 +149,7 @@ describe('ChangedFilesTable - long paths (D1c)', () => {
     expect(cell.style.getPropertyValue('--n')).toBe('')
   })
 
-  // Regression (#49): <wbr> in the table cell let desktop paths wrap. Only the list may break.
+  // Regression: <wbr> in the table cell let desktop paths wrap. Only the list may break.
   it('lets a list path break after each / and keeps the table path on one line', () => {
     render(<ChangedFilesTable analysis={buildAnalysis([FILES.medium])} />)
 

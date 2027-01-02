@@ -1,7 +1,7 @@
 /**
- * "Ask Claude" and review size (S8-C19): size is its own tile, not a finding, so a large PR
- * adds no row to the preview. With nothing flagged it gets a general review (S8-C18). Code:
- * buildAskClaude in lib/llm/ask-claude.ts.
+ * "Ask Claude" and review size: size is its own tile, not a finding, so a large PR adds no row to
+ * the preview. With nothing flagged it gets a general review. Code: buildAskClaude in
+ * lib/llm/ask-claude.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'

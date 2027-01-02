@@ -49,7 +49,7 @@ describe('getModule', () => {
 })
 
 describe('getBlastRadius: modules', () => {
-  // The S4-T1 spot check.
+  // A spot check.
   it('finds four modules, wide, in src/auth, src/db, packages/ui and .github', () => {
     const files = ['src/auth/a.ts', 'src/db/b.ts', 'packages/ui/c.tsx', '.github/workflows/ci.yml']
 

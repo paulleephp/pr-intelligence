@@ -1,9 +1,9 @@
 /**
- * R09 - unsafe navigation: a bare `location = …` (S8-C10). It counts only when its value comes
- * from a source an attacker controls, on the same line or one step back: the value is an
- * identifier that an earlier line of the patch assigns from a source. Code: lib/diff/navigation.ts,
- * ATTACKER_SOURCES in lib/diff/constants/navigation.ts and the patterns in
- * lib/diff/regex/navigation.ts. Prefixed writes: rules.R09.test.ts.
+ * R09 - unsafe navigation: a bare `location = …`. It counts only when its value comes from a source
+ * an attacker controls, on the same line or one step back: the value is an identifier that an
+ * earlier line of the patch assigns from a source. Code: lib/diff/navigation.ts, ATTACKER_SOURCES
+ * in lib/diff/constants/navigation.ts and the patterns in lib/diff/regex/navigation.ts. Prefixed
+ * writes: rules.R09.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { ATTACKER_SOURCES } from '@/lib/diff/constants/navigation'
@@ -92,7 +92,6 @@ describe('R09 - a bare location write, one step back', () => {
     expect(quoted(patch)).toMatch(/^location = t/)
   })
 
-  // banh-mi's review of #289 (f01eae8).
   it('flags a write inside braces and quotes only the write', () => {
     const patch = joinNewLines('+const target = window.name;', '+if (x) { location = target }')
 
@@ -175,7 +174,7 @@ describe('R09 - what a bare location write is not', () => {
     expect(codeRuleIds(patch)).not.toContain('R09')
   })
 
-  // Decided 2026-11-23 and kept by S8-C10: without a source, a bare location is a local variable.
+  // Without a source, a bare location is a local variable.
   it.each(['+location = next;', `+location = "/home" + path;`])(
     'does not flag a bare write without a source: %s',
     (patch) => {

@@ -1,7 +1,7 @@
 /**
- * The "What is blast radius?" help in the summary's Blast radius tile (S7-T7): its own button and
- * popup next to the section's, and a placeholder of the same size in the loading skeleton, so
- * nothing moves when results arrive. The button's behaviour is in BlastRadiusHelp.test.tsx.
+ * The "What is blast radius?" help in the summary's Blast radius tile: its own button and popup
+ * next to the section's, and a placeholder of the same size in the loading skeleton, so nothing
+ * moves when results arrive. The button's behaviour is in BlastRadiusHelp.test.tsx.
  */
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'

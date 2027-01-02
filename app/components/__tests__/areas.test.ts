@@ -38,8 +38,7 @@ const MAPPING: [RiskRuleId, string, string, ChangedFile][] = [
   ['R08', 'security', 'Security', file('src/security/policy.ts')],
 ]
 
-// R02, R03, R06, R07, R09 and R10 have no area yet. Their mapping was taken back out on
-// 2026-11-24 until the orchestrator settles the wording and scope, so they have no rows here.
+// R02, R03, R06, R07, R09 and R10 have no area yet, so they have no rows here.
 describe('buildAffectedAreas', () => {
   it.each(MAPPING)('maps %s to %s', (ruleId, area, label, changed) => {
     expect(ruleIdsOf([changed])).toContain(ruleId)
@@ -111,8 +110,8 @@ describe('buildAffectedAreas', () => {
     ])
   })
 
-  // No area has two rules with different severities since R003/R004 were retired (S7-T22), so the
-  // engine can't produce this. The lower finding is added by hand.
+  // No area has two rules with different severities, so the engine can't produce this. The lower
+  // finding is added by hand.
   it.each(['before', 'after'])(
     'keeps the highest severity when a lower finding in the same area comes %s it',
     (position) => {
@@ -123,7 +122,7 @@ describe('buildAffectedAreas', () => {
         filename: UNSCANNED.deletedSecurity.filename,
         message: 'Made-up lower finding',
       }
-      // R08 gives low since S7-T25, so the engine's finding is raised to medium to stay higher.
+      // R08 gives low, so the engine's finding is raised to medium to stay higher.
       const findings = analysis.analysis.aggregate.findings.map((f) => ({
         ...f,
         severity: 'medium' as const,
@@ -184,9 +183,7 @@ describe('buildAffectedAreas', () => {
     expect(areasOf(files)).toEqual([])
   })
 
-  // P19 (user, 2026-12-03): the CI/CD and Infrastructure areas went with R006 and R011. S7-T22
-  // (user, 2026-12-11): Database and Configuration went with R003, R004 and R009, and non-JS/TS
-  // files get no finding, so no area, even in an auth or security folder.
+  // Non-JS/TS files get no finding, so no area, even in an auth or security folder.
   it.each<[string, Partial<ChangedFile>]>([
     ['.github/workflows/ci.yml', {}],
     ['docker-compose.yml', {}],

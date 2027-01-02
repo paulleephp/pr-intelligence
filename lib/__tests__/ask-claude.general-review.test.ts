@@ -1,7 +1,7 @@
 /**
- * "Ask Claude" with no finding that can be sent (S8-C18; the user, 2026-12-30): a general review
- * of the PR's JS/TS patches, whole, without tests, config or anything that may hold a secret. The
- * size limit: ask-claude.general-review-limit.test.ts. Code: lib/llm/general-review.ts.
+ * "Ask Claude" with no finding that can be sent: a general review of the PR's JS/TS patches, whole,
+ * without tests, config or anything that may hold a secret. The size limit:
+ * ask-claude.general-review-limit.test.ts. Code: lib/llm/general-review.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { promptVersionOf, toPreview } from '@/lib/llm/ask-claude'

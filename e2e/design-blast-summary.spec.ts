@@ -1,8 +1,8 @@
-// D23 (#200): the "Summary" sub-heading in Blast radius, checked in the design prototypes
-// (design/*.html, opened as files). At 1280 px "Summary" and "Affected areas" share a line and a
-// style; at 375 px "Summary" sits above the rows and "Affected areas" below them. The loading
-// skeleton puts both sub-headings where the results pages do, and label-style headings show at
-// normal weight. How the pages look is still the user's call.
+// The "Summary" sub-heading in Blast radius, checked in the design prototypes (design/*.html,
+// opened as files). At 1280 px "Summary" and "Affected areas" share a line and a style; at 375 px
+// "Summary" sits above the rows and "Affected areas" below them. The loading skeleton puts both
+// sub-headings where the results pages do, and label-style headings show at normal weight. How the
+// pages look is still the user's call.
 import { pathToFileURL } from 'node:url'
 import { expect, type Locator, type Page, test } from '@playwright/test'
 

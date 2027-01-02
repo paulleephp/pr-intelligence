@@ -1,4 +1,4 @@
-// Helpers for the general review's tests (S8-C18): reading the request back out of its prompt.
+// Helpers for the general review's tests: reading the request back out of its prompt.
 import type { AskClaude, NotIncludedFile } from '@/lib/types/llm/ask-claude'
 import type { GeneralReviewRequest } from '@/lib/types/llm/message'
 import { promptOf } from './ask-claude'

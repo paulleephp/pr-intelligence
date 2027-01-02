@@ -1,5 +1,5 @@
 /**
- * Header: the logo and the link to the project (S6-T3); the mark and name link home (S7.2-T10, D26).
+ * Header: the logo and the link to the project; the mark and name link home.
  */
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
@@ -20,7 +20,7 @@ describe('Header', () => {
     expect(screen.getByText('PR Intelligence')).toBeInTheDocument()
   })
 
-  // User, 2026-12-04: "we don't really have a dashboard", so its link went. D26 adds the home link.
+  // There's no dashboard, so no link to one; the mark and the name link home.
   it('has two links: home, then the project on GitHub', () => {
     render(<Header />)
 
@@ -30,7 +30,7 @@ describe('Header', () => {
     ])
   })
 
-  // D26: one link for the mark and the name, named by the name; the mark adds nothing to it.
+  // One link for the mark and the name, named by the name; the mark adds nothing to it.
   it('links the mark and the name home, named "PR Intelligence"', () => {
     render(<Header />)
     const home = screen.getByRole('link', { name: 'PR Intelligence' })

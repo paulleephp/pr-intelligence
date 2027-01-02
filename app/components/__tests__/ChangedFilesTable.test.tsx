@@ -4,8 +4,8 @@ import { NOT_SCANNED_HINT } from '../_lib/file-display'
 import { ChangedFilesTable } from '../ChangedFilesTable'
 import { buildAnalysis, FILES, mixedReport, UNSCANNED } from './report-fixtures'
 
-// jsdom ignores CSS, so the phone list is in the DOM too and each path appears twice (P13b, #54).
-// These tests read the desktop table; the list is in ChangedFilesTable.list.test.tsx.
+// happy-dom ignores CSS, so the phone list is in the DOM too and each path appears twice. These
+// tests read the desktop table; the list is in ChangedFilesTable.list.test.tsx.
 const bodyRows = () => within(screen.getByRole('table')).getAllByRole('row').slice(1) // drop header row
 const cells = (row: HTMLElement) =>
   within(row)
@@ -63,7 +63,7 @@ describe('ChangedFilesTable', () => {
     expect(cells(readme)).toEqual(['docs/example.ts', 'Docs', 'added', '+2 −1', 'None'])
   })
 
-  // The list shows the whole path, so only the table's File cell has a title (P13b, #54).
+  // The list shows the whole path, so only the table's File cell has a title.
   it("shows the full path as a tooltip on the table's File cell only", () => {
     render(<ChangedFilesTable analysis={mixedReport().analysis} />)
     const path = 'src/users/password.ts'
@@ -83,7 +83,6 @@ describe('ChangedFilesTable', () => {
     it.each([
       ['binary', UNSCANNED.binary, 'Binary file'],
       ['no-patch', UNSCANNED.noPatch, 'No diff available'],
-      // A placeholder label until D19/S7-T24 settle the copy.
       ['not-js-ts', UNSCANNED.notJsTs, 'Not JS or TS'],
     ])("shows 'Not scanned' with the %s reason as a tooltip", (_, file, reason) => {
       render(<ChangedFilesTable analysis={buildAnalysis([file, FILES.clean])} />)
@@ -118,8 +117,7 @@ describe('ChangedFilesTable', () => {
       expect(cells(rowFor('src/security/legacy.ts')).at(-1)).toContain('Low')
     })
 
-    // R018 was retired in S7-T22: a script whose only change is its mode has no finding now. It's on
-    // the files-to-review list instead.
+    // A script whose only change is its mode has no finding. It's on the files-to-review list.
     it("shows 'Not scanned', with no severity, for a script whose only change is its mode", () => {
       const chmod = {
         ...UNSCANNED.unchanged,

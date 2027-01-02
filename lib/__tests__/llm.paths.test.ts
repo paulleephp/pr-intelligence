@@ -1,7 +1,7 @@
 /**
- * lib/llm/paths.ts (S7-T1): which files "Ask Claude" may send. JS/TS code only, never tests or
- * fixtures, `.env*`, tool config or migration files. Schema files may go (user, 2026-12-28).
- * Which files are test code or tool config: file-kind.test.ts.
+ * lib/llm/paths.ts: which files "Ask Claude" may send. JS/TS code only, never tests or fixtures,
+ * `.env*`, tool config or migration files. Schema files may go. Which files are test code or tool
+ * config: file-kind.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { isEnvConfigOrMigration, isSendableFile } from '@/lib/llm/paths'
@@ -12,7 +12,7 @@ describe('isSendableFile', () => {
     ['src/App.tsx', true],
     ['lib/a.mjs', true],
     ['src/config.ts', true],
-    ['src/app.config.ts', true], // no known tool's config (S8-C25)
+    ['src/app.config.ts', true], // no known tool's config
     ['src/rc-slider.tsx', true],
     ['src/db/schema.ts', true],
     ['README.md', false],
@@ -39,7 +39,7 @@ describe('isEnvConfigOrMigration', () => {
     '.npmrc',
     'tailwind.config.ts',
     '.prettierrc.js',
-    '.envrc.ts', // an rc file with an extension (S8-C25)
+    '.envrc.ts', // an rc file with an extension
   ])('matches %s', (filename) => {
     expect(isEnvConfigOrMigration(filename)).toBe(true)
   })

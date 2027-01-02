@@ -1,7 +1,6 @@
 /**
- * BlastRadiusDetails: the "Largest file" row between Modules and Tests (D20, S7-T26 UI, #166): the
- * JS/TS file with the most counted lines, its count and its level. With no lines to count, a
- * sentence and no level.
+ * BlastRadiusDetails: the "Largest file" row between Modules and Tests: the JS/TS file with the
+ * most counted lines, its count and its level. With no lines to count, a sentence and no level.
  */
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
@@ -36,7 +35,7 @@ describe('BlastRadiusDetails largest file', () => {
     ).toBeInTheDocument()
   })
 
-  // #183, user's check: at 375 px the file name was split mid-word. It may break only after a "/".
+  // At 375 px the file name was split mid-word. It may break only after a "/".
   it('lets the path break only after a "/"', () => {
     renderDetails({
       largestFile: { filename: 'app/(auth)/login/[id]/page.tsx', lines: 12, level: 'contained' },

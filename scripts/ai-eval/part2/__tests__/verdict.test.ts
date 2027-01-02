@@ -1,7 +1,7 @@
 /**
- * scripts/ai-eval/part2/verdict.ts parseAnswers (S7.2-T19): Claude answers a PR's findings as
- * JSON, one verdict and explanation per id. A finding without a usable entry is invalid on its
- * own; an answer that isn't JSON of that shape makes every finding of the PR invalid.
+ * scripts/ai-eval/part2/verdict.ts parseAnswers: Claude answers a PR's findings as JSON, one
+ * verdict and explanation per id. A finding without a usable entry is invalid on its own; an answer
+ * that isn't JSON of that shape makes every finding of the PR invalid.
  */
 import { describe, expect, it } from 'vitest'
 import { VERDICTS } from '../types'

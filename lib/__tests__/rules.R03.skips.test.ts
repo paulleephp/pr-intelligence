@@ -1,9 +1,8 @@
 /**
  * R03 - secrets: what the checks deliberately skip. Lines with a low-risk word (LOW_RISK_LINE:
  * test, mock, demo, example, todo, fixme) outside a trailing comment: a filter of the name checks,
- * which since S8-C12 serve only "Ask Claude"'s scan (findFirstTokenOrNameSecret); token formats
- * ignore it. And R03 in test paths. Code: lib/diff/secret.ts. The rest of R03 is in
- * rules.R03.*.test.ts.
+ * which serve only "Ask Claude"'s scan (findFirstTokenOrNameSecret); token formats ignore it. And
+ * R03 in test paths. Code: lib/diff/secret.ts. The rest of R03 is in rules.R03.*.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import {
@@ -69,10 +68,9 @@ describe('R03 - low-risk filter and trailing comments', () => {
   })
 })
 
-// Decisions: fixture folders (fixture/ or fixtures/, anywhere) count as test paths (2026-11-22).
-// In a test path only the value rules run, which know a secret by its format: a dummy under a
-// secret-sounding name is skipped, a real token format is reported (the user, 2026-12-25,
-// S7.2-T24). The value rules there: rules.R03.test-paths.test.ts.
+// Decisions: fixture folders (fixture/ or fixtures/, anywhere) count as test paths. In a test path
+// only the value rules run, which know a secret by its format: a dummy under a secret-sounding name
+// is skipped, a real token format is reported. The value rules there: rules.R03.test-paths.test.ts.
 const TEST_PATHS = [
   'src/__tests__/client.test.ts',
   'test/fixtures.ts',
@@ -100,15 +98,13 @@ describe('R03 - test paths', () => {
     },
   )
 
-  // S8-C12: a name is no R03 finding anywhere; "Ask Claude" still holds the line back.
+  // A name is no R03 finding anywhere; "Ask Claude" still holds the line back.
   it(`doesn't report the same 'test fixture' line outside a test path either`, () => {
     const line = `client_secret = "abcd1234" // test fixture`
 
     expect(getSecretFindings(line, 'src/config.ts')).toEqual([])
     expect(getSecretsOutsideComments(line, 'src/config.ts')).toHaveLength(1)
   })
-
-  // Fixtures also count as tests for file type and R05 (shared TEST_PATHS): see rules.R05.test.ts.
 
   it.each([
     'src/latest/config.ts',

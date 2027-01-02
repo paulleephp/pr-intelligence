@@ -1,8 +1,8 @@
 /**
- * lib/diff/util/finding-id.ts (S4-T4): addLineNumber puts a line on a finding, buildFindingId and
+ * lib/diff/util/finding-id.ts: addLineNumber puts a line on a finding, buildFindingId and
  * withFindingId give it an id: <ruleId>:<filename>:<line>, or <ruleId>:<filename> without a line.
- * buildFindingId lives in lib/shared/finding-id.ts, for the frontend too (S8-C6).
- * How the engine uses them is in findings.lines.test.ts and findings.ids.test.ts.
+ * buildFindingId lives in lib/shared/finding-id.ts, for the frontend too. How the engine uses them
+ * is in findings.lines.test.ts and findings.ids.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { addLineNumber, withFindingId } from '@/lib/diff/util/finding-id'

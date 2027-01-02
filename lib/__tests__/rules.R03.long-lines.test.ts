@@ -1,11 +1,11 @@
 /**
- * R03 - long lines (P5, PR #45): every secret check reads only the first 300 characters of each
- * added line, so a secret that starts after character 300 isn't found (docs/KNOWN-LIMITATIONS.md).
- * A quoted value ends at its closing quote or at the end of the cut line. Code: lib/diff/secret.ts,
+ * R03 - long lines: every secret check reads only the first 300 characters of each added line, so a
+ * secret that starts after character 300 isn't found (docs/KNOWN-LIMITATIONS.md). A quoted value
+ * ends at its closing quote or at the end of the cut line. Code: lib/diff/secret.ts,
  * lib/diff/constants/secret/line-filters.ts (the 300-character cut) and literals.ts (quoted
- * values). The rest of R03 is in rules.R03.*.test.ts. Since S8-C12 a name gives no R03 finding:
- * these checks serve only "Ask Claude"'s scan, so the tests here run them through
- * findFirstTokenOrNameSecret (getSecretsOutsideComments). "flags" means that scan finds it.
+ * values). The rest of R03 is in rules.R03.*.test.ts. A name gives no R03 finding: these checks
+ * serve only "Ask Claude"'s scan, so the tests here run them through findFirstTokenOrNameSecret
+ * (getSecretsOutsideComments). "flags" means that scan finds it.
  */
 import { describe, expect, it } from 'vitest'
 import { findFirstTokenOrNameSecret, getSecretsReport } from '@/lib/diff/secret'
@@ -33,8 +33,8 @@ const passwordEndingAt = (length: number) => {
 }
 
 describe('R03 - long lines (P5)', () => {
-  // Regression (P5): the *_secret name rules backtracked quadratically on long dotted lines, about
-  // 2 minutes for one 100 KB line. The bound is loose so a slow CI runner doesn't fail it. The time
+  // Regression: the *_secret name rules backtracked quadratically on long dotted lines, about 2
+  // minutes for one 100 KB line. The bound is loose so a slow CI runner doesn't fail it. The time
   // is checked after each scan, so a regression fails on the first slow line.
   it('scans 8 KB and 100 KB lines of a.a.a… and password.password.… in under 1 s in total', () => {
     const lines = [8_000, 100_000].flatMap((size) =>
@@ -42,7 +42,7 @@ describe('R03 - long lines (P5)', () => {
     )
     const start = performance.now()
 
-    // The name rules run only in "Ask Claude"'s scan since S8-C12 (findFirstTokenOrNameSecret).
+    // The name rules run only in "Ask Claude"'s scan (findFirstTokenOrNameSecret).
     for (const line of lines) {
       const hunks = parsePatch(`@@ -0,0 +1 @@\n+${line}`)
       getSecretsReport({ hunks, filename: 'src/a.ts' })
@@ -100,8 +100,8 @@ describe('R03 - long lines (P5)', () => {
   })
 })
 
-// Decided in P5 (user): a cut value has no closing quote, so a quoted value may also end at the end
-// of the line. The 4-character minimum stays.
+// A cut value has no closing quote, so a quoted value may also end at the end of the line. The
+// 4-character minimum stays.
 describe('R03 - a quoted value may end at the end of the line (P5)', () => {
   // Accepted by the user ("human review finds it easily"): e.g. the first line of a multi-line
   // template literal.

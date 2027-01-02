@@ -13,7 +13,7 @@ const aggregateOf = (files: Parameters<typeof buildAnalysis>[0]) =>
   buildAnalysis(files).analysis.aggregate
 
 describe('RiskIndicator', () => {
-  // D3: the wording is from design/analysis-empty.html.
+  // The wording is from design/analysis-empty.html.
   describe('with no findings', () => {
     const clean = aggregateOf([FILES.clean])
 
@@ -28,7 +28,7 @@ describe('RiskIndicator', () => {
       ).toBeInTheDocument()
     })
 
-    // D19: the reasons with their counts, largest first.
+    // The reasons with their counts, largest first.
     it.each([
       [unscannedOf('binary'), "1 file wasn't scanned (1 binary)."],
       [

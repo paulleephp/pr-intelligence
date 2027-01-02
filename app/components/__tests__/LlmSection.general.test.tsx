@@ -1,7 +1,7 @@
 /**
- * "AI assessment" for a general review (S8-C18; the user's wording, 2026-12-30): one line on what
- * Claude gets in place of the "Will be sent" list, the files left out behind one line per reason,
- * and the panel as for findings. The lines themselves: llm-general.test.ts.
+ * "AI assessment" for a general review, in the user's wording: one line on what Claude gets in
+ * place of the "Will be sent" list, the files left out behind one line per reason, and the panel as
+ * for findings. The lines themselves: llm-general.test.ts.
  */
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'

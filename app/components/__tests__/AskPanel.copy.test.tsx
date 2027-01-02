@@ -1,6 +1,6 @@
 /**
- * "Ask Claude" (S7-T4, D18, D25; S8-C17): "Copy for Claude" and "Download prompt" below the
- * button, which copy or save the prompt without opening Claude. The dialog and the link: AskPanel.dialog.test.tsx.
+ * "Ask Claude": "Copy for Claude" and "Download prompt" below the button, which copy or save the
+ * prompt without opening Claude. The dialog and the link: AskPanel.dialog.test.tsx.
  */
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

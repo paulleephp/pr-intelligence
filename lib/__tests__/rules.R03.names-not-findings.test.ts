@@ -1,8 +1,8 @@
 /**
- * R03 - token formats only (S8-C12; the user, 2026-12-29; DESIGN-DECISIONS "R03 findings come
- * from token formats only"). The secret-sounding-name checks gave most of R03's false alarms, so
- * they no longer give a finding, in any file. "Ask Claude" keeps them: hasAnySecret still holds
- * such a line back, so nothing more reaches Claude.
+ * R03 - token formats only (docs/DESIGN-DECISIONS.md, "R03 findings come from token formats only").
+ * The secret-sounding-name checks gave most of R03's false alarms, so they no longer give a
+ * finding, in any file. "Ask Claude" keeps them: hasAnySecret still holds such a line back, so
+ * nothing more reaches Claude.
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'

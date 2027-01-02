@@ -1,9 +1,9 @@
 /**
- * R01 - authentication files modified (path rule, AUTH_PATHS in lib/diff/regex/paths.ts).
- * An auth word must start a path segment, a route group or a camelCase word, and end at "/",
- * ".", "_", "-", ")", a digit, a camelCase capital or the end of the path, so "auth/" and
- * "login.tsx" match but "author/" doesn't. Matching ignores case. Route groups, camelCase
- * mid-name and sign-in/sign-up (S7-T39): rules.R01.mid-name.test.ts.
+ * R01 - authentication files modified (path rule, AUTH_PATHS in lib/diff/regex/paths.ts). An auth
+ * word must start a path segment, a route group or a camelCase word, and end at "/", ".", "_", "-",
+ * ")", a digit, a camelCase capital or the end of the path, so "auth/" and "login.tsx" match but
+ * "author/" doesn't. Matching ignores case. Route groups, camelCase mid-name and sign-in/sign-up:
+ * rules.R01.mid-name.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { getCategoryReport } from '@/lib/diff/categorize'
@@ -85,7 +85,7 @@ describe('R01 - authentication files modified', () => {
     expect(pathRuleIds('src/auth/legacy.ts', 'removed')).toEqual(['R01'])
   })
 
-  // Non-JS/TS files get no R01 (S7-T22): rules.js-ts-scope.test.ts.
+  // Non-JS/TS files get no R01: rules.js-ts-scope.test.ts.
   it("reaches the PR's findings through analyzeDiff", () => {
     const { aggregate } = analyzeDiff([file({ filename: 'config/sso/saml.ts' })])
 
@@ -96,11 +96,10 @@ describe('R01 - authentication files modified', () => {
   })
 })
 
-// Decided 2026-11-25 (SPRINT4.md "Rule matching gaps", S4-T9): a digit after the keyword also
-// ends it, and so does an uppercase letter that follows a lowercase one (camelCase, PR #29).
-// A lowercase letter doesn't.
+// A digit after the keyword also ends it, and so does an uppercase letter that follows a lowercase
+// one (camelCase). A lowercase letter doesn't.
 describe('R01 - keyword boundaries (S4-T9)', () => {
-  // Regression (S4-T9, PR #29): not flagged while paths were lowercased before matching.
+  // Regression: not flagged while paths were lowercased before matching.
   it.each([
     'src/AuthProvider.tsx',
     'src/components/LoginForm.tsx',
@@ -124,7 +123,7 @@ describe('R01 - keyword boundaries (S4-T9)', () => {
     expect(ruleIds(filename, 'modified')).not.toContain('R01')
   })
 
-  // Decided in PR #29: only camelCase splits a word, so all-caps names aren't split.
+  // Only camelCase splits a word, so all-caps names aren't split.
   it.each(['AUTHORS', 'AUTHORS.md'])(
     "doesn't flag %s, where uppercase follows uppercase",
     (filename) => {
@@ -132,9 +131,9 @@ describe('R01 - keyword boundaries (S4-T9)', () => {
     },
   )
 
-  // Known limitations (KNOWN-LIMITATIONS, PR #29): an acronym followed by a word isn't split, and
+  // Known limitations (docs/KNOWN-LIMITATIONS.md): an acronym followed by a word isn't split, and
   // the keyword is "access-control", not "AccessControl". A keyword mid-name (useAuth.ts) is
-  // flagged since S7-T39: rules.R01.mid-name.test.ts.
+  // flagged: rules.R01.mid-name.test.ts.
   it.each(['src/SSOConfig.ts', 'src/AccessControl.ts'])(
     "doesn't flag %s (known limitation)",
     (filename) => {

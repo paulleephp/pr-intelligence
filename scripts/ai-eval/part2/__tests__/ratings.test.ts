@@ -1,6 +1,6 @@
 /**
- * scripts/ai-eval/part2/ratings.ts (S7.2-T13): exportRatings needs the experiment file that
- * upload-cli.mts writes and run-cli.mts deletes when it writes new answers.
+ * scripts/ai-eval/part2/ratings.ts: exportRatings needs the experiment file that upload-cli.mts
+ * writes and run-cli.mts deletes when it writes new answers.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { exportRatings } from '../ratings'

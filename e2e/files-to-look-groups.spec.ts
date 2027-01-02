@@ -1,6 +1,6 @@
-// Journey 2 (S7-T34): a PR with many files to look at; open and close a group with the mouse
-// and with the keyboard. Fixture #13: 14 files, so the card groups them. Group order, counts and
-// tags are in the component tests (FilesToLookAt.test.tsx, files-to-look.test.ts).
+// A PR with many files to look at; open and close a group with the mouse and with the keyboard.
+// Fixture #13: 14 files, so the card groups them. Group order, counts and tags are in the component
+// tests (FilesToLookAt.test.tsx, files-to-look.test.ts).
 import { expect, type Page, test } from '@playwright/test'
 import { analyze, filesToLookAt, fixturePr } from './helpers'
 

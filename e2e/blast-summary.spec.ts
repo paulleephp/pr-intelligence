@@ -1,7 +1,7 @@
-// S7-T40 (D23): the "Summary" sub-heading in Blast radius, on the real report for fixture #1.
-// From 1024 px "Summary" and "Affected areas" share a line; below that, "Summary" sits above the
-// rows and "Affected areas" below them. The design prototypes are checked in
-// design-blast-summary.spec.ts. Whether the skeleton-to-results swap jumps is still the user's call.
+// The "Summary" sub-heading in Blast radius, on the real report for fixture #1. From 1024 px
+// "Summary" and "Affected areas" share a line; below that, "Summary" sits above the rows and
+// "Affected areas" below them. The design prototypes are checked in design-blast-summary.spec.ts.
+// Whether the skeleton-to-results swap jumps is still the user's call.
 import { expect, type Page, test } from '@playwright/test'
 import { analyze, blastRadius, fixturePr } from './helpers'
 

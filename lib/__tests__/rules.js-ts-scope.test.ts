@@ -1,6 +1,6 @@
 /**
- * Code-pattern rules (R02, R06, R07, R09, R10, R11–R17), and since S7-T22 every rule, only
- * run on JS/TS files (JS_TS_FILE_PATTERN).
+ * Code-pattern rules (R02, R06, R07, R09, R10, R11–R17), and every other rule, only run on JS/TS
+ * files (JS_TS_FILE_PATTERN).
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
@@ -10,8 +10,8 @@ import { analyzedRuleIds, file, MOCK_SECRETS } from './fixtures/rules'
 
 const { awsAccessKey, awsSecret, ghp, jwt, privateKey, stripeLive } = MOCK_SECRETS
 
-// Scope decision (2026-11-22): the code-pattern rules are written for JS/TS syntax, so analyzeDiff
-// only runs them on JS/TS files. The gate is in analyzeDiff, so these go through it.
+// Scope decision: the code-pattern rules are written for JS/TS syntax, so analyzeDiff only runs
+// them on JS/TS files. The gate is in analyzeDiff, so these go through it.
 describe('code-pattern rules run on JS/TS files only', () => {
   const CODE_PATTERN_RULES = [
     'R02',
@@ -81,9 +81,8 @@ describe('code-pattern rules run on JS/TS files only', () => {
   })
 })
 
-// S7-T22 (user, 2026-12-11): every rule is JS/TS only. Other files get no finding at all and are
-// listed as not scanned, with the reason not-js-ts; some go on the files-to-review list
-// (files-to-review.test.ts).
+// Every rule is JS/TS only. Other files get no finding at all and are listed as not scanned, with
+// the reason not-js-ts; some go on the files-to-review list (files-to-review.test.ts).
 describe('every rule runs on JS/TS files only (S7-T22)', () => {
   const analysisOf = (
     filename: string,
@@ -104,7 +103,7 @@ describe('every rule runs on JS/TS files only (S7-T22)', () => {
     expect(analysisOf(filename, '+x', status).aggregate.findings).toEqual([])
   })
 
-  // R03 lines that were flagged before S7-T22.
+  // R03 lines outside JS/TS.
   it.each([
     ['.env', 'DB_PASSWORD=supersecret'],
     ['.env.production', `AWS_SECRET_ACCESS_KEY=${awsSecret}`],

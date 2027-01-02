@@ -1,8 +1,8 @@
 /**
  * GET /api/pr/analysis response: prAnalysisResponseSchema (lib/schemas/pr-analysis.ts), which
  * app/components/_lib/api.ts validates the response with. Rules carried over from the old
- * hand-written guards (lib/api-guards.ts, replaced 2026-11-23) are marked "(guard rule)". How a
- * failed parse reaches the UI is in api.test.ts. The analysis, filesToReview and aggregate fields:
+ * hand-written guards are marked "(guard rule)". How a failed parse reaches the UI is in
+ * api.test.ts. The analysis, filesToReview and aggregate fields:
  * schemas.pr-analysis.analysis.test.ts.
  */
 import { describe, expect, it, vi } from 'vitest'
@@ -103,7 +103,7 @@ describe('prAnalysisResponseSchema', () => {
       expect(prAnalysisResponseSchema.safeParse(withChangedFile(overrides)).success).toBe(false)
     })
 
-    // S7.2-T6: the response carries no diffs, so a stray patch is dropped, not passed on.
+    // The response carries no diffs, so a stray patch is dropped, not passed on.
     it('drops a patch from a changed file', () => {
       const [file] = prAnalysisResponseSchema.parse(withChangedFile({ patch: '+a' })).changedFiles
 

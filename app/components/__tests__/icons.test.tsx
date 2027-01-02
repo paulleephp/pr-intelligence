@@ -1,7 +1,7 @@
 /**
- * Icons (P16, #59): each drawing is a file in public/images/icons/ (STYLEGUIDE "Public Assets"),
- * shown as a CSS mask over bg-current so it keeps the parent's text color. No component draws
- * inline SVG. Where they're used: BlastRadius.test-signal.test.tsx.
+ * Icons: each drawing is a file in public/images/icons/ (STYLEGUIDE "Public Assets"), shown as a
+ * CSS mask over bg-current so it keeps the parent's text color. No component draws inline SVG.
+ * Where they're used: BlastRadius.test-signal.test.tsx.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -32,9 +32,9 @@ describe.each(ICONS)('%s', (_, Icon, src) => {
     expect(icon.style.maskSize).toBe('contain')
   })
 
-  // display is an inline style, so a caller's `inline` class can't drop the size.
-  // Regression (#59 review): a <span> sits on the text baseline, about 4 px above the middle of the
-  // text; the old <svg> got vertical-align: middle from Tailwind's base styles.
+  // display is an inline style, so a caller's `inline` class can't drop the size. Regression: a
+  // <span> sits on the text baseline, about 4 px above the middle of the text; the old <svg> got
+  // vertical-align: middle from Tailwind's base styles.
   it("keeps the caller's classes, stays inline-block and is aligned to the middle", () => {
     const icon = renderIcon('inline h-4 w-4 animate-spin')
 
@@ -51,8 +51,8 @@ describe.each(ICONS)('%s', (_, Icon, src) => {
   })
 })
 
-// P16 acceptance (user, 2026-12-02): graphic assets are separate files in the app too.
-// Regression: comment lines are skipped. MaskIcon's comment names "<svg>" and used to fail this.
+// Graphic assets are separate files in the app too. Regression: comment lines are skipped.
+// MaskIcon's comment names "<svg>" and used to fail this.
 const drawsSvg = (source: string) =>
   source.split('\n').some((line) => !/^\s*(\/\/|\/?\*)/.test(line) && /<svg(?:[\s>/]|$)/.test(line))
 
@@ -69,7 +69,7 @@ it.each([
   ['a comment naming <svg>', '// what Tailwind gives an <svg>.\n * an <svg> here\n', false],
   ['an inline <svg> element', '  return <svg viewBox="0 0 16 16">\n', true],
   ['an <svg> on its own line', '    <svg>\n', true],
-  // Regression (#63 review): Biome puts each attribute on its own line, leaving `<svg` at the end.
+  // Regression: Biome puts each attribute on its own line, leaving `<svg` at the end.
   ['an <svg> whose attributes wrap', '  <svg\n    viewBox="0 0 16 16"\n', true],
 ])('the inline-<svg> check gets %s right', (_, source, expected) => {
   expect(drawsSvg(source)).toBe(expected)

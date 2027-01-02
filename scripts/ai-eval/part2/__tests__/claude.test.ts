@@ -1,7 +1,7 @@
 /**
- * scripts/ai-eval/part2/claude.ts (S7.2-T13): one `claude -p` call per PR since S7.2-T19. The
- * child process is faked, so no call is made: it answers with Claude Code's `--output-format json`
- * result, whose text is Claude's JSON answer for the PR's findings.
+ * scripts/ai-eval/part2/claude.ts: one `claude -p` call per PR. The child process is faked, so no
+ * call is made: it answers with Claude Code's `--output-format json` result, whose text is Claude's
+ * JSON answer for the PR's findings.
  */
 import { EventEmitter } from 'node:events'
 import { tmpdir } from 'node:os'

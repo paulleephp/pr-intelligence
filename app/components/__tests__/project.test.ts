@@ -1,6 +1,6 @@
 /**
- * app/components/_lib/project.ts (S7-T9): what Project info shows, with the fields GitHub has no
- * value for left out.
+ * app/components/_lib/project.ts: what Project info shows, with the fields GitHub has no value for
+ * left out.
  */
 import { describe, expect, it } from 'vitest'
 import { mappedRelease, mappedRepository } from '@/lib/__tests__/fixtures/github-repository'

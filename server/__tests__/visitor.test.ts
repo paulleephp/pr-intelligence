@@ -1,6 +1,6 @@
 /**
- * getVisitorKey (S6-T12, #91): what a visitor is counted by, from the X-Forwarded-For header that
- * Caddy sets. Two requests with the same key share one limit.
+ * getVisitorKey: what a visitor is counted by, from the X-Forwarded-For header that Caddy sets. Two
+ * requests with the same key share one limit.
  */
 import { describe, expect, it } from 'vitest'
 import { getVisitorKey } from '@/server/lib/visitor'

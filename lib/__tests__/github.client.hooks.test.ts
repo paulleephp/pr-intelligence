@@ -1,6 +1,6 @@
 /**
- * lib/github/client.ts (S7-T20): Octokit hooks that pass every GitHub response's headers, from
- * successes and errors alike, to recordGitHubBudget. The budget itself: github.budget.test.ts.
+ * lib/github/client.ts: Octokit hooks that pass every GitHub response's headers, from successes and
+ * errors alike, to recordGitHubBudget. The budget itself: github.budget.test.ts.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 

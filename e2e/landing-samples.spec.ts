@@ -1,6 +1,5 @@
-// Journey 3 (S7-T34): on the landing page, pick a sample with its dot and see its results.
-// The samples' counts are in the unit and component tests (samples.test.ts,
-// SampleCarousel.test.tsx).
+// Journey 3: on the landing page, pick a sample with its dot and see its results. The samples'
+// counts are in the unit and component tests (samples.test.ts, SampleCarousel.test.tsx).
 import { expect, test } from '@playwright/test'
 
 test('a sample opens from its dot and shows its results', async ({ page }) => {

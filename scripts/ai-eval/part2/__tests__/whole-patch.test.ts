@@ -1,8 +1,7 @@
 /**
- * scripts/ai-eval/part2/whole-patch.ts through toPrBatches (the user, 2026-12-24): a PR whose
- * listed JS/TS patches add up to at most the limit sends every file's whole patch instead of
- * snippets, the findings' files with the "[id]" gutter; a bigger PR or a possible secret keeps
- * the snippets.
+ * scripts/ai-eval/part2/whole-patch.ts through toPrBatches: a PR whose listed JS/TS patches add up
+ * to at most the limit sends every file's whole patch instead of snippets, the findings' files with
+ * the "[id]" gutter; a bigger PR or a possible secret keeps the snippets.
  */
 import { describe, expect, it } from 'vitest'
 import { excerptOf } from '@/lib/llm/snippet'

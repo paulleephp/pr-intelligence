@@ -1,7 +1,7 @@
 /**
- * R16 - auth check may fail open (S8-C2; high, the user, 2026-12-26): a catch that returns true,
- * calls next() or is empty, in a file whose patch has an R02 auth check on any line. One finding
- * per file. Code: findFailOpenCatch in lib/diff/fail-open.ts, regexes in lib/diff/regex/fail-open.ts.
+ * R16 - auth check may fail open (high): a catch that returns true, calls next() or is empty, in a
+ * file whose patch has an R02 auth check on any line. One finding per file. Code: findFailOpenCatch
+ * in lib/diff/fail-open.ts, regexes in lib/diff/regex/fail-open.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
@@ -71,7 +71,7 @@ describe('R16 - the auth check gate', () => {
   })
 })
 
-// A JWT verify call opens the gate too (the user, 2026-12-26); R02's own list is unchanged.
+// A JWT verify call opens the gate too; R02's own list is unchanged.
 describe('R16 - a JWT verify call opens the gate', () => {
   it.each([
     'try { req.user = jwt.verify(token, secret) } catch { next() }',

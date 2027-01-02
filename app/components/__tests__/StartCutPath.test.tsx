@@ -1,8 +1,8 @@
 /**
- * app/components/report/StartCutPath.tsx (S7-T37): a path cut from the start when it doesn't
- * fit, so the file name shows. An rtl box puts the ellipsis on the left, and an ltr <bdi> keeps
- * the path in reading order, punctuation included. happy-dom has no layout or bidi, so these
- * check the markup; how it looks is the user's manual check.
+ * app/components/report/StartCutPath.tsx: a path cut from the start when it doesn't fit, so the
+ * file name shows. An rtl box puts the ellipsis on the left, and an ltr <bdi> keeps the path in
+ * reading order, punctuation included. happy-dom has no layout or bidi, so these check the markup;
+ * how it looks is the user's manual check.
  */
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
@@ -23,7 +23,7 @@ const renderPath = (path: string, wrapOnPhone?: boolean, className?: string) => 
 }
 
 describe('StartCutPath', () => {
-  // banh-mi, #183: leading and trailing punctuation is what rtl would move without the <bdi>.
+  // Leading and trailing punctuation is what rtl would move without the <bdi>.
   it.each([
     '.github/x.ts',
     'app/(auth)/[id]/page.tsx',

@@ -1,7 +1,7 @@
 /**
- * lib/llm/outcomes.ts and areas.ts (S7-T1): which rules' findings may go to Claude, the sentence
- * for each outcome, and the area a sent finding is named by. Why a finding stays out because of
- * its file or code: llm.decide.test.ts.
+ * lib/llm/outcomes.ts and areas.ts: which rules' findings may go to Claude, the sentence for each
+ * outcome, and the area a sent finding is named by. Why a finding stays out because of its file or
+ * code: llm.decide.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { RISK_RULES } from '@/lib/diff/util/risk-scoring'
@@ -47,7 +47,7 @@ describe('RULE_OUTCOMES', () => {
     expect(mayBeSent(ruleId)).toBe(false)
   })
 
-  // D33: the page's sentences claim only what the tool does.
+  // The page's sentences claim only what the tool does.
   it('words every reason without "never" claims about secrets', () => {
     const reasons = Object.values(OUTCOMES).map((outcome) => outcome.reason)
 
@@ -63,7 +63,7 @@ describe('RULE_OUTCOMES', () => {
 })
 
 describe('OUTCOMES.notInPatch', () => {
-  // Its own outcome, apart from the file exclusions (the user, 2026-12-28).
+  // Its own outcome, apart from the file exclusions.
   it("gives a line it can't find its own outcome", () => {
     const others = Object.entries(OUTCOMES).filter(([key]) => key !== 'notInPatch')
 
@@ -90,7 +90,7 @@ describe('areas', () => {
     expect(areaOf(ruleId)).toBe(area)
   })
 
-  // The eval's saved cases keep the old IDs (S8-C1).
+  // The eval's saved cases keep the old IDs.
   it.each([
     ['R002', 'R02'],
     ['R015', 'R09'],

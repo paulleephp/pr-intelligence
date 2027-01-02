@@ -1,9 +1,9 @@
 // @vitest-environment node
 /**
- * "Ask Claude" and the prerender (S7-T4): nothing AI-related is in the prerendered page, and the
- * section renders on a server with no browser globals. The clipboard, the dialog and the Claude
- * link only run in event handlers. Node, not happy-dom: any window, document or navigator read
- * while rendering throws here.
+ * "Ask Claude" and the prerender: nothing AI-related is in the prerendered page, and the section
+ * renders on a server with no browser globals. The clipboard, the dialog and the Claude link only
+ * run in event handlers. Node, not happy-dom: any window, document or navigator read while
+ * rendering throws here.
  */
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'

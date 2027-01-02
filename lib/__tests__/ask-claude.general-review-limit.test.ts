@@ -1,8 +1,7 @@
 /**
- * The general review over MAX_PROMPT_BYTES (S8-C18; the user, 2026-12-30): whole patches are added
- * in the PR's order until the next would pass the limit, a patch is never cut, and a later smaller
- * one may still fit. The prompt names each file left out. The findings prompt is never filled up:
- * ask-claude.size.test.ts.
+ * The general review over MAX_PROMPT_BYTES: whole patches are added in the PR's order until the
+ * next would pass the limit, a patch is never cut, and a later smaller one may still fit. The
+ * prompt names each file left out. The findings prompt is never filled up: ask-claude.size.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { toPreview } from '@/lib/llm/ask-claude'

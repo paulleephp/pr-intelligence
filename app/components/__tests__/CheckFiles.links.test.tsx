@@ -1,5 +1,5 @@
 /**
- * CheckFiles file names (D28): each links to the file in the PR's diff on GitHub, at
+ * CheckFiles file names: each links to the file in the PR's diff on GitHub, at
  * `${prUrl}/files#diff-<sha256 of the path>`, in a new tab. Plain text without prUrl, before the
  * hash is ready, or without crypto.subtle. The hook itself: use-diff-anchors.test.ts.
  */

@@ -1,7 +1,6 @@
 /**
- * lib/diff/blast-radius.ts getBlastRadius (S4-T1, spec in SPRINT4.md §1–§4): the overall level
- * and the S4-T1 spot checks. One file per metric covers the rest: blast-radius.file-count,
- * .modules, .spread and .test-signal.
+ * lib/diff/blast-radius.ts getBlastRadius: the overall level and spot checks. One file per metric
+ * covers the rest: blast-radius.file-count, .modules, .spread and .test-signal.
  */
 import { describe, expect, it } from 'vitest'
 import { getBlastRadius } from '@/lib/diff/blast-radius'
@@ -37,7 +36,7 @@ describe('getBlastRadius', () => {
     },
   )
 
-  // Decided 2026-11-24: the test signal doesn't raise the overall level.
+  // The test signal doesn't raise the overall level.
   it('stays contained when source files change with no tests', () => {
     const radius = getBlastRadius(many(8, (i) => `src/a/f${i}.ts`))
 

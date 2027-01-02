@@ -1,6 +1,6 @@
 /**
- * "Files by type" (S6-T16, D11) in the results. Rows are striped (FILE_TYPE_ROW, odd:bg-inset).
- * Where it sits on the page, and its skeleton: PRResults.layout.test.tsx.
+ * "Files by type" in the results. Rows are striped (FILE_TYPE_ROW, odd:bg-inset). Where it sits on
+ * the page, and its skeleton: PRResults.layout.test.tsx.
  */
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
@@ -19,7 +19,7 @@ import {
 const card = () => screen.queryByRole('heading', { name: 'Files by type' })?.closest('section')
 const rows = () =>
   within(screen.getByRole('list', { name: 'Files by type' })).getAllByRole('listitem')
-/** In the results, one copy per column (S7.4-T1): each copy's rows. */
+/** In the results, one copy per column: each copy's rows. */
 const rowsPerCopy = () =>
   screen.getAllByRole('list', { name: 'Files by type' }).map((list) =>
     within(list)
@@ -29,8 +29,7 @@ const rowsPerCopy = () =>
 
 describe('FilesByType', () => {
   // mixedReport: src/config.ts (+10 −2), src/hash.ts (+4 −4), src/users/password.ts (+3 −0) and
-  // auth.config.ts (+1 −0) are Backend (no known tool's config, S8-C25); docs/example.ts (+2 −1)
-  // is Docs.
+  // auth.config.ts (+1 −0) are Backend (no known tool's config); docs/example.ts (+2 −1) is Docs.
   it('shows one row per type: label, number of files, lines', () => {
     render(<FilesByType analysis={mixedReport().analysis} />)
 
@@ -71,7 +70,7 @@ describe('FilesByType in the results', () => {
   it("adds up to the 'Changed files (n)' heading, with unchanged and unscanned files", () => {
     const files = [...Object.values(FILES), UNSCANNED.binary, UNSCANNED.unchanged]
     render(<PRResults report={buildReport(files)} loading={false} />)
-    // One copy per column, one of them hidden (S7.4-T1); both add up the same.
+    // One copy per column, one of them hidden; both add up the same.
     const cards = screen
       .getAllByRole('heading', { name: 'Files by type' })
       .map((heading) => heading.closest('section') as HTMLElement)

@@ -1,6 +1,6 @@
 /**
- * scripts/ai-eval/part2/selection.ts (the user, 2026-12-25): --cases sends only the PRs holding
- * those findings, each PR whole, and comes on its own. A finding no PR sends stops the run.
+ * scripts/ai-eval/part2/selection.ts: --cases sends only the PRs holding those findings, each PR
+ * whole, and comes on its own. A finding no PR sends stops the run.
  */
 import { describe, expect, it } from 'vitest'
 import type { PrBatch } from '../batches'

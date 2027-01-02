@@ -1,9 +1,9 @@
 /**
- * Inputs for the regex backtracking guard (regex.backtracking.test.ts, S7-T21). Each attack is a
- * string a ReDoS checker (recheck) found against one of our rule regexes, kept as
- * [text, repeated piece, text, repeated piece?, text?]: the test repeats the pieces to fill the
- * length the app really gives that regex. The checker's own strings were 2,000 to 300,000
- * characters long. The label says which regex the checker flagged.
+ * Inputs for the regex backtracking guard (regex.backtracking.test.ts). Each attack is a string a
+ * ReDoS checker (recheck) found against one of our rule regexes, kept as [text, repeated piece,
+ * text, repeated piece?, text?]: the test repeats the pieces to fill the length the app really
+ * gives that regex. The checker's own strings were 2,000 to 300,000 characters long. The label says
+ * which regex the checker flagged.
  */
 
 /** Text pieces at even indexes, repeated pieces at odd ones. */

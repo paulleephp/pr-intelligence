@@ -1,5 +1,5 @@
 /**
- * BlastRadiusDetails: the module count in the modules row (S4-T2). The chips and "+N more" are in
+ * BlastRadiusDetails: the module count in the modules row. The chips and "+N more" are in
  * ModuleList.test.tsx.
  */
 import { describe, expect, it } from 'vitest'

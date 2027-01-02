@@ -11,10 +11,10 @@ import { releaseData, repoData } from '../fixtures/github-repository'
 
 export const mockPullsGet = vi.fn()
 export const mockListFiles = vi.fn()
-/** By default the repository is found and has a release (S7-T8); mockReset brings these back. */
+/** By default the repository is found and has a release; mockReset brings these back. */
 export const mockReposGet = vi.fn(async () => ({ data: repoData }))
 export const mockGetLatestRelease = vi.fn(async () => ({ data: releaseData }))
-/** client.ts registers its budget hooks on these when it loads (S7-T20). */
+/** client.ts registers its budget hooks on these when it loads. */
 export const mockHookAfter = vi.fn()
 export const mockHookError = vi.fn()
 
@@ -59,7 +59,7 @@ export const rawFile = (i: number): RawFile => ({
   patch: '@@ -1 +1,2 @@\n+const x = 1;',
 })
 
-/** What the analysis reads from pulls.get besides the file count (S7-T1). */
+/** What the analysis reads from pulls.get besides the file count. */
 export interface ServedPull {
   title?: string
   body?: string | null

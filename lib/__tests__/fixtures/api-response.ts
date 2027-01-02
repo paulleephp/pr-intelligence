@@ -1,6 +1,6 @@
 /**
- * What the API answers (S8-C30): PR metadata, the analysis response and the error bodies, shared
- * by the server route tests and the app's component tests.
+ * What the API answers: PR metadata, the analysis response and the error bodies, shared by the
+ * server route tests and the app's component tests.
  */
 import { analyzeDiff, summarizePr } from '@/lib/diff/core'
 import { buildAskClaude, toPreview } from '@/lib/llm/ask-claude'
@@ -47,8 +47,8 @@ export const mockChangedFilesSuccess: ChangedFile[] = [
 ]
 
 /**
- * The analysis response for these files, as getFullPRAnalysis() builds it for a public
- * repository (S7-T1), with the real deterministic engine so the shape can't drift from the route.
+ * The analysis response for these files, as getFullPRAnalysis() builds it for a public repository,
+ * with the real deterministic engine so the shape can't drift from the route.
  */
 export const buildAnalysis = (changedFiles: ChangedFile[]): PRAnalysisResponse => {
   const analysis = analyzeDiff(changedFiles)
@@ -56,7 +56,7 @@ export const buildAnalysis = (changedFiles: ChangedFile[]): PRAnalysisResponse =
   const askClaude = buildAskClaude(pull, changedFiles, analysis.aggregate.findings, false)
 
   return {
-    // The response leaves the diffs out (S7.2-T6).
+    // The response leaves the diffs out.
     changedFiles: changedFiles.map(({ patch: _, ...file }) => file),
     prChangeSummary: summarizePr(changedFiles),
     analysis,

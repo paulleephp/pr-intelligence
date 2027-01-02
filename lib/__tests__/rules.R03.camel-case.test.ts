@@ -1,11 +1,11 @@
 /**
- * R03 - secret names written in camelCase (P9, #62). Before the name rules and the placeholder
- * filter run, the line's names are split at each camelCase boundary (clientSecret becomes
- * client_Secret), so the snake_case rules match them. Values aren't split. Only JS/TS files are
- * scanned (S7-T22). Code: lib/diff/util/split-camel-case.ts and lib/diff/secret.ts. The rest of R03
- * is in rules.R03.*.test.ts. Since S8-C12 a name gives no R03 finding: these checks serve only "Ask
- * Claude"'s scan, so the tests here run them through findFirstTokenOrNameSecret
- * (getSecretsOutsideComments). "flags" means that scan finds it.
+ * R03 - secret names written in camelCase. Before the name rules and the placeholder filter run,
+ * the line's names are split at each camelCase boundary (clientSecret becomes client_Secret), so
+ * the snake_case rules match them. Values aren't split. Only JS/TS files are scanned. Code:
+ * lib/diff/util/split-camel-case.ts and lib/diff/secret.ts. The rest of R03 is in
+ * rules.R03.*.test.ts. A name gives no R03 finding: these checks serve only "Ask Claude"'s scan, so
+ * the tests here run them through findFirstTokenOrNameSecret (getSecretsOutsideComments). "flags"
+ * means that scan finds it.
  */
 import { describe, expect, it } from 'vitest'
 import { splitCamelCase } from '@/lib/diff/util/split-camel-case'
@@ -31,7 +31,7 @@ describe('R03 - camelCase secret names (P9)', () => {
     expect(found(`const ${name} = ${VALUE};`)).toEqual(secret(rule))
   })
 
-  // Decided in P9 (user, via boba): a quoted string followed by `:` or `=` is a key, not a value.
+  // A quoted string followed by `:` or `=` is a key, not a value.
   it.each([
     ['src/a.ts', `const cfg = { "clientSecret": ${VALUE} };`, 'GENERIC_SECRET'],
     ['src/a.ts', `const cfg = { 'githubToken': 'abcd1234efgh5678' };`, 'GITHUB_TOKEN'],
@@ -65,7 +65,7 @@ describe('R03 - camelCase secret names (P9)', () => {
     expect(found(line)).toEqual([])
   })
 
-  // Accepted in the P9 brief: the same result as the snake_case name gives.
+  // Accepted: the same result as the snake_case name gives.
   it.each([
     [`const secretName = "db-credentials";`, `const secret_name = "db-credentials";`],
     [`const isSecret = "true";`, `const is_secret = "true";`],

@@ -1,9 +1,8 @@
 /**
- * CheckFiles (S7.2-T15 step 3, D27, D28, D29, design/many-findings.html): R02's findings as one
- * block per file, identical lines of code sharing a row, styled like a diff and without line
- * numbers. The grouping rules are in auth-checks.test.ts, the file links in
- * CheckFiles.links.test.tsx, the sentence before the files in CheckKey.test.tsx.
- * How it looks is for the user to check in a browser.
+ * CheckFiles (design/many-findings.html): R02's findings as one block per file, identical lines of
+ * code sharing a row, styled like a diff and without line numbers. The grouping rules are in
+ * auth-checks.test.ts, the file links in CheckFiles.links.test.tsx, the sentence before the files
+ * in CheckKey.test.tsx. How it looks is for the user to check in a browser.
  */
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'

@@ -1,7 +1,7 @@
 /**
- * The landing samples' Not scanned line (S7-T32): each findings sample lists its 2 files that
- * aren't JS or TS (a migration and package.json) under Files by severity, as a result does. They
- * sit in no bar, so the bars plus these give the sample's changed files: 8 and 9.
+ * The landing samples' Not scanned line: each findings sample lists its 2 files that aren't JS or
+ * TS (a migration and package.json) under Files by severity, as a result does. They sit in no bar,
+ * so the bars plus these give the sample's changed files: 8 and 9.
  */
 import { render, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'

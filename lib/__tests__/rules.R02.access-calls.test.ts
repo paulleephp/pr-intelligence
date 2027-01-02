@@ -1,9 +1,9 @@
 /**
- * R02 in S7.2-T14 (lib/diff/regex/auth-check.ts): a call to a permission, role or access check
+ * R02 (lib/diff/regex/auth-check.ts): a call to a permission, role or access check
  * (AUTH_CHECK_PATTERNS), and a route decorator that guards a handler or opens it to everyone
- * (OPEN_ROUTE_PATTERNS). Both are case-sensitive and need a call `(`. Since S7.2-T15 a removed
- * check gives "check removed", one edited in place "logic changed", and one only added nothing;
- * an added open-route decorator gives "check removed … route made public".
+ * (OPEN_ROUTE_PATTERNS). Both are case-sensitive and need a call `(`. A removed check gives "check
+ * removed", one edited in place "logic changed", and one only added nothing; an added open-route
+ * decorator gives "check removed … route made public".
  */
 import { describe, expect, it } from 'vitest'
 import { authCheck, authChecks, codeRuleIds } from './fixtures/rules'

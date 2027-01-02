@@ -107,7 +107,7 @@ describe('PRForm', () => {
     expect(onAnalyze).not.toHaveBeenCalled()
   })
 
-  // S6-T8: a wrong URL can be fixed during the pause after an error.
+  // A wrong URL can be fixed during the pause after an error.
   it('blocks submitting during the pause, but not editing', async () => {
     const user = userEvent.setup()
     const onAnalyze = vi.fn()
@@ -128,7 +128,7 @@ describe('PRForm', () => {
     expect(input()).toHaveAttribute('aria-invalid', 'true')
   })
 
-  // S6-T18: the old example URL looked like a URL already entered, on phones.
+  // On phones, a full example URL looked like one already entered.
   it("shows 'Enter your PR URL' as the placeholder", () => {
     render(<Harness />)
 

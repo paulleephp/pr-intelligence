@@ -1,8 +1,8 @@
 /**
- * The Review size tile (S8-C19, D35): third in the summary, its band on the neutral badge and
- * the counted lines in the hint; "0" and "No JS/TS lines to count" with nothing counted. Size
- * isn't a risk: it never changes the overall risk or the Risk findings count, and Risk
- * indicators has no row for it. The bands themselves: lib/__tests__/review-size.bands.test.ts.
+ * The Review size tile: third in the summary, its band on the neutral badge and the counted lines
+ * in the hint; "0" and "No JS/TS lines to count" with nothing counted. Size isn't a risk: it never
+ * changes the overall risk or the Risk findings count, and Risk indicators has no row for it. The
+ * bands themselves: lib/__tests__/review-size.bands.test.ts.
  */
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'

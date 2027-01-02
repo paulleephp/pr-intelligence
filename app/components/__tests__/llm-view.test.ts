@@ -1,6 +1,6 @@
 /**
- * "Ask Claude" (S7-T4): the section's state, whether the prompt is too long for the prompt link,
- * and the size shown in KB (app/components/_lib/llm-view.ts). The lists: llm-rows.test.ts.
+ * "Ask Claude": the section's state, whether the prompt is too long for the prompt link, and the
+ * size shown in KB (app/components/_lib/llm-view.ts). The lists: llm-rows.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { buildAskRows } from '@/app/components/_lib/llm-rows'
@@ -51,7 +51,7 @@ describe('chooseView', () => {
     expect(getView(report)).toEqual(view)
   })
 
-  // Size is no finding (S8-C19): a large PR with nothing flagged found nothing.
+  // Size is no finding: a large PR with nothing flagged found nothing.
   it('is no-findings for a medium-size PR with nothing flagged and nothing sent', () => {
     const report = getReviewSizeNothingSentReport()
 

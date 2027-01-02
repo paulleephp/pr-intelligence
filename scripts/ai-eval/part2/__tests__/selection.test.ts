@@ -1,6 +1,6 @@
 /**
- * scripts/ai-eval/part2/selection.ts (the user, 2026-12-24): --skip and --limit pick the PRs a run
- * sends, and a --skip run's lines replace only its own cases' lines in the run's file.
+ * scripts/ai-eval/part2/selection.ts: --skip and --limit pick the PRs a run sends, and a --skip
+ * run's lines replace only its own cases' lines in the run's file.
  */
 import { describe, expect, it } from 'vitest'
 import { checkSelection, mergeRecords, select } from '../selection'

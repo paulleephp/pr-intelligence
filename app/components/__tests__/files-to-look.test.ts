@@ -1,7 +1,7 @@
 /**
- * The "Files to look at" helpers (S7-T24, D19, app/components/_lib/files-to-look.ts): one row per
- * file with its kinds in a fixed order, groups for long lists, and the tags beside each path.
- * The card: FilesToLookAt.test.tsx. The Not scanned reasons: unscanned-reasons.test.ts.
+ * The "Files to look at" helpers (app/components/_lib/files-to-look.ts): one row per file with its
+ * kinds in a fixed order, groups for long lists, and the tags beside each path. The card:
+ * FilesToLookAt.test.tsx. The Not scanned reasons: unscanned-reasons.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import type { FileToReview } from '@/lib/types/diff/files-to-review'

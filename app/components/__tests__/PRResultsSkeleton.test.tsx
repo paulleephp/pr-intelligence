@@ -1,8 +1,7 @@
 /**
  * app/components/PRResultsSkeleton.tsx: the loading skeleton follows the results' columns and
- * order (D16, D22, S7-T9, S7-T38, S7.2-T8), so nothing jumps when the results arrive. It has the
- * layout of a PR with file findings. Its
- * cards have no headings, so each is found by what it shows.
+ * order, so nothing jumps when the results arrive. It has the layout of a PR with file findings.
+ * Its cards have no headings, so each is found by what it shows.
  */
 import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
@@ -72,7 +71,7 @@ describe('PRResultsSkeleton', () => {
     }
   })
 
-  // D23, S7-T40: both sub-headings read the same in every result, so they show as text.
+  // Both sub-headings read the same in every result, so they show as text.
   it('gives Blast radius both sub-headings, its four rows and two area placeholders', () => {
     const { parts } = renderSkeleton()
     const section = parts[2]

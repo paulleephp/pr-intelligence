@@ -1,6 +1,6 @@
 /**
- * Avatar (S7-T15 V3): a plain <img> in place of next/image and its loader. Our server has no
- * /_next/image, so every URL points straight at GitHub, which resizes the avatar with `s=<pixels>`.
+ * Avatar: a plain <img>. Our server has no image resizer, so every URL points straight at GitHub,
+ * which resizes the avatar with `s=<pixels>`.
  */
 import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'

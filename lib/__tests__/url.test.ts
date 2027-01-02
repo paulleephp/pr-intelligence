@@ -39,8 +39,8 @@ describe('parsePRUrl', () => {
     })
   })
 
-  // S6-T14 (user, 2026-12-04): people copy the address of whichever tab they're on. Anything after
-  // the number is accepted, so a tab that GitHub adds or renames works too.
+  // People copy the address of whichever tab they're on. Anything after the number is accepted, so
+  // a tab that GitHub adds or renames works too.
   describe("links to a PR's subpages", () => {
     it.each([
       '/changes',
@@ -144,7 +144,7 @@ describe('parsePRUrl', () => {
     })
   })
 
-  // #136: PR_URL_REGEX is case-sensitive and the dot in github.com is escaped.
+  // PR_URL_REGEX is case-sensitive and the dot in github.com is escaped.
   describe('PR_URL_REGEX', () => {
     it('accepts a plain PR link', () => {
       expect(PR_URL_REGEX.test('https://github.com/o/r/pull/1')).toBe(true)

@@ -1,7 +1,6 @@
 /**
- * server/lib/rate-limit.ts (S6-T12, #91): the limit's value, how many visitors are counted, and
- * which clock is used. How the limit works is tested through the routes:
- * server/__tests__/api-rate-limit.test.ts.
+ * server/lib/rate-limit.ts: the limit's value, how many visitors are counted, and which clock is
+ * used. How the limit works is tested through the routes: server/__tests__/api-rate-limit.test.ts.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { RATE_LIMIT } from '@/lib/constants'

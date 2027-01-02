@@ -55,7 +55,7 @@ describe('getBlastRadius: file count', () => {
       expect(isCounted(edited('bin/tool', { patch, additions: 0 }))).toBe(false)
     })
 
-    // Decided 2026-11-24 (PR #14 review): no patch and 0/0 lines means no content change.
+    // No patch and 0/0 lines means no content change.
     it.each([
       ['a binary with an extension not on the asset list', noContent('models/weights.onnx')],
       ['an empty file', noContent('src/empty.ts', { status: 'added' })],

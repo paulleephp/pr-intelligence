@@ -1,7 +1,7 @@
 /**
- * e2e replay (S7-T30, lib/github/e2e/recordings.ts and replay.ts): with E2E_RECORDINGS=1, client.ts
- * answers every GitHub request from the recordings and nothing reaches GitHub. Uses a real Octokit,
- * with fetch stubbed so any request that gets past the replay is caught. The production guard:
+ * e2e replay (lib/github/e2e/recordings.ts and replay.ts): with E2E_RECORDINGS=1, client.ts answers
+ * every GitHub request from the recordings and nothing reaches GitHub. Uses a real Octokit, with
+ * fetch stubbed so any request that gets past the replay is caught. The production guard:
  * github.e2e-guard.test.ts.
  */
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -125,7 +125,7 @@ describe('replay on (E2E_RECORDINGS=1)', () => {
     const client = await loadClient('1')
 
     await expect(client.fetchPRMetadata('owner', 'repo', 7)).rejects.toThrow(
-      /No e2e recording for owner\/repo#7.*npm run e2e:record/,
+      /No e2e recording for owner\/repo#7.*pnpm run e2e:record/,
     )
     expect(console.error).toHaveBeenCalledWith(
       expect.stringMatching(/^e2e replay: No e2e recording/),

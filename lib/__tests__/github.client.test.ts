@@ -126,7 +126,7 @@ describe('client', () => {
       expect(file).toMatchObject({ additions: 0, deletions: 0, patch: '' })
     })
 
-    // S8-C26: a status GitHub may add later still gets the PR analyzed, as a modified file.
+    // A status GitHub may add later still gets the PR analyzed, as a modified file.
     it('reads an unknown status as modified, with a warning naming it, and keeps known ones', async () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
       mockListFiles.mockResolvedValueOnce({
@@ -162,7 +162,7 @@ describe('client', () => {
     })
 
     // Regression: fetchChangedFiles made a single listFiles call, so only the first page (30 files
-    // by default) came back. Fixed 2026-11-23 by fetching every page through paginate.
+    // by default) came back. Every page is now fetched through paginate.
     it('returns every file of a PR that spans several pages, in order', async () => {
       const files = Array.from({ length: 250 }, (_, i) => rawFile(i))
       serveFiles(files)

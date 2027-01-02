@@ -1,6 +1,6 @@
 /**
- * The S7-T26 fields in the /api/pr/analysis response: analysis.reviewSize (a band since S8-C19)
- * and blastRadius.largestFile. The rest of the blast radius schema: schemas.blast-radius.test.ts.
+ * The review size fields in the /api/pr/analysis response: analysis.reviewSize (a band) and
+ * blastRadius.largestFile. The rest of the blast radius schema: schemas.blast-radius.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { buildAnalysis } from '@/app/components/__tests__/report-fixtures'

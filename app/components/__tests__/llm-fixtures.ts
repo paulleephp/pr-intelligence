@@ -1,6 +1,6 @@
 /**
- * Reports for the "Ask Claude" section's tests (S7-T5), one per state. Built with the real engine
- * where it can produce the state; otherwise the preview is overridden (overridePreview).
+ * Reports for the "Ask Claude" section's tests, one per state. Built with the real engine where it
+ * can produce the state; otherwise the preview is overridden (overridePreview).
  */
 
 import { MOCK_SECRETS } from '@/lib/__tests__/fixtures/rules'
@@ -28,14 +28,13 @@ export const ASK_FILES = {
   hash: FILES.high,
   /**
    * R03 and R06 in one file: R03 excluded-security, R06 excluded-file (secrets label). A token, as
-   * R03 reports token formats only since S8-C12.
+   * R03 reports token formats only.
    */
   secretAndHash: getChangedFile('src/keys.ts', `const github_token = "${MOCK_SECRETS.ghp}";`, MD5),
   /** R06 in a migration: excluded-file (config, environment or migration label). */
   migration: getChangedFile('db/migrations/001_init.ts', MD5),
   /**
-   * R01, an auth path: deterministic. A known tool's config file, so it isn't sent either (only
-   * known tools' config is left out since S8-C25).
+   * R01, an auth path: deterministic. A known tool's config file, so it isn't sent either.
    */
   authPath: getChangedFile('src/auth/jest.config.ts', 'export default { roots: ["<rootDir>"] }'),
 } satisfies Record<string, ChangedFile>
@@ -94,12 +93,12 @@ export const getTooLargeReport = (promptBytes = 58_400): PRReport =>
 
 /**
  * A clean test file: no findings, and no JS/TS code that may be sent, so nothing is eligible. A
- * clean file that may be sent gets a general review instead (S8-C18): getGeneralReviewReport.
+ * clean file that may be sent gets a general review instead: getGeneralReviewReport.
  */
 export const getNoFindingsReport = (): PRReport =>
   buildReport([getChangedFile('src/clean.test.ts', 'export const a = 1')])
 
-/** A medium-size PR with no findings: a general review (S8-C18). */
+/** A medium-size PR with no findings: a general review. */
 export const getReviewSizeOnlyReport = (): PRReport => buildReport([REVIEW_SIZE_ONLY])
 
 /** A medium-size PR with no findings, and no code that could be sent: nothing is eligible. */
@@ -112,7 +111,7 @@ export const getReviewSizeNothingSentReport = (): PRReport =>
     promptChars: undefined,
   })
 
-/** A clean file and no findings: a general review (S8-C18), with these files left out. */
+/** A clean file and no findings: a general review, with these files left out. */
 export const getGeneralReviewReport = (notIncluded: NotIncludedFile[] = []): PRReport =>
   overridePreview(buildReport([FILES.clean]), notIncluded.length > 0 ? { notIncluded } : {})
 

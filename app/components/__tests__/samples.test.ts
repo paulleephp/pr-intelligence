@@ -1,6 +1,6 @@
 /**
- * The landing page's sample data (S6-T11, D9, landing/samples.ts): three made-up results, High,
- * Critical and no findings, whose counts add up like a real analysis.
+ * The landing page's sample data (landing/samples.ts): three made-up results, High, Critical and no
+ * findings, whose counts add up like a real analysis.
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -23,7 +23,7 @@ describe('SAMPLES', () => {
     expect(new Set(SAMPLES.map((s) => s.title)).size).toBe(3)
   })
 
-  // The legend counts the landing page shows (S7-T34: moved from the e2e specs).
+  // The legend counts the landing page shows.
   it.each([
     ['Add password reset by email', { critical: 0, high: 1, medium: 0, low: 2 }],
     ['Add checkout payments', { critical: 1, high: 2, medium: 0, low: 0 }],
@@ -31,8 +31,8 @@ describe('SAMPLES', () => {
     expect(withFindings.find((sample) => sample.title === title)?.severityCounts).toEqual(counts)
   })
 
-  // Recounted for S7-T22 and S7-T25: 3 findings in 8 files, and 3 in 9. Each also has 2 Not
-  // scanned files (a migration and package.json), which are in no bar.
+  // 3 findings in 8 files, and 3 in 9. Each also has 2 Not scanned files (a migration and
+  // package.json), which are in no bar.
   it.each([
     [0, 3, 6],
     [1, 3, 7],

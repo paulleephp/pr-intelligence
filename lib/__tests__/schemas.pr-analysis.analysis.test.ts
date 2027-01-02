@@ -35,7 +35,7 @@ describe('prAnalysisResponseSchema', () => {
     })
   })
 
-  // fileToReviewSchema (S7-T22).
+  // fileToReviewSchema.
   describe('filesToReview', () => {
     const withFiles = (filesToReview: unknown) => withAnalysis({ filesToReview })
     const parses = (value: unknown) => prAnalysisResponseSchema.safeParse(value).success

@@ -1,8 +1,8 @@
 /**
- * The two lines that differ in a general review (S8-C24; the user's wording, 2026-12-31): the
- * dialog's summary names our instructions first, so "without tests" doesn't read as leaving them
- * out, and the line above "Copy for Claude" names the PR's changes, since there are no findings.
- * Findings mode keeps both lines, and is the default when `general` isn't passed.
+ * The two lines that differ in a general review, in the user's wording: the dialog's summary names
+ * our instructions first, so "without tests" doesn't read as leaving them out, and the line above
+ * "Copy for Claude" names the PR's changes, since there are no findings. Findings mode keeps both
+ * lines, and is the default when `general` isn't passed.
  */
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'

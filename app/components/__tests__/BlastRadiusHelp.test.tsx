@@ -1,7 +1,7 @@
 /**
- * The "What is blast radius?" help (S7-T7, D15): a button after the Blast radius heading and
- * its popup (blast-radius/BlastRadiusHelp.tsx, _lib/use-help-popup.ts). It opens on hover,
- * keyboard focus and click or tap; a pointer click pins it. How it is placed at 375 px is in
+ * The "What is blast radius?" help: a button after the Blast radius heading and its popup
+ * (blast-radius/BlastRadiusHelp.tsx, _lib/use-help-popup.ts). It opens on hover, keyboard focus and
+ * click or tap; a pointer click pins it. How it is placed at 375 px is in
  * e2e/blast-radius-help.spec.ts. Summary tile and skeleton: BlastRadiusHelp.summary.test.tsx.
  */
 import { act, fireEvent, screen } from '@testing-library/react'

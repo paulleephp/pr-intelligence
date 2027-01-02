@@ -1,6 +1,6 @@
 /**
- * app/components/AffectedAreas.tsx: part of the Blast radius section since S7-T9 (D16). It always
- * renders, with NO_AREAS_TEXT when no finding falls in an area, with or without findings.
+ * app/components/AffectedAreas.tsx: part of the Blast radius section. It always renders, with
+ * NO_AREAS_TEXT when no finding falls in an area, with or without findings.
  */
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
@@ -31,7 +31,7 @@ describe('AffectedAreas', () => {
     expect(screen.queryByRole('listitem')).toBeNull()
   })
 
-  // banh-mi, #131: areas come only from path-rule findings, so a PR can have findings and no area.
+  // Areas come only from path-rule findings, so a PR can have findings and no area.
   it('names the areas in the no-areas text', () => {
     expect(NO_AREAS_TEXT).toBe('None: no finding falls in an area (Auth or Security).')
   })
@@ -64,8 +64,8 @@ describe('AffectedAreas', () => {
     ])
   })
 
-  // #178, user's check 1: paths were cut off at 375 px. At 640 px and below the path takes its
-  // own line and may break after a "/"; above that it's truncated on one line as before.
+  // Paths were cut off at 375 px. At 640 px and below the path takes its own line and may break
+  // after a "/"; above that it's truncated on one line.
   describe('file paths', () => {
     const pathOf = (filename: string) => {
       render(<AffectedAreas analysis={buildAnalysis([FILES.low, securityFile])} />)

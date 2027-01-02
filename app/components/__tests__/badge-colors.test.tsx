@@ -1,8 +1,8 @@
 /**
- * Badge colors (S6-T1, D5). Colors are theme tokens in app/globals.css (the values of
- * design/css/tokens.css), used as classes such as text-sev-high. Tailwind silently drops a class
- * that names no token, so the style maps are checked against globals.css. Level badges have no
- * severity color: BlastRadius.levels.test.tsx.
+ * Badge colors. Colors are theme tokens in app/globals.css (the values of design/css/tokens.css),
+ * used as classes such as text-sev-high. Tailwind silently drops a class that names no token, so
+ * the style maps are checked against globals.css. Level badges have no severity color:
+ * BlastRadius.levels.test.tsx.
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -49,9 +49,8 @@ describe('badge colors', () => {
     )
   })
 
-  // D5 (design/css/components.css): critical is the only solid badge; high, medium and low have a
-  // tint and none is an outline. On the solid badge the dot takes the text color, or it wouldn't
-  // show.
+  // design/css/components.css: critical is the only solid badge; high, medium and low have a tint
+  // and none is an outline. On the solid badge the dot takes the text color, or it wouldn't show.
   it.each([
     ['critical', 'bg-sev-critical-badge', 'bg-sev-critical-badge-text'],
     ['high', 'bg-sev-high-fill', 'bg-sev-high-mark'],
@@ -66,8 +65,8 @@ describe('badge colors', () => {
     expect(badge.firstElementChild).toHaveClass(dot)
   })
 
-  // Before S6-T1, "modified" was amber and medium yellow, so a modified file with a medium finding
-  // showed two badges that looked alike. A status is now colored text on a transparent badge.
+  // A status is colored text on a transparent badge, so a modified file with a medium finding
+  // doesn't show two badges that look alike.
   it("colors a modified file's status badge unlike its medium severity badge", () => {
     render(<ChangedFilesTable analysis={buildAnalysis([FILES.medium])} />)
     const table = within(screen.getByRole('table'))

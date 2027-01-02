@@ -1,6 +1,6 @@
 /**
- * The prerendered pages (S7-T15). scripts/prerender.mts puts render(page) into index.html's empty
- * root, so the first screen arrives as HTML, before any JavaScript runs.
+ * The prerendered pages. scripts/prerender.mts puts render(page) into index.html's empty root, so
+ * the first screen arrives as HTML, before any JavaScript runs.
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -18,7 +18,7 @@ const parse = (html: string): HTMLElement => {
   return root
 }
 
-// D31's copy, word for word (the user's).
+// The user's copy, word for word.
 const WHY_POINTS = [
   'Same PR, same findings.',
   'Nothing to install.',
@@ -42,7 +42,7 @@ describe('prerendered pages', () => {
     expect(html).toMatch(/<input[^>]*type="url"/)
   })
 
-  // S8-D1 (D31): static markup, so it's in the HTML before any JavaScript runs.
+  // Static markup, so it's in the HTML before any JavaScript runs.
   it('renders "Why PR Intelligence" on the home page with its four points', () => {
     const page = parse(render('home'))
     const heading = [...page.querySelectorAll('h2')].find(
@@ -57,7 +57,7 @@ describe('prerendered pages', () => {
     }
   })
 
-  // D31's order: after the hero, before the sample analysis and "How it works".
+  // After the hero, before the sample analysis and "How it works".
   it('puts "Why PR Intelligence" before "Sample analysis" and "How it works"', () => {
     const h2s = [...parse(render('home')).querySelectorAll('h2')].map((h2) => h2.textContent)
     const at = (name: string) => h2s.indexOf(name)
@@ -79,8 +79,8 @@ describe('prerendered pages', () => {
     expect(link?.closest('li')?.querySelector('h3')?.textContent).toBe(WHY_POINTS[3])
   })
 
-  // S7.2-T11: React preloads each eager image in the prerendered HTML. Phones hide four of the
-  // drawings, so only the header's mark and the printer are preloaded.
+  // React preloads each eager image in the prerendered HTML. Phones hide four of the drawings, so
+  // only the header's mark and the printer are preloaded.
   it('preloads only the mark and the printer on the home page', () => {
     const imagePreloads = (render('home').match(/<link[^>]*>/g) ?? [])
       .filter((tag) => tag.includes('rel="preload"') && tag.includes('as="image"'))
@@ -92,7 +92,7 @@ describe('prerendered pages', () => {
     ])
   })
 
-  // User, 2026-12-23: no link back on the 404 page.
+  // No link back on the 404 page.
   it('renders the 404 page with its heading and no link back', () => {
     const html = render('404')
 
@@ -100,7 +100,7 @@ describe('prerendered pages', () => {
     expect(html).not.toContain('Analyze a pull request')
   })
 
-  // User, 2026-12-23: "404" sits above the heading.
+  // "404" sits above the heading.
   it('shows "404" above the 404 page heading', () => {
     const html = render('404')
     const code = html.search(/<p[^>]*>404<\/p>/)

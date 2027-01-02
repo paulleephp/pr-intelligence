@@ -1,6 +1,6 @@
 /**
- * lib/rule-eval/changed-files.ts: toChangedFiles (E1, #181). Cases store only the patch, so
- * additions and deletions are counted from it, skipping '@@' hunk headers.
+ * lib/rule-eval/changed-files.ts: toChangedFiles. Cases store only the patch, so additions and
+ * deletions are counted from it, skipping '@@' hunk headers.
  */
 import { describe, expect, it } from 'vitest'
 import { toChangedFiles } from '../rule-eval/changed-files'

@@ -1,7 +1,7 @@
 /**
- * getFullPRAnalysis's "Ask Claude" preview (S7-T1): built from the same pulls.get the file limit
- * reads (the PR's text and whether its repository is private), with no prompt text or code in
- * the response. Only @octokit/rest is mocked (./mocks/octokit.ts).
+ * getFullPRAnalysis's "Ask Claude" preview: built from the same pulls.get the file limit reads (the
+ * PR's text and whether its repository is private), with no prompt text or code in the response.
+ * Only @octokit/rest is mocked (./mocks/octokit.ts).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getFullPRAnalysis } from '@/lib/github/pr-metadata/get'
@@ -63,7 +63,7 @@ describe('getFullPRAnalysis: Ask Claude', () => {
     expect(mockPullsGet).toHaveBeenCalledOnce()
   })
 
-  // S8-C18: a PR with no findings gets a general review of its JS/TS changes.
+  // A PR with no findings gets a general review of its JS/TS changes.
   it('offers a general review for a PR with no findings', async () => {
     serveFiles([{ ...HASH, patch: '@@ -0,0 +1 @@\n+const a = 1' }])
 
@@ -72,7 +72,7 @@ describe('getFullPRAnalysis: Ask Claude', () => {
     expect(askClaude).not.toHaveProperty('notIncluded')
   })
 
-  // Size is no finding (S8-C19): a large PR with nothing flagged lists no row for it.
+  // Size is no finding: a large PR with nothing flagged lists no row for it.
   it('gives a large PR with no findings a general review, and no row for its size', async () => {
     const lines = Array.from({ length: 120 }, (_, i) => `+export const a${i} = ${i}`)
     serveFiles([{ ...HASH, additions: 120, patch: `@@ -0,0 +1,120 @@\n${lines.join('\n')}` }])

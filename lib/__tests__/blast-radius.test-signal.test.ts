@@ -9,7 +9,7 @@ import { edited, noContent, testsOf } from './fixtures/blast-radius'
 const SOURCE = edited('src/a.ts')
 
 describe('getBlastRadius: test signal', () => {
-  // The S4-T1 spot checks.
+  // Spot checks.
   it.each<[string, ChangedFile[], object]>([
     ['src/a.ts only', [SOURCE], { state: 'no-tests', sourceFiles: 1, testFiles: 0 }],
     [
@@ -98,7 +98,7 @@ describe('getBlastRadius: test signal', () => {
     },
   )
 
-  // Decided 2026-11-24: only added, modified and renamed files count.
+  // Only added, modified and renamed files count.
   it.each(['added', 'modified', 'renamed'] as const)('counts a %s file', (status) => {
     expect(
       testsOf([edited('src/a.ts', { status }), edited('src/a.test.ts', { status })]),
@@ -136,7 +136,7 @@ describe('getBlastRadius: test signal', () => {
     })
   })
 
-  // Decided 2026-11-24 (PR #14 review): the §1 no-content rule applies here too.
+  // The no-content rule (no patch and 0/0 lines) applies here too.
   it.each([
     ['renames with no content change', (n: string) => noContent(n, { status: 'renamed' })],
     ['empty added files', (n: string) => noContent(n, { status: 'added' })],

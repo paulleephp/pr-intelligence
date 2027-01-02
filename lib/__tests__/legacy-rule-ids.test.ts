@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 import { currentRuleId, LEGACY_RULE_IDS } from '../diff/util/legacy-rule-ids'
 import { RISK_RULES } from '../diff/util/risk-scoring'
 
-// The brief's table (planning/SPRINT8.md, S8-C1), written out so a slip in the code shows.
+// The ID table, written out so a slip in the code shows.
 const RENUMBERED: [string, string][] = [
   ['R001', 'R01'],
   ['R002', 'R02'],

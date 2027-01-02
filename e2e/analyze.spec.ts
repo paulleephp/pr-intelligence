@@ -1,6 +1,6 @@
-// Journey 1 (S7-T34): paste a PR URL, analyze it, and see the files PR Intelligence didn't scan.
-// Fixture #1: .env, a migration and package.json, plus a JS/TS file. The details (rows, tags,
-// counts) are in the component tests: FilesToLookAt.test.tsx, ChangedFilesTable*.test.tsx.
+// Journey 1: paste a PR URL, analyze it, and see the files PR Intelligence didn't scan. Fixture #1:
+// .env, a migration and package.json, plus a JS/TS file. The details (rows, tags, counts) are in
+// the component tests: FilesToLookAt.test.tsx, ChangedFilesTable*.test.tsx.
 import { expect, test } from '@playwright/test'
 import { analyze, cardHeadings, changedFiles, filesToLookAt, fixturePr } from './helpers'
 

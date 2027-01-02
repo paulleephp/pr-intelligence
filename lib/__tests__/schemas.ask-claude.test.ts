@@ -1,7 +1,7 @@
 /**
- * lib/schemas/ask-claude.ts (S7-T1, S7-T3): the analysis response's "Ask Claude" preview, outcomes
- * and sizes only (schemas.pr-analysis.test.ts parses real ones), and the prompt route's answer:
- * the prompt, or a 400 that says why there is none.
+ * lib/schemas/ask-claude.ts: the analysis response's "Ask Claude" preview, outcomes and sizes only
+ * (schemas.pr-analysis.test.ts parses real ones), and the prompt route's answer: the prompt, or a
+ * 400 that says why there is none.
  */
 import { describe, expect, it } from 'vitest'
 import { buildAnalysis } from '@/app/components/__tests__/report-fixtures'

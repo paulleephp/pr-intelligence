@@ -1,9 +1,9 @@
 /**
- * scripts/ai-eval/part2/batches.ts (S7.2-T19): one message per PR, its findings grouped by area,
- * at most 5 per area. The cap spreads across files (the user, 2026-12-24: every finding needs the
- * same care), and the area says how many it left out. The sent findings' excerpts merge per file;
- * the PR's file list and other files' auth lines come from the fetched PR files. A PR whose
- * patches fit the limit goes whole instead (whole-patch.test.ts); these tests set it to 0.
+ * scripts/ai-eval/part2/batches.ts: one message per PR, its findings grouped by area, at most 5 per
+ * area. The cap spreads across files (every finding needs the same care), and the area says how
+ * many it left out. The sent findings' excerpts merge per file; the PR's file list and other files'
+ * auth lines come from the fetched PR files. A PR whose patches fit the limit goes whole instead
+ * (whole-patch.test.ts); these tests set it to 0.
  */
 import { describe, expect, it } from 'vitest'
 import { excerptOf } from '@/lib/llm/snippet'

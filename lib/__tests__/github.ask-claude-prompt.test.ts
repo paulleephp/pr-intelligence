@@ -1,7 +1,7 @@
 /**
- * getAskClaudePrompt (lib/github/pr-metadata/ask-claude.ts, S7-T3): the prompt the route sends,
- * built from GitHub's data on our server. A private repository and a PR over the file limit are
- * refused before any file is fetched. Only @octokit/rest is mocked (./mocks/octokit.ts).
+ * getAskClaudePrompt (lib/github/pr-metadata/ask-claude.ts): the prompt the route sends, built from
+ * GitHub's data on our server. A private repository and a PR over the file limit are refused before
+ * any file is fetched. Only @octokit/rest is mocked (./mocks/octokit.ts).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { HTTP_STATUS } from '@/lib/constants'
@@ -103,7 +103,7 @@ describe('getAskClaudePrompt', () => {
     expect(mockListFiles).toHaveBeenCalled()
   })
 
-  // S8-C18: no findings, but JS/TS code to send.
+  // No findings, but JS/TS code to send.
   it('gives a general review, prompt version 2, for a PR with no findings', async () => {
     serveFiles(plainFiles(2))
 

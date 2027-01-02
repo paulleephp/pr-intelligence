@@ -1,7 +1,7 @@
 /**
- * The largest file in blast radius (S7-T26): the JS/TS file with the most counted lines (the
- * review size count), named. Up to 100 Contained, 101–400 Moderate, over 400 Wide (user,
- * 2026-12-12); the overall level is the highest of the measures. What counts: review-size.test.ts.
+ * The largest file in blast radius: the JS/TS file with the most counted lines (the review size
+ * count), named. Up to 100 Contained, 101–400 Moderate, over 400 Wide; the overall level is the
+ * highest of the measures. What counts: review-size.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { getBlastRadius } from '@/lib/diff/blast-radius'

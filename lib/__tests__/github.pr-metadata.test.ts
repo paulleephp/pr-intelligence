@@ -36,7 +36,7 @@ describe('pr-metadata/get', () => {
       })
     })
 
-    // S6-T13 refuses only the analysis of such a PR.
+    // Only the analysis of such a PR is refused.
     it('returns the metadata of a PR with more than 300 files', async () => {
       const { data } = octokit.pullsGetSuccess
       mockPullsGet.mockResolvedValueOnce({ data: { ...data, changed_files: 301 } })
@@ -100,7 +100,7 @@ describe('pr-metadata/get', () => {
     })
 
     // Regression: only the first page of files (30 by default) was fetched, so the rest were never
-    // analyzed. Fixed 2026-11-23 by paging through listFiles (see github.client.test.ts).
+    // analyzed. listFiles is now paged through (see github.client.test.ts).
     it('analyzes every file of a PR that spans several pages', async () => {
       const files = Array.from({ length: 150 }, (_, i) => rawFile(i))
       files[149] = { ...files[149], filename: 'src/hash.ts', patch: '+const d = md5(x);' } // on page 2
@@ -125,8 +125,8 @@ describe('pr-metadata/get', () => {
       })
     })
 
-    // S6-T13 (user, 2026-12-04): every 100 files cost a GitHub request, so a PR with more than 300
-    // is refused, after one request that only reads how many it has.
+    // Every 100 files cost a GitHub request, so a PR with more than 300 is refused, after one
+    // request that only reads how many it has.
     describe('the limit of 300 files', () => {
       const manyFiles = (count: number) => Array.from({ length: count }, (_, i) => rawFile(i))
 
