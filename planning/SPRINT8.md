@@ -531,3 +531,14 @@ It also fails on a case file that doesn't parse.
 - **CI (user):** a CI job that runs `pnpm run e2e` on the synthetic recordings. The App can't push workflow files, so kimchi prepares the job and the user commits it.
 **Later, with S8-C41's generators:** more synthetic PRs built from the same property generators.
 **Acceptance:** `pnpm run e2e:generate` twice gives identical files; every e2e spec passes on synthetic recordings alone, with no `.e2e-recordings/` folder present; a grep of `e2e/synthetic/` finds no real account, repo or URL.
+
+## S8-C44. Prompt wording in template files (boba, then kimchi; S) — **v0.8.2, queued 2027-01-03**; asked by the user, 2027-01-03
+**Why:** the Ask Claude and AI-eval prompts are TypeScript strings (`lib/llm/prompt.ts`, `prompt-general.ts`) mixed with values from code, so a wording change is a code change. With the wording in plain text files, a change is a text-only PR. It still ships with a normal deploy: the user chose this over a server-side override (2027-01-03).
+**What (boba):**
+- The wording moves to text files under `lib/llm/templates/` (one per prompt part: the shared intro, the verdicts, each answer format, the general review), with named gaps like `{{context}}`, `{{inHunkReach}}`, `{{maxExplanationWords}}`, and the optional per-area cap as its own small piece rather than a conditional inside the text.
+- One small function fills a template from a typed map of values and throws on an unknown or unfilled gap. The templates are bundled at build time (Vite `?raw` imports), so the server reads no files at run time.
+- The output must be **byte for byte** the prompts of today: `llm.prompt.unchanged.test.ts` stays as it is and must pass. `PROMPT_VERSIONS` stay, and keep changing whenever the wording does.
+- A comment at the top of each template says which prompt it's part of and that changing it needs a version bump.
+**Tests (kimchi):** every gap in every template is filled by the code, and every value the code passes is used; an unknown or missing gap throws; the existing prompt tests pass unchanged.
+**Docs (mochi):** CODER.md (where prompt wording lives; version bump on any change), TESTING.md.
+**Acceptance:** the prompts are identical to before (the unchanged test passes); editing only a template file changes the prompt with no TypeScript change.
