@@ -33,7 +33,7 @@ lib/__tests__/
   ├── parse-patch.test.ts        # parsePatch: added / removed / context lines
   ├── analyze-diff.test.ts       # analyzeDiff smoke tests, unscannedFiles
   ├── aggregate.test.ts          # aggregateData, category rule IDs, isBinaryFile
-  ├── rules.<RULE_ID>.test.ts    # one file per rule: rules.R01 … rules.R17
+  ├── rules.<RULE_ID>.test.ts    # one file per rule: rules.R01 … rules.R15
   ├── rules.R03.<topic>.test.ts # R03 is split by topic: formats, generic-secret, keyword-names, skips and more
   ├── rules.js-ts-scope.test.ts  # code-pattern rules only run on JS/TS files (cross-rule)
   ├── strip-comment.test.ts      # comment removal before the R03 low-risk filter
@@ -104,7 +104,7 @@ Schema tests (`lib/schemas/`) follow the same idea: one `schemas.<endpoint>.test
 - Use `.ts`/`.tsx`/`.js` filenames for code-file test cases. Don't write tests for other languages, or for gaps in the existing non-JS checks (R005's Python/Go/Rust/Ruby/Gradle manifests). Where languages disagree, assert the JS/TS meaning.
 - Shell scripts and `.envrc` stay in scope for secret scanning: they're config/deploy files of a JS/TS repo.
 - Leave the existing non-JS tests alone. If one ever needs changing, don't update it: delete the test and ask the backend coder to delete the matching check.
-- The code-pattern rules (R02, R06, R07, R09, R10) only run on JS/TS files (`JS_TS_FILE_PATTERN`). The gate is in `analyzeDiff`; the `code()` helper calls `getCodeReport` directly and skips it. Gate tests live in `rules.js-ts-scope.test.ts`.
+- The code-pattern rules (R02, R04, R05, R07, R08) only run on JS/TS files (`JS_TS_FILE_PATTERN`). The gate is in `analyzeDiff`; the `code()` helper calls `getCodeReport` directly and skips it. Gate tests live in `rules.js-ts-scope.test.ts`.
 
 ### Documenting known bugs with `it.fails`
 
@@ -136,7 +136,7 @@ Parser edge cases: binary files are skipped (`isBinaryFile`), an empty or missin
 
 Regex timing: `lib/__tests__/regex.backtracking.test.ts` (#155) collects every `RegExp` exported from a module under `lib/diff` and times it on long inputs (`lib/__tests__/fixtures/regex-attacks.ts`), so a new exported regex is covered without a new test. The input depends on where the module is: `lib/diff/regex/secret/` and `lib/diff/constants/secret/` get the 300-character scan window, the modules listed in `PATH_MODULES` get long paths, and every other module gets 10,000-character lines. A new path module goes into `PATH_MODULES`. A piece that's only used inside a bigger regex and is slow on its own goes into `PIECES_ONLY`, with a comment saying where it's used.
 
-**No per-rule timing tests for R09 (user, 2026-12-29, #289):** its one-pass lookup is simple enough; the regex backtracking test above still covers its exported regexes. Rules don't get their own timing tests unless the user asks (R03's long-line test stays).
+**No per-rule timing tests for R07 (user, 2026-12-29, #289):** its one-pass lookup is simple enough; the regex backtracking test above still covers its exported regexes. Rules don't get their own timing tests unless the user asks (R03's long-line test stays).
 
 Frontend: components show severity *groups* and must **never show raw scores**. `PRResults.test.tsx` enforces this. Keep it passing when you add new sections.
 
@@ -271,7 +271,7 @@ The tab-icon test checks `public/icon.svg` (moved from `app/icon.svg` in S7-T15)
 
 | Issue | Impact | Fix |
 |---|---|---|
-| Rule coverage incomplete | R01, R06 and R08 have only a few cases (in `aggregate.test.ts` / `rules.js-ts-scope.test.ts`) | Add a `rules.<RULE_ID>.test.ts` file for each |
+| Rule coverage incomplete | R01, R04 and R06 have only a few cases (in `aggregate.test.ts` / `rules.js-ts-scope.test.ts`) | Add a `rules.<RULE_ID>.test.ts` file for each |
 | Few browser E2E tests | A few Playwright specs (#163's card, D23), run by agents or the user. Elsewhere component and integration tests run in happy-dom, so they can't catch real layout, CSS or `next/image` behavior | Widen e2e if the pilot works out |
-| `.vue` / `.svelte` not scanned for HTML injection (KNOWN GAP; fix in S7-T18) | Decided 2026-11-23: the other code-pattern rules stay off for these files, but they should be scanned for the innerHTML part of R10. 4 `it.fails` in `rules.R10.test.ts`: 2 DOM sinks in `<script>` and 2 framework raw-HTML directives (`v-html`, `{@html}`). Vue's and Svelte's auto-escaping doesn't make the gap redundant: these opt-outs and direct DOM writes bypass it, as `dangerouslySetInnerHTML` does in React | Run R10's HTML-injection patterns on these files; add patterns for the two directives |
+| `.vue` / `.svelte` not scanned for HTML injection (KNOWN GAP; fix in S7-T18) | Decided 2026-11-23: the other code-pattern rules stay off for these files, but they should be scanned for the innerHTML part of R08. 4 `it.fails` in `rules.R08.test.ts`: 2 DOM sinks in `<script>` and 2 framework raw-HTML directives (`v-html`, `{@html}`). Vue's and Svelte's auto-escaping doesn't make the gap redundant: these opt-outs and direct DOM writes bypass it, as `dangerouslySetInnerHTML` does in React | Run R08's HTML-injection patterns on these files; add patterns for the two directives |
 | Dockerfile edge cases (untested, low priority) | `Dockerfile.md` and `Dockerfile.json` count as Dockerfiles. The old `ENV KEY value` form and `*.Dockerfile` names aren't detected | Not decided |
