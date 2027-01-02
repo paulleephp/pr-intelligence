@@ -501,3 +501,13 @@ Accessibility: the result count is announced (a polite live region), the search 
 It also fails on a case file that doesn't parse.
 **Docs (mochi):** TESTING.md (what the test does, how to update the baseline) and `scripts/rule-eval/` usage; the hand-saved `results/` reports are no longer needed for new rule changes.
 **Acceptance:** the test passes on release-0.8.1 as it is; changing one case's `expected` makes it fail with a clear message; suite time is unchanged to within a second.
+
+## S8-C41. Property-based tests, first step (kimchi; S) — **v0.8.2**; asked by the user, 2027-01-02
+**Why:** the unit tests and the rule eval check hand-picked inputs. Property-based tests (fast-check, a dev dependency) generate many inputs of the right shape and check something that must always hold, then shrink any failure to the smallest input that still fails.
+**How the user wants it run (2027-01-02):** one or two properties at a time: add them, check they work in CI and are useful, adjust, and only then do the rest. Each batch is its own PR.
+**First batch (suggested):**
+1. **Never crashes:** `analyzeDiff` never throws on any patch text or file name (broken hunks, odd Unicode, very long lines, empty patches).
+2. **No runaway regexes:** on the same generated inputs, plus long lines built from the characters each rule's regexes look for, every file's analysis finishes within a fixed time. A failure is a possible ReDoS; the regex fix goes to boba.
+**Later batches, in the order the user picks:** the same findings whatever order the files come in; scope holds (non-JS/TS, test, fixture and tool config files get no code findings; deleted-only or context-only lines don't trigger added-line rules); formatting and plain renames don't change findings; secrets never reach Ask Claude (a generated token in any known format, anywhere in a file, never appears in any prompt). Then one generator per rule (R03's formats, R09's sources and write forms, …).
+**Deterministic in CI:** a fixed seed and a modest run count (about 100 to 200 per property), so every CI run is the same and takes a few seconds; a failure found with another seed becomes a fixed regression case.
+**Acceptance (first batch):** both properties pass on the release branch; the suite's time grows by a few seconds at most; the PR notes the seed, the run count and what a failure message looks like.
