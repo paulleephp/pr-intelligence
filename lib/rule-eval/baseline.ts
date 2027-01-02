@@ -6,8 +6,17 @@ import { evaluateCases, parseCases } from './evaluate'
 const INDENT = '    '
 const EMPTY_BASELINE: RuleEvalBaseline = { falseAlarms: [], misses: [] }
 
+// Compares by code unit, not locale, so --update-baseline sorts the same on every machine.
+const compareText = (a: string, b: string): number => {
+  if (a < b) {
+    return -1
+  }
+
+  return a > b ? 1 : 0
+}
+
 const byCaseThenRule = (a: MissedRule, b: MissedRule): number =>
-  a.caseId.localeCompare(b.caseId) || a.ruleId.localeCompare(b.ruleId)
+  compareText(a.caseId, b.caseId) || compareText(a.ruleId, b.ruleId)
 
 const entryKey = ({ caseId, ruleId }: MissedRule): string => `${caseId} ${ruleId}`
 
