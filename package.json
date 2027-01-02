@@ -49,6 +49,7 @@
     "@vitest/coverage-v8": "^5.1.1",
     "@vitest/ui": "^5.1.1",
     "braintrust": "4.4.0",
+    "fast-check": "^5.0.1",
     "fontaine": "^1.1.1",
     "happy-dom": "^21.0.4",
     "msw": "^2.4.10",
