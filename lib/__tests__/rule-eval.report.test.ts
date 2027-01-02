@@ -39,7 +39,7 @@ describe('formatReport', () => {
           precision: 5 / 7,
           recall: 5 / 6,
         }),
-        rule('R09', {
+        rule('R07', {
           truePositives: 2,
           falseNegatives: 1,
           precision: 1,
@@ -53,7 +53,7 @@ describe('formatReport', () => {
       '',
       'Rule   TP  FP  FN  Precision  Recall',
       'R01     5   2   1        71%      83%',
-      'R09     2   0   1       100%      67%',
+      'R07     2   0   1       100%      67%',
     ])
   })
 
@@ -70,21 +70,21 @@ describe('formatReport', () => {
       ...EMPTY,
       caseCount: 3,
       falseAlarms: [
-        { caseId: 'sha1-etag', ruleId: 'R06' },
+        { caseId: 'sha1-etag', ruleId: 'R04' },
         { caseId: 'clean-password-message', ruleId: 'R03' },
       ],
-      misses: [{ caseId: 'bare-location-assignment', ruleId: 'R09' }],
+      misses: [{ caseId: 'bare-location-assignment', ruleId: 'R07' }],
       cleanCasesWithAlarms: ['clean-password-message'],
     })
 
     expect(report).toContain(
       [
         'False alarms (flagged, not expected): 2',
-        '  R06  sha1-etag',
+        '  R04  sha1-etag',
         '  R03  clean-password-message',
         '',
         'Misses (expected, not flagged): 1',
-        '  R09  bare-location-assignment',
+        '  R07  bare-location-assignment',
         '',
         'Clean cases with any alarm: 1',
         '  clean-password-message',

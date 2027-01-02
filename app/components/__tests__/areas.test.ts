@@ -35,10 +35,10 @@ const withFindings = (response: PRAnalysisResponse, findings: Pattern[]): PRAnal
  */
 const MAPPING: [RiskRuleId, string, string, ChangedFile][] = [
   ['R01', 'auth', 'Auth', file('src/auth/login.ts')],
-  ['R08', 'security', 'Security', file('src/security/policy.ts')],
+  ['R06', 'security', 'Security', file('src/security/policy.ts')],
 ]
 
-// R02, R03, R06, R07, R09 and R10 have no area yet, so they have no rows here.
+// R02, R03, R04, R05, R07 and R08 have no area yet, so they have no rows here.
 describe('buildAffectedAreas', () => {
   it.each(MAPPING)('maps %s to %s', (ruleId, area, label, changed) => {
     expect(ruleIdsOf([changed])).toContain(ruleId)
@@ -62,7 +62,7 @@ describe('buildAffectedAreas', () => {
   })
 
   it('lists a file under every area it has a finding for', () => {
-    const authSecurity = file('src/auth/security/policy.ts') // R01 + R08
+    const authSecurity = file('src/auth/security/policy.ts') // R01 + R06
 
     expect(
       areasOf([authSecurity]).map(({ area, files }) => [area, files.map((f) => f.filename)]),
@@ -83,11 +83,11 @@ describe('buildAffectedAreas', () => {
   })
 
   // A file's severity in an area comes from that area's findings only, not the file's overall
-  // severity. R01 and R08 are both low, so a high R08 finding is added by hand.
+  // severity. R01 and R06 are both low, so a high R06 finding is added by hand.
   it("lists a file in two areas, each with that area's severity", () => {
-    const analysis = buildAnalysis([file('src/auth/security/policy.ts')]) // R01 low + R08 low
+    const analysis = buildAnalysis([file('src/auth/security/policy.ts')]) // R01 low + R06 low
     const high: Pattern = {
-      ruleId: 'R08',
+      ruleId: 'R06',
       severity: 'high',
       filename: 'src/auth/security/policy.ts',
       message: 'Made-up high finding',
@@ -103,7 +103,7 @@ describe('buildAffectedAreas', () => {
   })
 
   it("leaves findings from rules outside the area out of the file's severity there", () => {
-    const authHash = file('src/auth/hash.ts', { patch: '@@ -1 +1 @@\n+const d = md5(input);' }) // R01 low + R06 high
+    const authHash = file('src/auth/hash.ts', { patch: '@@ -1 +1 @@\n+const d = md5(input);' }) // R01 low + R04 high
 
     expect(areasOf([authHash]).find((group) => group.area === 'auth')?.files).toEqual([
       { filename: 'src/auth/hash.ts', status: 'modified', severity: 'low' },
@@ -115,14 +115,14 @@ describe('buildAffectedAreas', () => {
   it.each(['before', 'after'])(
     'keeps the highest severity when a lower finding in the same area comes %s it',
     (position) => {
-      const analysis = buildAnalysis([UNSCANNED.deletedSecurity]) // R08 low
+      const analysis = buildAnalysis([UNSCANNED.deletedSecurity]) // R06 low
       const lower: Pattern = {
-        ruleId: 'R08',
+        ruleId: 'R06',
         severity: 'low',
         filename: UNSCANNED.deletedSecurity.filename,
         message: 'Made-up lower finding',
       }
-      // R08 gives low, so the engine's finding is raised to medium to stay higher.
+      // R06 gives low, so the engine's finding is raised to medium to stay higher.
       const findings = analysis.analysis.aggregate.findings.map((f) => ({
         ...f,
         severity: 'medium' as const,
@@ -153,9 +153,9 @@ describe('buildAffectedAreas', () => {
 
   // One rule per area, so the high finding is added by hand.
   it('sorts the files in an area by severity, then by name', () => {
-    const analysis = buildAnalysis([file('src/security/b.ts'), file('src/security/a.ts')]) // R08 low
+    const analysis = buildAnalysis([file('src/security/b.ts'), file('src/security/a.ts')]) // R06 low
     const high: Pattern = {
-      ruleId: 'R08',
+      ruleId: 'R06',
       severity: 'high',
       filename: 'src/security/z.ts',
       message: 'Made-up high finding',
@@ -173,7 +173,7 @@ describe('buildAffectedAreas', () => {
 
   it.each<[string, ChangedFile[]]>([
     ['a PR with no files', []],
-    ['only a finding from a rule with no area (R07)', [FILES.medium]],
+    ['only a finding from a rule with no area (R05)', [FILES.medium]],
     ['no findings at all', [FILES.clean, UNSCANNED.binary, UNSCANNED.noPatch]],
     [
       'only an unchanged file in an auth folder',

@@ -51,7 +51,7 @@ describe('LlmSection - ready', () => {
     render(<LlmSection report={mixedReport()} />)
     const [first] = getListItems('Will be sent')
 
-    expect(first).toHaveTextContent('R07')
+    expect(first).toHaveTextContent('R05')
     expect(first).toHaveTextContent('src/users/password.ts:1')
     expect(first).toHaveTextContent('Did hashing get weaker (lower cost factor, faster algorithm)?')
     expect(within(first).getByText(/medium/i)).toBeInTheDocument()

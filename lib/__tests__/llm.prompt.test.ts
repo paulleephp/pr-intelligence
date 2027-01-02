@@ -63,7 +63,7 @@ describe('the "Ask Claude" prompt', () => {
 
   it('is what buildAskClaude sends', () => {
     const redirect = file('src/a.ts', '@@ -0,0 +1 @@\n+window.location.href = next')
-    const prompt = promptOf(ask([redirect], [finding('R09', 'src/a.ts', 1)]))
+    const prompt = promptOf(ask([redirect], [finding('R07', 'src/a.ts', 1)]))
 
     expect(prompt.startsWith(PLAIN_TEXT)).toBe(true)
   })

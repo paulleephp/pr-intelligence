@@ -1,145 +1,200 @@
 /**
- * R15 - Math.random() used for a secret (medium): an added line that assigns a value made with
- * Math.random() to a name that marks a secret (token, salt, otp, apiKey, resetCode…). One finding
- * per file. Code: lib/diff/weak-random.ts, regexes in lib/diff/regex/weak-random.ts.
+ * R15 - CORS open to every site with credentials (medium): any origin with credentials on in the
+ * same cors() options (one line, or the added lines up to its `})`, at most 20 below), or
+ * Access-Control-Allow-Origin set from the request's Origin header. One finding per file. Code:
+ * findOpenCors in lib/diff/cors.ts, regexes in lib/diff/regex/cors.ts.
  */
-// biome-ignore-all lint/suspicious/noTemplateCurlyInString: the strings are diff text with JS template literals.
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
-import { isSecretName } from '@/lib/diff/weak-random'
 import { analyzedRuleIds, codeRuleIds, file, getCodeReportForPatch } from './fixtures/rules'
 
 const added = (...lines: string[]) => lines.map((line) => `+${line}`).join('\n')
-const weak = (patch: string) => getCodeReportForPatch(patch).weakRandomSecret
-const flags = (line: string) => codeRuleIds(added(line)).includes('R15')
+const cors = (patch: string) => getCodeReportForPatch(patch).openCors
+const flags = (patch: string) => codeRuleIds(patch).includes('R15')
 
-describe('R15 - Math.random() for a secret', () => {
-  it.each([
-    'const token = Math.random().toString(36)',
-    'user.resetCode = String(Math.random()).slice(2, 8)',
-    'const body = { csrf_token: Math.random().toString(36) }',
-    'this.salt = Math.random()',
-    'const otp = Math.floor(100000 + Math.random() * 900000)',
-    'const sessionId = `${Date.now()}-${Math.random()}`',
-    `const o = { 'apiKey': Math.random().toString(36) }`,
-    'let inviteToken = generate(len, Math.random())',
-    'const PIN = Math.floor(Math.random() * 10000)',
-    'const signingKey = Math.random().toString(36)',
-    'const res = { id: user.id, token: Math.random().toString(36) }',
-    'const nonce = Math.random ( )',
-    'const xsrf = Math.random()',
-    'const passwd = Math.random().toString(36)',
-  ])('flags %s', (line) => {
-    expect(weak(added(line))).toMatchObject({ ruleId: 'R15', severity: 'medium', line: 1 })
-  })
-
-  it.each([
-    'const token: string = Math.random().toString(36)',
-    'let otp: number = Math.floor(Math.random() * 1e6)',
-    'private readonly csrfToken: string | null = Math.random().toString(36)',
-    'const salts: Array<string> = [String(Math.random())]',
-  ])('reads past a type annotation: %s', (line) => {
-    expect(flags(line)).toBe(true)
-  })
-
-  it.each([
-    'const jitter = Math.random() * 100',
-    'const jitter: number = Math.random() * 100',
-    '<li key={Math.random()}>',
-    'const item = { key: Math.random() }',
-    'const id = Math.random().toString(36)',
-    'const code = Math.random()',
-    'const keys = Math.random()',
-    'const codes = Math.random()',
-    'const footprint = Math.random()',
-    'const keyframes = Math.random()',
-    'if (token === Math.random()) {',
-    'const delay = Math.random() * tokenTtl',
-    'const o = { token: a, id: Math.random() }',
-    'shuffle(items, Math.random())',
-    'const token = crypto.randomUUID()',
-  ])('does not flag %s', (line) => {
-    expect(flags(line)).toBe(false)
-  })
-
-  // KNOWN GAP (KNOWN-LIMITATIONS): the value stops at a `:`, so a ternary's last branch is missed.
-  it.fails(`flags token = isDev ? 'x' : Math.random()`, () => {
-    expect(flags(`const token = isDev ? 'x' : Math.random().toString(36)`)).toBe(true)
-  })
-})
-
-describe('isSecretName', () => {
-  it.each([
-    'token',
-    'resetCode',
-    'csrf_token',
-    'apiKey',
-    'apikey',
-    'api-key',
-    'PIN',
-    'sessionId',
-    'tokens',
-    'salts',
-    'apiKeys',
-    'passwords',
-    'pins',
-    '$secret',
-  ])('%s names a secret', (name) => {
-    expect(isSecretName(name)).toBe(true)
-  })
-
-  it.each(['key', 'code', 'keys', 'codes', 'id', 'jitter', 'footprint', 'keyframes', 'tokenizer'])(
-    '%s does not',
-    (name) => {
-      expect(isSecretName(name)).toBe(false)
-    },
+/** A multi-line cors() call with `filler` option lines between origin and credentials. */
+const multiLine = (filler: number) =>
+  added(
+    'app.use(cors({',
+    '  origin: true,',
+    ...Array.from({ length: filler }, (_, i) => `  maxAge${i}: 1,`),
+    '  credentials: true,',
+    '}))',
   )
-})
 
-describe('R15 - findings', () => {
-  it('quotes the assignment through the Math.random() call', () => {
-    expect(weak(added('  const token = Math.random().toString(36);'))).toMatchObject({
-      message: `Math.random() used for a secret in src/a.ts: "token = Math.random()"`,
-      evidence: 'const token = Math.random().toString(36);',
+describe('R15 - any origin with credentials', () => {
+  it.each([
+    `app.use(cors({ origin: '*', credentials: true }))`,
+    'app.use(cors({ origin: true, credentials: true }))',
+    `cors({ "origin": "*", "credentials": true })`,
+    `const corsOptions = { origin: '*', credentials: true }`,
+  ])('flags one line: %s', (line) => {
+    expect(cors(added(line))).toMatchObject({ ruleId: 'R15', severity: 'medium', line: 1 })
+  })
+
+  it('flags a cors() call over several lines, at the cors( line', () => {
+    expect(cors(`+x()\n${multiLine(0)}`)).toMatchObject({
+      line: 2,
+      message: `CORS open to every site with credentials in src/a.ts: "cors({ origin: true, credentials: true })"`,
+      evidence: 'app.use(cors({',
     })
   })
 
-  it('gives one finding per file, at the first', () => {
-    const patch = added('x()', 'const salt = Math.random()', 'const otp = Math.random()')
+  it('reads options up to 20 lines below the cors( line, not 21', () => {
+    expect(flags(multiLine(18))).toBe(true)
+    expect(flags(multiLine(19))).toBe(false)
+  })
 
-    expect(weak(patch)?.line).toBe(2)
+  it.each([
+    [`origin '*' without credentials`, `app.use(cors({ origin: '*' }))`],
+    ['a fixed origin', `app.use(cors({ origin: 'https://app.example.com', credentials: true }))`],
+    ['an allow-list', 'app.use(cors({ origin: allowedOrigins, credentials: true }))'],
+    ['credentials false', `app.use(cors({ origin: '*', credentials: false }))`],
+    [`credentials 'include'`, `app.use(cors({ origin: '*', credentials: 'include' }))`],
+    ['a name that starts with true', 'app.use(cors({ origin: trueOrigin, credentials: true }))'],
+  ])('does not flag %s', (_, line) => {
+    expect(flags(added(line))).toBe(false)
+  })
+
+  it('does not join credentials in another call to origin: true elsewhere', () => {
+    expect(flags(added('const o = { origin: true }', 'fetch(url, { credentials: true })'))).toBe(
+      false,
+    )
+  })
+
+  it('stops at the call’s `})`', () => {
+    expect(flags(added('app.use(cors({ origin: true }))', 'const o = { credentials: true }'))).toBe(
+      false,
+    )
+  })
+
+  it('stops at a line that is not the next one in the new file', () => {
+    const patch = [
+      '+app.use(cors({',
+      '+  origin: true,',
+      '@@ -40 +40,2 @@',
+      '+  credentials: true,',
+      '+}))',
+    ]
+
+    expect(flags(patch.join('\n'))).toBe(false)
+  })
+
+  it('does not read on below cors() with its options in a variable', () => {
+    const patch = added(
+      'app.use(cors(corsOptions))',
+      'const x = { origin: true }',
+      'fetch(u, { credentials: true })',
+    )
+
+    expect(flags(patch)).toBe(false)
+  })
+
+  // KNOWN GAP (KNOWN-LIMITATIONS): the options are read on only when `{` opens on the cors( line.
+  it.fails('flags cors( with its `{` on the next line', () => {
+    expect(
+      flags(added('app.use(cors(', '  {', `    origin: '*',`, '    credentials: true,', '  }))')),
+    ).toBe(true)
+  })
+
+  // KNOWN GAP (KNOWN-LIMITATIONS): only added lines are read, so an origin changed to '*' in a
+  // call whose credentials: true is unchanged is missed.
+  it.fails('flags an origin changed to * beside unchanged credentials', () => {
+    expect(
+      flags(['+app.use(cors({', `+  origin: '*',`, '   credentials: true,', ' }))'].join('\n')),
+    ).toBe(true)
+  })
+})
+
+describe('R15 - the request Origin echoed back', () => {
+  it.each([
+    `res.setHeader('Access-Control-Allow-Origin', req.headers.origin)`,
+    `res.setHeader('access-control-allow-origin', req.headers['origin'])`,
+    `res.setHeader('Access-Control-Allow-Origin', req.headers?.origin)`,
+    `headers.set('Access-Control-Allow-Origin', request.headers.get('origin') ?? '*')`,
+    `res.set({ 'Access-Control-Allow-Origin': req.header('Origin') })`,
+  ])('flags %s', (line) => {
+    expect(cors(added(line))).toMatchObject({ ruleId: 'R15', line: 1 })
+  })
+
+  it.each([
+    `res.setHeader('Access-Control-Allow-Origin', config.appUrl)`,
+    `res.setHeader('Access-Control-Allow-Origin', '*')`,
+    `res.setHeader('Access-Control-Allow-Origin', origin); log(req.headers.origin)`,
+  ])('does not flag %s', (line) => {
+    expect(flags(added(line))).toBe(false)
+  })
+
+  it.each([
+    `res.setHeader('Access-Control-Allow-Origin', allowed.includes(req.headers.origin) ? req.headers.origin : '')`,
+    `if (ALLOWED.has(req.headers.origin)) res.setHeader('Access-Control-Allow-Origin', req.headers.origin)`,
+    `res.setHeader('Access-Control-Allow-Origin', list.indexOf(req.headers.origin) >= 0 ? req.headers.origin : '')`,
+    `if (/\\.example\\.com$/.test(req.headers.origin)) res.setHeader('Access-Control-Allow-Origin', req.headers.origin)`,
+  ])('does not flag an Origin checked against a list on the same line: %s', (line) => {
+    expect(flags(added(line))).toBe(false)
+  })
+
+  // KNOWN GAP (KNOWN-LIMITATIONS): only a check on the same line counts.
+  it.fails('does not flag an Origin checked on the line before', () => {
+    const patch = added(
+      'if (!ALLOWED.has(req.headers.origin)) return',
+      `res.setHeader('Access-Control-Allow-Origin', req.headers.origin)`,
+    )
+
+    expect(flags(patch)).toBe(false)
+  })
+
+  // KNOWN GAP (KNOWN-LIMITATIONS): any .includes( / .has( / .indexOf( / .test( on the line counts
+  // as a check, even one that isn't on the Origin.
+  it.fails('flags an echo beside an unrelated .includes(', () => {
+    const line = `res.setHeader('Access-Control-Allow-Origin', req.headers.origin); if (path.includes('/api')) next()`
+
+    expect(flags(added(line))).toBe(true)
+  })
+
+  it('quotes the header through the Origin read', () => {
+    expect(
+      cors(added(`res.setHeader('Access-Control-Allow-Origin', req.headers.origin);`))?.message,
+    ).toBe(
+      `CORS open to every site with credentials in src/a.ts: "Access-Control-Allow-Origin', req.headers.origin"`,
+    )
+  })
+})
+
+describe('R15 - findings', () => {
+  it('gives one finding per file, at the first', () => {
+    const patch = added(
+      'x()',
+      `res.setHeader('Access-Control-Allow-Origin', req.headers.origin)`,
+      `app.use(cors({ origin: '*', credentials: true }))`,
+    )
+
+    expect(cors(patch)?.line).toBe(2)
     expect(codeRuleIds(patch).filter((id) => id === 'R15')).toHaveLength(1)
   })
 
   it('ignores removed and context lines', () => {
-    const patch = '-const salt = Math.random()\n const otp = Math.random()'
+    const patch = `-app.use(cors({ origin: '*', credentials: true }))\n res.setHeader('Access-Control-Allow-Origin', req.headers.origin)`
 
-    expect(codeRuleIds(patch)).not.toContain('R15')
+    expect(flags(patch)).toBe(false)
   })
 
   it('scans JS/TS files only', () => {
-    const patch = '@@ -1 +1 @@\n+const token = Math.random().toString(36)'
+    const patch = `@@ -1 +1 @@\n+app.use(cors({ origin: '*', credentials: true }))`
 
-    expect(analyzedRuleIds('src/a.jsx', patch)).toContain('R15')
-    expect(analyzedRuleIds('app/a.py', patch)).not.toContain('R15')
+    expect(analyzedRuleIds('src/server.ts', patch)).toContain('R15')
+    expect(analyzedRuleIds('app/server.py', patch)).not.toContain('R15')
   })
 
   it('counts in the aggregate as one medium finding, with its condition', () => {
     const { aggregate } = analyzeDiff([
       file({
         filename: 'src/a.ts',
-        patch: '@@ -1 +1,2 @@\n+const salt = Math.random()\n+const otp = Math.random()',
+        patch: `@@ -1 +1,2 @@\n+cors({ origin: '*', credentials: true })\n+cors({ origin: true, credentials: true })`,
       }),
     ])
 
-    expect(aggregate.ruleCounts).toEqual([
-      {
-        ruleId: 'R15',
-        condition: 'Math.random() used for a secret',
-        severity: 'medium',
-        count: 1,
-      },
-    ])
+    expect(aggregate.ruleCounts).toMatchObject([{ ruleId: 'R15', severity: 'medium', count: 1 }])
     expect(aggregate.overallSeverity).toBe('medium')
   })
 })

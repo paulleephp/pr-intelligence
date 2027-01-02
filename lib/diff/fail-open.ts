@@ -1,4 +1,4 @@
-// R16: a catch that fails open, in a file whose patch has an auth check that R02 knows
+// R14: a catch that fails open, in a file whose patch has an auth check that R02 knows
 // (AUTH_PATTERNS, AUTH_CHECK_PATTERNS) or a JWT verify call on any line, added, removed or
 // unchanged. The catch is read in the new file's order, added and unchanged lines together, so a
 // catch whose body is changed to `return true` counts as well as a new one. One finding per file,

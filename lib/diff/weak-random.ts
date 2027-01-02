@@ -1,4 +1,4 @@
-// R15: Math.random() for a value meant to be secret. Math.random() is predictable, so a token,
+// R13: Math.random() for a value meant to be secret. Math.random() is predictable, so a token,
 // password, salt or code made from it can be guessed. The name the value is assigned to says what
 // it's for; one finding per file (firstNonImportMatch).
 

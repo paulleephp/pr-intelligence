@@ -1,6 +1,6 @@
 import type { ChangedFile } from '@/lib/types/pr/metadata'
 
-/** Why an AI-eligible finding (R02/R06/R07/R09/R10) would not be sent, as "Ask Claude" decided. */
+/** Why an AI-eligible finding (R02/R04/R05/R07/R08) would not be sent, as "Ask Claude" decided. */
 export type ExclusionReason =
   | 'not-js-ts'
   | 'excluded-file-rule'
@@ -25,7 +25,7 @@ export interface EvalPr {
   files: ChangedFile[]
 }
 
-/** An R02/R06/R07/R09/R10 finding and whether "Ask Claude" would send it. */
+/** An R02/R04/R05/R07/R08 finding and whether "Ask Claude" would send it. */
 export interface CandidateFinding {
   id: string
   ruleId: string

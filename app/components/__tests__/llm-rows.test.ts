@@ -87,8 +87,8 @@ describe('buildAskRows', () => {
     expect(rows.map((row) => [row.ruleId, row.outcome, row.reason])).toEqual([
       ['R03', 'excluded-security', expect.stringContaining('looks like a secret')],
       ['R01', 'deterministic', 'Decided by the rule alone: it has no line of code to send.'],
-      ['R07', 'sent', LLM_QUESTIONS.R07],
-      ['R06', 'sent', LLM_QUESTIONS.R06],
+      ['R05', 'sent', LLM_QUESTIONS.R05],
+      ['R04', 'sent', LLM_QUESTIONS.R04],
     ])
   })
 
@@ -98,8 +98,8 @@ describe('buildAskRows', () => {
     expect(rows.map((row) => [row.ruleId, row.severity, row.location])).toEqual([
       ['R03', 'critical', 'src/config.ts:1'],
       ['R01', 'low', 'auth.config.ts'],
-      ['R07', 'medium', 'src/users/password.ts:1'],
-      ['R06', 'high', 'src/hash.ts:1'],
+      ['R05', 'medium', 'src/users/password.ts:1'],
+      ['R04', 'high', 'src/hash.ts:1'],
     ])
   })
 
@@ -111,19 +111,19 @@ describe('buildAskRows', () => {
   it(`names a finding the analysis doesn't hold by its id's rule`, () => {
     const report = overridePreview(getReadyReport(), {
       findings: [
-        { id: 'R06:src/gone.ts:9', outcome: 'sent', reason: 'Sent.' },
+        { id: 'R04:src/gone.ts:9', outcome: 'sent', reason: 'Sent.' },
         { id: 'R99:src/x.ts:1', outcome: 'sent', reason: 'Sent.' },
       ],
     })
     const rows = getRows(report)
 
     expect(rows.map((row) => [row.ruleId, row.severity, row.location])).toEqual([
-      ['R06', 'high', undefined],
+      ['R04', 'high', undefined],
       ['R99', undefined, undefined],
     ])
-    expect(rows.map((row) => row.condition)).toEqual([getCondition(report, 'R06'), 'R99'])
+    expect(rows.map((row) => row.condition)).toEqual([getCondition(report, 'R04'), 'R99'])
     // A rule with no question keeps the server's reason.
-    expect(rows.map((row) => row.reason)).toEqual([LLM_QUESTIONS.R06, 'Sent.'])
+    expect(rows.map((row) => row.reason)).toEqual([LLM_QUESTIONS.R04, 'Sent.'])
   })
 })
 

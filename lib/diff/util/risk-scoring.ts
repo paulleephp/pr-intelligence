@@ -17,58 +17,58 @@ export const RISK_RULES = {
     condition: 'Private key/api key pattern detected',
     severity: Severity.Critical,
   },
-  R06: {
+  R04: {
     condition: 'Crypto algo changed',
     severity: Severity.High,
   },
-  R07: {
+  R05: {
     condition: 'Password hashing changed',
     severity: Severity.Medium,
   },
-  R08: {
+  R06: {
     condition: 'Security-sensitive path modified',
     severity: Severity.Low,
   },
-  R09: {
+  R07: {
     condition: 'Unsafe navigation: window.location assigned from a dynamic value',
     severity: Severity.High,
   },
-  R10: {
+  R08: {
     condition: 'Dangerous code execution or DOM sink introduced',
     severity: Severity.High,
   },
   // Medium: a weakness, not directly exploitable like a removed auth check.
-  R11: {
+  R09: {
     condition: 'Hard-coded OAuth state or nonce',
     severity: Severity.Medium,
   },
   // High: SQL injection, OWASP A05, CWE-89.
-  R12: {
+  R10: {
     condition: 'SQL built from strings',
     severity: Severity.High,
   },
   // High: any server is trusted, OWASP A04, CWE-295.
-  R13: {
+  R11: {
     condition: 'TLS certificate checks turned off',
     severity: Severity.High,
   },
   // High: a forged or expired token is accepted, OWASP A07, CWE-347.
-  R14: {
+  R12: {
     condition: 'JWT not verified',
     severity: Severity.High,
   },
   // Medium: a guessable secret, OWASP A04, CWE-338.
-  R15: {
+  R13: {
     condition: 'Math.random() used for a secret',
     severity: Severity.Medium,
   },
   // High: a failed auth check lets the request through, OWASP A10, CWE-636.
-  R16: {
+  R14: {
     condition: 'Auth check may fail open',
     severity: Severity.High,
   },
   // Medium: any site can read signed-in responses, OWASP A01, CWE-942.
-  R17: {
+  R15: {
     condition: 'CORS open to every site with credentials',
     severity: Severity.Medium,
   },

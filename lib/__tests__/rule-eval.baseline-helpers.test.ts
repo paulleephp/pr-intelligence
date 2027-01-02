@@ -32,7 +32,7 @@ const getCase = (id: string, expected: string[], added: string): EvalCase => ({
 const CASES = [
   getCase('z-flagged', [], REDIRECT),
   getCase('a-flagged', [], REDIRECT),
-  getCase('m-missed', ['R09', 'R01'], SAFE_REDIRECT),
+  getCase('m-missed', ['R07', 'R01'], SAFE_REDIRECT),
   getCase('clean', [], SAFE_REDIRECT),
 ]
 
@@ -42,18 +42,18 @@ describe('findDeviations', () => {
   it('lists false alarms and misses, sorted by case, then rule', () => {
     expect(DEVIATIONS).toEqual({
       falseAlarms: [
-        { caseId: 'a-flagged', ruleId: 'R09' },
-        { caseId: 'z-flagged', ruleId: 'R09' },
+        { caseId: 'a-flagged', ruleId: 'R07' },
+        { caseId: 'z-flagged', ruleId: 'R07' },
       ],
       misses: [
         { caseId: 'm-missed', ruleId: 'R01' },
-        { caseId: 'm-missed', ruleId: 'R09' },
+        { caseId: 'm-missed', ruleId: 'R07' },
       ],
     })
   })
 
   it('finds none when every case is flagged as labelled', () => {
-    const exact = [getCase('redirect', ['R09'], REDIRECT), getCase('clean', [], SAFE_REDIRECT)]
+    const exact = [getCase('redirect', ['R07'], REDIRECT), getCase('clean', [], SAFE_REDIRECT)]
 
     expect(findDeviations(exact)).toEqual({ falseAlarms: [], misses: [] })
   })
@@ -61,14 +61,14 @@ describe('findDeviations', () => {
 
 describe('toBaseline', () => {
   const previous: RuleEvalBaseline = {
-    falseAlarms: [{ caseId: 'fixed', ruleId: 'R09', why: 'gone now' }],
+    falseAlarms: [{ caseId: 'fixed', ruleId: 'R07', why: 'gone now' }],
     misses: [{ caseId: 'm-missed', ruleId: 'R01', why: 'on purpose' }],
   }
 
   it('keeps the note of a deviation that still happens', () => {
     expect(toBaseline(DEVIATIONS, previous).misses).toEqual([
       { caseId: 'm-missed', ruleId: 'R01', why: 'on purpose' },
-      { caseId: 'm-missed', ruleId: 'R09' },
+      { caseId: 'm-missed', ruleId: 'R07' },
     ])
   })
 
@@ -96,12 +96,12 @@ describe('formatBaseline', () => {
       [
         '{',
         '  "falseAlarms": [',
-        '    { "caseId": "a-flagged", "ruleId": "R09" },',
-        '    { "caseId": "z-flagged", "ruleId": "R09" }',
+        '    { "caseId": "a-flagged", "ruleId": "R07" },',
+        '    { "caseId": "z-flagged", "ruleId": "R07" }',
         '  ],',
         '  "misses": [',
         '    { "caseId": "m-missed", "ruleId": "R01", "why": "on purpose" },',
-        '    { "caseId": "m-missed", "ruleId": "R09" }',
+        '    { "caseId": "m-missed", "ruleId": "R07" }',
         '  ]',
         '}',
         '',
@@ -122,7 +122,7 @@ describe('formatBaseline', () => {
   })
 
   it('escapes a note with quotes in it', () => {
-    const quoted = { falseAlarms: [{ caseId: 'a', ruleId: 'R09', why: `says "no"` }], misses: [] }
+    const quoted = { falseAlarms: [{ caseId: 'a', ruleId: 'R07', why: `says "no"` }], misses: [] }
     const text = formatBaseline(quoted)
 
     expect(JSON.parse(text)).toEqual(quoted)

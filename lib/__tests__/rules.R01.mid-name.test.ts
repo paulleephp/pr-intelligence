@@ -82,13 +82,13 @@ describe('R01 - sign-in and sign-up', () => {
   })
 })
 
-// The new keyword start is for auth only: R08's security keywords still need a path segment.
-describe('R08 - security keywords still need a path segment', () => {
+// The new keyword start is for auth only: R06's security keywords still need a path segment.
+describe('R06 - security keywords still need a path segment', () => {
   it('flags src/security/x.ts', () => {
-    expect(ruleIds('src/security/x.ts', 'modified')).toContain('R08')
+    expect(ruleIds('src/security/x.ts', 'modified')).toContain('R06')
   })
 
   it.each(['src/useSecurity.ts', 'app/(security)/page.tsx'])("doesn't flag %s", (filename) => {
-    expect(ruleIds(filename, 'modified')).not.toContain('R08')
+    expect(ruleIds(filename, 'modified')).not.toContain('R06')
   })
 })

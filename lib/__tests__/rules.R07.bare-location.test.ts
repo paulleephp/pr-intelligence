@@ -1,9 +1,9 @@
 /**
- * R09 - unsafe navigation: a bare `location = …`. It counts only when its value comes from a source
+ * R07 - unsafe navigation: a bare `location = …`. It counts only when its value comes from a source
  * an attacker controls, on the same line or one step back: the value is an identifier that an
  * earlier line of the patch assigns from a source. Code: lib/diff/navigation.ts, ATTACKER_SOURCES
  * in lib/diff/constants/navigation.ts and the patterns in lib/diff/regex/navigation.ts. Prefixed
- * writes: rules.R09.test.ts.
+ * writes: rules.R07.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { ATTACKER_SOURCES } from '@/lib/diff/constants/navigation'
@@ -13,7 +13,7 @@ import { codeRuleIds, getCodeReportForPatch } from './fixtures/rules'
 
 const MESSAGE_START = 'Unsafe navigation: window.location assigned from a dynamic value in src/a.ts'
 
-/** The text R09 quotes in its message for a patch, or null when it finds nothing. */
+/** The text R07 quotes in its message for a patch, or null when it finds nothing. */
 const quoted = (patch: string) => {
   const message = getCodeReportForPatch(patch).unsafeNavigation?.message
   return message === undefined ? null : message.slice(`${MESSAGE_START}: "`.length, -1)
@@ -21,13 +21,13 @@ const quoted = (patch: string) => {
 
 const joinNewLines = (...lines: string[]) => lines.join('\n')
 
-describe('R09 - a bare location write from a source, on the same line', () => {
+describe('R07 - a bare location write from a source, on the same line', () => {
   // Each plain source, inside a call so it sits in a longer value.
   it.each(ATTACKER_SOURCES)('flags a value with %s', (source) => {
     const patch = `+location = wrap(${source}x);`
 
     expect(getCodeReportForPatch(patch).unsafeNavigation).toMatchObject({
-      ruleId: 'R09',
+      ruleId: 'R07',
       severity: 'high',
     })
   })
@@ -46,7 +46,7 @@ describe('R09 - a bare location write from a source, on the same line', () => {
     ['no spaces around =', '+location=document.referrer;'],
     ['a javascript: URL built from a source', `+location = "javascript:" + window.name;`],
   ])('flags %s', (_, patch) => {
-    expect(codeRuleIds(patch)).toContain('R09')
+    expect(codeRuleIds(patch)).toContain('R07')
   })
 
   it('quotes the write and keeps the whole line as evidence', () => {
@@ -68,11 +68,11 @@ describe('R09 - a bare location write from a source, on the same line', () => {
     ['other letter case', '+location = Document.Referrer;'],
     ['a function call that is not a source', '+location = nearestStore(city);'],
   ])('does not flag %s', (_, patch) => {
-    expect(codeRuleIds(patch)).not.toContain('R09')
+    expect(codeRuleIds(patch)).not.toContain('R07')
   })
 })
 
-describe('R09 - a bare location write, one step back', () => {
+describe('R07 - a bare location write, one step back', () => {
   it.each([
     [
       'an added line',
@@ -121,19 +121,19 @@ describe('R09 - a bare location write, one step back', () => {
       joinNewLines('+const a = document.referrer;', '+const b = a;', '+location = b;'),
     ],
   ])('does not flag %s', (_, patch) => {
-    expect(codeRuleIds(patch)).not.toContain('R09')
+    expect(codeRuleIds(patch)).not.toContain('R07')
   })
 
   it('does not trace a value that is more than one identifier', () => {
     const patch = joinNewLines('+const target = window.name;', '+location = target.url;')
 
-    expect(codeRuleIds(patch)).not.toContain('R09')
+    expect(codeRuleIds(patch)).not.toContain('R07')
   })
 
   it(`doesn't flag the brief's local variable named location`, () => {
     const patch = joinNewLines('+let location = getCity();', '+location = nearestStore(location);')
 
-    expect(codeRuleIds(patch)).not.toContain('R09')
+    expect(codeRuleIds(patch)).not.toContain('R07')
   })
 
   // Without line numbers, every context line and the added lines before the write count.
@@ -141,23 +141,23 @@ describe('R09 - a bare location write, one step back', () => {
     const hunks = { added: ['const t = window.name;', 'location = t;'], removed: [], context: [] }
     const reversed = { ...hunks, added: [...hunks.added].reverse() }
 
-    expect(findUnsafeNavigation(hunks, 'src/a.ts')?.ruleId).toBe('R09')
+    expect(findUnsafeNavigation(hunks, 'src/a.ts')?.ruleId).toBe('R07')
     expect(findUnsafeNavigation(reversed, 'src/a.ts')).toBeNull()
   })
 })
 
 // A source at the top of a long file is still found: the one-step check reads back through the
 // whole file, not just the nearby lines.
-describe('R09 - one step back in a long file', () => {
+describe('R07 - one step back in a long file', () => {
   it('still finds a source at the top of a long file', () => {
     const otherLines = Array.from({ length: 2_000 }, () => '+other = t;')
     const patch = joinNewLines('+const t = window.name;', ...otherLines, '+location = t;')
 
-    expect(codeRuleIds(patch)).toContain('R09')
+    expect(codeRuleIds(patch)).toContain('R07')
   })
 })
 
-describe('R09 - what a bare location write is not', () => {
+describe('R07 - what a bare location write is not', () => {
   it.each([
     ['a comparison', '+if (location == document.referrer) {}'],
     ['a strict comparison', '+if (location === document.referrer) {}'],
@@ -171,14 +171,14 @@ describe('R09 - what a bare location write is not', () => {
     ['a safe target', `+location = "/home";`],
     ['a removed line', '-location = document.referrer;'],
   ])('does not flag %s', (_, patch) => {
-    expect(codeRuleIds(patch)).not.toContain('R09')
+    expect(codeRuleIds(patch)).not.toContain('R07')
   })
 
   // Without a source, a bare location is a local variable.
   it.each(['+location = next;', `+location = "/home" + path;`])(
     'does not flag a bare write without a source: %s',
     (patch) => {
-      expect(codeRuleIds(patch)).not.toContain('R09')
+      expect(codeRuleIds(patch)).not.toContain('R07')
     },
   )
 })

@@ -35,7 +35,7 @@ const findCodeFinding = (
   return buildFindingObject(hunks, filename, { hit, ruleId, buildMessage })
 }
 
-// R14: decode() counts only when no verify call shows in the patch, added or unchanged lines,
+// R12: decode() counts only when no verify call shows in the patch, added or unchanged lines,
 // as code often decodes a token it has verified.
 const jwtPatterns = ({ added, context }: DiffHunks): readonly RegExp[] =>
   [...added, ...context].some((line) => JWT_VERIFY_CALL.test(line))

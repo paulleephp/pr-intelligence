@@ -27,7 +27,7 @@ describe('filesWithSecretFindings', () => {
     const findings = [
       finding('R03', 'src/keys.ts', 1, 'k1'),
       finding('R03', 'src/keys.ts', 2, 'k2'),
-      finding('R09', 'src/redirect.ts', 1),
+      finding('R07', 'src/redirect.ts', 1),
     ]
 
     expect(filesWithSecretFindings(findings)).toEqual(new Set(['src/keys.ts']))
@@ -65,7 +65,7 @@ describe('fileLeftOutReason', () => {
 })
 
 describe('decideFindings', () => {
-  const decide = (lines: string[], filename = 'src/a.ts', ruleId = 'R09') =>
+  const decide = (lines: string[], filename = 'src/a.ts', ruleId = 'R07') =>
     decideFindings([finding(ruleId, filename, 1)], [file(filename, added(lines))], NONE)[0]
 
   it('decides by the rule before the file', () => {
@@ -80,7 +80,7 @@ describe('decideFindings', () => {
   })
 
   it(`holds back a finding whose line isn't in the patch`, () => {
-    const decision = decideFindings([finding('R09', 'src/a.ts', 9)], [file('src/a.ts')], NONE)[0]
+    const decision = decideFindings([finding('R07', 'src/a.ts', 9)], [file('src/a.ts')], NONE)[0]
 
     expect(reasonOf(decision)).toBe(OUTCOMES.notInPatch.reason)
   })
@@ -100,7 +100,7 @@ describe('decideFindings', () => {
   })
 
   it('decides each finding in the findings order', () => {
-    const findings = [finding('R01', 'src/auth.ts'), finding('R09', 'src/a.ts', 1)]
+    const findings = [finding('R01', 'src/auth.ts'), finding('R07', 'src/a.ts', 1)]
     const decisions = decideFindings(findings, [file('src/a.ts', added([REDIRECT_LINE]))], NONE)
 
     expect(decisions.map((d) => d.kind)).toEqual(['held', 'sendable'])
@@ -110,9 +110,9 @@ describe('decideFindings', () => {
 describe('numberSendable', () => {
   it('numbers the sendable findings 1, 2, 3, skipping the held ones', () => {
     const findings = [
-      finding('R09', 'src/a.ts', 1, 'first'),
+      finding('R07', 'src/a.ts', 1, 'first'),
       finding('R01', 'src/auth.ts'),
-      finding('R06', 'src/a.ts', 2, 'second'),
+      finding('R04', 'src/a.ts', 2, 'second'),
     ]
     const patch = added([REDIRECT_LINE, 'const d = md5(x)'])
     const marked = numberSendable(decideFindings(findings, [file('src/a.ts', patch)], NONE))
@@ -121,12 +121,12 @@ describe('numberSendable', () => {
     expect(marked.get(findings[0])).toMatchObject({
       item: { id: '1', file: 'src/a.ts', line: { side: 'added', number: 1 } },
       area: 'redirects and navigation',
-      capKey: 'R09',
+      capKey: 'R07',
     })
     expect(marked.get(findings[2])).toMatchObject({
       item: { id: '2', line: { side: 'added', number: 2 } },
       area: 'cryptography',
-      capKey: 'R06',
+      capKey: 'R04',
     })
   })
 })

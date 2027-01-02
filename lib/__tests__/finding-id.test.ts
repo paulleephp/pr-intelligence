@@ -10,7 +10,7 @@ import { buildFindingId } from '@/lib/shared/finding-id'
 import type { Pattern } from '@/lib/types/diff/pattern'
 
 const PATTERN: Pattern = {
-  ruleId: 'R10',
+  ruleId: 'R08',
   severity: 'high',
   filename: 'src/a.ts',
   message: `Dangerous code execution or DOM sink introduced in src/a.ts: "eval("`,
@@ -19,11 +19,11 @@ const PATTERN: Pattern = {
 
 describe('buildFindingId', () => {
   it('is <ruleId>:<filename>:<line> for a finding with a line', () => {
-    expect(buildFindingId({ ...PATTERN, line: 52 })).toBe('R10:src/a.ts:52')
+    expect(buildFindingId({ ...PATTERN, line: 52 })).toBe('R08:src/a.ts:52')
   })
 
   it('is <ruleId>:<filename> for a finding without a line', () => {
-    expect(buildFindingId(PATTERN)).toBe('R10:src/a.ts')
+    expect(buildFindingId(PATTERN)).toBe('R08:src/a.ts')
   })
 
   it('is the same for the same finding every time', () => {
@@ -31,7 +31,7 @@ describe('buildFindingId', () => {
   })
 
   it.each<[string, Partial<Pattern>]>([
-    ['rule', { ruleId: 'R09' }],
+    ['rule', { ruleId: 'R07' }],
     ['file', { filename: 'src/b.ts' }],
     ['line', { line: 4 }],
   ])('differs when the %s differs', (_, change) => {
@@ -46,7 +46,7 @@ describe('withFindingId', () => {
     expect(withFindingId({ ...PATTERN, line: 3 })).toEqual({
       ...PATTERN,
       line: 3,
-      id: 'R10:src/a.ts:3',
+      id: 'R08:src/a.ts:3',
     })
   })
 

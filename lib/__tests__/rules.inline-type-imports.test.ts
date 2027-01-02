@@ -1,5 +1,5 @@
 /**
- * Inline `type` imports: an import whose every name has `type` is type-only, so R10 ignores it,
+ * Inline `type` imports: an import whose every name has `type` is type-only, so R08 ignores it,
  * even over several lines (OPEN_BRACES_IMPORT joins them). One value name, or a default name, makes
  * it a value import, the fallback.
  */
@@ -30,7 +30,7 @@ describe('inline type imports', () => {
       'an inline type re-export over several lines',
       ['export {', '  type ChildProcess,', `} from "child_process";`],
     ],
-  ])('give no R10 for %s', (_, lines) => {
+  ])('give no R08 for %s', (_, lines) => {
     expect(r016(...lines)).toBeNull()
   })
 
@@ -50,7 +50,7 @@ describe('inline type imports', () => {
     ['a value re-export over several lines', ['export {', '  exec,', `} from "child_process";`], 3],
     ['a value named type', [`import { type } from "child_process";`], 1],
   ])('flag %s as the fallback, on line %i', (_, lines, line) => {
-    expect(r016(...lines)).toMatchObject({ ruleId: 'R10', line })
+    expect(r016(...lines)).toMatchObject({ ruleId: 'R08', line })
   })
 
   it('skip the whole inline block for the use after it, on line 5', () => {
@@ -74,11 +74,11 @@ describe('inline type imports', () => {
     expect(finding.dangerousCodeCalls).toMatchObject({ line: 4 })
   })
 
-  it('still scan an exported object, whose `{` opens like an import (R06 on line 2)', () => {
+  it('still scan an exported object, whose `{` opens like an import (R04 on line 2)', () => {
     const lines = ['export const opts = {', `  algo: 'md5',`, '}']
 
     expect(getCodeReportForPatch(added(...lines)).cryptoAlgoPatterns).toMatchObject({
-      ruleId: 'R06',
+      ruleId: 'R04',
       line: 2,
     })
   })

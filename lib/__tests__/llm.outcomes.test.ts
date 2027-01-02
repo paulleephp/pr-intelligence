@@ -15,8 +15,8 @@ import {
 } from '@/lib/llm/outcomes'
 
 // The brief (planning/SPRINT8.md, "Ask Claude" in v0.8), written out.
-const SENT = ['R02', 'R06', 'R07', 'R09', 'R10', 'R11', 'R12', 'R13', 'R14', 'R15', 'R16', 'R17']
-const NO_LINE = ['R01', 'R08']
+const SENT = ['R02', 'R04', 'R05', 'R07', 'R08', 'R09', 'R10', 'R11', 'R12', 'R13', 'R14', 'R15']
+const NO_LINE = ['R01', 'R06']
 
 describe('RULE_OUTCOMES', () => {
   it('covers every rule in the rule table', () => {
@@ -43,7 +43,7 @@ describe('RULE_OUTCOMES', () => {
     expect([...SENT, ...NO_LINE, 'R03'].sort()).toEqual(Object.keys(RISK_RULES).sort())
   })
 
-  it.each(['R999', 'R009', 'R04', 'R05', 'toString'])('treats %s as no sent rule', (ruleId) => {
+  it.each(['R999', 'R009', 'R00', 'R99', 'toString'])('treats %s as no sent rule', (ruleId) => {
     expect(mayBeSent(ruleId)).toBe(false)
   })
 
@@ -79,13 +79,13 @@ describe('areas', () => {
 
   it.each([
     ['R02', 'authentication and authorization'],
-    ['R11', 'OAuth login (state and nonce)'],
-    ['R12', 'database queries'],
-    ['R13', 'TLS and certificates'],
-    ['R14', 'token verification (JWT)'],
-    ['R15', 'randomness for secrets'],
-    ['R16', 'error handling around auth checks'],
-    ['R17', 'cross-origin access (CORS)'],
+    ['R09', 'OAuth login (state and nonce)'],
+    ['R10', 'database queries'],
+    ['R11', 'TLS and certificates'],
+    ['R12', 'token verification (JWT)'],
+    ['R13', 'randomness for secrets'],
+    ['R14', 'error handling around auth checks'],
+    ['R15', 'cross-origin access (CORS)'],
   ])('puts %s in %s', (ruleId, area) => {
     expect(areaOf(ruleId)).toBe(area)
   })
@@ -93,8 +93,8 @@ describe('areas', () => {
   // The eval's saved cases keep the old IDs.
   it.each([
     ['R002', 'R02'],
-    ['R015', 'R09'],
-    ['R025', 'R17'],
+    ['R015', 'R07'],
+    ['R025', 'R15'],
   ])('reads the old ID %s as %s', (oldId, newId) => {
     expect(areaOf(oldId)).toBe(areaOf(newId))
   })

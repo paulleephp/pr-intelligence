@@ -7,7 +7,7 @@ import { severityRank } from './severity'
 
 export const AREA_BY_RULE: Readonly<Record<string, AffectedArea>> = {
   R01: 'auth',
-  R08: 'security',
+  R06: 'security',
 } satisfies Partial<Record<RiskRuleId, AffectedArea>>
 
 export const AREA_ORDER: readonly AffectedArea[] = ['auth', 'security']

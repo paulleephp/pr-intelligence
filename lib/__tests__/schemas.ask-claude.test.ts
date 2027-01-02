@@ -13,7 +13,7 @@ import {
 import { prAnalysisResponseSchema } from '@/lib/schemas/pr-analysis'
 import { ASK_CLAUDE_OUTCOMES, ASK_CLAUDE_REASONS } from '@/lib/types/llm/ask-claude'
 
-const FINDING = { id: 'R09:src/a.ts', outcome: 'sent', reason: 'Goes in the prompt for Claude.' }
+const FINDING = { id: 'R07:src/a.ts', outcome: 'sent', reason: 'Goes in the prompt for Claude.' }
 const AVAILABLE = { available: true, findings: [FINDING], promptBytes: 6_000, promptChars: 5_990 }
 
 describe('askClaudePreviewSchema', () => {

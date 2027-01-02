@@ -30,11 +30,11 @@ describe('finding lines', () => {
   it.each([
     ['R02', 'src/a.ts', '@Public()'],
     ['R03', 'src/a.ts', `const github_token = "${ghp}";`],
-    ['R06', 'src/a.ts', 'const d = md5(input);'],
-    ['R07', 'src/a.ts', 'const hash = await bcrypt.hash(password, 10);'],
-    ['R09', 'src/a.ts', 'window.location.href = next;'],
-    ['R10', 'src/a.ts', 'eval(code);'],
-    ['R11', 'src/a.ts', `const url = '/authorize?client_id=x&state=fixed';`],
+    ['R04', 'src/a.ts', 'const d = md5(input);'],
+    ['R05', 'src/a.ts', 'const hash = await bcrypt.hash(password, 10);'],
+    ['R07', 'src/a.ts', 'window.location.href = next;'],
+    ['R08', 'src/a.ts', 'eval(code);'],
+    ['R09', 'src/a.ts', `const url = '/authorize?client_id=x&state=fixed';`],
   ])('records the new-file line of the flagged added line for %s', (ruleId, filename, flagged) => {
     const withLines = ruleFindings(ruleId, file({ filename, patch: flaggedAt52(flagged) })).filter(
       (f) => f.line !== undefined,
@@ -103,7 +103,7 @@ describe('finding lines', () => {
       file({ filename: 'src/security/policy.ts', ...removed }),
     )
 
-    expect(findings.map((f) => f.ruleId).sort()).toEqual(['R01', 'R08'])
+    expect(findings.map((f) => f.ruleId).sort()).toEqual(['R01', 'R06'])
     for (const finding of findings) {
       expect(finding).not.toHaveProperty('line')
     }
@@ -116,7 +116,7 @@ describe('finding lines', () => {
 
     it.each([
       [
-        'R10',
+        'R08',
         () => getCodeReport({ hunks: hunks('eval(x);'), filename: 'src/a.ts' }).dangerousCodeCalls,
       ],
       [

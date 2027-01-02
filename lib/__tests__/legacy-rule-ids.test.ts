@@ -1,7 +1,6 @@
 /**
- * lib/diff/util/legacy-rule-ids.ts: the rules were renumbered R01 to R17 in their old order.
- * Saved data keeps the old IDs and is read through this one table. Retired rules have no new ID,
- * and R04 and R05 are retired too.
+ * lib/diff/util/legacy-rule-ids.ts: the rules were renumbered R01 to R15 in their old order.
+ * Saved data keeps the old IDs and is read through this one table. Retired rules have no new ID.
  */
 import { describe, expect, it } from 'vitest'
 import { currentRuleId, LEGACY_RULE_IDS } from '../diff/util/legacy-rule-ids'
@@ -12,22 +11,21 @@ const RENUMBERED: [string, string][] = [
   ['R001', 'R01'],
   ['R002', 'R02'],
   ['R007', 'R03'],
-  ['R012', 'R06'],
-  ['R013', 'R07'],
-  ['R014', 'R08'],
-  ['R015', 'R09'],
-  ['R016', 'R10'],
-  ['R019', 'R11'],
-  ['R020', 'R12'],
-  ['R021', 'R13'],
-  ['R022', 'R14'],
-  ['R023', 'R15'],
-  ['R024', 'R16'],
-  ['R025', 'R17'],
+  ['R012', 'R04'],
+  ['R013', 'R05'],
+  ['R014', 'R06'],
+  ['R015', 'R07'],
+  ['R016', 'R08'],
+  ['R019', 'R09'],
+  ['R020', 'R10'],
+  ['R021', 'R11'],
+  ['R022', 'R12'],
+  ['R023', 'R13'],
+  ['R024', 'R14'],
+  ['R025', 'R15'],
 ]
 
-// R008, review size, became R04 and then its own tile, not a rule; R010, test files removed,
-// became R05 and was then retired.
+// R008 (review size, now its own tile, not a rule) and R010 (test files removed) are retired too.
 const RETIRED = ['R003', 'R004', 'R005', 'R006', 'R008', 'R009', 'R010', 'R011', 'R017', 'R018']
 
 describe('LEGACY_RULE_IDS', () => {
@@ -54,7 +52,7 @@ describe('currentRuleId', () => {
     ['a retired ID', 'R003'],
     ['the retired review size ID', 'R008'],
     ['the retired test-removal ID', 'R010'],
-    ["today's ID", 'R09'],
+    ["today's ID", 'R07'],
     ['an unknown ID', 'R999'],
     ['a name on every object', 'toString'],
   ])('returns %s unchanged', (_, ruleId) => {

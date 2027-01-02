@@ -24,7 +24,7 @@ import { MOCK_SECRETS } from './fixtures/rules'
 const { awsAccessKey, ghp, stripeLive } = MOCK_SECRETS
 
 const REDIRECT = file('src/redirect.ts', added(['window.location.href = next']))
-const SENT_FINDING = finding('R09', 'src/redirect.ts', 1)
+const SENT_FINDING = finding('R07', 'src/redirect.ts', 1)
 
 const MODES = [
   ['whole patch', []],
@@ -45,14 +45,14 @@ describe.each(MODES)('Ask Claude never sends, as %s', (mode, padding) => {
     const result = ask(build(keys), [
       SENT_FINDING,
       finding('R03', 'src/keys.ts', 1),
-      finding('R09', 'src/keys.ts', 2),
+      finding('R07', 'src/keys.ts', 2),
     ])
     const prompt = promptOf(result)
 
     expect(outcomes(result)).toEqual({
-      'R09:src/redirect.ts': 'sent',
+      'R07:src/redirect.ts': 'sent',
       'R03:src/keys.ts': 'excluded-security',
-      'R09:src/keys.ts': 'excluded-file',
+      'R07:src/keys.ts': 'excluded-file',
     })
     expect(result.findings[2].reason).toBe(OUTCOMES.secretsFile.reason)
     expect(prompt).not.toContain('keys.ts')
@@ -65,10 +65,10 @@ describe.each(MODES)('Ask Claude never sends, as %s', (mode, padding) => {
     'anything from the test file %s',
     (testFile) => {
       const tests = file(testFile, added(['window.location.href = spec', AUTH_LINE]))
-      const result = ask(build(tests), [SENT_FINDING, finding('R09', testFile, 1)])
+      const result = ask(build(tests), [SENT_FINDING, finding('R07', testFile, 1)])
       const prompt = promptOf(result)
 
-      expect(outcomes(result)[`R09:${testFile}`]).toBe('excluded-test')
+      expect(outcomes(result)[`R07:${testFile}`]).toBe('excluded-test')
       expect(prompt).not.toContain(testFile)
       expect(prompt).not.toContain('spec')
       expect(prompt).not.toContain('Authorize')
@@ -109,7 +109,7 @@ describe('Ask Claude drops what may hold a secret', () => {
     ].join('\n')
     const result = ask([file('src/redirect.ts', patch)], [SENT_FINDING])
 
-    expect(outcomes(result)['R09:src/redirect.ts']).toBe('sent')
+    expect(outcomes(result)['R07:src/redirect.ts']).toBe('sent')
     expect(requestOf(result).wholePatch).toBeUndefined()
     expect(promptOf(result)).toContain('gap9')
     expect(promptOf(result)).not.toContain(ghp)
@@ -135,7 +135,7 @@ describe('Ask Claude drops what may hold a secret', () => {
     )
 
     expect(line).toHaveLength(300)
-    expect(outcomes(result)['R09:src/redirect.ts']).toBe('sent')
+    expect(outcomes(result)['R07:src/redirect.ts']).toBe('sent')
   })
 
   it('keeps a PR off the whole patch when another file has a long line, and leaves it out', () => {
@@ -193,7 +193,7 @@ describe('Ask Claude drops what may hold a secret', () => {
   it(`never names the rule, its message or the finding's severity`, () => {
     const prompt = promptOf(ask([REDIRECT], [SENT_FINDING]))
 
-    expect(prompt).not.toContain('R09')
+    expect(prompt).not.toContain('R07')
     expect(prompt).not.toContain('never sent')
     expect(prompt).not.toMatch(/"severity"|"high"/)
     expect(requestOf(ask([REDIRECT], [SENT_FINDING])).areas[0].area).toBe(

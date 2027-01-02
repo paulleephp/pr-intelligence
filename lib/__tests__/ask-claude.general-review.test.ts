@@ -62,7 +62,7 @@ describe('the general review, for a PR with no findings', () => {
 
 describe('the general review, when every finding is held back', () => {
   // A finding in a test file can't be sent.
-  const result = ask([TEST, API], [finding('R09', 'src/api.test.ts', 1)])
+  const result = ask([TEST, API], [finding('R07', 'src/api.test.ts', 1)])
 
   it('says lines were flagged, but none could be sent here', () => {
     expect(result).toMatchObject({ mode: 'general-review' })
@@ -73,7 +73,7 @@ describe('the general review, when every finding is held back', () => {
 
 describe('what decides the mode', () => {
   it('builds the findings prompt, as before, when a finding can be sent', () => {
-    expect(ask([HASH, API], [finding('R06', 'src/hash.ts', 1)])).toMatchObject({
+    expect(ask([HASH, API], [finding('R04', 'src/hash.ts', 1)])).toMatchObject({
       mode: 'findings',
     })
   })

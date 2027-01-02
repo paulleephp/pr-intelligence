@@ -1,89 +1,118 @@
 /**
- * R10 - dangerous code execution / DOM sinks (lib/diff/code.ts, DANGEROUS_CODE_PATTERNS in
- * lib/diff/regex/dangerous-code.ts).
+ * R10 - SQL built from strings (high): an added line that passes a template literal with ${…}, or a
+ * quoted string + a value, straight to a call that runs SQL. One finding per file. The regex:
+ * SQL_FROM_STRINGS in lib/diff/regex/sql.ts.
  */
+// biome-ignore-all lint/suspicious/noTemplateCurlyInString: the strings are diff text with JS template literals.
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
 import { analyzedRuleIds, codeRuleIds, file, getCodeReportForPatch } from './fixtures/rules'
 
-describe('R10 - dangerous code execution / DOM sinks', () => {
+const added = (...lines: string[]) => lines.map((line) => `+${line}`).join('\n')
+const sql = (patch: string) => getCodeReportForPatch(patch).sqlFromStrings
+
+describe('R10 - SQL built from strings', () => {
   it.each([
-    '+eval(userInput);',
-    `+const fn = new Function('a', body);`,
-    '+el.innerHTML = html;',
-    '+el.innerHTML += row;',
-    '+el.outerHTML = html;',
-    '+<div dangerouslySetInnerHTML={{ __html: html }} />',
-    '+document.write(markup);',
-    '+document.writeln(markup);',
-    `+import { exec } from 'child_process';`,
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: diff text containing a JS template literal.
-    '+exec(`rm -rf ${dir}`);',
-    '+const out = execSync(cmd);',
-    `+spawn('sh', ['-c', cmd]);`,
-  ])('flags: %s', (patch) => {
-    expect(getCodeReportForPatch(patch).dangerousCodeCalls).toMatchObject({
-      ruleId: 'R10',
-      severity: 'high',
+    ['a template in db.query', 'db.query(`SELECT * FROM users WHERE id = ${id}`)'],
+    ['a string + value in pool.query', `pool.query("DELETE FROM users WHERE id = " + id)`],
+    ['a single-quoted string + value in conn.execute', `conn.execute('UPDATE t SET a = ' + x)`],
+    ['prisma.$queryRawUnsafe', 'await prisma.$queryRawUnsafe(`select * from t where e = ${e}`)'],
+    ['prisma.$executeRawUnsafe', 'prisma.$executeRawUnsafe(`DELETE FROM t WHERE id = ${id}`)'],
+    ['knex.raw', 'knex.raw(`INSERT INTO t VALUES (${v})`)'],
+    ['sql.unsafe', 'sql.unsafe(`DELETE FROM ${table}`)'],
+    ['a bare query(', 'const rows = await query(`SELECT * FROM t WHERE id = ${id}`)'],
+    ['lower-case SQL', `db.query('select * from t where id = ' + id)`],
+    ['spaces before the parenthesis and the SQL', 'db.query (  `SELECT * FROM t WHERE a = ${a}`)'],
+    ['the value later in the template', 'db.query(`SELECT * FROM t WHERE a = 1 AND b = ${b}`)'],
+  ])('flags %s', (_, line) => {
+    expect(sql(added(line))).toMatchObject({ ruleId: 'R10', severity: 'high', line: 1 })
+  })
+
+  it.each([
+    ['a sql`` tagged template', 'db.query(sql`SELECT * FROM t WHERE id = ${id}`)'],
+    [
+      'Prisma.sql inside the call',
+      'prisma.$queryRaw(Prisma.sql`SELECT * FROM t WHERE id = ${id}`)',
+    ],
+    [
+      'prisma.$queryRaw`…`, tagged with no parenthesis',
+      'prisma.$queryRaw`SELECT * FROM t WHERE id = ${id}`',
+    ],
+    ['a ? placeholder', `db.query('SELECT * FROM t WHERE id = ?', [id])`],
+    ['a $1 placeholder', 'db.query(`SELECT * FROM t WHERE id = $1`, [id])'],
+    ['a template with no value', 'db.query(`SELECT 1`)'],
+    ['a string with no value added', `db.query("SELECT * FROM t")`],
+    ['useQuery(', 'useQuery(`SELECT * FROM t WHERE id = ${x}`)'],
+    ['rawData(', 'rawData(`SELECT * FROM t WHERE id = ${x}`)'],
+    ['a bare template, not passed to a call', 'const q = `SELECT * FROM t WHERE id = ${id}`'],
+    ['a log line', 'logger.info(`Selected ${n} rows`)'],
+    ['a non-SQL template in query(', 'db.query(`${table} rows`)'],
+    ['a word that only starts with a keyword', 'db.query(`SELECTED = ${x}`)'],
+  ])('does not flag %s', (_, line) => {
+    expect(codeRuleIds(added(line))).not.toContain('R10')
+  })
+
+  it('quotes the call through the end of the template', () => {
+    expect(
+      sql(added('const r = await db.query(`SELECT * FROM t WHERE id = ${id}`, [])')),
+    ).toMatchObject({
+      message: `SQL built from strings in src/a.ts: "query(\`SELECT * FROM t WHERE id = \${id}\`"`,
+      evidence: 'const r = await db.query(`SELECT * FROM t WHERE id = ${id}`, [])',
     })
   })
 
-  it.each([
-    '+const m = regex.exec(str);', // RegExp.prototype.exec
-    '+const html = el.innerHTML;', // read, not write
-    '+const result = evaluate(expr);',
-    `+const era = 'medieval(ish)';`,
-    '+const fn = new function () {};', // lowercase - not the Function constructor
-    '-eval(userInput);', // removed line
-  ])('does not flag: %s', (patch) => {
+  it(`quotes the string and the value's name`, () => {
+    expect(
+      sql(added(`pool.query("DELETE FROM t WHERE id = " + req.params.id + ";")`))?.message,
+    ).toBe(
+      `SQL built from strings in src/a.ts: "query("DELETE FROM t WHERE id = " + req.params.id"`,
+    )
+  })
+
+  it('gives one finding per file, at the first matching line', () => {
+    const patch = added(
+      'x()',
+      `db.query('DELETE FROM a WHERE id = ' + a)`,
+      'db.query(`SELECT ${b}`)',
+    )
+
+    expect(sql(patch)?.line).toBe(2)
+    expect(codeRuleIds(patch).filter((id) => id === 'R10')).toHaveLength(1)
+  })
+
+  it('ignores removed and context lines', () => {
+    const patch = `-db.query('DELETE FROM a WHERE id = ' + a)\n db.query('DELETE FROM b WHERE id = ' + b)`
+
     expect(codeRuleIds(patch)).not.toContain('R10')
   })
 
-  it('is independent of R09 - a line can trigger both', () => {
-    expect(codeRuleIds('+window.location.href = next; eval(next);')).toEqual(['R09', 'R10'])
+  it('scans JS/TS files only', () => {
+    const patch = `@@ -1 +1 @@\n+db.query('DELETE FROM t WHERE id = ' + id)`
+
+    expect(analyzedRuleIds('src/a.js', patch)).toContain('R10')
+    expect(analyzedRuleIds('db/queries.py', patch)).not.toContain('R10')
+    expect(analyzedRuleIds('docs/sql.md', patch)).not.toContain('R10')
   })
 
-  it('raises the overall PR severity to high', () => {
+  it('counts in the aggregate as one high finding, with its condition', () => {
     const { aggregate } = analyzeDiff([
-      file({ filename: 'src/a.ts', patch: '@@ -1 +1 @@\n+eval(x);' }),
+      file({
+        filename: 'src/a.ts',
+        patch: `@@ -1 +1,2 @@\n+db.query('DELETE FROM a WHERE id = ' + a)\n+db.query('DELETE FROM b WHERE id = ' + b)`,
+      }),
     ])
 
     expect(aggregate.ruleCounts).toEqual([
-      {
-        ruleId: 'R10',
-        condition: 'Dangerous code execution or DOM sink introduced',
-        severity: 'high',
-        count: 1,
-      },
+      { ruleId: 'R10', condition: 'SQL built from strings', severity: 'high', count: 1 },
     ])
     expect(aggregate.overallSeverity).toBe('high')
   })
 
-  it.each([`+if (el.innerHTML === "") {`, '+if (el.outerHTML == prev) {'])(
-    'does not flag an innerHTML/outerHTML comparison: %s',
-    (patch) => {
-      expect(codeRuleIds(patch)).not.toContain('R10')
-    },
-  )
-})
-
-// .vue and .svelte files aren't JS/TS, so the code-pattern rules skip them
-// (rules.js-ts-scope.test.ts). They should still be scanned for HTML injection, the innerHTML part
-// of R10. Nothing else needs testing for these files.
-describe('R10 - HTML injection in Vue / Svelte files', () => {
-  // KNOWN GAP: agreed, not implemented yet. The JS/TS-only gate skips these files entirely.
-  it.fails.each([
-    ['src/components/Card.vue', '+    el.innerHTML = html;'],
-    ['src/lib/Card.svelte', '+  node.outerHTML = markup;'],
-  ])('flags a DOM sink in a <script> block of %s: %s', (filename, patch) => {
-    expect(analyzedRuleIds(filename, `@@ -1 +1 @@\n${patch}`)).toContain('R10')
-  })
-
-  // KNOWN GAP: each framework's own "set innerHTML" syntax. Needs new patterns as well as the gate change.
-  it.fails.each([
-    ['src/components/Card.vue', `+  <div v-html="body"></div>`],
-    ['src/lib/Card.svelte', '+  <div>{@html body}</div>'],
-  ])(`flags the framework's raw-HTML syntax in %s: %s`, (filename, patch) => {
-    expect(analyzedRuleIds(filename, `@@ -1 +1 @@\n${patch}`)).toContain('R10')
+  // KNOWN GAP (KNOWN-LIMITATIONS): the regex reads one line, so SQL starting on the line after
+  // the call isn't matched.
+  it.fails('flags SQL that starts on the line after the call', () => {
+    expect(codeRuleIds(added('db.query(', '  `SELECT * FROM t WHERE id = ${id}`,', ')'))).toContain(
+      'R10',
+    )
   })
 })

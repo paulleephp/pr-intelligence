@@ -31,7 +31,7 @@ describe('PRResults', () => {
     expect(screen.getByRole('heading', { name: 'Changed files (5)' })).toBeInTheDocument()
   })
 
-  // R07 is a finding with no area, so having findings isn't having areas.
+  // R05 is a finding with no area, so having findings isn't having areas.
   it('shows the no-areas text, and the other sections, with findings but no file in an area', () => {
     render(<PRResults report={buildReport([FILES.clean, FILES.medium])} loading={false} />)
 

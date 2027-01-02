@@ -1,4 +1,4 @@
-// R09: a write to window.location whose value could run script (a `javascript:` URL). A prefixed
+// R07: a write to window.location whose value could run script (a `javascript:` URL). A prefixed
 // write (UNSAFE_NAVIGATION_PATTERNS) counts with any value that isn't a safe target. A bare
 // `location = …` is often a local variable, so it counts only when its value comes from a source an
 // attacker controls: in the value itself, or one step back, when the value is an identifier that an
@@ -59,7 +59,7 @@ const sourceNames = (hunks: DiffHunks): SourceNames => {
   return names
 }
 
-// A bare `location = …` on the added line at `index` that R09 counts: the text to quote, or null.
+// A bare `location = …` on the added line at `index` that R07 counts: the text to quote, or null.
 // It counts when its value holds a source itself, or is an identifier that an earlier line of the
 // file assigns from a source (one step back, from getSourceNames). Any other bare write is left
 // alone, as `location` is often a local variable.

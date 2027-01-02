@@ -85,7 +85,7 @@ export const prFiles = {
     patch: patchLines('@@ -1 +1,2 @@', ' export const config = {};', SECRET_LINE),
   }),
 
-  /** A non-ASCII filename with a code-pattern finding (R10, eval). */
+  /** A non-ASCII filename with a code-pattern finding (R08, eval). */
   nonAsciiName: changedFile({
     filename: 'src/文件.ts',
     additions: 1,

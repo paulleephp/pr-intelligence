@@ -91,6 +91,6 @@ describe('Review size is not a risk', () => {
 
     const indicators = screen.getByRole('heading', { name: 'Risk indicators' }).closest('section')
     expect(indicators).not.toBeNull()
-    expect(within(indicators as HTMLElement).queryByText(/R04|Review size|Whole PR/)).toBeNull()
+    expect(within(indicators as HTMLElement).queryByText(/Review size|Whole PR/)).toBeNull()
   })
 })

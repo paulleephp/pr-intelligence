@@ -1,6 +1,6 @@
 import { verboseRegex } from './verbose'
 
-// R11: an OAuth or OpenID Connect request whose `state` or `nonce` is a fixed value. A fixed
+// R09: an OAuth or OpenID Connect request whose `state` or `nonce` is a fixed value. A fixed
 // state removes the login-CSRF protection, a fixed nonce the replay protection.
 
 // A `state=` or `nonce=` query parameter whose whole value is literal.

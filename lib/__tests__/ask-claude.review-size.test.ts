@@ -33,6 +33,5 @@ describe('buildAskClaude and review size', () => {
       getAskClaude([getBigFile(lines), HASH]).findings.map((row) => row.id)
 
     expect(rowIds(950)).toEqual(rowIds(1))
-    expect(rowIds(950).join()).not.toMatch(/R04/)
   })
 })

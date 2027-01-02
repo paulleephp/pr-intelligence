@@ -107,7 +107,7 @@ describe('ChangedFilesTable', () => {
       ])
     })
 
-    // Path rules still run on unscanned JS/TS files (a removed security file is R08, low); the badge
+    // Path rules still run on unscanned JS/TS files (a removed security file is R06, low); the badge
     // must show it.
     it('still shows the severity of a path finding on an unscanned file', () => {
       render(

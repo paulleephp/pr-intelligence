@@ -1,6 +1,6 @@
 import { verboseRegex } from './verbose'
 
-// Path rules R01 (auth) and R08 (security), and the kinds of the files-to-review list
+// Path rules R01 (auth) and R06 (security), and the kinds of the files-to-review list
 // (files-to-review.ts). The path is lowercased and starts with `/`, except where a pattern says
 // it runs on the file name. Test, fixture and config files: file-kind.ts.
 
@@ -94,7 +94,7 @@ export const ENV_FILE_PATTERN = verboseRegex`
 `
 
 export const SECURITY_PATHS: readonly RegExp[] = [
-  // R08: a security keyword starting a path segment (keywordSegment).
+  // R06: a security keyword starting a path segment (keywordSegment).
   //   Matches: `/src/EncryptionService.ts`  Doesn't match: `/src/securities/bond.ts`
   keywordSegment(['security', 'cryptography', 'crypto', 'encryption']),
 ]

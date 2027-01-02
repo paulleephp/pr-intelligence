@@ -1,7 +1,7 @@
 /**
- * R06, R07 and R10 report the line that uses a module, not its import (firstNonImportMatch in
+ * R04, R05 and R08 report the line that uses a module, not its import (firstNonImportMatch in
  * lib/diff/util/first-non-import-match.ts). A file whose only matches are imports keeps its
- * finding, at the first import. R09 goes through the same code.
+ * finding, at the first import. R07 goes through the same code.
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
@@ -11,10 +11,10 @@ import { file, getCodeReportForPatch } from './fixtures/rules'
 /** The added lines as one patch, numbered from line 1. */
 const added = (...lines: string[]) => lines.map((line) => `+${line}`).join('\n')
 
-describe('R06, R07 and R10 report the first use', () => {
+describe('R04, R05 and R08 report the first use', () => {
   it.each([
     [
-      'R07',
+      'R05',
       'passwordHashingPatterns',
       [
         `import bcrypt from "bcrypt";`,
@@ -23,12 +23,12 @@ describe('R06, R07 and R10 report the first use', () => {
       ],
     ],
     [
-      'R06',
+      'R04',
       'cryptoAlgoPatterns',
       [`import md5 from "md5";`, 'const x = 1;', 'const digest = md5(password);'],
     ],
     [
-      'R10',
+      'R08',
       'dangerousCodeCalls',
       [`import { exec } from "child_process";`, 'const x = 1;', `exec("rm -rf " + userInput);`],
     ],
@@ -46,7 +46,7 @@ describe('R06, R07 and R10 report the first use', () => {
     )
   })
 
-  it('skips a require declaration (R10)', () => {
+  it('skips a require declaration (R08)', () => {
     const lines = [`const { execSync } = require("child_process");`, 'execSync(cmd);']
 
     expect(getCodeReportForPatch(added(...lines)).dangerousCodeCalls).toMatchObject({
@@ -55,7 +55,7 @@ describe('R06, R07 and R10 report the first use', () => {
     })
   })
 
-  it('skips a re-export (R06)', () => {
+  it('skips a re-export (R04)', () => {
     const lines = [`export { default as md5 } from "md5";`, 'return md5(x)']
 
     expect(getCodeReportForPatch(added(...lines)).cryptoAlgoPatterns).toMatchObject({
@@ -78,7 +78,7 @@ describe('imports over several lines', () => {
     expect(getCodeReportForPatch(added(...lines)).cryptoAlgoPatterns?.line).toBe(4)
   })
 
-  it('skips a destructuring require over several lines for the use on line 4 (R10)', () => {
+  it('skips a destructuring require over several lines for the use on line 4 (R08)', () => {
     const lines = ['const {', '  exec,', `} = require("child_process");`, 'exec(cmd + input);']
 
     expect(getCodeReportForPatch(added(...lines)).dangerousCodeCalls).toMatchObject({
@@ -87,7 +87,7 @@ describe('imports over several lines', () => {
     })
   })
 
-  it('skips a require of a property for the call on line 2 (R10)', () => {
+  it('skips a require of a property for the call on line 2 (R08)', () => {
     const lines = [`const run = require("child_process").execSync;`, 'execSync(cmd);']
 
     expect(getCodeReportForPatch(added(...lines)).dangerousCodeCalls?.line).toBe(2)
@@ -107,22 +107,22 @@ describe('imports over several lines', () => {
 })
 
 describe('a file whose only matches are imports keeps its finding', () => {
-  it('R10: a child_process require, its call unmatched, stays on line 1', () => {
+  it('R08: a child_process require, its call unmatched, stays on line 1', () => {
     const lines = [`const cp = require("child_process");`, 'cp.exec(cmd);']
 
     expect(getCodeReportForPatch(added(...lines)).dangerousCodeCalls).toMatchObject({
-      ruleId: 'R10',
+      ruleId: 'R08',
       line: 1,
       evidence: lines[0],
       message: `Dangerous code execution or DOM sink introduced in src/a.ts: "child_process"`,
     })
   })
 
-  it('R07: an import alone is line 1', () => {
+  it('R05: an import alone is line 1', () => {
     expect(
       getCodeReportForPatch(added(`import bcrypt from "bcryptjs";`)).passwordHashingPatterns,
     ).toMatchObject({
-      ruleId: 'R07',
+      ruleId: 'R05',
       line: 1,
     })
   })
@@ -134,12 +134,12 @@ describe('a file whose only matches are imports keeps its finding', () => {
   })
 })
 
-describe('R09 is unchanged', () => {
+describe('R07 is unchanged', () => {
   it('reports its first match', () => {
     const lines = ['const x = 1;', 'window.location.href = next;', 'location.assign(url);']
 
     expect(getCodeReportForPatch(added(...lines)).unsafeNavigation).toMatchObject({
-      ruleId: 'R09',
+      ruleId: 'R07',
       line: 2,
     })
   })
@@ -158,6 +158,6 @@ describe('through analyzeDiff', () => {
     )
     const [finding] = analyzeDiff([file({ filename: 'src/a.ts', patch })]).aggregate.findings
 
-    expect(finding).toMatchObject({ ruleId: 'R07', line: 13, id: 'R07:src/a.ts:13' })
+    expect(finding).toMatchObject({ ruleId: 'R05', line: 13, id: 'R05:src/a.ts:13' })
   })
 })

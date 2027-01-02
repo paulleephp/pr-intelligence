@@ -117,14 +117,14 @@ describe('R03 - test paths', () => {
 
   it('applies no other code rule in test files, but does elsewhere', () => {
     expect(codeRuleIds('+eval(userInput);', 'src/__tests__/a.test.ts')).toEqual([])
-    expect(codeRuleIds('+eval(userInput);', 'src/a.ts')).toContain('R10')
+    expect(codeRuleIds('+eval(userInput);', 'src/a.ts')).toContain('R08')
   })
 
-  it('gives no R11 (fixed OAuth state) in test or fixture files, but does elsewhere', () => {
+  it('gives no R09 (fixed OAuth state) in test or fixture files, but does elsewhere', () => {
     const line = `+'/a?client_id=x&state=one'`
 
     expect(codeRuleIds(line, 'src/__tests__/a.test.ts')).toEqual([])
     expect(codeRuleIds(line, 'src/fixtures/oauth.ts')).toEqual([])
-    expect(codeRuleIds(line, 'src/a.ts')).toContain('R11')
+    expect(codeRuleIds(line, 'src/a.ts')).toContain('R09')
   })
 })

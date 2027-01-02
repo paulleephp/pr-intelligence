@@ -34,7 +34,7 @@ const renderPanel = () =>
   render(<AskPanel report={getReadyReport()} contents="1 finding" longPrompt={false} />)
 
 /** A prompt with headings and line breaks, which a JSON wrapper would have shown as \n. */
-const MULTI_LINE_PROMPT = `# Findings\n\n- R06 in src/hash.ts: "md5("\n- R09 in src/nav.ts\n`
+const MULTI_LINE_PROMPT = `# Findings\n\n- R04 in src/hash.ts: "md5("\n- R07 in src/nav.ts\n`
 
 const getCopyButton = () => screen.getByRole('button', { name: /^(Copy for Claude|Copied)$/ })
 /** The live region under the copy buttons. */

@@ -1,131 +1,104 @@
 /**
- * R09 - unsafe navigation: a write to window.location from a dynamic value (lib/diff/code.ts,
- * UNSAFE_NAVIGATION_PATTERNS in lib/diff/regex/navigation.ts).
+ * R09 - hard-coded OAuth state or nonce (medium): an added line with an OAuth request parameter and
+ * a literal `state=` or `nonce=`. One finding per file. The regexes: oauth-regex.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
-import { codeRuleIds, file, getCodeReportForPatch } from './fixtures/rules'
+import { analyzedRuleIds, codeRuleIds, file, getCodeReportForPatch, js } from './fixtures/rules'
 
-// R09 doesn't flag fetch/axios/HTTP calls or document.createElement: whether those are safe depends
-// on guards a diff can't show. It flags only writes to location, where a javascript: URL runs code
-// in the user's browser.
-describe('R09 - unsafe navigation', () => {
-  it.each([
-    `+window.location.href = params.get("next");`,
-    '+location.assign(url);',
-    `+window.location = "javascript:alert(1)";`,
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: diff text containing a JS template literal.
-    '+window.location.href = `/users/${id}`;',
-    '+window.location = nextUrl;',
-    '+window.location.href=next;',
-    '+document.location.href = next;',
-    '+self.location = next;',
-    '+top.location.href = next;',
-    '+window.location.assign(next);',
-    '+window.location.replace(next);',
-    '+location.replace(next);',
-    '+location.href = next;',
-    '+window.top.location = next;',
-    '+parent.location.href = next;',
-    '+globalThis.location.href = next;',
-    '+window.parent.location.assign(next);',
-    `+window.location.href = "//evil.com";`, // protocol-relative: goes to another site
-    String.raw`+window.location.href = "/\\evil.com";`, // browsers read /\ as // too
-    `+window.location.href = "/x" + q;`,
-    `+window.location.href = "https://example.com/" + path;`,
-  ])('flags: %s', (patch) => {
-    expect(getCodeReportForPatch(patch).unsafeNavigation).toMatchObject({
+const added = (...lines: string[]) => lines.map((line) => `+${line}`).join('\n')
+
+const BRIEF_URL = js(
+  'return `#{getAPIURL()}/users/login/?client_id=#{oidClientID}&state=fj8o3n7bdy1op5&nonce=13sfaed52le09&redirect_uri=#{redirectURL}`',
+)
+
+describe('R09 - hard-coded OAuth state or nonce', () => {
+  it('flags the brief case, quoting the state', () => {
+    expect(getCodeReportForPatch(added(BRIEF_URL)).fixedOAuthState).toMatchObject({
       ruleId: 'R09',
-      severity: 'high',
+      severity: 'medium',
+      line: 1,
+      evidence: BRIEF_URL.trim(),
+      message: `Hard-coded OAuth state or nonce in src/a.ts: "&state=fj8o3n7bdy1op5"`,
     })
   })
 
   it.each([
-    `+window.location.href = "/login";`,
-    `+location.href = "/login";`,
-    `+window.location.href = "/login"; // after sign-out`,
-    '+window.location.href = `/static`;',
-    `+window.location.href = "./next";`,
-    `+window.location.href = "../up";`,
-    `+window.location.href = "?page=2";`,
-    `+window.location.href = "#top";`,
-    `+window.location.assign("https://example.com");`,
-  ])('does not flag a fixed relative or http(s) target: %s', (patch) => {
-    expect(codeRuleIds(patch)).not.toContain('R09')
-  })
-
-  it.each([
-    `+if (window.location.pathname === "/") {`,
-    '+if (window.location.href == prev) {',
-    '+if (window.location !== prev) {',
-    '+const { search } = window.location;',
-    '+window.location.reload();',
-  ])('does not flag a read or comparison: %s', (patch) => {
-    expect(codeRuleIds(patch)).not.toContain('R09')
-  })
-
-  it.each([
-    '+router.location.replace(x);',
-    '+this.location.assign(x);',
-    '+router.location.href = x;',
-    '+foo.parent.location = x;',
-  ])(`does not flag another object's location: %s`, (patch) => {
-    expect(codeRuleIds(patch)).not.toContain('R09')
-  })
-
-  it('does not flag appending to the current URL with +=', () => {
-    expect(codeRuleIds('+window.location.href += x;')).not.toContain('R09')
-  })
-
-  // A bare `location = …` is often a local variable. It counts only with a value from a source an
-  // attacker controls (rules.R09.bare-location.test.ts).
-  it('does not flag an assignment to a bare location', () => {
-    expect(codeRuleIds('+location = next;')).not.toContain('R09')
-  })
-
-  // Calls R09 leaves alone.
-  it.each([
-    '+const res = await fetch(url);',
-    '+const { data } = await axios.get(url);',
-    '+https.get(url, cb);',
-    '+const r = request(options);',
-    `+const el = document.createElement("div");`,
-  ])('no longer flags network calls or createElement: %s', (patch) => {
-    expect(codeRuleIds(patch)).not.toContain('R09')
-  })
-
-  it('leaves eval( to R10', () => {
-    expect(codeRuleIds('+eval(x);')).toEqual(['R10'])
-  })
-
-  it('ignores removed lines', () => {
-    expect(codeRuleIds('-window.location.href = next;')).not.toContain('R09')
-  })
-
-  it('puts the matched write in the message and the full line in evidence', () => {
-    const finding = getCodeReportForPatch(
-      `+  window.location.href = params.get("next");`,
-    ).unsafeNavigation
-
-    expect(finding?.message).toBe(
-      `Unsafe navigation: window.location assigned from a dynamic value in src/a.ts: "window.location.href ="`,
+    [
+      'a fixed nonce in a concatenation',
+      `"?response_type=code&nonce=abc&client_id=" + id`,
+      '&nonce=abc',
+    ],
+    [
+      'a fixed state at the end of the string',
+      `'/authorize?redirect_uri=x&state=fixed'`,
+      '&state=fixed',
+    ],
+  ])('flags %s', (_, line, match) => {
+    expect(getCodeReportForPatch(added(line)).fixedOAuthState?.message).toBe(
+      `Hard-coded OAuth state or nonce in src/a.ts: "${match}"`,
     )
-    expect(finding?.evidence).toBe(`window.location.href = params.get("next");`)
   })
 
-  it('is reported through analyzeDiff into the aggregate as high', () => {
+  it.each([
+    [
+      'a random state',
+      js('`#{base}/authorize?client_id=#{id}&state=#{crypto.randomUUID()}&redirect_uri=#{cb}`'),
+    ],
+    [
+      'state=open in an API call',
+      js('fetch(`https://api.github.com/repos/#{repo}/issues?state=open&per_page=100`)'),
+    ],
+    ['a literal then an interpolation', js('`/auth?client_id=#{id}&state=abc#{suffix}`')],
+    ['a concatenated state', `'/auth?client_id=' + id + '&state=' + state`],
+    ['a fixed state with no OAuth parameter on the line', `const url = '/list?state=closed';`],
+  ])('does not flag %s', (_, line) => {
+    expect(codeRuleIds(added(line))).not.toContain('R09')
+  })
+
+  it('gives one finding per file, at the first matching line', () => {
+    const lines = [`'/a?client_id=x&state=one'`, `'/b?client_id=x&state=two'`]
+
+    expect(getCodeReportForPatch(added(...lines)).fixedOAuthState).toMatchObject({
+      line: 1,
+      evidence: lines[0],
+    })
+  })
+
+  it('ignores removed and context lines', () => {
+    const patch = `-'/a?client_id=x&state=one'\n '/b?client_id=x&state=two'`
+
+    expect(codeRuleIds(patch)).not.toContain('R09')
+  })
+
+  it('scans JS/TS files only', () => {
+    const patch = `@@ -1 +1 @@\n+${`'/a?client_id=x&state=one'`}`
+
+    expect(analyzedRuleIds('src/a.ts', patch)).toContain('R09')
+    expect(analyzedRuleIds('docs/oauth.md', patch)).not.toContain('R09')
+    expect(analyzedRuleIds('config/app.yml', patch)).not.toContain('R09')
+  })
+
+  it('counts in the aggregate as one medium finding, with its condition', () => {
     const { aggregate } = analyzeDiff([
-      file({ filename: 'src/nav.ts', patch: '@@ -1 +1 @@\n+window.location.href = next;' }),
+      file({ filename: 'src/a.ts', patch: `@@ -1 +1 @@\n+'/a?client_id=x&state=one'` }),
     ])
 
-    expect(aggregate.ruleCounts).toEqual([
-      {
+    expect(aggregate.ruleCounts).toContainEqual(
+      expect.objectContaining({
         ruleId: 'R09',
-        condition: 'Unsafe navigation: window.location assigned from a dynamic value',
-        severity: 'high',
+        condition: 'Hard-coded OAuth state or nonce',
+        severity: 'medium',
         count: 1,
-      },
-    ])
-    expect(aggregate.overallSeverity).toBe('high')
+      }),
+    )
+    expect(aggregate.findings.find((f) => f.ruleId === 'R09')?.id).toBe('R09:src/a.ts:1')
+  })
+
+  // KNOWN GAP: the OAuth parameter and the fixed state must be on one line.
+  it.fails('flags a fixed state on a line after the client_id', () => {
+    const lines = [`const url = '/authorize?client_id=' + id +`, `  '&state=fixed'`]
+
+    expect(codeRuleIds(added(...lines))).toContain('R09')
   })
 })
