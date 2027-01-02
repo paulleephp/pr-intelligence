@@ -25,7 +25,7 @@ const evalCall = (filename: string) =>
 const ruleCount = (aggregate: ReturnType<typeof analyzeDiff>['aggregate'], ruleId: string) =>
   aggregate.ruleCounts.find((r) => r.ruleId === ruleId)
 
-describe('aggregate: each rule once per file (S7.2-T17)', () => {
+describe('aggregate: each rule once per file', () => {
   const { aggregate } = analyzeDiff([
     removedChecks('src/a.ts', 3),
     removedChecks('src/b.ts', 4),

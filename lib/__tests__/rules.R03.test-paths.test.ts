@@ -54,7 +54,7 @@ describe('R03 name checks in test paths and src/', () => {
     ['an api key', `const apiKey = "a1b2c3d4e5f6";`],
     ['a client secret', `client_secret = "abcd1234"`],
     ['an ssh key name', `const ssh_key = "abcd1234";`],
-  ])('report %s nowhere, in a test file or in src/ (S8-C12)', (_, line) => {
+  ])('report %s nowhere, in a test file or in src/', (_, line) => {
     expect(getSecretFindings(line, TEST_FILE)).toEqual([])
     expect(getSecretFindings(line, 'src/config.ts')).toEqual([])
     expect(getSecretsOutsideComments(line, 'src/config.ts')).toHaveLength(1)

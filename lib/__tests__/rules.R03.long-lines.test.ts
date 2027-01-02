@@ -32,7 +32,7 @@ const passwordEndingAt = (length: number) => {
   return `const banner = "${'y'.repeat(length - tail.length - 17)}"${tail}`
 }
 
-describe('R03 - long lines (P5)', () => {
+describe('R03 - long lines', () => {
   // Regression: the *_secret name rules backtracked quadratically on long dotted lines, about 2
   // minutes for one 100 KB line. The bound is loose so a slow CI runner doesn't fail it. The time
   // is checked after each scan, so a regression fails on the first slow line.
@@ -102,7 +102,7 @@ describe('R03 - long lines (P5)', () => {
 
 // A cut value has no closing quote, so a quoted value may also end at the end of the line. The
 // 4-character minimum stays.
-describe('R03 - a quoted value may end at the end of the line (P5)', () => {
+describe('R03 - a quoted value may end at the end of the line', () => {
   // Accepted by the user ("human review finds it easily"): e.g. the first line of a multi-line
   // template literal.
   it(`flags an unclosed quote: const password = "abcdefg`, () => {

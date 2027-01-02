@@ -83,7 +83,7 @@ describe('code-pattern rules run on JS/TS files only', () => {
 
 // Every rule is JS/TS only. Other files get no finding at all and are listed as not scanned, with
 // the reason not-js-ts; some go on the files-to-review list (files-to-review.test.ts).
-describe('every rule runs on JS/TS files only (S7-T22)', () => {
+describe('every rule runs on JS/TS files only', () => {
   const analysisOf = (
     filename: string,
     patch: string,

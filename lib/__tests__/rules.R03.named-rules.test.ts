@@ -16,7 +16,7 @@ const found = (line: string, filename = 'src/a.ts') =>
 
 const finding = (name: string) => ['R03', 'critical', `Potential secret detected: ${name}`]
 
-describe('R03 - named rules check the value (P6)', () => {
+describe('R03 - named rules check the value', () => {
   // Regression: the named rules stopped at `name:` or `name =`. No test gave a named rule a
   // non-literal value before.
   it.each([
@@ -65,7 +65,7 @@ describe('R03 - named rules check the value (P6)', () => {
 })
 
 // The named rules use the keyword rules' builder, so they take the same assignment forms.
-describe('R03 - named rules: assignment forms (P6)', () => {
+describe('R03 - named rules: assignment forms', () => {
   it.each([
     ['a dotted name', `config.github_token = "abcd1234";`],
     ['an object key', `const opts = { github_token: 'abcd1234' };`],

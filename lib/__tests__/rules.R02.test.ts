@@ -8,7 +8,7 @@ describe('R02 - authentication check changes', () => {
     '  if (user.isAdmin) {',
     "  const ok = await acl.hasPermission(user, 'write');",
     '  // permission validation moved to middleware',
-  ])('flags removed line: %s, and not the same line added (S7.2-T15)', (line) => {
+  ])('flags removed line: %s, and not the same line added', (line) => {
     const finding = authCheck(`-${line}`)
 
     expect(finding).toMatchObject({ ruleId: 'R02', severity: 'high', filename: 'src/a.ts' })
@@ -24,7 +24,7 @@ describe('R02 - authentication check changes', () => {
     expect(codeRuleIds('+const hasPermissionsCache = new Map();')).not.toContain('R02')
   })
 
-  it('reports every removed check in the file, in line order (S7.2-T15)', () => {
+  it('reports every removed check in the file, in line order', () => {
     const findings = authChecks("-if (user.isAdmin) {\n-if (user.hasPermission('x')) {")
 
     expect(findings.map((f) => f.evidence)).toEqual([
@@ -40,7 +40,7 @@ describe('R02 - authentication check changes', () => {
     expect(finding?.message).toContain('check removed')
   })
 
-  it('reports only the removed check when a different kind is added (S7.2-T15)', () => {
+  it('reports only the removed check when a different kind is added', () => {
     const findings = authChecks("+if (user.isAdmin) {\n-if (!user.hasPermission('admin')) {")
 
     expect(findings.map((f) => [f.change, f.evidence])).toEqual([
@@ -48,7 +48,7 @@ describe('R02 - authentication check changes', () => {
     ])
   })
 
-  it('reports nothing for a re-indented (moved) check (S7.2-T15)', () => {
+  it('reports nothing for a re-indented (moved) check', () => {
     expect(
       authChecks("-if (!user.hasPermission('admin')) {\n+    if (!user.hasPermission('admin')) {"),
     ).toEqual([])

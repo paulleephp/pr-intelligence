@@ -140,7 +140,7 @@ describe('PRResults layout', () => {
 
   // Below 1024 px the columns add no box, so the grid lays out the cards themselves, one per row,
   // in DOM order, with nothing reordered at any width.
-  it('keeps one column in D16 order below 1024 px', () => {
+  it('keeps one column in DOM order below 1024 px', () => {
     render(<PRResults report={mixedReport()} loading={false} />)
     const { grid, columns, belowLg } = gridColumns()
 

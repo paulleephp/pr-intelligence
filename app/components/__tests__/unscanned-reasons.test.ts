@@ -28,7 +28,7 @@ describe('describeUnscannedReasons', () => {
 })
 
 describe('UNSCANNED_REASON_LABELS', () => {
-  it('has D19 hover text for each reason', () => {
+  it('has hover text for each reason', () => {
     expect(UNSCANNED_REASON_LABELS).toEqual({
       binary: 'Binary file',
       'no-patch': 'No diff available',

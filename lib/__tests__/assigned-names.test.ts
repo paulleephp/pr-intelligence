@@ -71,7 +71,7 @@ describe('findAssignedNames', () => {
   })
 })
 
-describe('R03 on whole lines (S7-T23)', () => {
+describe('R03 on whole lines', () => {
   const ruleNames = (line: string) =>
     getSecretsOutsideComments(line).map((finding) =>
       finding.message.replace('Potential secret detected: ', ''),

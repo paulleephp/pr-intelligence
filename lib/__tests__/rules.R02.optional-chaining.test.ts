@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest'
 import { authCheck, authChecks, codeRuleIds } from './fixtures/rules'
 
-describe('R02 - isAdmin and login checks (S7-T39)', () => {
+describe('R02 - isAdmin and login checks', () => {
   it.each([
     ['-  if (!user?.isAdmin) {', 'if (!user?.isAdmin'],
     ['-if (req.user.isAdmin && req.user.active) {', 'if (req.user.isAdmin'],

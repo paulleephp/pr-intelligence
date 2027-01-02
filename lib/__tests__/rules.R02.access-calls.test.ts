@@ -14,7 +14,7 @@ const message = (kind: 'check removed' | 'logic changed', quoted: string) =>
 const openedMessage = (quoted: string) =>
   `Authentication/authorization check removed in src/a.ts: route made public by "${quoted}"`
 
-describe('R02 - permission, role and access calls (S7.2-T14)', () => {
+describe('R02 - permission, role and access calls', () => {
   it.each([
     ["if (!user.hasAnyPermission(['read'])) {", 'hasAnyPermission('],
     ['if (!hasAllPermissions(perms)) return', 'hasAllPermissions('],
@@ -88,7 +88,7 @@ describe('R02 - permission, role and access calls (S7.2-T14)', () => {
   })
 })
 
-describe('R02 - guard decorators (S7.2-T14)', () => {
+describe('R02 - guard decorators', () => {
   it.each([
     ['@UseGuards(AuthGuard("jwt"))', '@UseGuards('],
     ["@Roles('admin')", '@Roles('],
@@ -139,7 +139,7 @@ describe('R02 - guard decorators (S7.2-T14)', () => {
     expect(codeRuleIds(patch)).not.toContain('R02')
   })
 
-  it('reports nothing for a guard moved to another line (S7.2-T15)', () => {
+  it('reports nothing for a guard moved to another line', () => {
     expect(authChecks('-@UseGuards(AuthGuard)\n+  @UseGuards(AuthGuard)')).toEqual([])
   })
 })

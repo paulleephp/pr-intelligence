@@ -14,7 +14,7 @@ import { getSecretsOutsideComments } from './fixtures/rules'
 const found = (line: string, filename = 'src/a.ts') =>
   getSecretsOutsideComments(line, filename).map((p) => [p.ruleId, p.severity, p.message])
 
-describe('R03 - keywords count only in a name assigned a literal (P1)', () => {
+describe('R03 - keywords count only in a name assigned a literal', () => {
   // Regression: every added line containing a keyword was reported as a critical secret, e.g. this
   // type definition.
   it.each([
@@ -61,7 +61,7 @@ describe('R03 - keywords count only in a name assigned a literal (P1)', () => {
   )
 })
 
-describe('R03 - keyword names assigned something other than a literal (P1)', () => {
+describe('R03 - keyword names assigned something other than a literal', () => {
   // Regression: flagged while any line containing a keyword was reported.
   it.each([
     ['src/a.ts', 'const password = getPassword();'],

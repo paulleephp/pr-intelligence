@@ -66,7 +66,7 @@ describe('chooseView', () => {
   })
 })
 
-describe('chooseView for a general review (S8-C18)', () => {
+describe('chooseView for a general review', () => {
   const LEFT_OUT = [{ file: 'src/huge.ts', reason: 'too large to fit' as const }]
 
   it('is ready, with nothing held back, for a PR with no findings', () => {

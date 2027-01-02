@@ -98,7 +98,7 @@ describe('R01 - authentication files modified', () => {
 
 // A digit after the keyword also ends it, and so does an uppercase letter that follows a lowercase
 // one (camelCase). A lowercase letter doesn't.
-describe('R01 - keyword boundaries (S4-T9)', () => {
+describe('R01 - keyword boundaries', () => {
   // Regression: not flagged while paths were lowercased before matching.
   it.each([
     'src/AuthProvider.tsx',

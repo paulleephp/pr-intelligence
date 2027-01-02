@@ -19,7 +19,7 @@ const found = (line: string, filename = 'src/a.ts') =>
 
 const secret = (name: string) => [['critical', `Potential secret detected: ${name}`]]
 
-describe('R03 - camelCase secret names (P9)', () => {
+describe('R03 - camelCase secret names', () => {
   it.each([
     ['githubToken', 'GITHUB_TOKEN'],
     ['clientSecret', 'GENERIC_SECRET'],

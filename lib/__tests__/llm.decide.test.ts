@@ -35,7 +35,7 @@ describe('filesWithSecretFindings', () => {
 })
 
 describe('fileLeftOutReason', () => {
-  it('lets ordinary JS/TS code through, and a schema file (user, 2026-12-28)', () => {
+  it('lets ordinary JS/TS code through, and a schema file', () => {
     expect(fileLeftOutReason('src/routes/login.ts', NONE)).toBeUndefined()
     expect(fileLeftOutReason('src/db/schema.ts', NONE)).toBeUndefined()
   })

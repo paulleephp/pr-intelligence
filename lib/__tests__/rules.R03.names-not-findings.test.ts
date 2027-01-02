@@ -27,7 +27,7 @@ const NAME_ONLY: [string, string][] = [
 
 const added = (line: string) => ({ added: [line], removed: [], context: [] })
 
-describe('R03 - no finding from a name check (S8-C12)', () => {
+describe('R03 - no finding from a name check', () => {
   describe.each(FILES)('in %s', (filename) => {
     it.each(NAME_ONLY)('gives no R03 finding for %s: %s', (_, line) => {
       expect(getSecretFindings(line, filename)).toEqual([])
