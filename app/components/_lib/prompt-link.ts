@@ -1,5 +1,3 @@
-// The link that opens Claude with the prompt (S7-T4; D33).
-
 import { isLongPrompt } from './llm-view'
 
 /** Claude on the web: a new chat, with the prompt filled in by `q` up to MAX_LINK_CHARS. */

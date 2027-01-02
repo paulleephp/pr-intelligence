@@ -4,11 +4,11 @@ import { formatShortDate } from './format'
 
 export const PROJECT_INFO_TITLE = 'Project info'
 
-/** The website without its scheme or a trailing slash: "https://acme.dev/" is "acme.dev" (D16). */
+/** The website without its scheme or a trailing slash: "https://acme.dev/" is "acme.dev". */
 export const describeWebsite = (url: string): string =>
   url.replace(/^https?:\/\//i, '').replace(/\/$/, '')
 
-/** The fields Project info shows; empty ones are left out (S7-T9). */
+/** The fields Project info shows; empty ones are left out. */
 export const buildProjectFacts = (repository: RepositoryInfo): ProjectFacts => {
   const { stars, forks, website, latestRelease, topics } = repository
   const counts = [

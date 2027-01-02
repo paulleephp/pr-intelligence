@@ -5,8 +5,8 @@ import { Sk, SkBadge, SkSeverity } from './Sk'
 
 const LEGEND_ITEMS = ['critical', 'high', 'medium', 'low']
 
-// PRSummary with blocks for the data. A label is real text only if it's in the same place
-// in every result; a PR with no findings has no severity distribution (D3, D4).
+// PRSummary with blocks for the data. A label is real text only if it's in the same place in every
+// result; a PR with no findings has no severity distribution.
 export function SummarySkeleton() {
   return (
     <section className={CARD}>

@@ -13,8 +13,8 @@ export const HINT_ROW = `flex gap-2 text-secondary ${SMALL_TEXT}`
 export const CTA =
   'inline-flex cursor-pointer items-center justify-center gap-2 rounded-control bg-cta px-4 py-2.5 font-medium text-base text-cta-text leading-[normal] no-underline transition-colors hover:bg-cta-hover'
 
-// .cta[aria-disabled="true"] (S8-C31): the colours of .btn:disabled, with no hover change.
-// Joined after CTA with cn(), so these replace its colours, hover and cursor.
+// .cta[aria-disabled="true"]: the colours of .btn:disabled, with no hover change. Joined after CTA
+// with cn(), so these replace its colours, hover and cursor.
 export const CTA_DISABLED = 'cursor-not-allowed bg-border text-secondary hover:bg-border'
 
 // .btn-secondary.is-done: "Copied". The label changes too, so it never relies on colour.

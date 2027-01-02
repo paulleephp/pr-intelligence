@@ -95,7 +95,7 @@ export function RiskSkeleton() {
   )
 }
 
-// Three rows, no bars (D11); the real card has one to five.
+// Three rows, no bars; the real card has one to five.
 const FILE_TYPE_ROWS = ['a', 'b', 'c']
 
 export function FileTypesSkeleton() {

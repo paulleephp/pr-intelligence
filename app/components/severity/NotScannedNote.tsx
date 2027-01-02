@@ -2,7 +2,7 @@ import type { NotScannedNoteProps } from '@/types/ui/components'
 import { describeUnscannedReasons, NOT_SCANNED_LABEL } from '../_lib/file-display'
 import { pluralize } from '../_lib/format'
 
-/** Under Files by severity, on a result and on the landing samples (D19, S7-T32). */
+/** Under Files by severity, on a result and on the landing samples. */
 export function NotScannedNote({ files }: NotScannedNoteProps) {
   if (files.length === 0) {
     return null

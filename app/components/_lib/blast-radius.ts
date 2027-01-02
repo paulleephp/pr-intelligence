@@ -20,7 +20,7 @@ export const BLAST_RADIUS_LEVEL_LABELS: Readonly<Record<BlastRadiusLevel, string
   wide: 'Wide',
 }
 
-// D15, S7-T7: the "What is blast radius?" help (user's shorter text, D23 #200).
+// The "What is blast radius?" help, in the user's words.
 export const BLAST_RADIUS_HELP_LABEL = 'What is blast radius?'
 
 export const BLAST_RADIUS_HELP_TEXT =

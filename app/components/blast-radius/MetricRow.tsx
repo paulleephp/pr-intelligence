@@ -3,10 +3,10 @@ import { cn } from '../_lib/cn'
 import { LABEL, METRIC_ROW } from '../_lib/surfaces'
 import { LevelBadge } from './LevelBadge'
 
-// wide: where the value column is narrow (640 px and below, and 1024 to 1279 px, where the
-// details are a third), the value moves to its own full-width line under the label and badge. The dd spans the row under the dt, so the
-// badge stays at the end of the label's line. Only with a badge: without one, the value
-// would be alone on the label's line and draw over the label.
+// wide: where the value column is narrow (640 px and below, and 1024 to 1279 px, where the details
+// are a third), the value moves to its own full-width line under the label and badge. The dd spans
+// the row under the dt, so the badge stays at the end of the label's line. Only with a badge:
+// without one, the value would be alone on the label's line and draw over the label.
 export function MetricRow({ label, level, wide = false, children }: MetricRowProps) {
   const stacked = wide && level !== undefined
   return (

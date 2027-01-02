@@ -1,10 +1,9 @@
 import type { SampleAnalysis } from '@/types/ui/report'
 
-// Made-up PRs for the landing page's sample (D9). The counts come from invented PRs run
-// through the real analyzeDiff, so they add up: findings per level total the findings, and
-// files per level plus the Not scanned ones total the changed files. Recounted for S7-T22
-// (R003 and R005 retired; migrations and package.json aren't JS or TS, so Not scanned) and
-// S7-T25 (R01 low). No real repository, person or company.
+// Made-up PRs for the landing page's sample. The counts come from invented PRs run through the real
+// analyzeDiff, so they add up: findings per level total the findings, and files per level plus the
+// Not scanned ones total the changed files; migrations and package.json aren't JS or TS, so they're
+// Not scanned. No real repository, person or company.
 export const SAMPLES: readonly SampleAnalysis[] = [
   {
     // 8 files, 3 findings: R09; R01 on two files. Not scanned: a migration, package.json.

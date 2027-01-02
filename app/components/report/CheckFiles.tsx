@@ -7,11 +7,10 @@ import { BreakablePath } from './BreakablePath'
 import { CheckKey } from './CheckKey'
 import { CHECK_KINDS } from './check-kinds'
 
-// D27, D28, D29 (design/many-findings.html): a rule whose findings are removed or changed
-// checks (R02) opens to a sentence on what the PR changed (CheckKey), then one block per
-// file. Identical lines of code share one row with "12×", so 20 removed checks in one file
-// aren't 20 near-identical rows. No line numbers: each file name links to the file in the PR's
-// diff on GitHub, which shows them better.
+// From design/many-findings.html: a rule whose findings are removed or changed checks (R02) opens
+// to a sentence on what the PR changed (CheckKey), then one block per file. Identical lines of code
+// share one row with "12×", so 20 removed checks in one file aren't 20 near-identical rows. No line
+// numbers: each file name links to the file in the PR's diff on GitHub, which shows them better.
 
 const PATH = 'min-w-0 font-mono [overflow-wrap:anywhere]'
 
@@ -107,7 +106,7 @@ export function CheckFiles({ findings, prUrl }: CheckFilesProps) {
                   filename={file.filename}
                   href={prUrl && anchor && `${prUrl}/files#${anchor}`}
                 />
-                {/* "20 changes", the count only: the signs show the kind (D29). One: plain faint
+                {/* "20 changes", the count only: the signs show the kind. One: plain faint
                   text. Two or more: a pill in High, R02's severity, so 20 reads louder than 1. */}
                 <span
                   className={cn(

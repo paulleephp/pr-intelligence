@@ -5,7 +5,7 @@ import { SEVERITY_ORDER } from './_lib/severity'
 import { CARD, CARD_TITLE, INSET } from './_lib/surfaces'
 import { SeverityGroup } from './report/SeverityGroup'
 
-// Neutral colors only: no findings doesn't mean the change is safe (D3).
+// Neutral colors only: no findings doesn't mean the change is safe.
 export function NoFindings({ unscanned }: NoFindingsProps) {
   const verb = unscanned.length === 1 ? "wasn't" : "weren't"
 

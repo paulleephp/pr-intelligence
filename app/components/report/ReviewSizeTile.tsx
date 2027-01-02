@@ -9,7 +9,7 @@ import { PILL } from '../_lib/surfaces'
 import { StatTile } from './StatTile'
 
 /**
- * Review size (S8-C19, D35): its band on the neutral badge, like Blast radius, since size isn't
+ * Review size: its band on the neutral badge, like Blast radius, since size isn't
  * a risk. With no JS/TS lines counted there's no band, only "0".
  */
 export function ReviewSizeTile({ reviewSize, className }: ReviewSizeTileProps) {

@@ -1,5 +1,5 @@
-// The LLM section's rows (S7-T4; D33, D34): which list each finding goes in, and what the page
-// shows beside it. Pure, so it renders the same on the server.
+// The LLM section's rows: which list each finding goes in, and what the page shows beside it. Pure,
+// so it renders the same on the server.
 
 import { MAX_FINDINGS_PER_RULE } from '@/lib/shared/ask-claude-limits'
 import { buildFindingId } from '@/lib/shared/finding-id'
@@ -10,7 +10,7 @@ import type { AskClaudeOutcome } from '@/lib/types/llm/ask-claude'
 import type { PRAnalysisResponse } from '@/lib/types/pr/metadata'
 import type { AskGroupKey, AskRow } from '@/types/ui/llm'
 
-/** The list each outcome goes in (D33; D34: a line not found is neither security nor on purpose). */
+/** The list each outcome goes in (a line not found is neither security nor on purpose). */
 const OUTCOME_GROUP: Record<AskClaudeOutcome, AskGroupKey> = {
   sent: 'sent',
   'excluded-security': 'security',
@@ -64,7 +64,7 @@ const labelFor = (
   return hasSecret ? SECRETS_FILE_LABEL : NEVER_SENT_FILE_LABEL
 }
 
-// A file with a secrets finding sends nothing (S7-T1).
+// A file with a secrets finding sends nothing.
 const secretFilesOf = (findings: Pattern[]): Set<string> => {
   const secretFindings = findings.filter((finding) => finding.ruleId === RULE_IDS.SECRET)
   return new Set(secretFindings.map((finding) => finding.filename))
@@ -89,7 +89,7 @@ const describeLocation = (finding: Pattern): string => {
   return filename
 }
 
-// A sent finding shows what the LLM is asked to judge (the user, 2026-12-29).
+// A sent finding shows what the LLM is asked to judge.
 const reasonFor = (ruleId: string, outcome: AskClaudeOutcome, reason: string): string => {
   if (outcome !== 'sent') return reason
 
@@ -122,6 +122,5 @@ export const buildAskRows = (analysis: PRAnalysisResponse): AskRow[] => {
   })
 }
 
-/** The rows of one list. */
 export const rowsIn = (rows: AskRow[], group: AskGroupKey): AskRow[] =>
   rows.filter((row) => OUTCOME_GROUP[row.outcome] === group)

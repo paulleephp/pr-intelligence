@@ -11,7 +11,7 @@ import { SeverityBadge } from './SeverityBadge'
 
 const SUB_HINT = 'text-[11px] text-faint'
 
-// D28: a file's R02 checks under its badge, from 2 ("20 auth checks").
+// A file's R02 checks under its badge, from 2 ("20 auth checks").
 const MIN_CHECKS_HINT = 2
 
 export function FileSeverityCell({ row }: FileSeverityCellProps) {

@@ -2,7 +2,7 @@ import { parsePRUrl } from '@/lib/url'
 import type { PRLineProps } from '@/types/ui/components'
 import { cn } from './_lib/cn'
 
-/** Takes the form's place after a submit (D13): names the PR, and once the analysis is
+/** Takes the form's place after a submit: names the PR, and once the analysis is
  *  complete offers "Analyze another PR". The title comes with the results, so it isn't here. */
 export function PRLine({ ref, url, complete, onAnalyzeAnother }: PRLineProps) {
   const parsed = parsePRUrl(url)

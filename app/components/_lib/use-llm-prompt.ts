@@ -6,7 +6,7 @@ import { downloadFileName } from './llm-download'
 import { isLongPrompt } from './llm-view'
 import { usePromptFetch } from './use-prompt-fetch'
 
-/** How long "Copy for Claude" says "Copied" (D18). */
+/** How long "Copy for Claude" says "Copied". */
 export const COPIED_MS = 3000
 
 const promptText = async (loading: Promise<LoadedPrompt>): Promise<string> => {
@@ -34,8 +34,8 @@ function useAskStatus() {
 }
 
 /**
- * The LLM panel's actions (S7-T4). The prompt is fetched once, when the dialog opens or a
- * button needs it, so "Open Claude" can copy it and open the link during its own click (D33).
+ * The LLM panel's actions. The prompt is fetched once, when the dialog opens or a
+ * button needs it, so "Open Claude" can copy it and open the link during its own click.
  * Whether it's too long for the link comes from the preview until the prompt arrives, then from
  * the prompt itself: the route fetches the PR again, and the PR may have changed in between.
  */
@@ -81,7 +81,7 @@ export function useLlmPrompt(report: PRReport, previewLongPrompt: boolean) {
     showCopied()
   }, [loadPrompt, setStatus, stopCopiedTimer, showCopied])
 
-  // The same text "Copy for Claude" copies, byte for byte (S8-C17).
+  // The same text "Copy for Claude" copies, byte for byte.
   const downloadPrompt = useCallback(async () => {
     const loaded = await loadPrompt()
     if (loaded.kind === 'error') {

@@ -119,8 +119,8 @@ export function fetchPrAnalysis(
 }
 
 /**
- * The "Ask Claude" prompt, built on the server (S7-T3); never cached. A refusal (400) also carries
- * its reason, for the page's own copy (S7-T4); left out when the body doesn't parse.
+ * The "Ask Claude" prompt, built on the server; never cached. A refusal (400) also carries
+ * its reason, for the page's own copy; left out when the body doesn't parse.
  */
 export async function fetchAskClaudePrompt(
   url: string,

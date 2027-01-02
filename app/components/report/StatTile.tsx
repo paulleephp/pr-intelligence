@@ -2,7 +2,7 @@ import type { StatTileProps } from '@/types/ui/components'
 import { cn } from '../_lib/cn'
 import { INSET, LABEL } from '../_lib/surfaces'
 
-// Inline: on phones, label and value share a line, so the tile is shorter (D9).
+// Inline: on phones, label and value share a line, so the tile is shorter.
 const INLINE_TILE = 'flex items-center justify-between px-4 py-2 min-[641px]:block min-[641px]:p-4'
 const INLINE_VALUE = 'text-lg min-[641px]:mt-1 min-[641px]:text-2xl'
 

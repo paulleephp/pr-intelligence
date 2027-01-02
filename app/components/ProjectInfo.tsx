@@ -9,7 +9,7 @@ const LINK = 'underline underline-offset-2'
 const FACT_ROW =
   'grid grid-cols-[7.5rem_minmax(0,1fr)] gap-3 border-border border-t py-2.5 [overflow-wrap:anywhere]'
 
-// D16: the project the PR belongs to. Fields GitHub has no value for are left out.
+// The project the PR belongs to. Fields GitHub has no value for are left out.
 export function ProjectInfo({ repository }: ProjectInfoProps) {
   const { fullName, url, description } = repository
   const { counts, website, release, topics } = buildProjectFacts(repository)

@@ -19,7 +19,7 @@ export function SkBadge({ w }: SkProps) {
   )
 }
 
-// A severity label: the same box as SeverityBadge, so the skeleton keeps its size (D11).
+// A severity label: the same box as SeverityBadge, so the skeleton keeps its size.
 export function SkSeverity() {
   return (
     <span className={`${SEVERITY_LABEL} border-sev-none-border`}>

@@ -38,7 +38,7 @@ const MACHINES = [
   },
 ]
 
-/** Cartoon machines from the greenbar years (D6), below the form on the landing page. */
+/** Cartoon machines from the greenbar years, below the form on the landing page. */
 export function Machines() {
   return (
     <div className="mx-auto mt-12 mb-10 flex max-w-[1080px] items-end justify-center gap-[2.5%] border-print-ink border-b-4 min-[641px]:mt-[72px] min-[641px]:mb-16">
@@ -49,10 +49,10 @@ export function Machines() {
           alt=""
           width={width}
           height={height}
-          // The printer is the page's largest image (LCP), right under the form, so it doesn't
-          // wait for lazy loading (S6-T19). The others are lazy: hidden on phones, they are then
-          // neither preloaded by the prerender nor fetched there (S7.2-T11); from 641 px they
-          // are above the fold, so they load at once anyway.
+          // The printer is the page's largest image (LCP), right under the form, so it doesn't wait
+          // for lazy loading. The others are lazy: hidden on phones, they are then neither
+          // preloaded by the prerender nor fetched there; from 641 px they are above the fold, so
+          // they load at once anyway.
           loading={shownOnPhones ? 'eager' : 'lazy'}
           decoding="async"
           className={`h-auto min-w-0 ${className}`}

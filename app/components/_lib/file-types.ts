@@ -4,7 +4,7 @@ import type { FileTypeRow } from '@/types/ui/report'
 import { isUnchangedFile } from './change-summary'
 import { FALLBACK_FILE_TYPE, FILE_TYPE_LABELS } from './file-display'
 
-// Tie order (D11): the order of FILE_TYPE_LABELS, Frontend first.
+// Tie order: the order of FILE_TYPE_LABELS, Frontend first.
 const TYPE_ORDER = Object.keys(FILE_TYPE_LABELS) as FileType[]
 
 /**

@@ -10,7 +10,7 @@ export interface ApiResult<T> {
   ok: boolean
 }
 
-/** The "Ask Claude" prompt, or a failure; a refusal also says why (S7-T4 shows its own copy). */
+/** The "Ask Claude" prompt, or a failure; a refusal also says why, for the page's own copy. */
 export interface AskClaudePromptResult extends ApiResult<AskClaudePromptResponse> {
   reason?: AskClaudeReason
 }

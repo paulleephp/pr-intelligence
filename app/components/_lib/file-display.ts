@@ -19,8 +19,8 @@ export const STATUS_STYLES: Record<string, string> = {
 
 export const DEFAULT_STATUS_STYLE = STATUS_STYLES.changed
 
-// Every status label as wide as the longest, "unchanged", and 20 px high (D11): inline-block,
-// so the box takes the 18 px line height plus its border.
+// Every status label as wide as the longest, "unchanged", and 20 px high: inline-block, so the box
+// takes the 18 px line height plus its border.
 export const statusClass = (status: string) =>
   `inline-block min-w-20 rounded border px-2 text-center text-xs ${STATUS_STYLES[status] ?? DEFAULT_STATUS_STYLE}`
 
@@ -42,14 +42,14 @@ export const PR_STATE_STYLES: Record<PRStatus, PRStateStyle> = {
   closed: { label: 'Closed', text: 'text-state-closed' },
 }
 
-// The Not scanned label's hover text in Changed files (D19).
+// The Not scanned label's hover text in Changed files.
 export const UNSCANNED_REASON_LABELS: Record<UnscannedReason, string> = {
   binary: 'Binary file',
   'no-patch': 'No diff available',
   'not-js-ts': 'Not JS or TS',
 }
 
-// In the Not scanned sentences, e.g. "(4 not JS or TS, 1 binary)" (D19). Ties keep this order.
+// In the Not scanned sentences, e.g. "(4 not JS or TS, 1 binary)". Ties keep this order.
 const UNSCANNED_REASON_WORDS: Record<UnscannedReason, string> = {
   'not-js-ts': 'not JS or TS',
   binary: 'binary',

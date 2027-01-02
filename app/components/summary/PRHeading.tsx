@@ -3,7 +3,7 @@ import { PR_STATE_STYLES } from '../_lib/file-display'
 import { formatShortDate, formatTimestamp } from '../_lib/format'
 import { Avatar } from '../Avatar'
 
-// D16: the project starts the line, linked to the repository.
+// The project starts the line, linked to the repository.
 function ProjectLine({ metadata }: PRHeadingProps) {
   const { repository } = metadata
   const stateStyle = PR_STATE_STYLES[metadata.state]

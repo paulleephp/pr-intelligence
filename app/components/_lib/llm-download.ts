@@ -1,5 +1,5 @@
-// "Download prompt" (S8-C17): the file holds the prompt exactly as it's copied, so its name is
-// all there is to build.
+// "Download prompt": the file holds the prompt exactly as it's copied, so its name is all there is
+// to build.
 
 import type { PRReport } from '@/types/ui/report'
 

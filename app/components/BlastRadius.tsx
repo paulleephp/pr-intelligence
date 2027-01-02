@@ -19,8 +19,8 @@ import { ModuleList } from './blast-radius/ModuleList'
 import { WarningIcon } from './icons'
 import { BreakablePath } from './report/BreakablePath'
 
-// D16: one section for how far the PR reaches: the details beside Affected areas from
-// 1024 px (a third and two thirds), one above the other below.
+// One section for how far the PR reaches: the details beside Affected areas from 1024 px (a third
+// and two thirds), one above the other below.
 export function BlastRadiusSection({ analysis }: BlastRadiusSectionProps) {
   const { blastRadius } = analysis.analysis
   const help = useHelpPopup()
@@ -49,7 +49,7 @@ export function BlastRadiusDetails({ blastRadius }: BlastRadiusDetailsProps) {
   const testTone = testWarning ? WARNING_TEXT_STYLE : 'text-primary'
   const excludedHint = fileCount.excluded > 0 ? EXCLUDED_FILES_HINT : undefined
 
-  // D23: a "Summary" sub-heading, styled like "Affected areas" beside it.
+  // A "Summary" sub-heading, styled like "Affected areas" beside it.
   return (
     <div className="min-w-0">
       <h3 className={`mb-3 ${LABEL}`}>Summary</h3>
@@ -63,7 +63,7 @@ export function BlastRadiusDetails({ blastRadius }: BlastRadiusDetailsProps) {
             <ModuleList modules={spread.modules} />
           </div>
         </MetricRow>
-        {/* D20: the JS/TS file with the most counted lines; no level with none to count. */}
+        {/* The JS/TS file with the most counted lines; no level with none to count. */}
         <MetricRow label="Largest file" level={largestFile?.level} wide>
           {largestFile ? (
             <>

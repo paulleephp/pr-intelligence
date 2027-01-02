@@ -12,7 +12,7 @@ export function Header() {
     <header className="sticky top-0 z-50 mx-[var(--strip)] border-border border-b bg-card">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-[calc(1rem-var(--strip))] min-[641px]:px-6">
         <div className="flex items-baseline gap-2.5">
-          {/* D26: one link home for the mark and wordmark, named by the wordmark. The tint
+          {/* One link home for the mark and wordmark, named by the wordmark. The tint
               and the ring cover both; from 641 px a negative margin keeps them in place. On
               phones the header has 4px to spare, so the link stays inside it. */}
           <a href="/" className={HOME_LINK}>
@@ -27,7 +27,7 @@ export function Header() {
             />
             <span
               className={cn(
-                // Condensed is loaded in 600 only (D17).
+                // Condensed is loaded in 600 only.
                 'font-display font-semibold',
                 'whitespace-nowrap text-wordmark text-xl leading-7',
               )}

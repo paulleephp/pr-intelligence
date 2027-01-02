@@ -1,5 +1,5 @@
-// The general review's text (S8-C18; wording approved by the user, 2026-12-30): what Claude gets
-// when no finding can be sent, and which files were left out of the prompt, and why.
+// The general review's text, in wording the user approved: what Claude gets when no finding can be
+// sent, and which files were left out of the prompt, and why.
 
 import {
   NOT_INCLUDED_REASONS,

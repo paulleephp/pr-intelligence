@@ -13,7 +13,7 @@ export default function Home() {
         <div className="space-y-4 text-center min-[641px]:space-y-6">
           <h1
             className={cn(
-              // Condensed is loaded in 600 only (D17).
+              // Condensed is loaded in 600 only.
               'font-display font-semibold',
               'text-[2.6rem] leading-[1.15] tracking-[-0.01em] min-[641px]:text-[3.5rem]',
             )}

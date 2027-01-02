@@ -17,7 +17,7 @@ const TRACK = cn(
   'motion-safe:scroll-smooth',
 )
 
-/** "Sample analysis" on the landing page (D9): three made-up results, moved with dots. */
+/** "Sample analysis" on the landing page: three made-up results, moved with dots. */
 export function SampleCarousel() {
   const { trackRef, current, ready, show, onScroll } = useSampleTrack()
 

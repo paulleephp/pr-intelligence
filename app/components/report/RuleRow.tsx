@@ -14,7 +14,7 @@ export function RuleRow({ rule, findings, prUrl }: RuleRowProps) {
         <span className="min-w-0">
           {rule.condition}
           <span className="ml-2 font-mono text-faint text-xs">{rule.ruleId}</span>
-          {/* D28: the count is files; the checks are named under the rule. */}
+          {/* The count is files; the checks are named under the rule. */}
           {checks && <span className="block text-faint text-xs">{checks}</span>}
         </span>
         <span className={`self-start ${COUNT}`}>{rule.count}</span>

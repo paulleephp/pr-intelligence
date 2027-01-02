@@ -1,8 +1,8 @@
 import type { CheckKind } from '@/types/ui/report'
 
-// Rows read like a GitHub diff (STYLEGUIDE "Diff rows"): red "−" for a removed line, green "+"
-// for a changed check's new line. A route made public is neither, so it gets an amber "!".
-// D29: each row and the sentence above the files name the PR as the one making the change.
+// Rows read like a GitHub diff (STYLEGUIDE "Diff rows"): red "−" for a removed line, green "+" for
+// a changed check's new line. A route made public is neither, so it gets an amber "!". Each row and
+// the sentence above the files name the PR as the one making the change.
 export const CHECK_KINDS: Record<
   CheckKind,
   {

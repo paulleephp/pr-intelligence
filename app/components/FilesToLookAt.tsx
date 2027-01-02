@@ -48,7 +48,7 @@ function LookRows({ rows, tags }: LookRowsProps) {
   )
 }
 
-/** Changed files a reviewer may want to open that aren't findings (D19); none, no card. */
+/** Changed files a reviewer may want to open that aren't findings; none, no card. */
 export function FilesToLookAt({ filesToReview }: FilesToLookAtProps) {
   const rows = buildLookRows(filesToReview)
 

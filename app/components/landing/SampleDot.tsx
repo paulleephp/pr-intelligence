@@ -1,7 +1,7 @@
 import type { SampleDotProps } from '@/types/ui/components'
 import { cn } from '../_lib/cn'
 
-/** One carousel dot (D9): a button that opens its sample. The open one is filled. */
+/** One carousel dot: a button that opens its sample. The open one is filled. */
 export function SampleDot({ label, current, onSelect }: SampleDotProps) {
   return (
     <button

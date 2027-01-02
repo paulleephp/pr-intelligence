@@ -5,9 +5,9 @@ import { PRResultsSkeleton } from '../PRResultsSkeleton'
 
 const DONE = 'absolute inset-0 z-20 overflow-clip animate-loading-out motion-reduce:hidden'
 
-// The skeleton with "Analyzing PR" in front (D4). Once done, it lies over the results and
-// fades out; they are already there and usable. A timer removes it, not animationend, which
-// never fires when there is no animation. PRAnalyzer tells screen readers about the loading.
+// The skeleton with "Analyzing PR" in front. Once done, it lies over the results and fades out;
+// they are already there and usable. A timer removes it, not animationend, which never fires when
+// there is no animation. PRAnalyzer tells screen readers about the loading.
 export function LoadingLayer({ done, onGone }: LoadingLayerProps) {
   useEffect(() => {
     if (!done) return

@@ -1,5 +1,5 @@
-// Clipboard and download for "Ask Claude" (S7-T4). Browser-only: called from event handlers, never
-// while rendering, so the prerendered page touches no browser global.
+// Clipboard and download for "Ask Claude". Browser-only: called from event handlers, never while
+// rendering, so the prerendered page touches no browser global.
 
 const TEXT_TYPE = 'text/plain'
 // With the charset, a browser that shows the file in place (iOS Safari) reads it as UTF-8.

@@ -13,7 +13,7 @@ const LINE_TARGET_TOP = 80
 /** Below this share of the screen, too little of the loading skeleton shows under the line. */
 const LINE_MAX_TOP_SHARE = 0.4
 
-/** Scrolls the PR line to just below the header (D13), unless it is near there already. */
+/** Scrolls the PR line to just below the header, unless it is near there already. */
 function scrollToLine(line: HTMLElement) {
   const { top } = line.getBoundingClientRect()
   if (top >= LINE_TARGET_TOP && top <= window.innerHeight * LINE_MAX_TOP_SHARE) return

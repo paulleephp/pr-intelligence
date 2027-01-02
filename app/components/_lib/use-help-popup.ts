@@ -4,9 +4,9 @@ import type { HelpPopupState } from '@/types/ui/components'
 // Long enough to cross the 8 px gap from the button to the popup without it closing.
 const HOVER_CLOSE_DELAY_MS = 150
 
-// S7-T7: the popup opens on hover, keyboard focus, and click or tap. A click pins it open
-// until another click, Escape or a click outside; otherwise it closes once the pointer and
-// focus have left. The pointer may move onto the popup to read or select its text.
+// The popup opens on hover, keyboard focus, and click or tap. A click pins it open until another
+// click, Escape or a click outside; otherwise it closes once the pointer and focus have left. The
+// pointer may move onto the popup to read or select its text.
 export function useHelpPopup(): HelpPopupState {
   const popupId = useId()
   const buttonRef = useRef<HTMLButtonElement>(null)
