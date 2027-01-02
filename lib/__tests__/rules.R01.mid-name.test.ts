@@ -8,7 +8,7 @@ import { ruleIds } from './fixtures/rules'
 
 const flags = (filename: string): boolean => ruleIds(filename, 'modified').includes('R01')
 
-describe('R01 - route groups (S7-T39)', () => {
+describe('R01 - route groups', () => {
   it.each([
     'app/(auth)/page.tsx',
     'app/(auth)/[id]/page.tsx',
@@ -29,7 +29,7 @@ describe('R01 - route groups (S7-T39)', () => {
   })
 })
 
-describe('R01 - a keyword mid-name, after a camelCase capital (S7-T39)', () => {
+describe('R01 - a keyword mid-name, after a camelCase capital', () => {
   it.each([
     'src/useAuth.ts',
     'src/getSession.ts',
@@ -57,7 +57,7 @@ describe('R01 - a keyword mid-name, after a camelCase capital (S7-T39)', () => {
   })
 })
 
-describe('R01 - sign-in and sign-up (S7-T39)', () => {
+describe('R01 - sign-in and sign-up', () => {
   it.each([
     'src/sign-in/form.tsx',
     'src/signin.ts',
@@ -83,7 +83,7 @@ describe('R01 - sign-in and sign-up (S7-T39)', () => {
 })
 
 // The new keyword start is for auth only: R08's security keywords still need a path segment.
-describe('R08 - unchanged by S7-T39', () => {
+describe('R08 - security keywords still need a path segment', () => {
   it('flags src/security/x.ts', () => {
     expect(ruleIds('src/security/x.ts', 'modified')).toContain('R08')
   })

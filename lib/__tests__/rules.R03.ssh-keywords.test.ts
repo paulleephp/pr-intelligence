@@ -17,7 +17,7 @@ const found = (line: string, filename = 'src/a.ts') =>
 
 const SSH_FINDING = ['R03', 'critical', 'Potential SSH key detected']
 
-describe('R03 - SSH keyword names (P2)', () => {
+describe('R03 - SSH keyword names', () => {
   // Regression: reported as critical SSH keys while the plain word ssh counted. deploy_ssh is the
   // accepted risk: an SSH secret under a name without a specific keyword is missed.
   it.each([
@@ -55,7 +55,7 @@ describe('R03 - SSH keyword names (P2)', () => {
   })
 })
 
-describe('R03 - an SSH keyword must end the name (P10)', () => {
+describe('R03 - an SSH keyword must end the name', () => {
   // Regression: flagged as critical SSH keys while more name could follow the keyword.
   it.each([
     ['src/a.ts', `const SSH_KEY_PATH = "/home/u/.ssh/id_rsa";`],

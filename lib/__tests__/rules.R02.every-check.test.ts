@@ -27,7 +27,7 @@ const checks = (...lines: string[]) =>
     }),
   )
 
-describe('R02 - every removed or changed check (S7.2-T15)', () => {
+describe('R02 - every removed or changed check', () => {
   describe('removed checks', () => {
     it('reports a removed check and its throw as one check, at the check line', () => {
       expect(checks('@@ -10,4 +10,1 @@', `-${CHECK}`, `-${THROW}`, '-}', ' next()')).toEqual([
@@ -154,7 +154,7 @@ describe('R02 - every removed or changed check (S7.2-T15)', () => {
     const { aggregate } = analyzeDiff([file({ filename: 'src/a.ts', patch })])
     const r002 = aggregate.findings.filter((f) => f.ruleId === 'R02')
 
-    it('counts the file once, with every finding in findingCount (S7.2-T17)', () => {
+    it('counts the file once, with every finding in findingCount', () => {
       expect(r002).toHaveLength(3)
       expect(aggregate.ruleCounts.find((r) => r.ruleId === 'R02')).toMatchObject({
         count: 1,

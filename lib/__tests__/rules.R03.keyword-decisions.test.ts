@@ -14,7 +14,7 @@ const found = (line: string, filename = 'src/a.ts') =>
 
 const PASSWORD_FINDING = ['R03', 'critical', 'Potential password detected: password']
 
-describe('R03 - keyword names: decided in P1', () => {
+describe('R03 - keyword names: decided cases', () => {
   // A name right after `type ` is a type alias, not a secret.
   it.each([
     `type PasswordMode = "plain" | "hashed";`,

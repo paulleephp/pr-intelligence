@@ -10,7 +10,7 @@ import { authCheck, codeRuleIds } from './fixtures/rules'
 const removedMessage = (quoted: string) =>
   `Authentication/authorization check removed in src/a.ts: "${quoted}"`
 
-describe('R02 - removed unauthorized/forbidden throws (S7.2-T14)', () => {
+describe('R02 - removed unauthorized/forbidden throws', () => {
   describe('a net removal', () => {
     it.each([
       'throw new UnauthorizedException()',

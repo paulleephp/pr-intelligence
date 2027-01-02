@@ -115,7 +115,7 @@ describe('R03 - test paths', () => {
     expect(getSecretFindings(`const t = "${ghp}";`, filename)).toHaveLength(1)
   })
 
-  it('applies no other code rule in test files (S7.2-T24), but does elsewhere', () => {
+  it('applies no other code rule in test files, but does elsewhere', () => {
     expect(codeRuleIds('+eval(userInput);', 'src/__tests__/a.test.ts')).toEqual([])
     expect(codeRuleIds('+eval(userInput);', 'src/a.ts')).toContain('R10')
   })

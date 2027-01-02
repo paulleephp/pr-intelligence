@@ -49,7 +49,7 @@ describe('toGitHubErrorResponse', () => {
     expect(toGitHubErrorResponse(error)).toEqual({ status, error: message })
   })
 
-  describe("with GitHub's wait (S7-T20)", () => {
+  describe("with GitHub's wait", () => {
     const NOW = Date.UTC(2026, 11, 12, 10, 0, 0)
     const inSeconds = (seconds: number) => String(NOW / 1000 + seconds)
 

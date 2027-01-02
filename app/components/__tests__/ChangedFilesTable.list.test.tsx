@@ -127,7 +127,7 @@ describe('ChangedFilesTable - phone list', () => {
   })
 })
 
-describe('ChangedFilesTable - long paths (D1c)', () => {
+describe('ChangedFilesTable - long paths', () => {
   // The CSS in app/globals.css (td.file) cuts the folder, never the file name. It needs the folder
   // and "/name" in separate spans, and --n set to the length of "/name".
   it("splits the table's File cell into the folder and /name, with --n", () => {

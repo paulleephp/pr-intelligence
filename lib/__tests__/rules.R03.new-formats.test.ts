@@ -59,7 +59,7 @@ const LOOK_ALIKES: [string, string][] = [
   ['a SendGrid key one long', `SG.${generateChars(22)}.${generateChars(44)}`],
 ]
 
-describe('R03 - new token formats (S8-C12)', () => {
+describe('R03 - more token formats', () => {
   it.each(KEYS)('reports %s for %s', (name, _, key) => {
     const findings = getSecretFindings(`const key = '${key}'`)
 

@@ -18,7 +18,7 @@ describe('hasCheckChanges', () => {
     ).toBe(true)
   })
 
-  it('is false with no markers, as in an analysis cached before S7.2-T15, or no findings', () => {
+  it('is false with no markers, as in an analysis cached before they existed, or no findings', () => {
     const plain: Pattern = { ruleId: 'R02', severity: 'high', filename: 'a.ts', message: 'm' }
 
     expect(hasCheckChanges([plain])).toBe(false)

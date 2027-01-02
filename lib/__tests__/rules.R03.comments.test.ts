@@ -18,7 +18,7 @@ const { ghp, privateKey, stripeLive } = MOCK_SECRETS
 const found = (line: string, filename = 'src/a.ts') =>
   getSecretsOutsideComments(line, filename).map((p) => p.message)
 
-describe('R03 - comments (P12)', () => {
+describe('R03 - comments', () => {
   it.each([
     ['src/a.ts', `// password = "hunter2xyz"`],
     ['src/a.ts', `const a = 1; // password = "hunter2xyz"`],

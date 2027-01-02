@@ -18,7 +18,7 @@ describe('server build guard', () => {
     expect(defineFor('build')['process.env.E2E_RECORDINGS']).toBe('undefined')
   })
 
-  it('leaves the flag alone for `npm run dev`, so e2e runs can replay', () => {
+  it('leaves the flag alone for `pnpm run dev`, so e2e runs can replay', () => {
     expect(defineFor('serve')).not.toHaveProperty(['process.env.E2E_RECORDINGS'])
   })
 

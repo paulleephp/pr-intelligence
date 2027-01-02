@@ -54,7 +54,7 @@ describe('getBlastRadius', () => {
     })
   })
 
-  it('matches the S4-T1 spot check: package-lock.json + src/a.ts counts 1, excludes 1', () => {
+  it('counts 1 and excludes 1 for package-lock.json + src/a.ts', () => {
     expect(getBlastRadius([edited('package-lock.json'), edited('src/a.ts')]).fileCount).toEqual({
       counted: 1,
       excluded: 1,
@@ -62,7 +62,7 @@ describe('getBlastRadius', () => {
     })
   })
 
-  it('matches the S4-T1 spot check: src/index.ts is module src, a root README.md adds none', () => {
+  it('puts src/index.ts in module src, and a root README.md adds no module', () => {
     expect(getBlastRadius([edited('src/index.ts'), edited('README.md')]).spread.modules).toEqual([
       'src',
     ])

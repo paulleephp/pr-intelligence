@@ -76,7 +76,7 @@ describe('R08 - security-sensitive path modified', () => {
 })
 
 // The same boundaries as R01 (a digit, or camelCase), and "cryptography" is a keyword of its own.
-describe('R08 - keyword boundaries and cryptography (S4-T9)', () => {
+describe('R08 - keyword boundaries and cryptography', () => {
   // Regression: not flagged while paths were lowercased before matching and "cryptography" wasn't a
   // keyword.
   it.each([

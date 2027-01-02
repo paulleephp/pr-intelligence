@@ -139,7 +139,7 @@ describe('GET /api/pr/analysis', () => {
     expect(response.status).toBe(404)
   })
 
-  it('should return 400 with the message for a PR with too many files (S6-T13)', async () => {
+  it('should return 400 with the message for a PR with too many files', async () => {
     mockGetFullPRAnalysis.mockResolvedValueOnce(mockErrorResponses.tooManyFiles)
 
     const response = await app.request(createMockRequest(ANALYSIS_PATH, mockPRUrls.validPR))

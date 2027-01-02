@@ -112,7 +112,7 @@ describe('R03 - secret formats', () => {
   // `token` isn't a keyword (it would match csrfToken, tokenizer, nextPageToken), so a
   // JWT is found by its value: its header and payload both start with eyJ. It stays critical: the
   // app doesn't decode it to tell a public key, such as a Supabase anon key, from a secret.
-  describe('JWTs (P5)', () => {
+  describe('JWTs', () => {
     const JWT = [
       'critical',
       `JWT found: check whether it's a secret. Public keys, such as a Supabase anon key, are fine.`,
