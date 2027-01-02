@@ -502,14 +502,14 @@ It also fails on a case file that doesn't parse.
 **Docs (mochi):** TESTING.md (what the test does, how to update the baseline) and `scripts/rule-eval/` usage; the hand-saved `results/` reports are no longer needed for new rule changes.
 **Acceptance:** the test passes on release-0.8.1 as it is; changing one case's `expected` makes it fail with a clear message; suite time is unchanged to within a second.
 
-## S8-C41. Property-based tests, first step (kimchi; S) — **v0.8.2**; asked by the user, 2027-01-02
+## S8-C41. Property-based tests, first step (kimchi; S) — **v0.8.2, queued 2027-01-03**; asked by the user, 2027-01-02
 **Why:** the unit tests and the rule eval check hand-picked inputs. Property-based tests (fast-check, a dev dependency) generate many inputs of the right shape and check something that must always hold, then shrink any failure to the smallest input that still fails.
 **How the user wants it run (2027-01-02):** one or two properties at a time: add them, check they work in CI and are useful, adjust, and only then do the rest. Each batch is its own PR.
 **First batch (suggested):**
 1. **Never crashes:** `analyzeDiff` never throws on any patch text or file name (broken hunks, odd Unicode, very long lines, empty patches).
 2. **No runaway regexes:** on the same generated inputs, plus long lines built from the characters each rule's regexes look for, every file's analysis finishes within a fixed time. A failure is a possible ReDoS; the regex fix goes to boba.
 **Later batches, in the order the user picks:** the same findings whatever order the files come in; scope holds (non-JS/TS, test, fixture and tool config files get no code findings; deleted-only or context-only lines don't trigger added-line rules); formatting and plain renames don't change findings; secrets never reach Ask Claude (a generated token in any known format, anywhere in a file, never appears in any prompt). Then one generator per rule (R03's formats, R09's sources and write forms, …).
-**Idea for later (user, 2027-01-03), not queued:** the e2e recordings hold real GitHub data for the fixture PRs (URLs, account names, avatars), so they can't be committed for CI. Instead, generate synthetic recordings in the same format the replay layer reads (PR metadata, file list, patches), from fixed-seed generators like these, with code similar to the fixture PRs'. Then CI could replay the e2e specs with no public PR behind them.
+**Synthetic recordings:** now S8-C43 (queued 2027-01-03). the e2e recordings hold real GitHub data for the fixture PRs (URLs, account names, avatars), so they can't be committed for CI. Instead, generate synthetic recordings in the same format the replay layer reads (PR metadata, file list, patches), from fixed-seed generators like these, with code similar to the fixture PRs'. Then CI could replay the e2e specs with no public PR behind them.
 **Deterministic in CI:** a fixed seed and a modest run count (about 100 to 200 per property), so every CI run is the same and takes a few seconds; a failure found with another seed becomes a fixed regression case.
 **Acceptance (first batch):** both properties pass on the release branch; the suite's time grows by a few seconds at most; the PR notes the seed, the run count and what a failure message looks like.
 
@@ -521,3 +521,13 @@ It also fails on a case file that doesn't parse.
 **Design (galbi):** the rule IDs in `design/` (own small PR after the code merges).
 **Docs (mochi):** RULES.md (new numbers; a v0.8.0 → v0.8.1 table), KNOWN-LIMITATIONS, FEATURES, DESIGN-DECISIONS (the reversal), TESTING.md. **User:** retake the README screenshot (it shows R06 for crypto).
 **Acceptance:** the suite passes with the same test count; `rule-eval.baseline.test.ts` passes with the regenerated baseline (same deviations, new IDs); a grep for R16/R17 outside history finds nothing.
+
+## S8-C43. Synthetic e2e recordings (boba, then kimchi; M) — **v0.8.2, queued 2027-01-03**; asked by the user, 2027-01-03
+**Why:** the e2e specs replay recordings of real fixture PRs (`.e2e-recordings/`, gitignored, in the main checkout only). They hold real GitHub data (PR URLs, account names, avatars), so they can't be committed, only the user can record them, and CI never runs the e2e specs. Recordings generated from code, with no public PR behind them, can be committed and replayed anywhere.
+**What:**
+- **Generator (boba):** a script, `pnpm run e2e:generate`, that writes recordings in the format `lib/github/e2e/replay.ts` already reads (`PrRecording`, `RepoRecording`: the PR, its file list with patches, the repository and its latest release), with a fixed seed so the same files come out every time. Each synthetic PR mirrors one the specs use today (e.g. a PR with an auth check removed, a secret format, a crypto change, non-JS/TS files to look at, over 20 files for paging), with made-up owner, repo, user and avatar. No real names, URLs or tokens: generated tokens use a documented test-only shape that the secret rules still recognise, and the repo and owner are reserved names like `example-org/example-app`.
+- **Where:** committed under `e2e/synthetic/`; `recordingsDir()` reads it when `E2E_RECORDINGS_DIR` points there. `e2e/recorded-prs.json` is replaced by the synthetic list for the default `pnpm run e2e`; the real recordings stay available locally for the user's `--live` checks.
+- **Specs (kimchi):** the specs switch to the synthetic PRs and keep their assertions; a spec that needs a real PR's quirk gets a synthetic PR with that quirk.
+- **CI (user):** a CI job that runs `pnpm run e2e` on the synthetic recordings. The App can't push workflow files, so kimchi prepares the job and the user commits it.
+**Later, with S8-C41's generators:** more synthetic PRs built from the same property generators.
+**Acceptance:** `pnpm run e2e:generate` twice gives identical files; every e2e spec passes on synthetic recordings alone, with no `.e2e-recordings/` folder present; a grep of `e2e/synthetic/` finds no real account, repo or URL.
