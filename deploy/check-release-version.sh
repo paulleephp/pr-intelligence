@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Checks a release's version before it reaches staging (S7.3-T3, from the v0.7.2 post-mortem:
-# package.json still said 0.7.1, so the release went live without a tag). Run by CI on PRs into
+# Checks a release's version before it reaches staging (from the v0.7.2 post-mortem: package.json
+# still said 0.7.1, so the release went live without a tag). Run by CI on PRs into
 # staging:
 #   deploy/check-release-version.sh <version from package.json> <PR head branch>
 # Fails if the version isn't X.Y.Z, if its tag v<version> already exists, or if the head branch is

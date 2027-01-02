@@ -93,7 +93,7 @@ export const UNSAFE_NAVIGATION_PATTERNS: readonly RegExp[] = [
 ]
 
 // A bare `location = …` at the start of a statement, whose value isn't safe. It counts only when
-//   the value comes from a source an attacker controls (S8-C10, navigation.ts), so the value is
+//   the value comes from a source an attacker controls (navigation.ts), so the value is
 //   captured. Not `==`, `x.location =`, `location.x =`, a key or `let location =`.
 //   Matches: `location = target` (value `target`), and in `{ location = target }`
 //   Doesn't match: `let location = getCity()`, `this.location = x`, `location = "/home"`

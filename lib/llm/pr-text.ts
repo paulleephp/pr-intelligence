@@ -1,5 +1,5 @@
-// The PR's own text for "Ask Claude" (S7-T1): the title and the cut description, each left out
-// when it may hold a secret, never redacted.
+// The PR's own text for "Ask Claude": the title and the cut description, each left out when it may
+// hold a secret, never redacted.
 import type { PullText } from '@/lib/types/llm/ask-claude'
 import type { PrText } from '@/lib/types/llm/message'
 import { MAX_DESCRIPTION_CHARS } from './constants'

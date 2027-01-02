@@ -1,5 +1,5 @@
-// "Ask Claude" limits the page also shows or uses (S7-T1, S7-T4; the user, 2026-12-28). Shared, so
-// the frontend never imports lib/llm (S8-C6); lib/llm/constants.ts re-exports them.
+// "Ask Claude" limits the page also shows or uses. Shared, so the frontend never imports lib/llm;
+// lib/llm/constants.ts re-exports them.
 
 /** At most this many findings of one rule go into the prompt, spread across files. */
 export const MAX_FINDINGS_PER_RULE = 3

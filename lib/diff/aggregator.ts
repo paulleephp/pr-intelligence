@@ -42,8 +42,8 @@ const flattenCodePatterns = (reports: CodeAnalysis[]): Pattern[] =>
     ].filter(isPattern),
   ])
 
-// The summary counts a rule once per file (S7.2-T17, D28): 80 removed checks in 20 files are 20,
-// so one refactor doesn't outweigh everything else. `findings` keeps every check.
+// The summary counts a rule once per file: 80 removed checks in 20 files are 20, so one refactor
+// doesn't outweigh everything else. `findings` keeps every check.
 const firstPerRuleAndFile = (findings: Pattern[]): Pattern[] => {
   const seen = new Set<string>()
   return findings.filter(({ ruleId, filename }) => {

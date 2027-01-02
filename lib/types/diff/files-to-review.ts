@@ -1,4 +1,4 @@
-// A changed file a reviewer may want to open. Not a finding: no severity (S7-T22).
+// A changed file a reviewer may want to open. Not a finding: no severity.
 export type FileToReviewKind =
   | 'migration'
   | 'dependencies'

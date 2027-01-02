@@ -1,4 +1,4 @@
-/** What happens to a finding in "Ask Claude" (S7-T1). */
+/** What happens to a finding in "Ask Claude". */
 export const ASK_CLAUDE_OUTCOMES = [
   'sent',
   'excluded-security',
@@ -17,7 +17,7 @@ export type AskClaudeReason = (typeof ASK_CLAUDE_REASONS)[number]
 
 /**
  * Which prompt was built: one about the findings, or a general review of the PR's changes when
- * no finding can be sent (S8-C18; the user, 2026-12-30).
+ * no finding can be sent.
  */
 export const ASK_CLAUDE_MODES = ['findings', 'general-review'] as const
 export type AskClaudeMode = (typeof ASK_CLAUDE_MODES)[number]
@@ -84,7 +84,7 @@ export interface AskClaudePreview extends Partial<PromptSize>, Partial<PromptMod
   findings: FindingEligibility[]
 }
 
-/** GET /api/pr/ask-claude's answer: the prompt to copy, its size and its version (S7-T3). */
+/** GET /api/pr/ask-claude's answer: the prompt to copy, its size and its version. */
 export interface AskClaudePromptResponse extends PromptSize {
   prompt: string
   promptVersion: string

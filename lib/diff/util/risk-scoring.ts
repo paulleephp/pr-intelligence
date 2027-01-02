@@ -37,41 +37,37 @@ export const RISK_RULES = {
     condition: 'Dangerous code execution or DOM sink introduced',
     severity: Severity.High,
   },
-  // Medium (the user, 2026-12-25, S7.2-T22): a weakness, not directly exploitable like a removed
-  // auth check.
+  // Medium: a weakness, not directly exploitable like a removed auth check.
   R11: {
     condition: 'Hard-coded OAuth state or nonce',
     severity: Severity.Medium,
   },
-  // High (the user, 2026-12-26, S8-C2): SQL injection, OWASP A05, CWE-89.
+  // High: SQL injection, OWASP A05, CWE-89.
   R12: {
     condition: 'SQL built from strings',
     severity: Severity.High,
   },
-  // High (the user, 2026-12-26, S8-C2): any server is trusted, OWASP A04, CWE-295.
+  // High: any server is trusted, OWASP A04, CWE-295.
   R13: {
     condition: 'TLS certificate checks turned off',
     severity: Severity.High,
   },
-  // High (the user, 2026-12-26, S8-C2): a forged or expired token is accepted, OWASP A07,
-  // CWE-347.
+  // High: a forged or expired token is accepted, OWASP A07, CWE-347.
   R14: {
     condition: 'JWT not verified',
     severity: Severity.High,
   },
-  // Medium (the user, 2026-12-26, S8-C2): a guessable secret, OWASP A04, CWE-338.
+  // Medium: a guessable secret, OWASP A04, CWE-338.
   R15: {
     condition: 'Math.random() used for a secret',
     severity: Severity.Medium,
   },
-  // High (the user, 2026-12-26, S8-C2): a failed auth check lets the request through, OWASP
-  // A10, CWE-636.
+  // High: a failed auth check lets the request through, OWASP A10, CWE-636.
   R16: {
     condition: 'Auth check may fail open',
     severity: Severity.High,
   },
-  // Medium (the user, 2026-12-26, S8-C2): any site can read signed-in responses, OWASP A01,
-  // CWE-942.
+  // Medium: any site can read signed-in responses, OWASP A01, CWE-942.
   R17: {
     condition: 'CORS open to every site with credentials',
     severity: Severity.Medium,

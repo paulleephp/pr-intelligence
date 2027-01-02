@@ -1,5 +1,5 @@
-// The message Claude reads for one PR (AI eval Part 2, S7.2-T19; "Ask Claude", S7-T1): the PR's
-// own text, then the marked lines grouped by area, never our rule, condition or severity.
+// The message Claude reads for one PR (AI eval Part 2 and "Ask Claude"): the PR's own text, then
+// the marked lines grouped by area, never our rule, condition or severity.
 
 import type { NotIncludedFile } from './ask-claude'
 
@@ -8,7 +8,7 @@ export interface PatchLine {
   text: string
   marker: string
   newLine: number
-  /** The line in the old file, for removed and unchanged lines (S7.2-T19). */
+  /** The line in the old file, for removed and unchanged lines. */
   oldLine?: number
   hunk: number
 }
@@ -36,7 +36,7 @@ export interface MarkedLine {
   number: number
 }
 
-/** One finding in the request: where it is, with no claim of ours (S7.2-T19). */
+/** One finding in the request: where it is, with no claim of ours. */
 export interface FindingItem {
   /** The id the answer echoes and the snippet's gutter shows. */
   id: string
@@ -58,7 +58,7 @@ export interface AreaGroup {
   omittedFindings?: number
 }
 
-/** The JSON Claude gets for one PR (the user's schema, 2026-12-24). */
+/** The JSON Claude gets for one PR. */
 export interface PrRequest {
   pr: PrText
   areas: AreaGroup[]
@@ -89,7 +89,7 @@ export interface MarkedFinding {
 }
 
 /**
- * The JSON Claude gets for a general review (S8-C18): no findings, the included files' whole
+ * The JSON Claude gets for a general review: no findings, the included files' whole
  * patches, and the files left out with why.
  */
 export interface GeneralReviewRequest {

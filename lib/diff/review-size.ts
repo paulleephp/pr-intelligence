@@ -10,9 +10,8 @@ import { isSkipped } from './util/file-kind'
 
 const HUNK_HEADER = '@@'
 
-// What counts (S7-T26, user 2026-12-12): JS/TS lines added plus deleted, without the files every
-// feature skips (tests, fixtures, tool config; S8-C25), and without generated files, mocks,
-// locale files and stories.
+// What counts: JS/TS lines added plus deleted, without the files every feature skips (tests,
+// fixtures, tool config), and without generated files, mocks, locale files and stories.
 const isCounted = (file: ChangedFile): boolean => {
   const { filename, patch } = file
   return (

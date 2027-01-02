@@ -1,6 +1,6 @@
-// What the LLM is asked to judge for each rule whose findings may be sent (S7-T4; the user,
-// 2026-12-29): the page shows it as a sent finding's reason. One line each, a question the rule
-// can't answer by itself. D33's wording where it had one; keys match lib/llm/areas.ts.
+// What the LLM is asked to judge for each rule whose findings may be sent: the page shows it as a
+// sent finding's reason. One line each, a question the rule can't answer by itself. Keys match
+// lib/llm/areas.ts.
 
 /** A sent finding's question, by rule. */
 export const LLM_QUESTIONS: Readonly<Record<string, string>> = {

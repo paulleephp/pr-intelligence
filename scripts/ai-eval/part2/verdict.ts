@@ -1,10 +1,10 @@
-// Reads Claude's JSON answer for one PR (S7.2-T19): one verdict and explanation per finding id.
-// A finding with no usable entry is invalid on its own; an answer that isn't JSON of this shape
-// makes every finding of the PR invalid, with the whole answer kept as the explanation.
+// Reads Claude's JSON answer for one PR: one verdict and explanation per finding id. A finding with
+// no usable entry is invalid on its own; an answer that isn't JSON of this shape makes every
+// finding of the PR invalid, with the whole answer kept as the explanation.
 import { z } from 'zod'
 import { type Answer, VERDICTS, type Verdict } from './types'
 
-// "unclear" is #205's word for the same verdict, so it's accepted too.
+// "unclear" is an older prompt's word for the same verdict, so it's accepted too.
 const ALIASES: Partial<Record<string, Verdict>> = { unclear: 'unclear-from-diff' }
 
 const responseSchema = z.object({

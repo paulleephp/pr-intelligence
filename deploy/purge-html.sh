@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Purges the site's pages from the CDN's cache (S7.2-T1), run by the deploy and rollback workflows
+# Purges the site's pages from the CDN's cache, run by the deploy and rollback workflows
 # once a release has started:
 #   deploy/purge-html.sh <commit sha> [<commit sha>…]
 # Give the release now live and the one it replaced, so pages only the old one had go too. Each
 # release's web image lists its files. Everything outside the hashed folders is purged, by every URL
 # Caddy serves it at (deploy/Caddyfile), never the hashed files: open tabs of the old release still
 # load theirs from the edge, and the new web image no longer has them. The hashed folder is
-# /assets/ since the Vite build (S7-T15), /_next/static/ before it; both are skipped while a
+# /assets/ since the Vite build, /_next/static/ before it; both are skipped while a
 # release from before the switch can still be the outgoing one.
-# The CDN answers success even when it evicts nothing (card 296: the home page outlived a purge),
+# The CDN answers success even when it evicts nothing (the home page once outlived a purge),
 # so afterwards each URL is loaded once, and the script fails if any still serves a copy cached
 # before the purge.
 # Needs CLOUDFLARE_PURGE_TOKEN (Cache Purge on this zone only) and CLOUDFLARE_ZONE_ID.

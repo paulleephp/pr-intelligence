@@ -1,7 +1,7 @@
 import { verboseRegex } from './verbose'
 
-// R02: permission and login checks that the plain AUTH_PATTERNS list misses (S7-T39). Matched
-// on removed lines first ("check removed"), then on added lines ("logic changed"), like the list.
+// R02: permission and login checks that the plain AUTH_PATTERNS list misses. Matched on removed
+// lines first ("check removed"), then on added lines ("logic changed"), like the list.
 
 // An object path before the property: names joined by `.` or `?.`, e.g. `user`, `req.user`,
 //   `req.auth?.user`. Shared by both patterns below.
@@ -68,7 +68,7 @@ export const AUTH_CHECK_PATTERNS: readonly RegExp[] = [
     \s* \(
   `,
   // A route decorator that guards a handler; removing it changes who can call the route. Only at
-  // the start of a line, so a string or comment quoting one isn't a decorator (S7.2-T24).
+  // the start of a line, so a string or comment quoting one isn't a decorator.
   //   Matches: `@UseGuards(AuthGuard)`, `  @Roles('admin')`, `@Authorize(`
   //   Doesn't match: `@Injectable()`, `@Get(':id')`, `@Public()`, `'@Roles()'`, `// @Roles()`
   verboseRegex`
@@ -90,8 +90,8 @@ export const REMOVED_AUTH_CHECK_PATTERNS: readonly RegExp[] = [
 ]
 
 // R02 on added lines only: a decorator that opens a route to everyone, so adding one is flagged
-// although it adds no check (S7.2-T15); removing one closes the route, which isn't flagged. Only
-// at the start of a line, so a string or comment quoting one isn't a decorator (S7.2-T24).
+// although it adds no check; removing one closes the route, which isn't flagged. Only
+// at the start of a line, so a string or comment quoting one isn't a decorator.
 //   Matches: `@Public()`, `  @AllowAnonymous()`, `@SkipAuth()`
 //   Doesn't match: `@Get(':id')`, JSDoc `@public`, `'@Public()'`, `// @Public()`
 export const OPEN_ROUTE_PATTERNS: readonly RegExp[] = [

@@ -1,6 +1,7 @@
-// S8-C4: samples recent merged PRs that change JS/TS test or fixture files, from the repos in
-// data/r007-repos.json, and saves those files' patches to data/r007-pulls.jsonl. Read-only GitHub
-// calls with the App token: `GH_TOKEN=<token> node scripts/ai-eval/r007/fetch-cli.mts`.
+// The R03-in-tests study: samples recent merged PRs that change JS/TS test or fixture files, from
+// the repos in data/r007-repos.json, and saves those files' patches to data/r007-pulls.jsonl.
+// Read-only GitHub calls with the App token:
+// `GH_TOKEN=<token> node scripts/ai-eval/r007/fetch-cli.mts`.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'

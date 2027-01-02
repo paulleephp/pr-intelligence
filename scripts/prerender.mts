@@ -1,6 +1,6 @@
-// Fills each page's HTML into the built index.html (S7-T15): build/site/index.html and 404.html.
-// Runs after `vite build` and `vite build --ssr src/entry-server.tsx`. Fails the build if a page
-// comes out empty, so a broken component never ships as a blank page.
+// Fills each page's HTML into the built index.html: build/site/index.html and 404.html. Runs after
+// `vite build` and `vite build --ssr src/entry-server.tsx`. Fails the build if a page comes out
+// empty, so a broken component never ships as a blank page.
 import { readFileSync, rmSync, writeFileSync } from 'node:fs'
 
 const SITE = 'build/site'

@@ -54,7 +54,7 @@ const byRule = (records: RunRecord[]) =>
 const tokensOf = (r: Answered): number =>
   r.inputTokens + r.cacheCreationInputTokens + r.cacheReadInputTokens + r.outputTokens
 
-// One call per PR since S7.2-T19, so per PR and per call are the same; each call counts once.
+// One call per PR, so per PR and per call are the same; each call counts once.
 const usage = (records: RunRecord[]) => {
   const calls = oncePerCall(records)
   return {

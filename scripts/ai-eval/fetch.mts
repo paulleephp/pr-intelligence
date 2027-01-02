@@ -1,11 +1,11 @@
-// S7-T16 Part 1, step 1: picks recent merged PRs from a few public JS/TS repos and saves GitHub's
-// responses as fetched to data/*.jsonl, so count.mts can rerun the numbers without GitHub.
+// The AI eval's Part 1, step 1: picks recent merged PRs from a few public JS/TS repos and saves
+// GitHub's responses as fetched to data/*.jsonl, so count.mts can rerun the numbers without GitHub.
 // Run once, with the App token: `GH_TOKEN=<token> node scripts/ai-eval/fetch.mts`.
 import { setTimeout as sleep } from 'node:timers/promises'
 import { Octokit } from '@octokit/rest'
 import { createServer } from 'vite'
 
-// Picked for variety (SPRINT7-TASKS.md S7-T16): a framework, a backend, a CLI, apps with auth.
+// Picked for variety: a framework, a backend, a CLI, apps with auth.
 const REPOS: readonly { owner: string; repo: string; kind: string }[] = [
   { owner: 'vercel', repo: 'next.js', kind: 'framework' },
   { owner: 'fastify', repo: 'fastify', kind: 'backend' },

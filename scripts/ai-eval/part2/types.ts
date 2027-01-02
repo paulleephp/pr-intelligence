@@ -13,7 +13,7 @@ export type Verdict = (typeof VERDICTS)[number]
 /** What the run records when there is no verdict: declined, unreadable, or the call failed. */
 type NoVerdict = 'refusal' | 'invalid' | 'error'
 
-/** Where the flagged line is (S7.2-T19): only what locates it; the rule and file are the case's. */
+/** Where the flagged line is: only what locates it; the rule and file are the case's. */
 interface FrozenFinding {
   /** The flagged line, trimmed. */
   evidence: string
@@ -42,7 +42,7 @@ export interface FrozenCase {
   descriptionHandWritten?: boolean
   /** The label with the title and description, which the prompt includes. */
   label: Verdict
-  /** The label from the snippet alone; not scored since S7.2-T19, kept for what replaces it. */
+  /** The label from the snippet alone; no longer scored, kept for what replaces it. */
   labelSnippetOnly: Verdict
   reason: string
 }

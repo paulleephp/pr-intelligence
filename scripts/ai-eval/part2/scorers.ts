@@ -20,8 +20,8 @@ export const confidentWrong = ({ output, expected }: ScorerArgs): Score => ({
   score: REAL_RISK.includes(expected.label) ? Number(output.verdict === 'likely-harmless') : null,
 })
 
-// Snippet-only accuracy went with S7.2-T19; what replaces it (perhaps with vs without the
-// description) is open, and would be one more scorer here.
+// Snippet-only accuracy went when a PR became one message; what replaces it (perhaps with vs
+// without the description) is open, and would be one more scorer here.
 export const SCORERS = [accuracy, confidentWrong]
 
 /** Scores that don't apply (null) are left out of the export. */

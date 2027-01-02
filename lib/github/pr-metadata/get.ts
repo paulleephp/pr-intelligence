@@ -12,7 +12,7 @@ import { fetchChangedFiles, fetchPRMetadata, fetchPullForAnalysis } from '../cli
 import { GITHUB_ERROR_MESSAGES, MAX_CHANGED_FILES } from '../constants'
 import { toGitHubErrorResponse } from '../errors'
 
-// The page doesn't read the diffs, and they were most of the response (S7.2-T6).
+// The page doesn't read the diffs, and they were most of the response.
 const toSummary = ({
   filename,
   status,

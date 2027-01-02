@@ -1,7 +1,7 @@
 import { verboseRegex } from './verbose'
 
-// Review size and the largest file in blast radius: files and changes left out of the
-// counted lines (S7-T26). Boilerplate and data, not logic a reviewer has to read.
+// Review size and the largest file in blast radius: files and changes left out of the counted
+// lines. Boilerplate and data, not logic a reviewer has to read.
 
 // Matches: `src/__mocks__/api.ts`, `src/mocks/users.ts`  Doesn't match: `src/mockup.ts`
 // (review-size.test.ts)

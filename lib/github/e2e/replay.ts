@@ -2,8 +2,8 @@ import type { Octokit } from '@octokit/rest'
 import type { RecordedResponse } from '@/lib/types/github/e2e'
 import { readRecording, readRepoRecording } from './recordings.mjs'
 
-// With E2E_RECORDINGS=1 (local e2e runs only, S7-T30), every GitHub request is answered from
-// the recordings and nothing reaches GitHub. A request without a recording fails loudly.
+// With E2E_RECORDINGS=1 (local e2e runs only), every GitHub request is answered from the recordings
+// and nothing reaches GitHub. A request without a recording fails loudly.
 
 // Reads the recorded response for one request.
 type RecordedCall = () => RecordedResponse
@@ -13,7 +13,7 @@ const fail = (message: string): never => {
   throw new Error(message)
 }
 
-// What follows /repos/<owner>/<repo> in a repository request (S7-T35).
+// What follows /repos/<owner>/<repo> in a repository request.
 const REPO_PATH = ''
 const LATEST_RELEASE_PATH = 'releases/latest'
 

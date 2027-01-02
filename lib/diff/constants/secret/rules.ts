@@ -7,7 +7,7 @@ import { keywordRules, namedRule, sshKeywordRules, valueRule } from './rule-buil
 // How a secret is found (lib/diff/secret.ts):
 // 1. The line is cut to 300 characters and its comments are removed (line-filters.ts).
 // 2. Value rules recognise a secret by its format, whatever it's assigned to: `ghp_`, `AKIA`, a
-//    private key header, a JWT. They're R03's whole check since S8-C12, and placeholder words
+//    private key header, a JWT. They're R03's whole check, and placeholder words
 //    such as "test" don't stop them.
 // 3. The name rules serve only findFirstTokenOrNameSecret, which "Ask Claude" uses to hold back
 //    lines (hasAnySecret); they never make an R03 finding. camelCase names are split
@@ -62,7 +62,7 @@ export const SECRET_VALUE_RULES: readonly SecretScan[] = [
       [A-Za-z0-9]{16,}     # then 16 or more letters or digits
     `,
   ),
-  // OpenAI (S8-C12): a project, service-account or admin key, or a legacy key. OpenAI doesn't
+  // OpenAI: a project, service-account or admin key, or a legacy key. OpenAI doesn't
   //   publish a length; project keys run to about 160 characters, so 40 or more after the prefix
   //   is a floor, and a legacy key is `sk-` and exactly 48 letters or digits. `sk-ant-` (Anthropic)
   //   can't match: `ant` is followed by `-`.
@@ -79,7 +79,7 @@ export const SECRET_VALUE_RULES: readonly SecretScan[] = [
       )
     `,
   ),
-  // Anthropic (S8-C12): `sk-ant-api03-` in Anthropic's docs; an admin key is `sk-ant-admin01-`.
+  // Anthropic: `sk-ant-api03-` in Anthropic's docs; an admin key is `sk-ant-admin01-`.
   //   The length isn't published; 80 or more after the prefix is a floor below today's keys.
   //   Matches: `sk-ant-api03-` + 80 or more  Doesn't match: `sk-ant-api03-` alone
   valueRule(
@@ -89,7 +89,7 @@ export const SECRET_VALUE_RULES: readonly SecretScan[] = [
       [A-Za-z0-9_-]{80,}                    # then 80 or more letters, digits, _ or -
     `,
   ),
-  // Google API key (S8-C12): AIza, then exactly 35 letters, digits, _ or - (39 in all).
+  // Google API key: AIza, then exactly 35 letters, digits, _ or - (39 in all).
   //   Matches: `AIza` + 35  Doesn't match: `AIzaSy…`
   valueRule(
     'GOOGLE_API_KEY',
@@ -98,14 +98,14 @@ export const SECRET_VALUE_RULES: readonly SecretScan[] = [
       (?! [A-Za-z0-9_-] )   # and no more of them
     `,
   ),
-  // GitLab personal, project or group access token (S8-C12): glpat-, then 20 or more letters,
+  // GitLab personal, project or group access token: glpat-, then 20 or more letters,
   //   digits, _ or - (newer tokens are longer).
   //   Matches: `glpat-` + 20  Doesn't match: `'glpat-'` alone
   valueRule('GITLAB_TOKEN', /\bglpat-[A-Za-z0-9_-]{20,}/),
-  // npm token (S8-C12): npm_, then exactly 36 letters or digits (the last 6 a checksum).
+  // npm token: npm_, then exactly 36 letters or digits (the last 6 a checksum).
   //   Matches: `npm_` + 36  Doesn't match: `npm_config_registry`
   valueRule('NPM_TOKEN', /\bnpm_[A-Za-z0-9]{36}\b/),
-  // SendGrid API key (S8-C12): always 69 characters, SG. then 22, a dot, then 43.
+  // SendGrid API key: always 69 characters, SG. then 22, a dot, then 43.
   //   Matches: `SG.` + 22 + `.` + 43  Doesn't match: `SG.Central`
   valueRule(
     'SENDGRID_API_KEY',

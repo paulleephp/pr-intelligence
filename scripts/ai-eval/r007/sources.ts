@@ -1,6 +1,6 @@
-// S8-C4's inputs, all in data/ (gitignored, kept in the private Hugging Face dataset): the PRs
-// already saved for the AI eval, and a new sample of public PRs that change test files. The
-// folder and data files keep R03's old ID, R007, as saved data does (S8-C1).
+// The R03-in-tests study's inputs, all in data/ (gitignored, kept in the private Hugging Face
+// dataset): the PRs already saved for the AI eval, and a new sample of public PRs that change test
+// files. The folder and data files keep R03's old ID, R007, as saved data does.
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { DATA_DIR, DATA_FILES, DATA_FILES_PART2, readJsonl } from '../data-files'

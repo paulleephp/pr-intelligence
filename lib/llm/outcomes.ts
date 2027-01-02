@@ -1,6 +1,5 @@
-// What happens to each finding in "Ask Claude", and the sentence the page shows for it (S7-T1;
-// the user, 2026-12-28). The sentences are D33's (#280): they claim only what the tool does, and
-// the visitor, not us, sends the prompt.
+// What happens to each finding in "Ask Claude", and the sentence the page shows for it. The
+// sentences claim only what the tool does, and the visitor, not us, sends the prompt.
 import { RISK_RULES, type RiskRuleId } from '@/lib/diff/util/risk-scoring'
 import { RULE_IDS } from '@/lib/shared/rule-ids'
 import type { Eligibility } from '@/lib/types/llm/ask-claude'
@@ -34,13 +33,12 @@ export const OUTCOMES = {
     outcome: 'excluded-file',
     reason: 'Config, environment and migration files are never sent.',
   },
-  // By the code around the finding's line.
-  // Its own outcome, apart from the file exclusions (the user, 2026-12-28).
+  // By the code around the finding's line. Its own outcome, apart from the file exclusions.
   notInPatch: {
     outcome: 'line-not-found',
     reason: "We couldn't find its line in the patch GitHub sent.",
   },
-  // A possible secret's outcome, but the reason claims only what the tool knows (#281).
+  // A possible secret's outcome, but the reason claims only what the tool knows.
   longLine: {
     outcome: 'possible-secret',
     reason: 'A line around it is too long to check for secrets, so it was left out.',

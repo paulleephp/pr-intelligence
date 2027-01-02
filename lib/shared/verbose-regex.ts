@@ -1,5 +1,5 @@
-// Shared by the engine's regexes and lib/url.ts, which the frontend loads (S8-C6), so the
-// frontend never imports lib/diff.
+// Shared by the engine's regexes and lib/url.ts, which the frontend loads, so the frontend never
+// imports lib/diff.
 
 /** Thrown when a ${} piece would silently change the pattern. */
 const REGEX_ERROR_MESSAGES = {

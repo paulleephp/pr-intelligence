@@ -24,8 +24,8 @@ const notIncludedFileSchema = z.object({
 }) satisfies z.ZodType<NotIncludedFile>
 
 /**
- * The analysis response's "Ask Claude" preview (S7-T1): outcomes and sizes, never code. The mode
- * and a general review's left-out files are there when a prompt was built (S8-C18).
+ * The analysis response's "Ask Claude" preview: outcomes and sizes, never code. The mode
+ * and a general review's left-out files are there when a prompt was built.
  */
 export const askClaudePreviewSchema = z.object({
   available: z.boolean(),
@@ -37,7 +37,7 @@ export const askClaudePreviewSchema = z.object({
   notIncluded: z.array(notIncludedFileSchema).optional(),
 }) satisfies z.ZodType<AskClaudePreview>
 
-/** GET /api/pr/ask-claude's answer (S7-T3): the prompt, its size and its version. */
+/** GET /api/pr/ask-claude's answer: the prompt, its size and its version. */
 export const askClaudePromptSchema = z.object({
   prompt: z.string().min(1),
   promptBytes: countSchema,

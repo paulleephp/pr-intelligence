@@ -1,9 +1,8 @@
-// "Ask Claude" for a PR with no finding that can be sent (S8-C18; the user, 2026-12-30): Claude
-// gets the PR's JS/TS files' whole patches for a general review. A file with a secret finding, or
-// whose patch may hold one, is never sent. Over MAX_PROMPT_BYTES the prompt is filled up to the
-// limit with whole patches, in the PR's order, and a later smaller one may still fit. The prompt
-// names every file left out, and why: only the name of a file that may hold a secret (mochi,
-// 2026-12-30).
+// "Ask Claude" for a PR with no finding that can be sent: Claude gets the PR's JS/TS files' whole
+// patches for a general review. A file with a secret finding, or whose patch may hold one, is never
+// sent. Over MAX_PROMPT_BYTES the prompt is filled up to the limit with whole patches, in the PR's
+// order, and a later smaller one may still fit. The prompt names every file left out, and why: only
+// the name of a file that may hold a secret.
 import type {
   NotIncludedFile,
   NotIncludedReason,

@@ -15,5 +15,5 @@ interface SendableFinding {
   excerpt: LineExcerpt
 }
 
-/** What "Ask Claude" decides for one finding before the cap (S7-T1). */
+/** What "Ask Claude" decides for one finding before the cap. */
 export type Decision = HeldFinding | SendableFinding

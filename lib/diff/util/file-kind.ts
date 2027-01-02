@@ -8,10 +8,8 @@ import { FIXTURE_FOLDER, TEST_FILE_NAME, TEST_FOLDER, TOOL_CONFIG_FILE } from '.
 export const isTest = (filename: string): boolean =>
   TEST_FOLDER.test(filename) || TEST_FILE_NAME.test(filename)
 
-/** A file in a fixture folder. */
 export const isFixture = (filename: string): boolean => FIXTURE_FOLDER.test(filename)
 
-/** Test code: a test or a fixture. */
 export const isTestOrFixture = (filename: string): boolean =>
   isTest(filename) || isFixture(filename)
 

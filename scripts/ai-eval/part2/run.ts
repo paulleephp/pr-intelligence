@@ -1,7 +1,7 @@
 // One Part 2 run, the ask step: prints what would run, then (with --yes) sends each PR's findings
-// to `claude -p` in one call (S7.2-T19), scores each answer here with the same scorers Braintrust
-// shows, prints the token and cost totals, and writes data/part2-run<k>.jsonl, one line per sent
-// case. No Braintrust: upload-cli.mts logs the file as the run's experiment afterwards.
+// to `claude -p` in one call, scores each answer here with the same scorers Braintrust shows,
+// prints the token and cost totals, and writes data/part2-run<k>.jsonl, one line per sent case. No
+// Braintrust: upload-cli.mts logs the file as the run's experiment afterwards.
 import { rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { DATA_DIR, DATA_FILES_PART2, writeJsonl } from '../data-files'

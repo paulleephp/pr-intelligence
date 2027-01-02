@@ -1,11 +1,11 @@
-# Runs in the `web` container (S7.1-T1), on the host's network, so the firewall's CDN-only rules
+# Runs in the `web` container, on the host's network, so the firewall's CDN-only rules
 # still apply. Caddy redirects HTTP to HTTPS with the CDN's origin certificate, mounted from the
 # server (compose.yaml). Don't add a `log` directive: there is no access log, so visitors' addresses
 # and the PRs they look at are never written down.
 
 # Behind the CDN, every request arrives from one of its addresses. Trusting its ranges lets
 # {client_ip} be the visitor named in CF-Connecting-IP, so each visitor keeps their own rate-limit
-# count (S7-T36). The admin API is off: config changes come with a new image, never at run time.
+# count. The admin API is off: config changes come with a new image, never at run time.
 {
 	admin off
 	# The redirect to HTTPS is the `http://` block at the end, which only the CDN gets.
@@ -17,7 +17,7 @@
 }
 
 # Only the CDN gets an answer. The firewall already lets nothing else in; this keeps the origin
-# closed if a firewall rule is ever lost (S7.1-T1). The connection is closed without a response.
+# closed if a firewall rule is ever lost. The connection is closed without a response.
 # Import it before any other `route` (routes run in the order they're written), and put the rest
 # of the site in a `route` too: Caddy's own order would run a redirect before it.
 (cdn_only) {
@@ -43,8 +43,8 @@ prrev.you {
 	}
 	header Strict-Transport-Security "max-age=31536000"
 	# On every response: pages, API answers, 404s and the 405. `defer` sets them just before the
-	# response is sent, replacing any the app sets, so each appears once. S7-T14 replaces this
-	# Content-Security-Policy with the full policy, keeping frame-ancestors 'none'.
+	# response is sent, replacing any the app sets, so each appears once. The planned full
+	# Content-Security-Policy replaces this one, keeping frame-ancestors 'none'.
 	header {
 		defer
 		Content-Security-Policy "frame-ancestors 'none'"
@@ -61,7 +61,7 @@ prrev.you {
 		header @not_allowed Allow "GET, HEAD"
 		respond @not_allowed 405
 
-		# Next.js paths: none since the Vite build (S7-T15). Old /_next/image URLs and old tabs'
+		# Next.js paths: none since the Vite build. Old /_next/image URLs and old tabs'
 		# chunks get a 404 here rather than the 404 page.
 		respond /_next/* 404
 

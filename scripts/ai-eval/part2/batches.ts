@@ -1,5 +1,5 @@
-// One message per PR (S7.2-T19; the user, 2026-12-24), built by lib/llm/request.ts as "Ask
-// Claude" builds it, but capped per area at the eval's MAX_FINDINGS_PER_AREA, not per rule.
+// One message per PR, built by lib/llm/request.ts as "Ask Claude" builds it, but capped per area at
+// the eval's MAX_FINDINGS_PER_AREA, not per rule.
 
 import { WHOLE_PATCH_LIMIT } from '@/lib/llm/constants'
 import { buildRequest, groupBy } from '@/lib/llm/request'

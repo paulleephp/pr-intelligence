@@ -3,8 +3,8 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import type { PrRecording, RepoRecording } from '@/lib/types/github/e2e'
 
-// Recorded GitHub responses for the e2e specs (S7-T30). Also imported by scripts/e2e-record.mjs,
-// so this file uses Node built-ins and type-only imports.
+// Recorded GitHub responses for the e2e specs. Also imported by scripts/e2e-record.mjs, so this
+// file uses Node built-ins and type-only imports.
 
 // Gitignored, in the main checkout, so every worktree shares one set of recordings.
 const RECORDINGS_FOLDER = '.e2e-recordings'
@@ -36,7 +36,7 @@ export const readRecording = (owner: string, repo: string, prNumber: number): Pr
   return JSON.parse(readFileSync(file, 'utf8')) as PrRecording
 }
 
-// The repository's own requests, which its PRs share (S7-T35): owner__repo.json.
+// The repository's own requests, which its PRs share: owner__repo.json.
 export const repoRecordingFile = (owner: string, repo: string): string =>
   join(recordingsDir(), `${owner}__${repo}.json`.toLowerCase())
 

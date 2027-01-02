@@ -4,7 +4,7 @@ import { currentRuleId, LEGACY_RULE_IDS, type LegacyRuleId } from '../diff/util/
 import { RISK_RULES, type RiskRuleId } from '../diff/util/risk-scoring'
 
 // Only rules in the rule table, so a typo in a hand-written label fails loudly. Saved cases keep
-// the old IDs (S8-C1), read as today's through the one table; a new case may use either.
+// the old IDs, read as today's through the one table; a new case may use either.
 const ruleIds = [...Object.keys(RISK_RULES), ...Object.keys(LEGACY_RULE_IDS)] as [
   RiskRuleId | LegacyRuleId,
   ...(RiskRuleId | LegacyRuleId)[],

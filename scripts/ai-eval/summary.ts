@@ -1,6 +1,6 @@
 import type { PrResult } from './types'
 
-/** S7-T1's send and copy caps, in UTF-8 bytes (SPRINT7.md "What is sent"). */
+/** "Ask Claude"'s first send and copy caps, in UTF-8 bytes. */
 const SEND_LIMIT_BYTES = 10_000
 const COPY_LIMIT_BYTES = 30_000
 

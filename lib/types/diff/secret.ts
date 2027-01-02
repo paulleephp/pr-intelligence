@@ -9,9 +9,9 @@ export type DetectRiskyPatternsArg = {
   filename: string
   type: SecretScanType
   claimedLines?: Set<number>
-  /** Only the value rules, which know a secret by its format (test and fixture files). */
+  /** Only the value rules, which know a secret by its format: R03's check. */
   valuesOnly?: boolean
-  /** Comment lines too: "Ask Claude" scans text as it will be sent (S7-T1). */
+  /** Comment lines too: "Ask Claude" scans text as it will be sent. */
   withComments?: boolean
 }
 

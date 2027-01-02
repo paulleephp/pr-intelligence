@@ -1,4 +1,4 @@
-# A backstop against floods on the API (S7-T36). It's looser than the app's own limit, so normal
+# A backstop against floods on the API. It's looser than the app's own limit, so normal
 # visitors still get the app's 429 with its message. The free plan allows one rule, counted per IP
 # and per CDN location, over 10 seconds.
 locals {

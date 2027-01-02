@@ -1,15 +1,15 @@
-# The site's pages, cached at the CDN's edge (S7.2-T1), so a page load doesn't go to the server.
+# The site's pages, cached at the CDN's edge, so a page load doesn't go to the server.
 # Caddy sends them with no-cache; the edge keeps them anyway, and browsers still revalidate.
 # Every deploy and rollback purges them (deploy/purge-html.sh), so the edge TTL can be long.
 #
 # Only requests with no query string: a purge by URL can't reach /?url=… copies, and the free plan
 # can't leave the query out of the cache key. Those go to the server, as before. /assets/ is left
 # out too: its files have a hash in their names and keep the origin's one-year cache. So is
-# /_next/, the hashed folder before the Vite build (S7-T15), until no open tab can ask for it.
+# /_next/, the hashed folder before the Vite build, until no open tab can ask for it.
 #
 # PURGE must be among the methods: a purge by URL evicts nothing a rule caches unless that rule
 # also matches PURGE, while the API still answers success (Cloudflare's single-file purge docs;
-# card 296: the home page outlived a deploy's purge). A visitor's own PURGE request gets Caddy's
+# the home page once outlived a deploy's purge). A visitor's own PURGE request gets Caddy's
 # 405, and status_code_ttl keeps 4xx answers out of the cache.
 locals {
   page_edge_ttl_seconds = 86400

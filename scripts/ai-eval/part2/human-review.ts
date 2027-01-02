@@ -1,7 +1,7 @@
-// The one human-review score the user rates each answer with in Braintrust: useful, partly
-// useful, obvious or wrong (S7-T16 Part 2; four levels since S7.2-T16). The SDK has no call for
-// project scores, so this uses Braintrust's REST API. Its PUT creates the score or replaces one
-// of the same name, so a project that still has an older set of levels gets these.
+// The one human-review score the user rates each answer with in Braintrust: useful, partly useful,
+// obvious or wrong (four levels). The SDK has no call for project scores, so this uses Braintrust's
+// REST API. Its PUT creates the score or replaces one of the same name, so a project that still has
+// an older set of levels gets these.
 import type { Rating, RatingRecord } from './types'
 
 const PROJECT_SCORE_URL = 'https://api.braintrust.dev/v1/project_score'

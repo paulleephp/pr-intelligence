@@ -1,9 +1,9 @@
 // R09: a write to window.location whose value could run script (a `javascript:` URL). A prefixed
 // write (UNSAFE_NAVIGATION_PATTERNS) counts with any value that isn't a safe target. A bare
-// `location = …` is often a local variable, so it counts only when its value comes from a source
-// an attacker controls (S8-C10, the user, 2026-12-29): in the value itself, or one step back, when
-// the value is an identifier that an earlier line of the patch assigns from a source. No deeper
-// tracing. One finding per file, at the first (firstNonImportMatch).
+// `location = …` is often a local variable, so it counts only when its value comes from a source an
+// attacker controls: in the value itself, or one step back, when the value is an identifier that an
+// earlier line of the patch assigns from a source. No deeper tracing. One finding per file, at the
+// first (firstNonImportMatch).
 
 import { RULE_IDS } from '@/lib/shared/rule-ids'
 import type { DiffHunks } from '@/lib/types/diff/hunk'
@@ -34,8 +34,8 @@ const contextPosition = (hunks: DiffHunks, index: number): number =>
 /** Each name assigned from a source, with the earliest position that assigns it. */
 type SourceNames = Map<string, number>
 
-// One pass over the file's added and unchanged lines (S8-C10), so each bare write is a lookup and
-// a file with many of them stays linear (kimchi, #289).
+// One pass over the file's added and unchanged lines, so each bare write is a lookup and a file
+// with many of them stays linear.
 const sourceNames = (hunks: DiffHunks): SourceNames => {
   const names: SourceNames = new Map()
   // Adds each identifier the line assigns from a source to `names`, keeping the earliest position

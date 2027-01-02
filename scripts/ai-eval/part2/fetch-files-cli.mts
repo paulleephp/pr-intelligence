@@ -1,6 +1,6 @@
-// S7.2-T19: every changed file of each Part 2 case's PR, so a message can list the PR's files
-// and show matching checks added in other files. Read-only GitHub calls, one per PR (more for a
-// PR past 100 files), with the App token: `GH_TOKEN=<token> node scripts/ai-eval/part2/fetch-files-cli.mts`.
+// Every changed file of each Part 2 case's PR, so a message can carry whole patches and show
+// matching checks added in other files. Read-only GitHub calls, one per PR (more for a PR past 100
+// files), with the App token: `GH_TOKEN=<token> node scripts/ai-eval/part2/fetch-files-cli.mts`.
 // Writes data/part2-pr-files.jsonl; JS/TS files keep their patch, the others only their counts.
 // Hand-written cases have no PR and need nothing.
 import { setTimeout as sleep } from 'node:timers/promises'

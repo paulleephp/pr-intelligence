@@ -1,4 +1,4 @@
-# Only the CDN reaches ports 80 and 443 (S7-T36); SSH stays open to everyone. Both containers run
+# Only the CDN reaches ports 80 and 443; SSH stays open to everyone. Both containers run
 # on the host's network and publish no ports, so these rules cover them (compose.yaml). The CDN
 # reaches the server over TCP only, so UDP 443 (HTTP/3) stays closed.
 - name: Read the CDN's ranges

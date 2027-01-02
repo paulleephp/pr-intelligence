@@ -65,7 +65,7 @@ const isScript = ({ file, path }: FileFacts): boolean => {
 }
 
 // GitHub sends no file modes, so a runnable file modified with no content change is likely a
-// `chmod`. Any extension counts in a bin, scripts or hook folder, as R018 did.
+// `chmod`. Any extension counts in a bin, scripts or hook folder.
 const isLikelyPermissionChange = ({ file, path }: FileFacts): boolean =>
   file.status === PRFileStatus.Modified &&
   hasNoContentChange(file) &&
