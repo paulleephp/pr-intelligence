@@ -1,8 +1,8 @@
 /**
- * PRResults: the loading layer and the change to the results (S6-T2b, D4). The layer is a skeleton
- * with "Analyzing PR" in front. The results appear at once and the layer fades out over them. A
- * timer removes it, because animationend never fires when there is no animation. What a screen
- * reader hears: PRAnalyzer.test.tsx.
+ * PRResults: the loading layer and the change to the results. The layer is a skeleton with
+ * "Analyzing PR" in front. The results appear at once and the layer fades out over them. A timer
+ * removes it, because animationend never fires when there is no animation. What a screen reader
+ * hears: PRAnalyzer.test.tsx.
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'

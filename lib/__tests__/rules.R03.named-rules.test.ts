@@ -1,11 +1,11 @@
 /**
  * R03 - named rules (SECRET_NAME_RULES in lib/diff/constants/secret/rules.ts: GITHUB_TOKEN,
  * AWS_SECRET, AWS_ACCESS_KEY, ENCRYPTION_KEY, OAUTH_TOKEN, STRIPE_SECRET, SLACK_TOKEN, JWT_SECRET).
- * Since P6 (PR #55) a name counts only with an assigned literal of 4+ characters, as for the
- * keyword rules (rules.R03.keyword-decisions.test.ts) and the generic *_secret rule. The rest of
- * R03 is in rules.R03.*.test.ts. Since S8-C12 a name gives no R03 finding: these checks serve only
- * "Ask Claude"'s scan, so the tests here run them through findFirstTokenOrNameSecret
- * (getSecretsOutsideComments). "flags" means that scan finds it.
+ * A name counts only with an assigned literal of 4+ characters, as for the keyword rules
+ * (rules.R03.keyword-decisions.test.ts) and the generic *_secret rule. The rest of R03 is in
+ * rules.R03.*.test.ts. A name gives no R03 finding: these checks serve only "Ask Claude"'s scan, so
+ * the tests here run them through findFirstTokenOrNameSecret (getSecretsOutsideComments). "flags"
+ * means that scan finds it.
  */
 import { describe, expect, it } from 'vitest'
 import { getSecretsOutsideComments, MOCK_SECRETS } from './fixtures/rules'
@@ -17,8 +17,8 @@ const found = (line: string, filename = 'src/a.ts') =>
 const finding = (name: string) => ['R03', 'critical', `Potential secret detected: ${name}`]
 
 describe('R03 - named rules check the value (P6)', () => {
-  // Regression (P6, PR #55): the named rules stopped at `name:` or `name =`. No test gave a named
-  // rule a non-literal value before.
+  // Regression: the named rules stopped at `name:` or `name =`. No test gave a named rule a
+  // non-literal value before.
   it.each([
     ['src/a.ts', 'const github_token = process.env.GITHUB_TOKEN;'],
     ['src/a.ts', 'const jwt_secret = getSecret();'],
@@ -50,7 +50,7 @@ describe('R03 - named rules check the value (P6)', () => {
     expect(found(`new Octokit({ auth: '${token}' })`)).toEqual([finding('GITHUB_TOKEN')])
   })
 
-  // Decided in P6, as in P1: the 4-character minimum. SLACK_BOT_TOKEN= was flagged before P6.
+  // The 4-character minimum, as for the keyword rules.
   it.each([
     ['src/a.ts', `const SLACK_BOT_TOKEN = "";`],
     ['src/a.ts', `const github_token = "";`],
@@ -64,12 +64,11 @@ describe('R03 - named rules check the value (P6)', () => {
   })
 })
 
-// Since P6 the named rules use the keyword rules' builder, so they take the same assignment forms.
+// The named rules use the keyword rules' builder, so they take the same assignment forms.
 describe('R03 - named rules: assignment forms (P6)', () => {
   it.each([
     ['a dotted name', `config.github_token = "abcd1234";`],
     ['an object key', `const opts = { github_token: 'abcd1234' };`],
-    // Before P6 the bracket form was only caught as the API key keyword github_token.
     ['a bracket key', `headers["github_token"] = "abcd1234";`],
     ['??=', `opts.github_token ??= "abcd1234";`],
   ])('flags %s: %s', (_, line) => {

@@ -1,7 +1,7 @@
 /**
- * lib/llm/secret-scan.ts and hasAnySecret (lib/diff/secret.ts), S7-T1: which text may hold a
- * secret, scanned as it will be sent. Removed and context lines count, comments too, and a line
- * too long for the detectors to read whole is held back as well.
+ * lib/llm/secret-scan.ts and hasAnySecret (lib/diff/secret.ts): which text may hold a secret,
+ * scanned as it will be sent. Removed and context lines count, comments too, and a line too long
+ * for the detectors to read whole is held back as well.
  */
 import { describe, expect, it } from 'vitest'
 import { SECRET_SCAN_LINE_LIMIT } from '@/lib/diff/constants/secret/line-filters'
@@ -114,7 +114,7 @@ describe('hasAnySecret', () => {
     expect(hasAnySecret(added([code]), 'src/a.ts')).toBe(true)
   })
 
-  // R03 reports token formats only since S8-C12; "Ask Claude" keeps the name checks.
+  // R03 reports token formats only; "Ask Claude" keeps the name checks.
   it.each([
     ['a password', `const password = 'hunter2-is-not-safe'`],
     [`the brief's example`, `password: 'pr0d-Db-Winter2026!'`],

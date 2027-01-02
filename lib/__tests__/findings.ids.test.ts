@@ -1,8 +1,7 @@
 /**
- * `id` on findings through analyzeDiff (S4-T4, SPRINT4.md "Line numbers and stable IDs on
- * findings"): <ruleId>:<filename>:<line>, or <ruleId>:<filename> without a line. Ids are on
- * aggregate.findings only. Sprint 5 matches AI verdicts back to findings by id, so they must be
- * stable and distinct. How lines are found is in findings.lines.test.ts.
+ * `id` on findings through analyzeDiff: <ruleId>:<filename>:<line>, or <ruleId>:<filename>
+ * without a line. Ids are on aggregate.findings only, and must be stable and distinct. How lines
+ * are found is in findings.lines.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { getCategoryReport } from '@/lib/diff/categorize'
@@ -15,7 +14,7 @@ import type { ChangedFile } from '@/lib/types/pr/metadata'
 import { patchLines } from './fixtures/diff'
 import { file, MOCK_SECRETS } from './fixtures/rules'
 
-/** A token on line 2, then three secret-sounding names: one R03 finding, the token's (S8-C12). */
+/** A token on line 2, then three secret-sounding names: one R03 finding, the token's. */
 const TOKEN_AND_NAMES = file({
   filename: 'src/config.ts',
   patch: patchLines(
@@ -50,8 +49,8 @@ const MIXED: ChangedFile[] = [
 const idsOf = (...files: ChangedFile[]) => analyzeDiff(files).aggregate.findings.map((f) => f.id)
 
 describe('finding ids', () => {
-  // Decided 2026-11-24 (PR #21): R03 ids have lines. Since S8-C12 R03 runs the token formats only,
-  // so a file has one R03 finding, at the token's line; the three name-only lines give none.
+  // R03 ids have lines. R03 runs the token formats only, so a file has one R03 finding, at the
+  // token's line; the three name-only lines give none.
   it(`gives a file's one R03 finding the line of its token`, () => {
     expect(idsOf(TOKEN_AND_NAMES)).toEqual(['R03:src/config.ts:2'])
   })
@@ -86,11 +85,11 @@ describe('finding ids', () => {
     expect(idsOf(...MIXED)).toEqual(idsOf(...MIXED))
   })
 
-  // Decided 2026-11-24 (PR #21): ids live on aggregate.findings only, the list the UI reads. The
-  // per-file reports left the response in S7.2-T5 but still feed aggregate, built as analyzeDiff does.
+  // Ids live on aggregate.findings only, the list the UI reads. The per-file reports aren't in the
+  // response but still feed aggregate, built as analyzeDiff does.
   it('puts ids only on aggregate.findings; the per-file reports keep line but no id', () => {
-    // Every finding field of each report, lists included (R02's since S7.2-T15), so a field
-    // added later is checked too.
+    // Every finding field of each report, lists included (R02's), so a field added later is checked
+    // too.
     const findingFields = (report: object) =>
       Object.values(report)
         .flat()

@@ -1,7 +1,7 @@
 /**
- * R14 - JWT not verified (S8-C2; high, the user, 2026-12-26): jsonwebtoken's decode() in a file
- * whose patch shows no JWT verify call, the `none` algorithm, or ignoreExpiration: true. One
- * finding per file. The regexes: lib/diff/regex/jwt.ts; the verify gate: jwtPatterns in code.ts.
+ * R14 - JWT not verified (high): jsonwebtoken's decode() in a file whose patch shows no JWT verify
+ * call, the `none` algorithm, or ignoreExpiration: true. One finding per file. The regexes:
+ * lib/diff/regex/jwt.ts; the verify gate: jwtPatterns in code.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'

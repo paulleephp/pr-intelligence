@@ -1,8 +1,7 @@
 /**
- * R15 - Math.random() used for a secret (S8-C2; medium, the user, 2026-12-26): an added line that
- * assigns a value made with Math.random() to a name that marks a secret (token, salt, otp, apiKey,
- * resetCode…). One finding per file. Code: lib/diff/weak-random.ts, regexes in
- * lib/diff/regex/weak-random.ts.
+ * R15 - Math.random() used for a secret (medium): an added line that assigns a value made with
+ * Math.random() to a name that marks a secret (token, salt, otp, apiKey, resetCode…). One finding
+ * per file. Code: lib/diff/weak-random.ts, regexes in lib/diff/regex/weak-random.ts.
  */
 // biome-ignore-all lint/suspicious/noTemplateCurlyInString: the strings are diff text with JS template literals.
 import { describe, expect, it } from 'vitest'

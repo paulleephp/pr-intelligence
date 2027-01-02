@@ -1,6 +1,6 @@
 /**
- * "Download prompt" (S8-C17): the file's name (app/components/_lib/llm-download.ts). What it holds,
- * the prompt as copied: AskPanel.copy.test.tsx.
+ * "Download prompt": the file's name (app/components/_lib/llm-download.ts). What it holds, the
+ * prompt as copied: AskPanel.copy.test.tsx.
  */
 import { describe, expect, it } from 'vitest'
 import { downloadFileName } from '@/app/components/_lib/llm-download'

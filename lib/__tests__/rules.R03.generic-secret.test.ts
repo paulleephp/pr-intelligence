@@ -2,9 +2,9 @@
  * R03 - secrets: the catch-all *_secret rule (GENERIC_SECRET) in JS/TS code, where only a quoted
  * literal counts and variables, calls and type annotations don't. Code: lib/diff/secret.ts and
  * GENERIC_SECRET_RULE in lib/diff/constants/secret/rule-builders.ts. The rest of R03 is in
- * rules.R03.*.test.ts. Since S8-C12 a name gives no R03 finding: these checks serve only "Ask
- * Claude"'s scan, so the tests here run them through findFirstTokenOrNameSecret
- * (getSecretsOutsideComments). "flags" means that scan finds it.
+ * rules.R03.*.test.ts. A name gives no R03 finding: these checks serve only "Ask Claude"'s scan, so
+ * the tests here run them through findFirstTokenOrNameSecret (getSecretsOutsideComments). "flags"
+ * means that scan finds it.
  */
 import { describe, expect, it } from 'vitest'
 import { getSecretsOutsideComments } from './fixtures/rules'
@@ -54,7 +54,7 @@ describe('R03 - catch-all *_secret rule (GENERIC_SECRET)', () => {
     expect(getSecretsOutsideComments(line)[0].message).toContain(name)
   })
 
-  // Regression (P1, PR #34): the rule now shares the keyword rules' assignment forms
+  // Regression: the rule now shares the keyword rules' assignment forms
   // (rules.R03.keyword-decisions.test.ts). Before, only a bare `:` or `=` counted.
   it.each([
     ['a typed declaration', `const client_secret: string = "abcd1234";`],
@@ -70,8 +70,8 @@ describe('R03 - catch-all *_secret rule (GENERIC_SECRET)', () => {
     expect(getSecretsOutsideComments(`  client_secret: "plain" | "hashed";`)).toEqual([])
   })
 
-  // Decided in P6 (user, PR #55): a name right after `type ` is a type alias, as for the keyword and
-  // named rules. aws_secret matches both AWS_SECRET and this rule, so both must skip it.
+  // A name right after `type ` is a type alias, as for the keyword and named rules. aws_secret
+  // matches both AWS_SECRET and this rule, so both must skip it.
   it.each([`type aws_secret = "abcdefg"`, `type client_secret = "abcdefg"`])(
     `doesn't flag the type alias %s`,
     (line) => {

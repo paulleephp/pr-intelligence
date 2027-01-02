@@ -1,7 +1,7 @@
 /**
- * Components the landing page's sample shares with the results (S6-T11): FileSeverityBars, split
- * out of PRDashboard (now FilesBySeverity) with the same markup, and the optional SeverityBar legendGap and StatTile
- * inline props, whose defaults keep the results page as it was.
+ * Components the landing page's sample shares with the results: FileSeverityBars, split out of
+ * PRDashboard (now FilesBySeverity) with the same markup, and the optional SeverityBar legendGap
+ * and StatTile inline props, whose defaults keep the results page as it was.
  */
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'

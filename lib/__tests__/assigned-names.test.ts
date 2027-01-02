@@ -1,9 +1,9 @@
 /**
- * Finding names assigned a hard-coded value (S7-T23, lib/diff/util/assigned-names.ts with
- * ASSIGNED_NAME): what the R03 name rules check. A type alias isn't a secret. The rules:
- * rules.R03.name-data.test.ts. Since S8-C12 a name gives no R03 finding: these checks serve only
- * "Ask Claude"'s scan, so the tests here run them through findFirstTokenOrNameSecret
- * (getSecretsOutsideComments). "flags" means that scan finds it.
+ * Finding names assigned a hard-coded value (lib/diff/util/assigned-names.ts with ASSIGNED_NAME):
+ * what the R03 name rules check. A type alias isn't a secret. The rules:
+ * rules.R03.name-data.test.ts. A name gives no R03 finding: these checks serve only "Ask Claude"'s
+ * scan, so the tests here run them through findFirstTokenOrNameSecret (getSecretsOutsideComments).
+ * "flags" means that scan finds it.
  */
 import { describe, expect, it } from 'vitest'
 import { findAssignedNames } from '@/lib/diff/util/assigned-names'

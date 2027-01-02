@@ -1,7 +1,7 @@
 /**
- * GET /api/pr/ask-claude (S7-T3): the "Ask Claude" prompt, or a 400 that says why there is none.
- * Same URL, visitor and budget checks as the analysis route, and nothing it answers is cached: the
- * prompt holds the PR's code. Building the prompt: lib/__tests__/github.ask-claude-prompt.test.ts.
+ * GET /api/pr/ask-claude: the "Ask Claude" prompt, or a 400 that says why there is none. Same URL,
+ * visitor and budget checks as the analysis route, and nothing it answers is cached: the prompt
+ * holds the PR's code. Building the prompt: lib/__tests__/github.ask-claude-prompt.test.ts.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mockPRUrls } from '@/lib/__tests__/fixtures/api-response'

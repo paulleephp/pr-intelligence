@@ -1,9 +1,8 @@
 /**
- * Review size (S8-C19, D35): the PR's counted JS/TS lines and their band, shown on its own tile
- * and not as a risk (the user, 2026-12-30). Bands from the user's thresholds (2026-12-12): 1–99
- * small, 100–199 medium, 200–400 large, over 400 very large; 0 lines has no band. Size is never
- * a finding: it doesn't change the overall severity, the counts or the rule list. What counts:
- * review-size.test.ts.
+ * Review size: the PR's counted JS/TS lines and their band, shown on its own tile and not as a
+ * risk. Bands from the user's thresholds: 1–99 small, 100–199 medium, 200–400 large, over 400 very
+ * large; 0 lines has no band. Size is never a finding: it doesn't change the overall severity, the
+ * counts or the rule list. What counts: review-size.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'

@@ -1,7 +1,7 @@
 /**
  * Shared helpers for the blast radius tests: BlastRadius.*.test.tsx and ModuleList.test.tsx.
- * BlastRadiusDetails is the <dl> of metrics; BlastRadiusSection is the whole card, with the
- * "Blast radius" heading, the overall level and Affected areas (D16, S7-T9).
+ * BlastRadiusDetails is the <dl> of metrics; BlastRadiusSection is the whole card, with the "Blast
+ * radius" heading, the overall level and Affected areas.
  */
 import { render, screen, within } from '@testing-library/react'
 import type { BlastRadius } from '@/lib/types/diff/blast-radius'
@@ -41,8 +41,8 @@ export const row = (label: string) =>
 const LEVEL_TEXT = /^(?:Contained|Moderate|Wide)$/
 
 /**
- * The level badge in the section's heading row. Since S7-T7 the heading shares a wrapper with
- * its "?" button, and the badge follows that wrapper.
+ * The level badge in the section's heading row. The heading shares a wrapper with its "?" button,
+ * and the badge follows that wrapper.
  */
 export const overallBadge = () =>
   screen.getByRole('heading', { name: 'Blast radius' }).parentElement?.nextElementSibling

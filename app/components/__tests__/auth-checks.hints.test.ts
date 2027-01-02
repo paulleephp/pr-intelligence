@@ -1,6 +1,6 @@
 /**
- * app/components/_lib/auth-checks.ts, D28: each rule counts once per file, so R02's checks are
- * named beside it when the server sends findingCount (only when a file has 2 or more).
+ * app/components/_lib/auth-checks.ts: each rule counts once per file, so R02's checks are named
+ * beside it when the server sends findingCount (only when a file has 2 or more).
  */
 import { describe, expect, it } from 'vitest'
 import type { RuleCount } from '@/lib/types/pr/metadata'

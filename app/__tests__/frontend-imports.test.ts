@@ -1,8 +1,8 @@
 /**
- * The frontend never loads server-only code (S8-C6, S8-C7): from every non-test file in app/
- * and src/, follow each value import, `@/` and relative alike, and no file reached may be in
- * lib/github, lib/llm, lib/diff, lib/rule-eval, lib/rate-limit, lib/visitor or lib/response.
- * The lint rule stops direct imports; this catches indirect ones and odd relative paths too.
+ * The frontend never loads server-only code: from every non-test file in app/ and src/, follow each
+ * value import, `@/` and relative alike, and no file reached may be in lib/github, lib/llm,
+ * lib/diff, lib/rule-eval, lib/rate-limit, lib/visitor or lib/response. The lint rule stops direct
+ * imports; this catches indirect ones and odd relative paths too.
  */
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'

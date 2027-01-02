@@ -1,7 +1,7 @@
 /**
- * `line` on findings through analyzeDiff (S4-T4, SPRINT4.md "Line numbers and stable IDs on
- * findings"). A finding from an added line records that line's number in the new file. Path rules
- * and findings from removed lines have no line. Ids are in findings.ids.test.ts.
+ * `line` on findings through analyzeDiff. A finding from an added line records that line's number
+ * in the new file. Path rules and findings from removed lines have no line. Ids are in
+ * findings.ids.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { getCodeReport } from '@/lib/diff/code'
@@ -44,8 +44,8 @@ describe('finding lines', () => {
   })
 
   describe('R02', () => {
-    // A removed line has no position in the new file (PR #21), so since S7.2-T15 it gives the
-    // old file's line instead, and its id says so.
+    // A removed line has no position in the new file, so it gives the old file's line instead, and
+    // its id says so.
     it('has oldLine, no line, and id R02:<file>:old<n>, when the check was removed', () => {
       const patch = patchLines(
         '@@ -10,3 +10,2 @@',
@@ -109,8 +109,8 @@ describe('finding lines', () => {
     }
   })
 
-  // DiffHunks.addedLineNumbers is optional (decided 2026-11-24): hunks built without it, as some
-  // rule tests do, give findings without a line.
+  // DiffHunks.addedLineNumbers is optional: hunks built without it, as some rule tests do, give
+  // findings without a line.
   describe('hunks without addedLineNumbers', () => {
     const hunks = (...added: string[]) => ({ added, removed: [], context: [] })
 

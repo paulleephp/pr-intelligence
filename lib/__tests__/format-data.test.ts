@@ -1,7 +1,7 @@
 /**
- * buildSecretFinding (lib/diff/util/format-data.ts): R03's finding for each kind of secret
- * check. S8-C21 merged four builders into one with a message table; the messages must stay
- * word for word. No rule-eval case reaches the apiKey or ssh message, so this is their check.
+ * buildSecretFinding (lib/diff/util/format-data.ts): R03's finding for each kind of secret check,
+ * from one message table; the messages must stay word for word. No rule-eval case reaches the
+ * apiKey or ssh message, so this is their check.
  */
 import { describe, expect, it } from 'vitest'
 import { buildSecretFinding } from '@/lib/diff/util/format-data'

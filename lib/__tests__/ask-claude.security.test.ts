@@ -1,8 +1,8 @@
 /**
- * "Ask Claude" (S7-T1, S7-T5): what must never reach the prompt. A file with an R03 finding sends
- * nothing, not even its name; test files never go; a possible secret drops the finding, the
- * description or the other file's context, never redacted; GitHub's hunk-header context never
- * goes. Each is checked whole-patch (a small PR) and as snippets (BIG_FILE makes a PR big).
+ * "Ask Claude": what must never reach the prompt. A file with an R03 finding sends nothing, not
+ * even its name; test files never go; a possible secret drops the finding, the description or the
+ * other file's context, never redacted; GitHub's hunk-header context never goes. Each is checked
+ * whole-patch (a small PR) and as snippets (BIG_FILE makes a PR big).
  */
 import { describe, expect, it } from 'vitest'
 import { OUTCOMES } from '@/lib/llm/outcomes'

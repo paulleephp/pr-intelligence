@@ -1,6 +1,6 @@
 /**
- * Clipboard and download for "Ask Claude" (S7-T4, app/components/_lib/clipboard.ts). Called from
- * click handlers only; the prerender test checks nothing here runs while rendering.
+ * Clipboard and download for "Ask Claude" (app/components/_lib/clipboard.ts). Called from click
+ * handlers only; the prerender test checks nothing here runs while rendering.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { copyText, downloadText } from '@/app/components/_lib/clipboard'

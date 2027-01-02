@@ -1,7 +1,7 @@
 /**
- * "Ask Claude" (S7-T1, S7-T5): each finding's outcome and the reasons there is no prompt. One
- * fixture per outcome; the 3-per-rule cap spread across files; the preview without code.
- * What must never be sent: ask-claude.security.test.ts. The size limit: ask-claude.size.test.ts.
+ * "Ask Claude": each finding's outcome and the reasons there is no prompt. One fixture per outcome;
+ * the 3-per-rule cap spread across files; the preview without code. What must never be sent:
+ * ask-claude.security.test.ts. The size limit: ask-claude.size.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { toPreview } from '@/lib/llm/ask-claude'
@@ -93,7 +93,7 @@ describe('the 3-per-rule cap', () => {
   })
 
   // 12 findings in all: the cap is per rule, not per prompt or area. Each of these rules has its
-  // own area since R11, R14 and R16 were renamed (the user, 2026-12-28).
+  // own area since R11, R14 and R16 were renamed.
   it('caps each rule on its own', () => {
     const rules = ['R02', 'R11', 'R14', 'R16']
     const findings = rules.flatMap((ruleId) =>
@@ -130,8 +130,8 @@ describe('no prompt', () => {
     })
   })
 
-  // With JS/TS code to send, a PR with no findings gets a general review instead (S8-C18;
-  // ask-claude.general-review.test.ts).
+  // With JS/TS code to send, a PR with no findings gets a general review instead
+  // (ask-claude.general-review.test.ts).
   it('says nothing-eligible for a PR with no findings and only tests to send', () => {
     expect(ask([redirect('src/a.test.ts')], [])).toEqual({
       reason: 'nothing-eligible',

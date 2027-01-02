@@ -1,14 +1,13 @@
 /**
- * R03 - secrets in comments aren't flagged (P12, #71). Decided (user, 2026-12-01): "a human review
- * would easily catch them", and that covers token values too. The comment is removed first and
- * every R03 check runs on the code that's left; a line that is all comment is skipped. Only JS/TS
- * is scanned (S7-T22): a comment starts with `//`, and a line starting with `/*` or `*` is a block
- * comment. Code: removeComments in lib/diff/secret.ts and lib/diff/util/strip-comment.ts. How a
- * trailing comment affects the low-risk filter: rules.R03.skips.test.ts. Since S8-C12 a name gives
- * no R03 finding, so the name tests here run every check through findFirstTokenOrNameSecret
- * (getSecretsOutsideComments), which skips comments the same way. "Ask Claude" doesn't: its scan
- * (hasAnySecret) reads comment lines too and leaves out a secret found there
- * (llm.secret-scan.test.ts).
+ * R03 - secrets in comments aren't flagged. Decided: "a human review would easily catch them", and
+ * that covers token values too. The comment is removed first and every R03 check runs on the code
+ * that's left; a line that is all comment is skipped. Only JS/TS is scanned: a comment starts with
+ * `//`, and a line starting with `/*` or `*` is a block comment. Code: removeComments in
+ * lib/diff/secret.ts and lib/diff/util/strip-comment.ts. How a trailing comment affects the
+ * low-risk filter: rules.R03.skips.test.ts. A name gives no R03 finding, so the name tests here run
+ * every check through findFirstTokenOrNameSecret (getSecretsOutsideComments), which skips comments
+ * the same way. "Ask Claude" doesn't: its scan (hasAnySecret) reads comment lines too and leaves
+ * out a secret found there (llm.secret-scan.test.ts).
  */
 import { describe, expect, it } from 'vitest'
 import { getSecretsOutsideComments, MOCK_SECRETS } from './fixtures/rules'
@@ -29,7 +28,7 @@ describe('R03 - comments (P12)', () => {
     ['src/a.ts', '   * password: hunter2xyz'],
     ['src/a.tsx', `   * @example api_key = "${stripeLive}"`],
     ['src/a.ts', `   * ${privateKey('RSA ')}`],
-    // Regression (#71 review): a JSX comment starts with `{/*` and used to be flagged.
+    // Regression: a JSX comment starts with `{/*` and used to be flagged.
     ['src/Page.tsx', `        {/* password = "hunter2xyz" */}`],
     ['src/Page.tsx', `      {/* const t = "${ghp}" */}`],
   ])(`doesn't flag a secret in a comment in %s: %s`, (filename, line) => {
@@ -47,7 +46,7 @@ describe('R03 - comments (P12)', () => {
     expect(found(line, filename)).toEqual([expect.stringContaining(`Potential ${kind} detected`)])
   })
 
-  // Only `{/*` counts as a JSX comment (#71 review): an object literal isn't one.
+  // Only `{/*` counts as a JSX comment: an object literal isn't one.
   it.each([
     `{ password: "hunter2xyz" }`,
     `{password = "hunter2xyz"}`,
@@ -56,7 +55,7 @@ describe('R03 - comments (P12)', () => {
     expect(found(line)).toEqual([expect.stringContaining('Potential password detected')])
   })
 
-  // Known limits in JS/TS (#71), listed in docs/KNOWN-LIMITATIONS.md.
+  // Known limits in JS/TS, listed in docs/KNOWN-LIMITATIONS.md.
   describe('known limits', () => {
     it.each([
       ['src/a.ts', `/* x */ password = "hunter2xyz";`],
@@ -65,7 +64,7 @@ describe('R03 - comments (P12)', () => {
       expect(found(line, filename)).toEqual([])
     })
 
-    // As before P12: a // with no space before it isn't a comment, or URLs would be cut off.
+    // A // with no space before it isn't a comment, or URLs would be cut off.
     it('flags a secret after a // with no space before it', () => {
       expect(found(`const a = 1;// password = "hunter2xyz"`)).toEqual([
         expect.stringContaining('Potential password detected'),

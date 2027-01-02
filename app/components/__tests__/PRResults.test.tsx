@@ -31,7 +31,7 @@ describe('PRResults', () => {
     expect(screen.getByRole('heading', { name: 'Changed files (5)' })).toBeInTheDocument()
   })
 
-  // banh-mi, #131: R07 is a finding with no area, so having findings isn't having areas (D16).
+  // R07 is a finding with no area, so having findings isn't having areas.
   it('shows the no-areas text, and the other sections, with findings but no file in an area', () => {
     render(<PRResults report={buildReport([FILES.clean, FILES.medium])} loading={false} />)
 
@@ -42,13 +42,12 @@ describe('PRResults', () => {
     expect(screen.getByRole('heading', { name: 'Changed files (2)' })).toBeInTheDocument()
   })
 
-  // D3 (user, 2026-12-04): severity breakdowns say nothing about a PR with no findings, so they
-  // aren't rendered, and the unscanned count moves into Risk indicators. Line changes keeps its
-  // own card either way (D16). Each unscanned file also has its own "Not scanned" badge, so the
-  // notes are matched in full.
+  // Severity breakdowns say nothing about a PR with no findings, so they aren't rendered, and the
+  // unscanned count moves into Risk indicators. Line changes keeps its own card either way. Each
+  // unscanned file also has its own "Not scanned" badge, so the notes are matched in full.
   describe('severity breakdowns', () => {
     const BREAKDOWNS = ['Severity distribution', 'Files by severity']
-    // D19: the reasons with counts; a tie keeps the order not JS or TS, binary, no diff.
+    // The reasons with counts; a tie keeps the order not JS or TS, binary, no diff.
     const OLD_NOTE = 'Not scanned: 2 files (1 binary, 1 no diff)'
     const NEW_NOTE = "2 files weren't scanned (1 binary, 1 no diff)."
     // The unchanged file has no patch either, but isn't counted as unscanned.
@@ -74,7 +73,7 @@ describe('PRResults', () => {
       expect(screen.queryByText(NEW_NOTE)).not.toBeInTheDocument()
     })
 
-    // S7.2-T8 (D3): Files by severity needs a file with a finding. Size is no finding (S8-C19).
+    // Files by severity needs a file with a finding. Size is no finding.
     it.each([
       ['hides', 'a medium-size PR has no findings', [REVIEW_SIZE_ONLY], 0],
       ['shows', 'a medium-size PR has a file finding', [REVIEW_SIZE_ONLY, FILES.low], 1],

@@ -1,7 +1,7 @@
 /**
- * After a submit (S7-T6, D13): the form gives way to a line that names the PR, "Analyze another PR"
- * brings it back once the analysis is complete, errors keep the form, and the page scrolls to the
- * line. The form itself, focus and leaving the page: PRAnalyzer.form.test.tsx.
+ * After a submit: the form gives way to a line that names the PR, "Analyze another PR" brings it
+ * back once the analysis is complete, errors keep the form, and the page scrolls to the line. The
+ * form itself, focus and leaving the page: PRAnalyzer.form.test.tsx.
  */
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -47,7 +47,7 @@ const submit = async (url = PR_URL) => {
   return (result: ApiResult<PRMetadata> = SUCCESS) => act(async () => resolve(result))
 }
 
-/** Ends the 3-second pause after a result or an error (S6-T8). */
+/** Ends the 3-second pause after a result or an error. */
 const endPause = () => act(() => vi.advanceTimersByTime(3000))
 
 const analyzeAnother = () => userEvent.setup().click(another() as HTMLElement)

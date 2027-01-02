@@ -1,8 +1,8 @@
 /**
- * Script entries on analysis.filesToReview (lib/diff/files-to-review.ts, S7-T22). They replace
- * R018: a non-JS/TS script is listed when changed, and marked likelyPermissionChange when it is
- * modified with no content change (GitHub sends no file modes, so that's likely a `chmod`). The
- * other kinds: files-to-review.test.ts.
+ * Script entries on analysis.filesToReview (lib/diff/files-to-review.ts): a non-JS/TS script is
+ * listed when changed, and marked likelyPermissionChange when it is modified with no content change
+ * (GitHub sends no file modes, so that's likely a `chmod`). The other kinds:
+ * files-to-review.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { getFilesToReview } from '@/lib/diff/files-to-review'

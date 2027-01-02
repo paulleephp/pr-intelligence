@@ -1,7 +1,7 @@
 /**
- * scripts/ai-eval/part2/upload.ts (S7.2-T13): the upload step. The run file, the cases, Braintrust
- * and the experiment file are faked; nothing is sent. The cases are batched per PR for real, as
- * run.ts sent them (S7.2-T19); each case here is its own PR.
+ * scripts/ai-eval/part2/upload.ts: the upload step. The run file, the cases, Braintrust and the
+ * experiment file are faked; nothing is sent. The cases are batched per PR for real, as run.ts sent
+ * them; each case here is its own PR.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { excerptOf } from '@/lib/llm/snippet'

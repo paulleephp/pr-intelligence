@@ -1,7 +1,7 @@
 /**
- * lib/llm/decide.ts (S7-T1): each finding's decision before the cap. The checks run in order,
- * rule, file, line, long line, detectors, and the first that holds a finding back gives its
- * reason. Sendable findings are numbered for the prompt. End to end: ask-claude.*.test.ts.
+ * lib/llm/decide.ts: each finding's decision before the cap. The checks run in order, rule, file,
+ * line, long line, detectors, and the first that holds a finding back gives its reason. Sendable
+ * findings are numbered for the prompt. End to end: ask-claude.*.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import {

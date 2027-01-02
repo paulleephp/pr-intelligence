@@ -1,10 +1,9 @@
 /**
- * R03 - keyword names (KEYWORD_RULES in lib/diff/constants/secret/rules.ts): the cases decided in
- * P1 (PR #34, planning/POLISH-TASKS.md) and the documented limits (docs/KNOWN-LIMITATIONS.md,
- * "Passwords, API keys and SSH keys found by name"). The main cases:
- * rules.R03.keyword-names.test.ts. Since S8-C12 a name gives no R03 finding: these checks serve
- * only "Ask Claude"'s scan, so the tests here run them through findFirstTokenOrNameSecret
- * (getSecretsOutsideComments). "flags" means that scan finds it.
+ * R03 - keyword names (KEYWORD_RULES in lib/diff/constants/secret/rules.ts): the decided cases and
+ * the documented limits (docs/KNOWN-LIMITATIONS.md, "Passwords, API keys and SSH keys found by
+ * name"). The main cases: rules.R03.keyword-names.test.ts. A name gives no R03 finding: these
+ * checks serve only "Ask Claude"'s scan, so the tests here run them through
+ * findFirstTokenOrNameSecret (getSecretsOutsideComments). "flags" means that scan finds it.
  */
 import { describe, expect, it } from 'vitest'
 import { getSecretsOutsideComments } from './fixtures/rules'
@@ -31,8 +30,8 @@ describe('R03 - keyword names: decided in P1', () => {
     expect(found(`  passwordMode: "plain" | "hashed";`, 'src/types.ts')).toEqual([])
   })
 
-  // Fixed during the #34 review: typed declarations, ["key"] and ??= / ||= weren't flagged in the
-  // first version of the PR. Other languages' syntax (e.g. Go's :=) isn't tested: JS/TS focus.
+  // Typed declarations, ["key"] and ??= / ||= count too. Other languages' syntax (e.g. Go's :=)
+  // isn't tested: JS/TS focus.
   it.each([
     ['a typed declaration', 'src/a.ts', `const password: string = "hunter2xyz";`],
     ['a typed class field', 'src/a.ts', `private readonly password: string = "hunter2xyz";`],

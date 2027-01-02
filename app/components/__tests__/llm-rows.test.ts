@@ -1,5 +1,5 @@
 /**
- * "Ask Claude" (S7-T4): which list each finding goes in and the line beside it
+ * "Ask Claude": which list each finding goes in and the line beside it
  * (app/components/_lib/llm-rows.ts). Pure, so it renders the same in the prerender as in the
  * browser. The section's state: llm-view.test.ts.
  */
@@ -80,7 +80,7 @@ describe('buildAskRows', () => {
     expect(row.reason).toBe(`Reason for ${outcome}.`)
   })
 
-  // The user, 2026-12-29: a sent finding shows what Claude is asked about it.
+  // A sent finding shows what Claude is asked about it.
   it(`gives a sent finding its rule's question, and the others the server's reason`, () => {
     const rows = getRows(mixedReport())
 
@@ -103,7 +103,7 @@ describe('buildAskRows', () => {
     ])
   })
 
-  // Size is its own tile, not a finding (S8-C19).
+  // Size is its own tile, not a finding.
   it(`lists no row for the PR's size`, () => {
     expect(getRows(getReviewSizeOnlyReport())).toEqual([])
   })

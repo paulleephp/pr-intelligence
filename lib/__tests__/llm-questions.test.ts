@@ -1,7 +1,7 @@
 /**
- * The question the page shows for each rule whose findings may be sent (S7-T4; the user,
- * 2026-12-29; lib/shared/llm-questions.ts). The rules that have an area in the prompt
- * (lib/llm/areas.ts) are the ones that need a question.
+ * The question the page shows for each rule whose findings may be sent
+ * (lib/shared/llm-questions.ts). The rules that have an area in the prompt (lib/llm/areas.ts) are
+ * the ones that need a question.
  */
 import { describe, expect, it } from 'vitest'
 import { AREAS } from '@/lib/llm/areas'

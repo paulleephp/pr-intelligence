@@ -1,8 +1,7 @@
 /**
- * The summary counts each rule once per file (S7.2-T17, D28): totalFindings, severityCounts and
- * ruleCounts[].count. A rule with more findings than files also has `findingCount`; review size
- * adds nothing (S8-C19). aggregate.findings keeps every finding, and the per-file severities are
- * unchanged.
+ * The summary counts each rule once per file: totalFindings, severityCounts and ruleCounts[].count.
+ * A rule with more findings than files also has `findingCount`; review size adds nothing.
+ * aggregate.findings keeps every finding, and the per-file severities are unchanged.
  */
 import { describe, expect, it } from 'vitest'
 import { buildAnalysis } from '@/app/components/__tests__/report-fixtures'
@@ -82,7 +81,7 @@ describe('aggregate: each rule once per file (S7.2-T17)', () => {
   })
 })
 
-// Size is its own tile, not a finding (S8-C19): a very large PR adds nothing to the counts.
+// Size is its own tile, not a finding: a very large PR adds nothing to the counts.
 describe('aggregate: review size alongside per-file counts', () => {
   const { aggregate } = analyzeDiff([removedChecks('src/a.ts', 3), sized('src/big.ts', 450)])
 

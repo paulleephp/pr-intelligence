@@ -1,7 +1,7 @@
 /**
- * "Files to look at" (S7-T24, D19): changed files a reviewer may want to open that aren't
- * findings. Up to 10 files, one row each with every kind as a tag; more go in closed groups by
- * first kind. The helpers: files-to-look.test.ts.
+ * "Files to look at": changed files a reviewer may want to open that aren't findings. Up to 10
+ * files, one row each with every kind as a tag; more go in closed groups by first kind. The
+ * helpers: files-to-look.test.ts.
  */
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
@@ -29,7 +29,7 @@ const manyFiles = (count: number): FileToReview[] =>
   )
 
 describe('FilesToLookAt', () => {
-  // The 375 px check on #163: paths break after each /, like Changed files' list.
+  // At 375 px, paths break after each /, like Changed files' list.
   it.each([
     ['in the list', [entry('db/migrations/002_x.sql', 'migration')]],
     ['in a group', [entry('db/migrations/002_x.sql', 'migration'), ...manyFiles(10)]],

@@ -1,7 +1,7 @@
 /**
- * The disabled "Ask Claude" panel (S8-C31): where nothing can be sent, Tab still reaches its three
- * buttons, and pressing one opens no dialog, fetches no prompt, copies nothing and downloads
- * nothing. The ready state's buttons are unchanged. What each state says: LlmSection.test.tsx.
+ * The disabled "Ask Claude" panel: where nothing can be sent, Tab still reaches its three buttons,
+ * and pressing one opens no dialog, fetches no prompt, copies nothing and downloads nothing. The
+ * ready state's buttons are unchanged. What each state says: LlmSection.test.tsx.
  */
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'

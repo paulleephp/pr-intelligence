@@ -1,8 +1,8 @@
 /**
  * app/components/blast-radius/MetricRow.tsx: one metric of the Blast radius details. With `wide`
  * and a level (Largest file), the value moves to its own full-width line under the label and badge
- * where the value column is narrow: 640 px and below (#183) and 1024 to 1279 px (#178). happy-dom
- * has no layout, so these check the classes; the look at each width is the user's manual check.
+ * where the value column is narrow: 640 px and below and 1024 to 1279 px. happy-dom has no layout,
+ * so these check the classes; the look at each width is the user's manual check.
  */
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'

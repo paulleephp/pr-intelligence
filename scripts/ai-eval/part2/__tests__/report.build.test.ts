@@ -1,7 +1,7 @@
 /**
- * scripts/ai-eval/part2/report.ts buildReport (S7.2-T16): a run's ratings file is counted at all
- * four levels, zeros included; runs 3 and 4 (prompts 5 and 6) are compared once both exist, and
- * run 5 with run 4. The data files are faked.
+ * scripts/ai-eval/part2/report.ts buildReport: a run's ratings file is counted at all four levels,
+ * zeros included; runs 3 and 4 (prompts 5 and 6) are compared once both exist, and run 5 with run
+ * 4. The data files are faked.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { buildReport } from '../report'

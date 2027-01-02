@@ -1,8 +1,8 @@
 /**
- * S7.4-T1 (D30): from 1024 px Files by type ends the column that is shorter without it, a tie
- * going right. shorterColumn is the choice; useShorterColumn measures, with happy-dom's layout
- * stubbed: each card's bottom comes from its data-bottom, and every column's top is 0.
- * Where the copies go in the results: PRResults.layout.test.tsx.
+ * From 1024 px Files by type ends the column that is shorter without it, a tie going right.
+ * shorterColumn is the choice; useShorterColumn measures, with happy-dom's layout stubbed: each
+ * card's bottom comes from its data-bottom, and every column's top is 0. Where the copies go in the
+ * results: PRResults.layout.test.tsx.
  */
 import { act, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

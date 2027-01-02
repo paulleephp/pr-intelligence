@@ -1,6 +1,6 @@
 /**
- * lib/diff/util/file-kind.ts and its regexes (S8-C25): the one definition of test, fixture and
- * tool-config files that every feature skips. Config is known tools only (the user, 2026-12-31).
+ * lib/diff/util/file-kind.ts and its regexes: the one definition of test, fixture and tool-config
+ * files that every feature skips. Config is known tools only.
  */
 import { describe, expect, it } from 'vitest'
 import {

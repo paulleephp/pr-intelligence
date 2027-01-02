@@ -1,5 +1,5 @@
-// The frontend's import graph, for frontend-imports.test.ts (S8-C7). One pass over the files,
-// parsed with TypeScript and resolved the way Vite does (`@/` is the repo root), with no bundler.
+// The frontend's import graph, for frontend-imports.test.ts. One pass over the files, parsed with
+// TypeScript and resolved the way Vite does (`@/` is the repo root), with no bundler.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -7,7 +7,7 @@ import ts from 'typescript'
 
 export const ROOT = fileURLToPath(new URL('../..', import.meta.url))
 
-/** The server-only folders: code in them must never reach the browser (S8-C6). */
+/** The server-only folders: code in them must never reach the browser. */
 export const SERVER_ONLY = [
   'lib/github',
   'lib/llm',

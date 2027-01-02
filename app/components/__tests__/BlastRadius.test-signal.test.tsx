@@ -1,13 +1,12 @@
 /**
- * BlastRadiusDetails: the tests row, including the warning when source files change with no tests
- * (S4-T2).
+ * BlastRadiusDetails: the tests row, including the warning when source files change with no tests.
  */
 import { describe, expect, it } from 'vitest'
 import type { TestSignalState } from '@/lib/types/diff/blast-radius'
 import { SEVERITY_STYLES } from '../_lib/severity'
 import { renderDetails, row } from './blast-radius-utils'
 
-/** The decorative icon in a line: since P16 (#59) a span masked with an SVG file, not an <svg>. */
+/** The decorative icon in a line: a span masked with an SVG file, not an <svg>. */
 const iconIn = (line: HTMLElement | null | undefined) =>
   line?.querySelector<HTMLElement>('[aria-hidden="true"]')
 
@@ -28,7 +27,7 @@ describe('BlastRadiusDetails', () => {
       },
     )
 
-    // S4-T2: the warning is an icon plus text, never color alone.
+    // The warning is an icon plus text, never color alone.
     it.each<[number, string]>([
       [3, 'No tests changed for 3 source files'],
       [1, 'No tests changed for 1 source file'],

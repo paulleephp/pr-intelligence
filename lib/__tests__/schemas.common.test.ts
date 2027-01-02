@@ -2,8 +2,8 @@
  * Schemas every endpoint shares: the { error } body of a failed response (lib/schemas/common.ts),
  * which app/components/_lib/api.ts reads the message from, the finding shape (patternSchema, same
  * file), and the `url` query param (lib/schemas/request.ts), which the route handlers validate.
- * Rules carried over from the old hand-written guards (lib/api-guards.ts, replaced 2026-11-23) are
- * marked "(guard rule)". Per-endpoint response schemas are in schemas.<endpoint>.test.ts.
+ * Rules carried over from the old hand-written guards are marked "(guard rule)". Per-endpoint
+ * response schemas are in schemas.<endpoint>.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
@@ -28,7 +28,7 @@ describe('errorBodySchema', () => {
   })
 })
 
-// S4-T4: `line` and `id` are optional this sprint (id becomes required in Sprint 5, S5-T1).
+// `line` and `id` are optional: a path rule has no line, and per-file reports have no id.
 describe('patternSchema', () => {
   const PATTERN = { ruleId: 'R10', severity: 'high', filename: 'src/a.ts', message: 'm' }
 

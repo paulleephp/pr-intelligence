@@ -1,5 +1,5 @@
 /**
- * R11's regexes (lib/diff/regex/oauth.ts, S7.2-T22): LITERAL_STATE_OR_NONCE, a `state=` or
+ * R11's regexes (lib/diff/regex/oauth.ts): LITERAL_STATE_OR_NONCE, a `state=` or
  * `nonce=` parameter whose whole value is literal, and OAUTH_REQUEST_PARAM, a parameter only an
  * OAuth or OpenID Connect request has. The rule: rules.R11.test.ts.
  */

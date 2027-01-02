@@ -1,7 +1,7 @@
 /**
  * R03 in test and fixture paths: the value rules know a secret by its format, with no
- * placeholder-word skip, and report it there as anywhere (S7.2-T24). Since S8-C12 the name checks
- * report nothing in any file, so a test path is no different from src/.
+ * placeholder-word skip, and report it there as anywhere. the name checks report nothing in any
+ * file, so a test path is no different from src/.
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'

@@ -1,8 +1,8 @@
 /**
- * What the API server answers besides a normal GET (S6-T17, #109): HEAD, other methods, unknown
- * paths and unexpected errors. Every error is JSON with an `error` message, which is what
- * app/components/_lib/api.ts reads. In production, Caddy lets only GET and HEAD through (S7-T19),
- * so the rest is a second line.
+ * What the API server answers besides a normal GET: HEAD, other methods, unknown paths and
+ * unexpected errors. Every error is JSON with an `error` message, which is what
+ * app/components/_lib/api.ts reads. In production, Caddy lets only GET and HEAD through, so the
+ * rest is a second line.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {

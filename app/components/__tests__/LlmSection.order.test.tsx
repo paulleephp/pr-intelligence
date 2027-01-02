@@ -1,7 +1,7 @@
 /**
- * "AI assessment" order (S8-C33): the "Ask Claude" panel comes first in the DOM, right after the
- * heading, in every state, so Tab and screen readers meet it before the lists or the callout, as
- * on a phone. Where it sits from 1024 px up: e2e/ai-assessment.spec.ts.
+ * "AI assessment" order: the "Ask Claude" panel comes first in the DOM, right after the heading, in
+ * every state, so Tab and screen readers meet it before the lists or the callout, as on a phone.
+ * Where it sits from 1024 px up: e2e/ai-assessment.spec.ts.
  */
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'

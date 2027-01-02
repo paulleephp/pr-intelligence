@@ -91,7 +91,7 @@ describe('fetchPrMetadata / fetchPrAnalysis', () => {
     expect((await fetchPrAnalysis(PR_URL)).error).toBe(API_ERROR_MESSAGES.INVALID_SHAPE)
   })
 
-  // Sprint 3 T2 acceptance: these give the "unexpected format" error instead of reaching the UI.
+  // These give the "unexpected format" error instead of reaching the UI.
   it.each([
     [
       'a missing fileTypes',

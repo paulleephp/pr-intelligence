@@ -1,7 +1,7 @@
 /**
- * scripts/ai-eval/r007/scan.ts (S8-C4): in a test file, a token format is the value half, which
- * R03 reports; a secret-sounding name is the name half, which R03 skips in every file since S8-C12. Each
- * matching line is listed, and files outside test paths, or not JS/TS, aren't scanned.
+ * scripts/ai-eval/r007/scan.ts: in a test file, a token format is the value half, which R03
+ * reports; a secret-sounding name is the name half, which R03 skips in every file. Each matching
+ * line is listed, and files outside test paths, or not JS/TS, aren't scanned.
  */
 import { describe, expect, it } from 'vitest'
 import { MOCK_SECRETS } from '@/lib/__tests__/fixtures/rules'

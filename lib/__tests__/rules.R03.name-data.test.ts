@@ -1,8 +1,8 @@
 /**
- * R03 name rules as data (S7-T23): each rule checks a name that ASSIGNED_NAME found assigned a
- * hard-coded value (lowercased, camelCase already split). Named rules read `.` as `_`; keyword
- * rules match the keyword as written; SSH keywords must end the name, and a public key isn't a
- * secret. Finding the names: assigned-names.test.ts. Whole lines: rules.R03.*.test.ts.
+ * R03 name rules as data: each rule checks a name that ASSIGNED_NAME found assigned a hard-coded
+ * value (lowercased, camelCase already split). Named rules read `.` as `_`; keyword rules match the
+ * keyword as written; SSH keywords must end the name, and a public key isn't a secret. Finding the
+ * names: assigned-names.test.ts. Whole lines: rules.R03.*.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { KEYWORD_RULES, SECRET_NAME_RULES } from '@/lib/diff/constants/secret/rules'

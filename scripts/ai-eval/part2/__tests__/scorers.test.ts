@@ -1,6 +1,6 @@
 /**
- * scripts/ai-eval/part2/scorers.ts (S7-T16 Part 2): the automatic scores per case, and
- * human-review.ts ratingOf, which reads the user's rating back from Braintrust's rows.
+ * scripts/ai-eval/part2/scorers.ts: the automatic scores per case, and human-review.ts ratingOf,
+ * which reads the user's rating back from Braintrust's rows.
  */
 import { describe, expect, it } from 'vitest'
 import { type ExperimentRow, ratingOf } from '../human-review'
@@ -62,7 +62,6 @@ describe('scorers', () => {
     )
   })
 
-  // S7.2-T19 dropped snippet-only accuracy; its replacement is open.
   it('runs the two scorers, by their export names', () => {
     expect(SCORERS.map((score) => score(args('confirmed', 'confirmed')).name)).toEqual([
       'accuracy',
@@ -93,7 +92,7 @@ describe('ratingOf', () => {
     expect(ratingOf(row(value))).toEqual({ n: 7, rating })
   })
 
-  // banh-mi's case: the task and scorer rows under a case carry its metadata too.
+  // The task and scorer rows under a case carry its metadata too.
   it('skips a child span, even with a rating', () => {
     expect(ratingOf(row(1, { span_parents: ['root-span'] }))).toBeUndefined()
   })

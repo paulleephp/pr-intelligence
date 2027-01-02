@@ -1,9 +1,9 @@
 /**
- * scripts/ai-eval/part2/cases.ts (S7-T16 Part 2): the frozen cases as Claude sees them. Nothing
- * that may hold a secret is sent: a description is dropped, a title or snippet stops the run. The
- * cases are built inline; no data file is read. Since S7.2-T19 the input names the area and where
- * the marked line is, never the rule or its condition; the snippet itself is snippet.test.ts's,
- * and grouping per PR batches.test.ts's.
+ * scripts/ai-eval/part2/cases.ts: the frozen cases as Claude sees them. Nothing that may hold a
+ * secret is sent: a description is dropped, a title or snippet stops the run. The cases are built
+ * inline; no data file is read. The input names the area and where the marked line is, never the
+ * rule or its condition; the snippet itself is snippet.test.ts's, and grouping per PR
+ * batches.test.ts's.
  */
 import { describe, expect, it } from 'vitest'
 import { textMayHoldSecret } from '@/lib/llm/secret-scan'
@@ -101,7 +101,7 @@ describe('toEvalCases', () => {
   })
 
   describe('secrets', () => {
-    // banh-mi's case: the description may hold a secret, so it's left out and the case still runs.
+    // The description may hold a secret, so it's left out and the case still runs.
     it('drops a description with a secret, and says so in the metadata', () => {
       const result = one({ description: `Rotates the key.\n${SECRET}` })
 
@@ -161,7 +161,7 @@ describe('toEvalCases', () => {
     expect(() => one({ finding })).toThrow("Case 3: the flagged line isn't in the patch")
   })
 
-  // S7.2-T19: the message points at the line and its area, never at our claim.
+  // The message points at the line and its area, never at our claim.
   it('sends no rule, condition, severity or message of ours', () => {
     const { input } = one()
 

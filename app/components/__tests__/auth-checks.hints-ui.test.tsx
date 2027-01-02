@@ -1,5 +1,5 @@
 /**
- * D28 hints where each rule counts once per file: the Risk findings tile hint, the note under the
+ * Hints where each rule counts once per file: the Risk findings tile hint, the note under the
  * severity legend, and "N auth checks" under a file's badge in Changed files (from 2). Built with
  * the real engine (fixtures.ts), so findingCount comes from the server's own aggregate. The text
  * helpers: auth-checks.hints.test.ts.

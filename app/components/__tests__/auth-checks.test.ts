@@ -1,7 +1,7 @@
 /**
- * app/components/_lib/auth-checks.ts (S7.2-T15 step 3, D27): R02's findings grouped into file
- * blocks, each with rows of identical lines of code, and the count they show (D29: changes only,
- * the rows' signs show the kind). The D28 hints are in auth-checks.hints.test.ts.
+ * app/components/_lib/auth-checks.ts: R02's findings grouped into file blocks, each with rows of
+ * identical lines of code, and the count they show (changes only; the rows' signs show the kind).
+ * The hints are in auth-checks.hints.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import type { Pattern } from '@/lib/types/diff/pattern'

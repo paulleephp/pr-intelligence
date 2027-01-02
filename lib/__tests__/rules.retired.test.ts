@@ -1,8 +1,8 @@
 /**
- * Retired rules. R006 (CI/CD workflow modified) and R011 (infrastructure changes) were removed in
- * P19 (user, 2026-12-03). R003, R004, R005, R009 and R018 were removed in S7-T22 (user,
- * 2026-12-11: only JS/TS is scanned). The files they flagged go on the files-to-review list, with
- * no severity (files-to-review.test.ts). Their Affected Areas: areas.test.ts.
+ * Retired rules: R006 (CI/CD workflow modified) and R011 (infrastructure changes), and R003, R004,
+ * R005, R009 and R018, retired when only JS/TS came to be scanned. The files they flagged go on the
+ * files-to-review list, with no severity (files-to-review.test.ts). Their Affected Areas:
+ * areas.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
@@ -45,7 +45,7 @@ describe('retired rules', () => {
     expect(analyse(changed)).toEqual({ findings: [], kinds: kind ? [kind] : [] })
   })
 
-  // R03 no longer scans CI and infrastructure files either (S7-T22).
+  // R03 no longer scans CI and infrastructure files either.
   it.each([
     ['.github/workflows/ci.yml', `          AWS_ACCESS_KEY_ID: ${awsAccessKey}`],
     ['docker-compose.yml', `      AWS_ACCESS_KEY_ID: ${awsAccessKey}`],

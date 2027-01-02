@@ -1,7 +1,7 @@
 /**
- * buildFileTypeRows (S6-T16, D11): changed files and lines per file type, for "Files by type".
- * Most files first, ties in FILE_TYPE_LABELS order (Frontend, Backend, Tests, Docs, Config), types
- * with no files left out. Unchanged files don't count; unscanned ones do.
+ * buildFileTypeRows: changed files and lines per file type, for "Files by type". Most files first,
+ * ties in FILE_TYPE_LABELS order (Frontend, Backend, Tests, Docs, Config), types with no files left
+ * out. Unchanged files don't count; unscanned ones do.
  */
 import { describe, expect, it } from 'vitest'
 import type { ChangedFile } from '@/lib/types/pr/metadata'

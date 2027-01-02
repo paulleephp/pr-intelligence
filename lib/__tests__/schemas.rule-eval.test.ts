@@ -1,7 +1,7 @@
 /**
- * lib/schemas/rule-eval.ts: evalCaseSchema (E1, #181). Labels must name rules in the rule table,
- * so a typo fails loudly, and each case needs at least one file. Saved cases keep the old rule
- * IDs, read as today's (S8-C1).
+ * lib/schemas/rule-eval.ts: evalCaseSchema. Labels must name rules in the rule table, so a typo
+ * fails loudly, and each case needs at least one file. Saved cases keep the old rule IDs, read as
+ * today's.
  */
 import { describe, expect, it } from 'vitest'
 import { evalCaseSchema } from '../schemas/rule-eval'

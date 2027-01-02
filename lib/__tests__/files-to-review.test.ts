@@ -1,7 +1,7 @@
 /**
- * analysis.filesToReview (lib/diff/files-to-review.ts, S7-T22): changed files a reviewer may want
- * to open, found by path alone, with no severity. JS/TS files are listed only as config or
- * migration; their other risks are findings. Script entries: files-to-review.scripts.test.ts.
+ * analysis.filesToReview (lib/diff/files-to-review.ts): changed files a reviewer may want to open,
+ * found by path alone, with no severity. JS/TS files are listed only as config or migration; their
+ * other risks are findings. Script entries: files-to-review.scripts.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
@@ -72,7 +72,7 @@ describe('filesToReview: kinds by path', () => {
     ['Dockerfile', 'config'],
     ['Dockerfile.dev', 'config'],
     ['.npmrc', 'config'],
-    ['.envrc', 'config'], // an rc file, not a .env name (S8-C25)
+    ['.envrc', 'config'], // an rc file, not a .env name
     ['.github/workflows/ci.yml', 'ci'],
     ['deploy/k8s/deployment.yaml', 'infrastructure'],
     ['kubernetes/service.yaml', 'infrastructure'],

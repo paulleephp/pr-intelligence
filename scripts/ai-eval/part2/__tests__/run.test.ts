@@ -1,7 +1,7 @@
 /**
- * scripts/ai-eval/part2/run.ts (S7.2-T13): the ask step, one call per PR since S7.2-T19. The
- * cases, the `claude -p` call and the file write are faked; the batching and scoring are real.
- * The records it writes and the totals: run.records.test.ts.
+ * scripts/ai-eval/part2/run.ts: the ask step, one call per PR. The cases, the `claude -p` call and
+ * the file write are faked; the batching and scoring are real. The records it writes and the
+ * totals: run.records.test.ts.
  */
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest'
 import { runPart2 } from '../run'

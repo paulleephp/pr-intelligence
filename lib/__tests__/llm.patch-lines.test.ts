@@ -1,7 +1,7 @@
 /**
- * lib/llm/patch-lines.ts and the regexes "Ask Claude" adds (S7-T1): hunk headers go with their
- * line numbers only, since GitHub follows them with a line of unscanned code; a marked line says
- * which side it's on. Tool config files: file-kind.test.ts.
+ * lib/llm/patch-lines.ts and the regexes "Ask Claude" adds: hunk headers go with their line numbers
+ * only, since GitHub follows them with a line of unscanned code; a marked line says which side it's
+ * on. Tool config files: file-kind.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { HUNK_RANGE } from '@/lib/diff/regex/patch'

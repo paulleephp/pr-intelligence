@@ -1,6 +1,6 @@
 /**
- * app/components/ProjectInfo.tsx (D16, S7-T9): the repository the PR belongs to. Fields GitHub has
- * no value for are left out. The helpers behind it: project.test.ts and format.test.ts.
+ * app/components/ProjectInfo.tsx: the repository the PR belongs to. Fields GitHub has no value for
+ * are left out. The helpers behind it: project.test.ts and format.test.ts.
  */
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'

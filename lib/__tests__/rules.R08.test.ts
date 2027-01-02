@@ -75,11 +75,10 @@ describe('R08 - security-sensitive path modified', () => {
   })
 })
 
-// Decided 2026-11-25 (SPRINT4.md "Rule matching gaps", S4-T9): the same boundaries as R01 (a
-// digit, or camelCase), and "cryptography" is a keyword of its own.
+// The same boundaries as R01 (a digit, or camelCase), and "cryptography" is a keyword of its own.
 describe('R08 - keyword boundaries and cryptography (S4-T9)', () => {
-  // Regression (S4-T9, PR #29): not flagged while paths were lowercased before matching and
-  // "cryptography" wasn't a keyword.
+  // Regression: not flagged while paths were lowercased before matching and "cryptography" wasn't a
+  // keyword.
   it.each([
     'lib/SecurityHeaders.ts',
     'src/CryptoUtils.ts',

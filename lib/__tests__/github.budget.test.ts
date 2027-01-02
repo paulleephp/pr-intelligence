@@ -1,8 +1,8 @@
 /**
- * lib/github/budget.ts (S7-T20): GitHub's own count for our token, kept from the latest response.
- * Below GITHUB_BUDGET_RESERVE, and until GitHub's reset, the routes answer "busy" without calling
- * GitHub. The routes: server/__tests__/api-github-budget.test.ts; the client hooks that record the
- * count: github.client.hooks.test.ts. The count is module state, so each test loads a fresh module.
+ * lib/github/budget.ts: GitHub's own count for our token, kept from the latest response. Below
+ * GITHUB_BUDGET_RESERVE, and until GitHub's reset, the routes answer "busy" without calling GitHub.
+ * The routes: server/__tests__/api-github-budget.test.ts; the client hooks that record the count:
+ * github.client.hooks.test.ts. The count is module state, so each test loads a fresh module.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { busyMessage, GITHUB_BUDGET_RESERVE } from '@/lib/github/constants'

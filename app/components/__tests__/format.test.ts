@@ -1,6 +1,6 @@
 /**
- * app/components/_lib/format.ts: dates in UTC (D16, S7-T9), so every visitor sees the same day,
- * and counts with thousands separators.
+ * app/components/_lib/format.ts: dates in UTC, so every visitor sees the same day, and counts with
+ * thousands separators.
  */
 import { describe, expect, it } from 'vitest'
 import { formatCount, formatShortDate, formatTimestamp, pluralize } from '../_lib/format'

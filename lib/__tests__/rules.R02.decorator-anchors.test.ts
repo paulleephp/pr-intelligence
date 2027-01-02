@@ -1,7 +1,7 @@
 /**
- * R02's decorators only at the start of a line (S7.2-T24): the guard decorator in
- * AUTH_CHECK_PATTERNS and the open-route one in OPEN_ROUTE_PATTERNS, both `^\s*@`, so a string or
- * comment quoting one isn't a decorator. In any file, on added and removed lines.
+ * R02's decorators only at the start of a line: the guard decorator in AUTH_CHECK_PATTERNS and the
+ * open-route one in OPEN_ROUTE_PATTERNS, both `^\s*@`, so a string or comment quoting one isn't a
+ * decorator. In any file, on added and removed lines.
  */
 import { describe, expect, it } from 'vitest'
 import { AUTH_CHECK_PATTERNS, OPEN_ROUTE_PATTERNS } from '@/lib/diff/regex/auth-check'

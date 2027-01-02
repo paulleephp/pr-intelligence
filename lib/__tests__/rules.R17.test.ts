@@ -1,8 +1,8 @@
 /**
- * R17 - CORS open to every site with credentials (S8-C2; medium, the user, 2026-12-26): any origin with credentials on in
- * the same cors() options (one line, or the added lines up to its `})`, at most 20 below), or
- * Access-Control-Allow-Origin set from the request's Origin header. One finding per file.
- * Code: findOpenCors in lib/diff/cors.ts, regexes in lib/diff/regex/cors.ts.
+ * R17 - CORS open to every site with credentials (medium): any origin with credentials on in the
+ * same cors() options (one line, or the added lines up to its `})`, at most 20 below), or
+ * Access-Control-Allow-Origin set from the request's Origin header. One finding per file. Code:
+ * findOpenCors in lib/diff/cors.ts, regexes in lib/diff/regex/cors.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'

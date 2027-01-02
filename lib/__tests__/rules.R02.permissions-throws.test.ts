@@ -1,8 +1,8 @@
 /**
- * R02 in S7.2-T14 (lib/diff/regex/auth-check.ts, lib/diff/code.ts): REMOVED_AUTH_CHECK_PATTERNS
- * catch a removed `throw new Unauthorized/Forbidden…`. A throw counts only on removed lines, and
- * only when the file has more removed than added throws, so an edit in place doesn't flag. The
- * permission and access calls are in rules.R02.access-calls.test.ts.
+ * R02 (lib/diff/regex/auth-check.ts, lib/diff/code.ts): REMOVED_AUTH_CHECK_PATTERNS catch a removed
+ * `throw new Unauthorized/Forbidden…`. A throw counts only on removed lines, and only when the file
+ * has more removed than added throws, so an edit in place doesn't flag. The permission and access
+ * calls are in rules.R02.access-calls.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { authCheck, codeRuleIds } from './fixtures/rules'

@@ -1,7 +1,7 @@
 /**
- * scripts/ai-eval/part2/report.ts (S7-T16 Part 2): the numbers the write-up quotes, worked out from
- * fake run records. Accuracy counts only verdicts that take a side; unclear, refusals, invalid
- * output and errors are counted apart. Usage is per answered call; an error has no usage.
+ * scripts/ai-eval/part2/report.ts: the numbers the write-up quotes, worked out from fake run
+ * records. Accuracy counts only verdicts that take a side; unclear, refusals, invalid output and
+ * errors are counted apart. Usage is per answered call; an error has no usage.
  */
 import { describe, expect, it } from 'vitest'
 import { compare, summarizeRun } from '../report'
@@ -90,7 +90,6 @@ describe('summarizeRun', () => {
     ).toBe('6')
   })
 
-  // S7.2-T19 dropped snippet-only accuracy; its replacement is open.
   it('has no snippet-only accuracy', () => {
     expect(summarizeRun([answer(1, 'confirmed', 'confirmed')])).not.toHaveProperty(
       'accuracySnippetOnly',
@@ -137,8 +136,7 @@ describe('summarizeRun', () => {
   })
 
   describe('usage', () => {
-    // One call per PR since S7.2-T19. Cost is Claude Code's costUsd as given; tokens include
-    // the cache tokens.
+    // One call per PR. Cost is Claude Code's costUsd as given; tokens include the cache tokens.
     it('averages tokens, cost and time per answered call, leaving errors out', () => {
       const run = [
         answer(1, 'confirmed', 'confirmed', { durationMs: 1_000 }),

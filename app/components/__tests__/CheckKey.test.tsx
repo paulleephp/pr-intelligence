@@ -1,7 +1,7 @@
 /**
- * CheckKey (D29, design/many-findings.html): the sentence before R02's file blocks. It names the
- * PR as the one making the changes, explains only the signs the rows show, in the order −, +, !,
- * and says the file names open GitHub only when they link there.
+ * CheckKey (design/many-findings.html): the sentence before R02's file blocks. It names the PR as
+ * the one making the changes, explains only the signs the rows show, in the order −, +, !, and says
+ * the file names open GitHub only when they link there.
  */
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'

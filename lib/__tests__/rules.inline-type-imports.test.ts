@@ -1,7 +1,7 @@
 /**
- * Inline `type` imports (the user, 2026-12-25): an import whose every name has `type` is
- * type-only, so R10 ignores it, even over several lines (OPEN_BRACES_IMPORT joins them). One
- * value name, or a default name, makes it a value import, the fallback.
+ * Inline `type` imports: an import whose every name has `type` is type-only, so R10 ignores it,
+ * even over several lines (OPEN_BRACES_IMPORT joins them). One value name, or a default name, makes
+ * it a value import, the fallback.
  */
 import { describe, expect, it } from 'vitest'
 import { getCodeReport } from '@/lib/diff/code'

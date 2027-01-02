@@ -1,7 +1,7 @@
 /**
- * fetchAskClaudePrompt (app/components/_lib/api.ts, S7-T3): the "Ask Claude" prompt for the page,
- * never cached by the server. A refusal's 400 also passes on its reason, so the page can show its
- * own copy (S7-T4); any other failure has none. fetch is stubbed. The route:
+ * fetchAskClaudePrompt (app/components/_lib/api.ts): the "Ask Claude" prompt for the page, never
+ * cached by the server. A refusal's 400 also passes on its reason, so the page can show its own
+ * copy; any other failure has none. fetch is stubbed. The route:
  * server/__tests__/api-ask-claude.test.ts.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

@@ -1,7 +1,7 @@
 /**
- * firstNonImportMatch (lib/diff/util/first-non-import-match.ts; the user, 2026-12-24): the added line a one-finding-per-file
- * rule reports is the first match that isn't an import line, else the first matching import.
- * Through the rules: rules.first-non-import-match.test.ts.
+ * firstNonImportMatch (lib/diff/util/first-non-import-match.ts): the added line a
+ * one-finding-per-file rule reports is the first match that isn't an import line, else the first
+ * matching import. Through the rules: rules.first-non-import-match.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { firstNonImportMatch } from '@/lib/diff/util/first-non-import-match'

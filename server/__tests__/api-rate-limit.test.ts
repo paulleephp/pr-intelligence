@@ -1,6 +1,6 @@
 /**
- * The limit per visitor on the API routes (S6-T12, #91): so many requests a minute, counted together
- * across the PR routes. Over it, the visitor gets a 429 and GitHub isn't called. The minute starts at a
+ * The limit per visitor on the API routes: so many requests a minute, counted together across the
+ * PR routes. Over it, the visitor gets a 429 and GitHub isn't called. The minute starts at a
  * visitor's first request. How a visitor is recognised: visitor.test.ts; the limit's value and how
  * many visitors are kept: rate-limit.test.ts (both in lib/__tests__).
  */

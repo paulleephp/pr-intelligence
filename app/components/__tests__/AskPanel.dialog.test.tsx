@@ -1,6 +1,6 @@
 /**
- * "Ask Claude" (S7-T4, D33): the confirmation dialog and the Claude link. Only "Open Claude"
- * copies the prompt and opens Claude. Copy for Claude and Download prompt: AskPanel.copy.test.tsx.
+ * "Ask Claude": the confirmation dialog and the Claude link. Only "Open Claude" copies the prompt
+ * and opens Claude. Copy for Claude and Download prompt: AskPanel.copy.test.tsx.
  */
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

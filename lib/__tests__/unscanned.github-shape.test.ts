@@ -1,8 +1,8 @@
 /**
- * Unscanned reasons for files shaped as GitHub sends them (S7-T34: moved from the e2e specs,
- * fixture #3). GitHub sends no patch for a binary file or a pure rename, so both are 'no-patch';
- * a text file that isn't JS or TS is 'not-js-ts'. The sentence built from these:
- * unscanned-reasons.test.ts and RiskIndicator.test.tsx.
+ * Unscanned reasons for files shaped as GitHub sends them (from e2e fixture 3). GitHub sends no
+ * patch for a binary file or a pure rename, so both are 'no-patch'; a text file that isn't JS or TS
+ * is 'not-js-ts'. The sentence built from these: unscanned-reasons.test.ts and
+ * RiskIndicator.test.tsx.
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'

@@ -1,7 +1,7 @@
 /**
- * R02 reports every removed or edited check in a file (S7.2-T15, lib/diff/auth-checks.ts; the
- * user, 2026-12-24). A removed check has `change: 'removed'` and its old-file `oldLine`. A check
- * edited in place (a removed and an added line in one hunk matching the same pattern) is one
+ * R02 reports every removed or edited check in a file (lib/diff/auth-checks.ts). A removed check
+ * has `change: 'removed'` and its old-file `oldLine`. A check edited in place (a removed and an
+ * added line in one hunk matching the same pattern) is one
  * `change: 'changed'` at its new-file `line`. A check only added gives nothing, except an added
  * open-route decorator, which is "removed" at its new-file line. A line added back unchanged is
  * moved, one copy at a time. A throw within 3 old lines below a removed check is part of it.

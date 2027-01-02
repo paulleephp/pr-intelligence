@@ -1,5 +1,5 @@
 /**
- * R02 gaps closed in S7-T39 (#185): AUTH_CHECK_PATTERNS (lib/diff/regex/auth-check.ts) catch
+ * R02: AUTH_CHECK_PATTERNS (lib/diff/regex/auth-check.ts) catch
  * `isAdmin` checks through any object path, `?.` included, and negated login checks. The first
  * matching line wins, across the AUTH_PATTERNS list and these regexes.
  */

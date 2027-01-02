@@ -1,7 +1,7 @@
 /**
- * RiskIndicator (S7.2-T15 step 3, D27, D28): a rule whose findings carry a removed/changed marker
- * (R02) opens to CheckFiles' file blocks; a rule without one, or an analysis cached before the
- * markers, keeps the plain filename and message list.
+ * RiskIndicator: a rule whose findings carry a removed/changed marker (R02) opens to CheckFiles'
+ * file blocks; a rule without one, or an analysis cached before the markers, keeps the plain
+ * filename and message list.
  */
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'

@@ -1,6 +1,6 @@
 /**
- * R06, R07 and R10 ignore type-only imports (TYPE_ONLY_IMPORT, firstNonImportMatch; the user, 2026-12-24):
- * they never run, so they aren't even a file's fallback finding. A value named `type` still counts.
+ * R06, R07 and R10 ignore type-only imports (TYPE_ONLY_IMPORT, firstNonImportMatch): they never
+ * run, so they aren't even a file's fallback finding. A value named `type` still counts.
  */
 import { describe, expect, it } from 'vitest'
 import { getCodeReport } from '@/lib/diff/code'

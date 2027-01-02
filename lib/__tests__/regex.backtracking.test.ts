@@ -1,13 +1,13 @@
 /**
- * Backtracking guard (S7-T21): every regex the rules export, run against long attack strings at
- * the length the app really gives it, must finish within a time limit. analyzeDiff runs
- * synchronously, so one regex that backtracks badly would hold up every other request.
+ * Backtracking guard: every regex the rules export, run against long attack strings at the length
+ * the app really gives it, must finish within a time limit. analyzeDiff runs synchronously, so one
+ * regex that backtracks badly would hold up every other request.
  *
  * The regexes are collected from the modules under lib/diff, so new ones are covered without
  * editing this file. Each is run on the input it really gets:
  * - R03 secret regexes: the first SECRET_SCAN_LINE_LIMIT (300) characters of a line, as is and
  *   after splitCamelCase.
- * - Path regexes (R01, R05, R08, TEST_FILE_PATTERNS, files-to-review, blast radius): paths of
+ * - Path regexes (R01, R08, TEST_FILE_PATTERNS, files-to-review, blast radius): paths of
  *   up to PATH_LENGTH, as given, with a leading `/`, and lowercased.
  * - Any other regex: a whole added line of LINE_LENGTH.
  * The inputs: fixtures/regex-attacks.ts. A regex that backtracks exponentially makes the test hang
@@ -127,17 +127,17 @@ describe('regex backtracking guard', () => {
     const expected = [
       ...AUTH_PATHS,
       ...SECURITY_PATHS,
-      // Test, fixture and tool config files, which every feature skips (S8-C25).
+      // Test, fixture and tool config files, which every feature skips.
       TEST_FOLDER,
       TEST_FILE_NAME,
       FIXTURE_FOLDER,
       TOOL_CONFIG_FILE,
       ...SECRET_VALUE_RULES.map(({ regex }) => regex),
-      // R03 name rules are data since S7-T23: these regexes find the names they check.
+      // R03 name rules are data: these regexes find the names they check.
       ASSIGNED_NAME,
       SLACK_TOKEN_NAME,
       GENERIC_SECRET_RULE.regex,
-      // "Ask Claude" (S7-T1) runs this on every changed file's hunk header.
+      // "Ask Claude" runs this on every changed file's hunk header.
       HUNK_RANGE,
     ]
     expect(expected.filter((regex) => !collected.has(regex))).toEqual([])

@@ -1,8 +1,8 @@
 /**
- * Labels of equal size (S6-T16, D11): every status label shares one size, set in statusClass
- * (80 x 20 px), and every severity label shares another, set in SEVERITY_LABEL (92 x 22 px),
- * "No risks" and "Not scanned" included, wherever they appear. jsdom ignores CSS, so this checks
- * that each label carries the shared classes; the sizes themselves are a manual check.
+ * Labels of equal size: every status label shares one size, set in statusClass (80 x 20 px), and
+ * every severity label shares another, set in SEVERITY_LABEL (92 x 22 px), "No risks" and "Not
+ * scanned" included, wherever they appear. happy-dom ignores CSS, so this checks that each label
+ * carries the shared classes; the sizes themselves are a manual check.
  */
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
@@ -113,9 +113,9 @@ describe('severity labels use SEVERITY_LABEL everywhere', () => {
 
   it('in the skeleton', () => {
     const { container } = render(<PRResultsSkeleton />)
-    // Every round label except the five blast-radius levels (SkBadge, no font-medium), which
-    // aren't severities: the summary tile, the section's level, and Files, Modules and Largest
-    // file (D16). A severity skeleton that went back to SkBadge would make that 6.
+    // Every round label except the five blast-radius levels (SkBadge, no font-medium), which aren't
+    // severities: the summary tile, the section's level, and Files, Modules and Largest file. A
+    // severity skeleton that went back to SkBadge would make that 6.
     const all = severityLabels(container)
     const levels = all.filter((el) => !el.classList.contains('font-medium'))
     const labels = all.filter((el) => el.classList.contains('font-medium'))

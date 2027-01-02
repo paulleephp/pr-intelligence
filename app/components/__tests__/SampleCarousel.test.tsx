@@ -1,7 +1,7 @@
 /**
- * "Sample analysis" on the landing page (S6-T11, D9): three made-up results in a row the visitor
- * moves with three dots. No timer moves it. jsdom has no layout or scrolling, so scrollTo is a mock
- * and the cards' offsets are set by hand; swiping is a scroll event plus the 120 ms settle timer.
+ * "Sample analysis" on the landing page: three made-up results in a row the visitor moves with
+ * three dots. No timer moves it. happy-dom has no layout or scrolling, so scrollTo is a mock and
+ * the cards' offsets are set by hand; swiping is a scroll event plus the 120 ms settle timer.
  */
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'

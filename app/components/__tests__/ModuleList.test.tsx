@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 import { ModuleList } from '../blast-radius/ModuleList'
 import { chipNames, modulesNamed } from './blast-radius-utils'
 
-/** A chip is the start-cut box titled with the module's full name (S7-T37). */
+/** A chip is the start-cut box titled with the module's full name. */
 const chip = (name: string, scope: Pick<typeof screen, 'getByTitle'> = screen) =>
   scope.getByTitle(name)
 
@@ -37,8 +37,8 @@ describe('ModuleList', () => {
   })
 
   // happy-dom has no layout, so the class stands in for "a long module name can't widen the card"
-  // (S4-T2) until there's a browser test. Since S7-T37 the cut is at the start, so the end of the
-  // name shows. The full name stays in the title.
+  // until there's a browser test. The cut is at the start, so the end of the name shows. The full
+  // name stays in the title.
   it("cuts every chip from the start, in the preview and behind '+N more'", () => {
     const { modules } = renderList(8)
 

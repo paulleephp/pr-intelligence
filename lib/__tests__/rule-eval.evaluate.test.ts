@@ -1,6 +1,6 @@
 /**
- * lib/rule-eval/evaluate.ts (E1, #181): end to end on tiny inline cases, with no network. R09
- * (window.location set from a dynamic value) stands in for any rule.
+ * lib/rule-eval/evaluate.ts: end to end on tiny inline cases, with no network. R09 (window.location
+ * set from a dynamic value) stands in for any rule.
  */
 import { describe, expect, it } from 'vitest'
 import { evaluateCases, runRuleEval } from '../rule-eval/evaluate'
@@ -59,7 +59,7 @@ describe('runRuleEval', () => {
     expect(runRuleEval([REDIRECT, CLEAN])).toMatch(/^Cases: 2\n/)
   })
 
-  // Saved cases keep the old IDs (S8-C1); the report uses today's.
+  // Saved cases keep the old IDs; the report uses today's.
   it("scores a saved case's old rule ID under today's", () => {
     const report = runRuleEval([{ ...REDIRECT, expected: ['R015'] }])
 

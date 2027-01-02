@@ -46,7 +46,7 @@ export const getCodeReportForPatch = (hunkLines: string, filename = 'src/a.ts') 
   return getCodeReport({ hunks, filename })
 }
 
-/** R02's findings for one patch: every removed check, then every changed one (S7.2-T15). */
+/** R02's findings for one patch: every removed check, then every changed one. */
 export const authChecks = (patch: string, filename?: string) =>
   getCodeReportForPatch(patch, filename).authPatterns
 
@@ -79,8 +79,8 @@ export const js = (source: string) => source.replaceAll('#{', '${')
 
 /**
  * Token-shaped fake secrets for R03, from the reviewer's probe (rows 1-11) and follow-up list
- * (issues 2-4), 2026-11-22. They're assembled at runtime so GitHub push protection doesn't block
- * pushes of the test files.
+ * (issues 2-4). They're assembled at runtime so GitHub push protection doesn't block pushes of the
+ * test files.
  */
 export const MOCK_SECRETS = {
   awsAccessKey: 'AKIA' + 'Z7Q2M4N8P3R6T1W5', // AKIA + 16 chars (20 total)
@@ -104,16 +104,16 @@ export const getSecretFindings = (line: string, filename = 'src/a.ts') =>
 
 /**
  * What every secret check finds on one added line: a token format, as R03 reports, or a
- * secret-sounding name, which since S8-C12 is no R03 finding (findFirstTokenOrNameSecret). Comment
- * lines are skipped; "Ask Claude"'s own scan (hasAnySecret) reads them too. A list, like
- * getSecretFindings: empty, or the first check's match.
+ * secret-sounding name, which is no R03 finding (findFirstTokenOrNameSecret). Comment lines are
+ * skipped; "Ask Claude"'s own scan (hasAnySecret) reads them too. A list, like getSecretFindings:
+ * empty, or the first check's match.
  */
 export const getSecretsOutsideComments = (line: string, filename = 'src/a.ts') => {
   const found = findFirstTokenOrNameSecret(parsePatch(`@@ -0,0 +1 @@\n+${line}`), filename)
   return found ? [found] : []
 }
 
-/** Fixture folders (fixture/ or fixtures/, anywhere) count as test paths (decision 2026-11-22). */
+/** Fixture folders (fixture/ or fixtures/, anywhere) count as test paths. */
 export const FIXTURE_PATHS = [
   'src/fixture/keys.ts',
   'src/fixtures/github.json',

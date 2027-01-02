@@ -1,6 +1,6 @@
 /**
- * NotScannedNote (D19, S7-T32): the line under Files by severity, on a result (FilesBySeverity) and
- * on the landing samples. The reason words and their order: unscanned-reasons.test.ts.
+ * NotScannedNote: the line under Files by severity, on a result (FilesBySeverity) and on the
+ * landing samples. The reason words and their order: unscanned-reasons.test.ts.
  */
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'

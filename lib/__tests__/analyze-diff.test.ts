@@ -16,8 +16,8 @@ describe('PRAnalysis - Full Analysis', () => {
     expect(analysis.aggregate.overallSeverity).toBeNull()
   })
 
-  // S7.2-T5 (user, 2026-12-22): the per-file reports only feed aggregate; a missing key means
-  // nothing was found, so the response has no lists of null slots.
+  // The per-file reports only feed aggregate; a missing key means nothing was found, so the
+  // response has no lists of null slots.
   it('leaves the per-file reports out of the analysis; their findings are in aggregate', () => {
     const analysis = analyzeDiff([prFiles.button, prFiles.tokenAdded])
 

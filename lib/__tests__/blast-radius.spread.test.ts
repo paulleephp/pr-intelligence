@@ -11,7 +11,7 @@ import { edited, modulesOf, noContent } from './fixtures/blast-radius'
 const modulesWith = (filename: string) => modulesOf([edited('src/core/a.ts'), edited(filename)])
 
 describe('getBlastRadius: spread exclusions', () => {
-  // Decided 2026-11-24: test files are left out by path, whatever their type.
+  // Test files are left out by path, whatever their type.
   it.each([
     'src/auth/login.test.ts',
     'src/auth/login.spec.tsx',

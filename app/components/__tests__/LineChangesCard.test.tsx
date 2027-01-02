@@ -1,6 +1,6 @@
 /**
  * app/components/LineChangesCard.tsx: Line changes in its own card, shown once on the results page,
- * with or without findings (D16, S7-T9; was part of PRDashboard).
+ * with or without findings.
  */
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'

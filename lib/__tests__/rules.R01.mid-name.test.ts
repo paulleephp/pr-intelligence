@@ -1,7 +1,7 @@
 /**
- * R01 gaps closed in S7-T39 (#185): an auth keyword may also start a Next.js route group
- * (`(auth)/`) or a camelCase word mid-name (`useAuth.ts`), and sign-in and sign-up are keywords.
- * A keyword inside a lowercase word still isn't one (`author.ts`, `mysession.ts`).
+ * R01: an auth keyword may also start a Next.js route group (`(auth)/`) or a camelCase word
+ * mid-name (`useAuth.ts`), and sign-in and sign-up are keywords. A keyword inside a lowercase word
+ * still isn't one (`author.ts`, `mysession.ts`).
  */
 import { describe, expect, it } from 'vitest'
 import { ruleIds } from './fixtures/rules'
@@ -39,7 +39,7 @@ describe('R01 - a keyword mid-name, after a camelCase capital (S7-T39)', () => {
     'src/checkPermissions.ts',
     'src/withOAuth.ts',
     'src/useSignIn.ts',
-    // An accepted false alarm (user, 2026-12-18).
+    // An accepted false alarm.
     'src/useSessionStorage.ts',
   ])('flags %s', (filename) => {
     expect(flags(filename)).toBe(true)

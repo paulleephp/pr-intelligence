@@ -1,6 +1,6 @@
 /**
- * scripts/ai-eval/part2/human-review.ts (S7.2-T16): ensureHumanReviewScore sets the four rating
- * levels with a PUT, which replaces a project's older three-level score. fetch is faked.
+ * scripts/ai-eval/part2/human-review.ts: ensureHumanReviewScore sets the four rating levels with a
+ * PUT, which replaces a project's older three-level score. fetch is faked.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ensureHumanReviewScore, HUMAN_REVIEW_CATEGORIES } from '../human-review'

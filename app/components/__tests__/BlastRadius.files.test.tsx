@@ -1,5 +1,5 @@
 /**
- * BlastRadiusDetails: the files row ("12 files · 3 excluded") and its tooltip (S4-T2).
+ * BlastRadiusDetails: the files row ("12 files · 3 excluded") and its tooltip.
  */
 import { describe, expect, it } from 'vitest'
 import { renderDetails, row } from './blast-radius-utils'

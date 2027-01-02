@@ -1,7 +1,7 @@
 /**
- * R12 - SQL built from strings (S8-C2; high, the user, 2026-12-26): an added line that passes a
- * template literal with ${…}, or a quoted string + a value, straight to a call that runs SQL.
- * One finding per file. The regex: SQL_FROM_STRINGS in lib/diff/regex/sql.ts.
+ * R12 - SQL built from strings (high): an added line that passes a template literal with ${…}, or a
+ * quoted string + a value, straight to a call that runs SQL. One finding per file. The regex:
+ * SQL_FROM_STRINGS in lib/diff/regex/sql.ts.
  */
 // biome-ignore-all lint/suspicious/noTemplateCurlyInString: the strings are diff text with JS template literals.
 import { describe, expect, it } from 'vitest'

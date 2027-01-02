@@ -1,6 +1,6 @@
 /**
- * "AI assessment" (S7-T4; D25, D33, D34; design/ai-states.html): each state of the section, and
- * the lists of findings sent and not sent. The panel's actions: AskPanel.test.tsx.
+ * "AI assessment" (design/ai-states.html): each state of the section, and the lists of findings
+ * sent and not sent. The panel's actions: AskPanel.test.tsx.
  */
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
@@ -71,7 +71,7 @@ describe('LlmSection - ready', () => {
     expect(screen.queryByText(/Claude opens with the prompt ready\./)).toBeNull()
   })
 
-  // D34: in the page's order, each with its note.
+  // In the page's order, each with its note.
   it('lists line-not-found findings last, under their own heading', () => {
     const report = overrideOutcome(mixedReport(), 2, 'line-not-found')
     render(<LlmSection report={report} />)
@@ -84,7 +84,7 @@ describe('LlmSection - ready', () => {
   })
 })
 
-// Each non-ready state keeps the panel, disabled and described by its callout (S8-C31).
+// Each non-ready state keeps the panel, disabled and described by its callout.
 describe('LlmSection - states with a disabled panel', () => {
   it('says AI is not available for a private repository', () => {
     render(<LlmSection report={getPrivateReport()} />)
@@ -109,7 +109,7 @@ describe('LlmSection - states with a disabled panel', () => {
     expectDisabledPanel('Nothing to send to Claude: the rules found nothing.')
   })
 
-  // Size is no finding (S8-C19), so a large PR with nothing flagged found nothing.
+  // Size is no finding, so a large PR with nothing flagged found nothing.
   it('says the rules found nothing for a medium-size PR with nothing flagged', () => {
     render(<LlmSection report={getReviewSizeNothingSentReport()} />)
 
@@ -139,7 +139,7 @@ describe('LlmSection - states with a disabled panel', () => {
       'Not sent, for security reasons (3)',
       'Not sent, on purpose (1)',
     ])
-    // The user's wording, 2026-12-29.
+    // The user's wording.
     expect(
       screen.getByText(
         /^Only the PR's title and description, the names of its JavaScript and TypeScript files and code from them, from public repositories, are sent\./,

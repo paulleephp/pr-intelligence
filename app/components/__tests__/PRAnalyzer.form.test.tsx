@@ -1,7 +1,7 @@
 /**
- * The form on the page (S6-T10): the line under the input, where focus goes after an analysis, and
- * leaving the page and coming back. Since S7-T6 the form is hidden from a submit until an error or
- * "Analyze another PR" (PRAnalyzer.after-submit.test.tsx).
+ * The form on the page: the line under the input, where focus goes after an analysis, and leaving
+ * the page and coming back. The form is hidden from a submit until an error or "Analyze another PR"
+ * (PRAnalyzer.after-submit.test.tsx).
  */
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -139,8 +139,7 @@ describe('focus after an analysis', () => {
   })
 })
 
-// With cacheComponents (off since #109), Next.js hides a page instead of removing it when the visitor
-// follows a link, and shows it again with its state. React's Activity does the same (banh-mi, #100).
+// An <Activity> hides the form instead of unmounting it, and shows it again with its state.
 describe('leaving the page and coming back', () => {
   const page = (mode: 'visible' | 'hidden') => (
     <Activity mode={mode}>

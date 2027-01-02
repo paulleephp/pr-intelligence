@@ -1,6 +1,6 @@
 /**
- * The "Ask Claude" panel where nothing can be sent (S8-C31): its three buttons stay, disabled,
- * each described by the state's callout.
+ * The "Ask Claude" panel where nothing can be sent: its three buttons stay, disabled, each
+ * described by the state's callout.
  */
 import { screen } from '@testing-library/react'
 import { expect } from 'vitest'

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { stripTrailingComment } from '@/lib/diff/util/strip-comment'
 
-// JS/TS only since S7-T22: `//` is the one comment marker.
+// JS/TS only: `//` is the one comment marker.
 describe('stripTrailingComment', () => {
   it.each([
     ['a // comment', 'a = 1 // x', 'a = 1 '],

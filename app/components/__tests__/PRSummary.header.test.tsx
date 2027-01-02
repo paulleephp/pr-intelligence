@@ -1,6 +1,6 @@
 /**
- * PRSummary's header (D16, S7-T9): the project linked to its repository before the PR number,
- * and when the PR was opened, as a UTC date with the full timestamp on hover.
+ * PRSummary's header: the project linked to its repository before the PR number, and when the PR
+ * was opened, as a UTC date with the full timestamp on hover.
  */
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'

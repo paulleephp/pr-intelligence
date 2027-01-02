@@ -1,7 +1,7 @@
-// S7.4-T1: the results grid's columns. From 1024 px Files by type ends the column that is shorter
-// without it, measured in the browser (a tie goes right), so the columns are as even as moving it
-// can make them. Fixture #18 has file findings and #1 has none. Files by type has a copy at the
-// end of each column, and exactly one shows. How it looks is still the user's call.
+// The results grid's columns. From 1024 px Files by type ends the column that is shorter without
+// it, measured in the browser (a tie goes right), so the columns are as even as moving it can make
+// them. Fixture #18 has file findings and #1 has none. Files by type has a copy at the end of each
+// column, and exactly one shows. How it looks is still the user's call.
 import { expect, type Page, test } from '@playwright/test'
 import { MOVING_CARD_ATTR } from '../app/components/_lib/use-shorter-column'
 import { analyze, fixturePr } from './helpers'
@@ -66,9 +66,8 @@ for (const pr of [WITH_FILE_FINDINGS, NO_FILE_FINDINGS]) {
   }
 
   for (const width of [1024, 1280]) {
-    // The columns can't always end together, so this checks what the rule promises instead
-    // (S7.2-T8's check, kept for S7.4-T1): the taller column fills the grid, and moving Files by
-    // type across wouldn't balance them better.
+    // The columns can't always end together, so this checks what the rule promises instead: the
+    // taller column fills the grid, and moving Files by type across wouldn't balance them better.
     // That only helps from the taller column, and only when the space is the card plus the gap.
     // From the shorter one it would make the difference bigger, so any space is fine there.
     test(`#${pr} at ${width} px balances the columns as well as moving Files by type can`, async ({
@@ -87,7 +86,7 @@ for (const pr of [WITH_FILE_FINDINGS, NO_FILE_FINDINGS]) {
       }
     })
 
-    // S7.4-T1: the rule itself. Its copies are left out of each column's height, as in the app.
+    // The rule itself. Its copies are left out of each column's height, as in the app.
     test(`#${pr} at ${width} px puts Files by type in the column that is shorter without it`, async ({
       page,
     }) => {

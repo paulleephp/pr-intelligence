@@ -1,6 +1,6 @@
 /**
- * The repository a PR belongs to (S7-T8): what repos.get and repos.getLatestRelease answer, and
- * the RepositoryInfo fetchPRMetadata makes of them. The base repo of every pulls.get fixture in
+ * The repository a PR belongs to: what repos.get and repos.getLatestRelease answer, and the
+ * RepositoryInfo fetchPRMetadata makes of them. The base repo of every pulls.get fixture in
  * ./github.ts is owner/repo. Tests: github.repository.test.ts.
  */
 import type { RepositoryInfo } from '@/lib/types/github/repository'

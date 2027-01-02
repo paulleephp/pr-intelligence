@@ -1,6 +1,6 @@
 /**
- * The general review's text (S8-C18; the user's wording, 2026-12-30): what Claude gets, and the
- * files left out, grouped by reason (app/components/_lib/llm-general.ts).
+ * The general review's text, in the user's wording: what Claude gets, and the files left out,
+ * grouped by reason (app/components/_lib/llm-general.ts).
  */
 import { describe, expect, it } from 'vitest'
 import {

@@ -115,7 +115,7 @@ describe('PRResults layout', () => {
     expect(left).toHaveClass('hidden')
     expect(left).not.toHaveClass('lg:block')
     expect(right).not.toHaveClass('hidden', 'lg:hidden')
-    // Independent columns: no card spans rows any more (D16's Files by severity did).
+    // Independent columns: no card spans rows.
     expect(grid.querySelector('[class*="row-span"]')).toBeNull()
     // Full width, after the grid.
     expect(grid.nextElementSibling).toBe(cardFor('Blast radius'))
@@ -138,8 +138,8 @@ describe('PRResults layout', () => {
     expect(right).toHaveClass(...RESULTS_CELL_BELOW_LG.split(' '))
   })
 
-  // Below 1024 px the columns add no box, so the grid lays out the cards themselves, one per
-  // row, in DOM order: D16's order, with nothing reordered at any width.
+  // Below 1024 px the columns add no box, so the grid lays out the cards themselves, one per row,
+  // in DOM order, with nothing reordered at any width.
   it('keeps one column in D16 order below 1024 px', () => {
     render(<PRResults report={mixedReport()} loading={false} />)
     const { grid, columns, belowLg } = gridColumns()
@@ -156,7 +156,7 @@ describe('PRResults layout', () => {
     expect(belowLg.flat()).toEqual(D16_ORDER)
   })
 
-  // D3: with no findings there are no severity breakdowns; the rest keeps its order (D16).
+  // With no findings there are no severity breakdowns; the rest keeps its order.
   it('keeps the order with no findings, leaving out only the severity breakdowns', () => {
     render(<PRResults report={cleanReport()} loading={false} />)
 
@@ -181,7 +181,7 @@ describe('PRResults layout', () => {
     expect(within(cardFor('Blast radius')).getByText(NO_AREAS_TEXT)).toBeInTheDocument()
   })
 
-  // D3: size is no finding (S8-C19), so a medium-size PR alone brings no Files by severity.
+  // Size is no finding, so a medium-size PR alone brings no Files by severity.
   it('shows Files by type once, under Line changes, for a medium-size PR with no findings', () => {
     render(<PRResults report={buildReport([REVIEW_SIZE_ONLY])} loading={false} />)
     const { fromLg, belowLg } = gridColumns()
@@ -206,7 +206,7 @@ describe('PRResults layout', () => {
     const summary = cardFor('Test PR')
     const section = cardFor('Blast radius')
 
-    // The tile's label holds "Blast radius" and its "?" button (S7-T7); the value follows it.
+    // The tile's label holds "Blast radius" and its "?" button; the value follows it.
     const label = within(summary).getByText('Blast radius').closest('p')
     expect(label?.nextElementSibling?.textContent).toBe('Moderate')
     for (const label of ['Files', 'Modules', 'Largest file', 'Tests']) {

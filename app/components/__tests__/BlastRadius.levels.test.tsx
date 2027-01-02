@@ -1,6 +1,6 @@
 /**
- * BlastRadiusSection: the overall level badge beside the heading, and the files and modules
- * badges in BlastRadiusDetails (S4-T2; split in two by S7-T9).
+ * BlastRadiusSection: the overall level badge beside the heading, and the files and modules badges
+ * in BlastRadiusDetails.
  */
 import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
@@ -41,8 +41,8 @@ describe('BlastRadiusSection', () => {
       },
     )
 
-    // S7-T9: the heading and overall level are the section's; the details have only rows.
-    // S7-T40: their only heading is the "Summary" sub-heading above the rows.
+    // The heading and overall level are the section's; the details have only rows. Their only
+    // heading is the "Summary" sub-heading above the rows.
     it('leaves the heading and overall level out of the details on their own', () => {
       renderDetails({ level: 'wide' })
 
@@ -58,8 +58,8 @@ describe('BlastRadiusSection', () => {
       expect(rowBadge('Tests')).toBeNull()
     })
 
-    // S4-T2: levels use the neutral `none` badge, never a severity color. Since S6-T1 the severity
-    // colors are the sev-critical, sev-high, sev-medium and sev-low theme tokens.
+    // Levels use the neutral `none` badge, never a severity color. The severity colors are the
+    // sev-critical, sev-high, sev-medium and sev-low theme tokens.
     it('draws every level badge in the neutral style, with no severity color', () => {
       renderSection({
         level: 'wide',

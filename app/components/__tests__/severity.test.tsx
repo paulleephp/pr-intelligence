@@ -59,7 +59,7 @@ describe('SeverityBar', () => {
     expect(items.map((li) => li.textContent)).toEqual(['Critical2', 'High0', 'Medium0', 'Low1'])
   })
 
-  // D3: the whole item used to be dimmed to 40% opacity, which made its label hard to read.
+  // The whole item isn't dimmed: at 40% opacity its label was hard to read.
   it('makes only the 0 faint in the legend entry of a level with no findings', () => {
     renderBar({ critical: 2 })
     const [critical, high] = screen.getAllByRole('listitem')

@@ -1,6 +1,6 @@
 /**
  * app/components/FilesBySeverity.tsx: the Files by severity card, with the Not scanned note under
- * it (S7-T9 split it and LineChangesCard out of PRDashboard).
+ * it.
  */
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
@@ -39,8 +39,8 @@ describe('FilesBySeverity', () => {
     })
   })
 
-  // PRResults shows this card only for a PR with findings (D3), so every case has one. The note
-  // itself: NotScannedNote.test.tsx.
+  // PRResults shows this card only for a PR with findings, so every case has one. The note itself:
+  // NotScannedNote.test.tsx.
   describe('unscanned files', () => {
     it('lists unscanned files separately and leaves them out of None', () => {
       render(
