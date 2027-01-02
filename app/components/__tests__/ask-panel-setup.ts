@@ -6,7 +6,7 @@
 import { vi } from 'vitest'
 import type { AskClaudePromptResult } from '@/types/ui/api'
 
-export const PROMPT = 'Check these findings: R06 in src/hash.ts'
+export const PROMPT = 'Check these findings: R04 in src/hash.ts'
 
 /** A prompt the length given: over MAX_LINK_CHARS it opens Claude empty. */
 export const getPromptOfLength = (length: number) => 'x '.repeat(length).slice(0, length)

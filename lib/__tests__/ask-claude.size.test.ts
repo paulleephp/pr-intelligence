@@ -8,7 +8,7 @@ import { MAX_PROMPT_BYTES } from '@/lib/llm/constants'
 import { added, ask, file, finding } from './fixtures/ask-claude'
 
 const REDIRECT = file('src/redirect.ts', added(['window.location.href = next']))
-const FINDING = finding('R09', 'src/redirect.ts', 1)
+const FINDING = finding('R07', 'src/redirect.ts', 1)
 
 // One title line of short words, under the detectors' line limit, so the title is sent.
 const TITLE_LINE = 'fix '.repeat(50).trimEnd()
@@ -54,7 +54,7 @@ describe('the prompt size limit', () => {
       promptBytes: MAX_PROMPT_BYTES + 1,
       promptChars: MAX_PROMPT_BYTES + 1,
       mode: 'findings',
-      findings: [expect.objectContaining({ id: 'R09:src/redirect.ts', outcome: 'sent' })],
+      findings: [expect.objectContaining({ id: 'R07:src/redirect.ts', outcome: 'sent' })],
     })
     expect(toPreview(result)).toMatchObject({ available: false, reason: 'too-large' })
   })

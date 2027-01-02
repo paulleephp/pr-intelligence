@@ -9,7 +9,7 @@ import { NO_AREAS_TEXT } from '../_lib/areas'
 import { AffectedAreas } from '../AffectedAreas'
 import { buildAnalysis, FILES, UNSCANNED } from './report-fixtures'
 
-// R08 (a security path), in a folder below it, so the path has two places to break.
+// R06 (a security path), in a folder below it, so the path has two places to break.
 const securityFile: ChangedFile = {
   filename: 'src/security/tokens/users.ts',
   status: 'modified',
@@ -21,7 +21,7 @@ const securityFile: ChangedFile = {
 describe('AffectedAreas', () => {
   it.each<[string, ChangedFile[]]>([
     ['a PR with no files', []],
-    ['only a finding from a rule with no area (R07)', [FILES.medium]],
+    ['only a finding from a rule with no area (R05)', [FILES.medium]],
     ['no findings at all', [FILES.clean, UNSCANNED.binary, UNSCANNED.notJsTs]],
   ])('shows its heading and the no-areas text for %s', (_, files) => {
     render(<AffectedAreas analysis={buildAnalysis(files)} />)

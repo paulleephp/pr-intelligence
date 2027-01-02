@@ -138,7 +138,7 @@ describe('Edge Cases', () => {
 
     expect(analysis.unscannedFiles).toEqual([])
     expect(analysis.aggregate.findings).toEqual([
-      expect.objectContaining({ ruleId: 'R10', filename: 'src/文件.ts' }),
+      expect.objectContaining({ ruleId: 'R08', filename: 'src/文件.ts' }),
     ])
     expect(Object.keys(analysis.aggregate.fileSeverity)).toEqual(['src/文件.ts'])
   })

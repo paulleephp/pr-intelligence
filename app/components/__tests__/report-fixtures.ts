@@ -40,7 +40,7 @@ export const FILES = {
     deletions: 2,
   }),
   high: changed('src/hash.ts', '+const d = md5(input);', { additions: 4, deletions: 4 }),
-  // R07 (password hashing), medium.
+  // R05 (password hashing), medium.
   medium: changed('src/users/password.ts', '+const hash = await bcrypt.hash(pw, 10);', {
     additions: 3,
     deletions: 0,
@@ -82,7 +82,7 @@ export const UNSCANNED = {
   },
   /** Not JS or TS, so not scanned, and on the files-to-review list as a dependency file. */
   notJsTs: changed('package.json', `+    "zod": "^3.22.0",`, { additions: 1, deletions: 0 }),
-  /** No patch, but a path rule still fires (R08, low). */
+  /** No patch, but a path rule still fires (R06, low). */
   deletedSecurity: {
     filename: 'src/security/legacy.ts',
     status: 'removed',

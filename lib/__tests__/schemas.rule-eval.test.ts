@@ -10,7 +10,7 @@ const VALID = {
   id: 'redirect-from-query',
   description: 'After sign-in, go to the ?next= URL',
   source: 'realistic, written for E1',
-  expected: ['R09'],
+  expected: ['R07'],
   files: [
     {
       filename: 'src/pages/sign-in/redirect.ts',
@@ -30,7 +30,7 @@ describe('evalCaseSchema', () => {
   it("reads a saved case's old rule IDs as today's", () => {
     const parsed = evalCaseSchema.parse({ ...VALID, expected: ['R015', 'R01', 'R007'] })
 
-    expect(parsed.expected).toEqual(['R09', 'R01', 'R03'])
+    expect(parsed.expected).toEqual(['R07', 'R01', 'R03'])
   })
 
   it.each<[string, Record<string, unknown>]>([

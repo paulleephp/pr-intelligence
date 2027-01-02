@@ -1,5 +1,5 @@
 /**
- * Code-pattern rules (R02, R06, R07, R09, R10, R11–R17), and every other rule, only run on JS/TS
+ * Code-pattern rules (R02, R04, R05, R07, R08, R09–R15), and every other rule, only run on JS/TS
  * files (JS_TS_FILE_PATTERN).
  */
 import { describe, expect, it } from 'vitest'
@@ -15,8 +15,10 @@ const { awsAccessKey, awsSecret, ghp, jwt, privateKey, stripeLive } = MOCK_SECRE
 describe('code-pattern rules run on JS/TS files only', () => {
   const CODE_PATTERN_RULES = [
     'R02',
-    'R06',
+    'R04',
+    'R05',
     'R07',
+    'R08',
     'R09',
     'R10',
     'R11',
@@ -24,31 +26,29 @@ describe('code-pattern rules run on JS/TS files only', () => {
     'R13',
     'R14',
     'R15',
-    'R16',
-    'R17',
   ]
   const ONE_OF_EACH = [
     '@@ -1,1 +1,11 @@',
     '-if (!user.hasPermission(req)) {', // R02 (removed auth check)
-    '+const h = md5(x);', // R06
-    '+await bcrypt.hash(pw, 10);', // R07
-    '+window.location.href = next;', // R09
-    '+eval(x);', // R10
-    `+const url = '/a?client_id=x&state=one';`, // R11
-    `+db.query('DELETE FROM t WHERE id = ' + id);`, // R12
-    '+opts.rejectUnauthorized = false;', // R13
-    '+const claims = jwt.decode(token);', // R14
-    '+const token = Math.random().toString(36);', // R15
-    '+} catch (e) { return true }', // R16, with R02's check above
-    '+app.use(cors({ origin: true, credentials: true }));', // R17
+    '+const h = md5(x);', // R04
+    '+await bcrypt.hash(pw, 10);', // R05
+    '+window.location.href = next;', // R07
+    '+eval(x);', // R08
+    `+const url = '/a?client_id=x&state=one';`, // R09
+    `+db.query('DELETE FROM t WHERE id = ' + id);`, // R10
+    '+opts.rejectUnauthorized = false;', // R11
+    '+const claims = jwt.decode(token);', // R12
+    '+const token = Math.random().toString(36);', // R13
+    '+} catch (e) { return true }', // R14, with R02's check above
+    '+app.use(cors({ origin: true, credentials: true }));', // R15
   ].join('\n')
 
-  it('reports R10 for eval( in a .tsx file', () => {
-    expect(analyzedRuleIds('src/App.tsx', '@@ -1 +1 @@\n+eval(x);')).toContain('R10')
+  it('reports R08 for eval( in a .tsx file', () => {
+    expect(analyzedRuleIds('src/App.tsx', '@@ -1 +1 @@\n+eval(x);')).toContain('R08')
   })
 
-  it('does not report R10 for eval( in a .py file', () => {
-    expect(analyzedRuleIds('app/a.py', '@@ -1 +1 @@\n+eval(x)')).not.toContain('R10')
+  it('does not report R08 for eval( in a .py file', () => {
+    expect(analyzedRuleIds('app/a.py', '@@ -1 +1 @@\n+eval(x)')).not.toContain('R08')
   })
 
   it.each([
@@ -95,10 +95,10 @@ describe('every rule runs on JS/TS files only', () => {
     ['R01', 'config/sso/saml.xml', 'modified'],
     ['R01', 'templates/login.html', 'modified'],
     ['R01', 'src/auth/session.py', 'modified'],
-    ['R05', 'src/fixtures/github.json', 'removed'],
-    ['R05', 'tests/test_login.py', 'removed'],
-    ['R08', 'config/security.yaml', 'modified'],
-    ['R08', 'security/policy.md', 'modified'],
+    ['finding', 'src/fixtures/github.json', 'removed'],
+    ['finding', 'tests/test_login.py', 'removed'],
+    ['R06', 'config/security.yaml', 'modified'],
+    ['R06', 'security/policy.md', 'modified'],
   ] as const)('gives no %s for %s', (_, filename, status) => {
     expect(analysisOf(filename, '+x', status).aggregate.findings).toEqual([])
   })
@@ -136,7 +136,7 @@ describe('every rule runs on JS/TS files only', () => {
   it.each(['.env', 'config/app.yml', 'deploy.sh', 'README.md', 'app/a.py', 'src/a.ts.bak'])(
     'lists %s as not scanned, with the reason not-js-ts, and gives it no findings',
     (filename) => {
-      // eval( gives R10 in a JS/TS file.
+      // eval( gives R08 in a JS/TS file.
       const analysis = analysisOf(filename, '+eval(x);')
 
       expect(analysis.unscannedFiles).toEqual([{ filename, reason: 'not-js-ts' }])

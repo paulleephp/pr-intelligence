@@ -150,7 +150,7 @@ describe('filesToReview: JS/TS files only as config, migration or removed tests'
     expect(kindsOf(filename)).toEqual(kinds)
   })
 
-  it('leaves JS/TS auth and security paths to R01 and R08', () => {
+  it('leaves JS/TS auth and security paths to R01 and R06', () => {
     const { filesToReview, aggregate } = analyzeDiff([file({ filename: 'src/auth/a.ts' })])
 
     expect(filesToReview).toEqual([])

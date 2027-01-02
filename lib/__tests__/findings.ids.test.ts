@@ -36,14 +36,14 @@ const MIXED: ChangedFile[] = [
       '@@ -1 +1,6 @@',
       ' x',
       '+@Public()', // R02: an opened route
-      '+const d = md5(input);', // R06
-      '+const hash = await bcrypt.hash(pw, 10);', // R07
-      '+window.location.href = next;', // R09
-      '+eval(code);', // R10
+      '+const d = md5(input);', // R04
+      '+const hash = await bcrypt.hash(pw, 10);', // R05
+      '+window.location.href = next;', // R07
+      '+eval(code);', // R08
     ),
   }),
   file({ filename: 'src/auth/session.ts' }), // R01
-  file({ filename: 'src/security/policy.ts' }), // R08
+  file({ filename: 'src/security/policy.ts' }), // R06
 ]
 
 const idsOf = (...files: ChangedFile[]) => analyzeDiff(files).aggregate.findings.map((f) => f.id)
@@ -62,11 +62,11 @@ describe('finding ids', () => {
       'R01',
       'R02',
       'R03',
+      'R04',
+      'R05',
       'R06',
       'R07',
       'R08',
-      'R09',
-      'R10',
     ])
     for (const { id, ruleId, filename, line } of findings) {
       expect(id).toBe(
@@ -108,7 +108,7 @@ describe('finding ids', () => {
 
     const rulesWithLines = new Set(perFile.filter((p) => p.line !== undefined).map((p) => p.ruleId))
 
-    expect([...rulesWithLines].sort()).toEqual(['R02', 'R03', 'R06', 'R07', 'R09', 'R10'])
+    expect([...rulesWithLines].sort()).toEqual(['R02', 'R03', 'R04', 'R05', 'R07', 'R08'])
     for (const pattern of perFile) {
       expect(pattern).not.toHaveProperty('id')
     }

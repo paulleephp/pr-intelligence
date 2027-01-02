@@ -24,14 +24,14 @@ const getChangedFile = (filename: string, ...lines: string[]): ChangedFile => ({
 const MD5 = 'const d = md5(input);'
 
 export const ASK_FILES = {
-  /** R06: sent. */
+  /** R04: sent. */
   hash: FILES.high,
   /**
-   * R03 and R06 in one file: R03 excluded-security, R06 excluded-file (secrets label). A token, as
+   * R03 and R04 in one file: R03 excluded-security, R04 excluded-file (secrets label). A token, as
    * R03 reports token formats only.
    */
   secretAndHash: getChangedFile('src/keys.ts', `const github_token = "${MOCK_SECRETS.ghp}";`, MD5),
-  /** R06 in a migration: excluded-file (config, environment or migration label). */
+  /** R04 in a migration: excluded-file (config, environment or migration label). */
   migration: getChangedFile('db/migrations/001_init.ts', MD5),
   /**
    * R01, an auth path: deterministic. A known tool's config file, so it isn't sent either.
@@ -39,7 +39,7 @@ export const ASK_FILES = {
   authPath: getChangedFile('src/auth/jest.config.ts', 'export default { roots: ["<rootDir>"] }'),
 } satisfies Record<string, ChangedFile>
 
-/** R06 in four files: three sent, the fourth not-sent-limit. */
+/** R04 in four files: three sent, the fourth not-sent-limit. */
 export const getFourHashFiles = (): ChangedFile[] =>
   ['a', 'b', 'c', 'd'].map((name) => getChangedFile(`src/${name}.ts`, MD5))
 
@@ -68,7 +68,7 @@ export const overrideOutcome = (
   return overridePreview(report, { findings })
 }
 
-/** One sent finding (R06), a prompt of the given length. */
+/** One sent finding (R04), a prompt of the given length. */
 export const getReadyReport = (promptChars = 3_000): PRReport =>
   overridePreview(buildReport([ASK_FILES.hash]), { promptChars, promptBytes: promptChars })
 
@@ -115,13 +115,13 @@ export const getReviewSizeNothingSentReport = (): PRReport =>
 export const getGeneralReviewReport = (notIncluded: NotIncludedFile[] = []): PRReport =>
   overridePreview(buildReport([FILES.clean]), notIncluded.length > 0 ? { notIncluded } : {})
 
-/** R06 in a migration, held back, beside a clean file: a general review of held-back findings. */
+/** R04 in a migration, held back, beside a clean file: a general review of held-back findings. */
 export const getHeldBackGeneralReport = (): PRReport =>
   buildReport([ASK_FILES.migration, FILES.clean])
 
 /** Only R01 (an auth path): every finding is deterministic. */
 export const getAllDeterministicReport = (): PRReport => buildReport([ASK_FILES.authPath])
 
-/** R03 and the R06 beside it, an R06 in a migration and an R01: nothing can be sent. */
+/** R03 and the R04 beside it, an R04 in a migration and an R01: nothing can be sent. */
 export const getHeldBackReport = (): PRReport =>
   buildReport([ASK_FILES.secretAndHash, ASK_FILES.migration, ASK_FILES.authPath])

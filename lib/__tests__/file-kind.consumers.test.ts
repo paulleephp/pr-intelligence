@@ -16,7 +16,7 @@ import { MOCK_SECRETS } from './fixtures/rules'
 
 type Kind = 'test' | 'fixture' | 'config' | 'app'
 
-// R06 (a weak hash) on one added line: a code rule finds it wherever the code rules run.
+// R04 (a weak hash) on one added line: a code rule finds it wherever the code rules run.
 const getHashFile = (filename: string): ChangedFile => ({
   filename,
   status: 'modified',
@@ -133,8 +133,8 @@ describe('the rules that still look at test code', () => {
   })
 })
 
-// R05 (test files removed) is retired: it judged by path only, so a moved or split test was
-// flagged too. The removed file is still listed, with no severity.
+// The test-removal rule is retired: it judged by path only, so a moved or split test was flagged
+// too. The removed file is still listed, with no severity.
 const getRemovedFile = (filename: string): ChangedFile => ({
   filename,
   status: 'removed',

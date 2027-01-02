@@ -1,6 +1,6 @@
 /**
- * findRegexFinding's `onlyIf`: a line counts only when it also matches that regex. Without it (R09,
- * R10), every matching line counts, as before.
+ * findRegexFinding's `onlyIf`: a line counts only when it also matches that regex. Without it (R07,
+ * R08), every matching line counts, as before.
  */
 import { describe, expect, it } from 'vitest'
 import { parsePatch } from '@/lib/diff/util/parse-patch'

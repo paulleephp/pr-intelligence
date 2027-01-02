@@ -33,7 +33,7 @@ describe('aggregateData', () => {
 
     expect(aggregate.findings).toHaveLength(1)
     expect(aggregate.findings[0]).toMatchObject({
-      ruleId: 'R06',
+      ruleId: 'R04',
       severity: 'high',
       filename: 'src/hash.ts',
       evidence: 'const digest = md5(input);',
@@ -76,14 +76,14 @@ describe('aggregateData', () => {
     ])
 
     const ruleIds = aggregate.ruleCounts.map((r) => r.ruleId)
-    expect(ruleIds).toEqual(['R06', 'R01'])
+    expect(ruleIds).toEqual(['R04', 'R01'])
     expect(aggregate.ruleCounts[1].count).toBe(2)
   })
 })
 
 describe('detector rule IDs', () => {
-  // R05 (test files removed) is retired: it judged by path only, so moved or split tests were
-  // flagged too.
+  // The test-removal rule is retired: it judged by path only, so moved or split tests were flagged
+  // too.
   it('flags no removed file by its path alone, test or source', () => {
     const removedTest = getCategoryReport({
       filename: 'src/__tests__/a.test.ts',
@@ -95,11 +95,11 @@ describe('detector rule IDs', () => {
     expect(removedSource.category).toEqual([])
   })
 
-  it('flags security paths as R08 and keeps the original filename', () => {
+  it('flags security paths as R06 and keeps the original filename', () => {
     const report = getCategoryReport({ filename: 'src/Security/Policy.ts', status: 'modified' })
 
     expect(report.category).toEqual([
-      expect.objectContaining({ ruleId: 'R08', filename: 'src/Security/Policy.ts' }),
+      expect.objectContaining({ ruleId: 'R06', filename: 'src/Security/Policy.ts' }),
     ])
   })
 

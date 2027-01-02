@@ -1,107 +1,145 @@
 /**
- * R13 - TLS certificate checks turned off (high): an added line that sets rejectUnauthorized or
- * strictSSL to false, NODE_TLS_REJECT_UNAUTHORIZED to 0, or an Agent's insecure to true. One
- * finding per file. The regexes: TLS_CHECK_OFF_PATTERNS in lib/diff/regex/tls.ts.
+ * R13 - Math.random() used for a secret (medium): an added line that assigns a value made with
+ * Math.random() to a name that marks a secret (token, salt, otp, apiKey, resetCode…). One finding
+ * per file. Code: lib/diff/weak-random.ts, regexes in lib/diff/regex/weak-random.ts.
  */
+// biome-ignore-all lint/suspicious/noTemplateCurlyInString: the strings are diff text with JS template literals.
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
+import { isSecretName } from '@/lib/diff/weak-random'
 import { analyzedRuleIds, codeRuleIds, file, getCodeReportForPatch } from './fixtures/rules'
 
 const added = (...lines: string[]) => lines.map((line) => `+${line}`).join('\n')
-const tls = (patch: string) => getCodeReportForPatch(patch).tlsChecksOff
+const weak = (patch: string) => getCodeReportForPatch(patch).weakRandomSecret
+const flags = (line: string) => codeRuleIds(added(line)).includes('R13')
 
-describe('R13 - TLS certificate checks turned off', () => {
+describe('R13 - Math.random() for a secret', () => {
   it.each([
-    'const agent = new https.Agent({ rejectUnauthorized: false })',
-    'opts.rejectUnauthorized = false',
-    `const o = { 'rejectUnauthorized': false }`,
-    `const o = { "rejectUnauthorized" : false }`,
-    `process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0'`,
-    `process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = "0"`,
-    `env: { NODE_TLS_REJECT_UNAUTHORIZED: '0' }`,
-    'process.env.NODE_TLS_REJECT_UNAUTHORIZED = 0',
-    'request({ url, strictSSL: false })',
-    'config.strictSSL = false',
-    'const agent = new https.Agent({ keepAlive: true, insecure: true })',
-    'new Agent({ insecure: true })',
+    'const token = Math.random().toString(36)',
+    'user.resetCode = String(Math.random()).slice(2, 8)',
+    'const body = { csrf_token: Math.random().toString(36) }',
+    'this.salt = Math.random()',
+    'const otp = Math.floor(100000 + Math.random() * 900000)',
+    'const sessionId = `${Date.now()}-${Math.random()}`',
+    `const o = { 'apiKey': Math.random().toString(36) }`,
+    'let inviteToken = generate(len, Math.random())',
+    'const PIN = Math.floor(Math.random() * 10000)',
+    'const signingKey = Math.random().toString(36)',
+    'const res = { id: user.id, token: Math.random().toString(36) }',
+    'const nonce = Math.random ( )',
+    'const xsrf = Math.random()',
+    'const passwd = Math.random().toString(36)',
   ])('flags %s', (line) => {
-    expect(tls(added(line))).toMatchObject({ ruleId: 'R13', severity: 'high', line: 1 })
+    expect(weak(added(line))).toMatchObject({ ruleId: 'R13', severity: 'medium', line: 1 })
   })
 
   it.each([
-    'new https.Agent({ rejectUnauthorized: true })',
-    'new https.Agent({ rejectUnauthorized: !isDev })',
-    `new https.Agent({ rejectUnauthorized: process.env.NODE_ENV === 'production' })`,
-    'opts.rejectUnauthorized = falsey',
-    `if (process.env.NODE_TLS_REJECT_UNAUTHORIZED === '0') warn()`,
-    `if (process.env.NODE_TLS_REJECT_UNAUTHORIZED !== '0') ok()`,
-    `process.env.NODE_TLS_REJECT_UNAUTHORIZED = '1'`,
-    `process.env.NODE_TLS_REJECT_UNAUTHORIZED = '01'`,
-    'request({ url, strictSSL: true })',
-    'const flags = { insecure: true }',
-    'new https.Agent({ insecure: false })',
-    'const rejectUnauthorizedFalse = 1',
-  ])('does not flag %s', (line) => {
-    expect(codeRuleIds(added(line))).not.toContain('R13')
+    'const token: string = Math.random().toString(36)',
+    'let otp: number = Math.floor(Math.random() * 1e6)',
+    'private readonly csrfToken: string | null = Math.random().toString(36)',
+    'const salts: Array<string> = [String(Math.random())]',
+  ])('reads past a type annotation: %s', (line) => {
+    expect(flags(line)).toBe(true)
   })
 
-  it('quotes the setting in the message', () => {
-    expect(
-      tls(added('const agent = new https.Agent({ rejectUnauthorized: false });')),
-    ).toMatchObject({
-      message: `TLS certificate checks turned off in src/a.ts: "rejectUnauthorized: false"`,
-      evidence: 'const agent = new https.Agent({ rejectUnauthorized: false });',
+  it.each([
+    'const jitter = Math.random() * 100',
+    'const jitter: number = Math.random() * 100',
+    '<li key={Math.random()}>',
+    'const item = { key: Math.random() }',
+    'const id = Math.random().toString(36)',
+    'const code = Math.random()',
+    'const keys = Math.random()',
+    'const codes = Math.random()',
+    'const footprint = Math.random()',
+    'const keyframes = Math.random()',
+    'if (token === Math.random()) {',
+    'const delay = Math.random() * tokenTtl',
+    'const o = { token: a, id: Math.random() }',
+    'shuffle(items, Math.random())',
+    'const token = crypto.randomUUID()',
+  ])('does not flag %s', (line) => {
+    expect(flags(line)).toBe(false)
+  })
+
+  // KNOWN GAP (KNOWN-LIMITATIONS): the value stops at a `:`, so a ternary's last branch is missed.
+  it.fails(`flags token = isDev ? 'x' : Math.random()`, () => {
+    expect(flags(`const token = isDev ? 'x' : Math.random().toString(36)`)).toBe(true)
+  })
+})
+
+describe('isSecretName', () => {
+  it.each([
+    'token',
+    'resetCode',
+    'csrf_token',
+    'apiKey',
+    'apikey',
+    'api-key',
+    'PIN',
+    'sessionId',
+    'tokens',
+    'salts',
+    'apiKeys',
+    'passwords',
+    'pins',
+    '$secret',
+  ])('%s names a secret', (name) => {
+    expect(isSecretName(name)).toBe(true)
+  })
+
+  it.each(['key', 'code', 'keys', 'codes', 'id', 'jitter', 'footprint', 'keyframes', 'tokenizer'])(
+    '%s does not',
+    (name) => {
+      expect(isSecretName(name)).toBe(false)
+    },
+  )
+})
+
+describe('R13 - findings', () => {
+  it('quotes the assignment through the Math.random() call', () => {
+    expect(weak(added('  const token = Math.random().toString(36);'))).toMatchObject({
+      message: `Math.random() used for a secret in src/a.ts: "token = Math.random()"`,
+      evidence: 'const token = Math.random().toString(36);',
     })
   })
 
-  it('quotes an insecure Agent from the Agent on', () => {
-    expect(tls(added('new https.Agent({ keepAlive: true, insecure: true })'))?.message).toBe(
-      `TLS certificate checks turned off in src/a.ts: "Agent({ keepAlive: true, insecure: true"`,
-    )
-  })
+  it('gives one finding per file, at the first', () => {
+    const patch = added('x()', 'const salt = Math.random()', 'const otp = Math.random()')
 
-  it('gives one finding per file, at the first matching line', () => {
-    const patch = added('x()', 'opts.strictSSL = false', 'opts.rejectUnauthorized = false')
-
-    expect(tls(patch)?.line).toBe(2)
+    expect(weak(patch)?.line).toBe(2)
     expect(codeRuleIds(patch).filter((id) => id === 'R13')).toHaveLength(1)
   })
 
   it('ignores removed and context lines', () => {
-    const patch = '-opts.rejectUnauthorized = false\n opts.strictSSL = false'
+    const patch = '-const salt = Math.random()\n const otp = Math.random()'
 
     expect(codeRuleIds(patch)).not.toContain('R13')
   })
 
   it('scans JS/TS files only', () => {
-    const patch = '@@ -1 +1 @@\n+opts.rejectUnauthorized = false'
+    const patch = '@@ -1 +1 @@\n+const token = Math.random().toString(36)'
 
-    expect(analyzedRuleIds('src/a.mjs', patch)).toContain('R13')
-    expect(analyzedRuleIds('.npmrc', '@@ -1 +1 @@\n+strict-ssl=false')).not.toContain('R13')
-    expect(analyzedRuleIds('config/app.yml', patch)).not.toContain('R13')
+    expect(analyzedRuleIds('src/a.jsx', patch)).toContain('R13')
+    expect(analyzedRuleIds('app/a.py', patch)).not.toContain('R13')
   })
 
-  it('counts in the aggregate as one high finding, with its condition', () => {
+  it('counts in the aggregate as one medium finding, with its condition', () => {
     const { aggregate } = analyzeDiff([
       file({
         filename: 'src/a.ts',
-        patch: '@@ -1 +1,2 @@\n+a.rejectUnauthorized = false\n+b.strictSSL = false',
+        patch: '@@ -1 +1,2 @@\n+const salt = Math.random()\n+const otp = Math.random()',
       }),
     ])
 
     expect(aggregate.ruleCounts).toEqual([
       {
         ruleId: 'R13',
-        condition: 'TLS certificate checks turned off',
-        severity: 'high',
+        condition: 'Math.random() used for a secret',
+        severity: 'medium',
         count: 1,
       },
     ])
-    expect(aggregate.overallSeverity).toBe('high')
-  })
-
-  // KNOWN GAP (as R10): comments aren't stripped, so a comment quoting the setting is flagged.
-  it.fails('does not flag a comment quoting rejectUnauthorized: false', () => {
-    expect(codeRuleIds(added('// never set rejectUnauthorized: false here'))).not.toContain('R13')
+    expect(aggregate.overallSeverity).toBe('medium')
   })
 })

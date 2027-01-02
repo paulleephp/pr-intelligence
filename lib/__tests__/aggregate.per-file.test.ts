@@ -36,7 +36,7 @@ describe('aggregate: each rule once per file', () => {
 
   it('keeps every finding in aggregate.findings', () => {
     expect(aggregate.findings.filter((f) => f.ruleId === 'R02')).toHaveLength(8)
-    expect(aggregate.findings.filter((f) => f.ruleId === 'R10')).toHaveLength(2)
+    expect(aggregate.findings.filter((f) => f.ruleId === 'R08')).toHaveLength(2)
   })
 
   it('counts a rule once per file, with findingCount when it has more findings than files', () => {
@@ -44,8 +44,8 @@ describe('aggregate: each rule once per file', () => {
   })
 
   it('leaves findingCount out when the rule has one finding per file', () => {
-    expect(ruleCount(aggregate, 'R10')?.count).toBe(2)
-    expect(ruleCount(aggregate, 'R10')).not.toHaveProperty('findingCount')
+    expect(ruleCount(aggregate, 'R08')?.count).toBe(2)
+    expect(ruleCount(aggregate, 'R08')).not.toHaveProperty('findingCount')
   })
 
   it('counts totalFindings and severityCounts the same way', () => {

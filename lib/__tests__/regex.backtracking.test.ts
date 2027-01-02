@@ -7,7 +7,7 @@
  * editing this file. Each is run on the input it really gets:
  * - R03 secret regexes: the first SECRET_SCAN_LINE_LIMIT (300) characters of a line, as is and
  *   after splitCamelCase.
- * - Path regexes (R01, R08, TEST_FILE_PATTERNS, files-to-review, blast radius): paths of
+ * - Path regexes (R01, R06, TEST_FILE_PATTERNS, files-to-review, blast radius): paths of
  *   up to PATH_LENGTH, as given, with a leading `/`, and lowercased.
  * - Any other regex: a whole added line of LINE_LENGTH.
  * The inputs: fixtures/regex-attacks.ts. A regex that backtracks exponentially makes the test hang

@@ -24,23 +24,23 @@ describe('buildAskClaude outcomes', () => {
       redirect('src/many.ts', 4),
     ],
     [
-      finding('R09', 'src/sent.ts', 1),
+      finding('R07', 'src/sent.ts', 1),
       finding('R03', 'src/keys.ts', 1),
       finding('R01', 'src/auth/login.ts'),
-      finding('R09', 'db/migrations/001.ts', 1),
-      finding('R09', 'src/redirect.test.ts', 1),
-      finding('R09', 'src/sent.ts', 9, 'not-in-patch'),
-      ...[1, 2, 3].map((line) => finding('R10', 'src/many.ts', line, `many-${line}`)),
-      finding('R10', 'src/many.ts', 4, 'many-4'),
+      finding('R07', 'db/migrations/001.ts', 1),
+      finding('R07', 'src/redirect.test.ts', 1),
+      finding('R07', 'src/sent.ts', 9, 'not-in-patch'),
+      ...[1, 2, 3].map((line) => finding('R08', 'src/many.ts', line, `many-${line}`)),
+      finding('R08', 'src/many.ts', 4, 'many-4'),
     ],
   )
 
   it.each([
-    ['R09:src/sent.ts', OUTCOMES.sent],
+    ['R07:src/sent.ts', OUTCOMES.sent],
     ['R03:src/keys.ts', RULE_OUTCOMES.R03],
     ['R01:src/auth/login.ts', RULE_OUTCOMES.R01],
-    ['R09:db/migrations/001.ts', OUTCOMES.neverSentPath],
-    ['R09:src/redirect.test.ts', OUTCOMES.test],
+    ['R07:db/migrations/001.ts', OUTCOMES.neverSentPath],
+    ['R07:src/redirect.test.ts', OUTCOMES.test],
     ['not-in-patch', OUTCOMES.notInPatch],
     ['many-4', OUTCOMES.limit],
   ])('gives %s its outcome and reason', (id, eligibility) => {
@@ -49,14 +49,14 @@ describe('buildAskClaude outcomes', () => {
 
   it('lists every finding once, in the analysis order', () => {
     expect(result.findings).toHaveLength(10)
-    expect(result.findings[0].id).toBe('R09:src/sent.ts')
+    expect(result.findings[0].id).toBe('R07:src/sent.ts')
   })
 
   // The one outcome left: a secret in a comment by the line (more in the security tests).
   it('has a fixture for every outcome', () => {
     const withSecret = ask(
       [file('src/a.ts', added(['window.location.href = next', `// ${MOCK_SECRETS.ghp}`]))],
-      [finding('R09', 'src/a.ts', 1)],
+      [finding('R07', 'src/a.ts', 1)],
     )
     const seen = new Set([
       ...Object.values(outcomes(result)),
@@ -82,10 +82,10 @@ describe('the 3-per-rule cap', () => {
     const result = ask(
       [redirect('src/a.ts', 2), redirect('src/b.ts'), redirect('src/c.ts')],
       [
-        finding('R09', 'src/a.ts', 1, 'a1'),
-        finding('R09', 'src/a.ts', 2, 'a2'),
-        finding('R09', 'src/b.ts', 1, 'b1'),
-        finding('R09', 'src/c.ts', 1, 'c1'),
+        finding('R07', 'src/a.ts', 1, 'a1'),
+        finding('R07', 'src/a.ts', 2, 'a2'),
+        finding('R07', 'src/b.ts', 1, 'b1'),
+        finding('R07', 'src/c.ts', 1, 'c1'),
       ],
     )
 
@@ -93,9 +93,9 @@ describe('the 3-per-rule cap', () => {
   })
 
   // 12 findings in all: the cap is per rule, not per prompt or area. Each of these rules has its
-  // own area since R11, R14 and R16 were renamed.
+  // own area since R09, R12 and R14 were renamed.
   it('caps each rule on its own', () => {
-    const rules = ['R02', 'R11', 'R14', 'R16']
+    const rules = ['R02', 'R09', 'R12', 'R14']
     const findings = rules.flatMap((ruleId) =>
       [1, 2, 3].map((line) => finding(ruleId, 'src/a.ts', line, `${ruleId}-${line}`)),
     )
@@ -108,7 +108,7 @@ describe('the 3-per-rule cap', () => {
 
 describe('no prompt', () => {
   it('gives a private repository its reason, with no findings and no size', () => {
-    const result = ask([redirect('src/a.ts')], [finding('R09', 'src/a.ts', 1)], {
+    const result = ask([redirect('src/a.ts')], [finding('R07', 'src/a.ts', 1)], {
       isPrivate: true,
     })
 
@@ -141,7 +141,7 @@ describe('no prompt', () => {
 })
 
 describe('toPreview', () => {
-  const sent = ask([redirect('src/a.ts')], [finding('R09', 'src/a.ts', 1)])
+  const sent = ask([redirect('src/a.ts')], [finding('R07', 'src/a.ts', 1)])
 
   it('keeps the outcomes and sizes, and drops the prompt', () => {
     const preview = toPreview(sent)

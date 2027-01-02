@@ -20,8 +20,8 @@ const r002 = (count: number, findingCount?: number): RuleCount => ({
   ...(findingCount === undefined ? {} : { findingCount }),
 })
 
-const R10: RuleCount = {
-  ruleId: 'R10',
+const R08: RuleCount = {
+  ruleId: 'R08',
   condition: 'Dangerous code',
   severity: 'high',
   count: 3,
@@ -35,7 +35,7 @@ describe('describeRuleChecks', () => {
 
   it('is null for R02 without findingCount, or for another rule', () => {
     expect(describeRuleChecks(r002(3))).toBeNull()
-    expect(describeRuleChecks(R10)).toBeNull()
+    expect(describeRuleChecks(R08)).toBeNull()
   })
 })
 
@@ -44,11 +44,11 @@ describe('describeChecksHint', () => {
     [20, 80, 'This PR removes or changes 80 auth checks in 20 files'],
     [1, 2, 'This PR removes or changes 2 auth checks in 1 file'],
   ])('%i files and %i checks read %j', (count, findingCount, text) => {
-    expect(describeChecksHint([R10, r002(count, findingCount)])).toBe(text)
+    expect(describeChecksHint([R08, r002(count, findingCount)])).toBe(text)
   })
 
   it('is null without R02 findingCount', () => {
-    expect(describeChecksHint([R10, r002(3)])).toBeNull()
+    expect(describeChecksHint([R08, r002(3)])).toBeNull()
     expect(describeChecksHint([])).toBeNull()
   })
 })
@@ -73,7 +73,7 @@ describe('describeChecksNote', () => {
   })
 
   it('is null without R02 findingCount', () => {
-    expect(describeChecksNote([R10, r002(5)])).toBeNull()
+    expect(describeChecksNote([R08, r002(5)])).toBeNull()
   })
 })
 
@@ -83,7 +83,7 @@ describe('countAuthChecks', () => {
       authFinding('a.ts', 'removed', 1),
       authFinding('a.ts', 'changed', 2),
       authFinding('b.ts', 'removed', 1),
-      { ...authFinding('a.ts', 'removed', 3), ruleId: 'R10' },
+      { ...authFinding('a.ts', 'removed', 3), ruleId: 'R08' },
     ]
 
     expect(countAuthChecks(findings, 'a.ts')).toBe(2)

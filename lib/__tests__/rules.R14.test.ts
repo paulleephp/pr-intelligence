@@ -1,111 +1,153 @@
 /**
- * R14 - JWT not verified (high): jsonwebtoken's decode() in a file whose patch shows no JWT verify
- * call, the `none` algorithm, or ignoreExpiration: true. One finding per file. The regexes:
- * lib/diff/regex/jwt.ts; the verify gate: jwtPatterns in code.ts.
+ * R14 - auth check may fail open (high): a catch that returns true, calls next() or is empty, in a
+ * file whose patch has an R02 auth check on any line. One finding per file. Code: findFailOpenCatch
+ * in lib/diff/fail-open.ts, regexes in lib/diff/regex/fail-open.ts.
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeDiff } from '@/lib/diff/core'
 import { analyzedRuleIds, codeRuleIds, file, getCodeReportForPatch } from './fixtures/rules'
 
+// An unchanged auth check R02 knows, so the gate is open. It is line 1 of the new file.
+const AUTH = ` const ok = await user.hasPermission('admin')`
+
 const added = (...lines: string[]) => lines.map((line) => `+${line}`).join('\n')
-const jwt = (patch: string) => getCodeReportForPatch(patch).unverifiedJwt
-const flags = (patch: string) => codeRuleIds(patch).includes('R14')
+const withAuth = (patch: string) => `${AUTH}\n${patch}`
+const failOpen = (patch: string) => getCodeReportForPatch(withAuth(patch)).failOpenCatch
+const flags = (patch: string) => codeRuleIds(withAuth(patch)).includes('R14')
 
-const DECODE = '+const claims = jwt.decode(token)'
-
-describe('R14 - JWT not verified', () => {
+describe('R14 - a catch that fails open', () => {
   it.each([
-    'const claims = jwt.decode(token)',
-    'const { payload } = jsonwebtoken.decode(token, { complete: true })',
-    'const c = jwt.decode (token)',
-    `jwt.verify(token, key, { algorithms: ['HS256', 'none'] })`,
-    `jwt.verify(token, key, { algorithms: ["none"] })`,
-    `jwt.sign(claims, '', { algorithm: 'none' })`,
-    `jwt.sign(claims, '', { algorithm: 'NONE' })`,
-    `const opts = { 'algorithm': 'None' }`,
-    'jwt.verify(token, key, { ignoreExpiration: true })',
-  ])('flags %s', (line) => {
-    expect(jwt(added(line))).toMatchObject({ ruleId: 'R14', severity: 'high', line: 1 })
+    ['} catch (e) { return true }'],
+    ['} catch { next() }'],
+    ['} catch (err) {}'],
+    ['catch (e) { return next(); }'],
+    ['p.catch(() => true)'],
+    ['p.catch((err) => next())'],
+    ['p.catch(err => true)'],
+    ['p.catch(() => {})'],
+    ['} catch (err) {', '  return true'],
+    ['} catch (err) {', '  return next();'],
+    ['} catch (err) {', '}'],
+    ['} catch {', '', '  // ignore', '  return true;'],
+  ])('flags %s', (...lines) => {
+    expect(failOpen(added(...lines))).toMatchObject({ ruleId: 'R14', severity: 'high', line: 2 })
   })
 
   it.each([
-    'const claims = jwtDecode(token)',
-    'const s = base64.decode(s)',
-    `jwt.verify(token, key, { algorithms: ['RS256'] })`,
-    'jwt.verify(token, key, { ignoreExpiration: false })',
-    `jwt.sign(claims, key, { algorithm: 'HS256', mode: 'none' })`,
-  ])('does not flag %s', (line) => {
-    expect(flags(added(line))).toBe(false)
+    ['} catch (e) { return false }'],
+    ['} catch (e) { next(e) }'],
+    ['} catch (e) { return trueish }'],
+    ['p.catch((err) => next(err))'],
+    ['p.catch(() => false)'],
+    ['} catch (err) {', '  return false'],
+    ['} catch (err) {', '  next(err)'],
+    ['} catch (err) {', '  throw err'],
+    ['} catch (err) {', '} finally {'],
+  ])('does not flag %s', (...lines) => {
+    expect(flags(added(...lines))).toBe(false)
+  })
+
+  // KNOWN GAP (KNOWN-LIMITATIONS): only the catch's first statement is read, so a fail-open line
+  // after it is missed.
+  it.fails('flags a catch that logs, then returns true', () => {
+    expect(flags(added('} catch (err) {', '  log(err)', '  return true'))).toBe(true)
   })
 })
 
-describe('R14 - a verify call in the patch clears decode()', () => {
-  it.each([
-    'jwt.verify(token, key)',
-    'jsonwebtoken.verify(token, key)',
-    'verify(token, key)',
-    'const ok = await verify(token, key)',
-    'const ok = verify(token, key)',
-    'check(verify(token, key))',
-    'await jwtVerify(token, jwks)',
-    'await jose.jwtVerify(token, jwks)',
-  ])('on an added line: %s', (line) => {
-    expect(flags(`${DECODE}\n+${line}`)).toBe(false)
-  })
+describe('R14 - the auth check gate', () => {
+  const CATCH = '+} catch (e) { return true }'
 
-  it('on an unchanged line, before or after the decode', () => {
-    expect(flags(` jwt.verify(token, key)\n${DECODE}`)).toBe(false)
-    expect(flags(`${DECODE}\n await jwtVerify(token, jwks)`)).toBe(false)
+  it('flags nothing in a file with no auth check', () => {
+    expect(codeRuleIds(CATCH)).not.toContain('R14')
+    expect(codeRuleIds(added('p.catch(() => true)', '} catch (err) {', '}'))).not.toContain('R14')
   })
 
   it.each([
-    'await argon2.verify(hash, password)',
-    'webhook.verify(body, signature)',
-    'this.verify(token)',
-    'otp.verify({ token, secret })',
-    'const ok = verifyToken(token)',
-  ])('but not a verify that is not a JWT one: %s', (line) => {
-    expect(flags(`${DECODE}\n+${line}`)).toBe(true)
+    ['an added', `+if (!user.hasPermission('admin')) return deny()`],
+    ['a removed', `-if (!user.hasPermission('admin')) return deny()`],
+    ['an unchanged R02 check pattern', ' @UseGuards(AuthGuard)'],
+  ])('opens on %s auth check line', (_, line) => {
+    expect(codeRuleIds(`${line}\n${CATCH}`)).toContain('R14')
+  })
+})
+
+// A JWT verify call opens the gate too; R02's own list is unchanged.
+describe('R14 - a JWT verify call opens the gate', () => {
+  it.each([
+    'try { req.user = jwt.verify(token, secret) } catch { next() }',
+    'try { await jwtVerify(t, jwks) } catch (e) { return true }',
+    'try { verify(token, key) } catch {}',
+    'try { await jose.jwtVerify(t, jwks) } catch { next() }',
+  ])('flags %s', (line) => {
+    expect(codeRuleIds(`+${line}`)).toContain('R14')
   })
 
-  it('but not a verify only on a removed line (rule-eval case 72)', () => {
-    expect(flags(`-const claims = jwt.verify(token, key)\n${DECODE}`)).toBe(true)
+  it.each([
+    ['an unchanged', ' const claims = jsonwebtoken.verify(token, key)'],
+    ['a removed', '-const claims = jwt.verify(token, key)'],
+  ])('opens on %s verify line', (_, line) => {
+    expect(codeRuleIds(`${line}\n+} catch (e) { return true }`)).toContain('R14')
   })
 
-  it('does not clear the none algorithm or ignoreExpiration', () => {
-    expect(flags(added(`jwt.verify(token, key, { algorithms: ['none'] })`))).toBe(true)
-    expect(flags(added('jwt.verify(token, key)', 'const o = { ignoreExpiration: true }'))).toBe(
-      true,
-    )
+  it.each([
+    'try { await argon2.verify(h, pw) } catch (e) { return true }',
+    'try { webhook.verify(body, sig) } catch { next() }',
+    'try { this.verify(token) } catch {}',
+    'try { verifyToken(token) } catch {}',
+    'try { JSON.parse(s) } catch {}',
+  ])('does not flag %s', (line) => {
+    expect(codeRuleIds(`+${line}`)).not.toContain('R14')
+  })
+})
+
+describe('R14 - unchanged catches', () => {
+  it('flags an unchanged catch whose body changes to return true, at the added line', () => {
+    const patch = [' } catch (err) {', '-  return false', '+  return true', ' }'].join('\n')
+
+    expect(failOpen(patch)).toMatchObject({
+      line: 3,
+      message: `Auth check may fail open in src/a.ts: "} catch (err) { return true"`,
+      evidence: 'return true',
+    })
+  })
+
+  it('does not flag an untouched catch that already returns true', () => {
+    expect(flags([' } catch (err) {', '   return true', ' }', '+x()'].join('\n'))).toBe(false)
+  })
+
+  it('does not flag a body changed from true to false', () => {
+    expect(flags([' } catch (err) {', '-  return true', '+  return false'].join('\n'))).toBe(false)
+  })
+
+  it('does not join a catch to a body in another hunk', () => {
+    expect(flags(['+} catch (err) {', '@@ -40 +40 @@', '+  return true'].join('\n'))).toBe(false)
   })
 })
 
 describe('R14 - findings', () => {
-  it('quotes the match in the message', () => {
-    expect(jwt(DECODE)).toMatchObject({
-      message: `JWT not verified in src/a.ts: "jwt.decode("`,
-      evidence: 'const claims = jwt.decode(token)',
+  it('reports an added catch at its own line, quoting the catch and its body', () => {
+    expect(failOpen(added('} catch (err) {', '  // ignore', '  next();'))).toMatchObject({
+      line: 2,
+      message: `Auth check may fail open in src/a.ts: "} catch (err) { next();"`,
+      evidence: '} catch (err) {',
     })
-    expect(jwt(added('jwt.verify(t, k, { ignoreExpiration: true })'))?.message).toBe(
-      `JWT not verified in src/a.ts: "ignoreExpiration: true"`,
+  })
+
+  it('quotes a one-line catch from catch on', () => {
+    expect(failOpen(added('  } catch (e) { return true }'))?.message).toBe(
+      `Auth check may fail open in src/a.ts: "catch (e) { return true }"`,
     )
   })
 
-  it('gives one finding per file, at the first matching line', () => {
-    const patch = added('x()', 'const o = { ignoreExpiration: true }', 'jwt.decode(token)')
+  it('gives one finding per file, at the first catch', () => {
+    const patch = added('x()', 'p.catch(() => true)', '} catch {}')
 
-    expect(jwt(patch)?.line).toBe(2)
-    expect(codeRuleIds(patch).filter((id) => id === 'R14')).toHaveLength(1)
-  })
-
-  it('ignores removed and context lines', () => {
-    expect(flags('-const claims = jwt.decode(token)\n const o = { ignoreExpiration: true }')).toBe(
-      false,
-    )
+    expect(failOpen(patch)?.line).toBe(3)
+    expect(codeRuleIds(withAuth(patch)).filter((id) => id === 'R14')).toHaveLength(1)
   })
 
   it('scans JS/TS files only', () => {
-    const patch = `@@ -1 +1 @@\n${DECODE}`
+    const patch = `@@ -1 +1,2 @@\n${withAuth('+} catch (e) { return true }')}`
 
     expect(analyzedRuleIds('src/auth.ts', patch)).toContain('R14')
     expect(analyzedRuleIds('app/auth.py', patch)).not.toContain('R14')
@@ -113,11 +155,14 @@ describe('R14 - findings', () => {
 
   it('counts in the aggregate as one high finding, with its condition', () => {
     const { aggregate } = analyzeDiff([
-      file({ filename: 'src/a.ts', patch: `@@ -1 +1,2 @@\n${DECODE}\n+jwt.decode(other)` }),
+      file({
+        filename: 'src/a.ts',
+        patch: `@@ -1 +1,3 @@\n${withAuth(added('} catch {}', 'p.catch(() => true)'))}`,
+      }),
     ])
 
     expect(aggregate.ruleCounts).toEqual([
-      { ruleId: 'R14', condition: 'JWT not verified', severity: 'high', count: 1 },
+      { ruleId: 'R14', condition: 'Auth check may fail open', severity: 'high', count: 1 },
     ])
     expect(aggregate.overallSeverity).toBe('high')
   })

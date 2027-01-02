@@ -1,5 +1,5 @@
 /**
- * lib/rule-eval/evaluate.ts: end to end on tiny inline cases, with no network. R09 (window.location
+ * lib/rule-eval/evaluate.ts: end to end on tiny inline cases, with no network. R07 (window.location
  * set from a dynamic value) stands in for any rule.
  */
 import { describe, expect, it } from 'vitest'
@@ -21,7 +21,7 @@ const evalCase = (id: string, expected: string[], added: string): EvalCase => ({
   ],
 })
 
-const REDIRECT = evalCase('redirect', ['R09'], '  window.location.href = next')
+const REDIRECT = evalCase('redirect', ['R07'], '  window.location.href = next')
 const CLEAN = evalCase('clean', [], "  window.location.href = '/dashboard'")
 
 describe('evaluateCases', () => {
@@ -29,7 +29,7 @@ describe('evaluateCases', () => {
     const score = evaluateCases([REDIRECT, CLEAN])
 
     expect(score.caseCount).toBe(2)
-    expect(score.rules.find((r) => r.ruleId === 'R09')).toMatchObject({
+    expect(score.rules.find((r) => r.ruleId === 'R07')).toMatchObject({
       truePositives: 1,
       falsePositives: 0,
       falseNegatives: 0,
@@ -42,7 +42,7 @@ describe('evaluateCases', () => {
   it('reports a flagged rule the labels miss as a false alarm on a clean case', () => {
     const score = evaluateCases([{ ...REDIRECT, id: 'mislabelled', expected: [] }])
 
-    expect(score.falseAlarms).toEqual([{ caseId: 'mislabelled', ruleId: 'R09' }])
+    expect(score.falseAlarms).toEqual([{ caseId: 'mislabelled', ruleId: 'R07' }])
     expect(score.cleanCasesWithAlarms).toEqual(['mislabelled'])
   })
 
@@ -50,7 +50,7 @@ describe('evaluateCases', () => {
     const ruleIds = evaluateCases([]).rules.map((r) => r.ruleId)
 
     expect(ruleIds).toContain('R01')
-    expect(ruleIds).toContain('R09')
+    expect(ruleIds).toContain('R07')
   })
 })
 
@@ -63,7 +63,7 @@ describe('runRuleEval', () => {
   it("scores a saved case's old rule ID under today's", () => {
     const report = runRuleEval([{ ...REDIRECT, expected: ['R015'] }])
 
-    expect(report).toMatch(/^R09 +1 +0 +0 /m)
+    expect(report).toMatch(/^R07 +1 +0 +0 /m)
     expect(report).not.toContain('R015')
   })
 

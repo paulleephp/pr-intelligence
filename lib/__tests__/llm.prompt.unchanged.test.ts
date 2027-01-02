@@ -65,7 +65,7 @@ describe('the prompts without a file list', () => {
   it('leaves a file with no patch and no finding out of the findings request', () => {
     const flagged = file('src/redirect.ts', added(['window.location.href = next']))
     const request = requestOf(
-      ask([flagged, file('src/huge.ts')], [finding('R09', flagged.filename, 1)]),
+      ask([flagged, file('src/huge.ts')], [finding('R07', flagged.filename, 1)]),
     )
 
     expect(request).not.toHaveProperty('changedFiles')

@@ -1,7 +1,7 @@
 import { BINARY_PATCH, changedFile, prFiles } from './diff'
 
 /**
- * Gives R03 and R10 findings (with evidence), a path-rule finding, every unscanned reason, and
+ * Gives R03 and R08 findings (with evidence), a path-rule finding, every unscanned reason, and
  * files to review with and without their optional fields.
  */
 export const ANALYSIS_FILES = [
