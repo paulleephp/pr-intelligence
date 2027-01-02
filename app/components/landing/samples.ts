@@ -6,7 +6,7 @@ import type { SampleAnalysis } from '@/types/ui/report'
 // Not scanned. No real repository, person or company.
 export const SAMPLES: readonly SampleAnalysis[] = [
   {
-    // 8 files, 3 findings: R09; R01 on two files. Not scanned: a migration, package.json.
+    // 8 files, 3 findings: R07; R01 on two files. Not scanned: a migration, package.json.
     kind: 'findings',
     title: 'Add password reset by email',
     dotLabel: 'High risk',
@@ -19,7 +19,7 @@ export const SAMPLES: readonly SampleAnalysis[] = [
     ],
   },
   {
-    // 9 files, 3 findings: R03 in a TS file; R06 and R09. Not scanned: a migration,
+    // 9 files, 3 findings: R03 in a TS file; R04 and R07. Not scanned: a migration,
     // package.json.
     kind: 'findings',
     title: 'Add checkout payments',

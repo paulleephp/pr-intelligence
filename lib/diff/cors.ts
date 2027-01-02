@@ -1,4 +1,4 @@
-// R17: CORS open to every site with credentials. Flagged when an added line allows any origin and
+// R15: CORS open to every site with credentials. Flagged when an added line allows any origin and
 // credentials are on in the same cors() call's options, on that line or the added lines with it up
 // to the call's `})`; or when an added line sets Access-Control-Allow-Origin from the request's
 // Origin header without checking it against a list on that line. One finding per file, at the

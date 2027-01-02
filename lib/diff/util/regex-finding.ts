@@ -36,7 +36,7 @@ export interface RegexFindingOptions extends RuleFindingOptions {
 /**
  * The rule's finding at the first added line one of `patterns` matches (see
  * firstNonImportMatch), quoting the match. With `onlyIf`, a line counts only when it also matches
- * that (R11: a line of an OAuth request).
+ * that (R09: a line of an OAuth request).
  */
 export const findRegexFinding = (
   hunks: DiffHunks,

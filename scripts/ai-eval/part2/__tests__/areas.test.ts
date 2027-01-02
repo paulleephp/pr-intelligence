@@ -8,10 +8,10 @@ import { areaOf } from '@/lib/llm/areas'
 describe('areaOf', () => {
   it.each([
     ['R002', 'R02'],
-    ['R012', 'R06'],
-    ['R013', 'R07'],
-    ['R015', 'R09'],
-    ['R016', 'R10'],
+    ['R012', 'R04'],
+    ['R013', 'R05'],
+    ['R015', 'R07'],
+    ['R016', 'R08'],
   ])('reads saved %s as %s', (saved, current) => {
     expect(areaOf(saved)).toBe(areaOf(current))
   })

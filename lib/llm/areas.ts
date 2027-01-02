@@ -10,17 +10,17 @@ const AUTH = 'authentication and authorization'
 /** The area of each rule whose findings may be sent. */
 export const AREAS = {
   R02: AUTH,
-  R06: 'cryptography',
-  R07: 'password hashing',
-  R09: 'redirects and navigation',
-  R10: 'code execution and HTML rendering',
-  R11: 'OAuth login (state and nonce)',
-  R12: 'database queries',
-  R13: 'TLS and certificates',
-  R14: 'token verification (JWT)',
-  R15: 'randomness for secrets',
-  R16: 'error handling around auth checks',
-  R17: 'cross-origin access (CORS)',
+  R04: 'cryptography',
+  R05: 'password hashing',
+  R07: 'redirects and navigation',
+  R08: 'code execution and HTML rendering',
+  R09: 'OAuth login (state and nonce)',
+  R10: 'database queries',
+  R11: 'TLS and certificates',
+  R12: 'token verification (JWT)',
+  R13: 'randomness for secrets',
+  R14: 'error handling around auth checks',
+  R15: 'cross-origin access (CORS)',
 } as const satisfies Partial<Record<RiskRuleId, string>>
 
 const isAreaRule = (ruleId: string): ruleId is keyof typeof AREAS => Object.hasOwn(AREAS, ruleId)

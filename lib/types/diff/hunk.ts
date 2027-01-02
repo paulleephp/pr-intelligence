@@ -3,7 +3,7 @@ export type DiffHunks = {
   removed: string[]
   context: string[]
   addedLineNumbers?: number[]
-  /** Each unchanged line's number in the new file, in the order of `context` (R16). */
+  /** Each unchanged line's number in the new file, in the order of `context` (R14). */
   contextLineNumbers?: number[]
   /** Each removed line's number in the old file, in the order of `removed`. */
   removedLineNumbers?: number[]

@@ -1,17 +1,17 @@
 import { verboseRegex } from './verbose'
 
-// R10: code that can run a string as code, or write raw HTML into the page.
+// R08: code that can run a string as code, or write raw HTML into the page.
 
 // An `eval(` call.
 //   Matches: `eval(userInput);`
-//   Doesn't match: `const era = 'medieval(ish)';`  (rules.R10.test.ts)
+//   Doesn't match: `const era = 'medieval(ish)';`  (rules.R08.test.ts)
 const EVAL_CALL = verboseRegex`
   \b eval   # eval, as a whole word
   \s* \(    # then its opening parenthesis
 `
 
 // The `new Function(` constructor (capital F).
-//   Matches: `new Function('a', body)`  Doesn't match: `new function () {}`  (rules.R10.test.ts)
+//   Matches: `new Function('a', body)`  Doesn't match: `new function () {}`  (rules.R08.test.ts)
 const NEW_FUNCTION = verboseRegex`
   \b new \s+   # new, then at least one space
   Function     # capital F: the constructor, not a function expression
@@ -20,7 +20,7 @@ const NEW_FUNCTION = verboseRegex`
 
 // A write to `.innerHTML` or `.outerHTML` with `=` or `+=`, not a `===` comparison.
 //   Matches: `el.innerHTML += row;`  Doesn't match: `if (el.innerHTML === "") {`
-//   (rules.R10.test.ts)
+//   (rules.R08.test.ts)
 const INNER_OUTER_HTML_WRITE = verboseRegex`
   \. (?: inner | outer ) HTML   # .innerHTML or .outerHTML
   \s* \+? =                     # = or +=
@@ -28,7 +28,7 @@ const INNER_OUTER_HTML_WRITE = verboseRegex`
 `
 
 // A `document.write(` or `document.writeln(` call.
-//   Matches: `document.writeln(markup);`  (rules.R10.test.ts)
+//   Matches: `document.writeln(markup);`  (rules.R08.test.ts)
 //   Doesn't match: `document.writer(x)` (no test)
 const DOCUMENT_WRITE = verboseRegex`
   \b document \. write   # document.write
@@ -38,7 +38,7 @@ const DOCUMENT_WRITE = verboseRegex`
 
 // An exec, execSync, execFile, execFileSync, spawn or spawnSync call that isn't a
 //   method call, so `regex.exec(` is skipped.
-//   Matches: `execSync(cmd)`  Doesn't match: `regex.exec(str)`  (rules.R10.test.ts)
+//   Matches: `execSync(cmd)`  Doesn't match: `regex.exec(str)`  (rules.R08.test.ts)
 const PROCESS_CALL = verboseRegex`
   (?<! [\w.] )   # not after a dot (regex.exec) or inside a longer name
   (?:

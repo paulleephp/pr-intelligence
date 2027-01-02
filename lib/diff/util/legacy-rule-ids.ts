@@ -1,12 +1,11 @@
 import { RULE_IDS } from '@/lib/shared/rule-ids'
 import type { RiskRuleId } from './risk-scoring'
 
-// The rules were renumbered R01 to R17, in their old order. Saved data keeps the old IDs
-// (rule-eval cases and results, AI-eval runs and ratings, the private dataset), so scripts that
-// read it next to today's findings map it through this table. Retired rules (R003, R004, R005,
-// R006, R009, R011, R017, R018) have no new ID, nor have R008, review size, which became R04 and
-// then its own tile, not a risk, and R010, test files removed, which became R05 and was then
-// retired.
+// Saved data keeps the three-digit IDs the rules had first (rule-eval cases and results, AI-eval
+// runs and ratings, the private dataset), so scripts that read it next to today's findings map it
+// through this table, by rule name. Retired rules have no entry: R003, R004, R005, R006, R009,
+// R011, R017 and R018; R008, review size, now shown on its own, not as a risk; and R010, test
+// files removed.
 export const LEGACY_RULE_IDS = {
   R001: RULE_IDS.AUTH_FILES,
   R002: RULE_IDS.AUTH_CHECK,

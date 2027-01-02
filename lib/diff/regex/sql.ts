@@ -1,6 +1,6 @@
 import { verboseRegex } from './verbose'
 
-// R12: SQL built from strings, passed straight to a call that runs it (CWE-89). A tagged
+// R10: SQL built from strings, passed straight to a call that runs it (CWE-89). A tagged
 // template (sql`…`, Prisma.sql`…`) or a placeholder (?, $1) keeps values out of the SQL text, so
 // neither is matched.
 
@@ -21,13 +21,13 @@ const SQL_KEYWORD = verboseRegex`
   (?i: SELECT | INSERT | UPDATE | DELETE ) \b
 `
 
-// R12's match: the call, then SQL text whose value is built in place, quoted in the message.
+// R10's match: the call, then SQL text whose value is built in place, quoted in the message.
 //   Line by line, so SQL that starts on the line after the call isn't matched (KNOWN-LIMITATIONS).
 //   Matches: `` db.query(`SELECT * FROM t WHERE id = ${id}`) ``,
 //     `db.query("DELETE FROM t WHERE id = " + id)`
 //   Doesn't match: `` db.query(sql`SELECT * FROM t WHERE id = ${id}`) ``,
 //     `db.query('SELECT * FROM t WHERE id = ?', [id])`, `` db.query(`SELECT 1`) ``
-//   (rules.R12.test.ts)
+//   (rules.R10.test.ts)
 export const SQL_FROM_STRINGS = verboseRegex`
   ${SQL_CALL}
   (?:
