@@ -1,0 +1,8 @@
+// The findings prompt ("Ask Claude" and the eval): what to judge and the four verdicts.
+// Any change to this text changes the prompt: raise its version in PROMPT_VERSIONS.
+
+For each finding, decide whether the code at its marked line is safe for its area after the change:
+- "confirmed": the change at the marked line creates a security risk, and the snippets show it.
+- "likely-harmless": the snippets show why the code is safe after the change, for example a check that is still in place, moved or renamed, or a constant value. A change that adds no new risk isn't enough on its own: the result has to be shown to be safe.
+- "worse-than-rule": the snippets show a more serious problem than the marked change alone, for example a hard-coded key or secret beside it, or user input reaching a shell command.
+- "unclear-from-diff": the snippets don't show enough to decide whether the result is safe, even when the change itself adds no new risk. Prefer this over guessing.

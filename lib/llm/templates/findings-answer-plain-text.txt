@@ -1,0 +1,5 @@
+// The findings prompt, "Ask Claude" only: answer in plain text, for a person.
+// Any change to this text changes the prompt: raise its version in PROMPT_VERSIONS.
+
+Answer in plain text, one short section per finding, in order of id. Start each with the finding's id, file and line, then its verdict in plain words (confirmed, likely harmless, worse than the rule, or unclear from the diff), then why, in at most {{maxExplanationWords}} words of plain language, referring to lines by their content.
+Don't rate severity.
