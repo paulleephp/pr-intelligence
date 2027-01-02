@@ -475,7 +475,7 @@ Accessibility: the result count is announced (a polite live region), the search 
 **Tests (kimchi):** remove `rules.R05.test.ts`; the areas tests drop "Tests"; a test that a removed test file gives no finding and one Files to look at entry.
 **Docs (mochi, on merge):** RULES.md table, R05 section and old-ID map, a retired entry; KNOWN-LIMITATIONS and FEATURES (Affected Areas lists Auth and Security only).
 
-## S8-C38. Remove task IDs, decision IDs and dates from comments (boba, takoyaki, kimchi, galbi; M, comment-only); asked by the user, 2027-01-01 — **after the other v0.8.1 tasks merge** — **in progress: backend part merged (#330), app/src/types part merged (#332), tests part (kimchi) next, then design/ (galbi)**
+## S8-C38. Remove task IDs, decision IDs and dates from comments (boba, takoyaki, kimchi, galbi; M, comment-only); asked by the user, 2027-01-01 — **after the other v0.8.1 tasks merge** — **merged (#330, #332, #333, #334; 2027-01-02)**
 
 **Why (user):** references like `S7-T1`, `D16`, `T15` or `(user, 2026-12-28)` in code no longer tell a reader anything; the reason behind the code matters, not its task. The rule for new comments is CODER.md §17.
 **Size (release-0.8.1, 2027-01-01):** about 950 comment lines: `lib/` 422 (187 files), `app/` 302 (155), `scripts/` 83 (52), `design/` 83 (35), `e2e/` 12, `infra/` 11, `server/` 10, `deploy/` 10, `src/` 8. Most common: S8-C12, S7-T1, S8-C2, S7.2-T19, D16.
@@ -487,7 +487,7 @@ Accessibility: the result count is announced (a polite live region), the search 
 **Acceptance:** `pnpm run check`, `tsc`, the suite and the build pass; a check that the PR changes comments only (banh-mi: strip comments from both versions of each changed file and compare; for `design/`, HTML and CSS comments). A grep for the patterns above finds nothing left outside the kept cases.
 **Tests:** none new.
 
-## S8-C39. Test titles without task IDs (kimchi; XS); asked by the user, 2027-01-02
+## S8-C39. Test titles without task IDs (kimchi; XS); asked by the user, 2027-01-02 — **passed review (#335)**
 **Why:** S8-C38 was comments only, so 30 test and `describe` titles in 20 test files still carry task IDs (e.g. `'R01 - route groups (S7-T39)'`, `'chooseView for a general review (S8-C18)'`, `'matches the S4-T1 spot check'`), and `github.e2e-guard.test.ts` has a title that says `npm run dev`.
 **What:** each title says what's tested, not which task it came from; an ID that adds nothing is dropped. `npm run dev` → `pnpm run dev`. Titles only: no assertion, fixture or code changes.
 **Acceptance:** the ID grep over test files finds only data (fixture and eval case numbers, sample text); the suite passes with the same test count. banh-mi checks that only title strings changed.
