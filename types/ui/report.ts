@@ -39,7 +39,7 @@ export interface ChangedFileRow {
   type: FileType
   severity: FileSeverity
   unscannedReason: UnscannedReason | null
-  /** The file's R02 findings (D28's "20 auth checks" hint, from 2). */
+  /** The file's R02 findings (the "20 auth checks" hint, from 2). */
   authChecks?: number
 }
 
@@ -75,7 +75,7 @@ export interface FileTypeRow {
   deletions: number
 }
 
-/** A made-up analysis for the landing page's sample (D9). */
+/** A made-up analysis for the landing page's sample. */
 interface SampleBase {
   title: string
   /** What the dot that opens it says to screen readers, after "Sample n of 3: ". */
@@ -87,7 +87,7 @@ export interface SampleWithFindings extends SampleBase {
   overallSeverity: PatternSeverity
   severityCounts: SeverityCountMap
   filesBySeverity: SeverityCountMap
-  /** In no Files by severity bar; listed under it as on a result (S7-T32). */
+  /** In no Files by severity bar; listed under it as on a result. */
   unscanned: readonly UnscannedFile[]
 }
 
@@ -99,20 +99,20 @@ export interface SampleWithoutFindings extends SampleBase {
 
 export type SampleAnalysis = SampleWithFindings | SampleWithoutFindings
 
-/** One file in "Files to look at" (D19): its entries, first kind first. */
+/** One file in "Files to look at": its entries, first kind first. */
 export interface LookRow {
   filename: string
   entries: FileToReview[]
 }
 
-/** Over 10 files: the files under their first kind (D19). */
+/** Over 10 files: the files under their first kind. */
 export interface LookGroup {
   kind: FileToReviewKind
   label: string
   rows: LookRow[]
 }
 
-/** Project info's fields (S7-T9); each is null or empty when GitHub has no value. */
+/** Project info's fields; each is null or empty when GitHub has no value. */
 export interface ProjectFacts {
   /** Stars and forks, without the ones GitHub didn't return. */
   counts: { label: string; value: number }[]
@@ -121,10 +121,10 @@ export interface ProjectFacts {
   topics: readonly string[]
 }
 
-/** D28: a removed line, a route made public (an added `@Public()`), or a changed check's new line. */
+/** A removed line, a route made public (an added `@Public()`), or a changed check's new line. */
 export type CheckKind = 'removed' | 'opened' | 'changed'
 
-/** D27: one distinct line of code among a file's R02 checks. */
+/** One distinct line of code among a file's R02 checks. */
 export interface CheckRow {
   kind: CheckKind
   /** The trimmed evidence, shown once however often it appears. */
@@ -135,7 +135,7 @@ export interface CheckRow {
   firstLine: number
 }
 
-/** D27: a file's R02 checks, rows in display order. */
+/** A file's R02 checks, rows in display order. */
 export interface CheckFile {
   filename: string
   total: number

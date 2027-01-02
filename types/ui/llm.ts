@@ -7,7 +7,7 @@ import type {
 } from '@/lib/types/llm/ask-claude'
 import type { PRReport } from './report'
 
-/** The lists of the LLM section (D33, D34), in page order. */
+/** The lists of the LLM section, in page order. */
 export type AskGroupKey = 'sent' | 'security' | 'purpose' | 'lineNotFound'
 
 /** One finding as the section lists it: the analysis's finding with its outcome for the LLM. */
@@ -25,7 +25,7 @@ export interface AskRow {
   condition: string
 }
 
-/** A general review (S8-C18): whether findings were held back, and the files left out. */
+/** A general review: whether findings were held back, and the files left out. */
 export interface GeneralReview {
   heldBack: boolean
   notIncluded: NotIncludedFile[]
@@ -82,7 +82,7 @@ export interface AskFindingListProps {
   note?: string
 }
 
-/** S8-C31: nothing can be sent, so the panel shows disabled; the id of the callout saying why. */
+/** Nothing can be sent, so the panel shows disabled; the id of the callout saying why. */
 export interface DisabledAskProps {
   disabledBy: string
 }
@@ -91,7 +91,7 @@ export interface ReadyAskPanelProps {
   report: PRReport
   /** What the prompt carries: "3 findings", or the PR's changes for a general review. */
   contents: string
-  /** A general review (S8-C18): the dialog says whole patches go in, as many as fit. */
+  /** A general review: the dialog says whole patches go in, as many as fit. */
   general?: boolean
   longPrompt: boolean
 }
@@ -128,7 +128,7 @@ export interface AskProblemProps {
 
 export interface ReadyShareButtonsProps {
   status: AskStatus
-  /** A general review (S8-C18): there are no findings to copy. */
+  /** A general review: there are no findings to copy. */
   general?: boolean
   onCopy: () => void
   onDownload: () => void

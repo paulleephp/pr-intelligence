@@ -34,9 +34,9 @@ export interface StatTileProps {
   value: ReactNode
   tone?: string
   hint?: ReactNode
-  /** Phones: label and value on one line (the landing page's sample, D9). */
+  /** Phones: label and value on one line (the landing page's sample). */
   inline?: boolean
-  /** Where the tile sits in its grid (the summary's 5 / 3 + 2 / 2 + 2 + 1, D35). */
+  /** Where the tile sits in its grid (the summary's 5 / 3 + 2 / 2 + 2 + 1). */
   className?: string
 }
 
@@ -60,7 +60,7 @@ export interface SeverityBarProps {
   counts: SeverityCountMap
   order: readonly FileSeverity[]
   ariaLabel: string
-  /** Column gap of the legend; the landing page's sample uses a tighter one (D9). */
+  /** Column gap of the legend; the landing page's sample uses a tighter one. */
   legendGap?: string
 }
 
@@ -107,7 +107,7 @@ export interface AffectedAreasProps {
 
 export interface RiskIndicatorProps {
   aggregate: PRAggregate
-  /** The PR on GitHub, for R02's links to each file's diff (D28). */
+  /** The PR on GitHub, for R02's links to each file's diff. */
   prUrl?: string
   /** Changed files that weren't scanned; mentioned only when there are no findings. */
   unscanned?: readonly UnscannedFile[]
@@ -146,7 +146,7 @@ export interface BlastRadiusDetailsProps {
   blastRadius: BlastRadius
 }
 
-/** What `useHelpPopup` hands to the help button and its popup (S7-T7). */
+/** What `useHelpPopup` hands to the help button and its popup. */
 export interface HelpPopupState {
   open: boolean
   popupId: string
@@ -159,10 +159,10 @@ export interface HelpPopupState {
   }
 }
 
-/** A column of the results grid from 1024 px (S7.4-T1). */
+/** A column of the results grid from 1024 px. */
 export type ResultsColumn = 'left' | 'right'
 
-/** What `useShorterColumn` hands to the results grid (S7.4-T1): its two columns and the choice. */
+/** What `useShorterColumn` hands to the results grid: its two columns and the choice. */
 export interface ShorterColumnState {
   /** The column the moving card (Files by type) goes at the end of. */
   column: ResultsColumn
@@ -263,14 +263,14 @@ export interface NotScannedNoteProps {
 }
 
 export interface CheckFilesProps {
-  /** One rule's findings, each with its removed/changed marker (R02, D27). */
+  /** One rule's findings, each with its removed/changed marker (R02). */
   findings: readonly Pattern[]
-  /** The PR on GitHub; each file name links to its diff there (D28). Plain names without it. */
+  /** The PR on GitHub; each file name links to its diff there. Plain names without it. */
   prUrl?: string
 }
 
 export interface CheckKeyProps {
-  /** The kinds of change this rule's findings have; the sentence explains only their signs (D29). */
+  /** The kinds of change this rule's findings have; the sentence explains only their signs. */
   kinds: ReadonlySet<CheckKind>
   /** Whether the file names link to GitHub, so the sentence can say so. */
   linked: boolean
