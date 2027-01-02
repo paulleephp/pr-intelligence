@@ -1,0 +1,16 @@
+{
+  "falseAlarms": [
+    { "caseId": "clean-password-message", "ruleId": "R01" },
+    { "caseId": "clean-relative-redirect", "ruleId": "R01" },
+    { "caseId": "clean-session-storage-helper", "ruleId": "R01" },
+    { "caseId": "clean-supabase-anon-key", "ruleId": "R03" },
+    { "caseId": "location-from-search-params", "ruleId": "R01" },
+    { "caseId": "redirect-from-query", "ruleId": "R01" },
+    { "caseId": "sha1-etag", "ruleId": "R06" }
+  ],
+  "misses": [
+    { "caseId": "db-password-literal", "ruleId": "R03", "why": "R03: token formats only" },
+    { "caseId": "jwt-secret-literal", "ruleId": "R03", "why": "R03: token formats only" },
+    { "caseId": "session-with-secret", "ruleId": "R03", "why": "R03: token formats only" }
+  ]
+}

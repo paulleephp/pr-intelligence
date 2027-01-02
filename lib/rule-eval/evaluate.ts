@@ -25,8 +25,10 @@ export const evaluateCases = (cases: EvalCase[]): EvalScore => {
   return scoreOutcomes(ruleIds, outcomes)
 }
 
+/** Validates parsed case files, throwing on a bad one. */
+export const parseCases = (rawCases: unknown[]): EvalCase[] =>
+  rawCases.map((raw) => evalCaseSchema.parse(raw))
+
 /** Validates parsed case files (throws on a bad one) and returns the printable report. */
-export const runRuleEval = (rawCases: unknown[]): string => {
-  const cases = rawCases.map((raw) => evalCaseSchema.parse(raw))
-  return formatReport(evaluateCases(cases))
-}
+export const runRuleEval = (rawCases: unknown[]): string =>
+  formatReport(evaluateCases(parseCases(rawCases)))

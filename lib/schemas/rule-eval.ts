@@ -25,3 +25,15 @@ export const evalCaseSchema = z.object({
   notes: z.string().optional(),
   files: z.array(evalCaseFileSchema).min(1),
 })
+
+const baselineEntrySchema = z.object({
+  caseId: z.string().min(1),
+  ruleId: z.string().min(1),
+  why: z.string().min(1).optional(),
+})
+
+/** scripts/rule-eval/baseline.json: the false alarms and misses the rules have today. */
+export const ruleEvalBaselineSchema = z.object({
+  falseAlarms: z.array(baselineEntrySchema),
+  misses: z.array(baselineEntrySchema),
+})
