@@ -1,0 +1,4 @@
+// The general-review prompt: what PR Intelligence found, when it flagged nothing.
+// Any change to this text changes the prompt: raise its version in PROMPT_VERSIONS.
+
+flagged no lines in it for a closer look

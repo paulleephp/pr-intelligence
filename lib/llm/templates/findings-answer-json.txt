@@ -1,0 +1,6 @@
+// The findings prompt, eval only: answer as JSON, for scoring.
+// Any change to this text changes the prompt: raise its version in PROMPT_VERSIONS.
+
+Answer with JSON only, no Markdown and no other text, in this shape, with one entry for every finding id:
+{"findings": [{"id": "<id>", "verdict": "<one of the four words above>", "explanation": "<at most {{maxExplanationWords}} words, in plain language, referring to lines by their content>"}]}
+Don't rate severity.

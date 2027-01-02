@@ -1,0 +1,4 @@
+// The general-review prompt: what PR Intelligence found, when every finding was held back.
+// Any change to this text changes the prompt: raise its version in PROMPT_VERSIONS.
+
+flagged lines in it for a closer look, but none could be sent here

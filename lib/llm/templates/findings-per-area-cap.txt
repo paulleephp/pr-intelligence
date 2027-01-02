@@ -1,0 +1,4 @@
+// The findings prompt, eval only: the cap on marked lines per area, put into the intro.
+// Any change to this text changes the prompt: raise its version in PROMPT_VERSIONS.
+
+, at most {{maxPerArea}} per area
