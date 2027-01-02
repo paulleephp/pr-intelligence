@@ -416,7 +416,7 @@ Agents don't run browsers, so the user takes the screenshot on the live site onc
 **Acceptance:** the file is at least 1 KB smaller; `pnpm run check` passes; a before/after check shows the same patterns per override (for example, parse both versions and compare every `group` list and `includes`). The PR says the size before and after.
 **Tests:** none (config only). banh-mi compares the patterns before and after.
 
-## S8-C33. AI assessment layout: no gap above "Not sent", Ask Claude first on narrow screens (takoyaki, kimchi for tests, galbi syncs design after; S); asked by the user, 2027-01-01 (v0.8.1) — **merged (#322, 2027-01-01)**; galbi's design sync next
+## S8-C33. AI assessment layout: no gap above "Not sent", Ask Claude first on narrow screens (takoyaki, kimchi for tests, galbi syncs design after; S); asked by the user, 2027-01-01 (v0.8.1) — **merged (#322, 2027-01-01)**; design synced (#327)
 
 **Why:** in `LlmSection`, "Will be sent" and the Ask Claude panel share one grid row (`AI_GRID`), and the "Not sent, on purpose" lists start on the next row. When few findings are sent, the panel is taller than the list, which leaves a large empty gap between "Will be sent" and "Not sent".
 **What (the user's decisions):**
@@ -441,7 +441,7 @@ Agents don't run browsers, so the user takes the screenshot on the live site onc
 **Acceptance:** `pnpm run check`, `tsc` and the suite pass; the PR gives one PR's prompt size before and after.
 **Tests (boba for scripts/ai-eval, kimchi for the rest):** the request and prompt tests no longer expect `changedFiles`; a test that neither prompt contains it.
 
-## S8-C35. AI assessment above "Files to look at" (takoyaki, kimchi for tests; XS); asked by the user, 2027-01-01 (v0.8.1) — **merged (#323, 2027-01-01)**; galbi's design sync next
+## S8-C35. AI assessment above "Files to look at" (takoyaki, kimchi for tests; XS); asked by the user, 2027-01-01 (v0.8.1) — **merged (#323, 2027-01-01)**; design synced (#328)
 
 **Why (user):** Changed files is usually long, so the AI section below it is far down the page.
 **What:** in `PRReportSections` (`app/components/PRResults.tsx`), move `LlmSection` up. New order: the summary, the two-column cards, Blast radius, **AI assessment**, Files to look at, Changed files. Files to look at stays right above Changed files (user: it lists the files Changed files marks "Not scanned"). Check the AI section's copy still reads right in its new place ("The rules above already ran."; "The rule results above are complete.": the findings are still above it). Update the comments that state the section order.
@@ -449,7 +449,7 @@ Agents don't run browsers, so the user takes the screenshot on the live site onc
 **Tests (kimchi):** the section-order test; e2e `results-columns` or `ai-assessment` if they assert the order.
 **Manual checks (user):** on any analysis, the AI assessment section comes right after Blast radius, at 1280 and 375 px.
 
-## S8-C36. Changed files: 20 per page and a file-name search (galbi designs first, then takoyaki, kimchi for tests; S–M); asked by the user, 2027-01-01 (v0.8.1) — **design merged (#324, 2027-01-01)**; takoyaki builds
+## S8-C36. Changed files: 20 per page and a file-name search (galbi designs first, then takoyaki, kimchi for tests; S–M); asked by the user, 2027-01-01 (v0.8.1) — **merged (design #324, build #329, 2027-01-02)**
 
 **Why (user):** the Changed files list is usually long.
 **What (the user's decisions):** 20 rows per page by default; a search box that filters by file name; **the API data stays unchanged** (all filtering and paging is in the browser).
@@ -475,7 +475,7 @@ Accessibility: the result count is announced (a polite live region), the search 
 **Tests (kimchi):** remove `rules.R05.test.ts`; the areas tests drop "Tests"; a test that a removed test file gives no finding and one Files to look at entry.
 **Docs (mochi, on merge):** RULES.md table, R05 section and old-ID map, a retired entry; KNOWN-LIMITATIONS and FEATURES (Affected Areas lists Auth and Security only).
 
-## S8-C38. Remove task IDs, decision IDs and dates from comments (boba, takoyaki, kimchi, galbi; M, comment-only); asked by the user, 2027-01-01 — **after the other v0.8.1 tasks merge**
+## S8-C38. Remove task IDs, decision IDs and dates from comments (boba, takoyaki, kimchi, galbi; M, comment-only); asked by the user, 2027-01-01 — **after the other v0.8.1 tasks merge** — **started 2027-01-02: boba first**
 
 **Why (user):** references like `S7-T1`, `D16`, `T15` or `(user, 2026-12-28)` in code no longer tell a reader anything; the reason behind the code matters, not its task. The rule for new comments is CODER.md §17.
 **Size (release-0.8.1, 2027-01-01):** about 950 comment lines: `lib/` 422 (187 files), `app/` 302 (155), `scripts/` 83 (52), `design/` 83 (35), `e2e/` 12, `infra/` 11, `server/` 10, `deploy/` 10, `src/` 8. Most common: S8-C12, S7-T1, S8-C2, S7.2-T19, D16.
