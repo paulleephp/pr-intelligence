@@ -27,8 +27,9 @@ export const recordingFile = (owner: string, repo: string, prNumber: number): st
   join(recordingsDir(), `${owner}__${repo}__${prNumber}.json`.toLowerCase())
 
 export const missingRecordingMessage = (owner: string, repo: string, prNumber: number): string =>
-  `No e2e recording for ${owner}/${repo}#${prNumber}. Add the PR to e2e/recorded-prs.json and ` +
-  'run `pnpm run e2e:record`, or run `pnpm run e2e --live`.'
+  `No e2e recording for ${owner}/${repo}#${prNumber}. For a synthetic PR, run ` +
+  '`pnpm run e2e:generate`; for a real one, add it to e2e/recorded-prs.json and run ' +
+  '`pnpm run e2e:record`, or run `pnpm run e2e --live`.'
 
 export const readRecording = (owner: string, repo: string, prNumber: number): PrRecording => {
   const file = recordingFile(owner, repo, prNumber)
@@ -44,7 +45,8 @@ export const readRepoRecording = (owner: string, repo: string): RepoRecording =>
   const file = repoRecordingFile(owner, repo)
   if (!existsSync(file)) {
     throw new Error(
-      `No e2e recording for the repository ${owner}/${repo}. Run \`pnpm run e2e:record\`.`,
+      `No e2e recording for the repository ${owner}/${repo}. Run \`pnpm run e2e:generate\`, ` +
+        'or `pnpm run e2e:record` for a real one.',
     )
   }
   return JSON.parse(readFileSync(file, 'utf8')) as RepoRecording

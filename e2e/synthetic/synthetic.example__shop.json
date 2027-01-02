@@ -1,0 +1,21 @@
+{
+  "repo": {
+    "status": 200,
+    "data": {
+      "full_name": "synthetic.example/shop",
+      "html_url": "https://github.com/synthetic.example/shop",
+      "description": "A made-up shop for the e2e specs",
+      "homepage": null,
+      "topics": [],
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "private": false
+    }
+  },
+  "release": {
+    "status": 404,
+    "data": {
+      "message": "Not Found"
+    }
+  }
+}
